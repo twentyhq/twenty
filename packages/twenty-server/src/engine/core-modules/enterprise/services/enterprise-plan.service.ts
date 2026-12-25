@@ -32,6 +32,7 @@ import {
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
+import { type EnterpriseValidityTokenRefreshResult } from 'src/engine/core-modules/enterprise/types/enterprise-validity-token-refresh-result.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 @Injectable()
@@ -39,7 +40,6 @@ export class EnterprisePlanService implements OnModuleInit {
   private readonly logger = new Logger(EnterprisePlanService.name);
   private cachedValidityPayload: EnterpriseValidityPayload | null = null;
   private cachedKeyPayload: EnterpriseKeyPayload | null = null;
-  private lastRefreshRejectionCode: string | null = null;
   private lastValidityTokenLoadStartedAt: number | null = null;
   private didLastValidityTokenLoadFail = false;
   private validityTokenRevocationCount = 0;
@@ -259,10 +259,6 @@ export class EnterprisePlanService implements OnModuleInit {
     }
   }
 
-  getLastRefreshRejectionCode(): string | null {
-    return this.lastRefreshRejectionCode;
-  }
-
   private async revokeStoredValidityToken(): Promise<void> {
     this.validityTokenRevocationCount += 1;
     this.cachedValidityPayload = null;
@@ -284,15 +280,13 @@ export class EnterprisePlanService implements OnModuleInit {
     }
   }
 
-  async refreshValidityToken(): Promise<boolean> {
-    this.lastRefreshRejectionCode = null;
-
+  async refreshValidityToken(): Promise<EnterpriseValidityTokenRefreshResult> {
     const enterpriseKey = this.twentyConfigService.get('ENTERPRISE_KEY');
 
     if (!enterpriseKey) {
       this.logger.warn('No ENTERPRISE_KEY configured, skipping refresh');
 
-      return false;
+      return { isRefreshed: false, rejectionCode: null };
     }
 
     this.refreshKeyPayload();
@@ -302,7 +296,7 @@ export class EnterprisePlanService implements OnModuleInit {
         'ENTERPRISE_KEY is not a valid signed JWT, skipping refresh',
       );
 
-      return false;
+      return { isRefreshed: false, rejectionCode: null };
     }
 
     const apiUrl = this.twentyConfigService.get('ENTERPRISE_API_URL');
@@ -334,10 +328,6 @@ export class EnterprisePlanService implements OnModuleInit {
           );
         }
 
-        if (isNonEmptyString(errorData.code)) {
-          this.lastRefreshRejectionCode = errorData.code;
-        }
-
         // Only a key bound to another server is definitive; other rejections are recoverable and the token just expires.
         if (
           errorData.code ===
@@ -346,7 +336,12 @@ export class EnterprisePlanService implements OnModuleInit {
           await this.revokeStoredValidityToken();
         }
 
-        return false;
+        return {
+          isRefreshed: false,
+          rejectionCode: isNonEmptyString(errorData.code)
+            ? errorData.code
+            : null,
+        };
       }
 
       const data = await response.json();
@@ -354,7 +349,7 @@ export class EnterprisePlanService implements OnModuleInit {
       if (!data.validityToken) {
         this.logger.warn('Enterprise refresh response missing validityToken');
 
-        return false;
+        return { isRefreshed: false, rejectionCode: null };
       }
 
       await this.saveNewValidityTokenToDb(data.validityToken);
@@ -362,7 +357,7 @@ export class EnterprisePlanService implements OnModuleInit {
 
       this.logger.log('Enterprise validity token refreshed successfully');
 
-      return true;
+      return { isRefreshed: true, rejectionCode: null };
     } catch (error) {
       if (error instanceof EnterpriseException) {
         throw error;
@@ -372,7 +367,7 @@ export class EnterprisePlanService implements OnModuleInit {
         `Enterprise refresh failed: ${error instanceof Error ? error.message : 'Network error'}. Current validity token will continue to work until expiration.`,
       );
 
-      return false;
+      return { isRefreshed: false, rejectionCode: null };
     }
   }
 

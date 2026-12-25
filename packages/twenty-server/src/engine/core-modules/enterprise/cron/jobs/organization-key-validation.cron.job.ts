@@ -40,10 +40,10 @@ export class EnterpriseKeyValidationCronJob {
     );
 
     try {
-      const refreshSuccess =
+      const { isRefreshed } =
         await this.enterprisePlanService.refreshValidityToken();
 
-      if (refreshSuccess) {
+      if (isRefreshed) {
         this.logger.log('Enterprise validity token refreshed successfully');
       } else {
         this.logger.warn(
