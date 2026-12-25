@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { queryMock, mutationMock, enqueueJobsMock } = vi.hoisted(() => ({
@@ -107,9 +108,16 @@ afterEach(() => {
 describe('on-calendar-interaction definition', () => {
   it('should be valid and batch personId updates', () => {
     expect(onCalendarInteraction.success).toBe(true);
-    expect(onCalendarInteraction.config.databaseEventTriggerSettings).toEqual({
-      eventName: 'calendarEventParticipant.updated',
-      updatedFields: ['personId'],
+    expect(onCalendarInteraction.config.eventTriggerSettings).toEqual({
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEventParticipant
+          .universalIdentifier,
+      action: 'updated',
+      watchedFieldUniversalIdentifiers: [
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEventParticipant.fields
+          .person.universalIdentifier,
+      ],
       batchMode: true,
     });
   });
@@ -130,9 +138,7 @@ describe('on-calendar-interaction handler', () => {
     ]);
 
     await handler(
-      buildBatch([
-        { personId: PERSON_ID, calendarEventId: CALENDAR_EVENT_ID },
-      ]),
+      buildBatch([{ personId: PERSON_ID, calendarEventId: CALENDAR_EVENT_ID }]),
     );
 
     expect(
@@ -166,9 +172,7 @@ describe('on-calendar-interaction handler', () => {
     ]);
 
     await handler(
-      buildBatch([
-        { personId: PERSON_ID, calendarEventId: CALENDAR_EVENT_ID },
-      ]),
+      buildBatch([{ personId: PERSON_ID, calendarEventId: CALENDAR_EVENT_ID }]),
     );
 
     expect(mutationMock).not.toHaveBeenCalled();

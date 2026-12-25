@@ -13,7 +13,6 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
@@ -30,6 +29,10 @@ import { AgentRunStatisticsService } from 'src/engine/metadata-modules/ai/ai-age
 import { AgentRunsService } from 'src/engine/metadata-modules/ai/ai-agent-runs/services/agent-runs.service';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
 @UseGuards(
   AccessPolicyGuard({
@@ -55,6 +58,7 @@ export class AgentRunsResolver {
     private readonly agentService: AgentService,
     private readonly agentRunsService: AgentRunsService,
     private readonly agentRunStatisticsService: AgentRunStatisticsService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   @Query(() => [AgentRunDTO])
@@ -91,25 +95,25 @@ export class AgentRunsResolver {
 
   @Query(() => [AgentRunSummaryDTO])
   async agentRunSummaries(
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<AgentRunSummaryDTO[]> {
-    const flatAgents = await this.agentService.findManyAgents({
-      workspaceId,
-    });
+    const [flatAgents, reachableApplications] = await Promise.all([
+      this.agentService.findManyAgents({ workspaceId }),
+      this.applicationAccessService.resolveReachableApplications({
+        authContext,
+        callingApplication,
+        operation: 'read',
+      }),
+    ]);
 
     return this.agentRunStatisticsService.findRunSummaries({
       workspaceId,
       agentIds: flatAgents
-        .filter((flatAgent) =>
-          canCallerReachApplication({
-            callingApplication,
-            applicationId: flatAgent.applicationId,
-            operation: 'read',
-            workspaceCustomApplicationId,
-          }),
+        .filter(({ applicationId }) =>
+          isApplicationReachable({ reachableApplications, applicationId }),
         )
         .map((flatAgent) => flatAgent.id),
     });

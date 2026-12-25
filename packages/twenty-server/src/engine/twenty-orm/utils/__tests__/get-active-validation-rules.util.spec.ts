@@ -38,7 +38,7 @@ const RULE: FlatValidationRule = {
 };
 
 describe('getActiveValidationRules', () => {
-  it('should isolate objects and omit disabled rules and rules not stored as trees yet', () => {
+  it('should isolate objects and omit disabled rules', () => {
     const flatValidationRuleMaps: FlatValidationRuleMaps =
       createEmptyFlatEntityMaps();
 
@@ -46,7 +46,6 @@ describe('getActiveValidationRules', () => {
       active: RULE,
       disabled: { ...RULE, id: 'disabled-rule', isActive: false },
       other: { ...RULE, id: 'other-rule', objectMetadataId: 'person-id' },
-      text: { ...RULE, id: 'text-rule', tree: null },
     };
 
     expect(

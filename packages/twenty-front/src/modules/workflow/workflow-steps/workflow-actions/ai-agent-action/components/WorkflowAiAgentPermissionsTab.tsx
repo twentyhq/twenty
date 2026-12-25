@@ -1,8 +1,8 @@
 import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { getPermissionApplications } from '@/applications/utils/getPermissionApplications';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
-import { useActionRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig';
-import { useSettingsRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig';
+import { useTwentyPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyPermissionFlags';
+import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelSubPageNavigationHeader } from '@/side-panel/pages/common/components/SidePanelSubPageNavigationHeader';
 import { TextInput } from '@/ui/input/components/TextInput';
@@ -94,7 +94,7 @@ export const WorkflowAiAgentPermissionsTab = ({
   } = useFilteredObjectMetadataItems();
   const {
     objectPermissions,
-    permissionFlagKeys,
+    permissionFlagUniversalIdentifiers,
     applicationUniversalIdentifiers,
     otherPermissionLabels,
   } = getWorkflowAiAgentScopePermissions({
@@ -124,17 +124,17 @@ export const WorkflowAiAgentPermissionsTab = ({
 
   const [searchQuery, setSearchQuery] = useState('');
   const hasPermissions =
-    permissionFlagKeys.length > 0 ||
+    permissionFlagUniversalIdentifiers.length > 0 ||
     applicationUniversalIdentifiers.length > 0 ||
     otherPermissionLabels.length > 0 ||
     objectPermissions.some((objectPermission) =>
       CRUD_PERMISSIONS.some(({ key }) => objectPermission[key]),
     );
-  const agentActionPermissionsConfig = useActionRolePermissionFlagConfig({
-    assignmentCapabilities: { canBeAssignedToAgents: true },
-  });
-  const actionPermissionsConfig = useActionRolePermissionFlagConfig();
-  const settingsPermissionsConfig = useSettingsRolePermissionFlagConfig();
+  const actionPermissionsConfig = useTwentyPermissionFlags('tool');
+  const agentActionPermissionsConfig = actionPermissionsConfig.filter(
+    ({ isRelevantForAgents }) => isRelevantForAgents,
+  );
+  const settingsPermissionsConfig = useTwentyPermissionFlags('settings');
 
   type ObjectMetadataListItem = (typeof objectMetadataItems)[number];
   const filteredObjects = filterBySearchQuery<ObjectMetadataListItem>({
@@ -150,20 +150,22 @@ export const WorkflowAiAgentPermissionsTab = ({
   });
 
   const filterPermissionsBySearchQuery = (
-    permissions: typeof actionPermissionsConfig,
+    permissions: SettingsRolePermissionsSettingPermission[],
   ) =>
     filterBySearchQuery({
       items: permissions,
       searchQuery,
-      getSearchableValues: (permission) => [permission.name],
+      getSearchableValues: (permission) => [permission.label],
     });
 
   const filterEnabledPermissions = (
-    permissions: typeof actionPermissionsConfig,
+    permissions: SettingsRolePermissionsSettingPermission[],
   ) =>
     filterPermissionsBySearchQuery(
       permissions.filter((permission) =>
-        permissionFlagKeys.includes(permission.key),
+        permissionFlagUniversalIdentifiers.includes(
+          permission.universalIdentifier,
+        ),
       ),
     );
 
@@ -246,9 +248,9 @@ export const WorkflowAiAgentPermissionsTab = ({
         {shouldShowCrudList && (
           <WorkflowAiAgentPermissionsCrudList
             permissions={filterBySearchQuery({
-              items: CRUD_PERMISSIONS.map((p) => ({
-                key: p.key,
-                label: p.label(selectedObject.labelPlural),
+              items: CRUD_PERMISSIONS.map((permission) => ({
+                ...permission,
+                label: permission.label(selectedObject.labelPlural),
               })),
               searchQuery,
               getSearchableValues: (permission) => [permission.label],
@@ -283,7 +285,9 @@ export const WorkflowAiAgentPermissionsTab = ({
                 permissions={filterPermissionsBySearchQuery(
                   agentActionPermissionsConfig,
                 )}
-                enabledPermissionFlagKeys={permissionFlagKeys}
+                enabledPermissionFlagUniversalIdentifiers={
+                  permissionFlagUniversalIdentifiers
+                }
                 readonly={readonly}
                 onAddPermissionFlag={onAddPermissionFlag}
               />
@@ -311,7 +315,9 @@ export const WorkflowAiAgentPermissionsTab = ({
             <WorkflowAiAgentPermissionsFlagList
               title={t`Actions`}
               permissions={filterEnabledPermissions(actionPermissionsConfig)}
-              enabledPermissionFlagKeys={permissionFlagKeys}
+              enabledPermissionFlagUniversalIdentifiers={
+                permissionFlagUniversalIdentifiers
+              }
               readonly={readonly}
               shouldShowDeleteButton={!readonly}
               onDeletePermissionFlag={onDeletePermissionFlag}
@@ -319,7 +325,9 @@ export const WorkflowAiAgentPermissionsTab = ({
             <WorkflowAiAgentPermissionsFlagList
               title={t`Settings`}
               permissions={filterEnabledPermissions(settingsPermissionsConfig)}
-              enabledPermissionFlagKeys={permissionFlagKeys}
+              enabledPermissionFlagUniversalIdentifiers={
+                permissionFlagUniversalIdentifiers
+              }
               readonly={readonly}
               shouldShowDeleteButton={!readonly}
               onDeletePermissionFlag={onDeletePermissionFlag}

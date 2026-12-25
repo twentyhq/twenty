@@ -1,11 +1,14 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
   PageDecorator,
   type PageDecoratorArgs,
 } from '~/testing/decorators/PageDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { mockedApolloClient } from '~/testing/mockedApolloClient';
 
 import { SettingsRoleActions } from '~/pages/settings/members/roles/SettingsRoleActions';
@@ -25,6 +28,11 @@ const meta: Meta<PageDecoratorArgs> = {
   },
   beforeEach: async () => {
     await mockedApolloClient.clearStore();
+    jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
+
+    return () => {
+      jotaiStore.set(currentWorkspaceState.atom, null);
+    };
   },
 };
 
@@ -40,7 +48,7 @@ export const AllActionsSwitch: Story = {
       { name: 'All actions' },
       { timeout: 5000 },
     );
-    const toggleAll = canvas.getByRole('checkbox', {
+    const toggleAll = await canvas.findByRole('checkbox', {
       name: 'Toggle all permissions',
     });
 

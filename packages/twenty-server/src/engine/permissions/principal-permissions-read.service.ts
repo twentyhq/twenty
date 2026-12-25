@@ -2,6 +2,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { aiRunScopeSchema } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
@@ -81,35 +82,16 @@ export class PrincipalPermissionsReadService {
       return { type: 'system' };
     }
 
-    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
-      authContext.workspace.id,
-      ['rolesAccess'],
-    );
+    const { rolesAccess, flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(
+        authContext.workspace.id,
+        ['rolesAccess', 'flatApplicationMaps'],
+      );
 
     return getPrincipalsRoleAccesses({
       principals: await this.resolvePermissionsPrincipals({ authContext }),
       rolesAccess,
-    });
-  }
-
-  async resolveUserWorkspaceCallerRoleAccesses({
-    workspaceId,
-    userWorkspaceId,
-  }: {
-    workspaceId: string;
-    userWorkspaceId: string;
-  }): Promise<CallerRoleAccesses> {
-    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['rolesAccess'],
-    );
-
-    return getPrincipalsRoleAccesses({
-      principals: await this.resolveUserWorkspacePermissionsPrincipalsOrThrow({
-        workspaceId,
-        userWorkspaceId,
-      }),
-      rolesAccess,
+      flatApplicationMaps,
     });
   }
 
@@ -174,7 +156,8 @@ export class PrincipalPermissionsReadService {
 
     return scopeLimits.map(({ scope }) =>
       resolveRuntimeLimitingRole({
-        scope,
+        // runs and tokens stored before recordsPermissions still hold the legacy scope shape
+        scope: aiRunScopeSchema.parse(scope),
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
       }),
