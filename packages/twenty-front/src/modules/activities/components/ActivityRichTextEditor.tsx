@@ -1,11 +1,10 @@
 import { useStore } from 'jotai';
 import { useCallback, useRef } from 'react';
 
-import { useUpsertActivity } from '@/activities/hooks/useUpsertActivity';
-import { canCreateActivityState } from '@/activities/states/canCreateActivityState';
 import { type Note } from '@/activities/types/Note';
 import { type Task } from '@/activities/types/Task';
 import { useLabelIdentifierFieldMetadataItem } from '@/object-metadata/hooks/useLabelIdentifierFieldMetadataItem';
+import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
 import { RichTextFieldEditor } from '@/object-record/record-field/ui/meta-types/input/components/RichTextFieldEditor';
 import { type FieldRichTextValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { RICH_TEXT_FIELD_EDITOR_GLOBAL_HOTKEYS_CONFIG } from '@/object-record/record-field/ui/meta-types/input/constants/RichTextFieldEditorGlobalHotkeysConfig';
@@ -16,7 +15,6 @@ import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
 import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { type Editor } from '@tiptap/core';
 import { type StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -37,13 +35,7 @@ export const ActivityRichTextEditor = ({
   // oxlint-disable-next-line twenty/no-state-useref
   const editorRef = useRef<Editor | null>(null);
 
-  const { upsertActivity } = useUpsertActivity({
-    activityObjectNameSingular,
-  });
-
-  const [canCreateActivity, setCanCreateActivity] = useAtomState(
-    canCreateActivityState,
-  );
+  const { updateOneRecord } = useUpdateOneRecord();
 
   const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
   const { removeFocusItemFromFocusStackById } =
@@ -68,29 +60,20 @@ export const ActivityRichTextEditor = ({
       richTextValue: FieldRichTextValue;
       optimisticRichTextValue: FieldRichTextValue;
     }) => {
-      if (!canCreateActivity) {
-        setCanCreateActivity(true);
-      }
-
       const activity = store.get(
         recordStoreFamilyState.atomFamily(activityId),
       ) as Task | Note | null;
 
       if (isDefined(activity)) {
-        upsertActivity({
-          activity,
-          input: { bodyV2: richTextValue },
+        updateOneRecord({
+          objectNameSingular: activityObjectNameSingular,
+          idToUpdate: activity.id,
+          updateOneRecordInput: { bodyV2: richTextValue },
           optimisticRecord: { bodyV2: optimisticRichTextValue },
         });
       }
     },
-    [
-      canCreateActivity,
-      setCanCreateActivity,
-      store,
-      activityId,
-      upsertActivity,
-    ],
+    [store, activityId, activityObjectNameSingular, updateOneRecord],
   );
 
   const handleFocus = useCallback(() => {
