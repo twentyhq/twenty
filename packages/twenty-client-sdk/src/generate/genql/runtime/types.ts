@@ -26,6 +26,14 @@ export interface CompressedTypeMap<keyType = number> {
     }
 }
 
+// what a generated client stores: each type is the JSON of its CompressedType
+export interface SerializedTypeMap {
+    scalars: Array<number>
+    types: {
+        [type: string]: string | undefined
+    }
+}
+
 // normal types
 export type Field<keyType = number> = {
     type: keyType
@@ -46,7 +54,7 @@ export interface TypeMap<keyType = number> {
 }
 
 export interface LinkedArgMap {
-    [arg: string]: [LinkedType, string] | undefined
+    [arg: string]: string | undefined
 }
 export interface LinkedField {
     type: LinkedType

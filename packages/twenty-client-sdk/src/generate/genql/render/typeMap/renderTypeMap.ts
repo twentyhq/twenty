@@ -34,8 +34,10 @@ export const renderTypeMap = (schema: GraphQLSchema, ctx: RenderContext) => {
         .filter((t) => !excludedTypes.includes(t))
         .map((t) => schema.getTypeMap()[t])
         .map((t) => {
-            if (isObjectType(t) || isInterfaceType(t) || isInputObjectType(t))
+            if (isObjectType(t) || isInterfaceType(t))
                 result.types[t.name] = objectType(t, ctx)
+            // a request only needs the name of an input type, to declare its variables
+            else if (isInputObjectType(t)) result.types[t.name] = {}
             else if (isUnionType(t)) result.types[t.name] = unionType(t, ctx)
             else if (isScalarType(t) || isEnumType(t)) {
                 result.scalars.push(t.name)
@@ -65,12 +67,17 @@ export const renderTypeMap = (schema: GraphQLSchema, ctx: RenderContext) => {
         // result.Subscription.name = 'Subscription'
     }
 
-    ctx.addCodeBlock(
-        JSON.stringify(replaceTypeNamesWithIndexes(result), null, 4),
+    const { scalars, types } = replaceTypeNamesWithIndexes(result)
+    const serializedTypes = Object.fromEntries(
+        Object.entries(types).map(([name, type]) => [
+            name,
+            JSON.stringify(type),
+        ]),
     )
-    
 
-
+    ctx.addCodeBlock(
+        JSON.stringify({ scalars, types: serializedTypes }, null, 4),
+    )
 }
 
 export function replaceTypeNamesWithIndexes(
