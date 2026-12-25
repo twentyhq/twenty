@@ -9,6 +9,7 @@ import {
   ConnectedAccountProvider,
   EmailOperation,
   MessageChannelType,
+  WebhookSubscriptionChannelType,
   WebhookSubscriptionStatus,
 } from 'twenty-shared/types';
 import {
@@ -43,8 +44,7 @@ import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channe
 import { type MessageChannelDeletedEvent } from 'src/engine/metadata-modules/message-channel/types/message-channel-deleted.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
-import { CalendarWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/calendar-webhook-subscription.service';
-import { MessagingWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/messaging-webhook-subscription.service';
+import { WebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-subscription.service';
 
 @Injectable()
 export class ConnectedAccountMetadataService {
@@ -62,8 +62,7 @@ export class ConnectedAccountMetadataService {
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
     private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
-    private readonly calendarWebhookSubscriptionService: CalendarWebhookSubscriptionService,
-    private readonly messagingWebhookSubscriptionService: MessagingWebhookSubscriptionService,
+    private readonly webhookSubscriptionService: WebhookSubscriptionService,
   ) {}
 
   async findMailboxesUsableByCaller({
@@ -834,16 +833,18 @@ export class ConnectedAccountMetadataService {
   }): Promise<void> {
     await Promise.all([
       ...messageChannels.map(({ id: messageChannelId }) =>
-        this.messagingWebhookSubscriptionService.deleteSubscription(
-          messageChannelId,
+        this.webhookSubscriptionService.deleteSubscription({
+          channelType: WebhookSubscriptionChannelType.MESSAGING,
+          channelId: messageChannelId,
           workspaceId,
-        ),
+        }),
       ),
       ...calendarChannels.map(({ id: calendarChannelId }) =>
-        this.calendarWebhookSubscriptionService.deleteSubscription(
-          calendarChannelId,
+        this.webhookSubscriptionService.deleteSubscription({
+          channelType: WebhookSubscriptionChannelType.CALENDAR,
+          channelId: calendarChannelId,
           workspaceId,
-        ),
+        }),
       ),
     ]);
   }

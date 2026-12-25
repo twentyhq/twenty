@@ -17,8 +17,7 @@ import { RevokeWebhookSubscriptionJob } from 'src/modules/connected-account/webh
 import { SyncWorkspaceWebhookSubscriptionsJob } from 'src/modules/connected-account/webhook-subscription-manager/jobs/sync-workspace-webhook-subscriptions.job';
 import { WebhookSubscriptionChannelDeletedListener } from 'src/modules/connected-account/webhook-subscription-manager/listeners/webhook-subscription-channel-deleted.listener';
 import { WebhookSubscriptionWorkspaceActivationListener } from 'src/modules/connected-account/webhook-subscription-manager/listeners/webhook-subscription-workspace-activation.listener';
-import { CalendarWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/calendar-webhook-subscription.service';
-import { MessagingWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/messaging-webhook-subscription.service';
+import { WebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-subscription.service';
 import { WebhookSubscriptionExceptionHandlerService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-subscription-exception-handler.service';
 import { WebhookSubscriptionStatusService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-subscription-status.service';
 import { WebhookSubscriptionWorkspaceSyncService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-subscription-workspace-sync.service';
@@ -44,8 +43,7 @@ import { WebhookSubscriptionManagerModule } from 'src/modules/connected-account/
     WebhookSubscriptionWorkspaceActivationListener,
     WebhookSubscriptionStatusService,
     WebhookSubscriptionExceptionHandlerService,
-    MessagingWebhookSubscriptionService,
-    CalendarWebhookSubscriptionService,
+    WebhookSubscriptionService,
     WebhookSubscriptionChannelDeletedListener,
     WebhookSubscriptionRenewalCronJob,
     WebhookSubscriptionRenewalCronCommand,
@@ -57,8 +55,7 @@ import { WebhookSubscriptionManagerModule } from 'src/modules/connected-account/
   ],
   exports: [
     WorkspaceActivationService,
-    MessagingWebhookSubscriptionService,
-    CalendarWebhookSubscriptionService,
+    WebhookSubscriptionService,
     WebhookSubscriptionRenewalCronCommand,
   ],
 })
