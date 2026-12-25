@@ -81,6 +81,12 @@ export const useSaveDraftRoleToDB = ({
 
   const dirtyFields = getRoleDirtyFields(draftRole, settingsPersistedRole);
 
+  const draftPermissionFlagUniversalIdentifiers =
+    draftRole.permissionFlags?.map(
+      ({ permissionFlagUniversalIdentifier }) =>
+        permissionFlagUniversalIdentifier,
+    ) ?? [];
+
   const fieldPermissionsToUpsert = getFieldPermissionsToUpsert({
     dirtyFieldPermissions: dirtyFields.fieldPermissions ?? [],
     persistedFieldPermissions: settingsPersistedRole?.fieldPermissions ?? [],
@@ -231,10 +237,7 @@ export const useSaveDraftRoleToDB = ({
           upsertPermissionFlagsInput: {
             roleId: roleId,
             permissionFlagUniversalIdentifiers:
-              draftRole.permissionFlags?.map(
-                ({ permissionFlagUniversalIdentifier }) =>
-                  permissionFlagUniversalIdentifier,
-              ) ?? [],
+              draftPermissionFlagUniversalIdentifiers,
           },
         },
         refetchQueries: [getOperationName(GET_ROLES) ?? ''],
@@ -317,10 +320,7 @@ export const useSaveDraftRoleToDB = ({
           upsertPermissionFlagsInput: {
             roleId: targetRoleId,
             permissionFlagUniversalIdentifiers:
-              draftRole.permissionFlags?.map(
-                ({ permissionFlagUniversalIdentifier }) =>
-                  permissionFlagUniversalIdentifier,
-              ) ?? [],
+              draftPermissionFlagUniversalIdentifiers,
           },
         },
         refetchQueries: [getOperationName(GET_ROLES) ?? ''],
