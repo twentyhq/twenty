@@ -42,6 +42,7 @@ import { buildPendingUploadResourcePath } from 'src/engine/core-modules/file/fil
 import { FileSettings } from 'src/engine/core-modules/file/types/file-settings.type';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { extractFileInfoOrThrow } from 'src/engine/core-modules/file/utils/extract-file-info-or-throw.utils';
+import { extractFileFolderFromFileEntityPath } from 'src/engine/core-modules/file/utils/extract-file-folder-from-file-entity-path.util';
 import { removeFileFolderFromFileEntityPath } from 'src/engine/core-modules/file/utils/remove-file-folder-from-file-entity-path.util';
 import { UsageLimitStockService } from 'src/engine/core-modules/usage-limit/services/usage-limit-stock.service';
 import { type StockCost } from 'src/engine/core-modules/usage-limit/types/stock-cost.type';
@@ -982,6 +983,27 @@ export class FileStorageService {
     });
   }
 
+  async readFileByEntity({
+    workspaceId,
+    file,
+  }: {
+    workspaceId: string;
+    file: Pick<FileEntity, 'applicationId' | 'path'>;
+  }): Promise<Readable> {
+    const applicationUniversalIdentifier =
+      await this.resolveApplicationUniversalIdentifierOrThrow({
+        applicationId: file.applicationId,
+        workspaceId,
+      });
+
+    return this.readFile({
+      workspaceId,
+      applicationUniversalIdentifier,
+      fileFolder: extractFileFolderFromFileEntityPath(file.path),
+      resourcePath: removeFileFolderFromFileEntityPath(file.path),
+    });
+  }
+
   readFilePrefix(
     params: ResourceIdentifier & { byteCount: number },
   ): Promise<Buffer> {
@@ -1197,7 +1219,7 @@ export class FileStorageService {
       from: {
         workspaceId,
         applicationUniversalIdentifier: sourceApplicationUniversalIdentifier,
-        fileFolder: file.path.split('/')[0] as FileFolder,
+        fileFolder: extractFileFolderFromFileEntityPath(file.path),
         resourcePath: removeFileFolderFromFileEntityPath(file.path),
       },
       to: {

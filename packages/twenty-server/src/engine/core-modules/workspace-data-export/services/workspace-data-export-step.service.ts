@@ -169,7 +169,7 @@ export class WorkspaceDataExportStepService {
         workspaceId,
         exportId,
         state,
-        onPartAdded: () =>
+        onEntryAdded: () =>
           this.workspaceDataExportStateService.set({
             workspaceId,
             exportId,

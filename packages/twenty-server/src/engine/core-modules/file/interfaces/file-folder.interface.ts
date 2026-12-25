@@ -16,6 +16,7 @@ export type FileFolderConfig = {
   ignoreExpirationToken: boolean;
   cacheControl: string | null;
   allowedMimeTypes: readonly string[] | typeof ANY_MIME_TYPE;
+  isIncludedInWorkspaceDataExport: boolean;
 };
 
 export const IMMUTABLE_FILE_CACHE_CONTROL = 'private, max-age=86400, immutable';
@@ -30,80 +31,96 @@ export const fileFolderConfigs: Record<FileFolder, FileFolderConfig> = {
     ignoreExpirationToken: false,
     cacheControl: 'private, no-store',
     allowedMimeTypes: ['text/csv'],
+    isIncludedInWorkspaceDataExport: false,
   },
   [FileFolder.CorePicture]: {
     ignoreExpirationToken: true,
     cacheControl: IMMUTABLE_FILE_CACHE_CONTROL,
     allowedMimeTypes: CORE_PICTURE_MIME_TYPES,
+    isIncludedInWorkspaceDataExport: true,
   },
   [FileFolder.AgentChat]: {
     ignoreExpirationToken: false,
     cacheControl: IMMUTABLE_FILE_CACHE_CONTROL,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: true,
   },
   [FileFolder.BuiltLogicFunction]: {
     ignoreExpirationToken: false,
     cacheControl: null,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: false,
   },
   [FileFolder.BuiltFrontComponent]: {
     ignoreExpirationToken: false,
     cacheControl: IMMUTABLE_FILE_CACHE_CONTROL,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: false,
   },
   [FileFolder.PublicAsset]: {
     ignoreExpirationToken: true,
     cacheControl: PUBLIC_ASSET_CACHE_CONTROL,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: false,
   },
   [FileFolder.Source]: {
     ignoreExpirationToken: false,
     cacheControl: null,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: false,
   },
   [FileFolder.FilesField]: {
     ignoreExpirationToken: false,
     cacheControl: IMMUTABLE_FILE_CACHE_CONTROL,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: true,
   },
   [FileFolder.Dependencies]: {
     ignoreExpirationToken: false,
     cacheControl: null,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: false,
   },
   [FileFolder.Workflow]: {
     ignoreExpirationToken: false,
     cacheControl: IMMUTABLE_FILE_CACHE_CONTROL,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: true,
   },
   [FileFolder.EmailAttachment]: {
     ignoreExpirationToken: false,
     cacheControl: IMMUTABLE_FILE_CACHE_CONTROL,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: true,
   },
   [FileFolder.EmailImage]: {
     ignoreExpirationToken: true,
     cacheControl: IMMUTABLE_FILE_CACHE_CONTROL,
     allowedMimeTypes: EMAIL_IMAGE_MIME_TYPES,
+    isIncludedInWorkspaceDataExport: true,
   },
   [FileFolder.AppTarball]: {
     ignoreExpirationToken: false,
     cacheControl: null,
     allowedMimeTypes: ['application/gzip'],
+    isIncludedInWorkspaceDataExport: false,
   },
   [FileFolder.GeneratedSdkClient]: {
     ignoreExpirationToken: false,
     cacheControl: null,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: false,
   },
   [FileFolder.Dpa]: {
     ignoreExpirationToken: false,
     cacheControl: IMMUTABLE_FILE_CACHE_CONTROL,
     allowedMimeTypes: ANY_MIME_TYPE,
+    isIncludedInWorkspaceDataExport: true,
   },
   [FileFolder.WorkspaceDataExport]: {
     ignoreExpirationToken: false,
     cacheControl: 'private, no-store',
     allowedMimeTypes: ['application/zip', 'text/csv', 'application/json'],
+    isIncludedInWorkspaceDataExport: false,
   },
 };
