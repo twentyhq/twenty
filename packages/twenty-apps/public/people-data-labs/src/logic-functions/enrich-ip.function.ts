@@ -2,7 +2,10 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 
 import { DEFAULT_IP_MIN_CONFIDENCE } from 'src/constants/default-ip-min-confidence';
 import { PDL_IP_CONFIDENCE_VALUES } from 'src/constants/pdl-ip-confidence-values';
-import { PDL_LOGIC_FUNCTION_CONSTANTS } from 'src/constants/universal-identifiers';
+import {
+  PDL_LOGIC_FUNCTION_CONSTANTS,
+  USE_PEOPLE_DATA_LABS_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { enrichIpCore } from 'src/logic-functions/handlers/enrich-ip';
 import {
   type EnrichIpHandlerInput,
@@ -23,6 +26,9 @@ const handler = (input: EnrichIpHandlerInput) =>
 export default defineLogicFunction({
   universalIdentifier: PDL_LOGIC_FUNCTION_CONSTANTS.enrichIp.universalIdentifier,
   name: 'enrich-ip',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_PEOPLE_DATA_LABS_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description:
     'Identify the company behind an IPv4 or IPv6 address with People Data Labs (name, website, industry, size, location). Identifies an organization, never a person.',
   timeoutSeconds: 60,

@@ -5,7 +5,10 @@ import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linke
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
-import { LINKEDIN_FOLLOW_PERSON_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  LINKEDIN_FOLLOW_PERSON_ACTION_UNIVERSAL_IDENTIFIER,
+  USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
 import { getLinkedinActionRecipientOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-or-throw.util';
 import { isUnipileFollowStateError } from 'src/logic-functions/utils/is-unipile-follow-state-error.util';
@@ -68,6 +71,9 @@ export const linkedinFollowPersonActionHandler = async (
 export default defineLogicFunction({
   universalIdentifier: LINKEDIN_FOLLOW_PERSON_ACTION_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-follow-person-action',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description: 'Follows a LinkedIn profile from a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   toolTriggerSettings: {

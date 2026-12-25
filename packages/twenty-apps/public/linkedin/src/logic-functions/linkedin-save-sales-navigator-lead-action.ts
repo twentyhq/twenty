@@ -6,7 +6,10 @@ import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/
 import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SALES_NAVIGATOR_LEAD_LIST_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sales-navigator-lead-list-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
-import { LINKEDIN_SAVE_SALES_NAVIGATOR_LEAD_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  LINKEDIN_SAVE_SALES_NAVIGATOR_LEAD_ACTION_UNIVERSAL_IDENTIFIER,
+  USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
 import { getLinkedinActionRecipientOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-or-throw.util';
 import { getLinkedinSalesListIdOrThrow } from 'src/logic-functions/utils/get-linkedin-sales-list-id-or-throw.util';
@@ -57,6 +60,9 @@ export default defineLogicFunction({
   universalIdentifier:
     LINKEDIN_SAVE_SALES_NAVIGATOR_LEAD_ACTION_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-save-sales-navigator-lead-action',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description:
     'Saves a LinkedIn profile to a Sales Navigator lead list of a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
