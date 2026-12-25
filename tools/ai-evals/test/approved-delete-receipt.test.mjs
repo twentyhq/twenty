@@ -54,6 +54,9 @@ function receipt(change = () => {}, resolver = resolve, sha = revision) {
 }
 
 test('bind a reviewed generic soft delete to the approved concrete tool and its exact returned IDs', () => {
+  const currentRevision =
+    '050e428b904eb2ea36a0af1c921129bf57b3cf897913ca7a48424f1a7c25346e';
+  assert.deepEqual(receipt(undefined, resolve, currentRevision), receipt());
   assert.deepEqual(receipt(), {
     phase: 'operation_completed',
     effect: 'soft_delete',

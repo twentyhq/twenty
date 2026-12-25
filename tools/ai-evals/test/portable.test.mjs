@@ -67,7 +67,11 @@ function finish({ invoke, cli }, dir) {
   assert.equal(published.platformErrors, 3);
   assert.deepEqual(published, readJson(dir, 'public/summary.json'));
   return readLines(dir, 'merged/baseline/results.jsonl').map(
-    ({ latency_s, ...row }) => row,
+    ({ latency_s, attemptClock, ...row }) => {
+      assert.ok(Number.isSafeInteger(attemptClock.startMs));
+      assert.ok(attemptClock.endMs >= attemptClock.startMs);
+      return row;
+    },
   );
 }
 

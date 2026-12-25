@@ -3,6 +3,10 @@ import { readdirSync } from 'node:fs';
 
 import { matchesServedModel } from '../../.claude/hillclimb/_shared/harness.mjs';
 
+import {
+  supplementalRubric,
+  verifySupplementalCase,
+} from './judgment-replay.mjs';
 import { blindActions } from './blind-actions.mjs';
 import {
   RunError,
@@ -206,7 +210,7 @@ export async function merge({ runDir, plan }) {
     const mapping = [];
     const issues = [];
     const cases = new Map(plan.cases.map((entry) => [entry.safeId, entry]));
-    for (const { prompt_id, rep, grade } of rows) {
+    for (const { prompt_id, rep, grade, platform_error } of rows) {
       const { id, shard } = cases.get(prompt_id);
       const source = 'shards/' + shard + '/' + plan.variant;
       const tracePath = 'traces/' + prompt_id + '_rep' + rep + '.json';
@@ -223,11 +227,13 @@ export async function merge({ runDir, plan }) {
         writeJson(runDir, destination + '/' + tracePath, trace);
         if (output !== null)
           writeText(runDir, destination + '/' + reference, output);
-        if (grade.pass === null) {
-          const input = suite.get(id);
-          if (!input?.rubric || typeof input.prompt !== 'string')
+        const input = suite.get(id);
+        const supplemental = !platform_error && verifySupplementalCase(input);
+        if (grade.pass === null || supplemental) {
+          const rubric = supplemental ? supplementalRubric(id) : input.rubric;
+          if (!rubric || typeof input.prompt !== 'string')
             throw new RunError('Missing rubric input');
-          const request = blindRequest(input, trace);
+          const request = blindRequest({ ...input, rubric }, trace);
           requests.push(request);
           mapping.push({ id: request.id, prompt_id, rep });
         }

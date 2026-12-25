@@ -2,7 +2,7 @@
 
 [CI Ask AI Evals](workflows/ci-ai-evals.yaml) runs the approved suite once on
 one disposable Linux machine. Two isolated workers share the work. After both
-finish, a separate judge grades the blind requests. The job summary shows
+finish, GPT-6.3 Astra grades up to 36 answers in five blind rounds using v4. One complete run can make 180 judge requests in addition to the agent calls. The job summary shows
 completed and passed cases, platform errors and reported application tokens.
 A green job means scoring completed, even when some answers failed.
 
@@ -29,8 +29,7 @@ A green job means scoring completed, even when some answers failed.
 ## Handling failures
 
 The workflow permits one run at a time and makes no automatic case retries.
-The six-hour job limit covers setup, execution and grading. A timeout ends
-the entire run. Long experiments should use the portable runner with private
+The six-hour job limit covers setup, execution and grading. A job timeout ends the run. A recorded case timeout remains a failed case in the score. Long experiments should use the portable runner with private
 checkpoint storage.
 Preparation, coverage, grading or publication errors fail the job. The failed
 step identifies the stage. Evaluation logs, snapshots and answers remain

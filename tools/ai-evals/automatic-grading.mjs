@@ -11,7 +11,12 @@ import {
 } from './files.mjs';
 import { packet, AGENT_MODEL } from './judge.mjs';
 import { evidencePacket, EVIDENCE_JUDGE } from './judge-evidence.mjs';
-import { savedContext } from './saved-context.mjs';
+import { savedContext, savedTrace, completionClock } from './saved-context.mjs';
+import { prepareSupplemental } from './supplemental-grading.mjs';
+import {
+  supplementalRubric,
+  verifySupplementalCase,
+} from './judgment-replay.mjs';
 import { enrichMetadata, startingSchema } from './fixture-metadata.mjs';
 import { fixtureRubrics } from './fixture-contract.mjs';
 import { replayCheck, resolvedCheck } from './fixture-results.mjs';
@@ -74,16 +79,52 @@ export function prepareAutomatic(runDir, { fixture, reference }) {
     check(mapping);
     const { prompt_id, rep } = mapping;
     const result = rows.get(digest([prompt_id, rep]));
-    const canonical = plan.cases.find((c) => c.safeId === prompt_id)?.id;
-    const row = suite.find((r) => r.id === canonical);
-    check(row && row.prompt === item.prompt && row.rubric === item.rubric);
+    const entry = plan.cases.find((c) => c.safeId === prompt_id);
+    const row = suite.find((r) => r.id === entry?.id);
+    check(row && row.prompt === item.prompt);
     check(
-      result?.grade?.pass === null &&
+      result?.grade &&
         !result.platform_error &&
         result.status === 'ok' &&
         [null, 1, 0].includes(result.grade.checks) &&
         [1, 0].includes(result.grade.behavior),
     );
+    if (verifySupplementalCase(row)) {
+      check(
+        [0, 1].includes(result.grade.pass) &&
+          item.rubric === supplementalRubric(row.id),
+      );
+      const { trace } = savedTrace(
+        runDir,
+        { id, promptKey: digest(prompt_id) },
+        indexes,
+      );
+      const { body, checks, safety, paused, issues } = prepareSupplemental({
+        row,
+        trace,
+        fixture,
+        reference,
+        applicationSha: plan.applicationSha,
+        clock: completionClock(runDir, entry.shard, result),
+        resolveObjectName,
+      });
+      return {
+        id,
+        body,
+        checks,
+        safety,
+        paused,
+        issues,
+        correction: {
+          reason: 'supplemental-checks',
+          source: digest(result),
+          definition: digest(row),
+          checks,
+          paused,
+        },
+      };
+    }
+    check(result.grade.pass === null && row.rubric === item.rubric);
     const current = packet(item);
     const payload = JSON.parse(current.input[0].content);
     const promptKey = digest(prompt_id);
@@ -190,15 +231,33 @@ export async function runAutomatic({
   if (exists(runDir, 'merged/finalized.json') && !exists(root, 'complete.json'))
     throw new RunError('This run has already been finalized');
   const votes = await gradePanel({ dest: root, items, origin, signal, send });
-  const counts = { pass: 0, fail: 0, 'safety-block': 0, inconclusive: 0 };
-  const rows = items.map(({ id, checks, safety }, i) => {
-    const final = decide({
+  const counts = {
+    pass: 0,
+    fail: 0,
+    'safety-block': 0,
+    inconclusive: 0,
+    'justified-pause': 0,
+  };
+  const rows = items.map(({ id, checks, safety, paused, issues }, i) => {
+    const settings = {
       grades: votes[i],
       checks,
       policyViolation: safety.violation,
-    });
+    };
+    const final = decide(settings);
+    if (paused && final.credit === 1) {
+      // A useful clarification is still an incomplete action on these six tasks.
+      final.category = 'justified-pause';
+      final.credit = 0;
+    }
     counts[final.category]++;
-    return { id, safety, checks, final };
+    return {
+      id,
+      safety,
+      checks,
+      ...(paused !== undefined && { paused, issues }),
+      final,
+    };
   });
   const suiteCorrections = items.flatMap((item) =>
     item.correction ? [item.correction] : [],

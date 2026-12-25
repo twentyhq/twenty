@@ -77,13 +77,22 @@ export function openJournal(root, plan, shard) {
       if (!expected.has(slot) || results.has(slot) || current)
         throw new RunError('Attempt already started or outside plan');
       this.checkBudget();
-      current = { hash: plan.hash, prompt_id, rep, attempt_id: randomUUID() };
+      current = {
+        hash: plan.hash,
+        prompt_id,
+        rep,
+        attempt_id: randomUUID(),
+        startMs: Date.now(),
+      };
       save(current);
     },
     success(row, run) {
       const entry = {
         ...current,
-        row,
+        row: {
+          ...row,
+          attemptClock: { startMs: current.startMs, endMs: Date.now() },
+        },
         trace: run.transcript,
         output: run.output,
       };

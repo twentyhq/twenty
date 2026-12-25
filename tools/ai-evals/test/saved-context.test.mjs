@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { actionFacts, savedContext } from '../saved-context.mjs';
+import {
+  actionFacts,
+  completionClock,
+  savedContext,
+} from '../saved-context.mjs';
 import { blindActions } from '../blind-actions.mjs';
 import { digest, writeText, writeJson, RunError } from '../files.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -228,4 +232,25 @@ test('read explicit zero from structured workflow summaries, never infer it on m
   assert.equal(rows[0].runsReturned, 0);
   assert.equal(rows[1], null);
   assert.equal(rows[2], null);
+});
+
+test('use the recorded attempt date if its shard spans midnight', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'date-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const midnight = Date.UTC(2026, 0, 2);
+  const startMs = midnight - 1500,
+    endMs = midnight + 1500;
+  writeJson(root, 'shards/1/clock.json', { startMs, endMs });
+  assert.deepEqual(
+    completionClock(root, 1, { attemptClock: { startMs: midnight, endMs } }),
+    { timeZone: 'UTC', date: '2026-01-02' },
+  );
+  assert.throws(() => completionClock(root, 1, {}), RunError);
+  assert.throws(
+    () =>
+      completionClock(root, 1, {
+        attemptClock: { startMs: midnight, endMs: endMs + 1 },
+      }),
+    RunError,
+  );
 });

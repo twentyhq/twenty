@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { digest, readJson, RunError, writeJson } from './files.mjs';
 import { reviewedRecordToolRevision } from './verified-actions.mjs';
+import { captureSupplementalReference } from './supplemental-reference.mjs';
 import { recoveryReference } from './recovery-reference.mjs';
 
 const APPLE_WORKSPACE = '20202020-1c25-4d02-bf25-6aeccf7ea419';
@@ -162,6 +163,7 @@ export async function captureBaseline(runDir, serverDir, dest) {
       snapshotSha,
       recordToolSha,
       ...inspectBaseline(query, schema, cases),
+      supplemental: captureSupplementalReference(query, schema),
     };
     const reference = recoveryReference(
       query,

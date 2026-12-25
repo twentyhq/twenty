@@ -13,6 +13,7 @@ import {
   TASK_VIEW,
   captureBaseline,
 } from './fixture-baseline.mjs';
+import { verifySupplementalCase } from './judgment-replay.mjs';
 import { ROUNDS } from './grade-panel.mjs';
 import { EVIDENCE_JUDGE } from './judge-evidence.mjs';
 import { AGENT_MODEL } from './judge.mjs';
@@ -71,6 +72,12 @@ async function setup(runDir, options, serverDir) {
     )
   )
     throw new RunError('Missing required rubric');
+  const supplemental = cases.filter(verifySupplementalCase);
+  if (
+    supplemental.length !== 6 ||
+    cases.filter((row) => row.rubric).length !== 30
+  )
+    throw new RunError('Unexpected rubric coverage');
   for (const row of cases) if (row.rubric) outcomeFor(row);
   const seedRunDir = options['seed-run'] && privatePath(options['seed-run']);
   const config = {
@@ -106,6 +113,8 @@ async function setup(runDir, options, serverDir) {
     signal: controller.signal,
   });
   const plan = await planRun(runDir, 2, 1);
+  // Reject incompatible seed data before sending any paid requests.
+  await captureBaseline(runDir, serverDir, privateDir(runDir, 'preflight'));
   return { planned: plan.caseCount, shards: plan.shards, judge: plan.judge };
 }
 

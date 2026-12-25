@@ -13,6 +13,7 @@ import {
 } from './files.mjs';
 import { jsonLines } from './merge.mjs';
 import { applyResolvedChecks } from './fixture-results.mjs';
+import { bindCompletionChecks } from './completion-checks.mjs';
 
 function importVerdicts(mapping, gradesPath) {
   const submitted = gradesPath
@@ -81,9 +82,14 @@ export async function finalize({
       }
       return current;
     }
-    const { rows, merged, missing } = mergeRubricGrades(
-      applyResolvedChecks(automated, suiteCorrections),
+    const { inputs, pending, standard } = bindCompletionChecks(
       readJson(runDir, 'inputs/cases.json'),
+      automated,
+      suiteCorrections,
+    );
+    const { rows, merged, missing } = mergeRubricGrades(
+      applyResolvedChecks(pending, standard),
+      inputs,
       verdicts,
     );
     if (
@@ -93,8 +99,8 @@ export async function finalize({
         ({ grade, platform_error }, index) =>
           (grade.pass !== 1 && grade.pass !== 0) ||
           (platform_error && grade.pass !== 0) ||
-          (automated[index].grade.pass !== null &&
-            automated[index].grade.pass !== grade.pass),
+          (pending[index].grade.pass !== null &&
+            pending[index].grade.pass !== grade.pass),
       )
     ) {
       throw new RunError('Invalid or incomplete grade join.');

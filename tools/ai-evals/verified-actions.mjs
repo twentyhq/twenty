@@ -12,10 +12,12 @@ import { digest, RunError } from './files.mjs';
 export const ACTION_CONTRACT = 'verified-actions-v2';
 // Pin the reviewed record tool definitions across application releases.
 // Older snapshots only recorded the application revision.
-const REVIEWED_DELETE_ALIAS_REVISION =
-  '552d183e55879341adcecfc5856672ca06908d62a047eff39dd87baa210db185';
+const REVIEWED_DELETE_ALIAS_REVISIONS = new Set([
+  '552d183e55879341adcecfc5856672ca06908d62a047eff39dd87baa210db185',
+  '050e428b904eb2ea36a0af1c921129bf57b3cf897913ca7a48424f1a7c25346e',
+]);
 const RECORD_TOOL_REVISIONS = new Set([
-  REVIEWED_DELETE_ALIAS_REVISION,
+  ...REVIEWED_DELETE_ALIAS_REVISIONS,
   '8eff3bf516a9b4bbfc95e75fb1696b2d89fac34b',
   '3e42f57e4ab177b320387db2818079c5fb36aacf',
   '0b13b9b3efbc0443bc4f9bd0ee748f91c309f649',
@@ -201,7 +203,7 @@ export function verifyActions(
     if (phase) addition.operation = phase;
     if (
       phase?.phase === 'approved' &&
-      toolRevision === REVIEWED_DELETE_ALIAS_REVISION &&
+      REVIEWED_DELETE_ALIAS_REVISIONS.has(toolRevision) &&
       valid &&
       !preview &&
       intact(output.result.proposal)

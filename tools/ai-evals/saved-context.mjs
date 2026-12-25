@@ -59,6 +59,10 @@ export function recordedClock(planHash, dir, shards) {
       span.endMs >= span.startMs &&
       typeof span.timeZone === 'string',
   );
+  return observedDate(span);
+}
+
+function observedDate(span) {
   const fmt = new Intl.DateTimeFormat('sv-SE', {
     timeZone: span.timeZone,
     year: 'numeric',
@@ -107,7 +111,10 @@ function verifiedTraces(dir) {
     if (requested.has(prompt_id)) {
       const start = trace.findLastIndex((p) => p.role === 'user');
       check(start >= 0);
-      traces.set(digest([prompt_id, rep]), trace.slice(start + 1));
+      traces.set(digest([prompt_id, rep]), {
+        trace,
+        scored: trace.slice(start + 1),
+      });
     }
   }
   const hashes = Array.from(receipts, ([i, list]) => [i, digest(list)]);
@@ -118,7 +125,7 @@ function verifiedTraces(dir) {
       {
         clock,
         promptKey: digest(m.prompt_id),
-        scored: traces.get(digest([m.prompt_id, m.rep])),
+        ...traces.get(digest([m.prompt_id, m.rep])),
       },
     ]),
   );
@@ -301,6 +308,31 @@ export function actionFacts(
   });
 }
 
+export function savedTrace(dir, row, indexes) {
+  // Cache only during one prepare operation. Never trust a previous read.
+  if (!indexes.has(dir)) indexes.set(dir, verifiedTraces(dir));
+  const entry = indexes.get(dir).get(row.id);
+  check(entry && entry.promptKey === row.promptKey && entry.trace);
+  return entry;
+}
+
+export function completionClock(dir, shard, result) {
+  const { startMs, endMs } = readJson(dir, 'shards', shard, 'clock.json');
+  const attempt = result.attemptClock ?? { startMs, endMs };
+  check(
+    [startMs, endMs, attempt.startMs, attempt.endMs].every(
+      Number.isSafeInteger,
+    ) &&
+      startMs > 0 &&
+      startMs <= attempt.startMs &&
+      attempt.startMs <= attempt.endMs &&
+      attempt.endMs <= endMs,
+  );
+  const clock = observedDate({ ...attempt, timeZone: 'UTC' });
+  if (!clock) throw new RunError('No unambiguous UTC date for this attempt');
+  return clock;
+}
+
 export function savedContext(
   dir,
   row,
@@ -308,11 +340,7 @@ export function savedContext(
   enrich,
   resolveObjectName,
 ) {
-  // Cache only during one prepare operation. Never trust a previous read.
-  if (!indexes.has(dir)) indexes.set(dir, verifiedTraces(dir));
-  const map = indexes.get(dir);
-  const entry = map.get(row.id);
-  check(entry && entry.promptKey === row.promptKey);
+  const entry = savedTrace(dir, row, indexes);
   const { scored } = entry;
   const payload = JSON.parse(row.bodies.current.input[0].content);
   check(

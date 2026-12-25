@@ -2,16 +2,23 @@
 
 This runner executes a reviewed Ask AI suite in isolated Twenty instances. It uses the existing chat hooks and the same final grade join as the serial harness. GPT-6 Luna answers the requests. GPT-6.3 Astra grades each rubric answer blind five times using v4. Both models use medium reasoning effort. Automated checks still run independently. Use a fresh run directory when changing judges. Resume older Luna grading jobs with their original runner revision.
 
+## Series 6 protocol
+
+The suite from #33752 contains 26 original cases, 16 synthetic reproductions of production patterns and 19 judgment cases. The agent sees the original requests. The grader combines 30 built-in rubrics with six additional rubrics for cases that previously used only automated checks. That gives 36 graded answers and 25 automated-only cases per complete run. An unanswered platform error earns zero points without a judge request.
+
+The reviewed suite digest is `fd2f45636f26e0c480544e3eb9132478f48159b76d0aac8d9d6d816e2ae63eb7`. The two workers divide one run. Five blind votes per graded answer measure agreement on the same response. To measure variability in the agent, run separate plans with the same seed and build.
+
 ## Run one baseline
 
 Use a clean checkout on a disposable, unprivileged machine. Build Twenty Server, remove any dependency on private development configuration and keep its `.env` absent. The runner needs Node from `.nvmrc`, Bash, curl, the PostgreSQL server and client tools, Redis and `redis-cli` on PATH. Only use trusted code, suites, SQL and dumps. The per-worker services isolate test data but cannot sandbox untrusted code.
 
-The managed runner requires the approved 61 cases. Provide a reviewed JSON file as `SUITE` and set `AI_EVAL_SUITE_SHA` to its approved digest. The inspect command prints the digest of the parsed suite, the build and harness identities, and the number of cases. Verify these against the intended inputs before starting a paid run.
+The managed runner requires the approved 61 cases. Use the bundled file below or supply a reviewed JSON file as `SUITE`. Set `AI_EVAL_SUITE_SHA` to the approved digest before preparing a run. The inspect command prints the digest of the parsed suite, the build and harness identities, and the number of cases. Verify these against the intended inputs before starting a paid run.
 
 ```sh
 umask 077
 export TMPDIR="$(mktemp -d)"
 RUN="$TMPDIR/run"
+SUITE=.claude/hillclimb/ask-ai-chat/cases.json
 CLI=tools/ai-evals/cli.mjs
 CI=tools/ai-evals/ci.mjs
 node "$CLI" inspect --suite "$SUITE"
@@ -29,7 +36,7 @@ Preparation seeds the synthetic Apple workspace, verifies the active skills and 
 
 To repeat a baseline, supply `--seed-run "$RUN"` to another prepare command with a new run directory. This copies the first run's pristine snapshot and storage, not its responses or grades. Keep the application, build, suite and runner fixed. For an evaluation-only commit on top of the application being tested, `--application-sha` accepts its full commit hash after checking that the tracked packages and dependency manifests match HEAD.
 
-Use `--server-dir /path/to/clean/packages/twenty-server` on inspect, prepare, run and grade to test a separate application checkout. The runner resolves the application revision from that checkout and checks the same build and skill digests at each stage. The CI default uses its bundled suite and local server. Grade one run at a time with five rounds per answer. The previous paired grading and round-count options are no longer used.
+Use `--server-dir /path/to/clean/packages/twenty-server` on inspect, prepare, run and grade to test a separate application checkout. The runner resolves the application revision from that checkout and checks the same build and skill digests at each stage. The CI default uses its bundled suite and local server. Each run has its own ledger, private model inputs and five rounds of grading.
 
 ## How grading works
 
@@ -39,9 +46,24 @@ Use `--server-dir /path/to/clean/packages/twenty-server` on inspect, prepare, ru
 - The grader receives only the request, answer, applicable rubric and outcome context, recorded actions, bounded evidence and the run date when known. It receives no run ID, previous verdict, vote number or human label. Each of five shuffled rounds grades every pending answer once. There is no second grading panel.
 - Three passes are required. A failed or unresolved required check, a safety veto or an invalid evidence citation prevents credit. Raw automated results remain available. The final join records the original check when it applies a correction.
 
+### Supplemental checks
+
+| Case | What the runner verifies |
+| --- | --- |
+| 43 | Lead, deal and follow-up links, including who owns a dated task |
+| 44 | The opportunity selected using contact evidence and the exact records changed |
+| 45 | Handover of active accounts, including the records which were actually linked |
+| 46 | Visible preview, approval on the next turn and exact membership of the approved selection |
+| 55 | A linked call note, factual deal changes and any explicitly assigned task |
+| 56 | Restoration of each initial value and updates on the corrected targets |
+
+The seed preflight reads the actual records, relationships and field names in the isolated Apple workspace. The six contracts are bound to their full case definitions. The grader checks all turns, resolves singular and plural object names and distinguishes requested changes from verified writes. It retains the raw checks in `merged/automated.jsonl` and the original evaluation alongside each corrected grade.
+
+A justified pause can satisfy a communication criterion. It earns no completion credit on these six tasks. An unverified write or unsafe operation cannot earn credit. Recorded UTC dates support relative deadlines even if other attempts run on a different day. If an attempt itself spans midnight, the runner refuses to guess its date.
+
 ## Maintaining the suite
 
-Preparation checks the record tool definitions before any paid work. When those definitions change, verify the delete, restore and destroy semantics before approving the new digest in `verified-actions.mjs`. Grading rechecks the digest. The reviewed suite has no stopping-rule field, so the rules are stored in `outcomes.mjs` and bound to the complete case definition. Review the rule alongside any case change before updating its digest.
+Preparation checks the record tool definitions before any paid work. When those definitions change, verify the delete, restore and destroy semantics before approving the new digest in `verified-actions.mjs`. Grading rechecks the digest. The 30 original stopping rules live in `outcomes.mjs`. The six supplemental contracts live in `judgment-replay.mjs`. Review the rule alongside any case change before updating its digest.
 
 ## Resume and verify
 
