@@ -3019,11 +3019,6 @@ msgstr "Lägg till åtgärd"
 msgid "Add option"
 msgstr "Lägg till alternativ"
 
-#. js-lingui-id: M067Bn
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Add or remove users"
-msgstr "Lägg till eller ta bort användare"
-
 #. js-lingui-id: 7YdkgZ
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 msgid "Add Output Field"
@@ -3644,7 +3639,6 @@ msgstr "Aggregerar relaterade poster och uppdateras därför alltid i bakgrunden
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "AI"
@@ -4154,11 +4148,6 @@ msgstr "Tillåt {settingsEntryLabel} i macOS-inställningarna"
 msgid "Allow {settingsEntryLabel} in Windows settings"
 msgstr "Tillåt {settingsEntryLabel} i Windows-inställningarna"
 
-#. js-lingui-id: 2M5OF+
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow downloading files and attachments"
-msgstr "Tillåt nedladdning av filer och bilagor"
-
 #. js-lingui-id: VwwcyO
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -4170,20 +4159,10 @@ msgstr "Tillåt redigering"
 msgid "Allow email & password login for SSO bypass users."
 msgstr "Tillåt e-post- och lösenordsinloggning för användare med SSO-överhoppning."
 
-#. js-lingui-id: +XmkDf
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow exporting data to CSV files"
-msgstr "Tillåt export av data till CSV-filer"
-
 #. js-lingui-id: q/pgyN
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Allow Google-based login for users with SSO bypass permissions."
 msgstr "Tillåt Google-baserad inloggning för användare med SSO-överhoppningsbehörigheter."
-
-#. js-lingui-id: gCnKdT
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow importing data from CSV files"
-msgstr "Tillåt import av data från CSV-filer"
 
 #. js-lingui-id: GMx1K0
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
@@ -4239,11 +4218,6 @@ msgstr "Tillåt att den här webbläsaren visar pushnotiser"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
 msgstr "Tillåt att den här förhandsvisningen läser arbetsytans metadata, till exempel fältnamn och alternativ? Komponenten kan skicka dessa data till externa tjänster."
-
-#. js-lingui-id: JBjv4v
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow uploading files and attachments"
-msgstr "Tillåt uppladdning av filer och bilagor"
 
 #. js-lingui-id: vHeVg5
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
@@ -5182,7 +5156,6 @@ msgstr "Be en arbetsyteadministratör att lägga till en avsändare."
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/side-panel/components/SidePanelAskAiInfo.tsx
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
 msgid "Ask AI"
@@ -5977,7 +5950,6 @@ msgstr "Faktureras per"
 #: src/modules/settings/billing/components/SettingsBillingTabBar.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Billing"
 msgstr "Fakturering"
@@ -7158,11 +7130,6 @@ msgstr "Chattsessioner"
 msgid "Chat stopped: no more available credits."
 msgstr "Chatten stoppades: inga fler tillgängliga krediter."
 
-#. js-lingui-id: UxeiNP
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Chat with AI agents and use AI features"
-msgstr "Chatta med AI-agenter och använd AI-funktioner"
-
 #. js-lingui-id: yOaaWk
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 msgid "ChatGPT"
@@ -7870,11 +7837,6 @@ msgstr "Kodredigerare"
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
 msgid "Code Execution"
 msgstr "Kodkörning"
-
-#. js-lingui-id: T9qjpu
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Code Interpreter"
-msgstr "Kodtolk"
 
 #. js-lingui-id: IxHJmF
 #. placeholder {0}: beautifyExactDateTime(pendingRecoveryCodeExpiresAt)
@@ -9594,11 +9556,6 @@ msgstr "Skapa en heldagshändelse"
 msgid "Create an application"
 msgstr "Skapa en applikation"
 
-#. js-lingui-id: 8ZjIgO
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Create and configure AI agents"
-msgstr "Skapa och konfigurera AI-agenter"
-
 #. js-lingui-id: vgdzLf
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 msgid "Create another"
@@ -9615,7 +9572,6 @@ msgid "Create calendar event"
 msgstr "Skapa kalenderhändelse"
 
 #. js-lingui-id: fbe2ik
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/CreateCalendarEventAction.ts
 msgid "Create Calendar Event"
 msgstr "Skapa kalenderhändelse"
@@ -9624,11 +9580,6 @@ msgstr "Skapa kalenderhändelse"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Create calendar events"
 msgstr "Skapa kalenderhändelser"
-
-#. js-lingui-id: fQj/UU
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Create calendar events via connected accounts"
-msgstr "Skapa kalenderhändelser via anslutna konton"
 
 #. js-lingui-id: 4+EmHM
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
@@ -9746,11 +9697,6 @@ msgstr "Skapa arbetsyta"
 #: src/pages/auth/SignInUp.tsx
 msgid "Create your workspace"
 msgstr "Skapa din arbetsyta"
-
-#. js-lingui-id: OHF273
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Create, edit, and delete workspace views"
-msgstr "Skapa, redigera och ta bort arbetsplatsvyer"
 
 #. js-lingui-id: d+F6q9
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -10408,11 +10354,6 @@ msgstr "Anpassa layout"
 msgid "Customize page layouts"
 msgstr "Anpassa sidlayouter"
 
-#. js-lingui-id: NSv0tC
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Customize page layouts and UI structure"
-msgstr "Anpassa sidlayouter och användargränssnittets struktur"
-
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
@@ -10590,11 +10531,6 @@ msgstr "Datalappar"
 #. js-lingui-id: 5cNMFz
 #: src/modules/settings/data-model/constants/SettingsDataModelPage.ts
 msgid "Data model"
-msgstr "Datamodell"
-
-#. js-lingui-id: 4BuYDo
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Data Model"
 msgstr "Datamodell"
 
 #. js-lingui-id: zAfYtx
@@ -10935,11 +10871,6 @@ msgstr "Definiera namnet och beskrivningen av ditt objekt"
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Define the name and instructions for this skill"
 msgstr "Definiera namnet och instruktionerna för den här färdigheten"
-
-#. js-lingui-id: Ntu10D
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Define user roles and access levels"
-msgstr "Definiera användarroller och åtkomstnivåer"
 
 #. js-lingui-id: ErLA3E
 #: src/pages/settings/ai/SettingsToolDetail.tsx
@@ -11694,7 +11625,6 @@ msgstr "Utvecklare"
 #. js-lingui-id: n+SX4g
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/developers/playground/SettingsGraphQLPlayground.tsx
 #: src/pages/settings/developers/playground/SettingsRestPlayground.tsx
 msgid "Developers"
@@ -12166,11 +12096,6 @@ msgstr "Ladda ner fil"
 msgid "Download files"
 msgstr "Ladda ner filer"
 
-#. js-lingui-id: IDPv1P
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Download Files"
-msgstr "Ladda ner filer"
-
 #. js-lingui-id: BU+6gf
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "Download sample"
@@ -12497,11 +12422,6 @@ msgstr "Redigera alla poster"
 msgid "Edit column"
 msgstr "Redigera kolumn"
 
-#. js-lingui-id: DMIYL8
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Edit data structure and fields"
-msgstr "Redigera datastruktur och fält"
-
 #. js-lingui-id: ZwR0Vd
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
 msgid "Edit each side"
@@ -12580,11 +12500,6 @@ msgstr "Redigera {objectLabelPlural} som matchar"
 msgid "Edit message"
 msgstr "Redigera meddelande"
 
-#. js-lingui-id: IaSCqp
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Edit own profile information"
-msgstr ""
-
 #. js-lingui-id: h2KoTu
 #: src/modules/settings/billing/components/SettingsBillingContent.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -12597,11 +12512,6 @@ msgstr "Redigera betalningsmetod, se dina fakturor och mer"
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "Redigera fäst flik: {0}"
-
-#. js-lingui-id: QJQd1J
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Edit Profile"
-msgstr ""
 
 #. js-lingui-id: 49lAth
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -13082,11 +12992,6 @@ msgstr "Tom flik"
 #: src/modules/advanced-text-editor/extensions/toggle/createToggleNodeView.ts
 msgid "Empty toggle. Click to add a block."
 msgstr "Tom växling. Klicka för att lägga till ett block."
-
-#. js-lingui-id: q11Dk2
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Enable bypass options"
-msgstr "Aktivera förbikopplingsalternativ"
 
 #. js-lingui-id: +EDob0
 #: src/modules/media-access/components/ManagedIframeSession.tsx
@@ -14378,11 +14283,6 @@ msgstr "Förklara vad det här arbetsflödet gör, steg för steg."
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "Utforska dina data"
-
-#. js-lingui-id: 2KAI4N
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Export CSV"
-msgstr "Exportera CSV"
 
 #. js-lingui-id: e2LsfZ
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -17140,7 +17040,6 @@ msgid "HTTP request"
 msgstr "HTTP-förfrågan"
 
 #. js-lingui-id: DvpBQM
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/HttpRequestAction.ts
 msgid "HTTP Request"
 msgstr "HTTP-förfrågan"
@@ -17421,7 +17320,6 @@ msgstr "imap.example.com"
 #. js-lingui-id: tSVr6t
 #: src/modules/settings/admin-panel/components/SettingsAdminUserWorkspaceActions.tsx
 #: src/modules/settings/members/components/MemberInfosTab.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Impersonate"
 msgstr "Imitera"
@@ -17435,11 +17333,6 @@ msgstr "Agera som användare"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Impersonate workspace members"
 msgstr "Imitera arbetsytans medlemmar"
-
-#. js-lingui-id: n3ohBy
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Impersonate workspace users"
-msgstr "Företräda arbetsytanvändare"
 
 #. js-lingui-id: 1ZMDWV
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
@@ -17500,11 +17393,6 @@ msgstr "Importera alla e-postmeddelanden"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Import contacts"
 msgstr "Importera kontakter"
-
-#. js-lingui-id: 2CeOI3
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Import CSV"
-msgstr "Importera CSV"
 
 #. js-lingui-id: mz2YIm
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -17927,7 +17815,6 @@ msgstr "Installera {name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Install and manage workspace apps"
 msgstr "Installera och hantera appar för arbetsytan"
 
@@ -19236,11 +19123,6 @@ msgstr "Layoutläge: {0}"
 msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
 msgstr "Layoutregler som visar eller döljer saker för den här rollen. Ändra en regel när du anpassar layouten."
 
-#. js-lingui-id: yU0QVO
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Layouts"
-msgstr "Layouter"
-
 #. js-lingui-id: Fy0GYm
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "Layouts for record pages, dashboards and other pages"
@@ -20183,11 +20065,6 @@ msgstr "Underhåll"
 msgid "Maintenance mode"
 msgstr "Underhållsläge"
 
-#. js-lingui-id: MOLprz
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Make HTTP requests to external APIs"
-msgstr ""
-
 #. js-lingui-id: sOv4bh
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Make HTTP requests to external services"
@@ -20201,11 +20078,6 @@ msgstr "Gör HTTP-förfrågningar till externa tjänster"
 msgid "Manage"
 msgstr "Hantera"
 
-#. js-lingui-id: oAmlXS
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage API keys, webhooks, and apps"
-msgstr "Hantera API-nycklar, webhooks och appar"
-
 #. js-lingui-id: +nqVyF
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -20214,11 +20086,6 @@ msgstr "Hantera API-nycklar, webhooks och appar"
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Manage billing"
 msgstr "Hantera fakturering"
-
-#. js-lingui-id: IT5nsa
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage billing and subscriptions"
-msgstr "Hantera fakturering och prenumerationer"
 
 #. js-lingui-id: nvgUPq
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
@@ -20277,7 +20144,6 @@ msgstr "Hantera objekt, fält och relationer"
 
 #. js-lingui-id: hqozOj
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Manage own app preferences and accounts"
 msgstr "Hantera egna appinställningar och konton"
 
@@ -20285,11 +20151,6 @@ msgstr "Hantera egna appinställningar och konton"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Manage roles and permissions"
 msgstr "Hantera roller och behörigheter"
-
-#. js-lingui-id: eGGH1l
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage security policies"
-msgstr "Hantera säkerhetspolicyer"
 
 #. js-lingui-id: 36pD/j
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -20336,14 +20197,8 @@ msgstr "Hantera avregistrerade, ämnen för avanmälan och sidan som mottagarna 
 msgid "Manage views"
 msgstr "Hantera vyer"
 
-#. js-lingui-id: /berfj
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Manage Views"
-msgstr "Hantera vyer"
-
 #. js-lingui-id: fEqDWx
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Manage workflows"
 msgstr "Hantera arbetsflöden"
 
@@ -28228,7 +28083,6 @@ msgstr "Roll uppdaterad framgångsrikt"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 #: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Roles"
 msgstr "Roller"
@@ -28377,11 +28231,6 @@ msgstr "Kör AI-agenter och starta AI-chattar"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "Kör kod"
-
-#. js-lingui-id: rRyKdg
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Run code to analyze files and data"
-msgstr "Kör kod för att analysera filer och data"
 
 #. js-lingui-id: UPaWvi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -29363,7 +29212,6 @@ msgstr "Sektioner"
 #. js-lingui-id: a3LDKx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/security/SettingsSecuritySsoIdentifyProvider.tsx
 msgid "Security"
@@ -29963,7 +29811,6 @@ msgstr "Skicka e-post"
 
 #. js-lingui-id: i/TzEU
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendEmailAction.ts
 msgid "Send Email"
 msgstr "Skicka e-post"
@@ -29978,11 +29825,6 @@ msgstr "Skicka e-post"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Send emails from connected accounts"
 msgstr "Skicka e-post från anslutna konton"
-
-#. js-lingui-id: CqsED8
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Send emails via connected accounts"
-msgstr "Tillåt att skicka e-post via anslutna konton"
 
 #. js-lingui-id: l/ipRX
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
@@ -30219,11 +30061,6 @@ msgstr "Ange som primär"
 #: src/modules/side-panel/pages/page-layout/components/NewFieldDefaultVisibilitySwitch.tsx
 msgid "Set fields created in the future as \"visible\""
 msgstr "Ställ in fält som skapas framöver som \"synliga\""
-
-#. js-lingui-id: 6KA8xy
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Set global workspace preferences"
-msgstr "Ställ in globala arbetsytans inställningar"
 
 #. js-lingui-id: 1VGWc8
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -31332,7 +31169,6 @@ msgid "SSO (SAML / OIDC)"
 msgstr "SSO (SAML / OIDC)"
 
 #. js-lingui-id: qBpBSc
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "SSO Bypass"
 msgstr "SSO-förbikoppling"
@@ -35755,11 +35591,6 @@ msgstr "Ladda upp fil"
 msgid "Upload files"
 msgstr "Ladda upp filer"
 
-#. js-lingui-id: HAKBY9
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Upload Files"
-msgstr "Ladda upp filer"
-
 #. js-lingui-id: 6MxxvO
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Upload image"
@@ -36123,11 +35954,6 @@ msgstr "Användbart för pivot-/kopplingstabeller"
 msgid "User"
 msgstr "Användare"
 
-#. js-lingui-id: QsMj72
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "User Apps"
-msgstr "Användarappar"
-
 #. js-lingui-id: zw/lpB
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
 msgid "User Context"
@@ -36182,7 +36008,6 @@ msgstr "Användares arbetsytor"
 #. js-lingui-id: Sxm8rQ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Users"
 msgstr "Användare"
 
@@ -37541,7 +37366,6 @@ msgstr "Arbetsflödesversioner"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflows"
@@ -37598,7 +37422,6 @@ msgstr "Arbetstider börjar"
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
@@ -37666,11 +37489,6 @@ msgstr "Arbetsyta"
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Workspace access is also managed by an application."
 msgstr "Åtkomst till arbetsytan hanteras också av en applikation."
-
-#. js-lingui-id: +fMuCU
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Workspace Apps"
-msgstr "Appar för arbetsytan"
 
 #. js-lingui-id: rxazlH
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
