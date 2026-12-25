@@ -6,7 +6,7 @@ export const buildTeamsMessageActivity = ({
   ...content
 }: Pick<
   TeamsActivity,
-  'text' | 'entities' | 'suggestedActions' | 'textFormat'
+  'text' | 'attachments' | 'entities' | 'suggestedActions' | 'textFormat'
 >): TeamsActivity => ({
   type: 'message',
   textFormat,

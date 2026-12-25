@@ -9,8 +9,6 @@ describe('on-meeting-horizon-reached', () => {
       pattern: '0 0 * * *',
       spreadMs: 24 * 60 * 60 * 1000,
     });
-    expect(
-      onMeetingHorizonReached.config.databaseEventTriggerSettings,
-    ).toBeUndefined();
+    expect(onMeetingHorizonReached.config.eventTriggerSettings).toBeUndefined();
   });
 });

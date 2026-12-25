@@ -163,22 +163,21 @@ export const buildWorkflowManifestInverseReferenceResolvers = (
 
   // The scope already names objects and fields by universal identifier, but only exported ones can be applied
   const checkAiRunScopeReferences = (
-    scope:
-      | Pick<AiRunScope, 'objectPermissions' | 'fieldPermissions'>
-      | null
-      | undefined,
+    scope: Pick<AiRunScope, 'recordsPermissions'> | null | undefined,
   ): void => {
-    for (const { objectUniversalIdentifier } of scope?.objectPermissions ??
-      []) {
-      exportedObjectUniversalIdentifier(objectUniversalIdentifier);
-    }
-
     for (const {
       objectUniversalIdentifier,
-      fieldUniversalIdentifier,
-    } of scope?.fieldPermissions ?? []) {
+      unreadableFields = [],
+      uneditableFields = [],
+    } of scope?.recordsPermissions?.objects ?? []) {
       exportedObjectUniversalIdentifier(objectUniversalIdentifier);
-      exportedFieldUniversalIdentifier(fieldUniversalIdentifier);
+
+      for (const fieldUniversalIdentifier of [
+        ...unreadableFields,
+        ...uneditableFields,
+      ]) {
+        exportedFieldUniversalIdentifier(fieldUniversalIdentifier);
+      }
     }
   };
 

@@ -1,6 +1,7 @@
 import { getMockedDateWithOffset } from '~/testing/utils/getMockedDateWithOffset';
 import { type CurrentUserWorkspace } from '@/auth/states/currentUserWorkspaceState';
 import { CUSTOM_WORKSPACE_APPLICATION_MOCK } from '@/object-metadata/hooks/__tests__/constants/CustomWorkspaceApplicationMock.test.constant';
+import { TWENTY_STANDARD_APPLICATION_MOCK } from '~/testing/mock-data/permission-flags';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { DEFAULT_AI_CHAT_ASSISTANT_PROFILE } from 'twenty-shared/ai';
 import {
@@ -63,7 +64,10 @@ const PRO_BASE_MONTHLY_PRICE = PRO_BASE_LICENSED_PRODUCT?.prices?.find(
 export const mockCurrentWorkspace = {
   workspaceCustomApplication: CUSTOM_WORKSPACE_APPLICATION_MOCK,
   workspaceCustomApplicationId: CUSTOM_WORKSPACE_APPLICATION_MOCK.id,
-  installedApplications: [CUSTOM_WORKSPACE_APPLICATION_MOCK],
+  installedApplications: [
+    CUSTOM_WORKSPACE_APPLICATION_MOCK,
+    TWENTY_STANDARD_APPLICATION_MOCK,
+  ],
   subdomain: 'acme.twenty.com',
   id: '7dfbc3f7-6e5e-4128-957e-8d86808cdf6w',
   displayName: 'Twenty',

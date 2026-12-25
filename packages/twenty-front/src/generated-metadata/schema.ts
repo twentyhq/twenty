@@ -6569,9 +6569,13 @@ export type PermissionFlag = {
   description?: Maybe<Scalars['String']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
+  isRelevantForAgents: Scalars['Boolean']['output'];
+  isRelevantForApiKeys: Scalars['Boolean']['output'];
+  isRelevantForUsers: Scalars['Boolean']['output'];
   key: Scalars['String']['output'];
   label: Scalars['String']['output'];
   permissionType: Scalars['String']['output'];
+  position: Scalars['Float']['output'];
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -7737,8 +7741,10 @@ export type RoleApplicationInput = {
 
 export type RolePermissionFlag = {
   __typename?: 'RolePermissionFlag';
+  /** @deprecated Use permissionFlagUniversalIdentifier */
   flag: Scalars['String']['output'];
   id: Scalars['UUID']['output'];
+  permissionFlagUniversalIdentifier: Scalars['UUID']['output'];
   roleId: Scalars['UUID']['output'];
 };
 
@@ -9165,7 +9171,7 @@ export type UpsertObjectPermissionsInput = {
 };
 
 export type UpsertPermissionFlagsInput = {
-  permissionFlagKeys: Array<Scalars['String']['input']>;
+  permissionFlagUniversalIdentifiers?: InputMaybe<Array<Scalars['UUID']['input']>>;
   roleId: Scalars['UUID']['input'];
 };
 
@@ -9509,7 +9515,6 @@ export type UserWorkspace = {
   objectRecordsPermissions?: Maybe<Array<ObjectRecordsPermissions>>;
   permissionFlags?: Maybe<Array<PermissionFlagType>>;
   twoFactorAuthenticationMethodSummary?: Maybe<Array<TwoFactorAuthenticationMethodSummary>>;
-  unauthorizedApplicationIds?: Maybe<Array<Scalars['UUID']['output']>>;
   updatedAt: Scalars['DateTime']['output'];
   user: User;
   userId: Scalars['UUID']['output'];

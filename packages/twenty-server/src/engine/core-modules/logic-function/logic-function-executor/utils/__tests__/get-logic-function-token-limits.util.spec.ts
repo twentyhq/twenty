@@ -3,7 +3,7 @@ import { getLogicFunctionTokenLimits } from 'src/engine/core-modules/logic-funct
 
 const SCOPE_LIMIT = {
   type: 'scope' as const,
-  scope: { canReadAllObjectRecords: true },
+  scope: { recordsPermissions: { canReadAllRecords: true } },
 };
 
 describe('getLogicFunctionTokenLimits', () => {

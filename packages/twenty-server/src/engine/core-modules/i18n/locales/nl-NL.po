@@ -105,6 +105,12 @@ msgstr "{action} is uitgeschakeld voor object {0}"
 msgid "{assignerName} assigned you"
 msgstr "{assignerName} heeft je toegewezen"
 
+#. js-lingui-id: SXDn9j
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "{callingApplicationName} cannot use the {0} app."
+msgstr "{callingApplicationName} kan de app {0} niet gebruiken."
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -447,12 +453,12 @@ msgstr "Een link die in een campagne wordt bijgehouden."
 #. js-lingui-id: AymxYa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
 msgid "A logic function can only require system permission flags or flags of its own application ({permissionFlagUniversalIdentifier})"
-msgstr ""
+msgstr "Een logische functie kan alleen systeemmachtigingsvlaggen of vlaggen van de eigen applicatie vereisen ({permissionFlagUniversalIdentifier})"
 
 #. js-lingui-id: aQTng5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
 msgid "A logic function requires a permission flag of another application."
-msgstr ""
+msgstr "Een logische functie vereist een machtigingsvlag van een andere applicatie."
 
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -1548,7 +1554,7 @@ msgstr "Een applicatie kan iframe-mediatoegang aanvragen voor maximaal {MAX_ALLO
 #. js-lingui-id: mvxUvU
 #: src/engine/metadata-modules/role-application/role-application.service.ts
 msgid "An application is listed more than once."
-msgstr ""
+msgstr "Een applicatie wordt meer dan één keer vermeld."
 
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -2322,7 +2328,7 @@ msgstr "Opgestelde sjabloon-URL"
 #. js-lingui-id: 3manyP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Authorized application not found"
-msgstr ""
+msgstr "Geautoriseerde applicatie niet gevonden"
 
 #. js-lingui-id: wDnUny
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
@@ -13525,29 +13531,29 @@ msgstr "Rol \"{roleLabel}\" moet eigendom zijn van de aangepaste applicatie van 
 #. js-lingui-id: 1IZ9Xb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application already exists"
-msgstr ""
+msgstr "Rolapplicatie bestaat al"
 
 #. js-lingui-id: mzThTg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application not found"
-msgstr ""
+msgstr "Rolapplicatie niet gevonden"
 
 #. js-lingui-id: XHxkmt
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application to delete not found"
-msgstr ""
+msgstr "Te verwijderen rolapplicatie niet gevonden"
 
 #. js-lingui-id: JXJfmE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application to update not found"
-msgstr ""
+msgstr "Bij te werken rolapplicatie niet gevonden"
 
 #. js-lingui-id: y5vDza
 #. placeholder {0}: flatRoleApplicationToValidate.universalIdentifier
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application with universal identifier {0} already exists"
-msgstr ""
+msgstr "Rolapplicatie met universele identifier {0} bestaat al"
 
 #. js-lingui-id: ViBevc
 #: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
@@ -14540,7 +14546,7 @@ msgstr "Sommige campagnes konden niet worden hersteld."
 #. js-lingui-id: hW/bzF
 #: src/engine/metadata-modules/role-application/role-application.service.ts
 msgid "Some of the applications you selected are not installed in this workspace."
-msgstr ""
+msgstr "Sommige van de applicaties die je hebt geselecteerd, zijn niet geïnstalleerd in deze werkruimte."
 
 #. js-lingui-id: RyE+Of
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-required-properties-are-defined.util.ts
@@ -16255,7 +16261,7 @@ msgstr "De triggervelden die door dit tijdlijnactiviteitstype worden gebruikt, z
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "The Twenty standard application cannot have a role application entry"
-msgstr ""
+msgstr "De standaardapplicatie van Twenty kan geen rolapplicatievermelding hebben"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -16552,7 +16558,7 @@ msgstr "Deze toepassing wordt bijgewerkt. Wacht totdat dit is voltooid voordat u
 #. js-lingui-id: gFm2kc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "This application is not installed in the workspace"
-msgstr ""
+msgstr "Deze applicatie is niet geïnstalleerd in de werkruimte"
 
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -16973,11 +16979,6 @@ msgstr "Deze logtabel is niet geldig."
 msgid "This mailbox is already connected by another workspace member."
 msgstr "Deze mailbox is al verbonden door een ander lid van de werkruimte."
 
-#. js-lingui-id: KiQGlB
-#: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
-msgid "This MCP server belongs to another application, so this workflow cannot use it."
-msgstr "Deze MCP-server behoort tot een andere toepassing, dus deze workflow kan deze niet gebruiken."
-
 #. js-lingui-id: zNa23j
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server is inactive. Activate it before testing its tools."
@@ -17363,6 +17364,11 @@ msgstr "Deze versie is niet hoger dan de momenteel uitgerolde versie. Verhoog he
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This version of the application is already installed in this workspace."
 msgstr "Deze versie van de applicatie is al in deze werkruimte geïnstalleerd."
+
+#. js-lingui-id: ZadTwW
+#: src/engine/metadata-modules/flat-view-group/utils/assert-view-group-field-values-are-available-or-throw.util.ts
+msgid "This view already has a group for this value"
+msgstr "Deze weergave heeft al een groep voor deze waarde"
 
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
@@ -18000,7 +18006,7 @@ msgstr "Beurten"
 #. js-lingui-id: gtHXbo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Twenty's own permissions are set on the role itself"
-msgstr ""
+msgstr "De eigen machtigingen van Twenty worden ingesteld op de rol zelf"
 
 #. js-lingui-id: T+yZIr
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -19259,7 +19265,7 @@ msgstr "We konden de verbinding niet starten. Probeer het opnieuw."
 #. js-lingui-id: PE12ct
 #: src/engine/core-modules/application/connection-provider/connection-provider-api-key-flow.service.ts
 msgid "We could not verify this key: {appErrorMessage}"
-msgstr ""
+msgstr "We konden deze sleutel niet verifiëren: {appErrorMessage}"
 
 #. js-lingui-id: 3Di+o2
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -20585,22 +20591,22 @@ msgstr "Uw rol kan sommige van deze records niet verwijderen, dus ze kunnen niet
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts
 msgid "Your role does not give access to the {0} app."
-msgstr ""
+msgstr "Je rol geeft geen toegang tot de app {0}."
 
 #. js-lingui-id: 8EKFaG
 #: src/engine/permissions/permissions.exception.ts
 msgid "Your role does not give access to this app."
-msgstr ""
+msgstr "Je rol geeft geen toegang tot deze app."
 
 #. js-lingui-id: aDeodc
 #: src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service.ts
 msgid "Your role does not grant the permissions {logicFunctionName} requires: {permissionFlagLabels}"
-msgstr ""
+msgstr "Je rol verleent niet de machtigingen die {logicFunctionName} vereist: {permissionFlagLabels}"
 
 #. js-lingui-id: Bb1AaM
 #: src/engine/permissions/permissions.exception.ts
 msgid "Your role does not grant the permissions this action requires."
-msgstr ""
+msgstr "Je rol verleent niet de machtigingen die deze actie vereist."
 
 #. js-lingui-id: XxkUFT
 #: src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util.ts

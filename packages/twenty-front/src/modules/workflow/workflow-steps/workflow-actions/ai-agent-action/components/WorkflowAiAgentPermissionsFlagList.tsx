@@ -7,17 +7,17 @@ import { WorkflowAiAgentPermissionsGrantRow } from './WorkflowAiAgentPermissions
 type WorkflowAiAgentPermissionsFlagListProps = {
   title: string;
   permissions: SettingsRolePermissionsSettingPermission[];
-  enabledPermissionFlagKeys: string[];
+  enabledPermissionFlagUniversalIdentifiers: string[];
   readonly: boolean;
   shouldShowDeleteButton?: boolean;
-  onAddPermissionFlag?: (permissionKey: string) => void;
-  onDeletePermissionFlag?: (permissionKey: string) => void;
+  onAddPermissionFlag?: (permissionFlagUniversalIdentifier: string) => void;
+  onDeletePermissionFlag?: (permissionFlagUniversalIdentifier: string) => void;
 };
 
 export const WorkflowAiAgentPermissionsFlagList = ({
   title,
   permissions,
-  enabledPermissionFlagKeys,
+  enabledPermissionFlagUniversalIdentifiers,
   readonly,
   shouldShowDeleteButton = false,
   onAddPermissionFlag,
@@ -33,8 +33,8 @@ export const WorkflowAiAgentPermissionsFlagList = ({
     <SidePanelGroup heading={title}>
       {permissions.map((permission) => (
         <WorkflowAiAgentPermissionsGrantRow
-          key={permission.key}
-          label={permission.name}
+          key={permission.universalIdentifier}
+          label={permission.label}
           startIcon={
             <ListItemIconContainer>
               <permission.Icon
@@ -43,11 +43,15 @@ export const WorkflowAiAgentPermissionsFlagList = ({
               />
             </ListItemIconContainer>
           }
-          isEnabled={enabledPermissionFlagKeys.includes(permission.key)}
+          isEnabled={enabledPermissionFlagUniversalIdentifiers.includes(
+            permission.universalIdentifier,
+          )}
           readonly={readonly}
           shouldShowDeleteButton={shouldShowDeleteButton}
-          onAdd={() => onAddPermissionFlag?.(permission.key)}
-          onDelete={() => onDeletePermissionFlag?.(permission.key)}
+          onAdd={() => onAddPermissionFlag?.(permission.universalIdentifier)}
+          onDelete={() =>
+            onDeletePermissionFlag?.(permission.universalIdentifier)
+          }
         />
       ))}
     </SidePanelGroup>

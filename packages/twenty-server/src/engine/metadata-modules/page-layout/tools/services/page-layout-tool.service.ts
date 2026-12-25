@@ -27,7 +27,7 @@ import { type FieldConfigurationDTO } from 'src/engine/metadata-modules/page-lay
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { buildFieldByObjectIdAndNameKey } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-by-object-id-and-name-key.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -451,7 +451,7 @@ export class PageLayoutToolService {
 
     if (
       !isDefined(frontComponent) ||
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         applicationId: frontComponent.applicationId,
         callingApplication: context.callingApplication,
         workspaceCustomApplicationId: context.workspaceCustomApplicationId,
