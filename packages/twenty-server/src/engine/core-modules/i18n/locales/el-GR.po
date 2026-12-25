@@ -109,7 +109,7 @@ msgstr "Ο/Η {assignerName} σάς ανέθεσε"
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts
 msgid "{callingApplicationName} cannot use the {0} app."
-msgstr ""
+msgstr "Το {callingApplicationName} δεν μπορεί να χρησιμοποιήσει την εφαρμογή {0}."
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
