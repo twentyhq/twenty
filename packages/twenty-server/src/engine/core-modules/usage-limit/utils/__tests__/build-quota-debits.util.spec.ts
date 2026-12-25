@@ -129,7 +129,8 @@ describe('buildQuotaDebits', () => {
     ]);
   });
 
-  it('splits the credits between the user allowance and workspace credit counters', () => {
+  it('splits the credits between the user allowance and every credit limit counter', () => {
+    const applicationId = '20202020-0000-4000-8000-000000000001';
     const workspaceCreditLimitCounter = {
       ...buildLimitCounter(UsageUnit.CREDIT),
       resourceType: UsageResourceType.AI,
@@ -140,6 +141,17 @@ describe('buildQuotaDebits', () => {
       spenderType: 'userWorkspace',
       spenderId: 'user-workspace-1',
     };
+    const applicationCreditLimitCounter: LimitQuotaCounter = {
+      ...workspaceCreditLimitCounter,
+      key: 'application-credit-limit',
+      spenderType: 'application',
+      spenderId: applicationId,
+    };
+    const userTokenLimitCounter: LimitQuotaCounter = {
+      ...userCreditLimitCounter,
+      key: 'user-token-limit',
+      unit: UsageUnit.TOKEN,
+    };
 
     expect(
       buildQuotaDebits({
@@ -147,9 +159,16 @@ describe('buildQuotaDebits', () => {
           userAllowanceCounter,
           workspaceCreditLimitCounter,
           userCreditLimitCounter,
+          applicationCreditLimitCounter,
+          userTokenLimitCounter,
           workspaceAllowanceCounter,
         ],
-        events: [aiChatEvent],
+        events: [
+          {
+            ...aiChatEvent,
+            spenders: { userWorkspaceId: 'user-workspace-1', applicationId },
+          },
+        ],
       }),
     ).toEqual([
       {
@@ -162,7 +181,17 @@ describe('buildQuotaDebits', () => {
         amount: 500,
         split: { kind: 'workspaceCredits' },
       },
-      { counter: userCreditLimitCounter, amount: 500, split: null },
+      {
+        counter: userCreditLimitCounter,
+        amount: 500,
+        split: { kind: 'workspaceCredits' },
+      },
+      {
+        counter: applicationCreditLimitCounter,
+        amount: 500,
+        split: { kind: 'workspaceCredits' },
+      },
+      { counter: userTokenLimitCounter, amount: 1_200, split: null },
       {
         counter: workspaceAllowanceCounter,
         amount: 500,

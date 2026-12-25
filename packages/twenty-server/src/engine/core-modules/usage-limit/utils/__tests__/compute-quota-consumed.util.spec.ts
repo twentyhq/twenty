@@ -239,7 +239,11 @@ describe('computeQuotaConsumed', () => {
 
   describe('when user credits paid part of the credits', () => {
     const rowsWithUserCredits = [
-      buildRow({ creditsUsedMicro: '100', userCreditsUsedMicro: '60' }),
+      buildRow({
+        applicationId: 'application-1',
+        creditsUsedMicro: '100',
+        userCreditsUsedMicro: '60',
+      }),
       buildRow({
         userWorkspaceId: 'user-2',
         creditsUsedMicro: '40',
@@ -256,7 +260,7 @@ describe('computeQuotaConsumed', () => {
       ).toBe(40);
     });
 
-    it('counts every credit on a credit counter of one user', () => {
+    it('counts only the workspace credits on a credit counter of one user', () => {
       expect(
         computeQuotaConsumed({
           rows: rowsWithUserCredits,
@@ -265,7 +269,31 @@ describe('computeQuotaConsumed', () => {
             spenderId: 'user-1',
           }),
         }),
-      ).toBe(100);
+      ).toBe(40);
+    });
+
+    it('counts only the workspace credits on a credit counter of one application', () => {
+      expect(
+        computeQuotaConsumed({
+          rows: rowsWithUserCredits,
+          scope: buildCounter({
+            spenderType: 'application',
+            spenderId: 'application-1',
+          }),
+        }),
+      ).toBe(40);
+    });
+
+    it('counts nothing on a credit counter of a user whose credits paid everything', () => {
+      expect(
+        computeQuotaConsumed({
+          rows: rowsWithUserCredits,
+          scope: buildCounter({
+            spenderType: 'userWorkspace',
+            spenderId: 'user-2',
+          }),
+        }),
+      ).toBe(0);
     });
 
     it('counts only the user credits on a user credit counter', () => {
