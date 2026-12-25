@@ -105,6 +105,12 @@ msgstr "{action} bị vô hiệu hóa trên đối tượng {0}"
 msgid "{assignerName} assigned you"
 msgstr "{assignerName} đã giao cho bạn"
 
+#. js-lingui-id: SXDn9j
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "{callingApplicationName} cannot use the {0} app."
+msgstr ""
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -16972,11 +16978,6 @@ msgstr "Bảng nhật ký này không hợp lệ."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
 msgstr "Hộp thư này đã được kết nối bởi một thành viên khác của không gian làm việc."
-
-#. js-lingui-id: KiQGlB
-#: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
-msgid "This MCP server belongs to another application, so this workflow cannot use it."
-msgstr "Máy chủ MCP này thuộc về một ứng dụng khác, vì vậy quy trình làm việc này không thể sử dụng nó."
 
 #. js-lingui-id: zNa23j
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
