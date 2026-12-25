@@ -38,7 +38,7 @@ export class DeleteMcpServerTool extends BaseTool<
     await this.mcpServerService.assertCallerCanManageOrThrow({
       id,
       workspaceId: context.workspaceId,
-      callingApplication: context.application,
+      caller: context,
     });
 
     const mcpServer = await this.mcpServerService.delete(

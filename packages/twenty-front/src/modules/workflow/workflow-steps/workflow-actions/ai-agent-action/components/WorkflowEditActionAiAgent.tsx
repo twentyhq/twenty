@@ -18,6 +18,7 @@ import { WORKFLOW_AI_AGENT_TABS } from '@/workflow/workflow-steps/workflow-actio
 import { useResetWorkflowAiAgentPermissionsStateOnSidePanelClose } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/hooks/useResetWorkflowAiAgentPermissionsStateOnSidePanelClose';
 import { workflowAiAgentPermissionsIsAddingPermissionState } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/states/workflowAiAgentPermissionsIsAddingPermissionState';
 import { type WorkflowAiAgentStepInput } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentStepInput';
+import { normalizeWorkflowAiAgentStepInputScope } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/normalizeWorkflowAiAgentStepInputScope';
 import { useQuery } from '@apollo/client/react';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -77,8 +78,8 @@ export const WorkflowEditActionAiAgent = ({
 
   useResetWorkflowAiAgentPermissionsStateOnSidePanelClose();
 
-  const [input, setInput] = useState<WorkflowAiAgentStepInput>(
-    action.settings.input,
+  const [input, setInput] = useState<WorkflowAiAgentStepInput>(() =>
+    normalizeWorkflowAiAgentStepInputScope(action.settings.input),
   );
 
   // saves the input of the latest render, so editing one field does not drop a pending edit of another

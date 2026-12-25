@@ -696,12 +696,12 @@ msgstr "{appLabel} telepítve"
 #. js-lingui-id: izHcjs
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{applicationName} adds {countList}"
-msgstr ""
+msgstr "{applicationName} hozzáadja: {countList}"
 
 #. js-lingui-id: Arn2Al
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{applicationName} adds no logic functions, agents, skills or MCP servers"
-msgstr ""
+msgstr "{applicationName} nem ad hozzá logikai függvényeket, ügynököket, készségeket vagy MCP-kiszolgálókat"
 
 #. js-lingui-id: jUUqOu
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMemberActionsCell.tsx
@@ -794,7 +794,7 @@ msgstr "{cardCount, plural, one {Jóváhagy # műveletet?} other {Jóváhagy # m
 #. js-lingui-id: QzLd18
 #: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
 msgid "{categoryCount, plural, one {# category} other {# categories}}"
-msgstr ""
+msgstr "{categoryCount, plural, one {# kategória} other {# kategória}}"
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -834,22 +834,22 @@ msgstr "{count, plural, one {{formattedCount} használati esemény} other {{form
 #. js-lingui-id: UiiVsp
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# agent} other {# agents}}"
-msgstr ""
+msgstr "{count, plural, one {# ügynök} other {# ügynök}}"
 
 #. js-lingui-id: ngRyaD
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# logic function} other {# logic functions}}"
-msgstr ""
+msgstr "{count, plural, one {# logikai függvény} other {# logikai függvény}}"
 
 #. js-lingui-id: zhr4CQ
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
-msgstr ""
+msgstr "{count, plural, one {# MCP-kiszolgáló} other {# MCP-kiszolgáló}}"
 
 #. js-lingui-id: m+pG3Q
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr ""
+msgstr "{count, plural, one {# készség} other {# készség}}"
 
 #. js-lingui-id: M9lDqR
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
@@ -1051,7 +1051,7 @@ msgstr "{formattedPercentage}% felhasználva, {formattedConversationSize} / {for
 #. js-lingui-id: y7P12e
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{freeQuantity} free"
-msgstr ""
+msgstr "{freeQuantity} ingyenes"
 
 #. js-lingui-id: d3NhPx
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -1091,7 +1091,7 @@ msgstr "{grantedCreditsDisplay} kredit"
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
-msgstr ""
+msgstr "{grantedPermissionFlagCount} a(z) {permissionFlagCount} alapján"
 
 #. js-lingui-id: LB2Hw6
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -1131,7 +1131,7 @@ msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContacts
 #. js-lingui-id: s3BMNJ
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{includedInPlanQuantity} included in your plan"
-msgstr ""
+msgstr "{includedInPlanQuantity} a csomag része"
 
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
@@ -1321,12 +1321,12 @@ msgstr "{numberOfSelectedItems} munkaterületi tag"
 #. js-lingui-id: yHQk+Z
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "{objectLabel} form"
-msgstr ""
+msgstr "{objectLabel} űrlap"
 
 #. js-lingui-id: 88E0bb
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "{objectLabel} page"
-msgstr ""
+msgstr "{objectLabel} oldal"
 
 #. js-lingui-id: luWGLQ
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
@@ -1689,7 +1689,7 @@ msgstr "{totalFieldsCount} látható mező"
 #. js-lingui-id: OW811U
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{totalLabel}, included in your plan"
-msgstr ""
+msgstr "{totalLabel}, a csomag része"
 
 #. js-lingui-id: sQlMlH
 #: src/utils/format/formatRoundedDuration.ts
@@ -2147,7 +2147,7 @@ msgstr "Egy vázlat már létezik ehhez a workflow-hoz. Biztosan törölni akarj
 #. js-lingui-id: U3OpEP
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "a field"
-msgstr ""
+msgstr "egy mező"
 
 #. js-lingui-id: xk6SkO
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
@@ -2467,7 +2467,7 @@ msgstr "Műveletek"
 #. js-lingui-id: ZDUQB7
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Actions built into Twenty"
-msgstr ""
+msgstr "A Twentybe épített műveletek"
 
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -3885,7 +3885,7 @@ msgstr "Minden {objectLabelPlural}"
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All actions"
-msgstr ""
+msgstr "Minden művelet"
 
 #. js-lingui-id: iKzPQM
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
@@ -3916,7 +3916,7 @@ msgstr "Összes alkalmazás"
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
 msgid "All apps"
-msgstr ""
+msgstr "Minden alkalmazás"
 
 #. js-lingui-id: QWgUv2
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
@@ -4036,7 +4036,7 @@ msgstr "Minden művelet"
 #. js-lingui-id: hiSiTl
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "All permissions"
-msgstr ""
+msgstr "Minden jogosultság"
 
 #. js-lingui-id: gqXMNe
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -4068,7 +4068,7 @@ msgstr "Minden beállítás"
 #. js-lingui-id: NihFdJ
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All settings pages"
-msgstr ""
+msgstr "Minden beállítási oldal"
 
 #. js-lingui-id: shNsiv
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
@@ -4137,7 +4137,7 @@ msgstr "Minden munkaterület"
 #. js-lingui-id: y0n8gR
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "All, including later ones"
-msgstr ""
+msgstr "Minden, a későbbiekkel együtt"
 
 #. js-lingui-id: h7peZQ
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -4774,11 +4774,6 @@ msgstr "Az alkalmazás sikeresen telepítve."
 msgid "Application Logs"
 msgstr "Alkalmazásnaplók"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Alkalmazás árazási beállításai"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -4948,7 +4943,7 @@ msgstr "Alkalmazások"
 #. js-lingui-id: 0q52gw
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace"
-msgstr ""
+msgstr "Az ebbe a munkaterületbe telepített alkalmazások"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -6172,6 +6167,7 @@ msgstr "Adatvédelmi incidensek"
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
+#: src/modules/views/single-view/components/SingleViewPageBreadcrumb.tsx
 msgid "Breadcrumb"
 msgstr "Morzsaútvonal"
 
@@ -6270,7 +6266,7 @@ msgstr "Beépített szolgáltatók API-kulccsal aktiválva. Kattintson a modelle
 #. js-lingui-id: 2Wc3sr
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Built-in settings pages and actions"
-msgstr ""
+msgstr "Beépített beállítási oldalak és műveletek"
 
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
@@ -6637,7 +6633,7 @@ msgstr "A kampány ütemezése törölve, és visszakerült a piszkozatai közé
 #. js-lingui-id: TTWSSc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Can use {applicationName}"
-msgstr ""
+msgstr "Használhatja ezt: {applicationName}"
 
 #. js-lingui-id: AnhtKd
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
@@ -8046,7 +8042,7 @@ msgstr "Parancsmenü"
 #. js-lingui-id: VWvane
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Command menu · {location}"
-msgstr ""
+msgstr "Parancsmenü · {location}"
 
 #. js-lingui-id: rCuQyC
 #. placeholder {0}: formatShortcut({ shortcut: ['Mod', 'K'] })
@@ -8944,6 +8940,7 @@ msgid "Cookie"
 msgstr "Süti"
 
 #. js-lingui-id: XQVCXB
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copied as JSON"
 msgstr "JSON-ként másolva"
@@ -8977,6 +8974,7 @@ msgid "Copy"
 msgstr "Másolás"
 
 #. js-lingui-id: Qv14oC
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "Másolás JSON-ként"
@@ -10876,7 +10874,7 @@ msgstr "Alapértelmezett országkód"
 #. js-lingui-id: H9MrHy
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Default for every app without its own setting, with all its permissions"
-msgstr ""
+msgstr "Alapértelmezett minden saját beállítással nem rendelkező alkalmazáshoz, annak összes jogosultságával"
 
 #. js-lingui-id: Zrez13
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -11510,7 +11508,7 @@ msgstr "Hozzáférés megtagadása"
 #. js-lingui-id: 3M3FGt
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Depends on this role and {otherTests}"
-msgstr ""
+msgstr "Ettől a szerepkörtől és ettől függ: {otherTests}"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14142,7 +14140,7 @@ msgstr ""
 #. js-lingui-id: YkRdXs
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Everywhere"
-msgstr ""
+msgstr "Mindenhol"
 
 #. js-lingui-id: LG6l5T
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UserTableColumn.tsx
@@ -15998,7 +15996,7 @@ msgstr "{0}-tól/-től {priceLabel} díjat számítunk fel Önnek."
 #. js-lingui-id: w1dDYQ
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "From {applicationName}"
-msgstr ""
+msgstr "Innen: {applicationName}"
 
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -16283,7 +16281,7 @@ msgstr "Németország"
 #. js-lingui-id: 9dBggK
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Get all permissions of {applicationName}"
-msgstr ""
+msgstr "Az {applicationName} összes jogosultságának lekérése"
 
 #. js-lingui-id: AWtGgd
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -16895,7 +16893,7 @@ msgstr "Rejtve az e-mail domén alapú felfedezés elől. A tagok és a meghívo
 #. js-lingui-id: bf1huJ
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Hidden from this role"
-msgstr ""
+msgstr "Rejtve ezen szerepkör elől"
 
 #. js-lingui-id: vLyv1R
 #: src/modules/object-record/record-group/hooks/useRecordGroupActions.ts
@@ -17670,7 +17668,7 @@ msgstr "Tartalmazza"
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Included in your plan"
-msgstr ""
+msgstr "A csomag része"
 
 #. js-lingui-id: 6FtcQl
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -17687,17 +17685,17 @@ msgstr "Tartalmazza"
 #. js-lingui-id: P3i91M
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including actions Twenty adds later"
-msgstr ""
+msgstr "A Twenty által később hozzáadott műveletekkel együtt"
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including pages Twenty adds later"
-msgstr ""
+msgstr "A Twenty által később hozzáadott oldalakkal együtt"
 
 #. js-lingui-id: hpARqh
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Including permissions {applicationName} adds later"
-msgstr ""
+msgstr "A(z) {applicationName} által később hozzáadott jogosultságokat is beleértve"
 
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
@@ -19236,7 +19234,7 @@ msgstr "Elrendezési mód: {0}"
 #. js-lingui-id: cv+qkb
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
-msgstr ""
+msgstr "Elrendezési szabályok, amelyek megjelenítik vagy elrejtik a dolgokat ennél a szerepkörnél. Az elrendezés testreszabása közben módosíthat egy szabályt."
 
 #. js-lingui-id: yU0QVO
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -19367,11 +19365,6 @@ msgstr "Az alkotók megoszthatják privát workflow-jaikat más tagokkal."
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Lehetővé teszi, hogy az irányítópultok olyan szűrőkkel rendelkezzenek, amelyeket a megtekintők módosíthatnak. Minden szűrő az azt használó widgetekre vonatkozik."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Engedélyezze a fejlesztőknek, hogy alkalmazásaik árait a regisztrációs beállításokban adják meg a manifest helyett."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -19816,6 +19809,16 @@ msgstr "Az alkalmazások betöltődnek..."
 msgid "Loading behavior settings..."
 msgstr "Viselkedési beállítások betöltése..."
 
+#. js-lingui-id: xCmdPb
+#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton.tsx
+msgid "Loading calendar event"
+msgstr "Naptáresemény betöltése"
+
+#. js-lingui-id: pnsCfv
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCallSkeleton.tsx
+msgid "Loading call"
+msgstr "Hívás betöltése"
+
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
 msgid "Loading chats..."
@@ -19837,6 +19840,11 @@ msgstr "CSV betöltése ..."
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 msgid "Loading document viewer..."
 msgstr "Dokumentummegjelenítő betöltése..."
+
+#. js-lingui-id: t+k+0Q
+#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton.tsx
+msgid "Loading email"
+msgstr "E-mail betöltése"
 
 #. js-lingui-id: A6/Vxy
 #: src/modules/activities/emails/components/LinkEmailThreadsDropdown.tsx
@@ -19929,9 +19937,6 @@ msgid "Loading your progress"
 msgstr "Előrehaladás betöltése"
 
 #. js-lingui-id: Z3FXyt
-#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
-#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
-#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -23235,7 +23240,7 @@ msgstr "Ebben az időszakban nem jelentettek verziót"
 #. js-lingui-id: /ujMzp
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "No view found"
-msgstr ""
+msgstr "Nem találhatók nézetek"
 
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
@@ -23837,12 +23842,12 @@ msgstr "-é"
 #. js-lingui-id: az8lvo
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "Off"
-msgstr ""
+msgstr "Kikapcsolva"
 
 #. js-lingui-id: w7Rs/a
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
-msgstr ""
+msgstr "A kikapcsolás megakadályozza, hogy ez a szerepkör futtassa a logikai funkcióit, ügynökeit és készségeit. A képernyői az oldalelrendezéseket követik."
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -24685,7 +24690,7 @@ msgstr "Egyéb kliensek"
 #. js-lingui-id: SQnFAc
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "other conditions"
-msgstr ""
+msgstr "egyéb feltételek"
 
 #. js-lingui-id: Pquq4V
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -26034,7 +26039,7 @@ msgstr "Privát rekordok"
 #. js-lingui-id: u1df8v
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Private view"
-msgstr ""
+msgstr "Privát nézet"
 
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -28175,7 +28180,7 @@ msgstr "Szerepkör"
 #. js-lingui-id: 45RHgN
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "role app"
-msgstr ""
+msgstr "szerepkör-alkalmazás"
 
 #. js-lingui-id: l2yKTq
 #: src/modules/object-core/agents/components/CoreAgentNewRoleDraftEffect.tsx
@@ -28313,7 +28318,7 @@ msgstr "Rubin"
 #. js-lingui-id: oAN4H/
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 msgid "Rule"
-msgstr ""
+msgstr "Szabály"
 
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -28935,7 +28940,7 @@ msgstr "Naptárak keresése"
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 msgid "Search category"
-msgstr ""
+msgstr "Kategória keresése"
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -29152,7 +29157,7 @@ msgstr "Eszközök keresése"
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "Search views"
-msgstr ""
+msgstr "Nézetek keresése"
 
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -30350,12 +30355,12 @@ msgstr "beállítások menüpont"
 #. js-lingui-id: RTNqgt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Settings pages"
-msgstr ""
+msgstr "Beállítási oldalak"
 
 #. js-lingui-id: 7mQ9FM
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Settings pages built into Twenty"
-msgstr ""
+msgstr "A Twentybe épített beállítási oldalak"
 
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -30701,12 +30706,12 @@ msgstr "A mezők felett jelenik meg, például hogy mit és miért kell kitölte
 #. js-lingui-id: knizUF
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Shown only to this role"
-msgstr ""
+msgstr "Csak ennél a szerepkörnél jelenik meg"
 
 #. js-lingui-id: IMgAY6
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Shown to this role and {otherRoles}"
-msgstr ""
+msgstr "Ennél a szerepkörnél és itt jelenik meg: {otherRoles}"
 
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
@@ -30729,12 +30734,12 @@ msgstr "Oldal Panel"
 #. js-lingui-id: uWi2Q+
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Sidebar"
-msgstr ""
+msgstr "Oldalsáv"
 
 #. js-lingui-id: iRAMvz
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Sidebar · {folderName}"
-msgstr ""
+msgstr "Oldalsáv · {folderName}"
 
 #. js-lingui-id: QWUT9V
 #: src/modules/navigation/components/MainNavigationDrawerContextMenu.tsx
@@ -32260,7 +32265,7 @@ msgstr "Fül"
 #. js-lingui-id: d0+XHS
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Tab · {pageLayoutName}"
-msgstr ""
+msgstr "Fül · {pageLayoutName}"
 
 #. js-lingui-id: 6kUFOP
 #. placeholder {0}: tabsLength + 1
@@ -32557,7 +32562,7 @@ msgstr "Ez körülbelül {formattedNewlyEarnedAiActions} AI-műveletnek felel me
 #. js-lingui-id: AUiPXl
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the {fieldLabel} field"
-msgstr ""
+msgstr "{fieldLabel} mező"
 
 #. js-lingui-id: XOno1Y
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
@@ -32708,7 +32713,7 @@ msgstr "Ennek a mezőnek a leírása"
 #. js-lingui-id: q16Rak
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the device"
-msgstr ""
+msgstr "az eszköz"
 
 #. js-lingui-id: xJSPh6
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -32803,7 +32808,7 @@ msgstr "Az MCP-kiszolgálókat nem sikerült betölteni, ezért ez a lépés jel
 #. js-lingui-id: GTU6lN
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the member"
-msgstr ""
+msgstr "a tag"
 
 #. js-lingui-id: dlvYjD
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -34594,7 +34599,7 @@ msgstr "Alakítsa az AI lapot beérkező üzenetek közé a beszélgetések tri�
 #. js-lingui-id: z95wg9
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Turning access off stops this role from running these. Event and schedule triggers keep running."
-msgstr ""
+msgstr "A hozzáférés kikapcsolása megakadályozza, hogy ez a szerepkör futtassa ezeket. Az esemény- és ütemezési eseményindítók továbbra is futnak."
 
 #. js-lingui-id: R3c2/s
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -34620,7 +34625,7 @@ msgstr "Türkiz"
 #. js-lingui-id: mjtt7m
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Twenty"
-msgstr ""
+msgstr "Twenty"
 
 #. js-lingui-id: 8pmRvi
 #: src/pages/onboarding/SyncEmails.tsx
@@ -35935,12 +35940,12 @@ msgstr "Felhasználási időszak"
 #. js-lingui-id: RZCroc
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use {applicationName}"
-msgstr ""
+msgstr "{applicationName} használata"
 
 #. js-lingui-id: zjTNoq
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use {applicationName} with all its permissions"
-msgstr ""
+msgstr "{applicationName} használata az összes jogosultságával"
 
 #. js-lingui-id: jFGgyP
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesSection.tsx
@@ -35955,7 +35960,7 @@ msgstr "Használjon tartalék- vagy helyreállítási kódot"
 #. js-lingui-id: go5F+A
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use all apps with all their permissions"
-msgstr ""
+msgstr "Az összes alkalmazás használata az összes jogosultságukkal"
 
 #. js-lingui-id: SyMU3+
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -37109,7 +37114,7 @@ msgstr "Az egyes nyelveken ennél az objektumnál megjelenő szöveg"
 #. js-lingui-id: c1leg2
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "What it runs"
-msgstr ""
+msgstr "Amit futtat"
 
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -37348,7 +37353,7 @@ msgstr "Widget"
 #. js-lingui-id: s24z9h
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Widget · {pageLayoutName}"
-msgstr ""
+msgstr "Modul · {pageLayoutName}"
 
 #. js-lingui-id: v1P7Gm
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -37771,7 +37776,7 @@ msgstr "Munkaterület frissítési állapota"
 #. js-lingui-id: Ji0kKk
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Workspace view"
-msgstr ""
+msgstr "Munkaterület-nézet"
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

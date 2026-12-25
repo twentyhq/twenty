@@ -1,8 +1,7 @@
+import { type RecordsPermissions } from './recordsPermissionActionType';
 import { type ApplicationPermissionGrant } from './rolePermissionGrantsSchema';
-import { type AllRecordsPermissionsManifest } from './roleManifestType';
 
-export type ApprovedRecordsPermissions =
-  Required<AllRecordsPermissionsManifest>;
+export type ApprovedRecordsPermissions = RecordsPermissions;
 
 export type ApprovedPermissions = {
   recordsPermissions: ApprovedRecordsPermissions & {

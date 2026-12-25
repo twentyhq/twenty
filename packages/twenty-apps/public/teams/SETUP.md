@@ -120,11 +120,12 @@ The route verifies the Bot Framework token on every activity. When no workspace
 has claimed the sender's tenant, the bot says so in that conversation, at most
 once an hour, and does nothing else; it does the same when the claiming
 workspace has turned **Enable chat** off. The bot answers direct messages, and
-channel or group messages that mention it. It posts a short welcome when it is
-installed, once per conversation, and answers `help`, `hi`, `hello` or a bare
-mention with the same text, without running the assistant or needing a linked
-account. In a personal chat that text comes with its example questions as
-suggested actions. It answers as the
+channel or group messages that mention it. When it is installed it posts a
+welcome card, once per conversation, with the setup steps, example questions
+and support links, even when the tenant is not claimed or chat is off. It
+answers `help`, `hi`, `hello` or a bare mention with a short help text, without
+running the assistant or needing a linked account. In a personal chat the card
+and the help text come with the example questions as suggested actions. It answers as the
 workspace member whose email matches the sender's Microsoft account, links that
 account under **Linked Teams accounts**, and replies with a short notice when no
 member matches. Members who can manage roles can remove a link there, link a

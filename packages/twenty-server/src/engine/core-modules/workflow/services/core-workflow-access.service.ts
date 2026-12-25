@@ -5,8 +5,8 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
-import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
+import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
@@ -56,7 +56,7 @@ export class CoreWorkflowAccessService {
     return flatWorkflows.filter(
       (flatWorkflow) =>
         isVisibleToCaller(flatWorkflow) &&
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication: callerApplication,
           applicationId: flatWorkflow.applicationId,
           operation: 'read',
@@ -243,14 +243,14 @@ export class CoreWorkflowAccessService {
     callerApplication: FlatApplication | undefined;
     coreWorkflowVersionIds: string[];
   }): Promise<void> {
-    const reachableApplications = getReachableApplications({
+    const callingApplicationScope = getCallingApplicationScope({
       callingApplication: callerApplication,
       operation: 'trigger',
       workspaceCustomApplicationId,
     });
 
     if (
-      reachableApplications.type === 'all' ||
+      callingApplicationScope.type === 'all' ||
       coreWorkflowVersionIds.length === 0
     ) {
       return;
@@ -266,12 +266,12 @@ export class CoreWorkflowAccessService {
 
     const hasWorkflowOfAnotherApplication = coreWorkflows.some(
       ({ applicationId }) =>
-        applicationId !== reachableApplications.applicationId,
+        applicationId !== callingApplicationScope.applicationId,
     );
 
     if (hasWorkflowOfAnotherApplication) {
       throw new WorkflowQueryValidationException(
-        `Application '${reachableApplications.applicationId}' cannot start a workflow owned by another application`,
+        `Application '${callingApplicationScope.applicationId}' cannot start a workflow owned by another application`,
         WorkflowQueryValidationExceptionCode.FORBIDDEN,
         {
           userFriendlyMessage: msg`An application can only start its own workflows.`,

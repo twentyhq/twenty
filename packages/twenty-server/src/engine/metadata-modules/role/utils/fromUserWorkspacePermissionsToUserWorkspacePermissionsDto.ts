@@ -27,7 +27,6 @@ export const fromUserWorkspacePermissionsToUserWorkspacePermissionsDto = ({
   recordsPermissions,
   permissionFlags: rawSettingsPermissions,
   objectMetadataIdsWithReadableRecords,
-  unauthorizedApplicationIds,
 }: CurrentUserWorkspacePermissions): UserWorkspacePermissionsDto => {
   const objectRecordsPermissions: ObjectRecordsPermissionsDTO[] = [];
 
@@ -59,6 +58,5 @@ export const fromUserWorkspacePermissionsToUserWorkspacePermissionsDto = ({
   return {
     objectRecordsPermissions,
     permissionFlags,
-    unauthorizedApplicationIds,
   };
 };

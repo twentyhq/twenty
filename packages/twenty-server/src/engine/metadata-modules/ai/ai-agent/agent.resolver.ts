@@ -5,7 +5,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
@@ -32,6 +31,8 @@ import { AGENT_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-ag
 import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-read-access-policy.constant';
 import { AGENT_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-write-access-policy.constant';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 @UseInterceptors(
   WorkspaceMigrationGraphqlApiExceptionInterceptor,
@@ -44,6 +45,7 @@ export class AgentResolver {
     private readonly agentService: AgentService,
     private readonly aiModelRegistryService: AiModelRegistryService,
     private readonly workspaceAiDataPolicyService: WorkspaceAiDataPolicyService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   @ResolveField(() => Boolean, {
@@ -60,23 +62,23 @@ export class AgentResolver {
   @Query(() => [AgentDTO])
   @UseGuards(AccessPolicyGuard(AGENT_READ_ACCESS_POLICY))
   async findManyAgents(
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<AgentDTO[]> {
-    const flatAgentsWithRoleId = await this.agentService.findManyAgents({
-      workspaceId,
-    });
+    const [flatAgentsWithRoleId, reachableApplications] = await Promise.all([
+      this.agentService.findManyAgents({ workspaceId }),
+      this.applicationAccessService.resolveReachableApplications({
+        authContext,
+        callingApplication,
+        operation: 'read',
+      }),
+    ]);
 
     return this.agentService.toAgentDtos({
-      flatAgentsWithRoleId: flatAgentsWithRoleId.filter((flatAgent) =>
-        canCallerReachApplication({
-          callingApplication,
-          applicationId: flatAgent.applicationId,
-          operation: 'read',
-          workspaceCustomApplicationId,
-        }),
+      flatAgentsWithRoleId: flatAgentsWithRoleId.filter(({ applicationId }) =>
+        isApplicationReachable({ reachableApplications, applicationId }),
       ),
       workspaceId,
     });

@@ -19,7 +19,7 @@ const MCP_SERVER = {
   tools: [{ name: 'search', annotations: { readOnlyHint: true } }],
 };
 
-const buildProvider = async (unauthorizedApplicationIds: string[]) => {
+const buildProvider = async (unreachableApplicationIds: string[]) => {
   const callTool = jest.fn().mockResolvedValue({
     output: { success: true, message: 'ok' },
     isToolUnknownToServer: false,
@@ -43,8 +43,15 @@ const buildProvider = async (unauthorizedApplicationIds: string[]) => {
       {
         provide: ApplicationAccessService,
         useValue: {
-          findUnauthorizedApplicationIds: async () =>
-            new Set(unauthorizedApplicationIds),
+          resolveReachableApplications: async () => ({
+            type: 'some',
+            applicationIds: new Set(
+              [MCP_SERVER.applicationId].filter(
+                (applicationId) =>
+                  !unreachableApplicationIds.includes(applicationId),
+              ),
+            ),
+          }),
         },
       },
       { provide: McpServerToolCallService, useValue: { callTool } },
