@@ -8,6 +8,7 @@ export function createObjectNameResolver(objects) {
 
   const singularById = new Map();
   const idByName = new Map();
+  const pluralById = new Map();
   for (const object of objects) {
     const { id, nameSingular, namePlural } = object ?? {};
     if (
@@ -22,6 +23,7 @@ export function createObjectNameResolver(objects) {
       throw new Error('Invalid object name metadata');
 
     singularById.set(id, nameSingular);
+    pluralById.set(id, namePlural);
     for (const name of [nameSingular, namePlural]) {
       if (idByName.has(name) && idByName.get(name) !== id)
         throw new Error('Ambiguous object name metadata');
@@ -29,5 +31,8 @@ export function createObjectNameResolver(objects) {
     }
   }
 
-  return (name) => singularById.get(idByName.get(name)) ?? name;
+  const resolve = (name) => singularById.get(idByName.get(name)) ?? name;
+  // Only an exact schema match may establish an operation's plural suffix.
+  resolve.pluralFor = (name) => pluralById.get(idByName.get(name));
+  return resolve;
 }

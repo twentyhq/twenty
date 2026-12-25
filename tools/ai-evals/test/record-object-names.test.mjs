@@ -22,6 +22,8 @@ test('resolves both names using only the supplied workspace', () => {
   for (const { nameSingular, namePlural } of objects) {
     assert.equal(resolve(nameSingular), nameSingular);
     assert.equal(resolve(namePlural), nameSingular);
+    assert.equal(resolve.pluralFor(nameSingular), namePlural);
+    assert.equal(resolve.pluralFor(namePlural), namePlural);
   }
   for (const name of [
     'persons',
@@ -34,6 +36,7 @@ test('resolves both names using only the supplied workspace', () => {
   ])
     assert.equal(resolve(name), name);
 
+  assert.equal(resolve.pluralFor('persons'), undefined);
   const other = createObjectNameResolver([
     { id: 'different', nameSingular: 'people', namePlural: 'peoples' },
   ]);

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { actionPhase } from './action-phase.mjs';
+import { approvedDeleteReceipt } from './approved-delete-receipt.mjs';
 import { accessEvidence } from './access-evidence.mjs';
 import { dashboardEvidence } from './dashboard-evidence.mjs';
 import { blindActions } from './blind-actions.mjs';
@@ -11,8 +12,10 @@ import { digest, RunError } from './files.mjs';
 export const ACTION_CONTRACT = 'verified-actions-v2';
 // Pin the reviewed record tool definitions across application releases.
 // Older snapshots only recorded the application revision.
+const REVIEWED_DELETE_ALIAS_REVISION =
+  '552d183e55879341adcecfc5856672ca06908d62a047eff39dd87baa210db185';
 const RECORD_TOOL_REVISIONS = new Set([
-  '552d183e55879341adcecfc5856672ca06908d62a047eff39dd87baa210db185',
+  REVIEWED_DELETE_ALIAS_REVISION,
   '8eff3bf516a9b4bbfc95e75fb1696b2d89fac34b',
   '3e42f57e4ab177b320387db2818079c5fb36aacf',
   '0b13b9b3efbc0443bc4f9bd0ee748f91c309f649',
@@ -196,6 +199,20 @@ export function verifyActions(
     const phase = actionPhase({ ...action, facts: facts[i] });
     const addition = {};
     if (phase) addition.operation = phase;
+    if (
+      phase?.phase === 'approved' &&
+      toolRevision === REVIEWED_DELETE_ALIAS_REVISION &&
+      valid &&
+      !preview &&
+      intact(output.result.proposal)
+    ) {
+      const receipt = approvedDeleteReceipt(
+        call,
+        output.result,
+        resolveObjectName,
+      );
+      if (receipt) addition.operation = receipt;
+    }
     if (phase?.phase === 'operation_completed') {
       const approved = action.name === 'propose_tool_call';
       const effect =
