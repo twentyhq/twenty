@@ -1,8 +1,10 @@
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { AircallCallChildRecordsService } from 'src/logic-functions/services/aircall-call-child-records.service';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
+import { AircallApiError } from 'src/logic-functions/types/aircall-api-error';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
 import { type TwentyCallInsights } from 'src/logic-functions/types/twenty-call-insights.type';
 import { type TwentyCallWithParticipants } from 'src/logic-functions/types/twenty-call-with-participants.type';
@@ -10,17 +12,27 @@ import { buildRecordsWithDeletedFilter } from 'src/logic-functions/utils/build-r
 import { buildTwentyCallRecording } from 'src/logic-functions/utils/build-twenty-call-recording.util';
 import { buildTwentyTranscript } from 'src/logic-functions/utils/build-twenty-transcript.util';
 import { computeTwentyCallId } from 'src/logic-functions/utils/compute-twenty-call-id.util';
+import { computeTwentyCallRecordingId } from 'src/logic-functions/utils/compute-twenty-call-recording-id.util';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
 import { getTwentyCallSpeakerNames } from 'src/logic-functions/utils/get-twenty-call-speaker-names.util';
 
 export type AircallCallInsightsOutcome =
-  'TRANSCRIPT_SAVED' | 'SUMMARY_SAVED' | 'SKIPPED_DELETED';
+  | 'TRANSCRIPT_SAVED'
+  | 'SUMMARY_SAVED'
+  | 'SKIPPED_DELETED';
+
+type TwentyCallRecordingInsightsNode = {
+  deletedAt?: string | null;
+  transcript?: unknown;
+  summary?: { markdown?: string | null } | null;
+};
 
 export class AircallCallInsightsService {
   private readonly coreApiClient = new CoreApiClient();
   private readonly childRecordsService = new AircallCallChildRecordsService();
   private readonly applicationId = getApplicationIdOrThrow();
   private readonly registrationService: AircallWebhookRegistrationService;
+  private isRefusedByAircall = false;
 
   constructor(connectedAccountId: string) {
     this.registrationService = new AircallWebhookRegistrationService(
@@ -77,6 +89,76 @@ export class AircallCallInsightsService {
     return 'SUMMARY_SAVED';
   }
 
+  // Only adds, so a repeated import keeps a transcript or summary changed in Twenty
+  async saveMissingInsightsOrThrow(aircallCallId: string): Promise<void> {
+    if (this.isRefusedByAircall) {
+      return;
+    }
+
+    const recording = await this.findRecordingOrThrow(
+      computeTwentyCallRecordingId(aircallCallId),
+    );
+
+    if (isDefined(recording?.deletedAt)) {
+      return;
+    }
+
+    const aircallApiService =
+      await this.registrationService.getAircallApiServiceOrThrow();
+    const [utterances, markdown] = await Promise.all([
+      isDefined(recording?.transcript)
+        ? null
+        : aircallApiService
+            .getCallUtterancesOrThrow(aircallCallId)
+            .catch((error: unknown) => this.handleUnavailableOrThrow(error)),
+      isNonEmptyString(recording?.summary?.markdown)
+        ? null
+        : aircallApiService
+            .getCallSummaryOrThrow(aircallCallId)
+            .catch((error: unknown) => this.handleUnavailableOrThrow(error)),
+    ]);
+    const hasNewTranscript = isNonEmptyArray(utterances);
+
+    if (!hasNewTranscript && !isDefined(markdown)) {
+      return;
+    }
+
+    const call = await this.findCallOrThrow(computeTwentyCallId(aircallCallId));
+
+    await this.updateRecordingOrThrow({
+      aircallCallId,
+      call,
+      data: {
+        ...(hasNewTranscript && {
+          transcript: buildTwentyTranscript({
+            utterances,
+            ...getTwentyCallSpeakerNames(call),
+          }),
+        }),
+        ...(isDefined(markdown) && { summary: { blocknote: null, markdown } }),
+      },
+    });
+  }
+
+  private handleUnavailableOrThrow(error: unknown): null {
+    if (!(error instanceof AircallApiError)) {
+      throw error;
+    }
+
+    // Aircall forbids this to a whole company without its AI Assist add-on, so asking for the next call is pointless
+    if (error.status === 403) {
+      this.isRefusedByAircall = true;
+
+      return null;
+    }
+
+    if (error.status === 404) {
+      return null;
+    }
+
+    throw error;
+  }
+
   private async updateRecordingOrThrow({
     aircallCallId,
     call,
@@ -103,6 +185,31 @@ export class AircallCallInsightsService {
         id: true,
       },
     });
+  }
+
+  private async findRecordingOrThrow(
+    id: string,
+  ): Promise<TwentyCallRecordingInsightsNode | undefined> {
+    const { callRecordings } = await this.coreApiClient.query({
+      callRecordings: {
+        __args: { filter: buildRecordsWithDeletedFilter([{ id }]), first: 1 },
+        edges: {
+          node: {
+            deletedAt: true,
+            transcript: true,
+            summary: { markdown: true },
+          },
+        },
+      },
+    });
+
+    if (!isDefined(callRecordings)) {
+      throw new AircallCallSyncError({
+        message: 'Call recordings query returned no connection',
+      });
+    }
+
+    return callRecordings.edges[0]?.node;
   }
 
   private async findCallOrThrow(

@@ -32,7 +32,6 @@ const toDto = (objectRecordsPermissions: ObjectRecordsPermissions) =>
     },
     permissionFlags: buildPermissionFlags(),
     objectMetadataIdsWithReadableRecords: new Set(),
-    unauthorizedApplicationIds: [],
   }).objectRecordsPermissions?.[0];
 
 describe('fromUserWorkspacePermissionsToUserWorkspacePermissionsDto', () => {

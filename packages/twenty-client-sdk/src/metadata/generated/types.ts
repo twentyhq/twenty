@@ -17988,9 +17988,6 @@ export default {
             "twoFactorAuthenticationMethodSummary": [
                 621
             ],
-            "unauthorizedApplicationIds": [
-                625
-            ],
             "updatedAt": [
                 251
             ],

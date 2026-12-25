@@ -1,5 +1,5 @@
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
-import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
+import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
 
 const WORKSPACE_CUSTOM_APPLICATION_ID = 'c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f';
 
@@ -17,10 +17,10 @@ const installedApplication = {
   sourceType: ApplicationRegistrationSourceType.NPM,
 };
 
-describe('getReachableApplications', () => {
+describe('getCallingApplicationScope', () => {
   it('should reach every application without a calling application', () => {
     expect(
-      getReachableApplications({
+      getCallingApplicationScope({
         callingApplication: undefined,
         operation: 'manage',
       }),
@@ -31,7 +31,7 @@ describe('getReachableApplications', () => {
     'should let the workspace custom application %s every application',
     (operation) => {
       expect(
-        getReachableApplications({
+        getCallingApplicationScope({
           callingApplication: workspaceCustomApplication,
           operation,
           workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
@@ -42,9 +42,10 @@ describe('getReachableApplications', () => {
 
   it('should let the workspace custom application manage its own application only', () => {
     expect(
-      getReachableApplications({
+      getCallingApplicationScope({
         callingApplication: workspaceCustomApplication,
         operation: 'manage',
+        workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
       }),
     ).toEqual({
       type: 'own',
@@ -54,7 +55,7 @@ describe('getReachableApplications', () => {
 
   it('should keep an installed application to its own application', () => {
     expect(
-      getReachableApplications({
+      getCallingApplicationScope({
         callingApplication: installedApplication,
         operation: 'read',
         workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,

@@ -10,6 +10,7 @@ import { type EmailThreadMessage } from '@/activities/emails/types/EmailThreadMe
 import { EventCardMessageForbidden } from '@/activities/timeline-activities/rows/message/components/EventCardMessageForbidden';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
+import { EventCardMessageSkeleton } from '@/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton';
 
 const StyledEventCardMessageContainer = styled.div`
   cursor: pointer;
@@ -105,7 +106,7 @@ export const EventCardMessage = ({
   }
 
   if (loading) {
-    return <Trans>Loading...</Trans>;
+    return <EventCardMessageSkeleton />;
   }
 
   if (!isDefined(message)) {
