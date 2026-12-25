@@ -104,7 +104,7 @@ describe('workspace appearance inputs', () => {
   it.each(['accentColor', 'uiScale'] as const)(
     'rejects an explicitly null or unknown %s',
     async (field) => {
-      for (const value of [null, 'Huge']) {
+      for (const value of [null, 'Huge', '126']) {
         const input = Object.assign(new UpdateWorkspaceInput(), {
           [field]: value,
         });
