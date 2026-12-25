@@ -3,7 +3,9 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
+import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme } from 'twenty-ui/theme';
@@ -32,15 +34,18 @@ export const StandalonePageHeader = ({
     : undefined;
 
   return (
-    <PageCardHeader
-      icon={isDefined(Icon) ? <Icon size={theme.icon.size.md} /> : undefined}
-      title={title}
-      actionButton={
-        <>
-          <StandalonePageCommandMenu />
-          {!isLayoutCustomizationModeEnabled && <SidePanelToggleButton />}
-        </>
-      }
-    />
+    <>
+      {isNonEmptyString(title) && <PageTitle title={title} />}
+      <PageCardHeader
+        icon={isDefined(Icon) ? <Icon size={theme.icon.size.md} /> : undefined}
+        title={title}
+        actionButton={
+          <>
+            <StandalonePageCommandMenu />
+            {!isLayoutCustomizationModeEnabled && <SidePanelToggleButton />}
+          </>
+        }
+      />
+    </>
   );
 };
