@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Cosa sono i crediti? {#what-are-credits}
 
-I crediti del workspace sono un unico saldo, condiviso dall'intero workspace, che alimenta tutto ciò che eseguiamo per tuo conto e che ha un costo reale: **automazioni dei workflow**, **agenti AI** e la **chat AI**. Invece di destreggiarti tra quote separate per "automation runs" e "AI tokens", hai un unico saldo semplice da tenere d’occhio. Nei piani Pro e Organization, la chat AI utilizza prima l'[utilizzo personale dell'AI](#personal-ai-usage) di ciascun membro.
+I crediti del workspace sono un unico saldo, condiviso dall'intero workspace, che alimenta tutto ciò che eseguiamo per tuo conto e che ha un costo reale: **automazioni dei workflow**, **agenti AI** e la **chat AI**. Invece di destreggiarti tra quote separate per "automation runs" e "AI tokens", hai un unico saldo semplice da tenere d’occhio. Nei piani Pro, Organization ed Enterprise, la chat IA utilizza innanzitutto l'[utilizzo personale dell'IA](#personal-ai-usage) di ciascun membro.
 
 **1 credito = $1 di utilizzo.** Un credito è semplicemente un dollaro di lavoro, quindi il tuo saldo è facile da capire — nessuna unità astratta da convertire.
 
@@ -53,34 +53,38 @@ Il costo varia in base al modello: un modello leggero è drasticamente più econ
 
 Ogni abbonamento include **crediti del workspace**, condivisi dall'intero workspace. L'importo dipende dal tuo piano e dal numero di utenti:
 
-| Piano          | Crediti inclusi                                  | Uso Equivalente                            |
-| -------------- | ------------------------------------------------ | ------------------------------------------ |
-| Pro            | 1 per utente al mese                             | ~$1 di utilizzo per utente ogni mese       |
-| Organizzazione | 4 per utente al mese                             | ~$4 di utilizzo per utente ogni mese       |
-| Piani Early    | 5 al mese o 50 all'anno con fatturazione annuale | ~$5 di utilizzo ogni mese o ~$50 ogni anno |
+| Piano                                               | Crediti inclusi                                  | Uso Equivalente                            |
+| --------------------------------------------------- | ------------------------------------------------ | ------------------------------------------ |
+| Pro                                                 | 1 per utente al mese                             | ~$1 di utilizzo per utente ogni mese       |
+| Organizzazione                                      | 2 per utente al mese                             | ~$2 di utilizzo per utente ogni mese       |
+| Enterprise                                          | 4 per utente al mese                             | ~$4 di utilizzo per utente ogni mese       |
+| Organization (Early) con utilizzo personale dell'IA | 4 per utente al mese                             | ~$4 di utilizzo per utente ogni mese       |
+| Altri piani Early                                   | 5 al mese o 50 all'anno con fatturazione annuale | ~$5 di utilizzo ogni mese o ~$50 ogni anno |
 
-Con la fatturazione annuale, l'assegnazione copre l'intero anno: 12 crediti per utente su Pro e 48 su Organization.
+Con la fatturazione annuale, la quota copre l'intero anno: 12 crediti per utente su Pro, 24 su Organization e 48 su Enterprise.
 
 Questi crediti sono pensati per coprire comodamente le automazioni quotidiane. Un credito copre circa 10.000 passaggi standard dei workflow o centinaia di messaggi AI rapidi, anche se alcune attività di agenti di grandi dimensioni e con più passaggi possono esaurirli più velocemente. Puoi aggiungere un pacchetto di crediti in qualsiasi momento (vedi sotto).
 
 ## Utilizzo personale dell'AI {#personal-ai-usage}
 
-Nei piani Pro e Organization, ogni membro riceve anche un'assegnazione settimanale di AI personale. La chat AI e la ricerca web la utilizzano prima dei crediti del workspace:
+Nei piani Pro, Organization ed Enterprise, ciascun membro riceve anche una quota settimanale di IA personale. La chat AI e la ricerca web la utilizzano prima dei crediti del workspace:
 
-| Piano          | Utilizzo personale dell'AI                   |
-| -------------- | -------------------------------------------- |
-| Pro            | Circa 100 attività AI per membro a settimana |
-| Organizzazione | Circa 500 attività AI per membro a settimana |
+| Piano                                               | Utilizzo personale dell'AI                      |
+| --------------------------------------------------- | ----------------------------------------------- |
+| Pro                                                 | Circa 100 attività AI per membro a settimana    |
+| Organizzazione                                      | Circa 200 attività IA per membro alla settimana |
+| Enterprise                                          | Circa 500 attività AI per membro a settimana    |
+| Organization (Early) con utilizzo personale dell'IA | Circa 500 attività IA per membro alla settimana |
 
 Un'attività AI è una richiesta di chat con il modello predefinito; i modelli più intelligenti ne utilizzano di più. L'assegnazione si rinnova ogni lunedì alle 00:00 UTC. Gli agenti AI nei workflow vengono sempre eseguiti usando i crediti del workspace.
 
-Quando un membro esaurisce la propria assegnazione, le sue chat continuano a usare i crediti del workspace fino al rinnovo dell'assegnazione. Per mettere invece in pausa le sue chat, un membro con l'autorizzazione alle impostazioni **Fatturazione** può disattivare **Usa i crediti del workspace dopo che un membro raggiunge il proprio limite** in **Impostazioni → Fatturazione**. I piani Early non prevedono un utilizzo personale dell'AI, quindi la chat AI usa i crediti del workspace.
+Quando un membro esaurisce la propria assegnazione, le sue chat continuano a usare i crediti del workspace fino al rinnovo dell'assegnazione. Per mettere invece in pausa le sue chat, un membro con l'autorizzazione alle impostazioni **Fatturazione** può disattivare **Usa i crediti del workspace dopo che un membro raggiunge il proprio limite** in **Impostazioni → Fatturazione**. Gli altri piani Early non prevedono l'utilizzo personale dell'IA, quindi la chat IA utilizza i crediti dello spazio di lavoro.
 
 ## Riporto dei crediti {#credit-rollover}
 
-I crediti inclusi nei piani Pro e Organization vengono utilizzati per primi e si rinnovano a ogni periodo di fatturazione. Non vengono riportati.
+I crediti inclusi nei piani Pro, Organization ed Enterprise vengono utilizzati per primi e si rinnovano a ogni periodo di fatturazione. Non vengono riportati.
 
-I crediti non utilizzati di un pacchetto di crediti e i crediti inclusi nei piani Early vengono riportati automaticamente al periodo di fatturazione successivo.
+I crediti inutilizzati di un pacchetto di crediti e i crediti inclusi dei piani Early senza utilizzo personale dell'IA vengono trasferiti automaticamente al periodo di fatturazione successivo.
 
 * **Limite**: il riporto è limitato all'assegnazione di un periodo, quindi questi crediti non si accumulano mai fino a superare il doppio di quanto fornisce un periodo.
 * La sezione **Crediti** in **Impostazioni → Fatturazione** mostra quali crediti provengono dal tuo piano e quali dal tuo pacchetto di crediti, oltre a quanti possono essere riportati.
