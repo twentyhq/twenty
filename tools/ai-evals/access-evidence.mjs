@@ -51,7 +51,11 @@ function roleFacts(roles) {
   };
 }
 
-export function accessEvidence(action, result) {
+export function accessEvidence(
+  action,
+  result,
+  resolveObjectName = (name) => name,
+) {
   if (
     action?.name !== 'check_record_access' ||
     action.outcome?.status !== 'executed' ||
@@ -84,7 +88,9 @@ export function accessEvidence(action, result) {
     workspaceMember.id !== workspaceMemberId ||
     typeof objectName !== 'string' ||
     !objectName.trim() ||
-    result.objectName !== objectName ||
+    typeof result.objectName !== 'string' ||
+    !result.objectName.trim() ||
+    resolveObjectName(result.objectName) !== resolveObjectName(objectName) ||
     !complete(accessGroupPropagation) ||
     accessGroupPropagation.isInProgress !== false ||
     accessGroupPropagation.remainingRecordCount !== 0 ||

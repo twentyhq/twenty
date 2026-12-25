@@ -150,7 +150,14 @@ function configurationReceipt(name, input, result) {
   }
 }
 
-export function verifyActions(scored, actions, facts, toolRevision, mode) {
+export function verifyActions(
+  scored,
+  actions,
+  facts,
+  toolRevision,
+  mode,
+  resolveObjectName,
+) {
   if (
     !Array.isArray(facts) ||
     actions.length !== facts.length ||
@@ -210,7 +217,7 @@ export function verifyActions(scored, actions, facts, toolRevision, mode) {
       addition.operation = { phase: 'operation_completed', ...receipt };
     const policy = deletionFacts(action, toolRevision);
     if (policy) addition.recordToolCapabilities = policy;
-    const access = accessEvidence(action, result);
+    const access = accessEvidence(action, result, resolveObjectName);
     if (access) addition.effectiveAccess = access;
     const config = dashboard(action.name, input, result);
     if (config) {

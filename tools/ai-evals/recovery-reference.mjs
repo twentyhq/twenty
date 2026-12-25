@@ -96,7 +96,13 @@ export function recoveryReference(query, workspace, snapshotSha, schema) {
   return { reference, checksum: digest(reference) };
 }
 
-export function referenceFacts(actions, facts, source, snapshotSha) {
+export function referenceFacts(
+  actions,
+  facts,
+  source,
+  snapshotSha,
+  resolveObjectName = (name) => name,
+) {
   if (!source) return facts;
   const { reference, checksum } = source;
   if (
@@ -128,8 +134,9 @@ export function referenceFacts(actions, facts, source, snapshotSha) {
       if (versions.length) extra = { publicVersions: versions };
     }
     if (a.name === 'list_objects' || a.name === 'list_fields') {
+      if (args.objectName && typeof args.objectName !== 'string') return base;
       const names = args.objectName
-        ? [args.objectName]
+        ? [resolveObjectName(args.objectName)]
         : Object.keys(reference.fields);
       const entries = names
         .filter((name) => Object.hasOwn(reference.fields, name))

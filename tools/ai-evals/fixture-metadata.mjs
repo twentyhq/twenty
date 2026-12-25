@@ -9,17 +9,20 @@ function parse(value) {
   }
 }
 
-function initialData(action, catalog) {
+function initialData(action, catalog, resolveObjectName) {
   const request = parse(action.input);
   if (!request || (request.toolName && request.toolName !== action.name))
     return;
   const args = request.arguments ?? request;
-  if (action.name === 'list_fields' && args.objectName === 'company')
-    return { activeNonSystemCompanyFields: catalog.fields };
-  if (action.name === 'list_objects') {
-    if (args.objectName === 'company' && args.includeFields)
+  if (action.name === 'list_fields' || action.name === 'list_objects') {
+    if (
+      args.objectName &&
+      resolveObjectName(args.objectName) === 'company' &&
+      (action.name === 'list_fields' || args.includeFields)
+    )
       return { activeNonSystemCompanyFields: catalog.fields };
-    if (!args.objectName) return { activeNonSystemObjects: catalog.objects };
+    if (action.name === 'list_objects' && !args.objectName)
+      return { activeNonSystemObjects: catalog.objects };
   }
   if (action.name === 'list_workflows')
     return { publicWorkflowVersions: catalog.workflows };
@@ -31,7 +34,13 @@ function initialData(action, catalog) {
   }
 }
 
-export function enrichMetadata(scored, actions, facts, fixture) {
+export function enrichMetadata(
+  scored,
+  actions,
+  facts,
+  fixture,
+  resolveObjectName = (name) => name,
+) {
   const base = enrichActionFacts(scored, actions, facts);
   if (fixture?.contractVersion !== 2) return base;
   const results = scored.flatMap((part, i) =>
@@ -56,7 +65,7 @@ export function enrichMetadata(scored, actions, facts, fixture) {
       output.spilled || output.truncated
         ? {}
         : workflowEvidence(action, output.result);
-    const seed = initialData(action, fixture.catalog);
+    const seed = initialData(action, fixture.catalog, resolveObjectName);
     if (seed && !included.has(JSON.stringify(seed))) {
       included.add(JSON.stringify(seed));
       extra.startingWorkspaceBeforeActions = seed;

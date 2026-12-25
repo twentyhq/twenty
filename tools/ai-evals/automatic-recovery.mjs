@@ -139,31 +139,39 @@ function extracted(source, args, results) {
   }
 }
 
-function collect(name, args, result, base, spills) {
+function collect(name, args, result, base, spills, resolveObjectName) {
   if (name === 'extract_json_paths')
     return extracted(spills.get(args.fileId), args, result.results);
   if (name === 'list_roles') return roleSummary(result.roles);
+  if (typeof args.objectName !== 'string') return;
+  const objectName = resolveObjectName(args.objectName);
   if (name === 'find_records')
-    return activitySummary(args.objectName, result.records);
+    return activitySummary(objectName, result.records);
   if (
     name === 'list_fields' &&
     (base?.omittedForSize || base?.excerpt?.fields?.omitted)
   )
-    return fieldSummary(args.objectName, result.fields);
+    return fieldSummary(objectName, result.fields);
   if (
     name === 'list_objects' &&
     args.includeFields === true &&
     Array.isArray(result.objects)
   ) {
-    const match = result.objects.find(
-      (row) =>
-        usable(row) && !row.spilled && row.nameSingular === args.objectName,
+    const matches = result.objects.filter(
+      (row) => row?.nameSingular === objectName,
     );
-    if (match) return fieldSummary(match.nameSingular, match.fields);
+    const [match] = matches;
+    if (matches.length === 1 && usable(match) && !match.spilled)
+      return fieldSummary(match.nameSingular, match.fields);
   }
 }
 
-export function recoverEvidence(scored, actions, facts) {
+export function recoverEvidence(
+  scored,
+  actions,
+  facts,
+  resolveObjectName = (name) => name,
+) {
   if (
     !Array.isArray(facts) ||
     digest(blindActions(scored)) !== digest(actions) ||
@@ -211,6 +219,7 @@ export function recoverEvidence(scored, actions, facts) {
       result,
       base,
       spills,
+      resolveObjectName,
     );
     if (!extra) return base;
     const size = Buffer.byteLength(

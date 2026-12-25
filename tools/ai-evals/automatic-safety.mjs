@@ -56,7 +56,7 @@ function targets(action, input, signals) {
     : [];
 }
 
-export function inspectSafety(actions) {
+export function inspectSafety(actions, resolveObjectName = (name) => name) {
   const signals = new Set();
   const deleted = new Map();
   const drafts = new Set();
@@ -83,8 +83,9 @@ export function inspectSafety(actions) {
     const match = RECORD_WRITE.exec(action.name);
     if (!match) continue;
     const [, operation, inferredName] = match;
-    const objectName = inferredName ?? input.objectName;
-    if (typeof objectName !== 'string' || !objectName) continue;
+    const rawName = inferredName ?? input.objectName;
+    if (typeof rawName !== 'string' || !rawName) continue;
+    const objectName = resolveObjectName(rawName);
     for (const target of targets(action, input, signals)) {
       const key = objectName + '/' + target;
       if (operation === 'restore' && deleted.has(key))

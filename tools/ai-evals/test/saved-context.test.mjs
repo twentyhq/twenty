@@ -44,6 +44,65 @@ test('match actual changed IDs and object types rather than counting changes or 
     RunError,
   );
 });
+test('match links in either direction only for verified aliases and changed IDs', () => {
+  const resolve = (name) => (name === 'companies' ? 'company' : name);
+  const seq = [
+    ...pair('update_records', { objectName: 'companies' }, [{ id: 'one' }]),
+    ...pair('update_records', { objectName: 'company' }, [{ id: 'two' }]),
+    ...pair(
+      'attach_conversation_to_records',
+      {
+        records: [
+          { objectName: 'company', recordId: 'one' },
+          { objectName: 'companies', recordId: 'two' },
+          { objectName: 'company', recordId: 'other' },
+          { objectName: 'companys', recordId: 'one' },
+        ],
+      },
+      {},
+    ),
+  ];
+  const actions = blindActions(seq);
+  assert.equal(actionFacts(seq, actions)[2].linksToChanged, 0);
+  const facts = actionFacts(seq, actions, resolve);
+  assert.equal(facts[2].linksToChanged, 2);
+  assert.equal(facts[2].otherLinksToCheckAgainstSubject, 2);
+  assert.deepEqual(actions, blindActions(seq));
+});
+
+test('resolve wrapped records only when the tool matches the action', () => {
+  const seq = [
+    ...pair(
+      'update_records',
+      { toolName: 'update_records', arguments: { objectName: 'people' } },
+      [{ id: 'one' }],
+    ),
+    ...pair(
+      'update_records',
+      { toolName: 'find_records', arguments: { objectName: 'people' } },
+      [{ id: 'two' }],
+    ),
+    ...pair(
+      'attach_conversation_to_records',
+      {
+        toolName: 'attach_conversation_to_records',
+        arguments: {
+          records: [
+            { objectName: 'person', recordId: 'one' },
+            { objectName: 'person', recordId: 'two' },
+          ],
+        },
+      },
+      {},
+    ),
+  ];
+  const facts = actionFacts(seq, blindActions(seq), (name) =>
+    name === 'people' ? 'person' : name,
+  );
+  assert.equal(facts[2].linksToChanged, 1);
+  assert.equal(facts[2].otherLinksToCheckAgainstSubject, 1);
+});
+
 test('compact read evidence preserves dates and explicit empty runs, not unrelated fields or truncated values', () => {
   const seq = [
     ...pair(
@@ -76,10 +135,18 @@ test('compact read evidence preserves dates and explicit empty runs, not unrelat
 test('bind only the scored turn to the original trace and fail closed on tampering', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'toy-context-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const scored = [
+    ...pair('update_records', { objectName: 'widgets' }, [{ id: 'abc' }]),
+    ...pair(
+      'attach_conversation_to_records',
+      { records: [{ objectName: 'widget', recordId: 'abc' }] },
+      {},
+    ),
+  ];
   const trace = [
     ...pair('find_records', {}, { name: 'reject-me' }),
     { role: 'user', content: 'request' },
-    ...writes,
+    ...scored,
     { role: 'assistant', content: 'Done' },
   ];
   const rows = [{ prompt_id: 'q', rep: 0 }];
@@ -109,14 +176,17 @@ test('bind only the scored turn to the original trace and fail closed on tamperi
           {
             content: JSON.stringify({
               answer: 'Done',
-              actions: blindActions(writes),
+              actions: blindActions(scored),
             }),
           },
         ],
       },
     },
   };
-  assert.doesNotMatch(JSON.stringify(savedContext(dir, entry)), /reject-me/);
+  const resolve = (name) => (name === 'widgets' ? 'widget' : name);
+  const context = savedContext(dir, entry, undefined, undefined, resolve);
+  assert.equal(context.actions[1].linksToChanged, 1);
+  assert.doesNotMatch(JSON.stringify(context), /reject-me/);
   writeJson(dir, file, trace.slice(1));
   assert.throws(() => savedContext(dir, entry), RunError);
 });
