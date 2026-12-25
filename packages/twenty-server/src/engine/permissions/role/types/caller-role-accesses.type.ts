@@ -6,10 +6,6 @@ export type CallerRoleAccesses =
       type: 'roles';
       // any of them grants
       mainRoleAccesses: RoleAccess[];
-      // each of them must grant, a run scope included
+      // each of them must grant: agents, run scopes, and the application the caller acts through
       limitingRoleAccesses: RoleAccess[];
-      // the role of the application the caller acts through, which limits everything but that application's own resources
-      actingApplication?: { applicationId: string; roleAccess: RoleAccess };
-      // set for an application's own token, which reaches that application's resources unchecked
-      ownApplicationId?: string;
     };

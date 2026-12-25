@@ -2,20 +2,21 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 
-import { type ApprovedPermissions } from 'twenty-shared/application';
+import {
+  type ApprovedPermissions,
+  type RolePermissionGrants,
+  restrictGrants,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
 import { buildApplicationGrantRoleFromToFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
 import { type ApplicationGrantRole } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
-import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
-import { EMPTY_GRANT_ROLE_PERMISSIONS } from 'src/engine/core-modules/application/application-grant-role/constants/empty-grant-role-permissions.constant';
-import { addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-legacy-row-level-permission-rule-grants-to-grant-role-object-permissions.util';
 import { ApplicationPermissionsApprovalHookService } from 'src/engine/core-modules/application/application-grant-role/services/application-permissions-approval-hook.service';
 import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
 import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
-import { fromFlatRoleToGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-grant-role-permissions.util';
+import { fromFlatRoleToRolePermissionGrants } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-role-permission-grants.util';
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
 import {
   ApplicationException,
@@ -94,25 +95,17 @@ export class ApplicationGrantRoleService {
         flatApplication,
         requestedFlatRole,
         grantFlatRole,
+        isRequestedRoleDeclaredWithLegacyProperties,
       },
     );
-
-    const requestedPermissions = isRequestedRoleDeclaredWithLegacyProperties
-      ? await this.addLegacyRowLevelPermissionRuleGrants({
-          workspaceId,
-          requestedFlatRole,
-          requestedPermissions: permissionsComparison.requestedPermissions,
-        })
-      : permissionsComparison.requestedPermissions;
 
     const isApprovalRequired =
       !isFirstInstall && this.isApprovalRequired(grantRole);
 
     const { pendingPermissions, requestedPermissionsWithoutPending } =
-      computeApplicationGrantRolePermissions({
-        ...permissionsComparison,
-        requestedPermissions,
-      });
+      computeApplicationGrantRolePermissions(permissionsComparison);
+
+    const { requestedPermissions } = permissionsComparison;
 
     await this.writeGrantRole({
       workspaceId,
@@ -120,7 +113,10 @@ export class ApplicationGrantRoleService {
       requestedFlatRole,
       grantPermissions: isApprovalRequired
         ? requestedPermissionsWithoutPending
-        : requestedPermissions,
+        : restrictGrants({
+            requested: requestedPermissions,
+            granted: requestedPermissions,
+          }),
     });
 
     return {
@@ -329,7 +325,7 @@ export class ApplicationGrantRoleService {
     workspaceId: string;
     grantRole: ApplicationGrantRole;
     requestedFlatRole: FlatRole;
-    grantPermissions: GrantRolePermissions;
+    grantPermissions: RolePermissionGrants;
   }): Promise<void> {
     const {
       featureFlagsMap,
@@ -489,83 +485,47 @@ export class ApplicationGrantRoleService {
     flatApplication,
     requestedFlatRole,
     grantFlatRole,
+    isRequestedRoleDeclaredWithLegacyProperties = false,
   }: {
     workspaceId: string;
     flatApplication: FlatApplication;
     requestedFlatRole: FlatRole;
     grantFlatRole: FlatRole | undefined;
+    isRequestedRoleDeclaredWithLegacyProperties?: boolean;
   }): Promise<ApplicationGrantRolePermissionsComparison> {
     const {
       flatObjectMetadataMaps,
-      flatObjectPermissionMaps,
-      flatRolePermissionFlagMaps,
-      flatRoleApplicationMaps,
+      flatRowLevelPermissionRuleMaps,
+      ...rolePermissionFlatEntityMaps
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatObjectMetadataMaps',
       'flatObjectPermissionMaps',
       'flatRolePermissionFlagMaps',
       'flatRoleApplicationMaps',
+      'flatRowLevelPermissionRuleMaps',
     ]);
 
     return {
-      requestedPermissions: fromFlatRoleToGrantRolePermissions({
+      // TODO(@charlesBochet): drop with the legacy role properties, whose rules stand in for all-records access
+      requestedPermissions: fromFlatRoleToRolePermissionGrants({
         flatRole: requestedFlatRole,
-        flatObjectPermissionMaps,
-        flatRolePermissionFlagMaps,
-        flatRoleApplicationMaps,
+        ...rolePermissionFlatEntityMaps,
+        ...(isRequestedRoleDeclaredWithLegacyProperties
+          ? { flatRowLevelPermissionRuleMaps }
+          : {}),
       }),
       grantPermissions: isDefined(grantFlatRole)
-        ? fromFlatRoleToGrantRolePermissions({
+        ? fromFlatRoleToRolePermissionGrants({
             flatRole: grantFlatRole,
-            flatObjectPermissionMaps,
-            flatRolePermissionFlagMaps,
-            flatRoleApplicationMaps,
+            ...rolePermissionFlatEntityMaps,
           })
-        : EMPTY_GRANT_ROLE_PERMISSIONS,
+        : {},
       ownObjectUniversalIdentifiers: new Set(
         flatObjectMetadataMaps.universalIdentifiersByApplicationId[
           flatApplication.id
         ] ?? [],
       ),
       ownApplicationUniversalIdentifier: flatApplication.universalIdentifier,
-    };
-  }
-
-  // TODO(@charlesBochet): remove with the legacy role properties
-  private async addLegacyRowLevelPermissionRuleGrants({
-    workspaceId,
-    requestedFlatRole,
-    requestedPermissions,
-  }: {
-    workspaceId: string;
-    requestedFlatRole: FlatRole;
-    requestedPermissions: GrantRolePermissions;
-  }): Promise<GrantRolePermissions> {
-    const { flatRowLevelPermissionRuleMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatRowLevelPermissionRuleMaps',
-      ]);
-
-    return {
-      ...requestedPermissions,
-      objectPermissions:
-        addLegacyRowLevelPermissionRuleGrantsToGrantRoleObjectPermissions({
-          grantRoleFlatObjectPermissions:
-            requestedPermissions.objectPermissions,
-          requestedRoleFlatRowLevelPermissionRules:
-            requestedFlatRole.rowLevelPermissionRuleUniversalIdentifiers
-              .map(
-                (ruleUniversalIdentifier) =>
-                  flatRowLevelPermissionRuleMaps.byUniversalIdentifier[
-                    ruleUniversalIdentifier
-                  ],
-              )
-              .filter(isDefined),
-          buildGrantRoleFlatObjectPermission: ({
-            objectMetadataUniversalIdentifier,
-            grants,
-          }) => ({ objectMetadataUniversalIdentifier, ...grants }),
-        }),
     };
   }
 }

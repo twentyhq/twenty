@@ -1,4 +1,4 @@
-import { aiRunScopeSchema } from '@/ai/schemas/internal/ai-run-scope-schema';
+import { aiRunScopeSchema } from '@/application/aiRunScopeSchema';
 import { getRowLevelPermissionRuleUniversalIdentifier } from '@/application/deterministic-identifier/get-row-level-permission-rule-universal-identifier.util';
 import { type LegacyCompliantRoleManifest } from '@/application/roleManifestType';
 import { normalizeLegacyCompliantRoleManifest } from '@/application/utils/normalizeLegacyCompliantRoleManifest';

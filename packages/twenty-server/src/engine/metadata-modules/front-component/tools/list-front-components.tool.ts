@@ -1,7 +1,7 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -38,7 +38,7 @@ export class ListFrontComponentsTool extends BaseTool<
       await this.frontComponentService.findAll(workspaceId)
     )
       .filter((frontComponent) =>
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication: application,
           applicationId: frontComponent.applicationId,
           operation: 'read',

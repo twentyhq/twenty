@@ -9,6 +9,7 @@ import {
   type LegacyRowLevelPermissionPredicateGroupManifest,
   type RowLevelPermissionRuleManifest,
 } from '@/application/roleManifestType';
+import { resolveCreateGrant } from '@/application/utils/resolveCreateGrant';
 import { nestRowLevelPermissionRuleManifests } from '@/application/utils/nestRowLevelPermissionRuleManifests';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -263,8 +264,7 @@ export const normalizeLegacyCompliantRoleManifest = ({
           action: 'canReadObjectRecords',
         }),
         canCreateRecords:
-          object.canCreateAllRecords ??
-          object.canUpdateAllRecords ??
+          resolveCreateGrant(object) ??
           allRecordsPermissions.canCreateAllRecords ??
           canUpdateRecords,
         canUpdateRecords,

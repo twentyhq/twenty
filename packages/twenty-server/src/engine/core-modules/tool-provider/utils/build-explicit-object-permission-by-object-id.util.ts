@@ -1,6 +1,8 @@
 import {
-  type EffectiveObjectPermissions,
-  getEffectiveObjectPermissionsFromRoleManifest,
+  getEffectiveObjectGrants,
+  RECORDS_PERMISSION_ACTIONS,
+  type RecordsPermissions,
+  resolveEffectiveGrants,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -17,21 +19,25 @@ export const buildExplicitObjectPermissionByObjectId = ({
     FlatEntityMaps<FlatObjectMetadata>,
     'byUniversalIdentifier'
   >;
-}): Map<string, EffectiveObjectPermissions> =>
-  new Map(
+}): Map<string, RecordsPermissions> => {
+  const effectiveGrants = resolveEffectiveGrants({
+    grants: explicitObjectGrants,
+  });
+
+  return new Map(
     Object.values(flatObjectMetadataMaps.byUniversalIdentifier)
       .filter(isDefined)
       .flatMap((flatObjectMetadata) => {
-        const effectiveObjectPermissions =
-          getEffectiveObjectPermissionsFromRoleManifest({
-            role: explicitObjectGrants,
-            objectUniversalIdentifier: flatObjectMetadata.universalIdentifier,
-          });
+        const { recordsPermissions } = getEffectiveObjectGrants({
+          effectiveGrants,
+          objectUniversalIdentifier: flatObjectMetadata.universalIdentifier,
+        });
 
-        return Object.values(effectiveObjectPermissions).some(
-          (isGranted) => isGranted,
+        return RECORDS_PERMISSION_ACTIONS.some(
+          (action) => recordsPermissions[action],
         )
-          ? [[flatObjectMetadata.id, effectiveObjectPermissions] as const]
+          ? [[flatObjectMetadata.id, recordsPermissions] as const]
           : [];
       }),
   );
+};

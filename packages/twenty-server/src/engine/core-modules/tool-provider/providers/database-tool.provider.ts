@@ -3,8 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import {
-  type EffectiveObjectPermissions,
-  type ObjectPermissionAction,
+  type RecordsPermissionAction,
+  type RecordsPermissions,
 } from 'twenty-shared/application';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { camelToSnakeCase, isDefined } from 'twenty-shared/utils';
@@ -357,7 +357,7 @@ export class DatabaseToolProvider implements ToolProvider {
           explicitObjectGrants,
           flatObjectMetadataMaps,
         })
-      : new Map<string, EffectiveObjectPermissions>();
+      : new Map<string, RecordsPermissions>();
 
     if (
       requireExplicitObjectGrants &&
@@ -389,7 +389,7 @@ export class DatabaseToolProvider implements ToolProvider {
       isReadExplicitlyGranted: (objectMetadataId) =>
         !requireExplicitObjectGrants ||
         (explicitPermissionByObjectId.get(objectMetadataId)
-          ?.canReadObjectRecords ??
+          ?.canReadAllRecords ??
           false),
     });
 
@@ -402,37 +402,36 @@ export class DatabaseToolProvider implements ToolProvider {
         continue;
       }
 
-      const isExplicitlyGranted = (objectPermission: ObjectPermissionAction) =>
-        !requireExplicitObjectGrants ||
-        (explicitPermission?.[objectPermission] ?? false);
+      const isExplicitlyGranted = (action: RecordsPermissionAction) =>
+        !requireExplicitObjectGrants || (explicitPermission?.[action] ?? false);
       const objectQuestion = { principals, objectMetadataId: flatObject.id };
 
       const canCreateRecords =
-        isExplicitlyGranted('canUpdateObjectRecords') &&
+        isExplicitlyGranted('canCreateAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'create',
         }));
       const canReadRecords =
-        isExplicitlyGranted('canReadObjectRecords') &&
+        isExplicitlyGranted('canReadAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'read',
         }));
       const canUpdateRecords =
-        isExplicitlyGranted('canUpdateObjectRecords') &&
+        isExplicitlyGranted('canUpdateAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'update',
         }));
       const canSoftDeleteRecords =
-        isExplicitlyGranted('canSoftDeleteObjectRecords') &&
+        isExplicitlyGranted('canSoftDeleteAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'softDelete',
         }));
       const canDestroyRecords =
-        isExplicitlyGranted('canDestroyObjectRecords') &&
+        isExplicitlyGranted('canDestroyAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'destroy',

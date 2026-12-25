@@ -142,7 +142,7 @@ export class AgentRunPersonaService {
             role: agentRole,
             flatObjectPermissionMaps,
           })
-        : { objectPermissions: [] },
+        : {},
     };
   }
 }
