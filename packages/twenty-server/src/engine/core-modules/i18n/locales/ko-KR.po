@@ -105,6 +105,12 @@ msgstr "객체 {0}에서 {action}이 비활성화되어 있습니다"
 msgid "{assignerName} assigned you"
 msgstr "{assignerName}님이 회원님에게 할당했습니다"
 
+#. js-lingui-id: SXDn9j
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "{callingApplicationName} cannot use the {0} app."
+msgstr "{callingApplicationName}은(는) {0} 앱을 사용할 수 없습니다."
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -16972,11 +16978,6 @@ msgstr "이 로그 테이블은 유효하지 않습니다."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
 msgstr "이 메일함은 이미 다른 워크스페이스 구성원에 의해 연결되어 있습니다."
-
-#. js-lingui-id: KiQGlB
-#: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
-msgid "This MCP server belongs to another application, so this workflow cannot use it."
-msgstr "이 MCP 서버는 다른 애플리케이션에 속해 있으므로 이 워크플로에서는 사용할 수 없습니다."
 
 #. js-lingui-id: zNa23j
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
