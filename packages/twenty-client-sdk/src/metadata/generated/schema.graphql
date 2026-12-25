@@ -6959,7 +6959,6 @@ type UserWorkspace {
   objectRecordsPermissions: [ObjectRecordsPermissions!]
   permissionFlags: [PermissionFlagType!]
   twoFactorAuthenticationMethodSummary: [TwoFactorAuthenticationMethodSummary!]
-  unauthorizedApplicationIds: [UUID!]
   updatedAt: DateTime!
   user: User!
   userId: UUID!

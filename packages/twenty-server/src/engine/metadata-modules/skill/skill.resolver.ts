@@ -13,7 +13,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type I18nContext } from 'src/engine/core-modules/i18n/types/i18n-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
@@ -36,6 +35,10 @@ import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filt
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
 @UseInterceptors(
   WorkspaceMigrationGraphqlApiExceptionInterceptor,
@@ -47,6 +50,7 @@ export class SkillResolver {
   constructor(
     private readonly skillService: SkillService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   @ResolveField(() => String)
@@ -98,18 +102,21 @@ export class SkillResolver {
   @UseGuards(AccessPolicyGuard(SKILL_READ_ACCESS_POLICY))
   async skills(
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<SkillDTO[]> {
-    const skills = await this.skillService.findAll(workspace.id);
-
-    return skills.filter((skill) =>
-      canCallerReachApplication({
+    const [skills, reachableApplications] = await Promise.all([
+      this.skillService.findAll(workspace.id),
+      this.applicationAccessService.resolveReachableApplications({
+        authContext,
         callingApplication,
-        applicationId: skill.applicationId,
         operation: 'read',
-        workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
       }),
+    ]);
+
+    return skills.filter(({ applicationId }) =>
+      isApplicationReachable({ reachableApplications, applicationId }),
     );
   }
 

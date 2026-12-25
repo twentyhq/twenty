@@ -105,6 +105,12 @@ msgstr "Radnja {action} je onemogućena na objektu {0}"
 msgid "{assignerName} assigned you"
 msgstr "{assignerName} vam je dodelio/la"
 
+#. js-lingui-id: SXDn9j
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "{callingApplicationName} cannot use the {0} app."
+msgstr "{callingApplicationName} ne može da koristi aplikaciju {0}."
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -16972,11 +16978,6 @@ msgstr "Ova tabela evidencije nije važeća."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
 msgstr "Ovo poštansko sanduče je već povezano sa drugim članom radnog prostora."
-
-#. js-lingui-id: KiQGlB
-#: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
-msgid "This MCP server belongs to another application, so this workflow cannot use it."
-msgstr "Ovaj MCP server pripada drugoj aplikaciji, pa ga ovaj tok rada ne može koristiti."
 
 #. js-lingui-id: zNa23j
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
