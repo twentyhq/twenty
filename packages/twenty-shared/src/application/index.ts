@@ -494,6 +494,7 @@ export {
   isPermissionFlagGrantedByRoleAccess,
   isTwentyPermissionFlagGrantedByRoleAccess,
 } from './utils/resolveRoleAccess';
+export { restrictGrants } from './utils/restrictGrants';
 export { withDeprecatedConnectionProviderReferences } from './utils/withDeprecatedConnectionProviderReferences';
 export { withDeprecatedMcpServerReferences } from './utils/withDeprecatedMcpServerReferences';
 export { withDeprecatedMessagingProviderReferences } from './utils/withDeprecatedMessagingProviderReferences';
