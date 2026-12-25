@@ -1,7 +1,7 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 
 const CALLING_APPLICATION_ID = 'b1a4c0d2-6e1f-4a6b-9c1d-0f2e3a4b5c6d';
 
@@ -11,7 +11,7 @@ const WORKSPACE_CUSTOM_APPLICATION_ID = 'c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f';
 
 const STANDARD_APPLICATION_ID = 'd4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f7a';
 
-describe('canCallerReachApplication', () => {
+describe('isApplicationInCallingApplicationScope', () => {
   describe.each([
     ApplicationRegistrationSourceType.LOCAL,
     ApplicationRegistrationSourceType.NPM,
@@ -27,7 +27,7 @@ describe('canCallerReachApplication', () => {
       'should %s its own application only',
       (operation) => {
         expect(
-          canCallerReachApplication({
+          isApplicationInCallingApplicationScope({
             callingApplication,
             applicationId: CALLING_APPLICATION_ID,
             operation,
@@ -35,7 +35,7 @@ describe('canCallerReachApplication', () => {
           }),
         ).toBe(true);
         expect(
-          canCallerReachApplication({
+          isApplicationInCallingApplicationScope({
             callingApplication,
             applicationId: OTHER_APPLICATION_ID,
             operation,
@@ -47,14 +47,14 @@ describe('canCallerReachApplication', () => {
 
     it('should manage its own application only', () => {
       expect(
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication,
           applicationId: CALLING_APPLICATION_ID,
           operation: 'manage',
         }),
       ).toBe(true);
       expect(
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication,
           applicationId: OTHER_APPLICATION_ID,
           operation: 'manage',
@@ -74,7 +74,7 @@ describe('canCallerReachApplication', () => {
       'should %s another application',
       (operation) => {
         expect(
-          canCallerReachApplication({
+          isApplicationInCallingApplicationScope({
             callingApplication,
             applicationId: OTHER_APPLICATION_ID,
             operation,
@@ -86,14 +86,14 @@ describe('canCallerReachApplication', () => {
 
     it('should manage its own application only', () => {
       expect(
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication,
           applicationId: callingApplication.id,
           operation: 'manage',
         }),
       ).toBe(true);
       expect(
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication,
           applicationId: OTHER_APPLICATION_ID,
           operation: 'manage',
@@ -112,7 +112,7 @@ describe('canCallerReachApplication', () => {
       };
 
       expect(
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication,
           applicationId: STANDARD_APPLICATION_ID,
           operation,
@@ -120,7 +120,7 @@ describe('canCallerReachApplication', () => {
         }),
       ).toBe(true);
       expect(
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication,
           applicationId: OTHER_APPLICATION_ID,
           operation,
@@ -132,7 +132,7 @@ describe('canCallerReachApplication', () => {
 
   it("should confine the workspace custom application when the workspace's custom application is unknown", () => {
     expect(
-      canCallerReachApplication({
+      isApplicationInCallingApplicationScope({
         callingApplication: {
           id: WORKSPACE_CUSTOM_APPLICATION_ID,
           universalIdentifier: WORKSPACE_CUSTOM_APPLICATION_ID,
@@ -147,7 +147,7 @@ describe('canCallerReachApplication', () => {
 
   it('should let an OAuth-only application caller reach another application', () => {
     expect(
-      canCallerReachApplication({
+      isApplicationInCallingApplicationScope({
         callingApplication: {
           id: CALLING_APPLICATION_ID,
           universalIdentifier: CALLING_APPLICATION_ID,
@@ -161,7 +161,7 @@ describe('canCallerReachApplication', () => {
 
   it('should let a caller without an application reach any application', () => {
     expect(
-      canCallerReachApplication({
+      isApplicationInCallingApplicationScope({
         callingApplication: undefined,
         applicationId: OTHER_APPLICATION_ID,
         operation: 'manage',
