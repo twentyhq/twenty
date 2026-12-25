@@ -696,12 +696,12 @@ msgstr "{appLabel} نصب شد"
 #. js-lingui-id: izHcjs
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{applicationName} adds {countList}"
-msgstr ""
+msgstr "{applicationName} موارد زیر را اضافه می‌کند: {countList}"
 
 #. js-lingui-id: Arn2Al
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{applicationName} adds no logic functions, agents, skills or MCP servers"
-msgstr ""
+msgstr "{applicationName} هیچ تابع منطقی، عامل، مهارت یا سرور MCP اضافه نمی‌کند"
 
 #. js-lingui-id: jUUqOu
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMemberActionsCell.tsx
@@ -794,7 +794,7 @@ msgstr "{cardCount, plural, one {# اقدام را تأیید می‌کنید؟}
 #. js-lingui-id: QzLd18
 #: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
 msgid "{categoryCount, plural, one {# category} other {# categories}}"
-msgstr ""
+msgstr "{categoryCount, plural, one {# دسته‌بندی} other {# دسته‌بندی}}"
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -834,22 +834,22 @@ msgstr "{count, plural, one {{formattedCount} رویداد استفاده} other
 #. js-lingui-id: UiiVsp
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# agent} other {# agents}}"
-msgstr ""
+msgstr "{count, plural, one {# عامل} other {# عامل}}"
 
 #. js-lingui-id: ngRyaD
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# logic function} other {# logic functions}}"
-msgstr ""
+msgstr "{count, plural, one {# تابع منطقی} other {# تابع منطقی}}"
 
 #. js-lingui-id: zhr4CQ
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
-msgstr ""
+msgstr "{count, plural, one {# سرور MCP} other {# سرور MCP}}"
 
 #. js-lingui-id: m+pG3Q
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr ""
+msgstr "{count, plural, one {# مهارت} other {# مهارت}}"
 
 #. js-lingui-id: M9lDqR
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
@@ -1051,7 +1051,7 @@ msgstr "{formattedPercentage}% استفاده شده، {formattedConversationSiz
 #. js-lingui-id: y7P12e
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{freeQuantity} free"
-msgstr ""
+msgstr "{freeQuantity} رایگان"
 
 #. js-lingui-id: d3NhPx
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -1091,7 +1091,7 @@ msgstr "{grantedCreditsDisplay} اعتبار"
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
-msgstr ""
+msgstr "{grantedPermissionFlagCount} از {permissionFlagCount}"
 
 #. js-lingui-id: LB2Hw6
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -1131,7 +1131,7 @@ msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContacts
 #. js-lingui-id: s3BMNJ
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{includedInPlanQuantity} included in your plan"
-msgstr ""
+msgstr "{includedInPlanQuantity} شامل طرح شما"
 
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
@@ -1321,12 +1321,12 @@ msgstr "{numberOfSelectedItems} عضو فضای کاری"
 #. js-lingui-id: yHQk+Z
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "{objectLabel} form"
-msgstr ""
+msgstr "فرم {objectLabel}"
 
 #. js-lingui-id: 88E0bb
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "{objectLabel} page"
-msgstr ""
+msgstr "صفحه {objectLabel}"
 
 #. js-lingui-id: luWGLQ
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
@@ -1689,7 +1689,7 @@ msgstr "{totalFieldsCount} فیلد قابل مشاهده"
 #. js-lingui-id: OW811U
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{totalLabel}, included in your plan"
-msgstr ""
+msgstr "{totalLabel}، شامل طرح شما"
 
 #. js-lingui-id: sQlMlH
 #: src/utils/format/formatRoundedDuration.ts
@@ -2147,7 +2147,7 @@ msgstr "یک پیش‌نویس از قبل برای این گردش کار وج�
 #. js-lingui-id: U3OpEP
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "a field"
-msgstr ""
+msgstr "یک فیلد"
 
 #. js-lingui-id: xk6SkO
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
@@ -2467,7 +2467,7 @@ msgstr "اقدامات"
 #. js-lingui-id: ZDUQB7
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Actions built into Twenty"
-msgstr ""
+msgstr "اقدام‌های داخلی Twenty"
 
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -3885,7 +3885,7 @@ msgstr "همه {objectLabelPlural}"
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All actions"
-msgstr ""
+msgstr "همه اقدام‌ها"
 
 #. js-lingui-id: iKzPQM
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
@@ -3916,7 +3916,7 @@ msgstr "همه برنامه‌ها"
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
 msgid "All apps"
-msgstr ""
+msgstr "همه برنامه‌ها"
 
 #. js-lingui-id: QWgUv2
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
@@ -4036,7 +4036,7 @@ msgstr "همه عملیات"
 #. js-lingui-id: hiSiTl
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "All permissions"
-msgstr ""
+msgstr "همه مجوزها"
 
 #. js-lingui-id: gqXMNe
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -4068,7 +4068,7 @@ msgstr "همه تنظیمات"
 #. js-lingui-id: NihFdJ
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All settings pages"
-msgstr ""
+msgstr "همه صفحه‌های تنظیمات"
 
 #. js-lingui-id: shNsiv
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
@@ -4137,7 +4137,7 @@ msgstr "همه فضاهای کاری"
 #. js-lingui-id: y0n8gR
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "All, including later ones"
-msgstr ""
+msgstr "همه، شامل مواردی که بعداً اضافه می‌شوند"
 
 #. js-lingui-id: h7peZQ
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -4774,11 +4774,6 @@ msgstr "برنامه با موفقیت نصب شد."
 msgid "Application Logs"
 msgstr "گزارش‌های برنامه"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "تنظیمات قیمت‌گذاری برنامه"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -4948,7 +4943,7 @@ msgstr "برنامه‌ها"
 #. js-lingui-id: 0q52gw
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace"
-msgstr ""
+msgstr "برنامه‌های نصب‌شده در این فضای کاری"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -6172,6 +6167,7 @@ msgstr "نقض‌ها"
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
+#: src/modules/views/single-view/components/SingleViewPageBreadcrumb.tsx
 msgid "Breadcrumb"
 msgstr "مسیر راهنما"
 
@@ -6270,7 +6266,7 @@ msgstr "ارائه‌دهندگان داخلی فعال‌شده با کلید A
 #. js-lingui-id: 2Wc3sr
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Built-in settings pages and actions"
-msgstr ""
+msgstr "صفحه‌ها و اقدام‌های تنظیمات داخلی"
 
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
@@ -6637,7 +6633,7 @@ msgstr "زمان‌بندی کمپین لغو شد و به پیش‌نویس‌�
 #. js-lingui-id: TTWSSc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Can use {applicationName}"
-msgstr ""
+msgstr "می‌تواند از {applicationName} استفاده کند"
 
 #. js-lingui-id: AnhtKd
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
@@ -8046,7 +8042,7 @@ msgstr "منوی فرمان"
 #. js-lingui-id: VWvane
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Command menu · {location}"
-msgstr ""
+msgstr "منوی فرمان · {location}"
 
 #. js-lingui-id: rCuQyC
 #. placeholder {0}: formatShortcut({ shortcut: ['Mod', 'K'] })
@@ -8944,6 +8940,7 @@ msgid "Cookie"
 msgstr "کوکی"
 
 #. js-lingui-id: XQVCXB
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copied as JSON"
 msgstr "به‌عنوان JSON کپی شد"
@@ -8977,6 +8974,7 @@ msgid "Copy"
 msgstr "کپی"
 
 #. js-lingui-id: Qv14oC
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "کپی به‌صورت JSON"
@@ -10876,7 +10874,7 @@ msgstr "کد کشور پیش‌فرض"
 #. js-lingui-id: H9MrHy
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Default for every app without its own setting, with all its permissions"
-msgstr ""
+msgstr "پیش‌فرض برای هر برنامه بدون تنظیمات اختصاصی، با همه مجوزهای آن"
 
 #. js-lingui-id: Zrez13
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -11510,7 +11508,7 @@ msgstr "رد کردن دسترسی"
 #. js-lingui-id: 3M3FGt
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Depends on this role and {otherTests}"
-msgstr ""
+msgstr "به این نقش و {otherTests} وابسته است"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14142,7 +14140,7 @@ msgstr ""
 #. js-lingui-id: YkRdXs
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Everywhere"
-msgstr ""
+msgstr "همه‌جا"
 
 #. js-lingui-id: LG6l5T
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UserTableColumn.tsx
@@ -15998,7 +15996,7 @@ msgstr "از {0}، مبلغ {priceLabel} از شما دریافت خواهد ش�
 #. js-lingui-id: w1dDYQ
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "From {applicationName}"
-msgstr ""
+msgstr "از {applicationName}"
 
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -16283,7 +16281,7 @@ msgstr "آلمان"
 #. js-lingui-id: 9dBggK
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Get all permissions of {applicationName}"
-msgstr ""
+msgstr "دریافت همه مجوزهای {applicationName}"
 
 #. js-lingui-id: AWtGgd
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -16895,7 +16893,7 @@ msgstr "از کشف دامنه ایمیل پنهان است. اعضا و دعو�
 #. js-lingui-id: bf1huJ
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Hidden from this role"
-msgstr ""
+msgstr "برای این نقش پنهان است"
 
 #. js-lingui-id: vLyv1R
 #: src/modules/object-record/record-group/hooks/useRecordGroupActions.ts
@@ -17670,7 +17668,7 @@ msgstr "شامل می‌شود"
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Included in your plan"
-msgstr ""
+msgstr "شامل طرح شما"
 
 #. js-lingui-id: 6FtcQl
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -17687,17 +17685,17 @@ msgstr "شامل"
 #. js-lingui-id: P3i91M
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including actions Twenty adds later"
-msgstr ""
+msgstr "شامل اقدام‌هایی که Twenty بعداً اضافه می‌کند"
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including pages Twenty adds later"
-msgstr ""
+msgstr "شامل صفحه‌هایی که Twenty بعداً اضافه می‌کند"
 
 #. js-lingui-id: hpARqh
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Including permissions {applicationName} adds later"
-msgstr ""
+msgstr "شامل مجوزهایی که {applicationName} بعداً اضافه می‌کند"
 
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
@@ -19236,7 +19234,7 @@ msgstr "حالت چیدمان: {0}"
 #. js-lingui-id: cv+qkb
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
-msgstr ""
+msgstr "قوانین چیدمان که موارد را برای این نقش نمایش می‌دهند یا پنهان می‌کنند. هنگام سفارشی‌سازی چیدمان، یک قانون را تغییر دهید."
 
 #. js-lingui-id: yU0QVO
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -19367,11 +19365,6 @@ msgstr "به سازندگان اجازه دهید گردش‌کارهای خصو
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "به داشبوردها اجازه دهید فیلترهایی داشته باشند که بینندگان بتوانند آن‌ها را تغییر دهند. هر فیلتر برای ویجت‌هایی که از آن استفاده می‌کنند اعمال می‌شود."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "به توسعه دهندگان اجازه دهید قیمت برنامه های خود را به جای مانیفست، در تنظیمات ثبت نام تعیین کنند."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -19816,6 +19809,16 @@ msgstr "در حال بارگیری برنامه‌ها..."
 msgid "Loading behavior settings..."
 msgstr "در حال بارگیری تنظیمات رفتار..."
 
+#. js-lingui-id: xCmdPb
+#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton.tsx
+msgid "Loading calendar event"
+msgstr "در حال بارگیری رویداد تقویم"
+
+#. js-lingui-id: pnsCfv
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCallSkeleton.tsx
+msgid "Loading call"
+msgstr "در حال بارگیری تماس"
+
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
 msgid "Loading chats..."
@@ -19837,6 +19840,11 @@ msgstr "در حال بارگذاری csv ... "
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 msgid "Loading document viewer..."
 msgstr "در حال بارگذاری نمایشگر سند..."
+
+#. js-lingui-id: t+k+0Q
+#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton.tsx
+msgid "Loading email"
+msgstr "در حال بارگیری ایمیل"
 
 #. js-lingui-id: A6/Vxy
 #: src/modules/activities/emails/components/LinkEmailThreadsDropdown.tsx
@@ -19929,9 +19937,6 @@ msgid "Loading your progress"
 msgstr "در حال بارگیری پیشرفت شما"
 
 #. js-lingui-id: Z3FXyt
-#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
-#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
-#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -23235,7 +23240,7 @@ msgstr "در این دوره هیچ نسخه‌ای گزارش نشده است"
 #. js-lingui-id: /ujMzp
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "No view found"
-msgstr ""
+msgstr "نمایی یافت نشد"
 
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
@@ -23837,12 +23842,12 @@ msgstr "از"
 #. js-lingui-id: az8lvo
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "Off"
-msgstr ""
+msgstr "خاموش"
 
 #. js-lingui-id: w7Rs/a
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
-msgstr ""
+msgstr "خاموش کردن، مانع اجرای توابع منطقی، عامل‌ها و مهارت‌های این نقش می‌شود. صفحه‌های آن از چیدمان صفحه پیروی می‌کنند."
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -24685,7 +24690,7 @@ msgstr "کلاینت‌های دیگر"
 #. js-lingui-id: SQnFAc
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "other conditions"
-msgstr ""
+msgstr "شرایط دیگر"
 
 #. js-lingui-id: Pquq4V
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -26034,7 +26039,7 @@ msgstr "رکوردهای خصوصی"
 #. js-lingui-id: u1df8v
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Private view"
-msgstr ""
+msgstr "نمای خصوصی"
 
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -28175,7 +28180,7 @@ msgstr "نقش"
 #. js-lingui-id: 45RHgN
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "role app"
-msgstr ""
+msgstr "برنامه نقش"
 
 #. js-lingui-id: l2yKTq
 #: src/modules/object-core/agents/components/CoreAgentNewRoleDraftEffect.tsx
@@ -28313,7 +28318,7 @@ msgstr "یاقوتی"
 #. js-lingui-id: oAN4H/
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 msgid "Rule"
-msgstr ""
+msgstr "قانون"
 
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -28935,7 +28940,7 @@ msgstr "جستجوی تقویم‌ها"
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 msgid "Search category"
-msgstr ""
+msgstr "جستجوی دسته‌بندی"
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -29152,7 +29157,7 @@ msgstr "جستجوی ابزارها"
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "Search views"
-msgstr ""
+msgstr "جستجوی نماها"
 
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -30350,12 +30355,12 @@ msgstr "مورد منوی تنظیمات"
 #. js-lingui-id: RTNqgt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Settings pages"
-msgstr ""
+msgstr "صفحه‌های تنظیمات"
 
 #. js-lingui-id: 7mQ9FM
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Settings pages built into Twenty"
-msgstr ""
+msgstr "صفحه‌های تنظیمات داخلی Twenty"
 
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -30701,12 +30706,12 @@ msgstr "بالای فیلدها نمایش داده می‌شود؛ برای م�
 #. js-lingui-id: knizUF
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Shown only to this role"
-msgstr ""
+msgstr "فقط به این نقش نمایش داده می‌شود"
 
 #. js-lingui-id: IMgAY6
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Shown to this role and {otherRoles}"
-msgstr ""
+msgstr "به این نقش و {otherRoles} نمایش داده می‌شود"
 
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
@@ -30729,12 +30734,12 @@ msgstr "پنل کناری"
 #. js-lingui-id: uWi2Q+
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Sidebar"
-msgstr ""
+msgstr "نوار کناری"
 
 #. js-lingui-id: iRAMvz
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Sidebar · {folderName}"
-msgstr ""
+msgstr "نوار کناری · {folderName}"
 
 #. js-lingui-id: QWUT9V
 #: src/modules/navigation/components/MainNavigationDrawerContextMenu.tsx
@@ -32260,7 +32265,7 @@ msgstr "زبانه"
 #. js-lingui-id: d0+XHS
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Tab · {pageLayoutName}"
-msgstr ""
+msgstr "زبانه · {pageLayoutName}"
 
 #. js-lingui-id: 6kUFOP
 #. placeholder {0}: tabsLength + 1
@@ -32557,7 +32562,7 @@ msgstr "این مقدار تقریباً برابر با {formattedNewlyEarnedAi
 #. js-lingui-id: AUiPXl
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the {fieldLabel} field"
-msgstr ""
+msgstr "فیلد {fieldLabel}"
 
 #. js-lingui-id: XOno1Y
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
@@ -32708,7 +32713,7 @@ msgstr "توضیحات این فیلد"
 #. js-lingui-id: q16Rak
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the device"
-msgstr ""
+msgstr "دستگاه"
 
 #. js-lingui-id: xJSPh6
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -32803,7 +32808,7 @@ msgstr "سرورهای MCP بارگذاری نشدند، بنابراین این
 #. js-lingui-id: GTU6lN
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the member"
-msgstr ""
+msgstr "عضو"
 
 #. js-lingui-id: dlvYjD
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -34594,7 +34599,7 @@ msgstr "زبانه هوش مصنوعی را به صندوق ورودی برای 
 #. js-lingui-id: z95wg9
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Turning access off stops this role from running these. Event and schedule triggers keep running."
-msgstr ""
+msgstr "خاموش کردن دسترسی، مانع اجرای این موارد توسط این نقش می‌شود. راه‌اندازهای رویداد و زمان‌بندی همچنان اجرا می‌شوند."
 
 #. js-lingui-id: R3c2/s
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -34620,7 +34625,7 @@ msgstr "فیروزه‌ای"
 #. js-lingui-id: mjtt7m
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Twenty"
-msgstr ""
+msgstr "Twenty"
 
 #. js-lingui-id: 8pmRvi
 #: src/pages/onboarding/SyncEmails.tsx
@@ -35935,12 +35940,12 @@ msgstr "دوره استفاده"
 #. js-lingui-id: RZCroc
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use {applicationName}"
-msgstr ""
+msgstr "استفاده از {applicationName}"
 
 #. js-lingui-id: zjTNoq
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use {applicationName} with all its permissions"
-msgstr ""
+msgstr "استفاده از {applicationName} با همه مجوزهای آن"
 
 #. js-lingui-id: jFGgyP
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesSection.tsx
@@ -35955,7 +35960,7 @@ msgstr "از کد پشتیبان یا بازیابی استفاده کنید"
 #. js-lingui-id: go5F+A
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use all apps with all their permissions"
-msgstr ""
+msgstr "استفاده از همه برنامه‌ها با همه مجوزهایشان"
 
 #. js-lingui-id: SyMU3+
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -37109,7 +37114,7 @@ msgstr "آنچه هر زبان برای این شیء نمایش می‌دهد"
 #. js-lingui-id: c1leg2
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "What it runs"
-msgstr ""
+msgstr "آنچه اجرا می‌کند"
 
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -37348,7 +37353,7 @@ msgstr "ویجت"
 #. js-lingui-id: s24z9h
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Widget · {pageLayoutName}"
-msgstr ""
+msgstr "ویجت · {pageLayoutName}"
 
 #. js-lingui-id: v1P7Gm
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -37771,7 +37776,7 @@ msgstr "سلامت ارتقای فضای کاری"
 #. js-lingui-id: Ji0kKk
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Workspace view"
-msgstr ""
+msgstr "نمای فضای کاری"
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

@@ -1,3 +1,3 @@
-export type ReachableApplications =
+export type CallingApplicationScope =
   | { type: 'all' }
   | { type: 'own'; applicationId: string };

@@ -8,8 +8,6 @@ import {
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import {
@@ -28,6 +26,8 @@ import { McpServerClientService } from 'src/engine/metadata-modules/mcp-server/s
 import { McpServerToolCallService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service';
 import { McpServerToolSyncService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-sync.service';
 import { isMcpServerDueForToolSync } from 'src/engine/metadata-modules/mcp-server/utils/is-mcp-server-due-for-tool-sync.util';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 const CATALOG_TOOL_SYNC_TIMEOUT_MS = 5_000;
 
@@ -149,31 +149,21 @@ export class McpToolProvider implements ToolProvider {
         },
       );
 
-    const reachableMcpServers = Object.values(
-      flatMcpServerMaps.byUniversalIdentifier,
-    ).filter(
+    const reachableApplications =
+      await this.applicationAccessService.resolveReachableApplications({
+        authContext,
+        callingApplication: application,
+        operation: 'trigger',
+      });
+
+    return Object.values(flatMcpServerMaps.byUniversalIdentifier).filter(
       (mcpServer): mcpServer is FlatMcpServer =>
         isDefined(mcpServer) &&
         mcpServer.isActive &&
-        canCallerReachApplication({
-          callingApplication: application,
+        isApplicationReachable({
+          reachableApplications,
           applicationId: mcpServer.applicationId,
-          operation: 'trigger',
-          workspaceCustomApplicationId:
-            authContext.workspace.workspaceCustomApplicationId,
         }),
-    );
-
-    const unauthorizedApplicationIds =
-      await this.applicationAccessService.findUnauthorizedApplicationIds({
-        authContext,
-        applicationIds: reachableMcpServers.map(
-          ({ applicationId }) => applicationId,
-        ),
-      });
-
-    return reachableMcpServers.filter(
-      ({ applicationId }) => !unauthorizedApplicationIds.has(applicationId),
     );
   }
 
