@@ -67,7 +67,10 @@ describe('buildFullSystemPrompt', () => {
     const prompt = buildPrompt();
 
     expect(prompt).toContain('clearly requested reversible edits');
+    expect(prompt).toContain('match each ID to its own previous value');
+    expect(prompt).toContain('skip conflicting records');
     expect(prompt).toContain('check linked records');
+    expect(prompt).toContain('only after execution is verified');
     expect(prompt).toContain('Wait for explicit approval of that selection');
   });
 
