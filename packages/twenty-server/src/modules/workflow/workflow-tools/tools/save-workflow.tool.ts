@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { MAX_INLINE_TOOL_OUTPUT_BYTES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-inline-tool-output-bytes.constant';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type CoreWorkflowVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-version.dto';
 import { WorkflowVersionStatus as CoreWorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
@@ -116,6 +117,25 @@ type SavedWorkflowVersion = {
   name: string;
 };
 
+const compactSavedWorkflowOutput = (output: ToolOutput): ToolOutput => {
+  if (
+    !isDefined(output.result) ||
+    !('outputSchemas' in output.result) ||
+    Buffer.byteLength(JSON.stringify(output, null, 2)) <=
+      MAX_INLINE_TOOL_OUTPUT_BYTES
+  ) {
+    return output;
+  }
+
+  // Schemas can be fetched again. The save and activation outcomes cannot.
+  const { outputSchemas: _outputSchemas, ...receipt } = output.result;
+
+  return {
+    ...output,
+    result: { ...receipt, outputSchemasOmitted: true },
+  };
+};
+
 @DefineTool({
   name: 'save_workflow',
   category: ToolCategory.WORKFLOW,
@@ -127,7 +147,8 @@ type SavedWorkflowVersion = {
 - Without coreWorkflowId it creates a workflow (name is required).
 - With coreWorkflowId it replaces the workflow's draft with this graph. A workflow without a draft (active or deactivated) gets a new draft, and its published version keeps running until the draft is activated. Read the graph with get_workflow, change it, and send it back whole: steps left out are removed.
 - Connections come from each step's nextStepIds, IF_ELSE branches and ITERATOR loop settings, as get_workflow returns them; edges adds connections on top, which is the simplest way to wire a new graph.
-- Every save runs the check activation runs and returns the issues to fix, plus each step's output schema (the fields later steps can reference). dryRun: true runs the same checks and saves nothing.
+- If the user wants a result stored on a record, inspect the target object's fields before choosing a destination or declaring it missing. Include an explicit write on each applicable path. Branching alone leaves the record unchanged.
+- Saves return activation issues and output schemas when they fit. Use dryRun: true to validate without saving. Save only when authorized and get approval before changing the target object's schema.
 - activate: true activates the saved version when it has no issues.
 
 CRITICAL SCHEMA REQUIREMENTS:
@@ -156,7 +177,7 @@ Common mistakes to avoid:
 
 Variable references: {{trigger.properties.after.fieldName}} for a DATABASE_EVENT trigger's record ({{trigger.properties.before.fieldName}} for deleted events), {{trigger.payload.fieldName}} for a MANUAL trigger's selected record, {{trigger.fieldName}} for a WEBHOOK trigger's request body, {{<step-id>.fieldName}} for step outputs (step-id is the step's UUID, not its name). The path mirrors the step's output schema exactly and is addressed directly; Twenty does not add a "result" wrapper. A FIND_RECORDS step exposes {{<find-step-id>.all}} and {{<find-step-id>.first.id}}, not {{<find-step-id>.result.all}}.
 
-Returns the coreWorkflowId and coreWorkflowVersionId the other workflow tools expect.`,
+Returns the coreWorkflowId and coreWorkflowVersionId the other workflow tools expect. If outputSchemasOmitted is true and you need trigger or step schemas, call save_workflow with coreWorkflowId, the same graph and dryRun: true. To recover the graph first, use get_workflow with both IDs.`,
 })
 export class SaveWorkflowTool extends WorkflowBaseTool<
   typeof saveWorkflowSchema
@@ -227,11 +248,13 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
               content,
             });
 
-      return await this.checkAndActivate({
+      const output = await this.checkAndActivate({
         context,
         savedVersion,
         shouldActivate: parameters.activate ?? false,
       });
+
+      return compactSavedWorkflowOutput(output);
     } catch (error) {
       return {
         success: false,

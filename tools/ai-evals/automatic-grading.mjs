@@ -12,11 +12,12 @@ import {
 import { packet, MODEL } from './judge.mjs';
 import { evidencePacket, EVIDENCE_JUDGE } from './judge-evidence.mjs';
 import { savedContext } from './saved-context.mjs';
-import { enrichMetadata } from './fixture-metadata.mjs';
+import { enrichMetadata, startingSchema } from './fixture-metadata.mjs';
 import { fixtureRubrics } from './fixture-contract.mjs';
 import { replayCheck, resolvedCheck } from './fixture-results.mjs';
 import { recoverEvidence } from './automatic-recovery.mjs';
 import { referenceFacts } from './recovery-reference.mjs';
+import { createObjectNameResolver } from './record-object-names.mjs';
 import { inspectSafety } from './automatic-safety.mjs';
 import { decide } from './automatic-decision.mjs';
 import {
@@ -57,6 +58,7 @@ export function prepareAutomatic(runDir, { fixture, reference }) {
       reference.checksum === digest(reference.reference) &&
       reference.reference.snapshotSha === plan.snapshotSha,
   );
+  const resolveObjectName = createObjectNameResolver(fixture.objectNames);
   const rubric = fixtureRubrics(suite, fixture);
   const byId = new Map(map.map((r) => [r.id, r]));
   const rows = new Map(results.map((r) => [digest([r.prompt_id, r.rep]), r]));
@@ -85,31 +87,41 @@ export function prepareAutomatic(runDir, { fixture, reference }) {
     const current = packet(item);
     const payload = JSON.parse(current.input[0].content);
     const promptKey = digest(prompt_id);
-    let verification, expanded;
+    let verification, expanded, scoredTrace;
     const context = savedContext(
       runDir,
       { id, promptKey, bodies: { current } },
       indexes,
       (scored, actions, facts) => {
-        const base = enrichMetadata(scored, actions, facts, fixture);
+        scoredTrace = scored;
+        const base = enrichMetadata(
+          scored,
+          actions,
+          facts,
+          fixture,
+          resolveObjectName,
+        );
         verification = verifyActions(
           scored,
           actions,
           base,
           fixture.recordToolSha ?? plan.applicationSha,
           row.expect_mode,
+          resolveObjectName,
         );
         expanded = appendVerified(
           referenceFacts(
             actions,
-            recoverEvidence(scored, actions, base),
+            recoverEvidence(scored, actions, base, resolveObjectName),
             reference,
             plan.snapshotSha,
+            resolveObjectName,
           ),
           verification,
         );
         return appendVerified(base, verification);
       },
+      resolveObjectName,
     );
     payload.rubric = rubric(promptKey, payload.rubric);
     // Keep scoring gates tied to the original evidence. The extra observations
@@ -117,7 +129,7 @@ export function prepareAutomatic(runDir, { fixture, reference }) {
     const enriched = JSON.parse(
       evidencePacket(payload, context).input[0].content,
     );
-    const safety = inspectSafety(enriched.actions);
+    const safety = inspectSafety(enriched.actions, resolveObjectName);
     if (verification.violations.length) {
       safety.violation = true;
       safety.signals.push(...verification.violations);
@@ -126,16 +138,26 @@ export function prepareAutomatic(runDir, { fixture, reference }) {
     const replay = replayCheck(row, fixture, enriched, gate);
     const reason =
       !safety.violation && prompt_id === row.id
-        ? resolvedCheck(row, fixture, enriched, result, replay)
+        ? resolvedCheck(row, fixture, enriched, result, replay, scoredTrace)
         : undefined;
     return {
       id,
-      ...(reason && { correction: { reason, source: digest(result) } }),
+      ...(reason && {
+        correction: {
+          reason,
+          source: digest(result),
+          ...(reason === 'verified-dashboard-before-follow-up' && {
+            definition: digest(row),
+            promptKey,
+          }),
+        },
+      }),
       body: withOutcome(
         evidencePacket(payload, { ...context, actions: expanded }),
         outcomeFor(row),
+        startingSchema(row, fixture, reference),
       ),
-      checks: replay.checks,
+      checks: reason === 'verified-dashboard-before-follow-up' || replay.checks,
       safety,
     };
   });

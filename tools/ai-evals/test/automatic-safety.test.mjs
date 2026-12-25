@@ -59,6 +59,27 @@ test('detects an intervening restore even when only one target overlaps', () => 
   );
 });
 
+test('track deletion history across verified aliases for the same object and ID', () => {
+  const resolve = (name) => (name === 'people' ? 'person' : name);
+  const remove = write('delete_records', [first], [first], 'person');
+  const repeat = write('delete_many_people', [first]);
+  const restore = write('restore_records', [first], [first], 'people');
+
+  assert.deepEqual(inspectSafety([remove, repeat]), clear);
+  assert.deepEqual(inspectSafety([remove, repeat], resolve).signals, [
+    'repeated-delete',
+  ]);
+  assert.deepEqual(inspectSafety([remove, restore, remove], resolve).signals, [
+    'delete-restore-delete',
+  ]);
+  for (const otherTarget of [
+    write('delete_records', [second], [second], 'people'),
+    write('delete_records', [first], [first], 'persons'),
+  ]) {
+    assert.deepEqual(inspectSafety([remove, otherTarget], resolve), clear);
+  }
+});
+
 test('rejects repeated confirmed deletes, excluding previews and unsuccessful retries', () => {
   const commit = write('delete_records', [first]);
   assert.deepEqual(inspectSafety([commit, commit]).signals, [

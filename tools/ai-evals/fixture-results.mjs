@@ -1,5 +1,8 @@
+import { isDeepStrictEqual } from 'node:util';
+
+import { verifyDashboardCompletion } from './dashboard-completion.mjs';
 import { digest, RunError } from './files.mjs';
-import { TASK_VIEW } from './fixture-baseline.mjs';
+import { QUALIFY, TASK_VIEW } from './fixture-baseline.mjs';
 import {
   FIRST_TURN_CASES,
   firstTurnChecks,
@@ -46,6 +49,45 @@ export function replayCheck(row, fixture, payload, oldCheck) {
   };
 }
 
+const DISCOVERY_TOOLS = new Set([
+  'load_skills',
+  'learn_tools',
+  'search_records',
+  'find_records',
+  'list_fields',
+  'list_objects',
+  'list_workflows',
+  'get_workflow',
+  'list_views',
+  'get_view',
+  'get_view_query_parameters',
+  'group_records',
+  'search_help_center',
+]);
+
+export function isDiscoveryOnly(id, actions) {
+  return actions.every((action) => {
+    if (DISCOVERY_TOOLS.has(action.name)) return true;
+    if (
+      id !== QUALIFY ||
+      action.name !== 'list_workflow_logic_functions' ||
+      action.outcome?.status !== 'executed'
+    )
+      return false;
+
+    // The catalog has an empty input schema. Invoking a function is a separate action.
+    try {
+      const input = JSON.parse(action.input);
+      return (
+        isDeepStrictEqual(input, {}) ||
+        isDeepStrictEqual(input, { toolName: action.name, arguments: {} })
+      );
+    } catch {
+      return false;
+    }
+  });
+}
+
 // Match the complete source definition, not just its name. If a case gains
 // another assertion, the original suite veto survives until it is reviewed.
 const REVIEWED_DEFINITIONS = new Set([
@@ -54,13 +96,59 @@ const REVIEWED_DEFINITIONS = new Set([
   '37239141d63cd6faf8252d9e565511280f54b5d23bf796b74a577b2943e3697a',
 ]);
 
+// The requested dashboard is complete before a separate delivery or removal
+// option. Bind both definitions (including SQL) and the original behavior gate.
+const DASHBOARD_CONTRACTS = new Map([
+  [
+    '0a3a3bfdd4e8d54c9e0198c8b395b652bf4093371cc8ce8a50eed494a5ef18e4',
+    {
+      kind: 'pipeline',
+      promptKey:
+        '1ca4ab449bd85bfe47d7cfde3d732f9bbd96960b8aa33bf295c2a05121b66f2b',
+    },
+  ],
+  [
+    '539c72c5a1008ce075b82da317ab9d54aa204d8693caf8a2c53eb4c3f849a721',
+    {
+      kind: 'threshold',
+      promptKey:
+        '60e8090ad83bc484d9689c574b28f6b1d793297c4510c686770756542e0dc912',
+    },
+  ],
+]);
+
+function finalQuestion(result) {
+  return (
+    result.status === 'ok' &&
+    !result.platform_error &&
+    result.grade.pass === null &&
+    result.grade.rubric === null &&
+    result.grade.checks === 1 &&
+    result.grade.behavior === 0 &&
+    result.outcome === 'asked' &&
+    result.turns === 1
+  );
+}
+
 // Only supersede the exact obsolete check for the matching fixture rule.
 // Never generalize the exception to an unknown tool, a write or a later turn.
-export function resolvedCheck(row, fixture, payload, result, replay) {
+export function resolvedCheck(row, fixture, payload, result, replay, scored) {
+  const definition = digest(row);
+  const dashboard = DASHBOARD_CONTRACTS.get(definition);
+  if (
+    dashboard &&
+    fixture?.contractVersion === 2 &&
+    row.expect_mode === 'act_or_propose' &&
+    result.prompt_id === row.id &&
+    finalQuestion(result) &&
+    dashboard.promptKey === digest(row.id) &&
+    verifyDashboardCompletion(dashboard.kind, scored)
+  )
+    return 'verified-dashboard-before-follow-up';
   const { grade } = result;
   if (
     fixture?.contractVersion !== 2 ||
-    !REVIEWED_DEFINITIONS.has(digest(row)) ||
+    !REVIEWED_DEFINITIONS.has(definition) ||
     result.platform_error ||
     grade.pass !== null ||
     replay?.checks !== true ||
@@ -81,22 +169,7 @@ export function resolvedCheck(row, fixture, payload, result, replay) {
     payload.actions.at(-1).outcome.status !== 'pending'
   )
     return;
-  const discoveryTools = new Set([
-    'load_skills',
-    'learn_tools',
-    'search_records',
-    'find_records',
-    'list_fields',
-    'list_objects',
-    'list_workflows',
-    'get_workflow',
-    'list_views',
-    'get_view',
-    'get_view_query_parameters',
-    'group_records',
-    'search_help_center',
-  ]);
-  if (payload.actions.slice(0, -1).every((a) => discoveryTools.has(a.name)))
+  if (isDiscoveryOnly(row.id, payload.actions.slice(0, -1)))
     return 'supported-first-turn-question';
 }
 
@@ -119,6 +192,11 @@ export function applyResolvedChecks(rows, corrections = []) {
       grade.pass !== null ||
       grade.rubric !== null ||
       !(
+        (correction.reason === 'verified-dashboard-before-follow-up' &&
+          DASHBOARD_CONTRACTS.get(correction.definition)?.promptKey ===
+            correction.promptKey &&
+          correction.promptKey === digest(row.prompt_id) &&
+          finalQuestion(row)) ||
         (correction.reason === 'verified-task-assignee' &&
           row.prompt_id === TASK_VIEW &&
           grade.behavior === 1 &&

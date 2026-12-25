@@ -186,6 +186,11 @@ function resultOf(action, next) {
     return { runs: [] };
   return output.result;
 }
+function recordArguments(action) {
+  const request = parse(action.input);
+  if (request?.toolName && request.toolName !== action.name) return;
+  return request?.arguments ?? request;
+}
 function written(action, result) {
   if (!mutation.test(action.name) || action.outcome.status !== 'executed')
     return [];
@@ -197,14 +202,17 @@ function written(action, result) {
     !group.every((x) => typeof x?.id === 'string' && x.id)
   )
     return [];
-  const type = parse(action.input)?.objectName;
+  const type = recordArguments(action)?.objectName;
   return typeof type === 'string' ? group.map((x) => [type, x.id]) : [];
 }
-function identity(pair) {
-  return JSON.stringify(pair);
-}
-export function actionFacts(scored, actions) {
+export function actionFacts(
+  scored,
+  actions,
+  resolveObjectName = (name) => name,
+) {
   check(digest(blindActions(scored)) === digest(actions));
+  const identity = ([name, id]) =>
+    JSON.stringify([resolveObjectName(name), id]);
   const results = scored.flatMap((part, i) =>
     part.role === 'tool_call' ? [resultOf(part, scored[i + 1])] : [],
   );
@@ -214,7 +222,7 @@ export function actionFacts(scored, actions) {
     const result = results[i],
       facts = {};
     if (action.name === 'attach_conversation_to_records') {
-      const links = parse(action.input)?.records;
+      const links = recordArguments(action)?.records;
       if (
         Array.isArray(links) &&
         links.length &&
@@ -293,7 +301,13 @@ export function actionFacts(scored, actions) {
   });
 }
 
-export function savedContext(dir, row, indexes = new Map(), enrich) {
+export function savedContext(
+  dir,
+  row,
+  indexes = new Map(),
+  enrich,
+  resolveObjectName,
+) {
   // Cache only during one prepare operation. Never trust a previous read.
   if (!indexes.has(dir)) indexes.set(dir, verifiedTraces(dir));
   const map = indexes.get(dir);
@@ -307,7 +321,7 @@ export function savedContext(dir, row, indexes = new Map(), enrich) {
       .map((s) => s.content)
       .join('\n\n') === payload.answer,
   );
-  const facts = actionFacts(scored, payload.actions);
+  const facts = actionFacts(scored, payload.actions, resolveObjectName);
   return {
     clock: entry.clock,
     actions: enrich ? enrich(scored, payload.actions, facts) : facts,

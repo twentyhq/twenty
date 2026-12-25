@@ -59,6 +59,16 @@ function inspectBaseline(query, schema, cases) {
   )
     throw new RunError('Missing assignee surname');
   // Keep the initial schema distinct from any later writes or incomplete tool excerpts.
+  // Keep the resolver separate from the user-visible catalog sent to the judge.
+  const objectNames = JSON.parse(
+    query(
+      `select json_agg(json_build_object(
+        'id', o.id, 'nameSingular', o."nameSingular", 'namePlural', o."namePlural"
+      ) order by o.id)
+      from core."objectMetadata" o
+      where o."workspaceId" = '${APPLE_WORKSPACE}' and o."isActive"`,
+    ),
+  );
   const objects = JSON.parse(
     query(
       `select json_agg(json_build_object(
@@ -115,6 +125,7 @@ function inspectBaseline(query, schema, cases) {
     task: { id, assignee },
     audit,
     contractVersion: 2,
+    objectNames,
     catalog: { objects, fields, workflows: publicWorkflows },
   };
 }
