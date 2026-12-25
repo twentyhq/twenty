@@ -1159,7 +1159,7 @@ msgstr "Добавьте хотя бы одно поле вывода в фор�
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Add or remove users"
-msgstr ""
+msgstr "Добавить или удалить пользователей"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -1460,7 +1460,7 @@ msgstr "ИИ"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "AI"
-msgstr ""
+msgstr "ИИ"
 
 #. js-lingui-id: t/7WbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -1506,25 +1506,25 @@ msgstr "Все получатели для этого домена электр�
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow downloading files and attachments"
-msgstr ""
+msgstr "Разрешить загрузку файлов и вложений"
 
 #. js-lingui-id: 26phGf
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow exporting data to CSV files"
-msgstr ""
+msgstr "Разрешить экспорт данных в файлы CSV"
 
 #. js-lingui-id: Eo/bwH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow importing data from CSV files"
-msgstr ""
+msgstr "Разрешить импорт данных из CSV файлов"
 
 #. js-lingui-id: XFMm43
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow uploading files and attachments"
-msgstr ""
+msgstr "Разрешить загрузку файлов и вложений"
 
 #. js-lingui-id: rvV1hH
 #: src/engine/core-modules/emailing-domain/services/emailing-domain.service.ts
@@ -2117,7 +2117,7 @@ msgstr "Спросить AI"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Ask AI"
-msgstr ""
+msgstr "Спросить AI"
 
 #. js-lingui-id: YWpd8A
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2475,7 +2475,7 @@ msgstr "Биллинг"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Billing"
-msgstr ""
+msgstr "Биллинг"
 
 #. js-lingui-id: HhE4nB
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -2629,7 +2629,7 @@ msgstr "Пригласите свою команду в Twenty."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Browse and install marketplace apps"
-msgstr ""
+msgstr "Просматривайте и устанавливайте приложения из магазина"
 
 #. js-lingui-id: pYD4lD
 #: src/engine/core-modules/web-push/web-push.exception.ts
@@ -3683,7 +3683,7 @@ msgstr "Потоки чатов"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Chat with AI agents and use AI features"
-msgstr ""
+msgstr "Чат с агентами ИИ и использование функций ИИ"
 
 #. js-lingui-id: 9P+QyJ
 #: src/engine/metadata-modules/object-metadata/constants/standard-relation-field-properties.constant.ts
@@ -3969,7 +3969,7 @@ msgstr "Интерпретатор кода"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Code Interpreter"
-msgstr ""
+msgstr "Интерпретатор кода"
 
 #. js-lingui-id: yi6F11
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -4677,7 +4677,7 @@ msgstr "Создать задачу для начала работы"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create and configure AI agents"
-msgstr ""
+msgstr "Создавайте и настраивайте ИИ агентов"
 
 #. js-lingui-id: fbe2ik
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
@@ -4688,13 +4688,13 @@ msgstr "Создать событие календаря"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create Calendar Event"
-msgstr ""
+msgstr "Создать событие календаря"
 
 #. js-lingui-id: tFchAF
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create calendar events via connected accounts"
-msgstr ""
+msgstr "Создавать события календаря через подключённые учётные записи"
 
 #. js-lingui-id: jiBdgw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4729,7 +4729,7 @@ msgstr "Создать рабочий процесс"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create, edit, and delete workspace views"
-msgstr ""
+msgstr "Создание, редактирование и удаление представлений рабочего пространства"
 
 #. js-lingui-id: 4lG6GV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
@@ -5005,7 +5005,7 @@ msgstr "Клиент"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
-msgstr ""
+msgstr "Настройка макетов страниц и структуры интерфейса"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5086,7 +5086,7 @@ msgstr "Модель данных"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Data Model"
-msgstr ""
+msgstr "Модель данных"
 
 #. js-lingui-id: Bv/LBb
 #: src/engine/permissions/permissions.exception.ts
@@ -5419,7 +5419,7 @@ msgstr "Макет участника рабочего пространства 
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Define user roles and access levels"
-msgstr ""
+msgstr "Определение ролей пользователей и уровней доступа"
 
 #. js-lingui-id: cnGeoo
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -5584,7 +5584,7 @@ msgstr "Разработчики"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Developers"
-msgstr ""
+msgstr "Разработчики"
 
 #. js-lingui-id: Kggq11
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -5725,7 +5725,7 @@ msgstr "Точки и запятая"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Download Files"
-msgstr ""
+msgstr "Скачать файл"
 
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -5831,7 +5831,7 @@ msgstr "Редактировать панель управления"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
-msgstr ""
+msgstr "Редактирование структуры данных и полей"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5849,13 +5849,13 @@ msgstr "Изменить макет"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
-msgstr ""
+msgstr "Редактировать данные своего профиля"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit Profile"
-msgstr ""
+msgstr "Редактировать профиль"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6085,7 +6085,7 @@ msgstr "Пустые разрешения на поля не допускают�
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Enable bypass options"
-msgstr ""
+msgstr "Включить параметры обхода"
 
 #. js-lingui-id: xFJpEE
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
@@ -6459,7 +6459,7 @@ msgstr "Экспорт {objectLabel}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Export CSV"
-msgstr ""
+msgstr "Экспорт CSV"
 
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -7704,7 +7704,7 @@ msgstr "HTTP-запрос"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "HTTP Request"
-msgstr ""
+msgstr "HTTP-запрос"
 
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -7845,13 +7845,13 @@ msgstr "Изображение"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Impersonate"
-msgstr ""
+msgstr "Имитация"
 
 #. js-lingui-id: Ot5mvj
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
-msgstr ""
+msgstr "Вход от имени пользователей рабочего пространства"
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -7869,7 +7869,7 @@ msgstr "Импортировать {objectLabelPlural}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Import CSV"
-msgstr ""
+msgstr "Импорт CSV"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -8025,7 +8025,7 @@ msgstr "Установить приложение"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Install and manage workspace apps"
-msgstr ""
+msgstr "Установка приложений рабочего пространства и управление ими"
 
 #. js-lingui-id: VUEkq2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -9485,7 +9485,7 @@ msgstr "Для виджета столбчатой диаграммы \"{widgetT
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Layouts"
-msgstr ""
+msgstr "Макеты"
 
 #. js-lingui-id: cI7XDa
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
@@ -9751,7 +9751,7 @@ msgstr "Почтовый ящик подключен"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Make HTTP requests to external APIs"
-msgstr ""
+msgstr "Сделать HTTP-запросы на внешние API"
 
 #. js-lingui-id: 07Jk6f
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9769,37 +9769,37 @@ msgstr "Сделать рабочий процесс приватным"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage API keys, webhooks, and apps"
-msgstr ""
+msgstr "Управление ключами API, вебхуками и приложениями"
 
 #. js-lingui-id: vmmejG
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage billing and subscriptions"
-msgstr ""
+msgstr "Управление выставлением счетов и подписками"
 
 #. js-lingui-id: jgyZBM
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage own app preferences and accounts"
-msgstr ""
+msgstr "Управление собственными настройками приложения и учетными записями"
 
 #. js-lingui-id: rhwExb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage security policies"
-msgstr ""
+msgstr "Управление политиками безопасности"
 
 #. js-lingui-id: /peAEQ
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Manage Views"
-msgstr ""
+msgstr "Управление представлениями"
 
 #. js-lingui-id: DZLN/R
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage workflows"
-msgstr ""
+msgstr "Управление рабочими процессами"
 
 #. js-lingui-id: 0NPa8y
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9879,7 +9879,7 @@ msgstr "Маркетинговые отправки приостановлены
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Marketplace Apps"
-msgstr ""
+msgstr "Приложения маркетплейса"
 
 #. js-lingui-id: CK1KXz
 #: src/engine/utils/get-aggregate-operation-label.util.ts
@@ -12958,13 +12958,13 @@ msgstr "Прочитать файл"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Read Private Channel Info"
-msgstr ""
+msgstr "Просмотр информации о частных каналах"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Read the address, owner and account status of every member's channels, not their messages or events"
-msgstr ""
+msgstr "Просмотр адреса, владельца и статуса учётной записи каналов каждого участника, но не их сообщений или событий"
 
 #. js-lingui-id: xrwkkT
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
@@ -13936,7 +13936,7 @@ msgstr "Роли"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Roles"
-msgstr ""
+msgstr "Роли"
 
 #. js-lingui-id: VPHa5D
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -14091,7 +14091,7 @@ msgstr "Правило"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Run code to analyze files and data"
-msgstr ""
+msgstr "Запускать код для анализа файлов и данных"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14312,7 +14312,7 @@ msgstr "Безопасность"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Security"
-msgstr ""
+msgstr "Безопасность"
 
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14398,13 +14398,13 @@ msgstr "Отправить письмо"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Send Email"
-msgstr ""
+msgstr "Отправить письмо"
 
 #. js-lingui-id: NkxMQU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Send emails via connected accounts"
-msgstr ""
+msgstr "Отправка писем через подключенные учетные записи"
 
 #. js-lingui-id: RPQott
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -14543,7 +14543,7 @@ msgstr "serverRouteTriggerSettings может быть задано только
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Set global workspace preferences"
-msgstr ""
+msgstr "Установка глобальных настроек рабочего пространства"
 
 #. js-lingui-id: aMFlAV
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.resolver.ts
@@ -15023,7 +15023,7 @@ msgstr "Электронная таблица"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "SSO Bypass"
-msgstr ""
+msgstr "Обход SSO"
 
 #. js-lingui-id: IP+RN5
 #: src/engine/core-modules/sso/sso.exception.ts
@@ -18674,7 +18674,7 @@ msgstr "Имя обновленного поля не синхронизиров
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Upload Files"
-msgstr ""
+msgstr "Загрузка файлов"
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -18828,7 +18828,7 @@ msgstr "Пользователю уже назначена роль."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "User Apps"
-msgstr ""
+msgstr "Пользовательские приложения"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -18934,7 +18934,7 @@ msgstr "Предпочтительный формат времени польз�
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Users"
-msgstr ""
+msgstr "Пользователи"
 
 #. js-lingui-id: lgqX2U
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-validation-rule-validator.service.ts
@@ -20174,7 +20174,7 @@ msgstr "Рабочие процессы"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workflows"
-msgstr ""
+msgstr "Рабочие процессы"
 
 #. js-lingui-id: m34s12
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20208,7 +20208,7 @@ msgstr "Рабочее пространство"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workspace"
-msgstr ""
+msgstr "Рабочее пространство"
 
 #. js-lingui-id: bK8AyJ
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
@@ -20221,7 +20221,7 @@ msgstr "Рабочее пространство {workspaceId} не найден�
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workspace Apps"
-msgstr ""
+msgstr "Приложения рабочей области"
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

@@ -1159,7 +1159,7 @@ msgstr "הוסיפו לפחות שדה פלט אחד לתבנית תגובת JSO
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Add or remove users"
-msgstr ""
+msgstr "להוסיף או להסיר משתמשים"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -1460,7 +1460,7 @@ msgstr "בינה מלאכותית (AI)"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "AI"
-msgstr ""
+msgstr "בינה מלאכותית (AI)"
 
 #. js-lingui-id: t/7WbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -1506,25 +1506,25 @@ msgstr "כל הנמענים חסומים עבור דומיין דוא\"ל זה."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow downloading files and attachments"
-msgstr ""
+msgstr "אפשר הורדה של קבצים וצרופות"
 
 #. js-lingui-id: 26phGf
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow exporting data to CSV files"
-msgstr ""
+msgstr "אפשר ייצוא מידע לקובצי CSV"
 
 #. js-lingui-id: Eo/bwH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow importing data from CSV files"
-msgstr ""
+msgstr "אפשר ייבוא נתונים מקבצי CSV"
 
 #. js-lingui-id: XFMm43
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow uploading files and attachments"
-msgstr ""
+msgstr "אפשר העלאה של קבצים וצרופות"
 
 #. js-lingui-id: rvV1hH
 #: src/engine/core-modules/emailing-domain/services/emailing-domain.service.ts
@@ -2117,7 +2117,7 @@ msgstr "שאל את ה-AI"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Ask AI"
-msgstr ""
+msgstr "שאל את ה-AI"
 
 #. js-lingui-id: YWpd8A
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2475,7 +2475,7 @@ msgstr "חיוב"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Billing"
-msgstr ""
+msgstr "חיוב"
 
 #. js-lingui-id: HhE4nB
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -2629,7 +2629,7 @@ msgstr "צרף את הצוות שלך ל-Twenty."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Browse and install marketplace apps"
-msgstr ""
+msgstr "עיון והתקנה של אפליקציות מהמרקטפלייס"
 
 #. js-lingui-id: pYD4lD
 #: src/engine/core-modules/web-push/web-push.exception.ts
@@ -3683,7 +3683,7 @@ msgstr "שרשורי צ'אט"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Chat with AI agents and use AI features"
-msgstr ""
+msgstr "צ'אט עם סוכני AI ושימוש בתכונות AI"
 
 #. js-lingui-id: 9P+QyJ
 #: src/engine/metadata-modules/object-metadata/constants/standard-relation-field-properties.constant.ts
@@ -3969,7 +3969,7 @@ msgstr "מפרש קוד"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Code Interpreter"
-msgstr ""
+msgstr "מפרש קוד"
 
 #. js-lingui-id: yi6F11
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -4677,7 +4677,7 @@ msgstr "צור משימת התנעה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create and configure AI agents"
-msgstr ""
+msgstr "צור וקבע תצורה של סוכני AI"
 
 #. js-lingui-id: fbe2ik
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
@@ -4688,13 +4688,13 @@ msgstr "צור אירוע לוח שנה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create Calendar Event"
-msgstr ""
+msgstr "צור אירוע לוח שנה"
 
 #. js-lingui-id: tFchAF
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create calendar events via connected accounts"
-msgstr ""
+msgstr "צור אירועי לוח שנה דרך חשבונות מחוברים"
 
 #. js-lingui-id: jiBdgw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4729,7 +4729,7 @@ msgstr "צור תהליך עבודה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create, edit, and delete workspace views"
-msgstr ""
+msgstr "צור, ערוך ומחק תצוגות מרחב עבודה"
 
 #. js-lingui-id: 4lG6GV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
@@ -5005,7 +5005,7 @@ msgstr "לקוח"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
-msgstr ""
+msgstr "התאם אישית את פריסות הדף ומבנה ה-UI"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5086,7 +5086,7 @@ msgstr "מודל נתונים"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Data Model"
-msgstr ""
+msgstr "מודל נתונים"
 
 #. js-lingui-id: Bv/LBb
 #: src/engine/permissions/permissions.exception.ts
@@ -5419,7 +5419,7 @@ msgstr "פריסת חבר ברירת המחדל של סביבת העבודה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Define user roles and access levels"
-msgstr ""
+msgstr "הגדרת תפקידי משתמש ורמות גישה"
 
 #. js-lingui-id: cnGeoo
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -5584,7 +5584,7 @@ msgstr "מפתחים"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Developers"
-msgstr ""
+msgstr "מפתחים"
 
 #. js-lingui-id: Kggq11
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -5725,7 +5725,7 @@ msgstr "נקודות ופסיק"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Download Files"
-msgstr ""
+msgstr "הורדת קבצים"
 
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -5831,7 +5831,7 @@ msgstr "ערוך לוח בקרה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
-msgstr ""
+msgstr "ערוך מבנה נתונים ושדות"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5849,13 +5849,13 @@ msgstr "ערוך תבנית"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
-msgstr ""
+msgstr "עריכת פרטי הפרופיל האישי"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit Profile"
-msgstr ""
+msgstr "עריכת פרופיל"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6085,7 +6085,7 @@ msgstr "הרשאות שדה ריקות אינן מותרות."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Enable bypass options"
-msgstr ""
+msgstr "הפעל אפשרויות עקיפה"
 
 #. js-lingui-id: xFJpEE
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
@@ -6459,7 +6459,7 @@ msgstr "ייצוא {objectLabel}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Export CSV"
-msgstr ""
+msgstr "ייצוא CSV"
 
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -7704,7 +7704,7 @@ msgstr "בקשת HTTP"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "HTTP Request"
-msgstr ""
+msgstr "בקשת HTTP"
 
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -7845,13 +7845,13 @@ msgstr "תמונה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Impersonate"
-msgstr ""
+msgstr "התחזות"
 
 #. js-lingui-id: Ot5mvj
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
-msgstr ""
+msgstr "התחזות למשתמשי סביבת העבודה"
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -7869,7 +7869,7 @@ msgstr "ייבוא {objectLabelPlural}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Import CSV"
-msgstr ""
+msgstr "ייבוא CSV"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -8025,7 +8025,7 @@ msgstr "התקן יישום"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Install and manage workspace apps"
-msgstr ""
+msgstr "התקנה וניהול של אפליקציות סביבת העבודה"
 
 #. js-lingui-id: VUEkq2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -9485,7 +9485,7 @@ msgstr "נדרשת פריסה עבור וידג'ט תרשים עמודות \"{wi
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Layouts"
-msgstr ""
+msgstr "פריסות"
 
 #. js-lingui-id: cI7XDa
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
@@ -9751,7 +9751,7 @@ msgstr "תיבת הדואר חוברה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Make HTTP requests to external APIs"
-msgstr ""
+msgstr "ביצוע בקשות HTTP לממשקי API חיצוניים"
 
 #. js-lingui-id: 07Jk6f
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9769,37 +9769,37 @@ msgstr "הפוך את זרימת העבודה לפרטית"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage API keys, webhooks, and apps"
-msgstr ""
+msgstr "ניהול מפתחות API, Webhooks ואפליקציות"
 
 #. js-lingui-id: vmmejG
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage billing and subscriptions"
-msgstr ""
+msgstr "נהל חיובים ומנויים"
 
 #. js-lingui-id: jgyZBM
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage own app preferences and accounts"
-msgstr ""
+msgstr "ניהול העדפות וחשבונות של אפליקציות עצמיות"
 
 #. js-lingui-id: rhwExb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage security policies"
-msgstr ""
+msgstr "ניהול מדיניות אבטחה"
 
 #. js-lingui-id: /peAEQ
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Manage Views"
-msgstr ""
+msgstr "נהל תצוגות"
 
 #. js-lingui-id: DZLN/R
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage workflows"
-msgstr ""
+msgstr "נהל תהליכי עבודה"
 
 #. js-lingui-id: 0NPa8y
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9879,7 +9879,7 @@ msgstr "שליחת דיוור שיווקי מושהית עד שדומיין בי
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Marketplace Apps"
-msgstr ""
+msgstr "אפליקציות שוק"
 
 #. js-lingui-id: CK1KXz
 #: src/engine/utils/get-aggregate-operation-label.util.ts
@@ -12958,13 +12958,13 @@ msgstr "קרא קובץ"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Read Private Channel Info"
-msgstr ""
+msgstr "קריאת מידע על ערוצים פרטיים"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Read the address, owner and account status of every member's channels, not their messages or events"
-msgstr ""
+msgstr "קריאת הכתובת, הבעלים וסטטוס החשבון של הערוצים של כל חבר, אך לא את ההודעות או האירועים שלהם"
 
 #. js-lingui-id: xrwkkT
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
@@ -14091,7 +14091,7 @@ msgstr "כלל"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Run code to analyze files and data"
-msgstr ""
+msgstr "הרצת קוד לניתוח קבצים ונתונים"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14312,7 +14312,7 @@ msgstr "אבטחה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Security"
-msgstr ""
+msgstr "אבטחה"
 
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14398,13 +14398,13 @@ msgstr "שלח דוא\"ל"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Send Email"
-msgstr ""
+msgstr "שלח דוא\"ל"
 
 #. js-lingui-id: NkxMQU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Send emails via connected accounts"
-msgstr ""
+msgstr "שלח אימיילים דרך חשבונות מחוברים"
 
 #. js-lingui-id: RPQott
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -14543,7 +14543,7 @@ msgstr "ניתן להגדיר את serverRouteTriggerSettings רק באמצעו�
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Set global workspace preferences"
-msgstr ""
+msgstr "הגדרת העדפות גלובליות במרחב העבודה"
 
 #. js-lingui-id: aMFlAV
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.resolver.ts
@@ -15023,7 +15023,7 @@ msgstr "גיליון אלקטרוני"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "SSO Bypass"
-msgstr ""
+msgstr "עקיפת SSO"
 
 #. js-lingui-id: IP+RN5
 #: src/engine/core-modules/sso/sso.exception.ts
@@ -18674,7 +18674,7 @@ msgstr "השם המעודכן של השדה אינו מסונכרן עם התו�
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Upload Files"
-msgstr ""
+msgstr "העלאת קבצים"
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -18828,7 +18828,7 @@ msgstr "למשתמש כבר מוקצה תפקיד."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "User Apps"
-msgstr ""
+msgstr "אפליקציות משתמש"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -18934,7 +18934,7 @@ msgstr "פורמט הזמן המועדף על המשתמש"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Users"
-msgstr ""
+msgstr "משתמשים"
 
 #. js-lingui-id: lgqX2U
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-validation-rule-validator.service.ts
@@ -20174,7 +20174,7 @@ msgstr "זרימות עבודה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workflows"
-msgstr ""
+msgstr "זרימות עבודה"
 
 #. js-lingui-id: m34s12
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20208,7 +20208,7 @@ msgstr "מרחב עבודה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workspace"
-msgstr ""
+msgstr "מרחב עבודה"
 
 #. js-lingui-id: bK8AyJ
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
@@ -20221,7 +20221,7 @@ msgstr "סביבת העבודה {workspaceId} לא נמצאה."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workspace Apps"
-msgstr ""
+msgstr "אפליקציות סביבת העבודה"
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts

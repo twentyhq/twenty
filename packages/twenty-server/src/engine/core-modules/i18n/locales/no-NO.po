@@ -1159,7 +1159,7 @@ msgstr "Legg til minst ett utdatafelt i JSON-responsformatet"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Add or remove users"
-msgstr ""
+msgstr "Legg til eller fjern brukere"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -1460,7 +1460,7 @@ msgstr "AI"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "AI"
-msgstr ""
+msgstr "AI"
 
 #. js-lingui-id: t/7WbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -1506,25 +1506,25 @@ msgstr "Alle mottakere er blokkert for dette e-postdomenet."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow downloading files and attachments"
-msgstr ""
+msgstr "Tillat nedlasting av filer og vedlegg"
 
 #. js-lingui-id: 26phGf
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow exporting data to CSV files"
-msgstr ""
+msgstr "Tillat eksportering av data til CSV-filer"
 
 #. js-lingui-id: Eo/bwH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow importing data from CSV files"
-msgstr ""
+msgstr "Tillat importering av data fra CSV-filer"
 
 #. js-lingui-id: XFMm43
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow uploading files and attachments"
-msgstr ""
+msgstr "Tillat opplasting av filer og vedlegg"
 
 #. js-lingui-id: rvV1hH
 #: src/engine/core-modules/emailing-domain/services/emailing-domain.service.ts
@@ -2117,7 +2117,7 @@ msgstr "Spør AI"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Ask AI"
-msgstr ""
+msgstr "Spør AI"
 
 #. js-lingui-id: YWpd8A
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2475,7 +2475,7 @@ msgstr "Fakturering"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Billing"
-msgstr ""
+msgstr "Fakturering"
 
 #. js-lingui-id: HhE4nB
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -2629,7 +2629,7 @@ msgstr "Ta med teamet ditt til Twenty."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Browse and install marketplace apps"
-msgstr ""
+msgstr "Bla gjennom og installer apper fra markedsplassen"
 
 #. js-lingui-id: pYD4lD
 #: src/engine/core-modules/web-push/web-push.exception.ts
@@ -3683,7 +3683,7 @@ msgstr "Chat-tråder"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Chat with AI agents and use AI features"
-msgstr ""
+msgstr "Chat med AI-agenter og bruk AI-funksjoner"
 
 #. js-lingui-id: 9P+QyJ
 #: src/engine/metadata-modules/object-metadata/constants/standard-relation-field-properties.constant.ts
@@ -3969,7 +3969,7 @@ msgstr "Kodefortolker"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Code Interpreter"
-msgstr ""
+msgstr "Kodefortolker"
 
 #. js-lingui-id: yi6F11
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -4677,7 +4677,7 @@ msgstr "Opprett en oppstartsoppgave"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create and configure AI agents"
-msgstr ""
+msgstr "Opprett og konfigurer AI-agenter"
 
 #. js-lingui-id: fbe2ik
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
@@ -4688,13 +4688,13 @@ msgstr "Opprett kalenderhendelse"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create Calendar Event"
-msgstr ""
+msgstr "Opprett kalenderhendelse"
 
 #. js-lingui-id: tFchAF
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create calendar events via connected accounts"
-msgstr ""
+msgstr "Opprett kalenderhendelser via tilkoblede kontoer"
 
 #. js-lingui-id: jiBdgw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4729,7 +4729,7 @@ msgstr "Opprett arbeidsflyt"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create, edit, and delete workspace views"
-msgstr ""
+msgstr "Opprett, rediger, og slett arbeidsområdevisninger"
 
 #. js-lingui-id: 4lG6GV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
@@ -5005,7 +5005,7 @@ msgstr "Kunde"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
-msgstr ""
+msgstr "Tilpass sideoppsett og UI-struktur"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5086,7 +5086,7 @@ msgstr "Datamodell"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Data Model"
-msgstr ""
+msgstr "Datamodell"
 
 #. js-lingui-id: Bv/LBb
 #: src/engine/permissions/permissions.exception.ts
@@ -5419,7 +5419,7 @@ msgstr "Standardoppsett for arbeidsområdemedlem"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Define user roles and access levels"
-msgstr ""
+msgstr "Definer brukerroller og tilgangsnivåer"
 
 #. js-lingui-id: cnGeoo
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -5584,7 +5584,7 @@ msgstr "Utviklere"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Developers"
-msgstr ""
+msgstr "Utviklere"
 
 #. js-lingui-id: Kggq11
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -5725,7 +5725,7 @@ msgstr "Punktum og komma"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Download Files"
-msgstr ""
+msgstr "Last ned filer"
 
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -5831,7 +5831,7 @@ msgstr "Rediger dashbord"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
-msgstr ""
+msgstr "Rediger datastruktur og felt"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5849,13 +5849,13 @@ msgstr "Rediger layout"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
-msgstr ""
+msgstr "Rediger egen profilinformasjon"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit Profile"
-msgstr ""
+msgstr "Rediger profil"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6085,7 +6085,7 @@ msgstr "Tomme felttillatelser er ikke tillatt."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Enable bypass options"
-msgstr ""
+msgstr "Aktiver omgåelsesalternativer"
 
 #. js-lingui-id: xFJpEE
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
@@ -6459,7 +6459,7 @@ msgstr "Eksporter {objectLabel}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Export CSV"
-msgstr ""
+msgstr "Eksporter CSV"
 
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -7704,7 +7704,7 @@ msgstr "HTTP-forespørsel"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "HTTP Request"
-msgstr ""
+msgstr "HTTP-forespørsel"
 
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -7845,13 +7845,13 @@ msgstr "Bilde"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Impersonate"
-msgstr ""
+msgstr "Imitere"
 
 #. js-lingui-id: Ot5mvj
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
-msgstr ""
+msgstr "Etterlign arbeidsområdets brukere"
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -7869,7 +7869,7 @@ msgstr "Importer {objectLabelPlural}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Import CSV"
-msgstr ""
+msgstr "Importer CSV"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -8025,7 +8025,7 @@ msgstr "Installer en app"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Install and manage workspace apps"
-msgstr ""
+msgstr "Installer og administrer apper for arbeidsområdet"
 
 #. js-lingui-id: VUEkq2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -9485,7 +9485,7 @@ msgstr "Oppsett er påkrevd for stolpediagram-widgeten \"{widgetTitle}\""
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Layouts"
-msgstr ""
+msgstr "Oppsett"
 
 #. js-lingui-id: cI7XDa
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
@@ -9751,7 +9751,7 @@ msgstr "Postkasse tilkoblet"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Make HTTP requests to external APIs"
-msgstr ""
+msgstr "Utfør HTTP-forespørsler til eksterne API-er"
 
 #. js-lingui-id: 07Jk6f
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9769,37 +9769,37 @@ msgstr "Gjør arbeidsflyt privat"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage API keys, webhooks, and apps"
-msgstr ""
+msgstr "Administrer API-nøkler, webhooks og apper"
 
 #. js-lingui-id: vmmejG
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage billing and subscriptions"
-msgstr ""
+msgstr "Administrer fakturering og abonnementer"
 
 #. js-lingui-id: jgyZBM
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage own app preferences and accounts"
-msgstr ""
+msgstr "Administrer egne appinnstillinger og kontoer"
 
 #. js-lingui-id: rhwExb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage security policies"
-msgstr ""
+msgstr "Administrer sikkerhetspolicyer"
 
 #. js-lingui-id: /peAEQ
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Manage Views"
-msgstr ""
+msgstr "Administrer visninger"
 
 #. js-lingui-id: DZLN/R
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage workflows"
-msgstr ""
+msgstr "Administrer arbeidsflyter"
 
 #. js-lingui-id: 0NPa8y
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9879,7 +9879,7 @@ msgstr "Markedsføringsutsendelser er satt på vent til avmeldingsdomenet er ver
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Marketplace Apps"
-msgstr ""
+msgstr "Markedsplassapper"
 
 #. js-lingui-id: CK1KXz
 #: src/engine/utils/get-aggregate-operation-label.util.ts
@@ -12958,13 +12958,13 @@ msgstr "Les fil"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Read Private Channel Info"
-msgstr ""
+msgstr "Les informasjon om private kanaler"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Read the address, owner and account status of every member's channels, not their messages or events"
-msgstr ""
+msgstr "Les adressen, eieren og kontostatusen til hvert medlems kanaler, ikke meldingene eller hendelsene deres"
 
 #. js-lingui-id: xrwkkT
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
@@ -13936,7 +13936,7 @@ msgstr "Roller"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Roles"
-msgstr ""
+msgstr "Roller"
 
 #. js-lingui-id: VPHa5D
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -14091,7 +14091,7 @@ msgstr "Regel"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Run code to analyze files and data"
-msgstr ""
+msgstr "Kjør kode for å analysere filer og data"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14312,7 +14312,7 @@ msgstr "Sikkerhet"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Security"
-msgstr ""
+msgstr "Sikkerhet"
 
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14398,13 +14398,13 @@ msgstr "Send e-post"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Send Email"
-msgstr ""
+msgstr "Send e-post"
 
 #. js-lingui-id: NkxMQU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Send emails via connected accounts"
-msgstr ""
+msgstr "Send e-poster via tilkoblede kontoer"
 
 #. js-lingui-id: RPQott
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -14543,7 +14543,7 @@ msgstr "serverRouteTriggerSettings kan bare angis av en installert applikasjon"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Set global workspace preferences"
-msgstr ""
+msgstr "Sett globale arbeidsområdepreferanser"
 
 #. js-lingui-id: aMFlAV
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.resolver.ts
@@ -15023,7 +15023,7 @@ msgstr "Regneark"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "SSO Bypass"
-msgstr ""
+msgstr "SSO-omgåelse"
 
 #. js-lingui-id: IP+RN5
 #: src/engine/core-modules/sso/sso.exception.ts
@@ -18674,7 +18674,7 @@ msgstr "Oppdatert feltnavn er ikke synkronisert med etiketten"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Upload Files"
-msgstr ""
+msgstr "Last opp filer"
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -18828,7 +18828,7 @@ msgstr "Bruker har allerede en tildelt rolle."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "User Apps"
-msgstr ""
+msgstr "Brukerapper"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -18934,7 +18934,7 @@ msgstr "Brukers foretrukne tidsformat"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Users"
-msgstr ""
+msgstr "Brukere"
 
 #. js-lingui-id: lgqX2U
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-validation-rule-validator.service.ts
@@ -20174,7 +20174,7 @@ msgstr "Arbeidsflyter"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workflows"
-msgstr ""
+msgstr "Arbeidsflyter"
 
 #. js-lingui-id: m34s12
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20208,7 +20208,7 @@ msgstr "Arbeidsområde"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workspace"
-msgstr ""
+msgstr "Arbeidsområde"
 
 #. js-lingui-id: bK8AyJ
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
@@ -20221,7 +20221,7 @@ msgstr "Arbeidsområde {workspaceId} ble ikke funnet."
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workspace Apps"
-msgstr ""
+msgstr "Arbeidsområdeapper"
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
