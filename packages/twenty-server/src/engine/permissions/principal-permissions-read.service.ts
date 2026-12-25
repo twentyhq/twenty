@@ -82,35 +82,16 @@ export class PrincipalPermissionsReadService {
       return { type: 'system' };
     }
 
-    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
-      authContext.workspace.id,
-      ['rolesAccess'],
-    );
+    const { rolesAccess, flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(
+        authContext.workspace.id,
+        ['rolesAccess', 'flatApplicationMaps'],
+      );
 
     return getPrincipalsRoleAccesses({
       principals: await this.resolvePermissionsPrincipals({ authContext }),
       rolesAccess,
-    });
-  }
-
-  async resolveUserWorkspaceCallerRoleAccesses({
-    workspaceId,
-    userWorkspaceId,
-  }: {
-    workspaceId: string;
-    userWorkspaceId: string;
-  }): Promise<CallerRoleAccesses> {
-    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['rolesAccess'],
-    );
-
-    return getPrincipalsRoleAccesses({
-      principals: await this.resolveUserWorkspacePermissionsPrincipalsOrThrow({
-        workspaceId,
-        userWorkspaceId,
-      }),
-      rolesAccess,
+      flatApplicationMaps,
     });
   }
 

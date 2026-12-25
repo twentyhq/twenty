@@ -8,6 +8,8 @@ const CALL: AircallCall = {
   direction: 'OUTBOUND',
   externalNumber: '+1 800-123-4567',
   externalName: 'Gary Jennings',
+  externalFirstName: 'Gary',
+  externalLastName: 'Jennings',
   lineNumber: '+33 1 76 11 11 11',
   lineName: 'French Office',
   teammateName: 'John Doe',

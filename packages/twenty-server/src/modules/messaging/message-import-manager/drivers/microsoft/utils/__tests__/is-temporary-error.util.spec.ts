@@ -1,4 +1,4 @@
-import { isMicrosoftClientTemporaryError } from 'src/modules/messaging/message-import-manager/drivers/microsoft/utils/is-temporary-error.utils';
+import { isMicrosoftClientTemporaryError } from 'src/modules/messaging/message-import-manager/drivers/microsoft/utils/is-temporary-error.util';
 
 describe('isMicrosoftClientTemporaryError', () => {
   it('should return true when body contains the expected text', () => {
