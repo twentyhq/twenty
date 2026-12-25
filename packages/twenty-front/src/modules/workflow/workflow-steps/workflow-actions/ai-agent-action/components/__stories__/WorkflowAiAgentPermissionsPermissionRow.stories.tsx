@@ -10,7 +10,11 @@ const meta = {
   component: WorkflowAiAgentPermissionsPermissionRow,
   decorators: [ComponentDecorator],
   args: {
-    permission: { key: 'canReadObjectRecords', label: 'Read records' },
+    permission: {
+      key: 'canReadAllRecords',
+      iconPermission: 'canReadObjectRecords',
+      label: 'Read records',
+    },
     isEnabled: false,
     readonly: false,
     onAdd: fn(),

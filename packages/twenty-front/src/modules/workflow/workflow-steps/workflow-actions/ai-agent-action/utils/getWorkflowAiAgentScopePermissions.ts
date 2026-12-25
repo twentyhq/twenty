@@ -3,10 +3,6 @@ import { CRUD_PERMISSIONS } from '@/workflow/workflow-steps/workflow-actions/ai-
 import { type WorkflowAiAgentObjectPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermission';
 import { t } from '@lingui/core/macro';
 import { type AiRunScope } from 'twenty-shared/ai';
-import {
-  OBJECT_PERMISSION_ACTIONS,
-  ROLE_LEVEL_FLAG_BY_OBJECT_PERMISSION_ACTION,
-} from 'twenty-shared/application';
 import { PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -31,17 +27,18 @@ export const getWorkflowAiAgentScopePermissions = ({
       (item) => item.universalIdentifier === objectUniversalIdentifier,
     );
 
-  const objectPermissions = (scope?.objectPermissions ?? []).flatMap(
-    (objectPermission) => {
-      const objectMetadataItem = findObjectMetadataItem(
-        objectPermission.objectUniversalIdentifier,
-      );
+  const { objects = [], ...allRecordsPermissions } =
+    scope?.recordsPermissions ?? {};
 
-      return isDefined(objectMetadataItem)
-        ? [{ ...objectPermission, objectMetadataItem }]
-        : [];
-    },
-  );
+  const objectPermissions = objects.flatMap((objectRecordsPermissions) => {
+    const objectMetadataItem = findObjectMetadataItem(
+      objectRecordsPermissions.objectUniversalIdentifier,
+    );
+
+    return isDefined(objectMetadataItem)
+      ? [{ ...objectRecordsPermissions, objectMetadataItem }]
+      : [];
+  });
 
   const deniedPermissionLabels = objectPermissions.flatMap(
     ({ objectMetadataItem, ...objectPermission }) =>
@@ -54,31 +51,24 @@ export const getWorkflowAiAgentScopePermissions = ({
       }),
   );
 
-  const fieldPermissionLabels = [
-    ...new Set(
-      (scope?.fieldPermissions ?? []).map(
-        ({ objectUniversalIdentifier }) =>
-          findObjectMetadataItem(objectUniversalIdentifier)?.labelPlural,
-      ),
-    ),
-  ]
+  const fieldPermissionLabels = objects
+    .filter(
+      ({ unreadableFields = [], uneditableFields = [] }) =>
+        unreadableFields.length > 0 || uneditableFields.length > 0,
+    )
+    .map(
+      ({ objectUniversalIdentifier }) =>
+        findObjectMetadataItem(objectUniversalIdentifier)?.labelPlural,
+    )
     .filter(isDefined)
     .map((objectLabel) => t`Field permissions on ${objectLabel}`);
 
   return {
     objectPermissions: [
-      {
-        objectMetadataId: null,
-        ...Object.fromEntries(
-          OBJECT_PERMISSION_ACTIONS.map((action) => [
-            action,
-            scope?.[ROLE_LEVEL_FLAG_BY_OBJECT_PERMISSION_ACTION[action]],
-          ]),
-        ),
-      },
+      { objectMetadataId: null, ...allRecordsPermissions },
       ...objectPermissions.map(
-        ({ objectMetadataItem, ...objectPermission }) => ({
-          ...objectPermission,
+        ({ objectMetadataItem, ...objectRecordsPermissions }) => ({
+          ...objectRecordsPermissions,
           objectMetadataId: objectMetadataItem.id,
         }),
       ),

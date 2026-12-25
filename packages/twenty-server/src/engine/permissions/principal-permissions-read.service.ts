@@ -2,6 +2,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { aiRunScopeSchema } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
@@ -155,7 +156,8 @@ export class PrincipalPermissionsReadService {
 
     return scopeLimits.map(({ scope }) =>
       resolveRuntimeLimitingRole({
-        scope,
+        // runs and tokens stored before recordsPermissions still hold the legacy scope shape
+        scope: aiRunScopeSchema.parse(scope),
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
       }),

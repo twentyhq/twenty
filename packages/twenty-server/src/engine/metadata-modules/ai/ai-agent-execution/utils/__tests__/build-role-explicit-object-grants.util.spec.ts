@@ -4,6 +4,7 @@ import { buildRoleExplicitObjectGrants } from 'src/engine/metadata-modules/ai/ai
 const ROLE_WITHOUT_ROLE_WIDE_GRANTS = {
   id: 'agent-role-id',
   canReadAllObjectRecords: false,
+  canCreateAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
   canSoftDeleteAllObjectRecords: false,
   canDestroyAllObjectRecords: false,
@@ -20,6 +21,7 @@ describe('buildRoleExplicitObjectGrants', () => {
               roleId: 'agent-role-id',
               objectMetadataUniversalIdentifier: 'person',
               canReadObjectRecords: true,
+              canCreateObjectRecords: null,
               canUpdateObjectRecords: null,
               canSoftDeleteObjectRecords: null,
               canDestroyObjectRecords: null,
@@ -28,6 +30,7 @@ describe('buildRoleExplicitObjectGrants', () => {
               roleId: 'member-role-id',
               objectMetadataUniversalIdentifier: 'company',
               canReadObjectRecords: true,
+              canCreateObjectRecords: true,
               canUpdateObjectRecords: true,
               canSoftDeleteObjectRecords: true,
               canDestroyObjectRecords: true,
@@ -36,19 +39,23 @@ describe('buildRoleExplicitObjectGrants', () => {
         },
       }),
     ).toEqual({
-      canReadAllObjectRecords: false,
-      canUpdateAllObjectRecords: false,
-      canSoftDeleteAllObjectRecords: false,
-      canDestroyAllObjectRecords: false,
-      objectPermissions: [
-        {
-          objectUniversalIdentifier: 'person',
-          canReadObjectRecords: true,
-          canUpdateObjectRecords: undefined,
-          canSoftDeleteObjectRecords: undefined,
-          canDestroyObjectRecords: undefined,
-        },
-      ],
+      recordsPermissions: {
+        canReadAllRecords: false,
+        canCreateAllRecords: false,
+        canUpdateAllRecords: false,
+        canSoftDeleteAllRecords: false,
+        canDestroyAllRecords: false,
+        objects: [
+          {
+            objectUniversalIdentifier: 'person',
+            canReadAllRecords: true,
+            canCreateAllRecords: undefined,
+            canUpdateAllRecords: undefined,
+            canSoftDeleteAllRecords: undefined,
+            canDestroyAllRecords: undefined,
+          },
+        ],
+      },
     });
   });
 
@@ -75,10 +82,11 @@ describe('buildRoleExplicitObjectGrants', () => {
       'company-id',
     ]);
     expect(explicitPermissionByObjectId.get('person-id')).toEqual({
-      canReadObjectRecords: true,
-      canUpdateObjectRecords: false,
-      canSoftDeleteObjectRecords: false,
-      canDestroyObjectRecords: false,
+      canReadAllRecords: true,
+      canCreateAllRecords: false,
+      canUpdateAllRecords: false,
+      canSoftDeleteAllRecords: false,
+      canDestroyAllRecords: false,
     });
   });
 });

@@ -1,9 +1,10 @@
-import { type ObjectPermissionAction } from '@/application/objectPermissionActionType';
+import { type FieldPermissionAction } from '@/application/fieldPermissionActionType';
+import { type RecordsPermissionAction } from '@/application/recordsPermissionActionType';
 
-export type RoleManifestGrant =
+export type RoleGrant =
   | {
       type: 'ALL_OBJECT_RECORDS';
-      action: ObjectPermissionAction;
+      action: RecordsPermissionAction;
     }
   | {
       type: 'ALL_SETTINGS';
@@ -29,15 +30,16 @@ export type RoleManifestGrant =
   | {
       type: 'OBJECT_RECORDS';
       objectUniversalIdentifier: string;
-      action: ObjectPermissionAction;
+      action: RecordsPermissionAction;
     }
   | {
       type: 'FIELD_VALUE';
       objectUniversalIdentifier: string;
       fieldUniversalIdentifier: string;
-      action: 'canReadFieldValue' | 'canUpdateFieldValue';
+      action: FieldPermissionAction;
     }
   | {
       type: 'ROW_LEVEL_RESTRICTION';
       objectUniversalIdentifier: string;
+      restrictionSignature: string[];
     };
