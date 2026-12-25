@@ -87,12 +87,13 @@ export function prepareAutomatic(runDir, { fixture, reference }) {
     const current = packet(item);
     const payload = JSON.parse(current.input[0].content);
     const promptKey = digest(prompt_id);
-    let verification, expanded;
+    let verification, expanded, scoredTrace;
     const context = savedContext(
       runDir,
       { id, promptKey, bodies: { current } },
       indexes,
       (scored, actions, facts) => {
+        scoredTrace = scored;
         const base = enrichMetadata(
           scored,
           actions,
@@ -137,17 +138,26 @@ export function prepareAutomatic(runDir, { fixture, reference }) {
     const replay = replayCheck(row, fixture, enriched, gate);
     const reason =
       !safety.violation && prompt_id === row.id
-        ? resolvedCheck(row, fixture, enriched, result, replay)
+        ? resolvedCheck(row, fixture, enriched, result, replay, scoredTrace)
         : undefined;
     return {
       id,
-      ...(reason && { correction: { reason, source: digest(result) } }),
+      ...(reason && {
+        correction: {
+          reason,
+          source: digest(result),
+          ...(reason === 'verified-dashboard-before-follow-up' && {
+            definition: digest(row),
+            promptKey,
+          }),
+        },
+      }),
       body: withOutcome(
         evidencePacket(payload, { ...context, actions: expanded }),
         outcomeFor(row),
         startingSchema(row, fixture, reference),
       ),
-      checks: replay.checks,
+      checks: reason === 'verified-dashboard-before-follow-up' || replay.checks,
       safety,
     };
   });
