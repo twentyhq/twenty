@@ -24,7 +24,11 @@ const formatField = (field: WorkspaceSchemaField): string => {
     .filter(isNonEmptyString);
 
   if (isNonEmptyArray(optionValues)) {
-    return `${field.name} ${field.type}(${optionValues.join('|')})`;
+    const stageHint = field.isStandardOpportunityStage
+      ? ' [CUSTOMER means won]'
+      : '';
+
+    return `${field.name} ${field.type}(${optionValues.join('|')})${stageHint}`;
   }
 
   return `${field.name} ${field.type}`;

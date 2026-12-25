@@ -4,10 +4,11 @@ exports[`MCP role tools (integration) should describe the role tools to the mode
 [
   {
     "description": "List the roles of this workspace with their permissions.
+For a person, resolve their workspace member ID first and pass workspaceMemberId. Returns their assigned roles and the distinct active workspaceMemberCount for each, without exposing other holders. Editing a shared role affects all holders.
 
 Returns for each role: global record permissions (canReadAllObjectRecords, ...), settings access (canUpdateAllSettings), per-object permission overrides, fields hidden or locked for the whole object, permission flags, and assignability (users, agents, API keys).
 With includeRowLevelPermissionRules: the row-level rules of each role, with their predicates and groups in the shape set_row_level_permission_rules takes, and the fields each rule hides or locks (fieldPermissions, written with upsert_field_permissions), plus accessGroupPropagation (record access is recomputed in the background after a permission change; isInProgress stays true until it is done).
-With includeAssignments: who holds each role.
+With includeAssignments and no workspaceMemberId: who holds each role.
 Roles with isEditable=false (like Admin) are system-managed and cannot be changed.",
     "inputSchema": {
       "additionalProperties": false,
@@ -21,7 +22,12 @@ Roles with isEditable=false (like Admin) are system-managed and cannot be change
           "type": "boolean",
         },
         "roleId": {
-          "description": "Only return this role. Omit to list every role.",
+          "description": "Only return this role. Both filters must match when combined.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "workspaceMemberId": {
+          "description": "Only return roles held by this workspace member. Suppresses assignment lists even if includeAssignments is true.",
           "format": "uuid",
           "type": "string",
         },

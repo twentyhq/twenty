@@ -139,6 +139,24 @@ const extractFilterFieldNames = (
   });
 };
 
+const hasWildcardFilter = (filter: unknown): boolean => {
+  if (Array.isArray(filter)) {
+    return filter.some(hasWildcardFilter);
+  }
+
+  if (!isObject(filter) || isNull(filter)) {
+    return false;
+  }
+
+  return Object.entries(filter).some(([key, value]) => {
+    if ((key === 'like' || key === 'ilike') && typeof value === 'string') {
+      return /(?:^|[^\\])(?:\\\\)*[%_]/.test(value);
+    }
+
+    return hasWildcardFilter(value);
+  });
+};
+
 const extractOrderByFieldNames = (orderBy: unknown): string[] => {
   if (!Array.isArray(orderBy)) {
     return [];
@@ -226,6 +244,12 @@ export const buildEffectiveSelectedFields = ({
     selectableRelationFieldNames: Object.keys(selectableRelationFields),
     unselectableRelationWarningsByFieldName,
   });
+
+  if (hasWildcardFilter(filter)) {
+    warnings.push(
+      'This count includes wildcard matches. For an exact-value update, verify the matching set with eq first.',
+    );
+  }
 
   const fieldNameToType = buildFieldNameToTypeMap(
     flatObjectMetadata,

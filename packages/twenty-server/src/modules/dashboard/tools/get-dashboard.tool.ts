@@ -2,6 +2,7 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { WidgetType } from 'twenty-shared/types';
@@ -24,7 +25,7 @@ const getDashboardSchema = z.strictObject({
 
 @DefineTool({
   name: 'get_dashboard',
-  description: `Get a dashboard with its full layout structure including tabs and widgets.`,
+  description: `Get a dashboard with its widget count and full layout. Check every tab for widget IDs, titles, types, backing object names when available, and current configurations.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -46,11 +47,11 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
     context,
   }: ToolExecuteArgs<typeof getDashboardSchema>): Promise<ToolOutput> {
     try {
-      const { flatFieldMetadataMaps } =
+      const { flatFieldMetadataMaps, flatObjectMetadataMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId: context.workspaceId,
-            flatMapsKeys: ['flatFieldMetadataMaps'],
+            flatMapsKeys: ['flatFieldMetadataMaps', 'flatObjectMetadataMaps'],
           },
         );
 
@@ -127,22 +128,30 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
           layoutMode: tab.layoutMode,
           isActive: tab.isActive,
           widgets:
-            tab.widgets?.map((w) => {
+            tab.widgets?.map((widget) => {
+              const widgetDetails = {
+                id: widget.id,
+                title: widget.title,
+                type: widget.type,
+                position: widget.position,
+                objectMetadataId: widget.objectMetadataId,
+                objectName: findFlatEntityByIdInFlatEntityMaps({
+                  flatEntityId: widget.objectMetadataId ?? undefined,
+                  flatEntityMaps: flatObjectMetadataMaps,
+                })?.nameSingular,
+              };
+
               if (
-                w.type !== WidgetType.GRAPH ||
-                !isChartReferencingFieldInConfiguration(w.configuration)
+                widget.type !== WidgetType.GRAPH ||
+                !isChartReferencingFieldInConfiguration(widget.configuration)
               ) {
                 return {
-                  id: w.id,
-                  title: w.title,
-                  type: w.type,
-                  position: w.position,
-                  objectMetadataId: w.objectMetadataId,
-                  configuration: w.configuration,
+                  ...widgetDetails,
+                  configuration: widget.configuration,
                 };
               }
 
-              const configuration = w.configuration;
+              const configuration = widget.configuration;
               const resolved: Record<string, unknown> = {};
 
               const aggregateField = findActiveFlatFieldMetadataById(
@@ -153,6 +162,7 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
               if (isDefined(aggregateField)) {
                 resolved.aggregateField = {
                   fieldName: aggregateField.name,
+                  fieldType: aggregateField.type,
                   fieldLabel: aggregateField.label ?? aggregateField.name,
                 };
               }
@@ -203,11 +213,7 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
               };
 
               return {
-                id: w.id,
-                title: w.title,
-                type: w.type,
-                position: w.position,
-                objectMetadataId: w.objectMetadataId,
+                ...widgetDetails,
                 configuration: enrichedConfiguration,
               };
             }) ?? [],
@@ -221,9 +227,21 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
             id: dashboard.id,
             title: dashboard.title,
             pageLayoutId: dashboard.pageLayoutId,
+            widgetCount: tabs.reduce(
+              (count, tab) => count + tab.widgets.length,
+              0,
+            ),
             createdAt: dashboard.createdAt,
             updatedAt: dashboard.updatedAt,
           },
+          widgetSummary: tabs.map((tab) => ({
+            tab: tab.title,
+            widgets: tab.widgets.map(({ title, type, objectName }) => ({
+              title,
+              type,
+              objectName,
+            })),
+          })),
           layout: { id: pageLayout.id, name: pageLayout.name, tabs },
         },
       };

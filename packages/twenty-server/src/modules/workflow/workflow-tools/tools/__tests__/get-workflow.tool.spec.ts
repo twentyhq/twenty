@@ -43,7 +43,7 @@ const VERSIONS = [
   buildVersion(DRAFT_VERSION_ID, CoreWorkflowVersionStatus.DRAFT),
 ];
 
-const buildTool = () => {
+const buildTool = (versions = VERSIONS) => {
   const coreWorkflowListService = {
     findOneById: jest.fn().mockResolvedValue({
       id: CORE_WORKFLOW_ID,
@@ -52,11 +52,11 @@ const buildTool = () => {
     }),
   };
   const coreWorkflowVersionListService = {
-    findManyByCoreWorkflowId: jest.fn().mockResolvedValue(VERSIONS),
+    findManyByCoreWorkflowId: jest.fn().mockResolvedValue(versions),
     findOneByCoreWorkflowVersionId: jest
       .fn()
       .mockImplementation(async ({ coreWorkflowVersionId }) =>
-        VERSIONS.find(({ id }) => id === coreWorkflowVersionId),
+        versions.find(({ id }) => id === coreWorkflowVersionId),
       ),
   };
   const coreWorkflowLifecycleService = {
@@ -83,6 +83,7 @@ describe('GetWorkflowTool', () => {
     const result = await tool.execute({ coreWorkflowId: CORE_WORKFLOW_ID });
 
     expect(result.success).toBe(true);
+    expect(result.message).not.toContain('No version is active');
     expect(result.result).toEqual(
       expect.objectContaining({
         coreWorkflowId: CORE_WORKFLOW_ID,
@@ -99,6 +100,38 @@ describe('GetWorkflowTool', () => {
         ],
       }),
     );
+  });
+
+  it.each([
+    CoreWorkflowVersionStatus.DEACTIVATED,
+    CoreWorkflowVersionStatus.DRAFT,
+  ])(
+    'explains why a workflow with only a %s version will not start automatically',
+    async (status) => {
+      const { tool } = buildTool([buildVersion(DRAFT_VERSION_ID, status)]);
+
+      const result = await tool.execute({ coreWorkflowId: CORE_WORKFLOW_ID });
+
+      expect(result.success).toBe(true);
+      expect(result.message).toContain(
+        'No version is active, so matching events will not start this workflow automatically.',
+      );
+    },
+  );
+
+  it('does not report disabled triggers for a past version while another is active', async () => {
+    const { tool } = buildTool([
+      buildVersion(DRAFT_VERSION_ID, CoreWorkflowVersionStatus.ARCHIVED),
+      buildVersion(ACTIVE_VERSION_ID, CoreWorkflowVersionStatus.ACTIVE),
+    ]);
+
+    const result = await tool.execute({
+      coreWorkflowId: CORE_WORKFLOW_ID,
+      coreWorkflowVersionId: DRAFT_VERSION_ID,
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.message).not.toContain('No version is active');
   });
 
   it('reads the version asked for, finding its workflow', async () => {

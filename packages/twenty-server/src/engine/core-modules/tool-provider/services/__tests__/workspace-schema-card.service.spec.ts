@@ -1,15 +1,19 @@
 import { Test } from '@nestjs/testing';
 
 import { ToolCategory } from 'twenty-shared/ai';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
+import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { getFlatFieldMetadataOptionMock } from 'src/engine/metadata-modules/flat-field-metadata-option/__mocks__/get-flat-field-metadata-option.mock';
+import { type FlatFieldMetadataOption } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option.type';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
@@ -73,7 +77,12 @@ const FLAT_OBJECTS: FlatObjectMetadata[] = [
   }),
 ];
 
-const buildMaps = <TFlatEntity extends FlatObjectMetadata | FlatFieldMetadata>(
+const buildMaps = <
+  TFlatEntity extends
+    | FlatObjectMetadata
+    | FlatFieldMetadata
+    | FlatFieldMetadataOption,
+>(
   flatEntities: TFlatEntity[],
 ): FlatEntityMaps<TFlatEntity> =>
   flatEntities.reduce<FlatEntityMaps<TFlatEntity>>(
@@ -100,6 +109,7 @@ const buildFindEntry = (objectName: string): ToolIndexEntry => ({
 const AUTH_CONTEXT = { type: 'system' } as WorkspaceAuthContext;
 
 describe('WorkspaceSchemaCardService', () => {
+  const getOrRecomputeManyOrAllFlatEntityMaps = jest.fn();
   const resolvePermissionsPrincipals = jest.fn();
   const findUnreadableFields = jest.fn();
   let service: WorkspaceSchemaCardService;
@@ -114,22 +124,22 @@ describe('WorkspaceSchemaCardService', () => {
         ),
     );
 
+    getOrRecomputeManyOrAllFlatEntityMaps.mockResolvedValue({
+      flatObjectMetadataMaps: buildMaps(FLAT_OBJECTS),
+      flatFieldMetadataMaps: buildMaps([
+        COMPANY_NAME_FIELD,
+        COMPANY_SALARY_FIELD,
+        OPPORTUNITY_NAME_FIELD,
+      ]),
+      flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
+    });
+
     const module = await Test.createTestingModule({
       providers: [
         WorkspaceSchemaCardService,
         {
           provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
-          useValue: {
-            getOrRecomputeManyOrAllFlatEntityMaps: jest.fn().mockResolvedValue({
-              flatObjectMetadataMaps: buildMaps(FLAT_OBJECTS),
-              flatFieldMetadataMaps: buildMaps([
-                COMPANY_NAME_FIELD,
-                COMPANY_SALARY_FIELD,
-                OPPORTUNITY_NAME_FIELD,
-              ]),
-              flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
-            }),
-          },
+          useValue: { getOrRecomputeManyOrAllFlatEntityMaps },
         },
         {
           provide: PrincipalPermissionsReadService,
@@ -180,5 +190,118 @@ describe('WorkspaceSchemaCardService', () => {
 
     expect(objects).toEqual([]);
     expect(resolvePermissionsPrincipals).not.toHaveBeenCalled();
+  });
+
+  describe('opportunity stage semantics', () => {
+    const stages = [
+      ['20202020-0bb5-4a6f-a8b2-774bbad21104', 'Customer'],
+      ['20202020-8e01-4afd-9c39-d2063097587a', 'New'],
+      ['20202020-e685-4671-ac32-26d304dacb6e', 'Screening'],
+      ['20202020-dde9-4acc-b5ca-f6531a8ecb4a', 'Meeting'],
+      ['20202020-696e-4f6b-91bc-f413e9b2f654', 'Proposal'],
+    ].map(([universalIdentifier, label], position) =>
+      getFlatFieldMetadataOptionMock({
+        universalIdentifier,
+        value: label.toUpperCase(),
+        label,
+        position,
+      }),
+    );
+    const [customer, ...others] = stages;
+    const field = getFlatFieldMetadataMock({
+      universalIdentifier:
+        STANDARD_OBJECTS.opportunity.fields.stage.universalIdentifier,
+      objectMetadataId: OPPORTUNITY_ID,
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.opportunity.universalIdentifier,
+      name: 'stage',
+      type: FieldMetadataType.SELECT,
+    });
+
+    const renderStage = async (
+      options = stages,
+      stage: FlatFieldMetadata = field,
+    ) => {
+      getOrRecomputeManyOrAllFlatEntityMaps.mockResolvedValueOnce({
+        flatObjectMetadataMaps: buildMaps([
+          getFlatObjectMetadataMock({
+            universalIdentifier: stage.objectMetadataUniversalIdentifier,
+            id: OPPORTUNITY_ID,
+            nameSingular: 'opportunity',
+            labelPlural: 'Opportunities',
+            fieldIds: [stage.id],
+          }),
+        ]),
+        flatFieldMetadataMaps: buildMaps([
+          {
+            ...stage,
+            fieldMetadataOptionUniversalIdentifiers: options.map(
+              (option) => option.universalIdentifier,
+            ),
+          },
+        ]),
+        flatFieldMetadataOptionMaps: buildMaps(options),
+      });
+
+      const objects = await service.findQueryableObjects({
+        workspaceId: 'workspace-id',
+        authContext: AUTH_CONTEXT,
+        toolCatalog: [buildFindEntry('opportunity')],
+      });
+
+      return buildWorkspaceSchemaCard(objects);
+    };
+
+    it('explains the standard won stage independently of option order', async () => {
+      expect(await renderStage()).toContain(
+        'stage SELECT(CUSTOMER|NEW|SCREENING|MEETING|PROPOSAL) [CUSTOMER means won]',
+      );
+    });
+
+    it.each([
+      ['renamed', { label: 'Existing account' }],
+      ['replaced', { universalIdentifier: COMPANY_ID }],
+      ['remapped', { value: 'RENEWAL' }],
+      ['disabled', { isActive: false }],
+    ] as const)('omits the hint if Customer is %s', async (_, change) => {
+      const card = await renderStage([{ ...customer, ...change }, ...others]);
+
+      expect(card).toContain('stage SELECT(');
+      expect(card).not.toContain('CUSTOMER means won');
+    });
+
+    it('omits the hint on custom pipelines with the same option values', async () => {
+      expect(
+        await renderStage(stages, {
+          ...field,
+          universalIdentifier: COMPANY_ID,
+        }),
+      ).not.toContain('CUSTOMER means won');
+      expect(
+        await renderStage(stages, {
+          ...field,
+          objectMetadataUniversalIdentifier: COMPANY_ID,
+        }),
+      ).not.toContain('CUSTOMER means won');
+      expect(await renderStage(stages.slice(0, -1))).not.toContain(
+        'CUSTOMER means won',
+      );
+      expect(
+        await renderStage([
+          ...stages,
+          getFlatFieldMetadataOptionMock({
+            universalIdentifier: COMPANY_ID,
+            value: 'WON',
+            position: 5,
+          }),
+        ]),
+      ).not.toContain('CUSTOMER means won');
+    });
+
+    it('does not disclose the stage when it is unreadable', async () => {
+      findUnreadableFields.mockResolvedValueOnce(new Set([field.id]));
+
+      expect(await renderStage()).not.toContain('CUSTOMER');
+    });
   });
 });

@@ -63,6 +63,27 @@ const REFERENCED_SKILL: ReferencedSkill = {
 };
 
 describe('buildFullSystemPrompt', () => {
+  it('gives complete ranges before asking about optional presentation', () => {
+    const prompt = buildPrompt();
+
+    expect(prompt).toContain('give every range as a filter in chat');
+    expect(prompt).toContain('which range contains each boundary');
+    expect(prompt).toContain(
+      'Save views or change records only when requested',
+    );
+  });
+
+  it('distinguishes reversible edits from deletion approval without loading a skill', () => {
+    const prompt = buildPrompt();
+
+    expect(prompt).toContain('clearly requested reversible edits');
+    expect(prompt).toContain('match each ID to its own previous value');
+    expect(prompt).toContain('skip conflicting records');
+    expect(prompt).toContain('check linked records');
+    expect(prompt).toContain('only after execution is verified');
+    expect(prompt).toContain('Wait for explicit approval of that selection');
+  });
+
   it('only adds component authoring guidance when preview is available', () => {
     const previewTool: ToolIndexEntry = {
       name: PREVIEW_FRONT_COMPONENT_TOOL_NAME,

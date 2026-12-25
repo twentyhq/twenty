@@ -6,4 +6,5 @@ export type WorkspaceSchemaField = {
   relationTargetObjectName?: string;
   isToMany?: boolean;
   optionValues?: string[];
+  isStandardOpportunityStage?: boolean;
 };
