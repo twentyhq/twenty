@@ -15,13 +15,9 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
 
-type RecordsOperation = keyof Pick<
-  FlatRowLevelPermissionRule,
-  | 'canReadRecords'
-  | 'canCreateRecords'
-  | 'canUpdateRecords'
-  | 'canSoftDeleteRecords'
-  | 'canDestroyRecords'
+type RecordsOperation = Extract<
+  keyof FlatRowLevelPermissionRule,
+  `can${string}Records`
 >;
 
 @Injectable()
@@ -80,9 +76,6 @@ export class RowLevelPermissionRuleService {
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
-    const objectPermissions = Object.values(
-      flatObjectPermissionMaps.byUniversalIdentifier,
-    ).filter(isDefined);
     const now = new Date().toISOString();
 
     // Messages, events and chats are system objects closed on purpose: their rules go without opening them
@@ -103,11 +96,13 @@ export class RowLevelPermissionRuleService {
         const [{ roleUniversalIdentifier, objectMetadataUniversalIdentifier }] =
           rules;
         const role = findRole(rules[0]);
-        const objectPermission = objectPermissions.find(
+        const objectPermission = Object.values(
+          flatObjectPermissionMaps.byUniversalIdentifier,
+        ).find(
           (existingObjectPermission) =>
-            existingObjectPermission.roleUniversalIdentifier ===
+            existingObjectPermission?.roleUniversalIdentifier ===
               roleUniversalIdentifier &&
-            existingObjectPermission.objectMetadataUniversalIdentifier ===
+            existingObjectPermission?.objectMetadataUniversalIdentifier ===
               objectMetadataUniversalIdentifier,
         );
         const isGrantedByARule = (operation: RecordsOperation) =>
@@ -163,15 +158,28 @@ export class RowLevelPermissionRuleService {
     const replacedRuleUniversalIdentifiers = new Set(
       replacedRules.map(({ universalIdentifier }) => universalIdentifier),
     );
-    const isOfReplacedRule = ({
-      rowLevelPermissionRuleUniversalIdentifier,
+    // The database cascades these too, but declaring them keeps their caches in step
+    const deleteChildrenOfReplacedRules = <
+      TFlatEntity extends {
+        rowLevelPermissionRuleUniversalIdentifier: string | null;
+      },
+    >({
+      byUniversalIdentifier,
     }: {
-      rowLevelPermissionRuleUniversalIdentifier: string | null;
-    }) =>
-      isDefined(rowLevelPermissionRuleUniversalIdentifier) &&
-      replacedRuleUniversalIdentifiers.has(
-        rowLevelPermissionRuleUniversalIdentifier,
-      );
+      byUniversalIdentifier: Partial<Record<string, TFlatEntity>>;
+    }) => ({
+      flatEntityToCreate: [],
+      flatEntityToUpdate: [],
+      flatEntityToDelete: Object.values(byUniversalIdentifier)
+        .filter(isDefined)
+        .filter(
+          ({ rowLevelPermissionRuleUniversalIdentifier }) =>
+            isDefined(rowLevelPermissionRuleUniversalIdentifier) &&
+            replacedRuleUniversalIdentifiers.has(
+              rowLevelPermissionRuleUniversalIdentifier,
+            ),
+        ),
+    });
 
     const result =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -196,33 +204,15 @@ export class RowLevelPermissionRuleService {
               flatEntityToUpdate: [],
               flatEntityToDelete: replacedRules,
             },
-            rowLevelPermissionPredicateGroup: {
-              flatEntityToCreate: [],
-              flatEntityToUpdate: [],
-              flatEntityToDelete: Object.values(
-                flatRowLevelPermissionPredicateGroupMaps.byUniversalIdentifier,
-              )
-                .filter(isDefined)
-                .filter(isOfReplacedRule),
-            },
-            rowLevelPermissionPredicate: {
-              flatEntityToCreate: [],
-              flatEntityToUpdate: [],
-              flatEntityToDelete: Object.values(
-                flatRowLevelPermissionPredicateMaps.byUniversalIdentifier,
-              )
-                .filter(isDefined)
-                .filter(isOfReplacedRule),
-            },
-            fieldPermission: {
-              flatEntityToCreate: [],
-              flatEntityToUpdate: [],
-              flatEntityToDelete: Object.values(
-                flatFieldPermissionMaps.byUniversalIdentifier,
-              )
-                .filter(isDefined)
-                .filter(isOfReplacedRule),
-            },
+            rowLevelPermissionPredicateGroup: deleteChildrenOfReplacedRules(
+              flatRowLevelPermissionPredicateGroupMaps,
+            ),
+            rowLevelPermissionPredicate: deleteChildrenOfReplacedRules(
+              flatRowLevelPermissionPredicateMaps,
+            ),
+            fieldPermission: deleteChildrenOfReplacedRules(
+              flatFieldPermissionMaps,
+            ),
           },
         },
       );
