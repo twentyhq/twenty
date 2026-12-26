@@ -3,6 +3,6 @@ export type AgentRunDelegation = {
   // resolves once the run is queued; throws when it cannot start
   startRun: (input: {
     agentId: string;
-    prompt: string;
+    input: string;
   }) => Promise<{ runId: string; threadId: string }>;
 };

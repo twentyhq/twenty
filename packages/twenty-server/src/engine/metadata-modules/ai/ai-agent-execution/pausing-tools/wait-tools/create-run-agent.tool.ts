@@ -9,7 +9,7 @@ const runAgentInputSchema = z.object({
   agentId: z
     .string()
     .describe('The id of the agent to run, from the list of agents.'),
-  prompt: z
+  input: z
     .string()
     .min(1)
     .describe(
@@ -37,7 +37,7 @@ export const createRunAgentTool = ({
     ...agents.map(describeAgent),
   ].join('\n'),
   inputSchema: runAgentInputSchema,
-  execute: async ({ agentId, prompt }: z.infer<typeof runAgentInputSchema>) => {
+  execute: async ({ agentId, input }: z.infer<typeof runAgentInputSchema>) => {
     if (waitSlot.isTaken) {
       return buildSecondWaitRefusalOutput();
     }
@@ -50,7 +50,7 @@ export const createRunAgentTool = ({
     }
 
     try {
-      const { runId, threadId } = await startRun({ agentId, prompt });
+      const { runId, threadId } = await startRun({ agentId, input });
 
       waitSlot.isTaken = true;
 

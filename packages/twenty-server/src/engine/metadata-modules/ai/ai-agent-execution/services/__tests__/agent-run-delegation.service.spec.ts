@@ -136,7 +136,7 @@ describe('AgentRunDelegationService', () => {
 
       const { runId, threadId } = await delegation!.startRun({
         agentId: 'agent-id',
-        prompt: 'Research the account',
+        input: 'Research the account',
       });
 
       expect(startRun).toHaveBeenCalledWith(

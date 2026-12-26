@@ -128,7 +128,7 @@ export class AgentRunDelegationService
         label,
         description,
       })),
-      startRun: async ({ agentId, prompt }) => {
+      startRun: async ({ agentId, input }) => {
         const agent = agents.find(({ id }) => id === agentId);
 
         if (!isDefined(agent)) {
@@ -165,7 +165,7 @@ export class AgentRunDelegationService
           },
           turnId: runId,
           prompt: {
-            messages: [{ role: 'user', content: prompt }],
+            messages: [{ role: 'user', content: input }],
             senderWorkspaceMemberId: null,
             senderApplicationId: persona.application.id,
           },

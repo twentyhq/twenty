@@ -35,7 +35,7 @@ const buildReply = (response: string): AgentExecutionResult =>
   });
 
 type RunAgentExecute = (
-  input: { agentId: string; prompt: string },
+  input: { agentId: string; input: string },
   options: { toolCallId: string; messages: [] },
 ) => Promise<unknown>;
 
@@ -59,7 +59,7 @@ const handWorkTo = async ({
         toolCallId: 'wait-1',
         toolName: 'run_agent',
         output: await execute(
-          { agentId, prompt: 'Find three leads' },
+          { agentId, input: 'Find three leads' },
           { toolCallId: 'wait-1', messages: [] },
         ),
       }),

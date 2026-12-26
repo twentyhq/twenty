@@ -80,12 +80,12 @@ describe('createAgentWaitTools', () => {
       const tools = createAgentWaitTools({ delegation });
 
       await expect(
-        tools.run_agent?.execute({ agentId: 'agent-id', prompt: 'Research' }),
+        tools.run_agent?.execute({ agentId: 'agent-id', input: 'Research' }),
       ).resolves.toMatchObject({
         result: { status: 'pending', wait: { type: 'RUN', runId: 'run-id' } },
       });
       await expect(
-        tools.run_agent?.execute({ agentId: 'agent-id', prompt: 'Again' }),
+        tools.run_agent?.execute({ agentId: 'agent-id', input: 'Again' }),
       ).resolves.toMatchObject({ success: false });
       expect(delegation.startRun).toHaveBeenCalledTimes(1);
     });
@@ -96,7 +96,7 @@ describe('createAgentWaitTools', () => {
       await expect(
         createAgentWaitTools({ delegation }).run_agent?.execute({
           agentId: 'another-agent',
-          prompt: 'Research',
+          input: 'Research',
         }),
       ).resolves.toMatchObject({ success: false });
       expect(delegation.startRun).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe('createAgentWaitTools', () => {
       });
 
       await expect(
-        tools.run_agent?.execute({ agentId: 'agent-id', prompt: 'Research' }),
+        tools.run_agent?.execute({ agentId: 'agent-id', input: 'Research' }),
       ).resolves.toMatchObject({
         success: false,
         error: 'The agent could not be started: queue down',
