@@ -307,6 +307,133 @@ describe('aircallWebhookHandler', () => {
     },
   );
 
+  describe('when nobody has the number', () => {
+    const NAMESAKE = {
+      id: 'person-1',
+      name: { firstName: 'gary', lastName: 'Jennings' },
+      phones: { primaryPhoneNumber: '', primaryPhoneCallingCode: '' },
+    };
+    const BODY = {
+      ...CALL_ENDED,
+      token: TOKEN,
+      data: {
+        ...CALL_ENDED.data,
+        direction: 'outbound',
+        contact: { first_name: 'Gary', last_name: 'Jennings' },
+      },
+    };
+
+    it('should add it to the only person with the same name and no phone, and link the call', async () => {
+      fakeCoreApi.people.push(structuredClone(NAMESAKE));
+
+      const deliveries = await Promise.allSettled([
+        deliver({ body: BODY }),
+        deliver({ body: BODY }),
+      ]);
+
+      expect(deliveries).toContainEqual({
+        status: 'fulfilled',
+        value: { success: true, callId: '812', outcome: 'SAVED' },
+      });
+      await deliver({ body: BODY });
+
+      expect(fakeCoreApi.people).toMatchObject([
+        { id: 'person-1', phones: { primaryPhoneNumber: '18001234567' } },
+      ]);
+      expect([...fakeCoreApi.callTargets.values()]).toMatchObject([
+        { targetPersonId: 'person-1' },
+      ]);
+    });
+
+    it.each([
+      {
+        name: 'the setting is off',
+        isEnabled: 'false',
+        people: [NAMESAKE],
+      },
+      {
+        name: 'two people without a phone share the name',
+        isEnabled: 'true',
+        people: [NAMESAKE, { ...NAMESAKE, id: 'person-2' }],
+      },
+      {
+        name: 'the namesake already has another phone',
+        isEnabled: 'true',
+        people: [
+          {
+            ...NAMESAKE,
+            phones: {
+              primaryPhoneNumber: '2125550100',
+              primaryPhoneCallingCode: '+1',
+            },
+          },
+        ],
+      },
+      {
+        name: 'only the last name is the same',
+        isEnabled: 'true',
+        people: [
+          { ...NAMESAKE, name: { firstName: 'Ann', lastName: 'Jennings' } },
+        ],
+      },
+    ])(
+      'should create a new person instead when $name',
+      async ({ isEnabled, people }) => {
+        vi.stubEnv('AIRCALL_NAME_MATCHING_ENABLED', isEnabled);
+        fakeCoreApi.people.push(...structuredClone(people));
+
+        await deliver({ body: BODY });
+
+        expect(fakeCoreApi.people.slice(0, -1)).toEqual(people);
+        expect(fakeCoreApi.people).toHaveLength(people.length + 1);
+      },
+    );
+
+    it('should link the call to the namesake when the number was added but the response was lost', async () => {
+      fakeCoreApi.people.push(structuredClone(NAMESAKE));
+      fakeCoreApi.personUpdateLostResponses.push(new Error('fetch failed'));
+
+      await deliver({ body: BODY });
+
+      expect(fakeCoreApi.people).toMatchObject([
+        { id: 'person-1', phones: { primaryPhoneNumber: '18001234567' } },
+      ]);
+      expect([...fakeCoreApi.callTargets.values()]).toMatchObject([
+        { targetPersonId: 'person-1' },
+      ]);
+    });
+
+    it('should link the call to the namesake, and create nobody, when the number cannot be added', async () => {
+      fakeCoreApi.people.push(structuredClone(NAMESAKE));
+      fakeCoreApi.personUpdateFailures.push(new Error('Invalid phone number'));
+
+      await expect(deliver({ body: BODY })).resolves.toMatchObject({
+        outcome: 'SAVED',
+      });
+      expect(fakeCoreApi.people).toEqual([NAMESAKE]);
+      expect([...fakeCoreApi.callTargets.values()]).toMatchObject([
+        { targetPersonId: 'person-1' },
+      ]);
+    });
+
+    it('should not create anyone when a second event starts while the first one adds the number', async () => {
+      for (let delay = 0; delay < 40; delay++) {
+        fakeCoreApi.reset();
+        fakeCoreApi.people.push(structuredClone(NAMESAKE));
+
+        const firstDelivery = deliver({ body: BODY });
+
+        for (let tick = 0; tick < delay; tick++) {
+          await Promise.resolve();
+        }
+
+        await Promise.allSettled([firstDelivery, deliver({ body: BODY })]);
+
+        expect(fakeCoreApi.people).toHaveLength(1);
+      }
+    });
+  });
+
   it('should save the call without a person when Twenty refuses the number', async () => {
     fakeCoreApi.personCreationFailures.push(new Error('Invalid phone number'));
 

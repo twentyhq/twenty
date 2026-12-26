@@ -2,22 +2,27 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { AircallCallChildRecordsService } from 'src/logic-functions/services/aircall-call-child-records.service';
+import { AircallNamesakeMatchingService } from 'src/logic-functions/services/aircall-namesake-matching.service';
 import { AircallPersonMatchingService } from 'src/logic-functions/services/aircall-person-matching.service';
 import { AircallTeammateMatchingService } from 'src/logic-functions/services/aircall-teammate-matching.service';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
+import { type MatchedPerson } from 'src/logic-functions/types/matched-person.type';
 import { buildRecordsWithDeletedFilter } from 'src/logic-functions/utils/build-records-with-deleted-filter.util';
 import { buildTwentyCallRecording } from 'src/logic-functions/utils/build-twenty-call-recording.util';
 import { buildTwentyCallFields } from 'src/logic-functions/utils/build-twenty-call-fields.util';
 import { buildTwentyCallParticipants } from 'src/logic-functions/utils/build-twenty-call-participants.util';
 import { computeTwentyCallId } from 'src/logic-functions/utils/compute-twenty-call-id.util';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
+import { resolveAircallSettings } from 'src/utils/resolve-aircall-settings.util';
 
 export type AircallCallSyncOutcome = 'SAVED' | 'SKIPPED_DELETED';
 
 export class AircallCallSyncService {
   private readonly coreApiClient = new CoreApiClient();
   private readonly childRecordsService = new AircallCallChildRecordsService();
+  private readonly namesakeMatchingService =
+    new AircallNamesakeMatchingService();
   private readonly personMatchingService = new AircallPersonMatchingService();
   private readonly teammateMatchingService =
     new AircallTeammateMatchingService();
@@ -40,14 +45,10 @@ export class AircallCallSyncService {
       return 'SKIPPED_DELETED';
     }
 
-    const existingPerson =
-      await this.personMatchingService.findPersonByPhoneOrThrow(
-        call.externalNumber,
-      );
-    const person =
-      canCreatePerson && !isDefined(existingPerson)
-        ? await this.personMatchingService.createPersonOrWarn(call)
-        : existingPerson;
+    const person = await this.findOrCreatePersonOrThrow({
+      call,
+      canCreatePerson,
+    });
 
     const fields = buildTwentyCallFields({
       call,
@@ -99,6 +100,27 @@ export class AircallCallSyncService {
     }
 
     return 'SAVED';
+  }
+
+  private async findOrCreatePersonOrThrow({
+    call,
+    canCreatePerson,
+  }: {
+    call: AircallCall;
+    canCreatePerson: boolean;
+  }): Promise<MatchedPerson | null> {
+    const { isNameMatchingEnabled } = resolveAircallSettings(process.env);
+    const person =
+      (await this.personMatchingService.findPersonByPhoneOrThrow(
+        call.externalNumber,
+      )) ??
+      (isNameMatchingEnabled
+        ? await this.namesakeMatchingService.addNumberToNamesakeOrThrow(call)
+        : null);
+
+    return !isDefined(person) && canCreatePerson
+      ? this.personMatchingService.createPersonOrWarn(call)
+      : person;
   }
 
   private async findCallOrThrow(
