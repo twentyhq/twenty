@@ -15,8 +15,8 @@ import {
 } from 'twenty-shared/application';
 import { type IframeMediaPermission } from 'twenty-shared/types';
 
-import { RoleManifestScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationContentDTO } from 'src/engine/core-modules/application/application-content/dtos/application-content.dto';
+import { RoleManifestScalarType } from 'src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar';
 import { MarketplaceAppObjectDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-object.dto';
 import { MarketplaceAppRoleDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-role.dto';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';

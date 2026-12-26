@@ -15,7 +15,6 @@ export * from './cursor.scalar';
 
 export * from './date.scalar';
 export * from './position.scalar';
-export * from './role-manifest.scalar';
 export * from './time.scalar';
 export * from './ts-vector.scalar';
 export * from './uuid.scalar';
