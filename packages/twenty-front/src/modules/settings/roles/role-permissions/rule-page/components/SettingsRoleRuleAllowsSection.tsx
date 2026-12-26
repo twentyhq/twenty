@@ -107,9 +107,11 @@ export const SettingsRoleRuleAllowsSection = ({
         : [...ruleOperations, operation],
     });
 
-    updateRule(rule.universalIdentifier, (currentRule) =>
-      getRuleWithOperations({ rule: currentRule, operations }),
-    );
+    updateRule({
+      ruleUniversalIdentifier: rule.universalIdentifier,
+      getUpdatedRule: (currentRule) =>
+        getRuleWithOperations({ rule: currentRule, operations }),
+    });
   };
 
   return (

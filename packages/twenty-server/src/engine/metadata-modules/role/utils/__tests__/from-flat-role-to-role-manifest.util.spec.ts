@@ -3,10 +3,14 @@ import {
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 
+import { type FlatFieldPermission } from 'src/engine/metadata-modules/flat-field-permission/types/flat-field-permission.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { type FlatRowLevelPermissionPredicate } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate.type';
 import { fromFlatRoleToRoleManifest } from 'src/engine/metadata-modules/role/utils/from-flat-role-to-role-manifest.util';
 
-const toFlatEntityMaps = (flatEntities: { universalIdentifier: string }[]) => ({
+const toFlatEntityMaps = <TFlatEntity extends { universalIdentifier: string }>(
+  flatEntities: TFlatEntity[],
+) => ({
   byUniversalIdentifier: Object.fromEntries(
     flatEntities.map((flatEntity) => [
       flatEntity.universalIdentifier,
@@ -29,7 +33,7 @@ const FLAT_ROLE = {
   icon: null,
   canReadAllObjectRecords: true,
   objectPermissionIds: [],
-  fieldPermissionIds: ['object-field-id', 'rule-field-id'],
+  fieldPermissionIds: ['object-field-id', 'rule-field-id', 'legacy-field-id'],
   rowLevelPermissionRuleIds: ['rule-id'],
   rowLevelPermissionPredicateGroupIds: ['group-id'],
   rowLevelPermissionPredicateIds: ['second-id', 'first-id', 'deleted-id'],
@@ -38,10 +42,10 @@ const FLAT_ROLE = {
 } as unknown as FlatRole;
 
 const buildFlatPredicate = (
-  universalIdentifier: string,
-  overrides: object = {},
+  overrides: Partial<FlatRowLevelPermissionPredicate> & {
+    universalIdentifier: string;
+  },
 ) => ({
-  universalIdentifier,
   objectMetadataUniversalIdentifier: 'company',
   rowLevelPermissionPredicateGroupUniversalIdentifier: 'group',
   rowLevelPermissionRuleUniversalIdentifier: 'rule',
@@ -54,10 +58,8 @@ const buildFlatPredicate = (
 });
 
 const buildFlatFieldPermission = (
-  universalIdentifier: string,
-  overrides: object,
+  overrides: Partial<FlatFieldPermission> & { universalIdentifier: string },
 ) => ({
-  universalIdentifier,
   applicationUniversalIdentifier: '20202020-0000-4000-8000-000000000001',
   roleUniversalIdentifier: 'role',
   objectMetadataUniversalIdentifier: 'company',
@@ -71,13 +73,20 @@ const buildFlatFieldPermission = (
 const FLAT_ENTITY_MAPS = {
   flatObjectPermissionMaps: toFlatEntityMaps([]),
   flatFieldPermissionMaps: toFlatEntityMaps([
-    buildFlatFieldPermission('object-field', {
+    buildFlatFieldPermission({
+      universalIdentifier: 'object-field',
       fieldMetadataUniversalIdentifier: 'name',
     }),
-    buildFlatFieldPermission('rule-field', {
+    buildFlatFieldPermission({
+      universalIdentifier: 'rule-field',
       fieldMetadataUniversalIdentifier: 'revenue',
       rowLevelPermissionPredicateGroupUniversalIdentifier: 'group',
       rowLevelPermissionRuleUniversalIdentifier: 'rule',
+    }),
+    buildFlatFieldPermission({
+      universalIdentifier: 'legacy-field',
+      fieldMetadataUniversalIdentifier: 'address',
+      rowLevelPermissionPredicateGroupUniversalIdentifier: 'group-without-rule',
     }),
   ]),
   flatRowLevelPermissionRuleMaps: toFlatEntityMaps([
@@ -85,7 +94,7 @@ const FLAT_ENTITY_MAPS = {
       universalIdentifier: 'rule',
       objectMetadataUniversalIdentifier: 'company',
       canReadRecords: true,
-    } as { universalIdentifier: string },
+    },
   ]),
   flatRowLevelPermissionPredicateGroupMaps: toFlatEntityMaps([
     {
@@ -96,24 +105,29 @@ const FLAT_ENTITY_MAPS = {
       logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator.AND,
       positionInRowLevelPermissionPredicateGroup: null,
       deletedAt: null,
-    } as { universalIdentifier: string },
+    },
   ]),
   flatRowLevelPermissionPredicateMaps: toFlatEntityMaps([
-    buildFlatPredicate('first', {
+    buildFlatPredicate({
+      universalIdentifier: 'first',
       workspaceMemberFieldMetadataUniversalIdentifier: 'membership-company',
       workspaceMemberRelationFieldMetadataUniversalIdentifier: 'memberships',
       workspaceMemberRelationFilterValues: ['LEAD'],
     }),
-    buildFlatPredicate('second', {
+    buildFlatPredicate({
+      universalIdentifier: 'second',
       positionInRowLevelPermissionPredicateGroup: 1,
     }),
-    buildFlatPredicate('deleted', { deletedAt: '2026-01-01T00:00:00.000Z' }),
+    buildFlatPredicate({
+      universalIdentifier: 'deleted',
+      deletedAt: '2026-01-01T00:00:00.000Z',
+    }),
   ]),
   flatRolePermissionFlagMaps: toFlatEntityMaps([
     {
       universalIdentifier: 'role-flag',
       permissionFlagUniversalIdentifier: 'workflows',
-    } as { universalIdentifier: string },
+    },
   ]),
   flatRoleApplicationMaps: toFlatEntityMaps([
     {
@@ -121,7 +135,7 @@ const FLAT_ENTITY_MAPS = {
       authorizedApplicationUniversalIdentifier: 'exa',
       canAccessApplication: true,
       canAccessAllPermissionFlags: false,
-    } as { universalIdentifier: string },
+    },
   ]),
 } as unknown as Parameters<
   typeof fromFlatRoleToRoleManifest
@@ -175,6 +189,16 @@ describe('fromFlatRoleToRoleManifest', () => {
         ],
       },
     });
+  });
+
+  it('does not hide a field on the whole object when only a condition group without a rule hides it', () => {
+    const { recordsPermissions } = fromFlatRoleToRoleManifest({
+      flatRole: FLAT_ROLE,
+      flatEntityMaps: FLAT_ENTITY_MAPS,
+      hasRowLevelPermissionFeature: true,
+    });
+
+    expect(recordsPermissions.objects[0].unreadableFields).toEqual(['name']);
   });
 
   it('leaves the rules and their field restrictions out without the row level feature', () => {

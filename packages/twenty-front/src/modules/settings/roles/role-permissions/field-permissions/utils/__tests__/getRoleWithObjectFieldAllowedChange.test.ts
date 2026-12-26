@@ -17,12 +17,12 @@ const PERSON_COMPANY = {
   fieldUniversalIdentifier: 'company',
 };
 
-const changeField = (
-  role: RoleManifest,
-  change: { mode: 'read' | 'update'; isAllowed: boolean },
-) =>
+const changeField = (change: {
+  role: RoleManifest;
+  mode: 'read' | 'update';
+  isAllowed: boolean;
+}) =>
   getRoleWithObjectFieldAllowedChange({
-    role,
     objectField: COMPANY_PEOPLE,
     inverseObjectField: PERSON_COMPANY,
     ...change,
@@ -31,8 +31,8 @@ const changeField = (
 describe('getRoleWithObjectFieldAllowedChange', () => {
   it('should remove edit along with read, on both sides of the relation', () => {
     expect(
-      changeField(ROLE, { mode: 'read', isAllowed: false }).recordsPermissions
-        .objects,
+      changeField({ role: ROLE, mode: 'read', isAllowed: false })
+        .recordsPermissions.objects,
     ).toEqual([
       {
         objectUniversalIdentifier: 'company',
@@ -48,10 +48,10 @@ describe('getRoleWithObjectFieldAllowedChange', () => {
   });
 
   it('should leave edit removed when read is given back', () => {
-    const role = changeField(ROLE, { mode: 'read', isAllowed: false });
+    const role = changeField({ role: ROLE, mode: 'read', isAllowed: false });
 
     expect(
-      changeField(role, { mode: 'read', isAllowed: true }).recordsPermissions
+      changeField({ role, mode: 'read', isAllowed: true }).recordsPermissions
         .objects[0],
     ).toEqual({
       objectUniversalIdentifier: 'company',

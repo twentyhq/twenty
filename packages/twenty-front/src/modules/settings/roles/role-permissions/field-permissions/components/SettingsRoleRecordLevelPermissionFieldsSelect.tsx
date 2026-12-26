@@ -68,18 +68,20 @@ export const SettingsRoleRecordLevelPermissionFieldsSelect = ({
     fieldMetadataItem: FieldMetadataItem;
     isAllowed: boolean;
   }) =>
-    updateRule(rule.universalIdentifier, (currentRule) =>
-      getWithFieldRestriction({
-        fieldRestrictions: currentRule,
-        fieldUniversalIdentifier,
-        ...getNextFieldRestriction({
+    updateRule({
+      ruleUniversalIdentifier: rule.universalIdentifier,
+      getUpdatedRule: (currentRule) =>
+        getWithFieldRestriction({
           fieldRestrictions: currentRule,
           fieldUniversalIdentifier,
-          mode,
-          isAllowed,
+          ...getNextFieldRestriction({
+            fieldRestrictions: currentRule,
+            fieldUniversalIdentifier,
+            mode,
+            isAllowed,
+          }),
         }),
-      }),
-    );
+    });
 
   return (
     <StyledFieldsSelectContainer>

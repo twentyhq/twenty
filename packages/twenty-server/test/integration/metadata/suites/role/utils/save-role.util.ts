@@ -35,7 +35,7 @@ export const saveRole = async ({
   gqlFields = DEFAULT_SAVE_ROLE_GQL_FIELDS,
   expectToFail,
 }: PerformMetadataQueryParams<Partial<RoleManifest>>): CommonResponseBody<{
-  saveRole: RoleDTO;
+  saveRole: RoleDTO & { manifest: RoleManifest };
 }> => {
   const response = await makeMetadataApiRequest({
     query: gql`

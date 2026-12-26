@@ -114,9 +114,11 @@ export const SettingsRolePermissionsObjectOverrideRuleRow = ({
               disabledOperations,
             })}
             onChange={(operations) =>
-              updateRule(rule.universalIdentifier, (currentRule) =>
-                getRuleWithOperations({ rule: currentRule, operations }),
-              )
+              updateRule({
+                ruleUniversalIdentifier: rule.universalIdentifier,
+                getUpdatedRule: (currentRule) =>
+                  getRuleWithOperations({ rule: currentRule, operations }),
+              })
             }
             disabled={!isEditable}
             disabledOperationReasons={disabledOperationReasons}

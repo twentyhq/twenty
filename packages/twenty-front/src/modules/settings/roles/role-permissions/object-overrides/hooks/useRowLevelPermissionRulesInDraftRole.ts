@@ -45,12 +45,15 @@ export const useRowLevelPermissionRulesInDraftRole = ({
     return ruleUniversalIdentifier;
   };
 
-  const updateRule = (
-    ruleUniversalIdentifier: string,
+  const updateRule = ({
+    ruleUniversalIdentifier,
+    getUpdatedRule,
+  }: {
+    ruleUniversalIdentifier: string;
     getUpdatedRule: (
       rule: RowLevelRecordsPermissionsManifest,
-    ) => RowLevelRecordsPermissionsManifest,
-  ) =>
+    ) => RowLevelRecordsPermissionsManifest;
+  }) =>
     setSettingsDraftRole((currentSettingsDraftRole) =>
       getRoleWithUpdatedRule({
         role: currentSettingsDraftRole,

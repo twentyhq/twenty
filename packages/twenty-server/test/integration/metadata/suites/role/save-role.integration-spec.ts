@@ -265,9 +265,7 @@ describe('saveRole', () => {
       gqlFields: 'manifest',
     });
 
-    const { manifest } = firstSave.saveRole as unknown as {
-      manifest: RoleManifest;
-    };
+    const { manifest } = firstSave.saveRole;
 
     expect(manifest).toMatchObject({
       universalIdentifier: roleUniversalIdentifier,

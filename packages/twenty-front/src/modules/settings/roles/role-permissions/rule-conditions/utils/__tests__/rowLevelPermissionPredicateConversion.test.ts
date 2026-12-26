@@ -3,6 +3,7 @@ import {
   type RowLevelPermissionRuleLink,
 } from 'twenty-shared/application';
 import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { getPredicateFromManifest } from '@/settings/roles/role-permissions/rule-conditions/utils/getPredicateFromManifest';
 import {
@@ -81,7 +82,7 @@ describe('rowLevelPermissionPredicateConversion', () => {
 
       expect(filter).not.toBeNull();
       expect(
-        filter &&
+        isDefined(filter) &&
           convertRecordFilterToPredicateManifest({
             filter,
             fieldUniversalIdentifierById: new Map(
