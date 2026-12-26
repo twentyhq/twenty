@@ -18,6 +18,10 @@ describe('ask_question tool', () => {
     expect(standardTool.description).toContain(
       'trivial choices with an obvious default',
     );
+    expect(standardTool.description).toContain(
+      'complete independently authorized work',
+    );
+    expect(setupTool.description).not.toContain('independently authorized');
     expect(setupTool.description).not.toContain('obvious default');
     expect(setupTool.description).toContain(
       'information you could look up with another tool',

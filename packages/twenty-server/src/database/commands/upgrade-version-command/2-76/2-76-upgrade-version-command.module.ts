@@ -7,6 +7,7 @@ import { RewriteLegacyAiRunScopesCommand } from 'src/database/commands/upgrade-v
 import { BackfillWorkflowRunAsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798051963137-backfill-workflow-run-as.command';
 import { UnpinSeeWorkflowRunsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798121048186-unpin-see-workflow-runs.command';
 import { UpdateSkillsToGenericRecordToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798205674008-update-skills-to-generic-record-tool-names.command';
+import { RefreshAskAiPermissionDashboardAndBulkSkillsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798216571339-refresh-ask-ai-permission-dashboard-and-bulk-skills.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { RoleTargetModule } from 'src/engine/metadata-modules/role-target/role-target.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -27,6 +28,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     RewriteLegacyAiRunScopesCommand,
     SyncStandardPermissionFlagPresentationCommand,
     UpdateSkillsToGenericRecordToolNamesCommand,
+    RefreshAskAiPermissionDashboardAndBulkSkillsCommand,
   ],
 })
 export class V2_76_UpgradeVersionCommandModule {}

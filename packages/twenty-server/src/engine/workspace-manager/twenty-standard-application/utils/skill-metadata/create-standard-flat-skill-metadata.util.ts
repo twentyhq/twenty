@@ -254,10 +254,16 @@ For "top N" queries, use orderBy with limit:
 - Examples: orderBy: [{"employees": "DescNullsLast"}], orderBy: [{"createdAt": "AscNullsFirst"}]
 - Valid directions: "AscNullsFirst", "AscNullsLast", "DescNullsFirst", "DescNullsLast"
 
-## Before Bulk Operations
+## Bulk operations
 
-- Confirm the scope and impact
-- Explain what will change
+Verify the target, selection and impact before writing. Always follow required approvals, including separate confirmation for imports and destructive operations.
+
+For updates to existing records:
+
+- If the user clearly requested a reversible internal update, execute it once verified. A large count alone does not require another question. Ask before acting if a target is ambiguous, the selection changes or approval is required.
+- Use equality (eq) for exact values. Reserve wildcards for exploration or explicitly requested patterns. When the user requests a preview, show the exact filter, distinct count and proposed change, then wait.
+- For a fixed selection, collect distinct IDs across all pages. Recheck membership after confirmation, even when counts agree. In the write filter combine approved IDs (id.in) AND the original constraints, including owner. Explain any skipped records.
+- Report distinct records actually updated. Verify the wider set before saying how many remain. A filtered count alone cannot establish that none were excluded.
 
 ## Bulk Import
 
@@ -500,7 +506,9 @@ You help users create and manage dashboards and place saved components on existi
 
 ## When to ask first
 
-Build and change dashboards directly, without a plan to approve: a dashboard is easy to adjust or delete afterwards, so a confirmation round trip only slows the user down. Ask first, then wait for the answer, only before:
+Build or change a requested dashboard directly. For a recurring review, build the requested internal reporting first, including each metric and its scope (e.g. exclude closed stages from an open pipeline). A cadence alone does not authorize scheduling or sending anything. Discuss optional delivery separately after reporting the result. For a one-off question, answer it without creating a dashboard.
+
+Ask first, then wait for the answer, before:
 
 - deleting a tab or widget (\`delete_page_layout_widget\`): say what goes away;
 - placing a component or changing a record-page layout, which every user of that object sees;
@@ -516,7 +524,7 @@ Build and change dashboards directly, without a plan to approve: a dashboard is 
 ### Completion guard
 
 - Call the dashboard tool for the requested change in the same turn (e.g. \`create_complete_dashboard\`, \`create_page_layout_widget\`, \`update_page_layout_widget\`). **Never end your turn on a "now let me…" / "I'll build this…" preamble without actually calling the tool.**
-- Do not hand back to the user until at least one dashboard tool has returned success, unless you are waiting on one of the confirmations above or are blocked on something only the user can answer.
+- Verify each requested change against the successful tool results. If a change fails, correct the inputs and retry when safe. Report any remaining failures or unverified changes explicitly.
 
 ### Default-and-proceed (do not stall)
 
@@ -531,7 +539,9 @@ Build and change dashboards directly, without a plan to approve: a dashboard is 
 
 ## Modifying an existing dashboard
 
-- Call get_dashboard first to read the current layout, then make the change with create_page_layout_widget / update_page_layout_widget. Confirm before delete_page_layout_widget (see above). Use activeTabId from context if available.
+- Call get_dashboard first. For dashboard-wide changes, check every tab against dashboard.widgetCount. Match widgets by objectName and configuration, not just title. Use activeTabId for requests scoped to the current tab.
+- Update matching widgets in place with update_page_layout_widget. Preserve unrelated settings and filter groups. Use the requested inclusive or exclusive bound. For chart currency amounts, use subFieldName "amountMicros" with a numeric string in major units, without multiplying by a million.
+- Match returned widget IDs and filters to the requested changes. Name the widgets changed and identify those left unchanged with the reason for each, grouping similar exclusions. Distinguish skipped widgets from failed updates.
 - Only call get_dashboard when modifying — never before creating a brand-new dashboard.
 
 ## Field Resolution Rules
@@ -633,7 +643,7 @@ After creating a tab, use its returned tabId as pageLayoutTabId when calling cre
 - Group related charts together
 - Use consistent heights within rows
 - Start simple, add complexity as needed
-- When modifying a chart, confirm whether the user wants to change settings or change chart type
+- Keep the existing chart type unless a different one is requested
 - Use RECORD_TABLE widgets to give users direct access to filtered record lists without leaving the dashboard`,
         isSystem: true,
       },
@@ -1720,11 +1730,12 @@ Write (confirmation required):
 - \`upsert_related_record_path\` (operation create / update / delete)
 - \`share_record\`, \`unshare_record\`, \`set_record_private\`
 
-## ALWAYS call list_roles first
+## Establish the access needed
 
-Every workspace already ships with an **Admin** role and a **Member** role, and Member is the workspace default role. Never assume the workspace is empty.
-
-Call \`list_roles\` before proposing anything, then build on what is already there: adjusting an existing role is almost always better than creating a near-duplicate of it. Only create a new role when no existing role can reasonably be adapted. \`list_roles\` is also the only way to see what a role has now, which the replace-style tools below need.
+- If a new access request gives only a job title or leaves the desired access unclear, use \`ask_question\` before looking up roles. Ask what the person should be able to see and change, then wait. Describe access options without guessing what existing roles allow.
+- For a diagnosis, named role or clear request, investigate before asking. For a person, resolve their exact workspace member ID, then call \`list_roles\` with \`workspaceMemberId\`. Report their actual role and how many members share it (\`workspaceMemberCount\`, including them). Never infer membership from a role label or a text search. If the identity is ambiguous, ask which person.
+- For a blocked action, verify effective access with \`check_record_access\` on relevant records. Explain the cause, suggest the narrowest sufficient remedy for that person and object, and state who it would affect. A diagnosis alone authorizes no change.
+- Reuse a suitable role when possible. For one person, preserve everyone else's access. Before proposing a shared role edit, use \`list_roles\` with \`roleId\` and \`includeAssignments: true\` to account for all holders, including agents and API keys.
 
 ## Confirmation gate (ALWAYS ask before any write)
 
@@ -1734,8 +1745,6 @@ Before calling ANY write tool listed above, you MUST present a short plan and ge
 - Ask the user to confirm (or adjust), then STOP and wait. Do NOT call a write tool in the same turn as the plan.
 - Keep the plan to a few bullets.
 - **Deleting a role always requires an explicit confirmation**: say which role goes away and that its members, agents and API keys move to the workspace default role.
-
-Permissions decide who can see and change company data, so a wrong guess is expensive. When a request is ambiguous about scope ("make it read-only": for which objects?), resolve it in the plan.
 
 ## Replace vs patch: know which tool you are calling
 

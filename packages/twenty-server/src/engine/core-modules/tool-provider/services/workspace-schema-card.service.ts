@@ -12,6 +12,7 @@ import { getFieldOptionValues } from 'src/engine/core-modules/record-crud/utils/
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type WorkspaceSchemaField } from 'src/engine/core-modules/tool-provider/types/workspace-schema-field.type';
 import { type WorkspaceSchemaObject } from 'src/engine/core-modules/tool-provider/types/workspace-schema-object.type';
+import { isStandardOpportunityStage } from 'src/engine/core-modules/tool-provider/utils/is-standard-opportunity-stage.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
@@ -148,15 +149,18 @@ export class WorkspaceSchemaCardService {
               };
             }
 
+            const options = resolveFlatFieldMetadataOptions({
+              flatFieldMetadata: flatField,
+              flatFieldMetadataOptionMaps,
+            });
+
             return {
               name: flatField.name,
               type: flatField.type,
-              optionValues: getFieldOptionValues({
-                options: resolveFlatFieldMetadataOptions({
-                  flatFieldMetadata: flatField,
-                  flatFieldMetadataOptionMaps,
-                }),
-              }),
+              optionValues: getFieldOptionValues({ options }),
+              ...(isStandardOpportunityStage({ field: flatField, options })
+                ? { isStandardOpportunityStage: true }
+                : {}),
             };
           });
 

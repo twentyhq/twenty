@@ -10,12 +10,11 @@ const SEVERAL_QUESTIONS_GUIDANCE =
   'through them one by one and the conversation continues once all are answered.';
 
 const STANDARD_DESCRIPTION =
-  'Ask the user a multiple-choice question when you need a decision you cannot infer ' +
-  'from the request or context and that has no obvious default. The conversation pauses ' +
-  'until the user answers, then continues with their choice in mind. Prefer this over ' +
-  'guessing on consequential or ambiguous decisions. Do NOT use it for information you ' +
-  'could look up with another tool, or for trivial choices with an obvious default. The ' +
-  `user can always type a free-form answer instead of picking an option. ${SEVERAL_QUESTIONS_GUIDANCE}`;
+  'Pause for a multiple-choice decision only when it blocks the next action. ' +
+  'First give any concrete answer you can and complete independently authorized work. ' +
+  'Ask before guessing about consequential details. Skip optional preferences, ' +
+  'information you can look up and trivial choices with an obvious default. ' +
+  `The user can type a free-form answer. ${SEVERAL_QUESTIONS_GUIDANCE}`;
 
 const WORKSPACE_SETUP_DESCRIPTION =
   'Ask the user a multiple-choice question when a decision is theirs to make. The ' +

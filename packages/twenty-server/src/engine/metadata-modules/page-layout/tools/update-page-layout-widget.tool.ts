@@ -77,7 +77,7 @@ Use get_dashboard or list_record_page_layouts first to find the widget id, the t
 
 You can reference the object and fields by NAME instead of UUID: pass objectName and the *FieldName variants in configuration (aggregateFieldName, primaryAxisGroupByFieldName, secondaryAxisGroupByFieldName, groupByFieldName) and fieldName inside filter recordFilters. They are resolved server-side against the widget object, falling back to the widget's existing object when you don't change it. UUID variants still work and take precedence.
 
-Only provide fields you want to change - others remain unchanged.`,
+Omit unchanged top-level properties. A supplied configuration replaces the entire configuration. For chart filter edits, keep the existing configurationType, aggregate field and operation, axes, display settings and any unrelated filters and groups. Omit the read-only _resolved hints.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -245,13 +245,21 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         authContext: context.authContext,
       });
 
+      const hasChartFilter =
+        isDefined(configuration) &&
+        'filter' in configuration &&
+        isDefined(configuration.filter);
+
       return {
         success: true,
-        message: `Widget "${widget.title}" updated`,
+        message: hasChartFilter
+          ? `Widget "${widget.title}" updated. For dashboard-wide filters, use get_dashboard's widgetSummary to name each unchanged widget and explain why. Report failed updates separately.`
+          : `Widget "${widget.title}" updated`,
         result: {
           widgetId: widget.id,
           title: widget.title,
           type: widget.type,
+          objectMetadataId: widget.objectMetadataId,
           pageLayoutTabId: widget.pageLayoutTabId,
           position: widget.position,
           configuration:
