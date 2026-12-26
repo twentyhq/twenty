@@ -1225,11 +1225,6 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Admin Panel"
 msgstr "Panneau d'administration"
 
-#. js-lingui-id: VmatbA
-#: src/engine/permissions/permissions.exception.ts
-msgid "Admin role not found."
-msgstr "Rôle administrateur introuvable."
-
 #. js-lingui-id: /KrRC2
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "Agent \"{label}\" is archived or belongs to another workflow step, so a new step cannot run it."
@@ -1750,9 +1745,7 @@ msgstr "Une erreur inattendue s'est produite lors du traitement de la route du s
 #: src/database/clickhouse/clickhouse.exception.ts
 #: src/engine/core-modules/cache-storage/exceptions/cache-storage.exception.ts
 #: src/engine/core-modules/emailing-domain/exceptions/email-group-access.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/metadata-modules/view-field/filters/view-field-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter-group/filters/view-filter-group-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter/filters/view-filter-rest-api-exception.filter.ts
@@ -1852,11 +1845,6 @@ msgstr "Clé API introuvable."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "API key role configuration not found."
 msgstr "Configuration du rôle de la clé API introuvable."
-
-#. js-lingui-id: tGfHmi
-#: src/engine/permissions/permissions.exception.ts
-msgid "API key role not found."
-msgstr "Rôle de la clé API introuvable."
 
 #. js-lingui-id: zrOFFt
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -2352,7 +2340,6 @@ msgstr "L'authentification est requise pour effectuer cette action"
 
 #. js-lingui-id: cgNV3G
 #: src/engine/core-modules/file/file.exception.ts
-#: src/engine/permissions/permissions.exception.ts
 msgid "Authentication is required."
 msgstr "Authentification requise."
 
@@ -3410,16 +3397,6 @@ msgstr "Impossible de modifier le prédicat appartenant à un objet différent."
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Cannot modify predicate belonging to a different role."
 msgstr "Impossible de modifier le prédicat appartenant à un rôle différent."
-
-#. js-lingui-id: eiujBX
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different object."
-msgstr "Impossible de modifier le groupe de prédicats appartenant à un objet différent."
-
-#. js-lingui-id: 3niIR5
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different role."
-msgstr "Impossible de modifier le groupe de prédicats appartenant à un rôle différent."
 
 #. js-lingui-id: Su850d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
@@ -4980,7 +4957,6 @@ msgid "Custom object is missing a label identifier field."
 msgstr "L'objet personnalisé ne comporte pas de champ identifiant du libellé."
 
 #. js-lingui-id: iHlVsm
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Custom roles are part of the Organization plan."
 msgstr "Les rôles personnalisés font partie du forfait Organization."
@@ -6593,11 +6569,6 @@ msgstr "Échec de l'actualisation du jeton d'accès."
 #: src/engine/core-modules/admin-panel/admin-panel-queue.service.ts
 msgid "Failed to retry jobs. Please try again later."
 msgstr "Échec de la réessai des travaux. Veuillez réessayer plus tard."
-
-#. js-lingui-id: Cr+NSQ
-#: src/engine/permissions/permissions.exception.ts
-msgid "Failed to update field permission."
-msgstr "Échec de la mise à jour de l'autorisation de champ."
 
 #. js-lingui-id: nrcGtY
 #: src/engine/core-modules/record-crud/exceptions/record-crud.exception.ts
@@ -8655,16 +8626,6 @@ msgstr "Données du widget de mise en page invalides."
 msgid "Invalid parameters provided."
 msgstr "Paramètres invalides fournis."
 
-#. js-lingui-id: LI7Gn/
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag key."
-msgstr "Clé de l'indicateur d'autorisation invalide."
-
-#. js-lingui-id: OqxwMi
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag permission type."
-msgstr "Type d'autorisation de l'indicateur d'autorisation invalide."
-
 #. js-lingui-id: Pt2vVA
 #: src/engine/permissions/permissions.exception.ts
 msgid "Invalid permission setting."
@@ -8742,25 +8703,10 @@ msgstr "Requête invalide."
 msgid "Invalid response format type"
 msgstr "Type de format de réponse invalide"
 
-#. js-lingui-id: hVbdKt
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Invalid role target data."
-msgstr "Données de cible de rôle invalides."
-
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Invalid row level permission predicate data."
 msgstr "Données du prédicat d'autorisation au niveau des lignes invalides."
-
-#. js-lingui-id: nwC2sc
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Invalid row level permission predicate group data."
-msgstr "Données du groupe de prédicats d'autorisation au niveau des lignes invalides."
-
-#. js-lingui-id: SSt1rf
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Invalid row level permission rule data."
-msgstr "Données de règle d'autorisation au niveau des lignes non valides."
 
 #. js-lingui-id: xzNMzS
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
@@ -9161,11 +9107,6 @@ msgstr "Janvier"
 msgctxt "fieldMetadata.label"
 msgid "Job Title"
 msgstr "Titre du poste"
-
-#. js-lingui-id: cCj4vg
-#: src/engine/permissions/permissions.exception.ts
-msgid "Join column name is required."
-msgstr "Le nom de la colonne de jointure est requis."
 
 #. js-lingui-id: qKYG4b
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -10915,11 +10856,6 @@ msgstr "Aucun modèle fourni dans le déclencheur cron PERSONNALISÉ"
 msgid "No permissions are set for this role on the selected object. Please set object permissions first."
 msgstr "Aucune permission n'est définie pour ce rôle sur l'objet sélectionné. Veuillez d'abord définir les permissions de l'objet."
 
-#. js-lingui-id: D2A/H0
-#: src/engine/permissions/permissions.exception.ts
-msgid "No permissions found in datasource."
-msgstr "Aucune autorisation trouvée dans la source de données."
-
 #. js-lingui-id: 9iQhTU
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "No provenance attestation was found for the published package. Publish it with npm trusted publishing from GitHub Actions, then try again."
@@ -10935,11 +10871,6 @@ msgstr "Aucun destinataire spécifié"
 msgid "No records were affected."
 msgstr "Aucun enregistrement n'a été affecté."
 
-#. js-lingui-id: iHQYLb
-#: src/engine/permissions/permissions.exception.ts
-msgid "No role assigned to the application."
-msgstr "Aucun rôle n’a été attribué à l’application."
-
 #. js-lingui-id: 5ZMHXg
 #: src/engine/permissions/permissions.exception.ts
 msgid "No role found for this user in the workspace."
@@ -10949,11 +10880,6 @@ msgstr "Aucun rôle trouvé pour cet utilisateur dans l'espace de travail."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Aucun rôle trouvé pour l'utilisateur."
-
-#. js-lingui-id: /BipSk
-#: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
-msgid "No valid authentication context found."
-msgstr "Aucun contexte d'authentification valide trouvé."
 
 #. js-lingui-id: y+0jrr
 #: src/engine/core-modules/tool/tools/email-tool/email-composer.service.ts
@@ -11289,9 +11215,7 @@ msgid "Object metadata not found"
 msgstr "Métadonnées de l'objet non trouvées"
 
 #. js-lingui-id: rHce90
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-action-execution.exception.ts
 #: src/modules/dashboard/chart-data/exceptions/chart-data.exception.ts
@@ -12335,11 +12259,6 @@ msgstr "L’indicateur d’autorisation {permissionFlagName} n’est pas disponi
 msgid "Permission flag {permissionFlagUniversalIdentifier} not found in this workspace"
 msgstr "Indicateur d’autorisation {permissionFlagUniversalIdentifier} introuvable dans cet espace de travail"
 
-#. js-lingui-id: 3zRddX
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag already exists."
-msgstr "L'indicateur d'autorisation existe déjà."
-
 #. js-lingui-id: vUfYBs
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-permission-flag-creation.util.ts
 msgid "Permission flag definition already exists"
@@ -12400,26 +12319,11 @@ msgstr "La définition d'indicateur d'autorisation avec l'identifiant universel 
 msgid "Permission flag for this role and setting already exists"
 msgstr "L'indicateur d'autorisation pour ce rôle et ce paramètre existe déjà"
 
-#. js-lingui-id: 7A0rAw
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag is still assigned to a role."
-msgstr "L'indicateur d'autorisation est toujours attribué à un rôle."
-
-#. js-lingui-id: 09NaoU
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag key cannot be changed."
-msgstr "La clé de l'indicateur d'autorisation ne peut pas être modifiée."
-
 #. js-lingui-id: 2mZr45
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 msgid "Permission flag not found"
 msgstr "Indicateur d'autorisation introuvable"
-
-#. js-lingui-id: 3qYOk2
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag not found."
-msgstr "Indicateur d'autorisation introuvable."
 
 #. js-lingui-id: dqLRwc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
@@ -12902,11 +12806,6 @@ msgstr "Limite de fréquence dépassée."
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Rate limit reached. Please try again later."
 msgstr "Limite de débit atteinte. Veuillez réessayer plus tard."
-
-#. js-lingui-id: 8G8dJM
-#: src/engine/permissions/permissions.exception.ts
-msgid "Raw SQL queries are not allowed."
-msgstr "Les requêtes SQL brutes ne sont pas autorisées."
 
 #. js-lingui-id: //S9OG
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -13801,11 +13700,6 @@ msgstr "Application de rôle à mettre à jour introuvable"
 msgid "Role application with universal identifier {0} already exists"
 msgstr "L'application de rôle avec l'identifiant universel {0} existe déjà"
 
-#. js-lingui-id: ViBevc
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role cannot be assigned to this entity."
-msgstr "Le rôle ne peut pas être attribué à cette entité."
-
 #. js-lingui-id: IJxetQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -13861,10 +13755,7 @@ msgstr "Rôle introuvable"
 
 #. js-lingui-id: /BTyf+
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Role not found."
 msgstr "Rôle introuvable."
@@ -13885,11 +13776,6 @@ msgstr "L'indicateur d'autorisation de rôle avec l'identifiant universel {0} ex
 msgid "Role target already exists"
 msgstr "La cible de rôle existe déjà"
 
-#. js-lingui-id: ctpIGF
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target is missing identifier."
-msgstr "La cible de rôle n'a pas d'identifiant."
-
 #. js-lingui-id: UPze8w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
@@ -13903,11 +13789,6 @@ msgstr "La cible du rôle doit avoir exactement l’un des éléments suivants :
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
 msgid "Role target not found"
 msgstr "Cible de rôle introuvable"
-
-#. js-lingui-id: gz6uii
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target not found."
-msgstr "Cible de rôle introuvable."
 
 #. js-lingui-id: +fwgt2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
@@ -13981,7 +13862,6 @@ msgid "Row level permission predicate already exists"
 msgstr "Le prédicat d'autorisation au niveau des lignes existe déjà"
 
 #. js-lingui-id: RwBHMj
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Row level permission predicate feature is disabled."
 msgstr "La fonctionnalité de prédicat d'autorisation au niveau des lignes est désactivée."
@@ -14004,11 +13884,6 @@ msgstr "ID du groupe de prédicats d'autorisation au niveau des lignes"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Row level permission predicate group not found"
 msgstr "Groupe de prédicats d'autorisation au niveau des lignes introuvable"
-
-#. js-lingui-id: HBfLro
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Row level permission predicate group not found."
-msgstr "Groupe de prédicats d'autorisation au niveau des lignes introuvable."
 
 #. js-lingui-id: vMP7nZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
@@ -14053,11 +13928,6 @@ msgstr "Un prédicat d'autorisation au niveau des lignes avec cet identifiant un
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
 msgid "Row level permission rule already exists"
 msgstr "La règle d'autorisation au niveau des lignes existe déjà"
-
-#. js-lingui-id: PrMheT
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Row level permission rule not found."
-msgstr "Règle d'autorisation au niveau des lignes introuvable."
 
 #. js-lingui-id: WmZbv+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
@@ -15061,11 +14931,6 @@ msgstr "Les objets standards ne peuvent pas être supprimés"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-permission-flag-not-found-error.util.ts
 msgid "Standard permission flag {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier}) not found in this workspace. Run the workspace upgrade to create it."
 msgstr "Indicateur d'autorisation standard {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier}) introuvable dans cet espace de travail. Exécutez la mise à niveau de l'espace de travail pour le créer."
-
-#. js-lingui-id: Xn/1qY
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Standard permission flags cannot be modified."
-msgstr "Les indicateurs d'autorisation standard ne peuvent pas être modifiés."
 
 #. js-lingui-id: H8j7uw
 #: src/engine/metadata-modules/skill/skill.exception.ts
@@ -17307,11 +17172,6 @@ msgstr "Ce canal de messagerie ne peut pas démarrer de nouvelles conversations.
 msgid "This messaging provider's conversation style is not supported."
 msgstr "Le style de conversation de ce fournisseur de messagerie n’est pas pris en charge."
 
-#. js-lingui-id: 6Z/zIt
-#: src/engine/permissions/permissions.exception.ts
-msgid "This method is not allowed."
-msgstr "Cette méthode n'est pas autorisée."
-
 #. js-lingui-id: qr2BW+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This model cannot answer one of the questions asked."
@@ -18031,11 +17891,6 @@ msgctxt "fieldMetadata.label"
 msgid "To do"
 msgstr "À faire"
 
-#. js-lingui-id: /ObxXq
-#: src/engine/permissions/permissions.exception.ts
-msgid "Too many admin candidates found."
-msgstr "Trop de candidats administrateurs trouvés."
-
 #. js-lingui-id: wA9Ol8
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "Too many attendees: {attendeeCount}. Maximum allowed is {MAX_EMAIL_RECIPIENTS}."
@@ -18430,11 +18285,6 @@ msgstr "Type d'élément de menu de navigation inconnu {type}"
 msgid "Unknown operation."
 msgstr "Opération inconnue."
 
-#. js-lingui-id: BIxgma
-#: src/engine/permissions/permissions.exception.ts
-msgid "Unknown permission required."
-msgstr "Une autorisation inconnue est requise."
-
 #. js-lingui-id: o/bbIF
 #. placeholder {0}: timelineActivityType.action
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -18818,11 +18668,6 @@ msgstr "À utiliser chaque fois qu'un document Word est l'entrée ou la sortie, 
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
 msgid "User already exists"
 msgstr "L'utilisateur existe déjà"
-
-#. js-lingui-id: 9QHVZ2
-#: src/engine/permissions/permissions.exception.ts
-msgid "User already has a role assigned."
-msgstr "L'utilisateur a déjà un rôle attribué."
 
 #. js-lingui-id: euOYGX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -20248,11 +20093,6 @@ msgstr "L'espace de travail n'existe pas."
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Workspace fit to your process"
 msgstr "Espace de travail adapté à votre processus"
-
-#. js-lingui-id: oLh4c+
-#: src/engine/permissions/permissions.exception.ts
-msgid "Workspace ID and role mismatch."
-msgstr "Incompatibilité entre l'ID d'espace de travail et le rôle."
 
 #. js-lingui-id: rklt6M
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts

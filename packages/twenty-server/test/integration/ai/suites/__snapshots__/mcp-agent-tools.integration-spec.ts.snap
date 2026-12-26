@@ -53,6 +53,22 @@ Write the prompt as standing instructions for every run, and put what to do for 
             "anyOf": [
               {
                 "properties": {
+                  "conversation": {
+                    "description": "Where the runs of this trigger write. RUN (default): a new conversation each time it fires. TRIGGER: every run continues the same conversation, so the agent sees what it did on earlier firings.",
+                    "properties": {
+                      "scope": {
+                        "enum": [
+                          "RUN",
+                          "TRIGGER",
+                        ],
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "scope",
+                    ],
+                    "type": "object",
+                  },
                   "id": {
                     "description": "Id of an existing trigger, as returned by list_agents. Pass it to keep that trigger when updating; omit it for a new trigger.",
                     "format": "uuid",
@@ -116,6 +132,22 @@ Write the prompt as standing instructions for every run, and put what to do for 
               },
               {
                 "properties": {
+                  "conversation": {
+                    "description": "Where the runs of this trigger write. RUN (default): a new conversation each time it fires. TRIGGER: every run continues the same conversation, so the agent sees what it did on earlier firings.",
+                    "properties": {
+                      "scope": {
+                        "enum": [
+                          "RUN",
+                          "TRIGGER",
+                        ],
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "scope",
+                    ],
+                    "type": "object",
+                  },
                   "id": {
                     "description": "Id of an existing trigger, as returned by list_agents. Pass it to keep that trigger when updating; omit it for a new trigger.",
                     "format": "uuid",
@@ -222,6 +254,22 @@ To pause an agent without deleting it, set isActive to false on its triggers. Co
             "anyOf": [
               {
                 "properties": {
+                  "conversation": {
+                    "description": "Where the runs of this trigger write. RUN (default): a new conversation each time it fires. TRIGGER: every run continues the same conversation, so the agent sees what it did on earlier firings.",
+                    "properties": {
+                      "scope": {
+                        "enum": [
+                          "RUN",
+                          "TRIGGER",
+                        ],
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "scope",
+                    ],
+                    "type": "object",
+                  },
                   "id": {
                     "description": "Id of an existing trigger, as returned by list_agents. Pass it to keep that trigger when updating; omit it for a new trigger.",
                     "format": "uuid",
@@ -285,6 +333,22 @@ To pause an agent without deleting it, set isActive to false on its triggers. Co
               },
               {
                 "properties": {
+                  "conversation": {
+                    "description": "Where the runs of this trigger write. RUN (default): a new conversation each time it fires. TRIGGER: every run continues the same conversation, so the agent sees what it did on earlier firings.",
+                    "properties": {
+                      "scope": {
+                        "enum": [
+                          "RUN",
+                          "TRIGGER",
+                        ],
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "scope",
+                    ],
+                    "type": "object",
+                  },
                   "id": {
                     "description": "Id of an existing trigger, as returned by list_agents. Pass it to keep that trigger when updating; omit it for a new trigger.",
                     "format": "uuid",

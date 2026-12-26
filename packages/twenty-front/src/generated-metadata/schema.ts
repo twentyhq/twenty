@@ -1,3 +1,4 @@
+import type { RoleManifest } from 'twenty-shared/application';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 /** All built-in and custom scalars, mapped to their actual values */
@@ -12,6 +13,7 @@ export type Scalars = {
   DateTime: { input: string; output: string; }
   JSON: { input: any; output: any; }
   JSONObject: { input: any; output: any; }
+  RoleManifest: { input: RoleManifest; output: RoleManifest; }
   UUID: { input: string; output: string; }
   Upload: { input: any; output: any; }
 };
@@ -3733,6 +3735,7 @@ export type MarketplaceAppDetail = {
   category?: Maybe<Scalars['String']['output']>;
   connectUrl?: Maybe<Scalars['String']['output']>;
   content?: Maybe<ApplicationContent>;
+  defaultRole?: Maybe<Scalars['RoleManifest']['output']>;
   defaultRoleUniversalIdentifier?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   emailSupport?: Maybe<Scalars['String']['output']>;
@@ -3743,7 +3746,7 @@ export type MarketplaceAppDetail = {
   issueReportUrl?: Maybe<Scalars['String']['output']>;
   latestAvailableVersion?: Maybe<Scalars['String']['output']>;
   logoUrl?: Maybe<Scalars['String']['output']>;
-  /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead */
+  /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead */
   manifest?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
   objects?: Maybe<Array<MarketplaceAppObject>>;
@@ -3751,6 +3754,7 @@ export type MarketplaceAppDetail = {
   pricingDescription?: Maybe<Scalars['String']['output']>;
   requestedCapabilities: Array<Scalars['String']['output']>;
   requestedIframeMediaPermissions: Array<IframeMediaPermission>;
+  /** @deprecated Use defaultRole instead */
   roles?: Maybe<Array<MarketplaceAppRole>>;
   /** @deprecated Use galleryImages instead */
   screenshots: Array<Scalars['String']['output']>;
@@ -5437,7 +5441,7 @@ export type MutationSaveImapSmtpCaldavAccountArgs = {
 
 
 export type MutationSaveRoleArgs = {
-  role: Scalars['JSON']['input'];
+  role: Scalars['RoleManifest']['input'];
 };
 
 

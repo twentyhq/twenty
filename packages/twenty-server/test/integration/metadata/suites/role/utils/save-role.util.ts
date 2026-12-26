@@ -39,7 +39,7 @@ export const saveRole = async ({
 }> => {
   const response = await makeMetadataApiRequest({
     query: gql`
-      mutation SaveRole($role: JSON!) {
+      mutation SaveRole($role: RoleManifest!) {
         saveRole(role: $role) {
           ${gqlFields}
         }
