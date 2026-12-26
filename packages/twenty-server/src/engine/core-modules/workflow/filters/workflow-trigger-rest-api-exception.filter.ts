@@ -35,6 +35,7 @@ export class WorkflowTriggerRestApiExceptionFilter implements ExceptionFilter {
           400,
         );
       case WorkflowTriggerExceptionCode.FORBIDDEN:
+      case WorkflowTriggerExceptionCode.RUN_IDENTITY_NOT_HELD:
         return this.httpExceptionHandlerService.handleError(
           exception as CustomException,
           response,

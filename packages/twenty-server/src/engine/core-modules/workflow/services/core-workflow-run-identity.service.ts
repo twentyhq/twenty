@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { msg } from '@lingui/core/macro';
+import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type RunIdentityDescriptionDTO } from 'src/engine/core-modules/run-identity/dtos/run-identity-description.dto';
+import { RunIdentityHolderService } from 'src/engine/core-modules/run-identity/services/run-identity-holder.service';
 import { RunIdentityDescriptionService } from 'src/engine/core-modules/run-identity/services/run-identity-description.service';
 import { type CoreWorkflowsByRunIdentityDTO } from 'src/engine/core-modules/workflow/dtos/core-workflows-by-run-identity.dto';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
@@ -16,6 +19,10 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import {
+  WorkflowTriggerException,
+  WorkflowTriggerExceptionCode,
+} from 'src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception';
 import { type WorkflowRunWorkspaceEntity } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
 
 @Injectable()
@@ -25,6 +32,7 @@ export class CoreWorkflowRunIdentityService {
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
     private readonly runIdentityDescriptionService: RunIdentityDescriptionService,
+    private readonly runIdentityHolderService: RunIdentityHolderService,
   ) {}
 
   async findOneByCoreWorkflowId({
@@ -39,6 +47,47 @@ export class CoreWorkflowRunIdentityService {
     return isDefined(workflow)
       ? this.describe({ workspaceId, workflow, identity: workflow.runAs })
       : null;
+  }
+
+  // Publishing decides what runs with that identity, so an editor must not borrow someone else's
+  async assertHeldByCallerOrThrow({
+    workspaceId,
+    coreWorkflowId,
+  }: {
+    workspaceId: string;
+    coreWorkflowId: string;
+  }): Promise<void> {
+    const workflow = await this.findWorkflow({ workspaceId, coreWorkflowId });
+    const isHeldByCaller = await this.runIdentityHolderService.isHeldByCaller({
+      identity: workflow?.runAs ?? null,
+      authContext: getWorkspaceAuthContext(),
+    });
+
+    if (isHeldByCaller) {
+      return;
+    }
+
+    const name = (
+      await this.findOneByCoreWorkflowId({ workspaceId, coreWorkflowId })
+    )?.name;
+
+    if (!isDefined(name)) {
+      throw new WorkflowTriggerException(
+        'Nobody is set for this workflow to run as. A member can choose "Publish and run as me" in the app',
+        WorkflowTriggerExceptionCode.RUN_IDENTITY_NOT_HELD,
+        {
+          userFriendlyMessage: msg`Nobody is set for this workflow to run as.`,
+        },
+      );
+    }
+
+    throw new WorkflowTriggerException(
+      `This workflow runs as ${name}, so you cannot publish it. ${name} can publish it, or a member can choose "Publish and run as me" in the app`,
+      WorkflowTriggerExceptionCode.RUN_IDENTITY_NOT_HELD,
+      {
+        userFriendlyMessage: msg`This workflow runs as ${name}. You can't publish as ${name}.`,
+      },
+    );
   }
 
   async findOneByWorkflowRunId({

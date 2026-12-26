@@ -100,6 +100,7 @@ describe('CoreWorkflowVersionLifecycleButton', () => {
     expect(mockActivateWorkflowVersion).toHaveBeenCalledTimes(1);
 
     expect(mockActivateWorkflowVersion).toHaveBeenCalledWith({
+      coreWorkflowId: 'workflow',
       workflowVersionId: 'last-published',
     });
   });

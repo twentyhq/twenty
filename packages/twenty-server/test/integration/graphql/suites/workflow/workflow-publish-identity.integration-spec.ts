@@ -1,0 +1,113 @@
+import request from 'supertest';
+import {
+  createCoreWorkflow,
+  createCoreWorkflowVersionStep,
+  deleteCoreWorkflows,
+  updateCoreWorkflowVersionTrigger,
+} from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
+import { runCoreWorkflowsAsMe } from 'test/integration/graphql/suites/workflow/utils/run-core-workflows-as-me.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
+
+const query = async ({
+  document,
+  variables,
+}: {
+  document: string;
+  variables: object;
+}) => {
+  const { body } = await request(`http://localhost:${APP_PORT}`)
+    .post('/graphql')
+    .set('Authorization', `Bearer ${APPLE_JANE_ADMIN_ACCESS_TOKEN}`)
+    .send({ query: document, variables });
+
+  return body;
+};
+
+const activate = (coreWorkflowVersionId: string) =>
+  query({
+    document: `mutation ($id: UUID!) { activateCoreWorkflowVersion(coreWorkflowVersionId: $id) }`,
+    variables: { id: coreWorkflowVersionId },
+  });
+
+describe('Publishing a workflow that runs as someone else (e2e)', () => {
+  const coreWorkflowIds: string[] = [];
+
+  const createDraftRunningAsJony = async (trigger: object) => {
+    const created = await createCoreWorkflow({ name: 'Publish identity' });
+
+    coreWorkflowIds.push(created.coreWorkflowId);
+
+    await updateCoreWorkflowVersionTrigger({
+      coreWorkflowVersionId: created.coreWorkflowVersionId,
+      trigger: {
+        name: 'Trigger',
+        nextStepIds: [],
+        position: { x: 0, y: 0 },
+        ...trigger,
+      },
+    });
+    await createCoreWorkflowVersionStep({
+      coreWorkflowVersionId: created.coreWorkflowVersionId,
+      stepType: 'DELAY',
+    });
+    await global.testDataSource.query(
+      `UPDATE core."workflow" SET "runAs" = $2::jsonb WHERE id = $1`,
+      [
+        created.coreWorkflowId,
+        JSON.stringify({
+          authority: {
+            type: 'workspaceMember',
+            workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+          },
+          limits: [],
+        }),
+      ],
+    );
+    await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatWorkflowMaps']);
+
+    return created;
+  };
+
+  afterAll(() => deleteCoreWorkflows({ coreWorkflowIds }));
+
+  it('refuses until the publisher makes it run as themselves', async () => {
+    const { coreWorkflowId, coreWorkflowVersionId } =
+      await createDraftRunningAsJony({
+        type: 'DATABASE_EVENT',
+        settings: { eventName: 'rocket.created', outputSchema: {} },
+      });
+
+    const { errors } = await activate(coreWorkflowVersionId);
+
+    expect(errors[0].extensions.subCode).toBe('RUN_IDENTITY_NOT_HELD');
+    expect(errors[0].extensions.userFriendlyMessage).toBe(
+      "This workflow runs as Jony Ive. You can't publish as Jony Ive.",
+    );
+
+    await runCoreWorkflowsAsMe({
+      coreWorkflowIds: [coreWorkflowId],
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    expect(await activate(coreWorkflowVersionId)).toEqual({
+      data: { activateCoreWorkflowVersion: true },
+    });
+  });
+
+  it('lets anyone publish a manual workflow, which runs as whoever starts it', async () => {
+    const { coreWorkflowVersionId } = await createDraftRunningAsJony({
+      type: 'MANUAL',
+      settings: { outputSchema: {} },
+    });
+
+    expect(await activate(coreWorkflowVersionId)).toEqual({
+      data: { activateCoreWorkflowVersion: true },
+    });
+  });
+});
