@@ -3733,6 +3733,7 @@ export type MarketplaceAppDetail = {
   category?: Maybe<Scalars['String']['output']>;
   connectUrl?: Maybe<Scalars['String']['output']>;
   content?: Maybe<ApplicationContent>;
+  defaultRole?: Maybe<Scalars['JSON']['output']>;
   defaultRoleUniversalIdentifier?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   emailSupport?: Maybe<Scalars['String']['output']>;
@@ -3743,7 +3744,7 @@ export type MarketplaceAppDetail = {
   issueReportUrl?: Maybe<Scalars['String']['output']>;
   latestAvailableVersion?: Maybe<Scalars['String']['output']>;
   logoUrl?: Maybe<Scalars['String']['output']>;
-  /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead */
+  /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead */
   manifest?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
   objects?: Maybe<Array<MarketplaceAppObject>>;
@@ -3751,6 +3752,7 @@ export type MarketplaceAppDetail = {
   pricingDescription?: Maybe<Scalars['String']['output']>;
   requestedCapabilities: Array<Scalars['String']['output']>;
   requestedIframeMediaPermissions: Array<IframeMediaPermission>;
+  /** @deprecated Use defaultRole instead */
   roles?: Maybe<Array<MarketplaceAppRole>>;
   /** @deprecated Use galleryImages instead */
   screenshots: Array<Scalars['String']['output']>;

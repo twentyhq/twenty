@@ -2432,6 +2432,7 @@ export interface MarketplaceAppDetail {
     category?: Scalars['String']
     connectUrl?: Scalars['String']
     content?: ApplicationContent
+    defaultRole?: Scalars['JSON']
     defaultRoleUniversalIdentifier?: Scalars['String']
     description?: Scalars['String']
     emailSupport?: Scalars['String']
@@ -2442,7 +2443,7 @@ export interface MarketplaceAppDetail {
     issueReportUrl?: Scalars['String']
     latestAvailableVersion?: Scalars['String']
     logoUrl?: Scalars['String']
-    /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead */
+    /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead */
     manifest?: Scalars['JSON']
     name: Scalars['String']
     objects?: MarketplaceAppObject[]
@@ -2450,6 +2451,7 @@ export interface MarketplaceAppDetail {
     pricingDescription?: Scalars['String']
     requestedCapabilities: Scalars['String'][]
     requestedIframeMediaPermissions: IframeMediaPermission[]
+    /** @deprecated Use defaultRole instead */
     roles?: MarketplaceAppRole[]
     /** @deprecated Use galleryImages instead */
     screenshots: Scalars['String'][]
@@ -7797,6 +7799,7 @@ export interface MarketplaceAppDetailGenqlSelection{
     category?: boolean | number
     connectUrl?: boolean | number
     content?: ApplicationContentGenqlSelection
+    defaultRole?: boolean | number
     defaultRoleUniversalIdentifier?: boolean | number
     description?: boolean | number
     emailSupport?: boolean | number
@@ -7807,7 +7810,7 @@ export interface MarketplaceAppDetailGenqlSelection{
     issueReportUrl?: boolean | number
     latestAvailableVersion?: boolean | number
     logoUrl?: boolean | number
-    /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead */
+    /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead */
     manifest?: boolean | number
     name?: boolean | number
     objects?: MarketplaceAppObjectGenqlSelection
@@ -7815,6 +7818,7 @@ export interface MarketplaceAppDetailGenqlSelection{
     pricingDescription?: boolean | number
     requestedCapabilities?: boolean | number
     requestedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
+    /** @deprecated Use defaultRole instead */
     roles?: MarketplaceAppRoleGenqlSelection
     /** @deprecated Use galleryImages instead */
     screenshots?: boolean | number

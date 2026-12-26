@@ -11,6 +11,7 @@ import { GraphQLJSON } from 'graphql-type-json';
 import {
   type ApplicationCapability,
   type Manifest,
+  type RoleManifest,
 } from 'twenty-shared/application';
 import { type IframeMediaPermission } from 'twenty-shared/types';
 
@@ -129,7 +130,14 @@ export class MarketplaceAppDetailDTO {
   defaultRoleUniversalIdentifier?: string;
 
   @IsOptional()
-  @Field(() => [MarketplaceAppRoleDTO], { nullable: true })
+  @Field(() => GraphQLJSON, { nullable: true })
+  defaultRole?: RoleManifest;
+
+  @IsOptional()
+  @Field(() => [MarketplaceAppRoleDTO], {
+    nullable: true,
+    deprecationReason: 'Use defaultRole instead',
+  })
   roles?: MarketplaceAppRoleDTO[];
 
   @IsOptional()
@@ -160,7 +168,7 @@ export class MarketplaceAppDetailDTO {
   @Field(() => GraphQLJSON, {
     nullable: true,
     deprecationReason:
-      'Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead',
+      'Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead',
   })
   manifest?: Manifest;
 }
