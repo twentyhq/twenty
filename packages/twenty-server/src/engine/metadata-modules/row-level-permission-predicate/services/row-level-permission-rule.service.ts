@@ -20,6 +20,14 @@ type RecordsOperation = Extract<
   `can${string}Records`
 >;
 
+const getRoleAndObjectKey = ({
+  roleUniversalIdentifier,
+  objectMetadataUniversalIdentifier,
+}: Pick<
+  FlatRowLevelPermissionRule,
+  'roleUniversalIdentifier' | 'objectMetadataUniversalIdentifier'
+>) => `${roleUniversalIdentifier}:${objectMetadataUniversalIdentifier}`;
+
 @Injectable()
 export class RowLevelPermissionRuleService {
   constructor(
@@ -55,7 +63,7 @@ export class RowLevelPermissionRuleService {
 
     const findRole = ({
       roleUniversalIdentifier,
-    }: FlatRowLevelPermissionRule) =>
+    }: Pick<FlatRowLevelPermissionRule, 'roleUniversalIdentifier'>) =>
       findFlatEntityByUniversalIdentifierOrThrow({
         universalIdentifier: roleUniversalIdentifier,
         flatEntityMaps: flatRoleMaps,
@@ -87,24 +95,23 @@ export class RowLevelPermissionRuleService {
             flatEntityMaps: flatObjectMetadataMaps,
           }).isSystem,
       ),
-      ({ roleUniversalIdentifier, objectMetadataUniversalIdentifier }) =>
-        `${roleUniversalIdentifier}:${objectMetadataUniversalIdentifier}`,
+      (rule) => getRoleAndObjectKey(rule),
+    );
+    const objectPermissionByRoleAndObject = new Map(
+      Object.values(flatObjectPermissionMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .map((objectPermission) => [
+          getRoleAndObjectKey(objectPermission),
+          objectPermission,
+        ]),
     );
 
     const openedObjectPermissions: UniversalFlatObjectPermission[] =
-      Object.values(rulesByRoleAndObject).map((rules) => {
+      Object.entries(rulesByRoleAndObject).map(([key, rules]) => {
         const [{ roleUniversalIdentifier, objectMetadataUniversalIdentifier }] =
           rules;
         const role = findRole(rules[0]);
-        const objectPermission = Object.values(
-          flatObjectPermissionMaps.byUniversalIdentifier,
-        ).find(
-          (existingObjectPermission) =>
-            existingObjectPermission?.roleUniversalIdentifier ===
-              roleUniversalIdentifier &&
-            existingObjectPermission?.objectMetadataUniversalIdentifier ===
-              objectMetadataUniversalIdentifier,
-        );
+        const objectPermission = objectPermissionByRoleAndObject.get(key);
         const isGrantedByARule = (operation: RecordsOperation) =>
           rules.some((rule) => rule[operation]) || undefined;
         const canReadObjectRecords =
