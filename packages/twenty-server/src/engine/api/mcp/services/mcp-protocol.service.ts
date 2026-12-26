@@ -113,16 +113,26 @@ export class McpProtocolService {
     private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
-  private async buildActorMetadata(
-    workspaceId: string,
-    userId?: string,
-    apiKey?: FlatApiKey,
-  ): Promise<ActorMetadata> {
+  private async buildActorMetadata({
+    workspaceId,
+    userId,
+    apiKey,
+    application,
+  }: {
+    workspaceId: string;
+    userId?: string;
+    apiKey?: FlatApiKey;
+    application?: FlatApplication;
+  }): Promise<ActorMetadata> {
+    const context = isDefined(application)
+      ? { applicationId: application.id }
+      : {};
+
     let actorMetadata: ActorMetadata = {
       source: FieldActorSource.AGENT,
       workspaceMemberId: null,
       name: 'Agent',
-      context: {},
+      context,
     };
 
     if (isDefined(apiKey)) {
@@ -130,7 +140,7 @@ export class McpProtocolService {
         source: FieldActorSource.AGENT,
         workspaceMemberId: null,
         name: apiKey.name,
-        context: {},
+        context: { ...context, apiKeyId: apiKey.id },
       };
     } else if (isDefined(userId)) {
       const { flatWorkspaceMemberMaps } =
@@ -149,7 +159,7 @@ export class McpProtocolService {
           name:
             `${workspaceMember.name?.firstName ?? ''} ${workspaceMember.name?.lastName ?? ''}`.trim() ||
             'Agent',
-          context: {},
+          context,
         };
       }
     }
@@ -168,11 +178,12 @@ export class McpProtocolService {
       agentId?: string;
     },
   ): Promise<{ toolSet: McpToolSet; toolContext: ToolContext }> {
-    const actorMetadata = await this.buildActorMetadata(
-      workspace.id,
-      options?.userId,
-      options?.apiKey,
-    );
+    const actorMetadata = await this.buildActorMetadata({
+      workspaceId: workspace.id,
+      userId: options?.userId,
+      apiKey: options?.apiKey,
+      application: options?.application,
+    });
 
     const toolContext: ToolContext = {
       workspaceId: workspace.id,

@@ -425,5 +425,29 @@ To pause an agent without deleting it, set isActive to false on its triggers. Co
     },
     "name": "delete_agent",
   },
+  {
+    "description": "Run an AI agent of the workspace on a task and get its reply. The agent works in a conversation of its own, with the tools its role allows and never more access than you have. The run has real side effects: records can be created or updated and emails sent. A run still going when the call returns has status RUNNING or SUSPENDED and finishes on its own; its reply lands in the conversation the result names.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "agentId": {
+          "description": "The agent to run, as returned by list_agents.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "input": {
+          "description": "What the agent should do, with everything it needs to know: it starts with no context from this conversation.",
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "agentId",
+        "input",
+      ],
+      "type": "object",
+    },
+    "name": "run_agent",
+  },
 ]
 `;

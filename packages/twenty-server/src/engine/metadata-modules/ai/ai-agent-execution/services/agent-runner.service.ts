@@ -22,9 +22,11 @@ import { AGENT_RUN_STOPPED_ERROR } from 'src/engine/metadata-modules/ai/ai-agent
 import { RUN_AGENT_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/run-agent-job-name.constant';
 import { AGENT_WAIT_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/agent-wait-prompt.constant';
 import { findAwaitingPausingToolParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/find-awaiting-pausing-tool-parts.util';
+import { type AgentRunDelegation } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/agent-run-delegation.type';
 import { createAgentWaitTools } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/create-agent-wait-tools.util';
 import { findAgentRunWait } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/find-agent-run-wait.util';
 import { AgentRunCallerHandlerRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-handler-registry.service';
+import { AgentRunDelegationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-delegation.service';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentRunJobScopeService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-job-scope.service';
 import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
@@ -75,6 +77,7 @@ export class AgentRunnerService {
   constructor(
     private readonly agentRunTurnService: AgentRunTurnService,
     private readonly agentRunConversationService: AgentRunConversationService,
+    private readonly agentRunDelegationService: AgentRunDelegationService,
     private readonly conversationReaderService: AgentConversationReaderService,
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly agentRunSuspensionService: AgentRunSuspensionService,
@@ -364,7 +367,9 @@ export class AgentRunnerService {
         ...(canPause ? [AGENT_WAIT_PROMPT] : []),
         ...(isNonEmptyString(spec.instructions) ? [spec.instructions] : []),
       ].join('\n\n'),
-      pausingTools: canPause ? createAgentWaitTools() : {},
+      pausingTools: canPause
+        ? createAgentWaitTools({ delegation: await this.findDelegation(input) })
+        : {},
       canAskHumans: canPause && spec.capabilities.canAskHumans,
       responseFormat:
         spec.responseFormat ?? persona.responseFormat ?? undefined,
@@ -489,6 +494,42 @@ export class AgentRunnerService {
     });
 
     return { summary, outcome, continuationCompletion };
+  }
+
+  private async findDelegation({
+    workspaceId,
+    conversation,
+    caller,
+    spec,
+    persona,
+    executionContext,
+  }: Pick<
+    AgentRunnerRunInput,
+    | 'workspaceId'
+    | 'conversation'
+    | 'caller'
+    | 'spec'
+    | 'persona'
+    | 'executionContext'
+  >): Promise<AgentRunDelegation | undefined> {
+    if (
+      spec.capabilities.canDelegate !== true ||
+      !isDefined(conversation) ||
+      !isDefined(caller)
+    ) {
+      return undefined;
+    }
+
+    return this.agentRunDelegationService.findDelegation({
+      workspaceId,
+      parent: {
+        threadId: conversation.threadId,
+        caller,
+        persona,
+        executionContext,
+      },
+      startRun: (run) => this.start(run),
+    });
   }
 
   private async recordContinuationCompletion({
