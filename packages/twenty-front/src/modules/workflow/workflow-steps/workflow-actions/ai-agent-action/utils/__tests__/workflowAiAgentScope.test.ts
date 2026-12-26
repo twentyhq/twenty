@@ -1,11 +1,8 @@
-import {
-  PermissionFlagType,
-  SystemPermissionFlag,
-} from 'twenty-shared/constants';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 
 import { applyWorkflowAiAgentScopeApplicationChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeApplicationChange';
 import { applyWorkflowAiAgentScopeObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeObjectPermissionChange';
-import { applyWorkflowAiAgentScopePermissionFlagChangeOrThrow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChangeOrThrow';
+import { applyWorkflowAiAgentScopePermissionFlagChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChange';
 import { getWorkflowAiAgentScopePermissions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions';
 
 const objectMetadataItems = [
@@ -48,9 +45,9 @@ describe('workflow AI agent scope', () => {
           canUpdateAllRecords: true,
         },
       ],
-      permissionFlagKeys: [
-        PermissionFlagType.SEND_EMAIL_TOOL,
-        PermissionFlagType.WORKSPACE,
+      permissionFlagUniversalIdentifiers: [
+        SystemPermissionFlag.SEND_EMAIL_TOOL,
+        SystemPermissionFlag.WORKSPACE,
       ],
       applicationUniversalIdentifiers: [],
       otherPermissionLabels: [],
@@ -201,9 +198,9 @@ describe('workflow AI agent scope', () => {
       ],
     };
 
-    const grantedScope = applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
+    const grantedScope = applyWorkflowAiAgentScopePermissionFlagChange({
       scope,
-      permissionFlagKey: PermissionFlagType.HTTP_REQUEST_TOOL,
+      permissionFlagUniversalIdentifier: SystemPermissionFlag.HTTP_REQUEST_TOOL,
       isGranted: true,
     });
 
@@ -213,9 +210,9 @@ describe('workflow AI agent scope', () => {
       SystemPermissionFlag.HTTP_REQUEST_TOOL,
     ]);
     expect(
-      applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
+      applyWorkflowAiAgentScopePermissionFlagChange({
         scope: grantedScope,
-        permissionFlagKey: PermissionFlagType.SEND_EMAIL_TOOL,
+        permissionFlagUniversalIdentifier: SystemPermissionFlag.SEND_EMAIL_TOOL,
         isGranted: false,
       }).permissionFlagUniversalIdentifiers,
     ).toEqual([
@@ -285,15 +282,5 @@ describe('workflow AI agent scope', () => {
         objectMetadataItems,
       }).applicationUniversalIdentifiers,
     ).toEqual([]);
-  });
-
-  it('only knows the flags of Twenty itself', () => {
-    expect(() =>
-      applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
-        scope: undefined,
-        permissionFlagKey: 'use-exa-flag',
-        isGranted: true,
-      }),
-    ).toThrow();
   });
 });

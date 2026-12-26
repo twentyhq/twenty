@@ -33,23 +33,26 @@ export const SettingsRolePermissionsSettingsTableHeader = ({
     roleId,
   );
   const currentPermissions = settingsDraftRole.permissionFlags ?? [];
-  const permissionFlagsByKey = new Map(
+  const permissionFlagsByUniversalIdentifier = new Map(
     currentPermissions.map((permissionFlag) => [
-      permissionFlag.flag,
+      permissionFlag.permissionFlagUniversalIdentifier,
       permissionFlag,
     ]),
   );
-  const settingsPermissionKeys = new Set(
-    settingsPermissionsConfig.map((permission) => permission.key),
+  const settingsPermissionUniversalIdentifiers = new Set(
+    settingsPermissionsConfig.map(
+      (permission) => permission.universalIdentifier,
+    ),
   );
   const allSettingsPermissionsEnabled =
     hasAllAccess ||
     settingsPermissionsConfig.every((permission) =>
-      permissionFlagsByKey.has(permission.key),
+      permissionFlagsByUniversalIdentifier.has(permission.universalIdentifier),
     );
 
   const someSettingsPermissionsEnabled = settingsPermissionsConfig.some(
-    (permission) => permissionFlagsByKey.has(permission.key),
+    (permission) =>
+      permissionFlagsByUniversalIdentifier.has(permission.universalIdentifier),
   );
 
   return (
@@ -72,7 +75,9 @@ export const SettingsRolePermissionsSettingsTableHeader = ({
             const newValue = !allSettingsPermissionsEnabled;
             const otherPermissions = currentPermissions.filter(
               (permissionFlag) =>
-                !settingsPermissionKeys.has(permissionFlag.flag),
+                !settingsPermissionUniversalIdentifiers.has(
+                  permissionFlag.permissionFlagUniversalIdentifier,
+                ),
             );
 
             setSettingsDraftRole({
@@ -82,9 +87,12 @@ export const SettingsRolePermissionsSettingsTableHeader = ({
                 ...(newValue
                   ? settingsPermissionsConfig.map(
                       (permission) =>
-                        permissionFlagsByKey.get(permission.key) ?? {
+                        permissionFlagsByUniversalIdentifier.get(
+                          permission.universalIdentifier,
+                        ) ?? {
                           id: v4(),
-                          flag: permission.key,
+                          permissionFlagUniversalIdentifier:
+                            permission.universalIdentifier,
                           roleId,
                         },
                     )

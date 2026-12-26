@@ -3,7 +3,6 @@ import { CRUD_PERMISSIONS } from '@/workflow/workflow-steps/workflow-actions/ai-
 import { type WorkflowAiAgentObjectPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermission';
 import { t } from '@lingui/core/macro';
 import { type AiRunScope } from 'twenty-shared/ai';
-import { PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 // rows show the scope as written, not what all objects imply, so removing a row removes exactly that grant
@@ -18,7 +17,7 @@ export const getWorkflowAiAgentScopePermissions = ({
   >[];
 }): {
   objectPermissions: WorkflowAiAgentObjectPermission[];
-  permissionFlagKeys: string[];
+  permissionFlagUniversalIdentifiers: string[];
   applicationUniversalIdentifiers: string[];
   otherPermissionLabels: string[];
 } => {
@@ -73,11 +72,8 @@ export const getWorkflowAiAgentScopePermissions = ({
         }),
       ),
     ],
-    permissionFlagKeys: (scope?.permissionFlagUniversalIdentifiers ?? [])
-      .map((universalIdentifier) =>
-        PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER.get(universalIdentifier),
-      )
-      .filter(isDefined),
+    permissionFlagUniversalIdentifiers:
+      scope?.permissionFlagUniversalIdentifiers ?? [],
     applicationUniversalIdentifiers: (scope?.applicationPermissions ?? [])
       .filter(({ canAccessApplication }) => canAccessApplication === true)
       .map(

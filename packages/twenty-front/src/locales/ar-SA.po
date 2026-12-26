@@ -3019,11 +3019,6 @@ msgstr "إضافة عملية"
 msgid "Add option"
 msgstr "إضافة خيار"
 
-#. js-lingui-id: M067Bn
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Add or remove users"
-msgstr "إضافة أو إزالة المستخدمين"
-
 #. js-lingui-id: 7YdkgZ
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 msgid "Add Output Field"
@@ -3644,7 +3639,6 @@ msgstr "يجمع السجلات المرتبطة، لذا يُحدَّث دائ�
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "AI"
@@ -4154,11 +4148,6 @@ msgstr "السماح بـ {settingsEntryLabel} في إعدادات macOS"
 msgid "Allow {settingsEntryLabel} in Windows settings"
 msgstr "السماح بـ {settingsEntryLabel} في إعدادات Windows"
 
-#. js-lingui-id: 2M5OF+
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow downloading files and attachments"
-msgstr "السماح بتنزيل الملفات والمرفقات"
-
 #. js-lingui-id: VwwcyO
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -4170,20 +4159,10 @@ msgstr "السماح بالتحرير"
 msgid "Allow email & password login for SSO bypass users."
 msgstr "السماح بتسجيل الدخول بالبريد الإلكتروني وكلمة المرور للمستخدمين المستثنين من SSO."
 
-#. js-lingui-id: +XmkDf
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow exporting data to CSV files"
-msgstr "السماح بتصدير البيانات إلى ملفات CSV"
-
 #. js-lingui-id: q/pgyN
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Allow Google-based login for users with SSO bypass permissions."
 msgstr "السماح بتسجيل الدخول باستخدام Google للمستخدمين الذين لديهم صلاحيات تجاهل SSO."
-
-#. js-lingui-id: gCnKdT
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow importing data from CSV files"
-msgstr "السماح باستيراد البيانات من ملفات CSV"
 
 #. js-lingui-id: GMx1K0
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
@@ -4239,11 +4218,6 @@ msgstr "السماح لهذا المتصفح بعرض إشعارات الدفع"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
 msgstr "هل تسمح لهذه المعاينة بقراءة البيانات الوصفية لمساحة العمل، مثل أسماء الحقول والخيارات؟ يمكن للمكوّن إرسال تلك البيانات إلى خدمات خارجية."
-
-#. js-lingui-id: JBjv4v
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow uploading files and attachments"
-msgstr "السماح برفع الملفات والمرفقات"
 
 #. js-lingui-id: vHeVg5
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
@@ -5182,7 +5156,6 @@ msgstr "اطلب من مسؤول مساحة العمل إضافة مُرسِل."
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/side-panel/components/SidePanelAskAiInfo.tsx
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
 msgid "Ask AI"
@@ -5977,7 +5950,6 @@ msgstr "تُحتسب الفاتورة لكل"
 #: src/modules/settings/billing/components/SettingsBillingTabBar.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Billing"
 msgstr "الفوترة"
@@ -7158,11 +7130,6 @@ msgstr "جلسات الدردشة"
 msgid "Chat stopped: no more available credits."
 msgstr "توقفت الدردشة: لا مزيد من الأرصدة المتاحة."
 
-#. js-lingui-id: UxeiNP
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Chat with AI agents and use AI features"
-msgstr "التحدث مع وكلاء الذكاء الاصطناعي واستخدام ميزات الذكاء الاصطناعي"
-
 #. js-lingui-id: yOaaWk
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 msgid "ChatGPT"
@@ -7870,11 +7837,6 @@ msgstr "محرر الشفرات"
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
 msgid "Code Execution"
 msgstr "تنفيذ التعليمات البرمجية"
-
-#. js-lingui-id: T9qjpu
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Code Interpreter"
-msgstr "مفسِّر الشيفرة"
 
 #. js-lingui-id: IxHJmF
 #. placeholder {0}: beautifyExactDateTime(pendingRecoveryCodeExpiresAt)
@@ -9594,11 +9556,6 @@ msgstr "إنشاء حدث طوال اليوم"
 msgid "Create an application"
 msgstr "إنشاء تطبيق"
 
-#. js-lingui-id: 8ZjIgO
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Create and configure AI agents"
-msgstr "إنشاء وتكوين وكلاء الذكاء الاصطناعي"
-
 #. js-lingui-id: vgdzLf
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 msgid "Create another"
@@ -9615,7 +9572,6 @@ msgid "Create calendar event"
 msgstr "إنشاء حدث تقويم"
 
 #. js-lingui-id: fbe2ik
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/CreateCalendarEventAction.ts
 msgid "Create Calendar Event"
 msgstr "إنشاء حدث تقويم"
@@ -9624,11 +9580,6 @@ msgstr "إنشاء حدث تقويم"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Create calendar events"
 msgstr "إنشاء أحداث تقويم"
-
-#. js-lingui-id: fQj/UU
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Create calendar events via connected accounts"
-msgstr "أنشئ أحداث تقويم عبر الحسابات المتصلة"
 
 #. js-lingui-id: 4+EmHM
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
@@ -9746,11 +9697,6 @@ msgstr "إنشاء مساحة العمل"
 #: src/pages/auth/SignInUp.tsx
 msgid "Create your workspace"
 msgstr "إنشاء مساحة العمل الخاصة بك"
-
-#. js-lingui-id: OHF273
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Create, edit, and delete workspace views"
-msgstr "إنشاء وتحرير وحذف عروض مساحة العمل"
 
 #. js-lingui-id: d+F6q9
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -10408,11 +10354,6 @@ msgstr "تخصيص التخطيط"
 msgid "Customize page layouts"
 msgstr "تخصيص تخطيطات الصفحات"
 
-#. js-lingui-id: NSv0tC
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Customize page layouts and UI structure"
-msgstr "تخصيص تخطيطات الصفحات وهيكل واجهة المستخدم"
-
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
@@ -10590,11 +10531,6 @@ msgstr "تسميات البيانات"
 #. js-lingui-id: 5cNMFz
 #: src/modules/settings/data-model/constants/SettingsDataModelPage.ts
 msgid "Data model"
-msgstr "نموذج البيانات"
-
-#. js-lingui-id: 4BuYDo
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Data Model"
 msgstr "نموذج البيانات"
 
 #. js-lingui-id: zAfYtx
@@ -10935,11 +10871,6 @@ msgstr "حدد اسم ووصف كائنك"
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Define the name and instructions for this skill"
 msgstr "حدد الاسم والإرشادات لهذه المهارة."
-
-#. js-lingui-id: Ntu10D
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Define user roles and access levels"
-msgstr "تحديد أدوار المستخدم ومستويات الوصول"
 
 #. js-lingui-id: ErLA3E
 #: src/pages/settings/ai/SettingsToolDetail.tsx
@@ -11694,7 +11625,6 @@ msgstr "المطوّر"
 #. js-lingui-id: n+SX4g
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/developers/playground/SettingsGraphQLPlayground.tsx
 #: src/pages/settings/developers/playground/SettingsRestPlayground.tsx
 msgid "Developers"
@@ -12166,11 +12096,6 @@ msgstr "تنزيل الملف"
 msgid "Download files"
 msgstr "تنزيل الملفات"
 
-#. js-lingui-id: IDPv1P
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Download Files"
-msgstr "تنزيل الملفات"
-
 #. js-lingui-id: BU+6gf
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "Download sample"
@@ -12497,11 +12422,6 @@ msgstr "تعديل جميع السجلات"
 msgid "Edit column"
 msgstr "تحرير العمود"
 
-#. js-lingui-id: DMIYL8
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Edit data structure and fields"
-msgstr "تحرير هيكل البيانات والحقول"
-
 #. js-lingui-id: ZwR0Vd
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
 msgid "Edit each side"
@@ -12580,11 +12500,6 @@ msgstr "تحرير {objectLabelPlural} المطابقة"
 msgid "Edit message"
 msgstr "تحرير الرسالة"
 
-#. js-lingui-id: IaSCqp
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Edit own profile information"
-msgstr "تعديل معلومات الملف الشخصي"
-
 #. js-lingui-id: h2KoTu
 #: src/modules/settings/billing/components/SettingsBillingContent.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -12597,11 +12512,6 @@ msgstr "تعديل طريقة الدفع، ومشاهدة الفواتير وا�
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "تحرير علامة التبويب المثبتة: {0}"
-
-#. js-lingui-id: QJQd1J
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Edit Profile"
-msgstr "تعديل الملف الشخصي"
 
 #. js-lingui-id: 49lAth
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -13082,11 +12992,6 @@ msgstr "علامة تبويب فارغة"
 #: src/modules/advanced-text-editor/extensions/toggle/createToggleNodeView.ts
 msgid "Empty toggle. Click to add a block."
 msgstr "مفتاح تبديل فارغ. انقر لإضافة كتلة."
-
-#. js-lingui-id: q11Dk2
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Enable bypass options"
-msgstr "تمكين خيارات التجاوز"
 
 #. js-lingui-id: +EDob0
 #: src/modules/media-access/components/ManagedIframeSession.tsx
@@ -14378,11 +14283,6 @@ msgstr "اشرح ما يفعله سير العمل هذا، خطوة بخطوة.
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "استكشف بياناتك"
-
-#. js-lingui-id: 2KAI4N
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Export CSV"
-msgstr "تصدير CSV"
 
 #. js-lingui-id: e2LsfZ
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -17140,7 +17040,6 @@ msgid "HTTP request"
 msgstr "طلب HTTP"
 
 #. js-lingui-id: DvpBQM
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/HttpRequestAction.ts
 msgid "HTTP Request"
 msgstr "طلب HTTP"
@@ -17421,7 +17320,6 @@ msgstr "imap.example.com"
 #. js-lingui-id: tSVr6t
 #: src/modules/settings/admin-panel/components/SettingsAdminUserWorkspaceActions.tsx
 #: src/modules/settings/members/components/MemberInfosTab.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Impersonate"
 msgstr "انتحال"
@@ -17435,11 +17333,6 @@ msgstr "انتحال صفة المستخدمين"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Impersonate workspace members"
 msgstr "انتحال صفة أعضاء مساحة العمل"
-
-#. js-lingui-id: n3ohBy
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Impersonate workspace users"
-msgstr "انتحال صفة مستخدمي مساحة العمل"
 
 #. js-lingui-id: 1ZMDWV
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
@@ -17500,11 +17393,6 @@ msgstr "استيراد جميع رسائل البريد الإلكتروني"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Import contacts"
 msgstr "استيراد جهات الاتصال"
-
-#. js-lingui-id: 2CeOI3
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Import CSV"
-msgstr "استيراد CSV"
 
 #. js-lingui-id: mz2YIm
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -17927,7 +17815,6 @@ msgstr "تثبيت {name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Install and manage workspace apps"
 msgstr "تثبيت تطبيقات مساحة العمل وإدارتها"
 
@@ -19236,11 +19123,6 @@ msgstr "وضع التخطيط: {0}"
 msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
 msgstr "قواعد التخطيط التي تُظهر أو تُخفي العناصر لهذا الدور. غيّر قاعدة أثناء تخصيص التخطيط."
 
-#. js-lingui-id: yU0QVO
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Layouts"
-msgstr "تخطيطات"
-
 #. js-lingui-id: Fy0GYm
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "Layouts for record pages, dashboards and other pages"
@@ -20183,11 +20065,6 @@ msgstr "الصيانة"
 msgid "Maintenance mode"
 msgstr "وضع الصيانة"
 
-#. js-lingui-id: MOLprz
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Make HTTP requests to external APIs"
-msgstr "إجراء طلبات HTTP إلى واجهات API خارجية"
-
 #. js-lingui-id: sOv4bh
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Make HTTP requests to external services"
@@ -20201,11 +20078,6 @@ msgstr "إجراء طلبات HTTP إلى الخدمات الخارجية"
 msgid "Manage"
 msgstr "إدارة"
 
-#. js-lingui-id: oAmlXS
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage API keys, webhooks, and apps"
-msgstr "إدارة مفاتيح API وويب هوك والتطبيقات"
-
 #. js-lingui-id: +nqVyF
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -20214,11 +20086,6 @@ msgstr "إدارة مفاتيح API وويب هوك والتطبيقات"
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Manage billing"
 msgstr "إدارة الفوترة"
-
-#. js-lingui-id: IT5nsa
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage billing and subscriptions"
-msgstr "إدارة الفوترة والاشتراكات"
 
 #. js-lingui-id: nvgUPq
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
@@ -20277,7 +20144,6 @@ msgstr "إدارة الكائنات والحقول والعلاقات"
 
 #. js-lingui-id: hqozOj
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Manage own app preferences and accounts"
 msgstr "إدارة تفضيلات وحسابات تطبيقاتك الخاصة"
 
@@ -20285,11 +20151,6 @@ msgstr "إدارة تفضيلات وحسابات تطبيقاتك الخاصة"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Manage roles and permissions"
 msgstr "إدارة الأدوار والصلاحيات"
-
-#. js-lingui-id: eGGH1l
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage security policies"
-msgstr "إدارة سياسات الأمان"
 
 #. js-lingui-id: 36pD/j
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -20336,14 +20197,8 @@ msgstr "إدارة من ألغوا الاشتراك وموضوعات إلغاء 
 msgid "Manage views"
 msgstr "إدارة العروض"
 
-#. js-lingui-id: /berfj
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Manage Views"
-msgstr "إدارة العروض"
-
 #. js-lingui-id: fEqDWx
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Manage workflows"
 msgstr "إدارة العمليات"
 
@@ -28226,7 +28081,6 @@ msgstr "تم تحديث الدور بنجاح"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 #: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Roles"
 msgstr "الأدوار"
@@ -28375,11 +28229,6 @@ msgstr "شغّل وكلاء الذكاء الاصطناعي وابدأ محاد�
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "تشغيل الكود"
-
-#. js-lingui-id: rRyKdg
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Run code to analyze files and data"
-msgstr "تشغيل الشيفرة لتحليل الملفات والبيانات"
 
 #. js-lingui-id: UPaWvi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -29359,7 +29208,6 @@ msgstr "الأقسام"
 #. js-lingui-id: a3LDKx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/security/SettingsSecuritySsoIdentifyProvider.tsx
 msgid "Security"
@@ -29959,7 +29807,6 @@ msgstr "إرسال البريد الإلكتروني"
 
 #. js-lingui-id: i/TzEU
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendEmailAction.ts
 msgid "Send Email"
 msgstr "إرسال البريد الإلكتروني"
@@ -29974,11 +29821,6 @@ msgstr "إرسال رسائل البريد الإلكتروني"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Send emails from connected accounts"
 msgstr "إرسال رسائل البريد الإلكتروني من الحسابات المتصلة"
-
-#. js-lingui-id: CqsED8
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Send emails via connected accounts"
-msgstr "إرسال رسائل البريد الإلكتروني عبر الحسابات المتصلة"
 
 #. js-lingui-id: l/ipRX
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
@@ -30215,11 +30057,6 @@ msgstr "تعيين كأساسي"
 #: src/modules/side-panel/pages/page-layout/components/NewFieldDefaultVisibilitySwitch.tsx
 msgid "Set fields created in the future as \"visible\""
 msgstr "اجعل الحقول التي سيتم إنشاؤها في المستقبل \"مرئية\""
-
-#. js-lingui-id: 6KA8xy
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Set global workspace preferences"
-msgstr "تعيين تفضيلات مساحة العمل العامة"
 
 #. js-lingui-id: 1VGWc8
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -31328,7 +31165,6 @@ msgid "SSO (SAML / OIDC)"
 msgstr "تسجيل الدخول الأحادي (SAML / OIDC)"
 
 #. js-lingui-id: qBpBSc
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "SSO Bypass"
 msgstr "تجاوز SSO"
@@ -35747,11 +35583,6 @@ msgstr "رفع الملف"
 msgid "Upload files"
 msgstr "رفع الملفات"
 
-#. js-lingui-id: HAKBY9
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Upload Files"
-msgstr "رفع الملفات"
-
 #. js-lingui-id: 6MxxvO
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Upload image"
@@ -36115,11 +35946,6 @@ msgstr "مفيد لجداول الربط/المحورية"
 msgid "User"
 msgstr "المستخدم"
 
-#. js-lingui-id: QsMj72
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "User Apps"
-msgstr "تطبيقات المستخدم"
-
 #. js-lingui-id: zw/lpB
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
 msgid "User Context"
@@ -36174,7 +36000,6 @@ msgstr "مساحات عمل المستخدم"
 #. js-lingui-id: Sxm8rQ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Users"
 msgstr "المستخدمون"
 
@@ -37533,7 +37358,6 @@ msgstr "إصدارات سير العمل"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflows"
@@ -37590,7 +37414,6 @@ msgstr "بداية ساعات العمل"
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
@@ -37658,11 +37481,6 @@ msgstr "مساحة العمل"
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Workspace access is also managed by an application."
 msgstr "تُدار صلاحية الوصول إلى مساحة العمل أيضًا بواسطة تطبيق."
-
-#. js-lingui-id: +fMuCU
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Workspace Apps"
-msgstr "تطبيقات مساحة العمل"
 
 #. js-lingui-id: rxazlH
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx

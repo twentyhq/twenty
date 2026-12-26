@@ -1,11 +1,14 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
   PageDecorator,
   type PageDecoratorArgs,
 } from '~/testing/decorators/PageDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { mockedApolloClient } from '~/testing/mockedApolloClient';
 
 import { SettingsRoleSettingsPages } from '~/pages/settings/members/roles/SettingsRoleSettingsPages';
@@ -26,6 +29,11 @@ const meta: Meta<PageDecoratorArgs> = {
   },
   beforeEach: async () => {
     await mockedApolloClient.clearStore();
+    jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
+
+    return () => {
+      jotaiStore.set(currentWorkspaceState.atom, null);
+    };
   },
 };
 
@@ -41,7 +49,9 @@ export const AllSettingsPagesSwitch: Story = {
       { name: 'All settings pages' },
       { timeout: 5000 },
     );
-    const workspace = canvas.getByRole('checkbox', { name: 'Workspace' });
+    const workspace = await canvas.findByRole('checkbox', {
+      name: 'Workspace',
+    });
 
     await expect(allSettingsPages).not.toBeChecked();
     await expect(workspace).not.toBeChecked();
@@ -73,7 +83,7 @@ export const ReadOnly: Story = {
       ),
     ).toHaveAttribute('aria-disabled', 'true');
     await expect(
-      canvas.getByRole('checkbox', { name: 'Workspace' }),
+      await canvas.findByRole('checkbox', { name: 'Workspace' }),
     ).toHaveAttribute('aria-disabled', 'true');
   },
 };

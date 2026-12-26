@@ -23,7 +23,6 @@ type IdentifiedMetadata = { id: string; universalIdentifier: string };
 export type RoleDocumentMetadata = {
   objectMetadataItems: IdentifiedMetadata[];
   fieldMetadataItems: IdentifiedMetadata[];
-  permissionFlags: { key: string; universalIdentifier: string }[];
   applications: IdentifiedMetadata[];
 };
 
@@ -81,12 +80,6 @@ export const getRoleDocument = ({
   const objectUniversalIdentifierById = byId(metadata.objectMetadataItems);
   const fieldUniversalIdentifierById = byId(metadata.fieldMetadataItems);
   const applicationUniversalIdentifierById = byId(metadata.applications);
-  const permissionFlagUniversalIdentifierByKey = new Map(
-    metadata.permissionFlags.map(({ key, universalIdentifier }) => [
-      key,
-      universalIdentifier,
-    ]),
-  );
   const toObjectUniversalIdentifier = (objectMetadataId: string) =>
     findUniversalIdentifierOrThrow(
       objectUniversalIdentifierById,
@@ -289,11 +282,9 @@ export const getRoleDocument = ({
     canBeAssignedToAgents: role.canBeAssignedToAgents,
     canBeAssignedToApiKeys: role.canBeAssignedToApiKeys,
     permissionFlagUniversalIdentifiers: (role.permissionFlags ?? [])
-      .map(({ flag }) =>
-        findUniversalIdentifierOrThrow(
-          permissionFlagUniversalIdentifierByKey,
-          flag,
-        ),
+      .map(
+        ({ permissionFlagUniversalIdentifier }) =>
+          permissionFlagUniversalIdentifier,
       )
       .toSorted(),
     // An entry for an app that is no longer installed has nothing left to grant

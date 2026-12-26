@@ -313,7 +313,18 @@ export class RoleResolver {
     const flatRolePermissionFlags =
       await this.rolePermissionFlagService.upsertPermissionFlags({
         workspaceId: workspace.id,
-        input: upsertPermissionFlagsInput,
+        input: {
+          roleId: upsertPermissionFlagsInput.roleId,
+          permissionFlagUniversalIdentifiers:
+            upsertPermissionFlagsInput.permissionFlagUniversalIdentifiers ??
+            (await this.rolePermissionFlagService.findPermissionFlagUniversalIdentifiersByKeys(
+              {
+                workspaceId: workspace.id,
+                permissionFlagKeys:
+                  upsertPermissionFlagsInput.permissionFlagKeys ?? [],
+              },
+            )),
+        },
       });
     const { flatPermissionFlagMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(

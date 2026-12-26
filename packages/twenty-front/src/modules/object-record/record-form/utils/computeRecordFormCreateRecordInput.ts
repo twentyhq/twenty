@@ -1,26 +1,10 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
-import { buildMorphRelationUpdateInput } from '@/object-record/record-field/ui/meta-types/input/utils/buildMorphRelationUpdateInput';
+import { buildMorphRelationDraftUpdateInput } from '@/object-record/record-form/utils/buildMorphRelationDraftUpdateInput';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
-
-type MorphRelationDraftValue = {
-  targetObjectMetadataId: string;
-  id: string;
-};
-
-const isMorphRelationDraftValue = (
-  draftValue: unknown,
-): draftValue is MorphRelationDraftValue =>
-  isDefined(draftValue) &&
-  typeof draftValue === 'object' &&
-  'targetObjectMetadataId' in draftValue &&
-  isNonEmptyString(draftValue.targetObjectMetadataId) &&
-  'id' in draftValue &&
-  isNonEmptyString(draftValue.id);
 
 export const computeRecordFormCreateRecordInput = ({
   draftRecord,
@@ -45,25 +29,15 @@ export const computeRecordFormCreateRecordInput = ({
       continue;
     }
 
-    const draftValue = draftRecord[gqlFieldName];
-    const morphRelationType = fieldMetadataItem.morphRelations?.[0]?.type;
+    const updateInput = buildMorphRelationDraftUpdateInput({
+      fieldMetadataItem,
+      draftValue: draftRecord[gqlFieldName],
+      objectMetadataItems,
+    });
 
-    if (!isDefined(morphRelationType)) {
+    if (!isDefined(updateInput)) {
       continue;
     }
-
-    const { updateInput } = buildMorphRelationUpdateInput({
-      morphRelations: fieldMetadataItem.morphRelations ?? [],
-      fieldName: fieldMetadataItem.name,
-      relationType: morphRelationType,
-      objectMetadataItems,
-      ...(isMorphRelationDraftValue(draftValue)
-        ? {
-            targetRecordId: draftValue.id,
-            targetObjectMetadataId: draftValue.targetObjectMetadataId,
-          }
-        : {}),
-    });
 
     gqlFieldNamesToOmit.add(gqlFieldName);
 

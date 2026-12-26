@@ -16,10 +16,6 @@ const METADATA = {
     { id: 'company-employees-id', universalIdentifier: 'company-employees' },
     { id: 'company-city-id', universalIdentifier: 'company-city' },
   ],
-  permissionFlags: [
-    { key: 'ROLES', universalIdentifier: 'roles-flag' },
-    { key: 'DATA_MODEL', universalIdentifier: 'data-model-flag' },
-  ],
   applications: [{ id: 'exa-id', universalIdentifier: 'exa' }],
 };
 
@@ -40,7 +36,11 @@ describe('getRoleDocument', () => {
         role: {
           ...ROLE,
           permissionFlags: [
-            { id: 'flag-entry-id', roleId: 'role-id', flag: 'ROLES' },
+            {
+              id: 'flag-entry-id',
+              roleId: 'role-id',
+              permissionFlagUniversalIdentifier: 'roles-flag',
+            },
           ],
           roleApplications: [
             {
