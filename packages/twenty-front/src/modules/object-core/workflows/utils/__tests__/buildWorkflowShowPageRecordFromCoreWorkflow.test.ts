@@ -12,6 +12,7 @@ describe('buildWorkflowShowPageRecordFromCoreWorkflow', () => {
     isPrivate: false,
     applicationId: null,
     canChangeVisibility: true,
+    runsAs: null,
     createdAt: '2026-09-01T00:00:00.000Z',
     updatedAt: '2026-09-14T00:00:00.000Z',
   };

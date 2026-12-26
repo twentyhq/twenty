@@ -616,6 +616,26 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     engineComponentKey: EngineComponentKey.SEE_RUNS_WORKFLOW,
     hotKeys: null,
   },
+  seeSettingsWorkflow: {
+    universalIdentifier: '7718ab6c-16f2-4fb5-8fd3-09cb38329411',
+    label: i18nLabel(
+      msg({ message: `Workflow Settings`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconAdjustments',
+    isPinned: true,
+    position: 30,
+    shortLabel: i18nLabel(
+      msg({ message: `Settings`, context: 'commandMenuItem.shortLabel' }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+    conditionalAvailabilityExpression:
+      'numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")',
+    availabilityObjectMetadataUniversalIdentifier: null,
+    availabilityNativePageKey: 'workflows',
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.SEE_SETTINGS_WORKFLOW,
+    hotKeys: null,
+  },
   seeVersionsWorkflow: {
     universalIdentifier: '92781d24-b875-4282-8cdb-d127f04a5c7d',
     label: i18nLabel(

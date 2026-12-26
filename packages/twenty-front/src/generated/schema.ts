@@ -7,8 +7,11 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
+  /** A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format. */
   DateTime: { input: string; output: string; }
+  /** The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf). */
   JSON: { input: any; output: any; }
+  /** A UUID scalar type */
   UUID: { input: any; output: any; }
 };
 
@@ -75,6 +78,8 @@ export type CoreWorkflowDto = {
   isSystem: Scalars['Boolean']['output'];
   lastPublishedCoreWorkflowVersionId?: Maybe<Scalars['UUID']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  /** Who its automatic runs act as; null when nobody is set */
+  runsAs?: Maybe<RunIdentityDescription>;
   statuses: Array<CoreWorkflowStatus>;
   updatedAt: Scalars['String']['output'];
   workspaceWorkflowId?: Maybe<Scalars['UUID']['output']>;
@@ -644,6 +649,7 @@ export type Query = {
   __typename?: 'Query';
   coreWorkflow?: Maybe<CoreWorkflowDto>;
   coreWorkflowById?: Maybe<CoreWorkflowDto>;
+  coreWorkflowRunIdentity?: Maybe<RunIdentityDescription>;
   coreWorkflowRunInsights?: Maybe<CoreWorkflowRunInsights>;
   coreWorkflowVersionById?: Maybe<CoreWorkflowVersionDto>;
   coreWorkflowVersions: Array<CoreWorkflowVersionDto>;
@@ -684,6 +690,11 @@ export type QueryCoreWorkflowArgs = {
 
 export type QueryCoreWorkflowByIdArgs = {
   coreWorkflowId: Scalars['UUID']['input'];
+};
+
+
+export type QueryCoreWorkflowRunIdentityArgs = {
+  workflowRunId: Scalars['UUID']['input'];
 };
 
 
@@ -833,6 +844,22 @@ export type RunCoreWorkflowVersionInput = {
   /** Workflow run ID */
   workflowRunId?: InputMaybe<Scalars['UUID']['input']>;
 };
+
+export type RunIdentityDescription = {
+  __typename?: 'RunIdentityDescription';
+  /** False when nothing can run as it anymore, such as a member who left or a revoked API key */
+  isAvailable: Scalars['Boolean']['output'];
+  /** Null once it was deleted for good */
+  name?: Maybe<Scalars['String']['output']>;
+  type: RunIdentityType;
+};
+
+export enum RunIdentityType {
+  API_KEY = 'API_KEY',
+  APPLICATION = 'APPLICATION',
+  ROLE = 'ROLE',
+  WORKSPACE_MEMBER = 'WORKSPACE_MEMBER'
+}
 
 export type RunWorkflowVersion = {
   __typename?: 'RunWorkflowVersion';
