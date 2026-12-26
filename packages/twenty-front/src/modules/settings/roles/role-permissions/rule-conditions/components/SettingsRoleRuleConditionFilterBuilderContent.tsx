@@ -98,6 +98,7 @@ export const SettingsRoleRuleConditionFilterBuilderContent = ({
   const { hasInitialized } = useRuleConditionFilterInitialization({
     roleId,
     rowLevelPermissionRuleId,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     settingsDraftRole,
     filterableFieldMetadataItems,
     setCurrentRecordFilters,

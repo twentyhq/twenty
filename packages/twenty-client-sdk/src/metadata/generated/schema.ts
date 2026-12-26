@@ -3890,6 +3890,8 @@ export interface Role {
     id: Scalars['UUID']
     isEditable: Scalars['Boolean']
     label: Scalars['String']
+    /** The whole role, as saveRole takes it */
+    manifest: Scalars['JSON']
     objectPermissions?: ObjectPermission[]
     permissionFlags?: RolePermissionFlag[]
     roleApplications: RoleApplication[]
@@ -9325,6 +9327,8 @@ export interface RoleGenqlSelection{
     id?: boolean | number
     isEditable?: boolean | number
     label?: boolean | number
+    /** The whole role, as saveRole takes it */
+    manifest?: boolean | number
     objectPermissions?: ObjectPermissionGenqlSelection
     permissionFlags?: RolePermissionFlagGenqlSelection
     roleApplications?: RoleApplicationGenqlSelection

@@ -1,51 +1,27 @@
-import { v4 } from 'uuid';
+import { type RoleManifest } from 'twenty-shared/application';
 
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 
 export const getRoleWithCoreAgentToolFlags = ({
   role,
   toolFlagUniversalIdentifiers,
   enabledToolFlagUniversalIdentifiers,
 }: {
-  role: RoleWithPartialMembers;
+  role: RoleManifest;
   toolFlagUniversalIdentifiers: string[];
   enabledToolFlagUniversalIdentifiers: string[];
-}): RoleWithPartialMembers => {
-  const permissionFlags = role.permissionFlags ?? [];
-
-  return {
-    ...role,
-    canAccessAllTools:
-      role.canAccessAllTools &&
-      toolFlagUniversalIdentifiers.every((toolFlagUniversalIdentifier) =>
-        enabledToolFlagUniversalIdentifiers.includes(
-          toolFlagUniversalIdentifier,
-        ),
-      ),
-    permissionFlags: [
-      ...permissionFlags.filter(
-        ({ permissionFlagUniversalIdentifier }) =>
-          !toolFlagUniversalIdentifiers.includes(
-            permissionFlagUniversalIdentifier,
-          ) ||
+}): RoleManifest =>
+  getRoleWithPermissionFlags({
+    role: {
+      ...role,
+      canAccessAllTools:
+        (role.canAccessAllTools ?? false) &&
+        toolFlagUniversalIdentifiers.every((toolFlagUniversalIdentifier) =>
           enabledToolFlagUniversalIdentifiers.includes(
-            permissionFlagUniversalIdentifier,
+            toolFlagUniversalIdentifier,
           ),
-      ),
-      ...enabledToolFlagUniversalIdentifiers
-        .filter(
-          (toolFlagUniversalIdentifier) =>
-            !permissionFlags.some(
-              ({ permissionFlagUniversalIdentifier }) =>
-                permissionFlagUniversalIdentifier ===
-                toolFlagUniversalIdentifier,
-            ),
-        )
-        .map((toolFlagUniversalIdentifier) => ({
-          id: v4(),
-          permissionFlagUniversalIdentifier: toolFlagUniversalIdentifier,
-          roleId: role.id,
-        })),
-    ],
-  };
-};
+        ),
+    },
+    changeableUniversalIdentifiers: toolFlagUniversalIdentifiers,
+    grantedUniversalIdentifiers: enabledToolFlagUniversalIdentifiers,
+  });

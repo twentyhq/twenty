@@ -7,6 +7,9 @@ import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-per
 import { SettingsRoleRuleAllowsSection } from '@/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection';
 import { SettingsRoleRuleConditionsSection } from '@/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
+import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
+import { getRulePredicates } from '@/settings/roles/role-permissions/object-overrides/utils/getRulePredicates';
+import { getPredicateValueString } from '@/settings/roles/role-permissions/rule-conditions/utils/rowLevelPermissionPredicateConversion';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsWizardStepBar } from '@/settings/components/layout/SettingsWizardStepBar';
@@ -14,6 +17,7 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSettingsRoleSubPageLinks } from '@/settings/roles/hooks/useSettingsRoleSubPageLinks';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { type RoleManifest } from 'twenty-shared/application';
 import {
   isDefined,
   isRecordFilterValueValid,
@@ -54,8 +58,6 @@ export const SettingsRoleRuleForm = ({
     roleId,
   );
 
-  const { deleteRule } = useRowLevelPermissionRulesInDraftRole(roleId);
-
   const objectMetadata = useObjectMetadataItemById({
     objectId: objectMetadataId,
   });
@@ -70,17 +72,26 @@ export const SettingsRoleRuleForm = ({
 
   const objectLabelPlural = objectMetadataItem.labelPlural;
 
-  const rule = settingsDraftRole.rowLevelPermissionRules?.find(
-    (draftRule) =>
-      draftRule.id === rowLevelPermissionRuleId &&
-      draftRule.objectMetadataId === objectMetadataItem.id,
-  );
+  const { universalIdentifier: objectUniversalIdentifier } = objectMetadataItem;
 
-  const isRuleSaved =
-    isDefined(rule) &&
-    (settingsPersistedRole?.rowLevelPermissionRules ?? []).some(
-      (persistedRule) => persistedRule.id === rule.id,
-    );
+  const { deleteRule } = useRowLevelPermissionRulesInDraftRole({
+    roleId,
+    objectUniversalIdentifier,
+  });
+
+  const findRule = (role: RoleManifest | undefined) =>
+    isDefined(role)
+      ? getObjectRecordsPermissions({
+          role,
+          objectUniversalIdentifier,
+        })?.rowLevelRecordsPermissions?.find(
+          ({ universalIdentifier }) =>
+            universalIdentifier === rowLevelPermissionRuleId,
+        )
+      : undefined;
+
+  const rule = findRule(settingsDraftRole);
+  const isRuleSaved = isDefined(findRule(settingsPersistedRole?.manifest));
 
   const { breadcrumbLinks, finishPath: finishButtonPath } =
     useSettingsRoleSubPageLinks({
@@ -99,32 +110,29 @@ export const SettingsRoleRuleForm = ({
     return <Navigate to={finishButtonPath} replace />;
   }
 
-  const rulePredicates =
-    settingsDraftRole.rowLevelPermissionPredicates?.filter(
-      (predicate) => predicate.rowLevelPermissionRuleId === rule.id,
-    ) ?? [];
+  const rulePredicates = getRulePredicates(rule);
 
   const hasInvalidPredicate = rulePredicates.some((predicate) => {
-    if (isDefined(predicate.workspaceMemberFieldMetadataId)) {
+    if (isDefined(predicate.workspaceMemberFieldUniversalIdentifier)) {
       return false;
     }
 
     return !isRecordFilterValueValid({
       operand: mapRLSOperandToRecordFilterOperand(predicate.operand),
-      value: predicate.value ?? '',
+      value: getPredicateValueString(predicate.value),
     });
   });
 
   const isFinishDisabled = rulePredicates.length === 0 || hasInvalidPredicate;
 
   const handleDeleteRule = () => {
-    deleteRule(rule.id);
+    deleteRule(rule.universalIdentifier);
     navigate(finishButtonPath);
   };
 
   const handleBack = () => {
     if (rulePredicates.length === 0) {
-      deleteRule(rule.id);
+      deleteRule(rule.universalIdentifier);
     }
     navigate(finishButtonPath);
   };
@@ -161,7 +169,7 @@ export const SettingsRoleRuleForm = ({
         <SettingsRoleRuleConditionsSection
           objectMetadataItem={objectMetadataItem}
           roleId={roleId}
-          rowLevelPermissionRuleId={rule.id}
+          rowLevelPermissionRuleId={rule.universalIdentifier}
           hasOrganizationPlan={isRLSBillingEntitlementEnabled}
         />
         {isRLSBillingEntitlementEnabled && (

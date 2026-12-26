@@ -35,20 +35,10 @@ dynamicActivate(SOURCE_LOCALE);
 const ROLE_ID = '20202020-0000-4000-8000-000000000001';
 
 const PERSISTED_ROLE: RoleWithPartialMembers = {
-  __typename: 'Role',
   id: ROLE_ID,
   label: 'Member',
   description: '',
   icon: 'IconUser',
-  canUpdateAllSettings: false,
-  canAccessAllTools: false,
-  canAccessAllApplications: false,
-  roleApplications: [],
-  canAccessAllInboxChannels: false,
-  canReadAllObjectRecords: true,
-  canUpdateAllObjectRecords: true,
-  canSoftDeleteAllObjectRecords: true,
-  canDestroyAllObjectRecords: false,
   canBeAssignedToUsers: true,
   canBeAssignedToAgents: false,
   canBeAssignedToApiKeys: false,
@@ -58,11 +48,17 @@ const PERSISTED_ROLE: RoleWithPartialMembers = {
   workspaceMembers: [],
   agents: [],
   apiKeys: [],
-  permissionFlags: [],
-  objectPermissions: [],
-  fieldPermissions: [],
-  rowLevelPermissionPredicates: [],
-  rowLevelPermissionPredicateGroups: [],
+  manifest: {
+    universalIdentifier: ROLE_ID,
+    label: 'Member',
+    recordsPermissions: {
+      canReadAllRecords: true,
+      canUpdateAllRecords: true,
+      canSoftDeleteAllRecords: true,
+      canDestroyAllRecords: false,
+      objects: [],
+    },
+  },
 };
 
 const MEMBER = {

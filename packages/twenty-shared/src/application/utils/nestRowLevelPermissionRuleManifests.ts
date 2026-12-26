@@ -5,16 +5,26 @@ import {
   type RowLevelPermissionRulePredicateGroupManifest,
   type RowLevelPermissionRulePredicateManifest,
 } from '@/application/roleManifestType';
+import {
+  type FlattenedRowLevelPermissionPredicateGroupManifest,
+  type FlattenedRowLevelPermissionPredicateManifest,
+} from '@/application/utils/flattenRowLevelPermissionRuleManifests';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type NullableRowLevelPermissionRuleLink = {
   rowLevelPermissionRuleUniversalIdentifier: string | null;
 };
 
-type FlatPredicateGroup = LegacyRowLevelPermissionPredicateGroupManifest &
+type FlatPredicateGroup = Omit<
+  FlattenedRowLevelPermissionPredicateGroupManifest,
+  'rowLevelPermissionRuleUniversalIdentifier'
+> &
   NullableRowLevelPermissionRuleLink;
 
-type FlatPredicate = LegacyRowLevelPermissionPredicateManifest &
+type FlatPredicate = Omit<
+  FlattenedRowLevelPermissionPredicateManifest,
+  'rowLevelPermissionRuleUniversalIdentifier'
+> &
   NullableRowLevelPermissionRuleLink;
 
 const withoutRuleLink = <TManifest extends NullableRowLevelPermissionRuleLink>({

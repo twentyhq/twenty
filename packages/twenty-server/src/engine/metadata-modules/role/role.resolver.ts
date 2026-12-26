@@ -15,7 +15,10 @@ import {
 
 import { msg } from '@lingui/core/macro';
 import GraphQLJSON from 'graphql-type-json';
-import { roleManifestSchema } from 'twenty-shared/application';
+import {
+  type RoleManifest,
+  roleManifestSchema,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -427,6 +430,20 @@ export class RoleResolver {
     return flatRoleApplications.map(
       fromFlatRoleApplicationToRoleApplicationDto,
     );
+  }
+
+  @ResolveField('manifest', () => GraphQLJSON, {
+    description: 'The whole role, as saveRole takes it',
+  })
+  @UseGuards(NoPermissionGuard)
+  async getManifest(
+    @Parent() role: RoleDTO,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<RoleManifest> {
+    return this.roleService.getRoleManifest({
+      roleId: role.id,
+      workspaceId: workspace.id,
+    });
   }
 
   // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions

@@ -3,15 +3,12 @@ import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
 import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleManifest } from 'twenty-shared/application';
 import {
   SaveRoleDocument,
   UpdateWorkspaceMemberRoleDocument,
 } from '~/generated-metadata/graphql';
-import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 
 const mockMutationsByDocument = new Map<unknown, jest.Mock>();
@@ -29,47 +26,40 @@ jest.mock('@apollo/client/react', () => ({
     return [mockMutationsByDocument.get(document)];
   },
   useApolloClient: () => ({
-    query: jest.fn().mockResolvedValue({ data: { getRoles: [ROLE] } }),
+    query: jest
+      .fn()
+      .mockResolvedValue({ data: { getRoles: [{ id: 'role-id' }] } }),
   }),
 }));
 
-const ROLE: RoleWithPartialMembers = {
-  ...DEFAULT_SETTINGS_DRAFT_ROLE,
-  id: 'role-id',
+const ROLE: RoleManifest = {
   universalIdentifier: 'role-universal-identifier',
   label: 'Sales',
   canBeAssignedToUsers: true,
-  workspaceMembers: [
-    {
-      id: 'workspace-member-id',
-      name: { firstName: 'Ada', lastName: 'Lovelace' },
-      userEmail: 'ada@example.com',
-      userId: 'user-id',
-    },
-  ],
+  recordsPermissions: { objects: [] },
 };
 
-const saveDraftRole = async ({
-  draftRole,
-  isCreateMode,
-}: {
-  draftRole: RoleWithPartialMembers;
-  isCreateMode: boolean;
-}) => {
-  const store = createStore();
-
-  store.set(currentWorkspaceState.atom, mockCurrentWorkspace);
-
+const saveDraftRole = async ({ isCreateMode }: { isCreateMode: boolean }) => {
   const { result } = renderHook(
     () =>
       useSaveDraftRoleToDB({
         roleId: 'role-id',
         isCreateMode,
-        draftRole,
+        draftRole: ROLE,
+        newRoleTargets: {
+          workspaceMembers: [
+            {
+              id: 'workspace-member-id',
+              name: { firstName: 'Ada', lastName: 'Lovelace' },
+              userEmail: 'ada@example.com',
+              userId: 'user-id',
+            },
+          ],
+        },
       }),
     {
       wrapper: ({ children }: { children: ReactNode }) => (
-        <JotaiProvider store={store}>{children}</JotaiProvider>
+        <JotaiProvider store={createStore()}>{children}</JotaiProvider>
       ),
     },
   );
@@ -89,7 +79,7 @@ describe('useSaveDraftRoleToDB', () => {
   });
 
   it('saves the whole role in one mutation', async () => {
-    await saveDraftRole({ draftRole: ROLE, isCreateMode: false });
+    await saveDraftRole({ isCreateMode: false });
 
     const saveRole = mockMutationsByDocument.get(SaveRoleDocument);
 
@@ -107,17 +97,9 @@ describe('useSaveDraftRoleToDB', () => {
     ).not.toHaveBeenCalled();
   });
 
-  it('creates a role under the id the page chose, then assigns its members', async () => {
-    await saveDraftRole({
-      draftRole: { ...ROLE, id: '', universalIdentifier: undefined },
-      isCreateMode: true,
-    });
+  it('assigns the members picked while creating once the role is saved', async () => {
+    await saveDraftRole({ isCreateMode: true });
 
-    expect(mockMutationsByDocument.get(SaveRoleDocument)).toHaveBeenCalledWith({
-      variables: {
-        role: expect.objectContaining({ universalIdentifier: 'role-id' }),
-      },
-    });
     expect(
       mockMutationsByDocument.get(UpdateWorkspaceMemberRoleDocument),
     ).toHaveBeenCalledWith({

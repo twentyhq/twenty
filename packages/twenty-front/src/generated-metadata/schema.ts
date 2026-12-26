@@ -7713,6 +7713,8 @@ export type Role = {
   id: Scalars['UUID']['output'];
   isEditable: Scalars['Boolean']['output'];
   label: Scalars['String']['output'];
+  /** The whole role, as saveRole takes it */
+  manifest: Scalars['JSON']['output'];
   objectPermissions?: Maybe<Array<ObjectPermission>>;
   permissionFlags?: Maybe<Array<RolePermissionFlag>>;
   roleApplications: Array<RoleApplication>;

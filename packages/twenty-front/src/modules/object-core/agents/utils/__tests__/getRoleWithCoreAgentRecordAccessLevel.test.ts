@@ -8,14 +8,20 @@ describe('getRoleWithCoreAgentRecordAccessLevel', () => {
       role: DEFAULT_SETTINGS_DRAFT_ROLE,
       level: 'edit',
       isEnabled: true,
-      objectMetadataId: 'company',
+      objectUniversalIdentifier: 'company',
     });
 
     expect(
-      getCoreAgentRecordAccessLevels({ role, objectMetadataId: 'company' }),
+      getCoreAgentRecordAccessLevels({
+        role,
+        objectUniversalIdentifier: 'company',
+      }),
     ).toEqual(['see', 'edit']);
     expect(
-      getCoreAgentRecordAccessLevels({ role, objectMetadataId: 'person' }),
+      getCoreAgentRecordAccessLevels({
+        role,
+        objectUniversalIdentifier: 'person',
+      }),
     ).toEqual([]);
   });
 
@@ -28,12 +34,15 @@ describe('getRoleWithCoreAgentRecordAccessLevel', () => {
       }),
       level: 'see',
       isEnabled: false,
-      objectMetadataId: 'opportunity',
+      objectUniversalIdentifier: 'opportunity',
     });
 
     expect(getCoreAgentRecordAccessLevels({ role })).toEqual(['see', 'edit']);
     expect(
-      getCoreAgentRecordAccessLevels({ role, objectMetadataId: 'opportunity' }),
+      getCoreAgentRecordAccessLevels({
+        role,
+        objectUniversalIdentifier: 'opportunity',
+      }),
     ).toEqual([]);
   });
 

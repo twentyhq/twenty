@@ -1,13 +1,13 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { coreAgentDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentDraftRoleFamilyState';
 import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentInitialDraftRoleFamilyState';
 import { coreAgentNewRoleIdFamilyState } from '@/object-core/agents/states/coreAgentNewRoleIdFamilyState';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
-import { useIsRoleDocumentDirty } from '@/settings/roles/role/hooks/useIsRoleDocumentDirty';
+import { isDraftRoleDirty } from '@/settings/roles/role/utils/isDraftRoleDirty';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 
@@ -39,10 +39,14 @@ export const useCoreAgentRole = (
     agent.id,
   );
 
+  const roleUniversalIdentifier = isNewRole
+    ? roleId
+    : settingsPersistedRole?.manifest.universalIdentifier;
+
   const isDraftRoleReady =
-    isNonEmptyString(roleId) &&
-    coreAgentDraftRole.id === roleId &&
-    coreAgentInitialDraftRole?.id === roleId;
+    isNonEmptyString(roleUniversalIdentifier) &&
+    coreAgentDraftRole.universalIdentifier === roleUniversalIdentifier &&
+    coreAgentInitialDraftRole?.universalIdentifier === roleUniversalIdentifier;
 
   const isRoleExclusiveToAgent =
     isDefined(settingsPersistedRole) &&
@@ -58,14 +62,8 @@ export const useCoreAgentRole = (
       settingsPersistedRole.isEditable &&
       isRoleExclusiveToAgent);
 
-  const isRoleDocumentDirty = useIsRoleDocumentDirty({
-    role: coreAgentDraftRole,
-    initialRole: coreAgentInitialDraftRole,
-  });
-
-  const updateRole = (
-    getNextRole: (role: RoleWithPartialMembers) => RoleWithPartialMembers,
-  ) => setCoreAgentDraftRole(getNextRole);
+  const updateRole = (getNextRole: (role: RoleManifest) => RoleManifest) =>
+    setCoreAgentDraftRole(getNextRole);
 
   return {
     roleId,
@@ -73,6 +71,11 @@ export const useCoreAgentRole = (
     role: isDraftRoleReady ? coreAgentDraftRole : undefined,
     updateRole,
     canEditRole,
-    isRoleDirty: isDraftRoleReady && isRoleDocumentDirty,
+    isRoleDirty:
+      isDraftRoleReady &&
+      isDraftRoleDirty({
+        draftRole: coreAgentDraftRole,
+        savedRole: coreAgentInitialDraftRole,
+      }),
   };
 };

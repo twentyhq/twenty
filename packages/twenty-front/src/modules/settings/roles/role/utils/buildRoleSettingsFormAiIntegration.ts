@@ -1,17 +1,18 @@
 import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 
 import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
-import { getAllObjectsOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getAllObjectsOperations';
-import { getAllObjectsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getAllObjectsPermissions';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
+import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
+import { getRecordsGrantWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantWithOperations';
+import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
 import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/object-overrides/utils/hasObjectPermissionOverride';
 import { shouldShowAllAccessSwitch } from '@/settings/roles/role-permissions/permission-flags/utils/shouldShowAllAccessSwitch';
@@ -21,11 +22,12 @@ import {
   type SettingsRoleForm,
   type SettingsRoleFormPermissionFlag,
 } from '@/settings/roles/role/types/SettingsRoleForm';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleTargets } from '@/settings/roles/types/RoleWithPartialMembers';
 import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
 
 export const buildRoleSettingsFormAiIntegration = ({
   role,
+  roleTargets,
   isNewRole,
   settingsPagePermissionFlags,
   actionPermissionFlags,
@@ -34,78 +36,55 @@ export const buildRoleSettingsFormAiIntegration = ({
   isAiChatInboxEnabled,
   onUpdate,
 }: {
-  role: RoleWithPartialMembers;
+  role: RoleManifest;
+  roleTargets: RoleTargets;
   isNewRole: boolean;
   settingsPagePermissionFlags: SettingsRoleFormPermissionFlag[];
   actionPermissionFlags: SettingsRoleFormPermissionFlag[];
   applications: PermissionApplication[];
-  objectMetadataItems: Pick<EnrichedObjectMetadataItem, 'id' | 'labelPlural'>[];
+  objectMetadataItems: Pick<
+    EnrichedObjectMetadataItem,
+    'universalIdentifier' | 'labelPlural'
+  >[];
   isAiChatInboxEnabled: boolean;
-  onUpdate: (update: Partial<RoleWithPartialMembers>) => void;
+  onUpdate: (update: Partial<RoleManifest>) => void;
 }): SettingsFormAiIntegration => {
-  const currentPermissionFlags = role.permissionFlags ?? [];
-
-  const isGranted = (permissionFlagUniversalIdentifier: string) =>
-    currentPermissionFlags.some(
-      (currentPermissionFlag) =>
-        currentPermissionFlag.permissionFlagUniversalIdentifier ===
-        permissionFlagUniversalIdentifier,
-    );
-
   const getGrantedPermissionFlagUniversalIdentifiers = (
     permissionFlags: SettingsRoleFormPermissionFlag[],
   ) =>
     permissionFlags
       .map(({ universalIdentifier }) => universalIdentifier)
-      .filter(isGranted);
+      .filter((universalIdentifier) =>
+        role.permissionFlagUniversalIdentifiers?.includes(universalIdentifier),
+      );
 
-  const getUpdatedPermissionFlags = (
+  const getPermissionFlagsUpdate = (
     sections: {
       permissionFlags: SettingsRoleFormPermissionFlag[];
       selectedUniversalIdentifiers: string[] | undefined;
     }[],
-  ) => {
-    const updatedSections = sections.flatMap(
-      ({ permissionFlags, selectedUniversalIdentifiers }) =>
-        isDefined(selectedUniversalIdentifiers)
-          ? [{ permissionFlags, selectedUniversalIdentifiers }]
-          : [],
+  ): Pick<RoleManifest, 'permissionFlagUniversalIdentifiers'> => {
+    const updatedSections = sections.filter(
+      ({ selectedUniversalIdentifiers }) =>
+        isDefined(selectedUniversalIdentifiers),
     );
 
     if (updatedSections.length === 0) {
-      return undefined;
+      return {};
     }
 
-    const updatedUniversalIdentifiers = updatedSections.flatMap(
-      ({ permissionFlags }) =>
-        permissionFlags.map(({ universalIdentifier }) => universalIdentifier),
-    );
-    const selectedUniversalIdentifiers = updatedSections.flatMap(
-      ({ selectedUniversalIdentifiers }) => selectedUniversalIdentifiers,
-    );
-
-    return [
-      ...currentPermissionFlags.filter(
-        ({ permissionFlagUniversalIdentifier }) =>
-          !updatedUniversalIdentifiers.includes(
-            permissionFlagUniversalIdentifier,
-          ) ||
-          selectedUniversalIdentifiers.includes(
-            permissionFlagUniversalIdentifier,
-          ),
+    const { permissionFlagUniversalIdentifiers } = getRoleWithPermissionFlags({
+      role,
+      changeableUniversalIdentifiers: updatedSections.flatMap(
+        ({ permissionFlags }) =>
+          permissionFlags.map(({ universalIdentifier }) => universalIdentifier),
       ),
-      ...updatedUniversalIdentifiers
-        .filter(
-          (universalIdentifier) =>
-            selectedUniversalIdentifiers.includes(universalIdentifier) &&
-            !isGranted(universalIdentifier),
-        )
-        .map((permissionFlagUniversalIdentifier) => ({
-          id: v4(),
-          permissionFlagUniversalIdentifier,
-          roleId: role.id,
-        })),
-    ];
+      grantedUniversalIdentifiers: updatedSections.flatMap(
+        ({ selectedUniversalIdentifiers = [] }) => selectedUniversalIdentifiers,
+      ),
+    });
+
+    return { permissionFlagUniversalIdentifiers };
   };
 
   const getApplicationsUpdate = ({
@@ -114,11 +93,9 @@ export const buildRoleSettingsFormAiIntegration = ({
   }: Pick<
     Partial<SettingsRoleForm['values']>,
     'canAccessAllApplications' | 'usableApplicationIds'
-  >): Partial<
-    Pick<
-      RoleWithPartialMembers,
-      'canAccessAllApplications' | 'roleApplications'
-    >
+  >): Pick<
+    RoleManifest,
+    'canAccessAllApplications' | 'applicationPermissions'
   > => {
     if (
       !isDefined(canAccessAllApplications) &&
@@ -134,7 +111,7 @@ export const buildRoleSettingsFormAiIntegration = ({
     };
 
     const updatedRole = isDefined(usableApplicationIds)
-      ? applications.reduce((currentRole, application) => {
+      ? applications.reduce<RoleManifest>((currentRole, application) => {
           const canAccessApplication = usableApplicationIds.includes(
             application.id,
           );
@@ -162,7 +139,7 @@ export const buildRoleSettingsFormAiIntegration = ({
 
     return {
       canAccessAllApplications: updatedRole.canAccessAllApplications,
-      roleApplications: updatedRole.roleApplications,
+      applicationPermissions: updatedRole.applicationPermissions,
     };
   };
 
@@ -170,16 +147,20 @@ export const buildRoleSettingsFormAiIntegration = ({
     definition: SETTINGS_ROLE_FORM_DEFINITION,
     form: {
       values: {
-        ...role,
+        label: role.label,
+        icon: role.icon,
+        description: role.description,
+        canAccessAllApplications: role.canAccessAllApplications ?? false,
+        canAccessAllInboxChannels: role.canAccessAllInboxChannels ?? false,
         assignableTo: SETTINGS_ROLE_APPLICABILITY_OPTIONS.map(
           ({ key }) => key,
         ).filter((key) => role[key]),
-        recordPermissions: getAllObjectsOperations(role),
-        hasAllSettingsPages: role.canUpdateAllSettings,
+        recordPermissions: getObjectOperations({ role }),
+        hasAllSettingsPages: role.canUpdateAllSettings ?? false,
         settingsPages: getGrantedPermissionFlagUniversalIdentifiers(
           settingsPagePermissionFlags,
         ),
-        hasAllActions: role.canAccessAllTools,
+        hasAllActions: role.canAccessAllTools ?? false,
         actions: getGrantedPermissionFlagUniversalIdentifiers(
           actionPermissionFlags,
         ),
@@ -196,11 +177,11 @@ export const buildRoleSettingsFormAiIntegration = ({
       applications,
       canSwitchAllSettingsPagesAccess: shouldShowAllAccessSwitch({
         role,
-        hasAllAccess: role.canUpdateAllSettings,
+        hasAllAccess: role.canUpdateAllSettings ?? false,
       }),
       canSwitchAllActionsAccess: shouldShowAllAccessSwitch({
         role,
-        hasAllAccess: role.canAccessAllTools,
+        hasAllAccess: role.canAccessAllTools ?? false,
       }),
     },
     formType: SettingsFormAiFormType.ROLE,
@@ -213,21 +194,30 @@ export const buildRoleSettingsFormAiIntegration = ({
     context: {
       isNewRole,
       assignedTo: {
-        workspaceMembers: role.workspaceMembers.length,
-        agents: role.agents.length,
-        apiKeys: role.apiKeys.length,
+        workspaceMembers: roleTargets.workspaceMembers.length,
+        agents: roleTargets.agents.length,
+        apiKeys: roleTargets.apiKeys.length,
       },
       objectsWithOwnAccess: objectMetadataItems
-        .filter(({ id }) =>
-          hasObjectPermissionOverride({ role, objectMetadataId: id }),
+        .filter(({ universalIdentifier: objectUniversalIdentifier }) =>
+          hasObjectPermissionOverride({ role, objectUniversalIdentifier }),
         )
-        .map(({ id, labelPlural }) => ({
-          object: labelPlural,
-          allRecords: getObjectOperations({ role, objectMetadataId: id }),
-          someRecords: (role.rowLevelPermissionRules ?? [])
-            .filter(({ objectMetadataId }) => objectMetadataId === id)
-            .map((rule) => getRecordsGrantOperations({ recordsGrant: rule })),
-        })),
+        .map(
+          ({
+            universalIdentifier: objectUniversalIdentifier,
+            labelPlural,
+          }) => ({
+            object: labelPlural,
+            allRecords: getObjectOperations({
+              role,
+              objectUniversalIdentifier,
+            }),
+            someRecords: (
+              getObjectRecordsPermissions({ role, objectUniversalIdentifier })
+                ?.rowLevelRecordsPermissions ?? []
+            ).map((rule) => getRecordsGrantOperations({ recordsGrant: rule })),
+          }),
+        ),
       ...(isAiChatInboxEnabled &&
         role.canBeAssignedToUsers && {
           opensEveryInboxChannel: role.canAccessAllInboxChannels,
@@ -255,7 +245,7 @@ export const buildRoleSettingsFormAiIntegration = ({
             ),
           }
         : undefined;
-      const permissionFlags = getUpdatedPermissionFlags([
+      const permissionFlagsUpdate = getPermissionFlagsUpdate([
         {
           permissionFlags: settingsPagePermissionFlags,
           selectedUniversalIdentifiers: settingsPages,
@@ -273,15 +263,19 @@ export const buildRoleSettingsFormAiIntegration = ({
       onUpdate({
         ...roleUpdate,
         ...applicability,
-        ...(isDefined(recordPermissions) &&
-          getAllObjectsPermissions(recordPermissions)),
+        ...(isDefined(recordPermissions) && {
+          recordsPermissions: getRecordsGrantWithOperations({
+            recordsGrant: role.recordsPermissions,
+            operations: recordPermissions,
+          }),
+        }),
         ...(isDefined(hasAllSettingsPages) && {
           canUpdateAllSettings: hasAllSettingsPages,
         }),
         ...(isDefined(hasAllActions) && {
           canAccessAllTools: hasAllActions,
         }),
-        ...(isDefined(permissionFlags) && { permissionFlags }),
+        ...permissionFlagsUpdate,
         ...applicationsUpdate,
       });
     },

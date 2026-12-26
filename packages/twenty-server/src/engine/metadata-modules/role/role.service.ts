@@ -34,6 +34,7 @@ import { type CreateRoleInput } from 'src/engine/metadata-modules/role/dtos/crea
 import { RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { type UpdateRoleInput } from 'src/engine/metadata-modules/role/dtos/update-role.input';
 import { buildRoleDocumentFromToFlatEntityMaps } from 'src/engine/metadata-modules/role/utils/build-role-document-from-to-flat-entity-maps.util';
+import { fromFlatRoleToRoleManifest } from 'src/engine/metadata-modules/role/utils/from-flat-role-to-role-manifest.util';
 import { fromFlatRoleToRoleDto } from 'src/engine/metadata-modules/role/utils/fromFlatRoleToRoleDto.util';
 import { validateRoleDocumentOrThrow } from 'src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util';
 import {
@@ -182,6 +183,43 @@ export class RoleService {
     );
 
     return roleDto;
+  }
+
+  public async getRoleManifest({
+    roleId,
+    workspaceId,
+  }: {
+    roleId: string;
+    workspaceId: string;
+  }): Promise<RoleManifest> {
+    const { flatRoleMaps, ...flatEntityMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: [
+            'flatRoleMaps',
+            'flatObjectPermissionMaps',
+            'flatFieldPermissionMaps',
+            'flatRowLevelPermissionRuleMaps',
+            'flatRowLevelPermissionPredicateGroupMaps',
+            'flatRowLevelPermissionPredicateMaps',
+            'flatRolePermissionFlagMaps',
+            'flatRoleApplicationMaps',
+          ],
+        },
+      );
+
+    return fromFlatRoleToRoleManifest({
+      flatRole: findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityId: roleId,
+        flatEntityMaps: flatRoleMaps,
+      }),
+      flatEntityMaps,
+      hasRowLevelPermissionFeature:
+        await this.rowLevelPermissionPredicateService.hasRowLevelPermissionFeature(
+          workspaceId,
+        ),
+    });
   }
 
   public async getRoleByUniversalIdentifier({

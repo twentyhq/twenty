@@ -75,21 +75,21 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
 
   const rules = getObjectRowLevelPermissionRules({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
   });
 
   const hasRule = rules.length > 0;
 
   const hasFieldRestriction = hasObjectFieldRestriction({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
   });
 
   const disabledOperations = getObjectDisabledOperations(objectMetadataItem);
 
   const operations = getObjectOperations({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     disabledOperations,
   });
 
