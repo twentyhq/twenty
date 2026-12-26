@@ -12,7 +12,7 @@ export const ROLE_FRAGMENT = gql`
     roleApplications {
       id
       roleId
-      authorizedApplicationId
+      authorizedApplicationUniversalIdentifier
       canAccessApplication
       canAccessAllPermissionFlags
     }

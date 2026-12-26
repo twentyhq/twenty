@@ -8,7 +8,7 @@ const EXA = {
 const EXA_ENTRY = {
   id: 'exa-entry-id',
   roleId: 'role-id',
-  authorizedApplicationId: 'exa-id',
+  authorizedApplicationUniversalIdentifier: 'exa',
   canAccessApplication: true,
   canAccessAllPermissionFlags: false,
 };

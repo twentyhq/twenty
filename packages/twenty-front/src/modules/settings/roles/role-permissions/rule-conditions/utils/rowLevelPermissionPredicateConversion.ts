@@ -129,12 +129,17 @@ export const convertPredicateToRecordFilter = (
   };
 };
 
-export const convertRecordFilterToPredicate = (
-  filter: RecordFilter,
-  roleId: string,
-  objectMetadataId: string,
-  existingPredicate?: Pick<RowLevelPermissionPredicate, 'universalIdentifier'>,
-): RowLevelPermissionPredicate => {
+export const convertRecordFilterToPredicate = ({
+  filter,
+  roleId,
+  objectMetadataId,
+  existingPredicate,
+}: {
+  filter: RecordFilter;
+  roleId: string;
+  objectMetadataId: string;
+  existingPredicate?: Pick<RowLevelPermissionPredicate, 'universalIdentifier'>;
+}): RowLevelPermissionPredicate => {
   const universalIdentifier =
     existingPredicate?.universalIdentifier ?? filter.id;
 

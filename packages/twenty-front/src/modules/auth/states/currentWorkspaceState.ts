@@ -56,7 +56,11 @@ export type CurrentWorkspace = Pick<
 > & {
   defaultRole?: Omit<
     Role,
-    'workspaceMembers' | 'agents' | 'apiKeys' | 'canAccessAllAgentChatChannels'
+    | 'workspaceMembers'
+    | 'agents'
+    | 'apiKeys'
+    | 'canAccessAllAgentChatChannels'
+    | 'roleApplications'
   > | null;
   workspaceCustomApplication: Pick<Application, 'id'> | null;
   installedApplications: Pick<

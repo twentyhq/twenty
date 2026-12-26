@@ -18,7 +18,7 @@ const ROLE = {
     {
       id: 'linkedin-entry-id',
       roleId: 'role-id',
-      authorizedApplicationId: 'linkedin-id',
+      authorizedApplicationUniversalIdentifier: 'linkedin',
       canAccessApplication: false,
       canAccessAllPermissionFlags: false,
     },
@@ -45,7 +45,7 @@ describe('getRoleWithApplicationAccess', () => {
       }).roleApplications[1],
     ).toEqual(
       expect.objectContaining({
-        authorizedApplicationId: 'exa-id',
+        authorizedApplicationUniversalIdentifier: 'exa',
         canAccessApplication: true,
         canAccessAllPermissionFlags: false,
       }),

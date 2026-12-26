@@ -1,6 +1,7 @@
 import { type FlatAgent } from '@/metadata-store/types/FlatAgent';
 import {
   type Role,
+  type RoleApplication,
   type RolePermissionFlag,
   type WorkspaceMember,
 } from '~/generated-metadata/graphql';
@@ -25,9 +26,11 @@ export type RoleWithPartialMembers = Omit<
   | 'agents'
   | 'canAccessAllAgentChatChannels'
   | 'permissionFlags'
+  | 'roleApplications'
 > & {
   workspaceMembers: PartialWorkspaceMember[];
   agents: FlatAgent[];
+  roleApplications: Omit<RoleApplication, 'authorizedApplicationId'>[];
   permissionFlags?:
     | Pick<
         RolePermissionFlag,

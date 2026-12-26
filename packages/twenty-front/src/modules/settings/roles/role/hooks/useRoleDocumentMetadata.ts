@@ -1,4 +1,3 @@
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { fieldMetadataItemsSelector } from '@/metadata-store/states/fieldMetadataItemsSelector';
 import { flatObjectMetadataItemsSelector } from '@/object-metadata/states/flatObjectMetadataItemsSelector';
 import { type RoleDocumentMetadata } from '@/settings/roles/role/utils/getRoleDocument';
@@ -10,11 +9,9 @@ export const useRoleDocumentMetadata = (): RoleDocumentMetadata => {
     flatObjectMetadataItemsSelector,
   );
   const fieldMetadataItems = useAtomStateValue(fieldMetadataItemsSelector);
-  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   return {
     objectMetadataItems: flatObjectMetadataItems,
     fieldMetadataItems,
-    applications: currentWorkspace?.installedApplications ?? [],
   };
 };

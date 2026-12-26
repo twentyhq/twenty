@@ -16,7 +16,6 @@ const METADATA = {
     { id: 'company-employees-id', universalIdentifier: 'company-employees' },
     { id: 'company-city-id', universalIdentifier: 'company-city' },
   ],
-  applications: [{ id: 'exa-id', universalIdentifier: 'exa' }],
 };
 
 const ROLE: RoleWithPartialMembers = {
@@ -46,16 +45,9 @@ describe('getRoleDocument', () => {
             {
               id: 'exa-entry-id',
               roleId: 'role-id',
-              authorizedApplicationId: 'exa-id',
+              authorizedApplicationUniversalIdentifier: 'exa',
               canAccessApplication: true,
               canAccessAllPermissionFlags: false,
-            },
-            {
-              id: 'uninstalled-entry-id',
-              roleId: 'role-id',
-              authorizedApplicationId: 'uninstalled-id',
-              canAccessApplication: true,
-              canAccessAllPermissionFlags: true,
             },
           ],
           objectPermissions: [
