@@ -1341,7 +1341,7 @@ msgstr "Agentul care a reacționat, necompletat pentru membri și asistentul de 
 #. js-lingui-id: +EJ5D1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr ""
+msgstr "Domeniul conversației pentru declanșatorul agentului trebuie să fie \"RUN\" sau \"TRIGGER\""
 
 #. js-lingui-id: FwHD8A
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -1708,7 +1708,7 @@ msgstr "Un server MCP cu acest nume există deja."
 #. js-lingui-id: +Q4e+b
 #: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "An object or an application is listed more than once."
-msgstr ""
+msgstr "Un obiect sau o aplicație este listat(ă) de mai multe ori."
 
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
@@ -16312,12 +16312,12 @@ msgstr "Răspunsul a fost întrerupt înainte de a se putea finaliza."
 #. js-lingui-id: fFdtxd
 #: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
 msgid "The role could not be saved because it is invalid."
-msgstr ""
+msgstr "Rolul nu a putut fi salvat deoarece este nevalid."
 
 #. js-lingui-id: V9fv7x
 #: src/engine/metadata-modules/role/tools/utils/apply-save-role-input-or-throw.util.ts
 msgid "The role was not saved because some of the requested changes are not valid."
-msgstr ""
+msgstr "Rolul nu a fost salvat deoarece unele dintre modificările solicitate nu sunt valide."
 
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
