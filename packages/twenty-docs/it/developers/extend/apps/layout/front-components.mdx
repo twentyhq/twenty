@@ -416,7 +416,9 @@ export default defineLogicFunction({
 
 ### Chiamare le Twenty REST API {#calling-the-twenty-rest-api}
 
-Per chiamare le route HTTP dell’app o leggere e scrivere record di Twenty da un front component, usa `RestApiClient` da `twenty-client-sdk/rest`. Invia i percorsi `/s/...` alla base URL delle funzioni del tuo workspace e tutti gli altri percorsi, inclusi `/rest/...`, a `TWENTY_API_URL`.
+Per chiamare le route HTTP della tua app da un front component, usa `RestApiClient` da `twenty-client-sdk/rest`. Invia i percorsi `/s/...` alla base URL delle funzioni del tuo workspace e tutti gli altri percorsi, inclusi `/rest/...`, a `TWENTY_API_URL`.
+
+Per leggere e scrivere record di Twenty, preferisci [`CoreApiClient`](/it/developers/extend/apps/logic/logic-functions#typed-api-clients-twenty-client-sdk): viene generato dallo schema del tuo spazio di lavoro, mentre una risposta `/rest/...` non è tipizzata.
 
 Agisce sempre come la persona che visualizza la pagina. `runAs: 'application'` è un'opzione esclusiva delle funzioni logiche: un componente non riceve mai il token della tua applicazione, quindi richiederlo qui genera un errore. Inserisci il lavoro che richiede l'accesso dell'app dietro una funzione logica e chiama invece quella.
 
@@ -449,8 +451,9 @@ import { RestApiClient, RestApiClientError } from 'twenty-client-sdk/rest';
 const client = new RestApiClient();
 
 try {
-  const people = await client.get('/rest/people', {
-    query: { limit: 10 },
+  await client.post('/s/github/fetch-prs', {
+    owner: 'twentyhq',
+    repo: 'twenty',
   });
 } catch (error) {
   if (error instanceof RestApiClientError) {

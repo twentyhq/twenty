@@ -2086,13 +2086,6 @@ input CreatePageLayoutWidgetInput {
   type: WidgetType!
 }
 
-input CreateRecordExportInput {
-  fieldMetadataIds: [UUID!]!
-  filter: JSON
-  objectMetadataId: UUID!
-  orderBy: JSON
-}
-
 input CreateRelatedRecordPathInput {
   firstFieldMetadataId: UUID
   isInherent: Boolean
@@ -2767,7 +2760,6 @@ enum FeatureFlagKey {
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
   IS_ALL_VIEWS_ENABLED
-  IS_APPLICATION_REGISTRATION_PRICING_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
@@ -4663,9 +4655,13 @@ type PermissionFlag {
   description: String
   icon: String
   id: UUID!
+  isRelevantForAgents: Boolean!
+  isRelevantForApiKeys: Boolean!
+  isRelevantForUsers: Boolean!
   key: String!
   label: String!
   permissionType: String!
+  position: Float!
   universalIdentifier: UUID!
   updatedAt: DateTime!
 }
@@ -5232,8 +5228,9 @@ input RoleApplicationInput {
 }
 
 type RolePermissionFlag {
-  flag: String!
+  flag: String! @deprecated(reason: "Use permissionFlagUniversalIdentifier")
   id: UUID!
+  permissionFlagUniversalIdentifier: UUID!
   roleId: UUID!
 }
 
@@ -5712,7 +5709,6 @@ type SubdomainAvailabilityDTO {
 type Subscription {
   eventLogsLive(fieldFilters: [EventLogFieldFilterInput!], table: EventLogTable!): [EventLogRecord!]
   exportQueryResults(input: ExportQueryResultsInput!): RecordExport!
-  exportRecords(input: CreateRecordExportInput!): RecordExport! @deprecated(reason: "Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records.")
   logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!
   onAgentChatEvent(agentUniversalIdentifier: UUID, runId: UUID, threadId: UUID, threadKey: String): AgentChatEvent!
   onEventSubscription(eventStreamId: String!): EventSubscription
@@ -6616,7 +6612,8 @@ input UpsertObjectPermissionsInput {
 }
 
 input UpsertPermissionFlagsInput {
-  permissionFlagKeys: [String!]!
+  permissionFlagKeys: [String!] @deprecated(reason: "Use permissionFlagUniversalIdentifiers")
+  permissionFlagUniversalIdentifiers: [UUID!]
   roleId: UUID!
 }
 
@@ -6960,7 +6957,6 @@ type UserWorkspace {
   objectRecordsPermissions: [ObjectRecordsPermissions!]
   permissionFlags: [PermissionFlagType!]
   twoFactorAuthenticationMethodSummary: [TwoFactorAuthenticationMethodSummary!]
-  unauthorizedApplicationIds: [UUID!]
   updatedAt: DateTime!
   user: User!
   userId: UUID!

@@ -1,12 +1,13 @@
 import { type IconComponent } from 'twenty-ui/icon';
 
 export type SettingsRolePermissionsSettingPermission = {
-  key: string;
-  applicationId?: string;
-  name: string;
+  universalIdentifier: string;
+  applicationId: string;
+  permissionType: string;
+  label: string;
   description: string;
   Icon: IconComponent;
-  isRelevantForAgents?: boolean;
-  isRelevantForApiKeys?: boolean;
-  isRelevantForUsers?: boolean;
+  isRelevantForUsers: boolean;
+  isRelevantForAgents: boolean;
+  isRelevantForApiKeys: boolean;
 };

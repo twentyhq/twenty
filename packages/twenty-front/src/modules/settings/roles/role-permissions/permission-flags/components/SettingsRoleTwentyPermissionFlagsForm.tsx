@@ -1,7 +1,7 @@
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
 import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
 import { TWENTY_ROLE_PERMISSION_FLAGS_PAGES } from '@/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages';
-import { useTwentyRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyRolePermissionFlagConfig';
+import { useTwentyStandardApplicationId } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyStandardApplicationId';
 import { shouldShowAllAccessSwitch } from '@/settings/roles/role-permissions/permission-flags/utils/shouldShowAllAccessSwitch';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -29,8 +29,7 @@ export const SettingsRoleTwentyPermissionFlagsForm = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
-  const permissions =
-    useTwentyRolePermissionFlagConfig(settingsDraftRole)[permissionType];
+  const twentyStandardApplicationId = useTwentyStandardApplicationId();
 
   const {
     label,
@@ -65,7 +64,8 @@ export const SettingsRoleTwentyPermissionFlagsForm = ({
           />
         ) : undefined
       }
-      permissions={permissions}
+      applicationId={twentyStandardApplicationId}
+      permissionType={permissionType}
       access={{
         canAccessApplication: true,
         canAccessAllPermissionFlags: hasAllAccess,

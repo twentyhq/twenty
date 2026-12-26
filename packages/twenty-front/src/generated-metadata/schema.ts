@@ -2222,13 +2222,6 @@ export type CreatePageLayoutWidgetInput = {
   type: WidgetType;
 };
 
-export type CreateRecordExportInput = {
-  fieldMetadataIds: Array<Scalars['UUID']['input']>;
-  filter?: InputMaybe<Scalars['JSON']['input']>;
-  objectMetadataId: Scalars['UUID']['input'];
-  orderBy?: InputMaybe<Scalars['JSON']['input']>;
-};
-
 export type CreateRelatedRecordPathInput = {
   firstFieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   isInherent?: InputMaybe<Scalars['Boolean']['input']>;
@@ -2912,7 +2905,6 @@ export enum FeatureFlagKey {
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
   IS_ALL_VIEWS_ENABLED = 'IS_ALL_VIEWS_ENABLED',
-  IS_APPLICATION_REGISTRATION_PRICING_ENABLED = 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
@@ -6577,9 +6569,13 @@ export type PermissionFlag = {
   description?: Maybe<Scalars['String']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
+  isRelevantForAgents: Scalars['Boolean']['output'];
+  isRelevantForApiKeys: Scalars['Boolean']['output'];
+  isRelevantForUsers: Scalars['Boolean']['output'];
   key: Scalars['String']['output'];
   label: Scalars['String']['output'];
   permissionType: Scalars['String']['output'];
+  position: Scalars['Float']['output'];
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -7745,8 +7741,10 @@ export type RoleApplicationInput = {
 
 export type RolePermissionFlag = {
   __typename?: 'RolePermissionFlag';
+  /** @deprecated Use permissionFlagUniversalIdentifier */
   flag: Scalars['String']['output'];
   id: Scalars['UUID']['output'];
+  permissionFlagUniversalIdentifier: Scalars['UUID']['output'];
   roleId: Scalars['UUID']['output'];
 };
 
@@ -8251,8 +8249,6 @@ export type Subscription = {
   __typename?: 'Subscription';
   eventLogsLive?: Maybe<Array<EventLogRecord>>;
   exportQueryResults: RecordExport;
-  /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
-  exportRecords: RecordExport;
   logicFunctionLogs: LogicFunctionLogs;
   onAgentChatEvent: AgentChatEvent;
   onEventSubscription?: Maybe<EventSubscription>;
@@ -8267,11 +8263,6 @@ export type SubscriptionEventLogsLiveArgs = {
 
 export type SubscriptionExportQueryResultsArgs = {
   input: ExportQueryResultsInput;
-};
-
-
-export type SubscriptionExportRecordsArgs = {
-  input: CreateRecordExportInput;
 };
 
 
@@ -9180,7 +9171,7 @@ export type UpsertObjectPermissionsInput = {
 };
 
 export type UpsertPermissionFlagsInput = {
-  permissionFlagKeys: Array<Scalars['String']['input']>;
+  permissionFlagUniversalIdentifiers?: InputMaybe<Array<Scalars['UUID']['input']>>;
   roleId: Scalars['UUID']['input'];
 };
 
@@ -9524,7 +9515,6 @@ export type UserWorkspace = {
   objectRecordsPermissions?: Maybe<Array<ObjectRecordsPermissions>>;
   permissionFlags?: Maybe<Array<PermissionFlagType>>;
   twoFactorAuthenticationMethodSummary?: Maybe<Array<TwoFactorAuthenticationMethodSummary>>;
-  unauthorizedApplicationIds?: Maybe<Array<Scalars['UUID']['output']>>;
   updatedAt: Scalars['DateTime']['output'];
   user: User;
   userId: Scalars['UUID']['output'];

@@ -30,7 +30,7 @@ const role = {
 const draftFlag = {
   id: 'temporary-id',
   roleId: role.id,
-  flag: 'APP_SEND_NOTIFICATION',
+  permissionFlagUniversalIdentifier: 'send-notification-flag',
 };
 const draftRole = { ...role, permissionFlags: [draftFlag] };
 const savedRole = {
@@ -50,7 +50,11 @@ describe('getRoleDirtyFields', () => {
   });
 
   it('ignores flag ordering without modifying either role', () => {
-    const otherFlag = { ...draftFlag, id: 'other-id', flag: 'APP_CONFIGURE' };
+    const otherFlag = {
+      ...draftFlag,
+      id: 'other-id',
+      permissionFlagUniversalIdentifier: 'configure-flag',
+    };
     const draft = { ...role, permissionFlags: [draftFlag, otherFlag] };
     const persisted = { ...role, permissionFlags: [otherFlag, draftFlag] };
 
@@ -60,7 +64,11 @@ describe('getRoleDirtyFields', () => {
   });
 
   it('keeps additions made during a save dirty until they are undone', () => {
-    const otherFlag = { ...draftFlag, id: 'other-id', flag: 'APP_CONFIGURE' };
+    const otherFlag = {
+      ...draftFlag,
+      id: 'other-id',
+      permissionFlagUniversalIdentifier: 'configure-flag',
+    };
     const draft = { ...draftRole, permissionFlags: [draftFlag, otherFlag] };
 
     expect(getRoleDirtyFields(draft, savedRole)).toEqual({
@@ -73,7 +81,10 @@ describe('getRoleDirtyFields', () => {
     expect(getRoleDirtyFields(role, savedRole)).toEqual({
       permissionFlags: [],
     });
-    const replacement = { ...draftFlag, flag: 'APP_CONFIGURE' };
+    const replacement = {
+      ...draftFlag,
+      permissionFlagUniversalIdentifier: 'configure-flag',
+    };
     expect(
       getRoleDirtyFields(
         { ...role, permissionFlags: [replacement] },

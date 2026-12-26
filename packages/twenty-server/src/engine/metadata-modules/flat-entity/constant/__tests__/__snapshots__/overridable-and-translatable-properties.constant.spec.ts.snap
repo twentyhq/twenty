@@ -219,6 +219,10 @@ exports[`registry-derived override property maps derives the translatable proper
   "pageLayoutWidget": [
     "title",
   ],
+  "permissionFlag": [
+    "label",
+    "description",
+  ],
   "settingsMenuItem": [
     "title",
   ],

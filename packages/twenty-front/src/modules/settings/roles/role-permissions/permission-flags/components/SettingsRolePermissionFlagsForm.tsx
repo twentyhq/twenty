@@ -1,6 +1,7 @@
 import { SettingsRoleSubPageLayout } from '@/settings/roles/components/SettingsRoleSubPageLayout';
 import { SettingsRolePermissionFlagsTable } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTable';
-import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
+import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
+import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { styled } from '@linaria/react';
@@ -21,7 +22,8 @@ type SettingsRolePermissionFlagsFormProps = {
   icon: ReactNode;
   description: string;
   accessSwitches?: ReactNode;
-  permissions: SettingsRolePermissionsSettingPermission[];
+  applicationId: string | undefined;
+  permissionType?: string;
   access: ApplicationAccess;
   children?: ReactNode;
 };
@@ -32,7 +34,8 @@ export const SettingsRolePermissionFlagsForm = ({
   icon,
   description,
   accessSwitches,
-  permissions,
+  applicationId,
+  permissionType,
   access,
   children,
 }: SettingsRolePermissionFlagsFormProps) => {
@@ -40,6 +43,12 @@ export const SettingsRolePermissionFlagsForm = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
+  const permissions = getRolePermissionFlags({
+    permissionFlags: useSettingsPermissionFlags(),
+    role: settingsDraftRole,
+    applicationId,
+    permissionType,
+  });
 
   return (
     <SettingsRoleSubPageLayout roleId={roleId} title={title} icon={icon}>

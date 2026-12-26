@@ -8,7 +8,6 @@ import {
 
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { isRoleLimitedOAuthClient } from 'src/engine/core-modules/application/utils/is-role-limited-oauth-client.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import {
@@ -117,26 +116,18 @@ export class LogicFunctionToolProvider implements ToolProvider {
       flatObjectMetadataMaps.byUniversalIdentifier[objectUniversalIdentifier]
         ?.labelSingular;
 
-    const reachableLogicFunctionsWithSchema = Object.values(
-      flatLogicFunctionMaps.byUniversalIdentifier,
-    ).filter(
-      (fn): fn is FlatLogicFunction =>
-        isDefined(fn) &&
-        isDefined(fn.toolTriggerSettings) &&
-        fn.deletedAt === null &&
-        canCallerReachApplication({
-          callingApplication: context.application,
-          applicationId: fn.applicationId,
-          operation: 'trigger',
-          workspaceCustomApplicationId:
-            authContext.workspace.workspaceCustomApplicationId,
-        }),
-    );
-
     const logicFunctionsWithSchema =
-      await this.logicFunctionPermissionService.findGrantedLogicFunctions({
+      await this.logicFunctionPermissionService.findInvokableLogicFunctions({
         authContext,
-        flatLogicFunctions: reachableLogicFunctionsWithSchema,
+        callingApplication: context.application,
+        flatLogicFunctions: Object.values(
+          flatLogicFunctionMaps.byUniversalIdentifier,
+        ).filter(
+          (fn): fn is FlatLogicFunction =>
+            isDefined(fn) &&
+            isDefined(fn.toolTriggerSettings) &&
+            fn.deletedAt === null,
+        ),
       });
 
     const descriptors: (ToolIndexEntry | ToolDescriptor)[] = [];

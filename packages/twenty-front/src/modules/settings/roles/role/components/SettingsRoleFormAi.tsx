@@ -1,7 +1,9 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
 import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
-import { useTwentyRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyRolePermissionFlagConfig';
+import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
+import { useTwentyStandardApplicationId } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyStandardApplicationId';
+import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
 import { getPermissionApplications } from '@/applications/utils/getPermissionApplications';
 import { buildRoleSettingsFormAiIntegration } from '@/settings/roles/role/utils/buildRoleSettingsFormAiIntegration';
 import { getNewRoleWithUpdate } from '@/settings/roles/role/utils/getNewRoleWithUpdate';
@@ -46,16 +48,23 @@ export const SettingsRoleFormAi = ({
     objectMetadataItemsThatCanHavePermission,
     advancedObjectMetadataItems,
   } = useObjectMetadataItemsThatCanHavePermission();
-  const twentyPermissionFlags =
-    useTwentyRolePermissionFlagConfig(settingsDraftRole);
+  const permissionFlags = useSettingsPermissionFlags();
+  const twentyStandardApplicationId = useTwentyStandardApplicationId();
+  const getTwentyPermissionFlags = (permissionType: string) =>
+    getRolePermissionFlags({
+      permissionFlags,
+      role: settingsDraftRole,
+      applicationId: twentyStandardApplicationId,
+      permissionType,
+    });
 
   return (
     <SettingsFormAi
       integration={buildRoleSettingsFormAiIntegration({
         role: settingsDraftRole,
         isNewRole: isCreateMode,
-        settingsPagePermissionFlags: twentyPermissionFlags.settings,
-        actionPermissionFlags: twentyPermissionFlags.tool,
+        settingsPagePermissionFlags: getTwentyPermissionFlags('settings'),
+        actionPermissionFlags: getTwentyPermissionFlags('tool'),
         applications: getPermissionApplications(currentWorkspace),
         objectMetadataItems: objectMetadataItemsThatCanHavePermission,
         isAiChatInboxEnabled,

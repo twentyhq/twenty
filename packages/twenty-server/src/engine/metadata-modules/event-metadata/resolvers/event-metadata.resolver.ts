@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
@@ -52,7 +52,7 @@ export class EventMetadataResolver {
     return Object.values(flatEventMetadataMaps.byUniversalIdentifier)
       .filter(isDefined)
       .filter((flatEventMetadata) =>
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication,
           applicationId: flatEventMetadata.applicationId,
           operation: 'read',

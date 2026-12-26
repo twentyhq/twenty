@@ -29,7 +29,7 @@ const buildAgentPersona = (
   promptCacheKey: 'agent-id',
   permissions: {
     scope: null,
-    explicitObjectGrants: { objectPermissions: [] },
+    explicitObjectGrants: {},
   },
 });
 
