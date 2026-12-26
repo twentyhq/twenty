@@ -1,6 +1,6 @@
-import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
+import { findSimilarNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-names.util';
 
-describe('findSimilarToolNames', () => {
+describe('findSimilarNames', () => {
   const catalog = [
     'find_many_people',
     'find_one_person',
@@ -11,30 +11,30 @@ describe('findSimilarToolNames', () => {
   ];
 
   it('ranks the plural variant first for a singular group_by name', () => {
-    const suggestions = findSimilarToolNames('group_by_person', catalog);
+    const suggestions = findSimilarNames('group_by_person', catalog);
 
     expect(suggestions).toContain('group_by_people');
     expect(suggestions[0]).toBe('group_by_people');
   });
 
   it('ranks the plural variant first for a singular find_many name', () => {
-    const suggestions = findSimilarToolNames('find_many_person', catalog);
+    const suggestions = findSimilarNames('find_many_person', catalog);
 
     expect(suggestions[0]).toBe('find_many_people');
   });
 
   it('ranks the closest candidate first for a typo', () => {
-    expect(findSimilarToolNames('group_by_peple', catalog)[0]).toBe(
+    expect(findSimilarNames('group_by_peple', catalog)[0]).toBe(
       'group_by_people',
     );
   });
 
   it('returns an empty array when nothing is close enough', () => {
-    expect(findSimilarToolNames('send_email', catalog)).toEqual([]);
+    expect(findSimilarNames('send_email', catalog)).toEqual([]);
   });
 
   it('never suggests an exact match', () => {
-    expect(findSimilarToolNames('group_by_people', catalog)).not.toContain(
+    expect(findSimilarNames('group_by_people', catalog)).not.toContain(
       'group_by_people',
     );
   });
@@ -49,11 +49,11 @@ describe('findSimilarToolNames', () => {
     ];
 
     expect(
-      findSimilarToolNames('find_many_opportunites', manyCandidates),
+      findSimilarNames('find_many_opportunites', manyCandidates),
     ).toHaveLength(3);
   });
 
   it('handles an empty catalog', () => {
-    expect(findSimilarToolNames('group_by_person', [])).toEqual([]);
+    expect(findSimilarNames('group_by_person', [])).toEqual([]);
   });
 });

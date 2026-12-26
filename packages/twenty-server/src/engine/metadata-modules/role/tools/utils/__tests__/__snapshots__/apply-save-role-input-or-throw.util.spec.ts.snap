@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`applySaveRoleInputOrThrow should list every problem at once, with where it is and how to fix it 1`] = `
+"Nothing was changed. Fix these 10 problems and call save_role again:
+- objects[0].objectName: no object is named "compny". Did you mean "company"?
+- objects[1].fields[0].fieldName: person has no field named "jobTitel". Did you mean "jobTitle"?
+- objects[1].fields[1].fieldName: person has no field named "city". list_fields lists the fields of person.
+- objects[1].fields[2].fieldName: person has no field named "city". list_fields lists the fields of person.
+- objects[1].fields: "city" is listed twice.
+- objects[2].rules[0].id: this role has no rule 40000000-0000-4000-8000-000000000001 on opportunity. It has none. Leave id out to add a rule.
+- objects[2].rules[0]: the rule gives no access. Set at least canReadRecords to true.
+- objects[2].rules[0].predicates[0].predicateGroupId: no group "missing" is listed before it in predicateGroups of this rule.
+- permissionFlags[0].key: no permission flag has the key "WORKFLOW". Keys: AI, AI_SETTINGS, API_KEYS_AND_WEBHOOKS, APPLICATIONS, BILLING, CODE_INTERPRETER_TOOL, CONNECTED_ACCOUNTS, CREATE_CALENDAR_EVENT_TOOL, DATA_MODEL, DOWNLOAD_FILE, EXPORT_CSV, HTTP_REQUEST_TOOL, IMPERSONATE, IMPORT_CSV, LAYOUTS, MARKETPLACE_APPS, PROFILE_INFORMATION, READ_PRIVATE_CHANNELS, ROLES, SECURITY, SEND_EMAIL_TOOL, SSO_BYPASS, UPLOAD_FILE, VIEWS, WORKFLOWS, WORKSPACE, WORKSPACE_MEMBERS.
+- applications[0].applicationName: no installed app is named "Exaa". Installed apps: "Exa", "People Data Labs"."
+`;

@@ -188,7 +188,7 @@ export class RoleService {
     roleId: string;
     workspaceId: string;
   }): Promise<RoleManifest> {
-    const { flatRoleMaps, ...flatEntityMaps } =
+    const flatEntityMaps =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
@@ -208,7 +208,7 @@ export class RoleService {
     return fromFlatRoleToRoleManifest({
       flatRole: findFlatEntityByIdInFlatEntityMapsOrThrow({
         flatEntityId: roleId,
-        flatEntityMaps: flatRoleMaps,
+        flatEntityMaps: flatEntityMaps.flatRoleMaps,
       }),
       flatEntityMaps,
       hasRowLevelPermissionFeature:
@@ -425,6 +425,7 @@ export class RoleService {
 
     validateRoleDocumentOrThrow({
       roleManifest,
+      flatObjectMetadataMaps: dependencyFlatEntityMaps.flatObjectMetadataMaps,
       flatFieldMetadataMaps: dependencyFlatEntityMaps.flatFieldMetadataMaps,
     });
 

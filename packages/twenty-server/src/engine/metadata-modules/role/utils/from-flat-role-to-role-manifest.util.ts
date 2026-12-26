@@ -4,153 +4,86 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { fromFlatFieldPermissionToFieldRestriction } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-field-permission-to-field-restriction.util';
 import { fromFlatObjectPermissionToObjectRecordsPermissionsManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-object-permission-to-object-records-permissions-manifest.util';
 import { fromFlatRoleToLegacyCompliantRoleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-role-to-legacy-compliant-role-manifest.util';
+import { fromFlatRowLevelPermissionPredicateGroupToLegacyRowLevelPermissionPredicateGroupManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-group-to-legacy-row-level-permission-predicate-group-manifest.util';
+import { fromFlatRowLevelPermissionPredicateToLegacyRowLevelPermissionPredicateManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-to-legacy-row-level-permission-predicate-manifest.util';
 import { fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-rule-to-row-level-permission-rule-manifest.util';
 import { buildObjectRecordsPermissionsManifests } from 'src/engine/core-modules/application/application-manifest/utils/build-object-records-permissions-manifests.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
-import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { fromFlatRoleApplicationToApplicationPermissionGrant } from 'src/engine/metadata-modules/flat-role-application/utils/from-flat-role-application-to-application-permission-grant.util';
+import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { type RoleDocumentFlatEntityMapsKey } from 'src/engine/metadata-modules/role/types/role-document-flat-entity-maps.type';
+import { findRoleUniversalFlatEntityMaps } from 'src/engine/metadata-modules/role/utils/find-role-universal-flat-entity-maps.util';
 
-const filterAndSortByPosition = <
-  TPositioned extends {
-    deletedAt: string | null;
-    positionInRowLevelPermissionPredicateGroup: number | null;
-  },
->(
-  positionedEntities: TPositioned[],
-): TPositioned[] =>
-  positionedEntities
-    .filter(({ deletedAt }) => !isDefined(deletedAt))
-    .sort(
-      (left, right) =>
-        (left.positionInRowLevelPermissionPredicateGroup ?? 0) -
-        (right.positionInRowLevelPermissionPredicateGroup ?? 0),
-    );
+const getFlatEntities = <TFlatEntity>(flatEntityMaps: {
+  byUniversalIdentifier: Partial<Record<string, TFlatEntity>>;
+}): TFlatEntity[] =>
+  Object.values(flatEntityMaps.byUniversalIdentifier).filter(isDefined);
 
-// The stored role as the document saveRole takes, so a client edits and sends back what it read
+const byPosition = (
+  left: { position?: number | null },
+  right: { position?: number | null },
+) => (left.position ?? 0) - (right.position ?? 0);
+
+// The document saveRole takes, so a stored role can be read, changed and saved back
 export const fromFlatRoleToRoleManifest = ({
   flatRole,
   flatEntityMaps,
   hasRowLevelPermissionFeature,
 }: {
   flatRole: FlatRole;
-  flatEntityMaps: Pick<
-    AllFlatEntityMaps,
-    | 'flatObjectPermissionMaps'
-    | 'flatFieldPermissionMaps'
-    | 'flatRowLevelPermissionRuleMaps'
-    | 'flatRowLevelPermissionPredicateGroupMaps'
-    | 'flatRowLevelPermissionPredicateMaps'
-    | 'flatRolePermissionFlagMaps'
-    | 'flatRoleApplicationMaps'
-  >;
+  flatEntityMaps: Pick<AllFlatEntityMaps, RoleDocumentFlatEntityMapsKey>;
   hasRowLevelPermissionFeature: boolean;
 }): RoleManifest => {
-  const flatPredicateGroups = filterAndSortByPosition(
-    findManyFlatEntityByIdInFlatEntityMaps({
-      flatEntityIds: flatRole.rowLevelPermissionPredicateGroupIds,
-      flatEntityMaps: flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,
-    }),
-  );
-  const flatPredicates = filterAndSortByPosition(
-    findManyFlatEntityByIdInFlatEntityMaps({
-      flatEntityIds: flatRole.rowLevelPermissionPredicateIds,
-      flatEntityMaps: flatEntityMaps.flatRowLevelPermissionPredicateMaps,
-    }),
-  );
+  const stored = findRoleUniversalFlatEntityMaps({ flatRole, flatEntityMaps });
 
   const { rules } = nestRowLevelPermissionRuleManifests({
-    rules: findManyFlatEntityByIdInFlatEntityMaps({
-      flatEntityIds: flatRole.rowLevelPermissionRuleIds,
-      flatEntityMaps: flatEntityMaps.flatRowLevelPermissionRuleMaps,
-    }).map((flatRowLevelPermissionRule) =>
-      fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest({
-        flatRowLevelPermissionRule,
-      }),
-    ),
-    predicateGroups: flatPredicateGroups.map((flatPredicateGroup) => ({
-      universalIdentifier: flatPredicateGroup.universalIdentifier,
-      objectUniversalIdentifier:
-        flatPredicateGroup.objectMetadataUniversalIdentifier,
-      parentPredicateGroupUniversalIdentifier:
-        flatPredicateGroup.parentRowLevelPermissionPredicateGroupUniversalIdentifier,
-      rowLevelPermissionRuleUniversalIdentifier:
-        flatPredicateGroup.rowLevelPermissionRuleUniversalIdentifier,
-      logicalOperator: flatPredicateGroup.logicalOperator,
-      position: flatPredicateGroup.positionInRowLevelPermissionPredicateGroup,
-    })),
-    predicates: flatPredicates.map((flatPredicate) => ({
-      universalIdentifier: flatPredicate.universalIdentifier,
-      objectUniversalIdentifier:
-        flatPredicate.objectMetadataUniversalIdentifier,
-      predicateGroupUniversalIdentifier:
-        flatPredicate.rowLevelPermissionPredicateGroupUniversalIdentifier,
-      rowLevelPermissionRuleUniversalIdentifier:
-        flatPredicate.rowLevelPermissionRuleUniversalIdentifier,
-      fieldUniversalIdentifier: flatPredicate.fieldMetadataUniversalIdentifier,
-      relationFieldUniversalIdentifier:
-        flatPredicate.relationFieldMetadataUniversalIdentifier,
-      operand: flatPredicate.operand,
-      value: flatPredicate.value,
-      subFieldName: flatPredicate.subFieldName,
-      workspaceMemberFieldUniversalIdentifier:
-        flatPredicate.workspaceMemberFieldMetadataUniversalIdentifier,
-      workspaceMemberSubFieldName: flatPredicate.workspaceMemberSubFieldName,
-      workspaceMemberRelationFieldUniversalIdentifier:
-        flatPredicate.workspaceMemberRelationFieldMetadataUniversalIdentifier,
-      workspaceMemberRelationFilterFieldUniversalIdentifier:
-        flatPredicate.workspaceMemberRelationFilterFieldMetadataUniversalIdentifier,
-      workspaceMemberRelationFilterValues:
-        flatPredicate.workspaceMemberRelationFilterValues,
-      position: flatPredicate.positionInRowLevelPermissionPredicateGroup,
-    })),
-  });
-
-  const fieldRestrictions = findManyFlatEntityByIdInFlatEntityMaps({
-    flatEntityIds: flatRole.fieldPermissionIds,
-    flatEntityMaps: flatEntityMaps.flatFieldPermissionMaps,
-  })
-    .filter(
-      ({
-        rowLevelPermissionPredicateGroupUniversalIdentifier,
-        rowLevelPermissionRuleUniversalIdentifier,
-      }) =>
-        !isDefined(rowLevelPermissionPredicateGroupUniversalIdentifier) ||
-        (hasRowLevelPermissionFeature &&
-          isDefined(rowLevelPermissionRuleUniversalIdentifier)),
+    rules: hasRowLevelPermissionFeature
+      ? getFlatEntities(stored.flatRowLevelPermissionRuleMaps).map(
+          (flatRowLevelPermissionRule) =>
+            fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest({
+              flatRowLevelPermissionRule,
+            }),
+        )
+      : [],
+    predicateGroups: getFlatEntities(
+      stored.flatRowLevelPermissionPredicateGroupMaps,
     )
-    .map((flatFieldPermission) => ({
-      universalIdentifier: flatFieldPermission.universalIdentifier,
-      applicationUniversalIdentifier:
-        flatFieldPermission.applicationUniversalIdentifier,
-      roleUniversalIdentifier: flatFieldPermission.roleUniversalIdentifier,
-      objectUniversalIdentifier:
-        flatFieldPermission.objectMetadataUniversalIdentifier,
-      fieldUniversalIdentifier:
-        flatFieldPermission.fieldMetadataUniversalIdentifier,
-      rowLevelPermissionRuleUniversalIdentifier:
-        flatFieldPermission.rowLevelPermissionRuleUniversalIdentifier,
-      canReadFieldValue: flatFieldPermission.canReadFieldValue ?? null,
-      canUpdateFieldValue: flatFieldPermission.canUpdateFieldValue ?? null,
-    }));
+      .filter(({ deletedAt }) => !isDefined(deletedAt))
+      .map((flatRowLevelPermissionPredicateGroup) => ({
+        ...fromFlatRowLevelPermissionPredicateGroupToLegacyRowLevelPermissionPredicateGroupManifest(
+          { flatRowLevelPermissionPredicateGroup },
+        ),
+        rowLevelPermissionRuleUniversalIdentifier:
+          flatRowLevelPermissionPredicateGroup.rowLevelPermissionRuleUniversalIdentifier,
+      }))
+      .sort(byPosition),
+    predicates: getFlatEntities(stored.flatRowLevelPermissionPredicateMaps)
+      .filter(({ deletedAt }) => !isDefined(deletedAt))
+      .map((flatRowLevelPermissionPredicate) => ({
+        ...fromFlatRowLevelPermissionPredicateToLegacyRowLevelPermissionPredicateManifest(
+          { flatRowLevelPermissionPredicate },
+        ),
+        rowLevelPermissionRuleUniversalIdentifier:
+          flatRowLevelPermissionPredicate.rowLevelPermissionRuleUniversalIdentifier,
+      }))
+      .sort(byPosition),
+  });
 
   const roleManifest = fromFlatRoleToLegacyCompliantRoleManifest({
     flatRole,
     children: {
-      permissionFlagUniversalIdentifiers:
-        findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: flatRole.rolePermissionFlagIds,
-          flatEntityMaps: flatEntityMaps.flatRolePermissionFlagMaps,
-        }).map(
-          ({ permissionFlagUniversalIdentifier }) =>
-            permissionFlagUniversalIdentifier,
-        ),
-      applicationPermissions: findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: flatRole.roleApplicationIds,
-        flatEntityMaps: flatEntityMaps.flatRoleApplicationMaps,
-      }).map((flatRoleApplication) =>
+      permissionFlagUniversalIdentifiers: getFlatEntities(
+        stored.flatRolePermissionFlagMaps,
+      ).map(
+        ({ permissionFlagUniversalIdentifier }) =>
+          permissionFlagUniversalIdentifier,
+      ),
+      applicationPermissions: getFlatEntities(
+        stored.flatRoleApplicationMaps,
+      ).map((flatRoleApplication) =>
         fromFlatRoleApplicationToApplicationPermissionGrant({
           flatRoleApplication,
         }),
@@ -162,19 +95,50 @@ export const fromFlatRoleToRoleManifest = ({
     ...roleManifest,
     recordsPermissions: {
       ...roleManifest.recordsPermissions,
+      // saveRole finds stored rows by object and field, and a declared identifier would keep an emptied row
       objects: buildObjectRecordsPermissionsManifests({
-        allRecordsPermissions: findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: flatRole.objectPermissionIds,
-          flatEntityMaps: flatEntityMaps.flatObjectPermissionMaps,
-        }).map((flatObjectPermission) =>
+        allRecordsPermissions: getFlatEntities(
+          stored.flatObjectPermissionMaps,
+        ).map((flatObjectPermission) =>
           fromFlatObjectPermissionToObjectRecordsPermissionsManifest({
             flatObjectPermission,
           }),
         ),
-        // saveRole keeps the stored rules and rejects declared ones without the feature
-        rowLevelPermissionRules: hasRowLevelPermissionFeature ? rules : [],
-        fieldRestrictions,
-      }),
+        rowLevelPermissionRules: rules,
+        fieldRestrictions: getFlatEntities(stored.flatFieldPermissionMaps)
+          // Without its rule, a rule's restriction would hide the field on every record
+          .filter(
+            ({
+              rowLevelPermissionPredicateGroupUniversalIdentifier,
+              rowLevelPermissionRuleUniversalIdentifier,
+            }) =>
+              !isDefined(rowLevelPermissionPredicateGroupUniversalIdentifier) ||
+              (hasRowLevelPermissionFeature &&
+                isDefined(rowLevelPermissionRuleUniversalIdentifier)),
+          )
+          .map((flatFieldPermission) =>
+            fromFlatFieldPermissionToFieldRestriction({ flatFieldPermission }),
+          ),
+      }).map(
+        ({
+          universalIdentifier: _universalIdentifier,
+          fieldPermissionIdentifiers: _fieldPermissionIdentifiers,
+          rowLevelRecordsPermissions,
+          ...objectRecordsPermissions
+        }) => ({
+          ...objectRecordsPermissions,
+          ...(isDefined(rowLevelRecordsPermissions)
+            ? {
+                rowLevelRecordsPermissions: rowLevelRecordsPermissions.map(
+                  ({
+                    fieldPermissionIdentifiers: _ruleFieldPermissionIdentifiers,
+                    ...rule
+                  }) => rule,
+                ),
+              }
+            : {}),
+        }),
+      ),
     },
   };
 };

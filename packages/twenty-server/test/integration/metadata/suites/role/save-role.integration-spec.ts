@@ -222,25 +222,16 @@ describe('saveRole', () => {
                   universalIdentifier: v4(),
                   logicalOperator:
                     RowLevelPermissionPredicateGroupLogicalOperator.OR,
-                  position: null,
                   predicates: [
                     {
                       universalIdentifier: v4(),
                       fieldUniversalIdentifier:
                         STANDARD_OBJECTS.company.fields.accountOwner
                           .universalIdentifier,
-                      relationFieldUniversalIdentifier: null,
                       operand: RowLevelPermissionPredicateOperand.IS,
-                      value: null,
-                      subFieldName: null,
                       workspaceMemberFieldUniversalIdentifier:
                         STANDARD_OBJECTS.workspaceMember.fields.id
                           .universalIdentifier,
-                      workspaceMemberSubFieldName: null,
-                      workspaceMemberRelationFieldUniversalIdentifier: null,
-                      workspaceMemberRelationFilterFieldUniversalIdentifier:
-                        null,
-                      workspaceMemberRelationFilterValues: null,
                       position: 0,
                     },
                   ],
@@ -331,7 +322,7 @@ describe('saveRole', () => {
     });
 
     expect(errors?.[0]?.message).toBe(
-      PermissionsExceptionMessage.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT,
+      `${PermissionsExceptionMessage.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT}: company`,
     );
   });
 

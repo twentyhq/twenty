@@ -17,12 +17,7 @@ const toFlatEntityMaps = <TFlatEntity extends { universalIdentifier: string }>(
       flatEntity,
     ]),
   ),
-  universalIdentifierById: Object.fromEntries(
-    flatEntities.map(({ universalIdentifier }) => [
-      `${universalIdentifier}-id`,
-      universalIdentifier,
-    ]),
-  ),
+  universalIdentifierById: {},
   universalIdentifiersByApplicationId: {},
 });
 
@@ -32,13 +27,21 @@ const FLAT_ROLE = {
   description: null,
   icon: null,
   canReadAllObjectRecords: true,
-  objectPermissionIds: [],
-  fieldPermissionIds: ['object-field-id', 'rule-field-id', 'legacy-field-id'],
-  rowLevelPermissionRuleIds: ['rule-id'],
-  rowLevelPermissionPredicateGroupIds: ['group-id'],
-  rowLevelPermissionPredicateIds: ['second-id', 'first-id', 'deleted-id'],
-  rolePermissionFlagIds: ['role-flag-id'],
-  roleApplicationIds: ['role-application-id'],
+  objectPermissionUniversalIdentifiers: [],
+  fieldPermissionUniversalIdentifiers: [
+    'object-field',
+    'rule-field',
+    'legacy-field',
+  ],
+  rowLevelPermissionRuleUniversalIdentifiers: ['rule'],
+  rowLevelPermissionPredicateGroupUniversalIdentifiers: ['group'],
+  rowLevelPermissionPredicateUniversalIdentifiers: [
+    'second',
+    'first',
+    'deleted',
+  ],
+  rolePermissionFlagUniversalIdentifiers: ['role-flag'],
+  roleApplicationUniversalIdentifiers: ['role-application'],
 } as unknown as FlatRole;
 
 const buildFlatPredicate = (
@@ -189,6 +192,18 @@ describe('fromFlatRoleToRoleManifest', () => {
         ],
       },
     });
+  });
+
+  it('leaves out the identifiers of stored rows, which saveRole finds by itself', () => {
+    const roleManifest = fromFlatRoleToRoleManifest({
+      flatRole: FLAT_ROLE,
+      flatEntityMaps: FLAT_ENTITY_MAPS,
+      hasRowLevelPermissionFeature: true,
+    });
+
+    expect(JSON.stringify(roleManifest)).not.toContain(
+      'fieldPermissionIdentifiers',
+    );
   });
 
   it('does not hide a field on the whole object when only a condition group without a rule hides it', () => {
