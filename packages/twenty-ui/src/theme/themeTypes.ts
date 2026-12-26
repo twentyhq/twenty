@@ -1,6 +1,14 @@
 // Generated from design-tokens by scripts/generateThemeTokens.ts.
 // Do not edit manually. Regenerate with: npx nx generateTokens twenty-ui.
 export type ThemeType = {
+  control: {
+    height: {
+      xs: string;
+      sm: string;
+      md: string;
+      lg: string;
+    };
+  };
   icon: {
     size: {
       sm: number;
@@ -110,7 +118,20 @@ export type ThemeType = {
   clickableElementBackgroundTransition: string;
   lastLayerZIndex: number;
   buttons: {
+    height: {
+      xs: string;
+      sm: string;
+      md: string;
+    };
     secondaryTextColor: string;
+  };
+  input: {
+    height: {
+      xs: string;
+      sm: string;
+      md: string;
+      lg: string;
+    };
   };
   accent: {
     primary: string;

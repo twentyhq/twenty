@@ -1,6 +1,14 @@
 // Generated from design-tokens by scripts/generateThemeTokens.ts.
 // Do not edit manually. Regenerate with: npx nx generateTokens twenty-ui.
 export const themeCssVariables = {
+  control: {
+    height: {
+      xs: 'var(--t-control-height-xs)',
+      sm: 'var(--t-control-height-sm)',
+      md: 'var(--t-control-height-md)',
+      lg: 'var(--t-control-height-lg)',
+    },
+  },
   icon: {
     size: {
       sm: 'var(--t-icon-size-sm)',
@@ -111,7 +119,20 @@ export const themeCssVariables = {
     'var(--t-clickable-element-background-transition)',
   lastLayerZIndex: 'var(--t-last-layer-z-index)',
   buttons: {
+    height: {
+      xs: 'var(--t-buttons-height-xs)',
+      sm: 'var(--t-buttons-height-sm)',
+      md: 'var(--t-buttons-height-md)',
+    },
     secondaryTextColor: 'var(--t-buttons-secondary-text-color)',
+  },
+  input: {
+    height: {
+      xs: 'var(--t-input-height-xs)',
+      sm: 'var(--t-input-height-sm)',
+      md: 'var(--t-input-height-md)',
+      lg: 'var(--t-input-height-lg)',
+    },
   },
   accent: {
     primary: 'var(--t-accent-primary)',
