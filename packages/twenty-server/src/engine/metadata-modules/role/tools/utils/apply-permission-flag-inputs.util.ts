@@ -18,10 +18,10 @@ export const applyPermissionFlagInputs = ({
   const permissionFlagIdentifiers = new Set(storedPermissionFlagIdentifiers);
 
   permissionFlagInputs.forEach(({ key, isGranted }, index) => {
-    const permissionFlag = nameResolver.findPermissionFlag(
-      `permissionFlags[${index}].key`,
+    const permissionFlag = nameResolver.findPermissionFlag({
+      path: `permissionFlags[${index}].key`,
       key,
-    );
+    });
 
     if (!isDefined(permissionFlag)) {
       return;
@@ -33,10 +33,10 @@ export const applyPermissionFlagInputs = ({
       permissionFlagIdentifiers.delete(permissionFlag.universalIdentifier);
     }
   });
-  problems.reportRepeated(
-    'permissionFlags',
-    permissionFlagInputs.map(({ key }) => key),
-  );
+  problems.reportRepeated({
+    path: 'permissionFlags',
+    names: permissionFlagInputs.map(({ key }) => key),
+  });
 
   return [...permissionFlagIdentifiers];
 };

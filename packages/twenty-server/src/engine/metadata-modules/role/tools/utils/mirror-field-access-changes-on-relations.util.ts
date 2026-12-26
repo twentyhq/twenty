@@ -12,6 +12,26 @@ export type FieldAccessChange = SaveRoleFieldInput & {
   objectUniversalIdentifier: string;
 };
 
+const findInverseField = ({
+  flatFieldMetadata: {
+    type,
+    relationTargetFieldMetadataUniversalIdentifier: inverseFieldIdentifier,
+  },
+  flatFieldMetadataMaps,
+}: {
+  flatFieldMetadata: FlatFieldMetadata;
+  flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
+}): FlatFieldMetadata | undefined => {
+  if (
+    type !== FieldMetadataType.RELATION ||
+    !isDefined(inverseFieldIdentifier)
+  ) {
+    return undefined;
+  }
+
+  return flatFieldMetadataMaps.byUniversalIdentifier[inverseFieldIdentifier];
+};
+
 // Both sides of a relation show the same link, so they get the same access
 export const mirrorFieldAccessChangesOnRelations = ({
   fieldAccessChanges,
@@ -31,15 +51,10 @@ export const mirrorFieldAccessChangesOnRelations = ({
 
   for (const change of fieldAccessChanges) {
     const { flatFieldMetadata, access, path } = change;
-    const inverseField =
-      flatFieldMetadata.type === FieldMetadataType.RELATION &&
-      isDefined(
-        flatFieldMetadata.relationTargetFieldMetadataUniversalIdentifier,
-      )
-        ? flatFieldMetadataMaps.byUniversalIdentifier[
-            flatFieldMetadata.relationTargetFieldMetadataUniversalIdentifier
-          ]
-        : undefined;
+    const inverseField = findInverseField({
+      flatFieldMetadata,
+      flatFieldMetadataMaps,
+    });
 
     if (!isDefined(inverseField)) {
       continue;
@@ -50,10 +65,10 @@ export const mirrorFieldAccessChangesOnRelations = ({
     );
 
     if (isDefined(inverseChange) && inverseChange.access !== access) {
-      problems.report(
+      problems.report({
         path,
-        `"${change.fieldName}" and ${inverseChange.path} "${inverseChange.fieldName}" are two sides of one relation, so give them the same access.`,
-      );
+        problem: `"${change.fieldName}" and ${inverseChange.path} "${inverseChange.fieldName}" are two sides of one relation, so give them the same access.`,
+      });
     }
 
     changeByFieldIdentifier.set(inverseField.universalIdentifier, {

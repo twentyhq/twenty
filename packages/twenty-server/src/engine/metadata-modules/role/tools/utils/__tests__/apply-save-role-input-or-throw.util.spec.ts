@@ -64,7 +64,13 @@ const NEW_ROLE: RoleManifest = {
   recordsPermissions: { objects: [] },
 };
 
-const apply = (input: unknown, roleManifest: RoleManifest = NEW_ROLE) =>
+const apply = ({
+  input,
+  roleManifest = NEW_ROLE,
+}: {
+  input: unknown;
+  roleManifest?: RoleManifest;
+}) =>
   applySaveRoleInputOrThrow({
     input: saveRoleInputSchema.parse(input),
     roleManifest,
@@ -79,9 +85,9 @@ const describeRole = (roleManifest: RoleManifest) =>
     flatEntityMaps: FLAT_ENTITY_MAPS,
   });
 
-const getError = (input: unknown, roleManifest?: RoleManifest): string => {
+const getError = (input: unknown): string => {
   try {
-    apply(input, roleManifest);
+    apply({ input });
   } catch (error) {
     return (error as Error).message;
   }
@@ -90,45 +96,47 @@ const getError = (input: unknown, roleManifest?: RoleManifest): string => {
 };
 
 const FULL_ROLE = apply({
-  canReadAllRecords: true,
-  objects: [
-    {
-      objectName: 'companies',
-      canUpdateAllRecords: true,
-      fields: [
-        { fieldName: 'domainName', access: 'HIDDEN' },
-        { fieldName: 'name', access: 'READ_ONLY' },
-      ],
-    },
-    {
-      objectName: 'opportunity',
-      canReadAllRecords: false,
-      rules: [
-        {
-          canReadRecords: true,
-          canUpdateRecords: true,
-          predicates: [
-            {
-              fieldName: 'owner',
-              operand: 'IS',
-              workspaceMemberFieldName: 'id',
-              predicateGroupId: 'any',
-            },
-            {
-              fieldName: 'name',
-              operand: 'CONTAINS',
-              value: 'Public',
-              predicateGroupId: 'any',
-            },
-          ],
-          predicateGroups: [{ id: 'any', logicalOperator: 'OR' }],
-          fields: [{ fieldName: 'amount', access: 'HIDDEN' }],
-        },
-      ],
-    },
-  ],
-  permissionFlags: [{ key: 'WORKFLOWS', isGranted: true }],
-  applications: [{ applicationName: 'Exa', canAccessApplication: true }],
+  input: {
+    canReadAllRecords: true,
+    objects: [
+      {
+        objectName: 'companies',
+        canUpdateAllRecords: true,
+        fields: [
+          { fieldName: 'domainName', access: 'HIDDEN' },
+          { fieldName: 'name', access: 'READ_ONLY' },
+        ],
+      },
+      {
+        objectName: 'opportunity',
+        canReadAllRecords: false,
+        rules: [
+          {
+            canReadRecords: true,
+            canUpdateRecords: true,
+            predicates: [
+              {
+                fieldName: 'owner',
+                operand: 'IS',
+                workspaceMemberFieldName: 'id',
+                predicateGroupId: 'any',
+              },
+              {
+                fieldName: 'name',
+                operand: 'CONTAINS',
+                value: 'Public',
+                predicateGroupId: 'any',
+              },
+            ],
+            predicateGroups: [{ id: 'any', logicalOperator: 'OR' }],
+            fields: [{ fieldName: 'amount', access: 'HIDDEN' }],
+          },
+        ],
+      },
+    ],
+    permissionFlags: [{ key: 'WORKFLOWS', isGranted: true }],
+    applications: [{ applicationName: 'Exa', canAccessApplication: true }],
+  },
 });
 
 describe('applySaveRoleInputOrThrow', () => {
@@ -180,7 +188,9 @@ describe('applySaveRoleInputOrThrow', () => {
 
   it('should accept what it returned and keep the role the same', () => {
     const { isEditable: _isEditable, ...details } = describeRole(FULL_ROLE);
-    const savedAgain = describeRole(apply(details, FULL_ROLE));
+    const savedAgain = describeRole(
+      apply({ input: details, roleManifest: FULL_ROLE }),
+    );
     const withoutConditionIds = (role: typeof savedAgain) =>
       JSON.parse(
         JSON.stringify(role, (key, value) =>
@@ -199,8 +209,8 @@ describe('applySaveRoleInputOrThrow', () => {
 
   it('should keep everything that is not sent', () => {
     const { icon, ...changed } = describeRole(
-      apply(
-        {
+      apply({
+        input: {
           icon: 'IconUser',
           objects: [
             {
@@ -209,8 +219,8 @@ describe('applySaveRoleInputOrThrow', () => {
             },
           ],
         },
-        FULL_ROLE,
-      ),
+        roleManifest: FULL_ROLE,
+      }),
     );
     const { objects: storedObjects, ...stored } = describeRole(FULL_ROLE);
 
@@ -224,12 +234,12 @@ describe('applySaveRoleInputOrThrow', () => {
 
   it('should go back to the role-wide value with null', () => {
     const [company] =
-      apply(
-        {
+      apply({
+        input: {
           objects: [{ objectName: 'company', canUpdateAllRecords: null }],
         },
-        FULL_ROLE,
-      ).recordsPermissions.objects ?? [];
+        roleManifest: FULL_ROLE,
+      }).recordsPermissions.objects ?? [];
 
     expect(company.canUpdateAllRecords).toBeUndefined();
     expect(company.canCreateAllRecords).toBeUndefined();
@@ -237,7 +247,10 @@ describe('applySaveRoleInputOrThrow', () => {
 
   it('should delete the rules left out of rules, and only them', () => {
     const cleared = describeRole(
-      apply({ objects: [{ objectName: 'opportunity', rules: [] }] }, FULL_ROLE),
+      apply({
+        input: { objects: [{ objectName: 'opportunity', rules: [] }] },
+        roleManifest: FULL_ROLE,
+      }),
     );
 
     expect(cleared.objects?.map(({ rules }) => rules)).toEqual([
@@ -251,12 +264,14 @@ describe('applySaveRoleInputOrThrow', () => {
     expect(
       describeRole(
         apply({
-          objects: [
-            {
-              objectName: 'person',
-              fields: [{ fieldName: 'company', access: 'HIDDEN' }],
-            },
-          ],
+          input: {
+            objects: [
+              {
+                objectName: 'person',
+                fields: [{ fieldName: 'company', access: 'HIDDEN' }],
+              },
+            ],
+          },
         }),
       ).objects,
     ).toEqual([
@@ -273,24 +288,26 @@ describe('applySaveRoleInputOrThrow', () => {
 
   it('should put every condition of a rule with fields in one group', () => {
     const [{ rowLevelRecordsPermissions }] = apply({
-      objects: [
-        {
-          objectName: 'opportunity',
-          rules: [
-            {
-              canReadRecords: true,
-              predicates: [
-                {
-                  fieldName: 'owner',
-                  operand: 'IS',
-                  workspaceMemberFieldName: 'id',
-                },
-              ],
-              fields: [{ fieldName: 'amount', access: 'READ_ONLY' }],
-            },
-          ],
-        },
-      ],
+      input: {
+        objects: [
+          {
+            objectName: 'opportunity',
+            rules: [
+              {
+                canReadRecords: true,
+                predicates: [
+                  {
+                    fieldName: 'owner',
+                    operand: 'IS',
+                    workspaceMemberFieldName: 'id',
+                  },
+                ],
+                fields: [{ fieldName: 'amount', access: 'READ_ONLY' }],
+              },
+            ],
+          },
+        ],
+      },
     }).recordsPermissions.objects;
 
     expect(rowLevelRecordsPermissions).toMatchObject([
@@ -301,8 +318,8 @@ describe('applySaveRoleInputOrThrow', () => {
   it('should block one app and remove the setting of another', () => {
     expect(
       describeRole(
-        apply(
-          {
+        apply({
+          input: {
             applications: [
               { applicationName: 'Exa', canAccessApplication: null },
               {
@@ -311,8 +328,8 @@ describe('applySaveRoleInputOrThrow', () => {
               },
             ],
           },
-          FULL_ROLE,
-        ),
+          roleManifest: FULL_ROLE,
+        }),
       ).applications,
     ).toEqual([
       {

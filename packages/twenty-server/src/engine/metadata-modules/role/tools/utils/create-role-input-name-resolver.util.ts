@@ -12,20 +12,23 @@ import { type RoleInputProblems } from 'src/engine/metadata-modules/role/tools/u
 import { type RoleToolFlatEntityMaps } from 'src/engine/metadata-modules/role/tools/types/role-tool-flat-entity-maps.type';
 
 export type RoleInputNameResolver = {
-  findObject: (
-    path: string,
-    objectName: string,
-  ) => FlatObjectMetadata | undefined;
-  findField: (
-    path: string,
-    fieldName: string,
-    flatObjectMetadata: FlatObjectMetadata,
-  ) => FlatFieldMetadata | undefined;
-  findPermissionFlag: (
-    path: string,
-    key: string,
-  ) => FlatPermissionFlag | undefined;
-  findApplication: (path: string, name: string) => FlatApplication | undefined;
+  findObject: (reference: {
+    path: string;
+    objectName: string;
+  }) => FlatObjectMetadata | undefined;
+  findField: (reference: {
+    path: string;
+    fieldName: string;
+    flatObjectMetadata: FlatObjectMetadata;
+  }) => FlatFieldMetadata | undefined;
+  findPermissionFlag: (reference: {
+    path: string;
+    key: string;
+  }) => FlatPermissionFlag | undefined;
+  findApplication: (reference: {
+    path: string;
+    name: string;
+  }) => FlatApplication | undefined;
 };
 
 const describeSimilarNames = ({
@@ -37,7 +40,7 @@ const describeSimilarNames = ({
   candidateNames: string[];
   listHint: string;
 }) => {
-  const similarNames = findSimilarNames(name, candidateNames);
+  const similarNames = findSimilarNames({ name, candidateNames });
 
   return isNonEmptyArray(similarNames)
     ? `Did you mean ${similarNames.map((similarName) => `"${similarName}"`).join(' or ')}?`
@@ -54,9 +57,9 @@ export const createRoleInputNameResolver = ({
   problems,
 }: {
   flatEntityMaps: RoleToolFlatEntityMaps;
-  problems: RoleInputProblems;
+  problems: Pick<RoleInputProblems, 'report'>;
 }): RoleInputNameResolver => ({
-  findObject: (path, objectName) => {
+  findObject: ({ path, objectName }) => {
     const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId:
         getObjectMetadataIdByName({ flatObjectMetadataMaps, objectName }) ?? '',
@@ -64,9 +67,9 @@ export const createRoleInputNameResolver = ({
     });
 
     if (!isDefined(flatObjectMetadata)) {
-      problems.report(
+      problems.report({
         path,
-        `no object is named "${objectName}". ${describeSimilarNames({
+        problem: `no object is named "${objectName}". ${describeSimilarNames({
           name: objectName,
           candidateNames: Object.values(
             flatObjectMetadataMaps.byUniversalIdentifier,
@@ -75,12 +78,12 @@ export const createRoleInputNameResolver = ({
             .map(({ nameSingular }) => nameSingular),
           listHint: 'list_objects lists the objects.',
         })}`,
-      );
+      });
     }
 
     return flatObjectMetadata;
   },
-  findField: (path, fieldName, flatObjectMetadata) => {
+  findField: ({ path, fieldName, flatObjectMetadata }) => {
     const flatFieldMetadatas = getFlatFieldsFromFlatObjectMetadata(
       flatObjectMetadata,
       flatFieldMetadataMaps,
@@ -90,21 +93,21 @@ export const createRoleInputNameResolver = ({
     );
 
     if (!isDefined(flatFieldMetadata)) {
-      problems.report(
+      problems.report({
         path,
-        `${flatObjectMetadata.nameSingular} has no field named "${fieldName}". ${describeSimilarNames(
+        problem: `${flatObjectMetadata.nameSingular} has no field named "${fieldName}". ${describeSimilarNames(
           {
             name: fieldName,
             candidateNames: flatFieldMetadatas.map(({ name }) => name),
             listHint: `list_fields lists the fields of ${flatObjectMetadata.nameSingular}.`,
           },
         )}`,
-      );
+      });
     }
 
     return flatFieldMetadata;
   },
-  findPermissionFlag: (path, key) => {
+  findPermissionFlag: ({ path, key }) => {
     const flatPermissionFlags = Object.values(
       flatPermissionFlagMaps.byUniversalIdentifier,
     ).filter(isDefined);
@@ -113,18 +116,18 @@ export const createRoleInputNameResolver = ({
     );
 
     if (!isDefined(flatPermissionFlag)) {
-      problems.report(
+      problems.report({
         path,
-        `no permission flag has the key "${key}". Keys: ${flatPermissionFlags
+        problem: `no permission flag has the key "${key}". Keys: ${flatPermissionFlags
           .map((candidate) => candidate.key)
           .sort()
           .join(', ')}.`,
-      );
+      });
     }
 
     return flatPermissionFlag;
   },
-  findApplication: (path, name) => {
+  findApplication: ({ path, name }) => {
     const flatApplications = Object.values(flatApplicationMaps.byId).filter(
       isDefined,
     );
@@ -137,9 +140,9 @@ export const createRoleInputNameResolver = ({
       return matchingFlatApplications[0];
     }
 
-    problems.report(
+    problems.report({
       path,
-      isNonEmptyArray(matchingFlatApplications)
+      problem: isNonEmptyArray(matchingFlatApplications)
         ? `several apps are named "${name}". Use one of their universal identifiers: ${matchingFlatApplications
             .map(({ universalIdentifier }) => universalIdentifier)
             .join(', ')}.`
@@ -147,7 +150,7 @@ export const createRoleInputNameResolver = ({
             .map((candidate) => `"${candidate.name}"`)
             .sort()
             .join(', ')}.`,
-    );
+    });
 
     return undefined;
   },

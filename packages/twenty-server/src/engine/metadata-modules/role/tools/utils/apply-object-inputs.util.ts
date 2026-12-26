@@ -81,10 +81,10 @@ export const applyObjectInputs = ({
 
   objectInputs.forEach((object, objectIndex) => {
     const path = `objects[${objectIndex}]`;
-    const flatObjectMetadata = nameResolver.findObject(
-      `${path}.objectName`,
-      object.objectName,
-    );
+    const flatObjectMetadata = nameResolver.findObject({
+      path: `${path}.objectName`,
+      objectName: object.objectName,
+    });
 
     if (!isDefined(flatObjectMetadata)) {
       return;
@@ -118,11 +118,11 @@ export const applyObjectInputs = ({
 
     object.fields?.forEach((field, fieldIndex) => {
       const fieldPath = `${path}.fields[${fieldIndex}]`;
-      const flatFieldMetadata = nameResolver.findField(
-        `${fieldPath}.fieldName`,
-        field.fieldName,
+      const flatFieldMetadata = nameResolver.findField({
+        path: `${fieldPath}.fieldName`,
+        fieldName: field.fieldName,
         flatObjectMetadata,
-      );
+      });
 
       if (isDefined(flatFieldMetadata)) {
         fieldAccessChanges.push({
@@ -133,16 +133,16 @@ export const applyObjectInputs = ({
         });
       }
     });
-    problems.reportRepeated(
-      `${path}.rules`,
-      (object.rules ?? []).flatMap(({ id }) => id ?? []),
-    );
-    problems.reportRepeated(
-      `${path}.fields`,
-      (object.fields ?? []).map(({ fieldName }) => fieldName),
-    );
+    problems.reportRepeated({
+      path: `${path}.rules`,
+      names: (object.rules ?? []).flatMap(({ id }) => id ?? []),
+    });
+    problems.reportRepeated({
+      path: `${path}.fields`,
+      names: (object.fields ?? []).map(({ fieldName }) => fieldName),
+    });
   });
-  problems.reportRepeated('objects', listedObjectNames);
+  problems.reportRepeated({ path: 'objects', names: listedObjectNames });
 
   for (const {
     flatFieldMetadata: { universalIdentifier: fieldUniversalIdentifier },
