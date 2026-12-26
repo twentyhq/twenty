@@ -13,7 +13,7 @@ Roles with isEditable=false, like Admin, are managed by the system.",
       "additionalProperties": false,
       "properties": {
         "includeAssignments": {
-          "description": "Also return the workspace members, agents and API keys that have each role",
+          "description": "With roleId, also return the workspace members, agents and API keys that have the role. Without it, how many of each every role has.",
           "type": "boolean",
         },
         "roleId": {
@@ -464,7 +464,7 @@ Roles with isEditable=false, like Admin, cannot be changed.",
                 "type": "boolean",
               },
               "key": {
-                "description": "Permission flag key, e.g. "WORKFLOWS"",
+                "description": "Permission flag key. Standard keys: API_KEYS_AND_WEBHOOKS, WORKSPACE, WORKSPACE_MEMBERS, ROLES, DATA_MODEL, SECURITY, WORKFLOWS, IMPERSONATE, SSO_BYPASS, APPLICATIONS, MARKETPLACE_APPS, LAYOUTS, BILLING, AI_SETTINGS, AI, VIEWS, UPLOAD_FILE, DOWNLOAD_FILE, SEND_EMAIL_TOOL, CREATE_CALENDAR_EVENT_TOOL, HTTP_REQUEST_TOOL, CODE_INTERPRETER_TOOL, IMPORT_CSV, EXPORT_CSV, CONNECTED_ACCOUNTS, PROFILE_INFORMATION, READ_PRIVATE_CHANNELS. Apps can add their own.",
                 "type": "string",
               },
             },
