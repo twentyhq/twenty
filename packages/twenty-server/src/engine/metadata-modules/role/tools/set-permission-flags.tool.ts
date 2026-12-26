@@ -50,7 +50,16 @@ export class SetPermissionFlagsTool extends BaseTool<
     const rolePermissionFlags =
       await this.rolePermissionFlagService.upsertPermissionFlags({
         workspaceId,
-        input,
+        input: {
+          roleId: input.roleId,
+          permissionFlagUniversalIdentifiers:
+            await this.rolePermissionFlagService.findPermissionFlagUniversalIdentifiersByKeys(
+              {
+                workspaceId,
+                permissionFlagKeys: input.permissionFlagKeys,
+              },
+            ),
+        },
       });
     const { flatPermissionFlagMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(

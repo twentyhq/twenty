@@ -1,6 +1,6 @@
 import {
   type AgentResponseFormat,
-  type AiRunScope,
+  type LegacyAiRunScope,
   type ModelConfiguration,
 } from 'twenty-shared/ai';
 import { type WorkflowConversation } from 'twenty-shared/workflow';
@@ -11,7 +11,7 @@ export type StepAgentInlineConfig = {
   modelConfiguration: ModelConfiguration | null;
   responseFormat: AgentResponseFormat | null;
   // null when the agent had no role, so the step keeps having no data tools
-  scope: AiRunScope | null;
+  scope: LegacyAiRunScope | null;
 };
 
 export type StoredWorkflowStep = {

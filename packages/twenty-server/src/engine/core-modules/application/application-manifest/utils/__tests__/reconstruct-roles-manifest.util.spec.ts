@@ -222,6 +222,7 @@ const buildFlatRoleApplication = (): FlatRoleApplication =>
       applicationPermissionGrant: {
         applicationUniversalIdentifier: AUTHORIZED_APP_UID,
         canAccessApplication: true,
+        canAccessAllPermissionFlags: false,
       },
       roleUniversalIdentifier: SUPPORT_ROLE_UID,
       applicationUniversalIdentifier: APP_UID,

@@ -1,8 +1,10 @@
 import { SettingsRolePermissionsNavigationTableRow } from '@/settings/roles/role-permissions/components/SettingsRolePermissionsNavigationTableRow';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { TWENTY_ROLE_PERMISSION_FLAGS_PAGES } from '@/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages';
-import { useTwentyRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyRolePermissionFlagConfig';
+import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
+import { useTwentyStandardApplicationId } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyStandardApplicationId';
 import { getGrantedPermissionFlagCount } from '@/settings/roles/role-permissions/permission-flags/utils/getGrantedPermissionFlagCount';
+import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
 import { getRolePermissionFlagsAccessSummary } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { Table } from '@/ui/layout/table/components/Table';
@@ -34,8 +36,8 @@ export const SettingsRolePermissionsTwentySection = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
-  const twentyPermissionsByType =
-    useTwentyRolePermissionFlagConfig(settingsDraftRole);
+  const permissionFlags = useSettingsPermissionFlags();
+  const twentyStandardApplicationId = useTwentyStandardApplicationId();
 
   return (
     <Section.Root>
@@ -55,7 +57,12 @@ export const SettingsRolePermissionsTwentySection = ({
           {TWENTY_PERMISSION_TYPES.map((permissionType) => {
             const { path, label, Icon, allAccessField } =
               TWENTY_ROLE_PERMISSION_FLAGS_PAGES[permissionType];
-            const permissions = twentyPermissionsByType[permissionType];
+            const permissions = getRolePermissionFlags({
+              permissionFlags,
+              role: settingsDraftRole,
+              applicationId: twentyStandardApplicationId,
+              permissionType,
+            });
 
             return (
               <SettingsRolePermissionsNavigationTableRow

@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const {
@@ -66,11 +67,17 @@ afterEach(() => {
 describe('on-calendar-event-rescheduled', () => {
   it('should be valid and batch start time updates', () => {
     expect(onCalendarEventRescheduled.success).toBe(true);
-    expect(
-      onCalendarEventRescheduled.config.databaseEventTriggerSettings,
-    ).toEqual({
-      eventName: 'calendarEvent.updated',
-      updatedFields: ['startsAt', 'isCanceled'],
+    expect(onCalendarEventRescheduled.config.eventTriggerSettings).toEqual({
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEvent.universalIdentifier,
+      action: 'updated',
+      watchedFieldUniversalIdentifiers: [
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEvent.fields.startsAt
+          .universalIdentifier,
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEvent.fields.isCanceled
+          .universalIdentifier,
+      ],
       batchMode: true,
     });
   });

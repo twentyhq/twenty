@@ -27,7 +27,7 @@ export const SettingsRolePermissionFlagsTable = ({
     <TableBody>
       {permissions.map((permission) => (
         <SettingsRolePermissionsSettingsTableRow
-          key={permission.key}
+          key={permission.universalIdentifier}
           roleId={roleId}
           permission={permission}
           isEditable={isEditable}

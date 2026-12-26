@@ -477,8 +477,9 @@ la tua applicazione quando nessuno lo ha fatto. Non supera mai il ruolo della tu
 un'applicazione senza un ruolo predefinito non può chiamarla.
 
 Senza `scope`, la chiamata legge e non scrive alcun record. Per consentirgli di utilizzare il
-database, passa un `scope`. Utilizza le proprie proprietà (`canReadAllObjectRecords`,
-`objectPermissions`, `fieldPermissions`), non il blocco `recordsPermissions` di un ruolo:
+database, passa un `scope`. Dichiara l'accesso ai record in `recordsPermissions`, lo stesso blocco utilizzato da un ruolo.
+`canAccessAllApplications` e `applicationPermissions` (per app, tramite
+`applicationUniversalIdentifier`) selezionano le app di cui può utilizzare gli strumenti:
 
 ```ts
 const { object } = await ai.generate({
@@ -492,9 +493,11 @@ const { object } = await ai.generate({
     },
   },
   scope: {
-    objectPermissions: [
-      { objectUniversalIdentifier: OPPORTUNITY_UID, canReadObjectRecords: true },
-    ],
+    recordsPermissions: {
+      objects: [
+        { objectUniversalIdentifier: OPPORTUNITY_UID, canReadAllRecords: true },
+      ],
+    },
   },
 });
 ```

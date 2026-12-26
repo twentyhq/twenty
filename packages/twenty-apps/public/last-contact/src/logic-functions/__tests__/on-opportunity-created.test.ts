@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { queryMock, mutationMock } = vi.hoisted(() => ({
@@ -34,8 +35,11 @@ beforeEach(() => {
 describe('on-opportunity-created', () => {
   it('should batch opportunity creations', () => {
     expect(onOpportunityCreated.success).toBe(true);
-    expect(onOpportunityCreated.config.databaseEventTriggerSettings).toEqual({
-      eventName: 'opportunity.created',
+    expect(onOpportunityCreated.config.eventTriggerSettings).toEqual({
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier,
+      action: 'created',
       batchMode: true,
     });
   });

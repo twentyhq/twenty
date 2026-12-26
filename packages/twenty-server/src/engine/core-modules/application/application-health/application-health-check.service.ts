@@ -22,6 +22,7 @@ import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-m
 import { PermissionsException } from 'src/engine/permissions/permissions.exception';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
 
 @Injectable()
 export class ApplicationHealthCheckService {
@@ -66,6 +67,7 @@ export class ApplicationHealthCheckService {
 
     await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
       authContext,
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
       flatLogicFunction: findFlatEntityByIdInFlatEntityMapsOrThrow({
         flatEntityId: healthCheckLogicFunctionId,
         flatEntityMaps: flatLogicFunctionMaps,

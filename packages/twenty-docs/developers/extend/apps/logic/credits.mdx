@@ -44,10 +44,6 @@ Operations land on the workspace credit meter and its **Settings > Usage** break
 
 ## Prices
 
-<Warning>
-  Price billing is being rolled out and is off by default: until it is enabled for a workspace, the build validates `billing.prices` but the workspace is not charged.
-</Warning>
-
 A price is charged in real currency instead of credits. It is billed as a line of the workspace's own Twenty subscription, so the workspace keeps a single invoice. Prices are in US dollars only for now.
 
 ```ts src/application-config.ts
@@ -91,7 +87,9 @@ Billing starts when the install completes and stops at uninstall, prorated to th
 
 The charge is taken before the install or the new connected account goes through. If the workspace's payment method is declined, the install fails or the account is not connected, the admin is asked to update the payment method, and the rest of the workspace is unaffected.
 
-A workspace keeps the prices it installed your app with, including after it upgrades. When a new version changes, adds or removes a price, only new installations get the new prices.
+A workspace keeps the prices it installed your app with, including after it upgrades. When you change, add or remove a price, only new installations get the new prices.
+
+Your app's first version sets its prices from `billing.prices`. After that, change them in the **Config** tab of your app in the developer settings: the prices declared by later versions are ignored.
 
 Prices are not billed on a server without billing enabled, nor for an app synced from a local source with `twenty app dev`.
 

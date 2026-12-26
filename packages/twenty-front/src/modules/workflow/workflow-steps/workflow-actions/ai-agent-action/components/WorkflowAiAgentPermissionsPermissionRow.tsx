@@ -1,5 +1,5 @@
 import { PermissionIcon } from '@/settings/roles/role-permissions/object-overrides/components/PermissionIcon';
-import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { type WorkflowAiAgentCrudPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { ListItemButton } from 'twenty-ui/components/navigation';
@@ -8,8 +8,7 @@ import { IconTrash } from 'twenty-ui/icon';
 import { useLingui } from '@lingui/react/macro';
 
 type WorkflowAiAgentPermissionsPermissionRowProps = {
-  permission: {
-    key: SettingsRoleObjectPermissionKey;
+  permission: Pick<WorkflowAiAgentCrudPermission, 'key' | 'iconPermission'> & {
     label: string;
   };
   isEnabled: boolean;
@@ -36,7 +35,7 @@ export const WorkflowAiAgentPermissionsPermissionRow = ({
 
   const startIcon = (
     <PermissionIcon
-      permission={permission.key}
+      permission={permission.iconPermission}
       state={alwaysShowGranted || isEnabled ? 'granted' : 'revoked'}
     />
   );
