@@ -18,7 +18,7 @@ import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.serv
 
 const runAgentInputSchema = z.strictObject({
   agentId: z.uuid().describe('The agent to run, as returned by list_agents.'),
-  prompt: z
+  input: z
     .string()
     .min(1)
     .describe(
@@ -105,7 +105,7 @@ export class RunAgentTool extends BaseTool<typeof runAgentInputSchema> {
         authContext,
         input: {
           agentUniversalIdentifier: agent.universalIdentifier,
-          input: [{ role: 'user', content: input.prompt }],
+          input: [{ role: 'user', content: input.input }],
         },
       });
 

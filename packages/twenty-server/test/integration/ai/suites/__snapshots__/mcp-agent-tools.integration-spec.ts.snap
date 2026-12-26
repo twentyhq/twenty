@@ -371,7 +371,7 @@ To pause an agent without deleting it, set isActive to false on its triggers. Co
           "format": "uuid",
           "type": "string",
         },
-        "prompt": {
+        "input": {
           "description": "What the agent should do, with everything it needs to know: it starts with no context from this conversation.",
           "minLength": 1,
           "type": "string",
@@ -379,7 +379,7 @@ To pause an agent without deleting it, set isActive to false on its triggers. Co
       },
       "required": [
         "agentId",
-        "prompt",
+        "input",
       ],
       "type": "object",
     },

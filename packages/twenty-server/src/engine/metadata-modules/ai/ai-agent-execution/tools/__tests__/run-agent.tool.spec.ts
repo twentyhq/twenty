@@ -74,7 +74,7 @@ describe('RunAgentTool', () => {
     const { tool, run } = buildTool();
 
     const output = await tool.execute({
-      input: { agentId: AGENT_ID, prompt: 'Find three leads' },
+      input: { agentId: AGENT_ID, input: 'Find three leads' },
       context: buildContext(MEMBER_AUTH_CONTEXT),
     });
 
@@ -103,7 +103,7 @@ describe('RunAgentTool', () => {
     const { tool, run } = buildTool();
 
     await tool.execute({
-      input: { agentId: AGENT_ID, prompt: 'Find three leads' },
+      input: { agentId: AGENT_ID, input: 'Find three leads' },
       context: buildContext(API_KEY_AUTH_CONTEXT),
     });
 
@@ -129,7 +129,7 @@ describe('RunAgentTool', () => {
     });
 
     const output = await tool.execute({
-      input: { agentId: AGENT_ID, prompt: 'Find three leads' },
+      input: { agentId: AGENT_ID, input: 'Find three leads' },
       context: buildContext(MEMBER_AUTH_CONTEXT),
     });
 
@@ -155,7 +155,7 @@ describe('RunAgentTool', () => {
 
     expect(
       await tool.execute({
-        input: { agentId: AGENT_ID, prompt: 'Find three leads' },
+        input: { agentId: AGENT_ID, input: 'Find three leads' },
         context: buildContext(MEMBER_AUTH_CONTEXT),
       }),
     ).toMatchObject({ success: false, error: 'The model is unavailable' });
@@ -168,7 +168,7 @@ describe('RunAgentTool', () => {
 
     expect(
       await tool.execute({
-        input: { agentId: AGENT_ID, prompt: 'Find three leads' },
+        input: { agentId: AGENT_ID, input: 'Find three leads' },
         context: buildContext(MEMBER_AUTH_CONTEXT),
       }),
     ).toMatchObject({
@@ -184,14 +184,14 @@ describe('RunAgentTool', () => {
       await tool.execute({
         input: {
           agentId: '9d1e1c2b-7c3a-4b55-9f0e-2f3b7c8d9e10',
-          prompt: 'Find three leads',
+          input: 'Find three leads',
         },
         context: buildContext(MEMBER_AUTH_CONTEXT),
       }),
     ).toMatchObject({ success: false });
     expect(
       await tool.execute({
-        input: { agentId: AGENT_ID, prompt: 'Find three leads' },
+        input: { agentId: AGENT_ID, input: 'Find three leads' },
         context: buildContext(undefined),
       }),
     ).toMatchObject({ success: false });
@@ -203,7 +203,7 @@ describe('RunAgentTool', () => {
 
     expect(
       await tool.execute({
-        input: { agentId: AGENT_ID, prompt: 'Find three leads' },
+        input: { agentId: AGENT_ID, input: 'Find three leads' },
         context: buildContext(AGENT_RUN_AUTH_CONTEXT),
       }),
     ).toMatchObject({

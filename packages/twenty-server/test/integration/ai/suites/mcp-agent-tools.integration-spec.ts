@@ -208,7 +208,7 @@ describe('MCP agent tools (integration)', () => {
   it('refuses to run an agent that does not exist', async () => {
     const run = await executeTool('run_agent', {
       agentId: randomUUID(),
-      prompt: 'Summarise the open deals.',
+      input: 'Summarise the open deals.',
     });
 
     expect(run.success).toBe(false);
