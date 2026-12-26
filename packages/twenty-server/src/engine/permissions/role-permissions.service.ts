@@ -1,16 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
-import { RecordSharePrincipalType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
-import { resolveRecordSharePrincipalRoleIds } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-role-ids.util';
 import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
 import { type RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
-import {
-  PermissionsException,
-  PermissionsExceptionCode,
-} from 'src/engine/permissions/permissions.exception';
+import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
@@ -59,16 +54,10 @@ export class RolePermissionsService {
       ['roleIdsByTarget'],
     );
 
-    const roleIds = roleIdsByTarget.userWorkspaceId[userWorkspaceId];
-
-    if (!isNonEmptyArray(roleIds)) {
-      throw new PermissionsException(
-        `User workspace ${userWorkspaceId} has no role assigned`,
-        PermissionsExceptionCode.NO_ROLE_FOUND_FOR_USER_WORKSPACE,
-      );
-    }
-
-    return roleIds;
+    return findUserWorkspaceRoleIdsOrThrow({
+      userWorkspaceId,
+      roleIdsByTarget,
+    });
   }
 
   async findRolesByUserWorkspaceIds({
@@ -116,28 +105,5 @@ export class RolePermissionsService {
     }
 
     return rolesMap;
-  }
-
-  async findWorkspaceMemberRoleIds({
-    workspaceId,
-    workspaceMemberIds,
-  }: {
-    workspaceId: string;
-    workspaceMemberIds: string[];
-  }): Promise<string[][]> {
-    const { flatWorkspaceMemberMaps, roleIdsByTarget } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatWorkspaceMemberMaps',
-        'roleIdsByTarget',
-      ]);
-
-    return resolveRecordSharePrincipalRoleIds({
-      principals: workspaceMemberIds.map((principalId) => ({
-        principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-        principalId,
-      })),
-      flatWorkspaceMemberMaps,
-      roleIdsByTarget,
-    });
   }
 }

@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type PermissionFlagType } from 'twenty-shared/constants';
 
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { resolveUserWorkspaceIdsWithPermissionFlag } from 'src/engine/permissions/role/utils/resolve-user-workspace-ids-with-permission-flag.util';
+import { findUserWorkspaceIdsWithPermissionFlags } from 'src/engine/permissions/role/utils/find-user-workspace-ids-with-permission-flags.util';
 import { EventStreamService } from 'src/engine/subscriptions/event-stream.service';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { type EventStreamData } from 'src/engine/subscriptions/types/event-stream-data.type';
@@ -149,24 +149,20 @@ export class WorkspaceEventBroadcaster {
       return allowedUserWorkspaceIdsByPermissionFlag;
     }
 
-    const { flatRoleMaps, flatRoleTargetMaps, rolesAccess } =
+    const { roleIdsByTarget, rolesAccess } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatRoleMaps',
-        'flatRoleTargetMaps',
+        'roleIdsByTarget',
         'rolesAccess',
       ]);
 
     for (const permissionFlag of requiredPermissionFlags) {
       allowedUserWorkspaceIdsByPermissionFlag.set(
         permissionFlag,
-        new Set(
-          resolveUserWorkspaceIdsWithPermissionFlag({
-            permissionFlag,
-            flatRoleMaps,
-            rolesAccess,
-            flatRoleTargetMaps,
-          }),
-        ),
+        findUserWorkspaceIdsWithPermissionFlags({
+          permissionFlags: [permissionFlag],
+          roleIdsByTarget,
+          rolesAccess,
+        }),
       );
     }
 

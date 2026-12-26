@@ -1,11 +1,14 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  PermissionFlagType,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 
 import { ApplicationBillingPriceService } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.service';
 import { ConnectedAccountBillingNotificationService } from 'src/engine/core-modules/application/connected-account-billing-notification/connected-account-billing-notification.service';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WORKSPACE_ID = 'workspace-id';
@@ -95,24 +98,28 @@ describe('ConnectedAccountBillingNotificationService', () => {
                   ]),
                 ),
               },
+              roleIdsByTarget: {
+                userWorkspaceId: Object.fromEntries(
+                  Object.keys(PERMISSION_FLAGS_BY_USER_WORKSPACE_ID).map(
+                    (userWorkspaceId) => [userWorkspaceId, [userWorkspaceId]],
+                  ),
+                ),
+              },
+              rolesAccess: Object.fromEntries(
+                Object.entries(PERMISSION_FLAGS_BY_USER_WORKSPACE_ID).map(
+                  ([userWorkspaceId, permissionFlags]) => [
+                    userWorkspaceId,
+                    {
+                      ...MISSING_ROLE_ACCESS,
+                      permissionFlagUniversalIdentifiers: permissionFlags.map(
+                        (permissionFlag) =>
+                          SystemPermissionFlag[permissionFlag],
+                      ),
+                    },
+                  ],
+                ),
+              ),
             }),
-          },
-        },
-        {
-          provide: SettingPermissionsService,
-          useValue: {
-            userWorkspaceHasPermissionFlag: jest.fn(
-              async ({
-                userWorkspaceId,
-                permissionFlag,
-              }: {
-                userWorkspaceId: string;
-                permissionFlag: PermissionFlagType;
-              }) =>
-                (
-                  PERMISSION_FLAGS_BY_USER_WORKSPACE_ID[userWorkspaceId] ?? []
-                ).includes(permissionFlag),
-            ),
           },
         },
         { provide: AgentInboxService, useValue: { sendMessage } },
