@@ -1225,11 +1225,6 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Admin Panel"
 msgstr "לוח ניהול"
 
-#. js-lingui-id: VmatbA
-#: src/engine/permissions/permissions.exception.ts
-msgid "Admin role not found."
-msgstr "תפקיד מנהל מערכת לא נמצא."
-
 #. js-lingui-id: /KrRC2
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "Agent \"{label}\" is archived or belongs to another workflow step, so a new step cannot run it."
@@ -1750,9 +1745,7 @@ msgstr "אירעה שגיאה לא צפויה בעת טיפול בנתיב הש�
 #: src/database/clickhouse/clickhouse.exception.ts
 #: src/engine/core-modules/cache-storage/exceptions/cache-storage.exception.ts
 #: src/engine/core-modules/emailing-domain/exceptions/email-group-access.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/metadata-modules/view-field/filters/view-field-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter-group/filters/view-filter-group-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter/filters/view-filter-rest-api-exception.filter.ts
@@ -1852,11 +1845,6 @@ msgstr "מפתח API לא נמצא."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "API key role configuration not found."
 msgstr "תצורת תפקיד למפתח API לא נמצאה."
-
-#. js-lingui-id: tGfHmi
-#: src/engine/permissions/permissions.exception.ts
-msgid "API key role not found."
-msgstr "תפקיד למפתח API לא נמצא."
 
 #. js-lingui-id: zrOFFt
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -2352,7 +2340,6 @@ msgstr "נדרש אימות כדי לבצע פעולה זו"
 
 #. js-lingui-id: cgNV3G
 #: src/engine/core-modules/file/file.exception.ts
-#: src/engine/permissions/permissions.exception.ts
 msgid "Authentication is required."
 msgstr "נדרש אימות."
 
@@ -3410,16 +3397,6 @@ msgstr "לא ניתן לשנות תנאי השייך לאובייקט שונה."
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Cannot modify predicate belonging to a different role."
 msgstr "לא ניתן לשנות תנאי השייך לתפקיד שונה."
-
-#. js-lingui-id: eiujBX
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different object."
-msgstr "לא ניתן לשנות קבוצת תנאים השייכת לאובייקט שונה."
-
-#. js-lingui-id: 3niIR5
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different role."
-msgstr "לא ניתן לשנות קבוצת תנאים השייכת לתפקיד שונה."
 
 #. js-lingui-id: Su850d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
@@ -4980,7 +4957,6 @@ msgid "Custom object is missing a label identifier field."
 msgstr "באובייקט המותאם אישית חסר שדה מזהה תווית."
 
 #. js-lingui-id: iHlVsm
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Custom roles are part of the Organization plan."
 msgstr "תפקידים מותאמים אישית הם חלק מתוכנית הארגון."
@@ -6593,11 +6569,6 @@ msgstr "רענון אסימון הגישה נכשל."
 #: src/engine/core-modules/admin-panel/admin-panel-queue.service.ts
 msgid "Failed to retry jobs. Please try again later."
 msgstr "נכשל היד החדש של המשימות. אנא נסה שוב מאוחר יותר."
-
-#. js-lingui-id: Cr+NSQ
-#: src/engine/permissions/permissions.exception.ts
-msgid "Failed to update field permission."
-msgstr "עדכון הרשאת שדה נכשל."
 
 #. js-lingui-id: nrcGtY
 #: src/engine/core-modules/record-crud/exceptions/record-crud.exception.ts
@@ -8655,16 +8626,6 @@ msgstr "נתוני ווידג'ט של פריסת עמוד לא תקינים."
 msgid "Invalid parameters provided."
 msgstr "סופקו פרמטרים לא תקינים."
 
-#. js-lingui-id: LI7Gn/
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag key."
-msgstr "מפתח דגל ההרשאה לא תקין."
-
-#. js-lingui-id: OqxwMi
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag permission type."
-msgstr "סוג ההרשאה של דגל ההרשאה לא תקין."
-
 #. js-lingui-id: Pt2vVA
 #: src/engine/permissions/permissions.exception.ts
 msgid "Invalid permission setting."
@@ -8742,25 +8703,10 @@ msgstr "בקשה לא תקינה."
 msgid "Invalid response format type"
 msgstr "סוג פורמט תשובה לא תקין"
 
-#. js-lingui-id: hVbdKt
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Invalid role target data."
-msgstr "נתוני יעד לתפקיד לא תקינים."
-
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Invalid row level permission predicate data."
 msgstr "נתוני תנאי הרשאה ברמת השורה אינם תקינים."
-
-#. js-lingui-id: nwC2sc
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Invalid row level permission predicate group data."
-msgstr "נתוני קבוצת תנאי הרשאה ברמת השורה אינם תקינים."
-
-#. js-lingui-id: SSt1rf
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Invalid row level permission rule data."
-msgstr "נתוני כלל ההרשאה ברמת השורה אינם תקינים."
 
 #. js-lingui-id: xzNMzS
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
@@ -9161,11 +9107,6 @@ msgstr "ינואר"
 msgctxt "fieldMetadata.label"
 msgid "Job Title"
 msgstr "תפקיד"
-
-#. js-lingui-id: cCj4vg
-#: src/engine/permissions/permissions.exception.ts
-msgid "Join column name is required."
-msgstr "נדרש שם עמודת צירוף."
 
 #. js-lingui-id: qKYG4b
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -10915,11 +10856,6 @@ msgstr "לא סופקה תבנית בהפעלת קרון מותאם אישית."
 msgid "No permissions are set for this role on the selected object. Please set object permissions first."
 msgstr "לא הוגדרו הרשאות עבור תפקיד זה על האובייקט הנבחר. יש להגדיר תחילה הגדרות הרשאות."
 
-#. js-lingui-id: D2A/H0
-#: src/engine/permissions/permissions.exception.ts
-msgid "No permissions found in datasource."
-msgstr "לא נמצאו הרשאות במקור הנתונים."
-
 #. js-lingui-id: 9iQhTU
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "No provenance attestation was found for the published package. Publish it with npm trusted publishing from GitHub Actions, then try again."
@@ -10935,11 +10871,6 @@ msgstr "לא צוינו נמענים"
 msgid "No records were affected."
 msgstr "לא הושפעה אף רשומה."
 
-#. js-lingui-id: iHQYLb
-#: src/engine/permissions/permissions.exception.ts
-msgid "No role assigned to the application."
-msgstr "לא הוקצה ליישום תפקיד."
-
 #. js-lingui-id: 5ZMHXg
 #: src/engine/permissions/permissions.exception.ts
 msgid "No role found for this user in the workspace."
@@ -10949,11 +10880,6 @@ msgstr "לא נמצא תפקיד למשתמש זה בסביבת העבודה."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "לא נמצא תפקיד עבור המשתמש."
-
-#. js-lingui-id: /BipSk
-#: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
-msgid "No valid authentication context found."
-msgstr "לא נמצא הקשר אימות תקף."
 
 #. js-lingui-id: y+0jrr
 #: src/engine/core-modules/tool/tools/email-tool/email-composer.service.ts
@@ -11289,9 +11215,7 @@ msgid "Object metadata not found"
 msgstr "לא נמצאו מטא-נתונים של אובייקט"
 
 #. js-lingui-id: rHce90
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-action-execution.exception.ts
 #: src/modules/dashboard/chart-data/exceptions/chart-data.exception.ts
@@ -12335,11 +12259,6 @@ msgstr "דגל ההרשאה {permissionFlagName} אינו זמין בסביבת 
 msgid "Permission flag {permissionFlagUniversalIdentifier} not found in this workspace"
 msgstr "דגל ההרשאה {permissionFlagUniversalIdentifier} לא נמצא בסביבת עבודה זו"
 
-#. js-lingui-id: 3zRddX
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag already exists."
-msgstr "דגל הרשאה כבר קיים."
-
 #. js-lingui-id: vUfYBs
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-permission-flag-creation.util.ts
 msgid "Permission flag definition already exists"
@@ -12400,26 +12319,11 @@ msgstr "הגדרת דגל הרשאה עם מזהה אוניברסלי {0} כבר
 msgid "Permission flag for this role and setting already exists"
 msgstr "דגל הרשאה עבור התפקיד וההגדרה האלה כבר קיים"
 
-#. js-lingui-id: 7A0rAw
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag is still assigned to a role."
-msgstr "דגל ההרשאה עדיין משויך לתפקיד."
-
-#. js-lingui-id: 09NaoU
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag key cannot be changed."
-msgstr "לא ניתן לשנות את מפתח דגל ההרשאה."
-
 #. js-lingui-id: 2mZr45
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 msgid "Permission flag not found"
 msgstr "דגל הרשאה לא נמצא"
-
-#. js-lingui-id: 3qYOk2
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag not found."
-msgstr "דגל הרשאה לא נמצא."
 
 #. js-lingui-id: dqLRwc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
@@ -12902,11 +12806,6 @@ msgstr "חרגת ממגבלת הקצב."
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Rate limit reached. Please try again later."
 msgstr "הגעת למגבלת הקצב. נא לנסות שוב מאוחר יותר."
-
-#. js-lingui-id: 8G8dJM
-#: src/engine/permissions/permissions.exception.ts
-msgid "Raw SQL queries are not allowed."
-msgstr "שאילתות SQL גולמיות אינן מותרות."
 
 #. js-lingui-id: //S9OG
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -13801,11 +13700,6 @@ msgstr "יישום התפקיד שיש לעדכן לא נמצא"
 msgid "Role application with universal identifier {0} already exists"
 msgstr "יישום תפקיד עם מזהה אוניברסלי {0} כבר קיים"
 
-#. js-lingui-id: ViBevc
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role cannot be assigned to this entity."
-msgstr "לא ניתן להקצות תפקיד לישות זו."
-
 #. js-lingui-id: IJxetQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -13861,10 +13755,7 @@ msgstr ""
 
 #. js-lingui-id: /BTyf+
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Role not found."
 msgstr "תפקיד לא נמצא."
@@ -13885,11 +13776,6 @@ msgstr "דגל הרשאת תפקיד עם מזהה אוניברסלי {0} כבר
 msgid "Role target already exists"
 msgstr "יעד תפקיד כבר קיים"
 
-#. js-lingui-id: ctpIGF
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target is missing identifier."
-msgstr "ליעד התפקיד חסר מזהה."
-
 #. js-lingui-id: UPze8w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
@@ -13903,11 +13789,6 @@ msgstr "יעד התפקיד חייב לכלול בדיוק אחד מהבאים: 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
 msgid "Role target not found"
 msgstr ""
-
-#. js-lingui-id: gz6uii
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target not found."
-msgstr "יעד התפקיד לא נמצא."
 
 #. js-lingui-id: +fwgt2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
@@ -13981,7 +13862,6 @@ msgid "Row level permission predicate already exists"
 msgstr "תנאי הרשאה ברמת השורה כבר קיים"
 
 #. js-lingui-id: RwBHMj
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Row level permission predicate feature is disabled."
 msgstr "תכונת תנאי הרשאה ברמת השורה מושבתת."
@@ -14004,11 +13884,6 @@ msgstr "מזהה קבוצת תנאי הרשאה ברמת השורה"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Row level permission predicate group not found"
 msgstr "קבוצת תנאי הרשאה ברמת השורה לא נמצאה"
-
-#. js-lingui-id: HBfLro
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Row level permission predicate group not found."
-msgstr "קבוצת תנאי הרשאה ברמת השורה לא נמצאה."
 
 #. js-lingui-id: vMP7nZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
@@ -14053,11 +13928,6 @@ msgstr "תנאי הרשאה ברמת השורה עם מזהה אוניברסלי
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
 msgid "Row level permission rule already exists"
 msgstr "כלל הרשאה ברמת השורה כבר קיים"
-
-#. js-lingui-id: PrMheT
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Row level permission rule not found."
-msgstr "כלל הרשאה ברמת השורה לא נמצא."
 
 #. js-lingui-id: WmZbv+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
@@ -15061,11 +14931,6 @@ msgstr "אובייקטים רגילים לא ניתנים למחיקה"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-permission-flag-not-found-error.util.ts
 msgid "Standard permission flag {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier}) not found in this workspace. Run the workspace upgrade to create it."
 msgstr "דגל ההרשאה הסטנדרטי {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier}) לא נמצא במרחב עבודה זה. הפעל את שדרוג מרחב העבודה כדי ליצור אותו."
-
-#. js-lingui-id: Xn/1qY
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Standard permission flags cannot be modified."
-msgstr "לא ניתן לשנות דגלי הרשאה סטנדרטיים."
 
 #. js-lingui-id: H8j7uw
 #: src/engine/metadata-modules/skill/skill.exception.ts
@@ -17307,11 +17172,6 @@ msgstr "ערוץ הודעות זה אינו יכול להתחיל שיחות ח�
 msgid "This messaging provider's conversation style is not supported."
 msgstr "סגנון השיחה של ספק ההודעות הזה אינו נתמך."
 
-#. js-lingui-id: 6Z/zIt
-#: src/engine/permissions/permissions.exception.ts
-msgid "This method is not allowed."
-msgstr "שיטה זו אינה מותרת."
-
 #. js-lingui-id: qr2BW+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This model cannot answer one of the questions asked."
@@ -18031,11 +17891,6 @@ msgctxt "fieldMetadata.label"
 msgid "To do"
 msgstr "לביצוע"
 
-#. js-lingui-id: /ObxXq
-#: src/engine/permissions/permissions.exception.ts
-msgid "Too many admin candidates found."
-msgstr "נמצאו יותר מדי מועמדים למנהל מערכת."
-
 #. js-lingui-id: wA9Ol8
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "Too many attendees: {attendeeCount}. Maximum allowed is {MAX_EMAIL_RECIPIENTS}."
@@ -18430,11 +18285,6 @@ msgstr "סוג פריט תפריט ניווט לא ידוע {type}"
 msgid "Unknown operation."
 msgstr "פעולה לא ידועה."
 
-#. js-lingui-id: BIxgma
-#: src/engine/permissions/permissions.exception.ts
-msgid "Unknown permission required."
-msgstr "נדרשת הרשאה לא ידועה."
-
 #. js-lingui-id: o/bbIF
 #. placeholder {0}: timelineActivityType.action
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -18818,11 +18668,6 @@ msgstr "השתמש בכל פעם שמסמך Word הוא הקלט או הפלט, 
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
 msgid "User already exists"
 msgstr "המשתמש כבר קיים"
-
-#. js-lingui-id: 9QHVZ2
-#: src/engine/permissions/permissions.exception.ts
-msgid "User already has a role assigned."
-msgstr "למשתמש כבר מוקצה תפקיד."
 
 #. js-lingui-id: euOYGX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -20248,11 +20093,6 @@ msgstr "מרחב העבודה אינו קיים."
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Workspace fit to your process"
 msgstr "סביבת עבודה המותאמת לתהליך שלך"
-
-#. js-lingui-id: oLh4c+
-#: src/engine/permissions/permissions.exception.ts
-msgid "Workspace ID and role mismatch."
-msgstr "אי התאמה בין מזהה סביבת עבודה לתפקיד."
 
 #. js-lingui-id: rklt6M
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts

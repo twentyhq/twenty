@@ -1225,11 +1225,6 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Admin Panel"
 msgstr "관리자 패널"
 
-#. js-lingui-id: VmatbA
-#: src/engine/permissions/permissions.exception.ts
-msgid "Admin role not found."
-msgstr "관리자 역할을 찾을 수 없음."
-
 #. js-lingui-id: /KrRC2
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "Agent \"{label}\" is archived or belongs to another workflow step, so a new step cannot run it."
@@ -1750,9 +1745,7 @@ msgstr "서버 라우트를 처리하는 동안 예기치 않은 오류가 발�
 #: src/database/clickhouse/clickhouse.exception.ts
 #: src/engine/core-modules/cache-storage/exceptions/cache-storage.exception.ts
 #: src/engine/core-modules/emailing-domain/exceptions/email-group-access.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/metadata-modules/view-field/filters/view-field-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter-group/filters/view-filter-group-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter/filters/view-filter-rest-api-exception.filter.ts
@@ -1852,11 +1845,6 @@ msgstr "API 키를 찾을 수 없음."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "API key role configuration not found."
 msgstr "API 키 역할 구성을 찾을 수 없음."
-
-#. js-lingui-id: tGfHmi
-#: src/engine/permissions/permissions.exception.ts
-msgid "API key role not found."
-msgstr "API 키 역할을 찾을 수 없음."
 
 #. js-lingui-id: zrOFFt
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -2352,7 +2340,6 @@ msgstr "이 작업을 수행하려면 인증이 필요합니다"
 
 #. js-lingui-id: cgNV3G
 #: src/engine/core-modules/file/file.exception.ts
-#: src/engine/permissions/permissions.exception.ts
 msgid "Authentication is required."
 msgstr "인증이 필요합니다."
 
@@ -3410,16 +3397,6 @@ msgstr "다른 객체에 속한 프레디케이트는 수정할 수 없습니다
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Cannot modify predicate belonging to a different role."
 msgstr "다른 역할에 속한 프레디케이트는 수정할 수 없습니다."
-
-#. js-lingui-id: eiujBX
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different object."
-msgstr "다른 객체에 속한 프레디케이트 그룹은 수정할 수 없습니다."
-
-#. js-lingui-id: 3niIR5
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different role."
-msgstr "다른 역할에 속한 프레디케이트 그룹은 수정할 수 없습니다."
 
 #. js-lingui-id: Su850d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
@@ -4980,7 +4957,6 @@ msgid "Custom object is missing a label identifier field."
 msgstr "커스텀 객체에 레이블 식별자 필드가 없습니다."
 
 #. js-lingui-id: iHlVsm
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Custom roles are part of the Organization plan."
 msgstr "사용자 지정 역할은 Organization 요금제에 포함되어 있습니다."
@@ -6593,11 +6569,6 @@ msgstr "액세스 토큰 갱신에 실패했습니다."
 #: src/engine/core-modules/admin-panel/admin-panel-queue.service.ts
 msgid "Failed to retry jobs. Please try again later."
 msgstr "작업 재시도에 실패했습니다. 나중에 다시 시도해주세요."
-
-#. js-lingui-id: Cr+NSQ
-#: src/engine/permissions/permissions.exception.ts
-msgid "Failed to update field permission."
-msgstr "필드 권한 업데이트 실패."
 
 #. js-lingui-id: nrcGtY
 #: src/engine/core-modules/record-crud/exceptions/record-crud.exception.ts
@@ -8655,16 +8626,6 @@ msgstr "잘못된 페이지 레이아웃 위젯 데이터입니다."
 msgid "Invalid parameters provided."
 msgstr "잘못된 매개변수가 제공되었습니다."
 
-#. js-lingui-id: LI7Gn/
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag key."
-msgstr "잘못된 권한 플래그 키입니다."
-
-#. js-lingui-id: OqxwMi
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag permission type."
-msgstr "잘못된 권한 플래그 권한 유형입니다."
-
 #. js-lingui-id: Pt2vVA
 #: src/engine/permissions/permissions.exception.ts
 msgid "Invalid permission setting."
@@ -8742,25 +8703,10 @@ msgstr "잘못된 요청입니다."
 msgid "Invalid response format type"
 msgstr "응답 형식 유형이 잘못되었습니다."
 
-#. js-lingui-id: hVbdKt
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Invalid role target data."
-msgstr "잘못된 역할 대상 데이터입니다."
-
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Invalid row level permission predicate data."
 msgstr "유효하지 않은 레코드 수준 권한 조건 데이터입니다."
-
-#. js-lingui-id: nwC2sc
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Invalid row level permission predicate group data."
-msgstr "유효하지 않은 레코드 수준 권한 조건 그룹 데이터입니다."
-
-#. js-lingui-id: SSt1rf
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Invalid row level permission rule data."
-msgstr "유효하지 않은 레코드 수준 권한 규칙 데이터입니다."
 
 #. js-lingui-id: xzNMzS
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
@@ -9161,11 +9107,6 @@ msgstr "1월"
 msgctxt "fieldMetadata.label"
 msgid "Job Title"
 msgstr "직책"
-
-#. js-lingui-id: cCj4vg
-#: src/engine/permissions/permissions.exception.ts
-msgid "Join column name is required."
-msgstr "조인 열 이름이 필요합니다."
 
 #. js-lingui-id: qKYG4b
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -10915,11 +10856,6 @@ msgstr "CUSTOM 크론 트리거에 패턴이 제공되지 않았습니다"
 msgid "No permissions are set for this role on the selected object. Please set object permissions first."
 msgstr "선택된 개체에 대한 이 역할의 권한이 설정되지 않았습니다. 먼저 개체 권한을 설정하십시오."
 
-#. js-lingui-id: D2A/H0
-#: src/engine/permissions/permissions.exception.ts
-msgid "No permissions found in datasource."
-msgstr "데이터 소스에서 권한을 찾을 수 없음."
-
 #. js-lingui-id: 9iQhTU
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "No provenance attestation was found for the published package. Publish it with npm trusted publishing from GitHub Actions, then try again."
@@ -10935,11 +10871,6 @@ msgstr "수신자가 지정되지 않았습니다"
 msgid "No records were affected."
 msgstr "영향을 받은 레코드가 없습니다."
 
-#. js-lingui-id: iHQYLb
-#: src/engine/permissions/permissions.exception.ts
-msgid "No role assigned to the application."
-msgstr "애플리케이션에 역할이 할당되지 않았습니다."
-
 #. js-lingui-id: 5ZMHXg
 #: src/engine/permissions/permissions.exception.ts
 msgid "No role found for this user in the workspace."
@@ -10949,11 +10880,6 @@ msgstr "워크스페이스에서 이 사용자의 역할을 찾을 수 없음."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "사용자에 대한 역할을 찾을 수 없습니다."
-
-#. js-lingui-id: /BipSk
-#: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
-msgid "No valid authentication context found."
-msgstr "유효한 인증 컨텍스트를 찾을 수 없습니다."
 
 #. js-lingui-id: y+0jrr
 #: src/engine/core-modules/tool/tools/email-tool/email-composer.service.ts
@@ -11289,9 +11215,7 @@ msgid "Object metadata not found"
 msgstr "객체 메타데이터를 찾을 수 없음"
 
 #. js-lingui-id: rHce90
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-action-execution.exception.ts
 #: src/modules/dashboard/chart-data/exceptions/chart-data.exception.ts
@@ -12335,11 +12259,6 @@ msgstr "권한 플래그 {permissionFlagName}은 이 워크스페이스에서 �
 msgid "Permission flag {permissionFlagUniversalIdentifier} not found in this workspace"
 msgstr "이 워크스페이스에서 권한 플래그 {permissionFlagUniversalIdentifier}을 찾을 수 없습니다."
 
-#. js-lingui-id: 3zRddX
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag already exists."
-msgstr "권한 플래그가 이미 존재합니다."
-
 #. js-lingui-id: vUfYBs
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-permission-flag-creation.util.ts
 msgid "Permission flag definition already exists"
@@ -12400,25 +12319,10 @@ msgstr "범용 식별자가 {0}인 권한 플래그 정의가 이미 존재합�
 msgid "Permission flag for this role and setting already exists"
 msgstr "해당 역할과 설정에 대한 권한 플래그가 이미 존재합니다."
 
-#. js-lingui-id: 7A0rAw
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag is still assigned to a role."
-msgstr "권한 플래그는 아직 역할에 할당되어 있습니다."
-
-#. js-lingui-id: 09NaoU
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag key cannot be changed."
-msgstr "권한 플래그 키는 변경할 수 없습니다."
-
 #. js-lingui-id: 2mZr45
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 msgid "Permission flag not found"
-msgstr "권한 플래그를 찾을 수 없습니다."
-
-#. js-lingui-id: 3qYOk2
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag not found."
 msgstr "권한 플래그를 찾을 수 없습니다."
 
 #. js-lingui-id: dqLRwc
@@ -12902,11 +12806,6 @@ msgstr "요청 한도를 초과했습니다."
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Rate limit reached. Please try again later."
 msgstr "요청 한도에 도달했습니다. 나중에 다시 시도해 주세요."
-
-#. js-lingui-id: 8G8dJM
-#: src/engine/permissions/permissions.exception.ts
-msgid "Raw SQL queries are not allowed."
-msgstr "원시 SQL 쿼리는 허용되지 않습니다."
 
 #. js-lingui-id: //S9OG
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -13801,11 +13700,6 @@ msgstr "업데이트할 역할 애플리케이션을 찾을 수 없습니다"
 msgid "Role application with universal identifier {0} already exists"
 msgstr "범용 식별자가 {0}인 역할 애플리케이션이 이미 존재합니다"
 
-#. js-lingui-id: ViBevc
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role cannot be assigned to this entity."
-msgstr "이 엔티티에는 역할을 할당할 수 없습니다."
-
 #. js-lingui-id: IJxetQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -13861,10 +13755,7 @@ msgstr ""
 
 #. js-lingui-id: /BTyf+
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Role not found."
 msgstr "역할을 찾을 수 없음."
@@ -13885,11 +13776,6 @@ msgstr "범용 식별자가 {0}인 역할 권한 플래그가 이미 존재합�
 msgid "Role target already exists"
 msgstr "역할 대상이 이미 존재합니다"
 
-#. js-lingui-id: ctpIGF
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target is missing identifier."
-msgstr "역할 대상에 식별자가 누락되었습니다."
-
 #. js-lingui-id: UPze8w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
@@ -13903,11 +13789,6 @@ msgstr "역할 대상에는 apiKeyId, userWorkspaceId, agentUniversalIdentifier,
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
 msgid "Role target not found"
 msgstr ""
-
-#. js-lingui-id: gz6uii
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target not found."
-msgstr "역할 대상을 찾을 수 없음."
 
 #. js-lingui-id: +fwgt2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
@@ -13981,7 +13862,6 @@ msgid "Row level permission predicate already exists"
 msgstr "레코드 수준 권한 조건이 이미 존재합니다"
 
 #. js-lingui-id: RwBHMj
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Row level permission predicate feature is disabled."
 msgstr ""
@@ -14004,11 +13884,6 @@ msgstr "레코드 수준 권한 조건 그룹 ID"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Row level permission predicate group not found"
 msgstr "레코드 수준 권한 조건 그룹을 찾을 수 없음"
-
-#. js-lingui-id: HBfLro
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Row level permission predicate group not found."
-msgstr "레코드 수준 권한 조건 그룹을 찾을 수 없음."
 
 #. js-lingui-id: vMP7nZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
@@ -14053,11 +13928,6 @@ msgstr "이 범용 식별자를 가진 레코드 수준 권한 조건이 이미 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
 msgid "Row level permission rule already exists"
 msgstr "레코드 수준 권한 규칙이 이미 존재합니다"
-
-#. js-lingui-id: PrMheT
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Row level permission rule not found."
-msgstr "레코드 수준 권한 규칙을 찾을 수 없습니다."
 
 #. js-lingui-id: WmZbv+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
@@ -15061,11 +14931,6 @@ msgstr "표준 객체는 삭제할 수 없습니다."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-permission-flag-not-found-error.util.ts
 msgid "Standard permission flag {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier}) not found in this workspace. Run the workspace upgrade to create it."
 msgstr "이 작업 공간에서 표준 권한 플래그 {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier})을 찾을 수 없습니다. 생성하려면 작업 공간 업그레이드를 실행하세요."
-
-#. js-lingui-id: Xn/1qY
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Standard permission flags cannot be modified."
-msgstr "표준 권한 플래그는 수정할 수 없습니다."
 
 #. js-lingui-id: H8j7uw
 #: src/engine/metadata-modules/skill/skill.exception.ts
@@ -17307,11 +17172,6 @@ msgstr "이 메시지 채널에서는 새 대화를 시작할 수 없습니다."
 msgid "This messaging provider's conversation style is not supported."
 msgstr "이 메시징 제공업체의 대화 스타일은 지원되지 않습니다."
 
-#. js-lingui-id: 6Z/zIt
-#: src/engine/permissions/permissions.exception.ts
-msgid "This method is not allowed."
-msgstr "이 메서드는 허용되지 않습니다."
-
 #. js-lingui-id: qr2BW+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This model cannot answer one of the questions asked."
@@ -18031,11 +17891,6 @@ msgctxt "fieldMetadata.label"
 msgid "To do"
 msgstr "할 일"
 
-#. js-lingui-id: /ObxXq
-#: src/engine/permissions/permissions.exception.ts
-msgid "Too many admin candidates found."
-msgstr "관리자 후보가 너무 많이 발견되었습니다."
-
 #. js-lingui-id: wA9Ol8
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "Too many attendees: {attendeeCount}. Maximum allowed is {MAX_EMAIL_RECIPIENTS}."
@@ -18430,11 +18285,6 @@ msgstr "알 수 없는 내비게이션 메뉴 항목 유형 {type}입니다."
 msgid "Unknown operation."
 msgstr "알 수 없는 작업."
 
-#. js-lingui-id: BIxgma
-#: src/engine/permissions/permissions.exception.ts
-msgid "Unknown permission required."
-msgstr "알 수 없는 권한이 필요합니다."
-
 #. js-lingui-id: o/bbIF
 #. placeholder {0}: timelineActivityType.action
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -18818,11 +18668,6 @@ msgstr "템플릿, 스타일 및 변경 내용 추적을 포함하여 Word 문�
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
 msgid "User already exists"
 msgstr "사용자가 이미 존재합니다"
-
-#. js-lingui-id: 9QHVZ2
-#: src/engine/permissions/permissions.exception.ts
-msgid "User already has a role assigned."
-msgstr "사용자에게 이미 역할이 할당되어 있습니다."
 
 #. js-lingui-id: euOYGX
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -20248,11 +20093,6 @@ msgstr "워크스페이스가 존재하지 않습니다."
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Workspace fit to your process"
 msgstr "프로세스에 맞춘 워크스페이스"
-
-#. js-lingui-id: oLh4c+
-#: src/engine/permissions/permissions.exception.ts
-msgid "Workspace ID and role mismatch."
-msgstr "워크스페이스 ID와 역할이 일치하지 않습니다."
 
 #. js-lingui-id: rklt6M
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
