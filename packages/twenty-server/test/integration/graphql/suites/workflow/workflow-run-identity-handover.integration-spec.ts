@@ -1,4 +1,3 @@
-import request from 'supertest';
 import {
   activateCoreWorkflowVersion,
   createCoreWorkflow,
@@ -6,7 +5,10 @@ import {
   deleteCoreWorkflows,
   updateCoreWorkflowVersionTrigger,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
+import { coreWorkflowsRunningAsQueryFactory } from 'test/integration/graphql/suites/workflow/utils/core-workflows-running-as-query-factory.util';
+import { coreWorkflowsWithoutRunIdentityQueryFactory } from 'test/integration/graphql/suites/workflow/utils/core-workflows-without-run-identity-query-factory.util';
 import { runCoreWorkflowsAsMe } from 'test/integration/graphql/suites/workflow/utils/run-core-workflows-as-me.util';
+import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -16,45 +18,28 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 
 const REMOVED_WORKSPACE_MEMBER_ID = '20202020-0000-4000-8000-000000000404';
 
-const query = async ({
-  token,
-  document,
-  variables,
-}: {
-  token: string;
-  document: string;
-  variables?: object;
-}) => {
-  const { body } = await request(`http://localhost:${APP_PORT}`)
-    .post('/graphql')
-    .set('Authorization', `Bearer ${token}`)
-    .send({ query: document, variables });
-
-  return body;
-};
-
-const findRunningAs = ({
+const findRunningAs = async ({
   workspaceMemberId,
   token,
 }: {
   workspaceMemberId: string;
   token: string;
-}) =>
-  query({
+}) => {
+  const { body } = await makeGraphqlApiRequest(
+    coreWorkflowsRunningAsQueryFactory({ workspaceMemberId }),
     token,
-    document: `query ($workspaceMemberId: UUID!) {
-      coreWorkflowsRunningAs(workspaceMemberId: $workspaceMemberId) { workflows { id } hiddenCount }
-    }`,
-    variables: { workspaceMemberId },
-  });
+  );
+
+  return body;
+};
 
 const findIdsWithoutIdentity = async () => {
-  const { data } = await query({
-    token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
-    document: `query { coreWorkflowsWithoutRunIdentity { workflows { id } } }`,
-  });
+  const { body } = await makeGraphqlApiRequest(
+    coreWorkflowsWithoutRunIdentityQueryFactory(),
+    APPLE_JANE_ADMIN_ACCESS_TOKEN,
+  );
 
-  return data.coreWorkflowsWithoutRunIdentity.workflows.map(
+  return body.data.coreWorkflowsWithoutRunIdentity.workflows.map(
     ({ id }: { id: string }) => id,
   );
 };
