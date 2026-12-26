@@ -4,6 +4,7 @@ import { findManyOperationFactory } from 'test/integration/graphql/utils/find-ma
 import { findOneOperationFactory } from 'test/integration/graphql/utils/find-one-operation-factory.util';
 import { groupByOperationFactory } from 'test/integration/graphql/utils/group-by-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
 import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
 import { findCurrentUserObjectRecordsPermissions } from 'test/integration/permissions/channel-visibility/utils/find-current-user-object-records-permissions.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
@@ -471,6 +472,61 @@ describe('channel visibility through row level rules (integration)', () => {
     expect(await findCallRecordingIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toEqual(
       [callRecordingWithoutEventId, callRecordingOfSharedEventId].sort(),
     );
+  });
+
+  it('links a call recording to a calendar event only when the event is fully readable', async () => {
+    const callRecordingId = await createRecord({
+      objectMetadataSingularName: 'callRecording',
+      data: { title: 'Call recording to link' },
+    });
+    const updateCallRecordingAsJony = async (data: Record<string, unknown>) =>
+      (
+        await makeGraphqlApiRequest(
+          updateOneOperationFactory({
+            objectMetadataSingularName: 'callRecording',
+            gqlFields: 'id calendarEventId',
+            recordId: callRecordingId,
+            data,
+          }),
+          APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        )
+      ).body;
+    const sharedCalendarEventId = await findCalendarEventIdOfChannel(
+      CALENDAR_CHANNEL_DATA_SEED_IDS.JONY,
+    );
+
+    try {
+      const metadataEventResponse = await updateCallRecordingAsJony({
+        calendarEventId: await findCalendarEventIdOfChannel(
+          CALENDAR_CHANNEL_DATA_SEED_IDS.TIM,
+        ),
+      });
+
+      expect(metadataEventResponse.errors[0].message).toBe(
+        'Updated record does not satisfy row-level security constraints of your current role',
+      );
+
+      const sharedEventResponse = await updateCallRecordingAsJony({
+        calendarEventId: sharedCalendarEventId,
+      });
+
+      expect(sharedEventResponse.errors).toBeUndefined();
+      expect(sharedEventResponse.data.updateCallRecording.calendarEventId).toBe(
+        sharedCalendarEventId,
+      );
+      expect(
+        (await updateCallRecordingAsJony({ title: 'Renamed once linked' }))
+          .errors,
+      ).toBeUndefined();
+      expect(
+        (await updateCallRecordingAsJony({ calendarEventId: null })).errors,
+      ).toBeUndefined();
+    } finally {
+      await destroyRecord({
+        objectMetadataSingularName: 'callRecording',
+        recordId: callRecordingId,
+      });
+    }
   });
 
   it('lets the owner of a metadata channel read every field', async () => {
