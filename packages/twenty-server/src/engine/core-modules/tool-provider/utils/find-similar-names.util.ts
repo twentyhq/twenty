@@ -24,8 +24,7 @@ export const findSimilarNames = (
   candidateNames
     .filter(
       (candidate) =>
-        Math.abs(candidate.length - name.length) <=
-        getMaxDistance(candidate),
+        Math.abs(candidate.length - name.length) <= getMaxDistance(candidate),
     )
     .map((candidate) => ({
       candidate,

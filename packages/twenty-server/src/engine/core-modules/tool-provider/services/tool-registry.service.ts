@@ -322,10 +322,7 @@ export class ToolRegistryService {
     const suggestionsByToolName: Record<string, string[]> = {};
 
     for (const toolName of toolNames) {
-      const similarToolNames = findSimilarNames(
-        toolName,
-        candidateToolNames,
-      );
+      const similarToolNames = findSimilarNames(toolName, candidateToolNames);
 
       if (similarToolNames.length > 0) {
         suggestionsByToolName[toolName] = similarToolNames;

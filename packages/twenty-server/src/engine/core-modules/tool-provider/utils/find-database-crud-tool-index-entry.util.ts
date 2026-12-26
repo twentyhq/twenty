@@ -63,9 +63,7 @@ export const findDatabaseCrudToolIndexEntry = ({
       similarObjectNames:
         looselyMatchedObjectNamesSingular.size > 1
           ? [...looselyMatchedObjectNamesSingular]
-          : findSimilarNames(objectName, [
-              ...objectNameSingularByAlias.keys(),
-            ]),
+          : findSimilarNames(objectName, [...objectNameSingularByAlias.keys()]),
     };
   }
 
