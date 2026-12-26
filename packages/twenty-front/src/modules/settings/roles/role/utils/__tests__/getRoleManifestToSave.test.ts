@@ -54,7 +54,13 @@ describe('getRoleManifestToSave', () => {
 
   it('should drop the null properties of conditions at any depth and keep falsy values', () => {
     const [PREDICATE] = RULE.predicates;
-    const buildRole = (nullProperties: object, value: boolean | number) => ({
+    const buildRole = ({
+      value,
+      ...properties
+    }: {
+      value: boolean | number;
+      position?: number | null;
+    }) => ({
       ...ROLE,
       recordsPermissions: {
         objects: [
@@ -68,16 +74,14 @@ describe('getRoleManifestToSave', () => {
                     universalIdentifier: 'group',
                     logicalOperator:
                       RowLevelPermissionPredicateGroupLogicalOperator.AND,
-                    ...nullProperties,
+                    ...properties,
                     predicateGroups: [
                       {
                         universalIdentifier: 'nested-group',
                         logicalOperator:
                           RowLevelPermissionPredicateGroupLogicalOperator.OR,
-                        ...nullProperties,
-                        predicates: [
-                          { ...PREDICATE, ...nullProperties, value },
-                        ],
+                        ...properties,
+                        predicates: [{ ...PREDICATE, ...properties, value }],
                       },
                     ],
                   },
@@ -90,13 +94,15 @@ describe('getRoleManifestToSave', () => {
     });
 
     expect(
-      getRoleManifestToSave(buildRole({ position: null }, false))
+      getRoleManifestToSave(buildRole({ position: null, value: false }))
         .recordsPermissions.objects,
-    ).toStrictEqual(buildRole({}, false).recordsPermissions.objects);
+    ).toStrictEqual(buildRole({ value: false }).recordsPermissions.objects);
     expect(
-      getRoleManifestToSave(buildRole({ position: 0 }, 0)).recordsPermissions
-        .objects,
-    ).toStrictEqual(buildRole({ position: 0 }, 0).recordsPermissions.objects);
+      getRoleManifestToSave(buildRole({ position: 0, value: 0 }))
+        .recordsPermissions.objects,
+    ).toStrictEqual(
+      buildRole({ position: 0, value: 0 }).recordsPermissions.objects,
+    );
   });
 
   it('should keep the access to an app the page does not know', () => {

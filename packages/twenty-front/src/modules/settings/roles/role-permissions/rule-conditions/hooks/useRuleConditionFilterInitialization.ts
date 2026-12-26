@@ -1,5 +1,6 @@
 /* @license Enterprise */
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useMemo, useState } from 'react';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
@@ -72,7 +73,9 @@ export const useRuleConditionFilterInitialization = ({
   );
 
   // The id of a role differs from its universal identifier, so only an empty draft is recognizable
-  const isDraftRolePopulated = settingsDraftRole.universalIdentifier !== '';
+  const isDraftRolePopulated = isNonEmptyString(
+    settingsDraftRole.universalIdentifier,
+  );
 
   useEffect(() => {
     const isRoleOrRuleChanged =

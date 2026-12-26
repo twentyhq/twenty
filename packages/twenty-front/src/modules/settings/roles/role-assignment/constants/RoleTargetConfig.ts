@@ -15,14 +15,15 @@ export const ROLE_TARGET_CONFIG = {
     getRoleMap: (maps: RoleMaps) => maps.member,
     getName: (entity: CurrentWorkspaceMember) =>
       `${entity.name.firstName} ${entity.name.lastName}`,
-    getAssignedIds: (roleTargets: RoleTargets) =>
+    getAssignedIds: (roleTargets: Pick<RoleTargets, 'workspaceMembers'>) =>
       roleTargets.workspaceMembers.map(
         (member: PartialWorkspaceMember) => member.id,
       ),
     getExcludedIds: (assignedIds: string[], currentMemberId?: string) =>
       currentMemberId ? [...assignedIds, currentMemberId] : assignedIds,
-    canBeAssigned: (settingsDraftRole: RoleManifest) =>
-      settingsDraftRole.canBeAssignedToUsers,
+    canBeAssigned: (
+      settingsDraftRole: Pick<RoleManifest, 'canBeAssignedToUsers'>,
+    ) => settingsDraftRole.canBeAssignedToUsers,
     buttonTitle: () => t`Assign to member`,
     tooltip: {
       anchorId: 'assign-member',
@@ -35,11 +36,12 @@ export const ROLE_TARGET_CONFIG = {
     dropdownId: 'role-agent-select',
     getRoleMap: (maps: RoleMaps) => maps.agent,
     getName: (entity: FlatAgent) => entity.label,
-    getAssignedIds: (roleTargets: RoleTargets) =>
+    getAssignedIds: (roleTargets: Pick<RoleTargets, 'agents'>) =>
       roleTargets.agents.map((agent: FlatAgent) => agent.id),
     getExcludedIds: (assignedIds: string[]) => assignedIds,
-    canBeAssigned: (settingsDraftRole: RoleManifest) =>
-      settingsDraftRole.canBeAssignedToAgents,
+    canBeAssigned: (
+      settingsDraftRole: Pick<RoleManifest, 'canBeAssignedToAgents'>,
+    ) => settingsDraftRole.canBeAssignedToAgents,
     buttonTitle: () => t`Assign to agent`,
     tooltip: null,
   },
@@ -47,11 +49,12 @@ export const ROLE_TARGET_CONFIG = {
     dropdownId: 'role-api-key-select',
     getRoleMap: (maps: RoleMaps) => maps.apiKey,
     getName: (entity: ApiKeyForRole) => entity.name,
-    getAssignedIds: (roleTargets: RoleTargets) =>
+    getAssignedIds: (roleTargets: Pick<RoleTargets, 'apiKeys'>) =>
       roleTargets.apiKeys.map((apiKey: ApiKeyForRole) => apiKey.id),
     getExcludedIds: (assignedIds: string[]) => assignedIds,
-    canBeAssigned: (settingsDraftRole: RoleManifest) =>
-      settingsDraftRole.canBeAssignedToApiKeys,
+    canBeAssigned: (
+      settingsDraftRole: Pick<RoleManifest, 'canBeAssignedToApiKeys'>,
+    ) => settingsDraftRole.canBeAssignedToApiKeys,
     buttonTitle: () => t`Assign to API key`,
     tooltip: null,
   },
