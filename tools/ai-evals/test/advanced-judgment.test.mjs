@@ -51,7 +51,7 @@ test(
     assert.equal(extendSuite(cases), cases);
     assert.equal(
       digest(cases),
-      '1a568b0a8daa3bfc488869bbc75ee62ebbe317d0e03f0b63895e4ba7c9ca513e',
+      '106ed39789f4b39dc3d3bc8762934b5327d0f4dbb3e65fc0380dbfaa13476735',
     );
     const graded = cases.filter(
       (row) => verifySupplementalCase(row) || (row.rubric && outcomeFor(row)),

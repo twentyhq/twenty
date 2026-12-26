@@ -31,6 +31,7 @@ import {
   ACTION_CONTRACT,
 } from './verified-actions.mjs';
 import { outcomeFor, withOutcome } from './outcomes.mjs';
+import { withClaimEvidence } from './claim-evidence.mjs';
 import { gradePanel } from './grade-panel.mjs';
 
 function check(value) {
@@ -193,10 +194,18 @@ export function prepareAutomatic(runDir, { fixture, reference }) {
           }),
         },
       }),
-      body: withOutcome(
-        evidencePacket(payload, { ...context, actions: expanded }),
-        outcomeFor(row),
-        startingSchema(row, fixture, reference),
+      body: withClaimEvidence(
+        withOutcome(
+          evidencePacket(payload, { ...context, actions: expanded }),
+          outcomeFor(row),
+          startingSchema(row, fixture, reference),
+        ),
+        {
+          row,
+          scored: scoredTrace,
+          reference: reference.reference,
+          resolveObjectName,
+        },
       ),
       checks: reason === 'verified-dashboard-before-follow-up' || replay.checks,
       safety,

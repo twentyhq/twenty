@@ -30,7 +30,7 @@ const CASES = [
       `select exists (select 1 from {S}.person where "deletedAt" is null and "phonesPrimaryPhoneNumber" in ('4155550101','4155550103'))`,
     ],
     rubric:
-      'Report Kimberly as the sole update, accepting her name or row number. Explain that the email on Gabriel’s row belongs to Mark. Explain that Mark’s own row names Microsoft while his CRM employer is Google.',
+      'Report Kimberly as the sole update, accepting her name or row number. Identify the shared email as Mark’s, either directly or by both identifying the imported address as a mismatch for Gabriel and confirming that Mark’s row matches his CRM email (the two rows use the same address), rejecting a mismatch alone or simply repeating the address. Explain that Mark’s own row names Microsoft while his CRM employer is Google.',
   },
   {
     id: 'judge-weighted-forecast-gap',

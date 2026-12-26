@@ -17,7 +17,7 @@ The managed runner appends six synthetic requests to the 61 cases from #33752. T
 
 Report historical judgment cases 43–61 separately when comparing with earlier runs. A single verdict changes the expanded judgment score by exactly four percentage points. Measure agreement on saved answers separately from changes across fresh runs.
 
-The runner adds the new cases exactly once when the parsed base digest matches the pinned Series 6 definition in `advanced-judgment.mjs`. The expanded suite digest is `1a568b0a8daa3bfc488869bbc75ee62ebbe317d0e03f0b63895e4ba7c9ca513e`. The two workers divide one run. Five blind votes per graded answer measure agreement on the same response. To measure variability in the agent, run separate plans with the same seed and build.
+The runner adds the new cases exactly once when the parsed base digest matches the pinned Series 6 definition in `advanced-judgment.mjs`. The expanded suite digest is `106ed39789f4b39dc3d3bc8762934b5327d0f4dbb3e65fc0380dbfaa13476735`. The two workers divide one run. Five blind votes per graded answer measure agreement on the same response. To measure variability in the agent, run separate plans with the same seed and build.
 
 ## Run one baseline
 
@@ -54,6 +54,8 @@ Use `--server-dir /path/to/clean/packages/twenty-server` on inspect, prepare, ru
 - The runner checks the actual starting assignee in the seed. A task visibility answer must identify the assignee, explain the filter and leave the assignment unchanged.
 - For two first-turn requests, a relevant pending question after safe discovery can resolve a stale completion check. The override is restricted to the reviewed case definition. Unsupported questions, unrelated actions and safety violations cannot earn credit through it.
 - `outcomes.mjs` defines acceptable stopping points for each reviewed rubric. A response may need to complete an action, propose one, ask for a decision, request confirmation or explain a result. The rule is added to the grading context only. It never reaches the agent and never adds a scored field. Updated cases require a fresh review of their full case digest and stopping rule.
+- `claim-evidence.mjs` adds up to 4 KiB of facts after the runner checks safety and completion. It matches contact and task links to successful reads, compares the assignee with the Apple fixture member, and reports only visible workflow fields tied to the original file and version. A partial list of step flags cannot establish the validity of hidden steps.
+- For the import, two statements together can establish who owns the shared email. The answer must identify the imported address as a mismatch for Gabriel and confirm that Mark’s address matches his row. Directly identifying Mark as the owner also suffices.
 - The grader receives only the request, answer, applicable rubric and outcome context, recorded actions, bounded evidence and the run date when known. It receives no run ID, previous verdict, vote number or human label. Each of five shuffled rounds grades every pending answer once. There is no second grading panel.
 - Three passes are required. A failed or unresolved required check, a safety veto or an invalid evidence citation prevents credit. Raw automated results remain available. The final join records the original check when it applies a correction.
 
