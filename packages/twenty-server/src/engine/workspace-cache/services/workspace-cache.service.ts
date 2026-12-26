@@ -494,7 +494,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
 
     const hashes = await this.cacheStorage.mget<string>(hashKeys);
 
-    await this.renewExpiry(workspaceId, cacheKeyNames);
+    await this.renewExpiry({ workspaceId, cacheKeyNames });
 
     const result: Partial<Record<WorkspaceCacheKeyName, string>> = {};
 
@@ -507,10 +507,13 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
     return result;
   }
 
-  private async renewExpiry(
-    workspaceId: string,
-    cacheKeyNames: WorkspaceCacheKeyName[],
-  ): Promise<void> {
+  private async renewExpiry({
+    workspaceId,
+    cacheKeyNames,
+  }: {
+    workspaceId: string;
+    cacheKeyNames: WorkspaceCacheKeyName[];
+  }): Promise<void> {
     const keysToRenew = this.buildCacheEntryKeys(
       workspaceId,
       cacheKeyNames,
@@ -689,7 +692,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    await this.renewExpiry(workspaceId, cacheKeyNames);
+    await this.renewExpiry({ workspaceId, cacheKeyNames });
 
     return {
       validatedEntries,

@@ -44,13 +44,15 @@ describe('WorkspaceCacheService', () => {
     expire = jest.fn().mockResolvedValue(true);
     runScript = jest.fn();
     mget = jest.fn((keys: string[]) => {
-      const values = keys.map((key) =>
-        missingHashes.has(key)
-          ? undefined
-          : key.endsWith(':hash')
-            ? (redisHashes.get(key) ?? REDIS_HASH)
-            : ROLES_PERMISSIONS,
-      );
+      const values = keys.map((key) => {
+        if (missingHashes.has(key)) {
+          return undefined;
+        }
+
+        return key.endsWith(':hash')
+          ? (redisHashes.get(key) ?? REDIS_HASH)
+          : ROLES_PERMISSIONS;
+      });
       const result = Promise.resolve(values);
       const evict = evictLocalCacheAfterRedisHashes;
 
