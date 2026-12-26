@@ -23,7 +23,10 @@ export const validateRoleDocumentOrThrow = ({
   roleManifest: { recordsPermissions, applicationPermissions = [] },
   flatFieldMetadataMaps,
 }: {
-  roleManifest: RoleManifest;
+  roleManifest: Pick<
+    RoleManifest,
+    'recordsPermissions' | 'applicationPermissions'
+  >;
   flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
 }): void => {
   if (

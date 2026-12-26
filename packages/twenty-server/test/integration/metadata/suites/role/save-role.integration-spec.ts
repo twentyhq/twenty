@@ -249,7 +249,7 @@ describe('saveRole', () => {
       input: {
         universalIdentifier: roleUniversalIdentifier,
         label: 'No records permissions',
-      } as unknown as RoleManifest,
+      },
     });
 
     expect(errors).toBeDefined();

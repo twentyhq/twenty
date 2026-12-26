@@ -350,7 +350,6 @@ export class RoleService {
     );
   }
 
-  // Writes the whole role document, creating the role if needed, in one migration
   public async saveRole({
     roleManifest,
     workspaceId,
