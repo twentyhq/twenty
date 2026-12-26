@@ -590,7 +590,7 @@ export class RecordPermissionsReadService {
     }[];
     formatRecords: (rawRecords: ObjectRecord[]) => ObjectRecord[];
     transactionScope: RecordPermissionTransactionScope;
-  }): Promise<{ recordIdsToCheckAfterWrite: string[] }> {
+  }): Promise<void> {
     const { flatObjectMetadata, metadataMaps, computedRecordPermissions } =
       await this.findObjectAccessRequestOrThrow({
         principals,
@@ -619,7 +619,7 @@ export class RecordPermissionsReadService {
         flatObjectMetadata,
       })
     ) {
-      return { recordIdsToCheckAfterWrite: [] };
+      return;
     }
 
     await assertUpdatedColumnsAreEditableOrThrow({
@@ -634,6 +634,17 @@ export class RecordPermissionsReadService {
         transactionScope,
       }),
     });
+
+    // Related record paths are only followed in SQL, on the stored record: assertWrittenRecordsUpdatableOrThrow checks it once written
+    if (
+      canRelatedRecordPathExtendAccess({
+        metadataMaps,
+        flatObjectMetadata,
+        operationType: 'update',
+      })
+    ) {
+      return;
+    }
 
     const context = this.buildWriteRowAccessEvaluationContext({
       workspaceId: principals.workspaceId,
@@ -657,45 +668,27 @@ export class RecordPermissionsReadService {
         context,
       });
 
-    const updatableRecordIdsAfter = await evaluate(
-      updates.map(({ rawRecordBefore, setColumns }) => ({
-        ...rawRecordBefore,
-        ...setColumns,
-      })),
-    );
-    const remainingUpdates = updates.filter(
-      ({ rawRecordBefore }) =>
-        !updatableRecordIdsAfter.has(String(rawRecordBefore.id)),
-    );
-
-    if (remainingUpdates.length === 0) {
-      return { recordIdsToCheckAfterWrite: [] };
-    }
-
-    // Related record paths are only followed in SQL, on the stored record: its new relations have to be written first
-    if (
-      canRelatedRecordPathExtendAccess({
-        metadataMaps,
-        flatObjectMetadata,
-        operationType: 'update',
-      })
-    ) {
-      return {
-        recordIdsToCheckAfterWrite: remainingUpdates.map(
-          ({ rawRecordBefore }) => String(rawRecordBefore.id),
-        ),
-      };
-    }
-
     const updatableRecordIdsBefore = await evaluate(
-      remainingUpdates.map(({ rawRecordBefore }) => rawRecordBefore),
+      updates.map(({ rawRecordBefore }) => rawRecordBefore),
+    );
+    const updatableRecordIdsAfter = await evaluate(
+      updates
+        .filter(({ rawRecordBefore }) =>
+          updatableRecordIdsBefore.has(String(rawRecordBefore.id)),
+        )
+        .map(({ rawRecordBefore, setColumns }) => ({
+          ...rawRecordBefore,
+          ...setColumns,
+        })),
     );
 
-    if (updatableRecordIdsBefore.size > 0) {
+    if (
+      [...updatableRecordIdsBefore].some(
+        (id) => !updatableRecordIdsAfter.has(id),
+      )
+    ) {
       throw this.buildUpdatedRecordAccessLostException();
     }
-
-    return { recordIdsToCheckAfterWrite: [] };
   }
 
   async assertWrittenRecordsUpdatableOrThrow({
@@ -709,6 +702,19 @@ export class RecordPermissionsReadService {
     recordIds: string[];
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<void> {
+    const objectAccessRequest = await this.findObjectAccessRequestOrThrow({
+      principals,
+      objectMetadataId,
+      operationType: 'update',
+    });
+
+    if (
+      !arePrincipalsRestrictedByRlsRule(objectAccessRequest) ||
+      !canRelatedRecordPathExtendAccess(objectAccessRequest)
+    ) {
+      return;
+    }
+
     const updatableRecordIds = await this.findAccessibleRecordIds({
       principals,
       objectMetadataId,

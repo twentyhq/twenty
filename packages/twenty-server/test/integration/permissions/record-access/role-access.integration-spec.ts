@@ -537,7 +537,7 @@ describePermissionTestWorkspace({
             targetRecordBefore: 'outsideStatusFilter',
             targetRecordAfter: 'outsideStatusFilter',
           }),
-        ).resolves.toEqual({ recordIdsToCheckAfterWrite: [] });
+        ).resolves.toBeUndefined();
       });
     });
   },

@@ -1226,14 +1226,13 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       });
     }
 
-    const recordIdsToCheckAfterWrite =
-      await this.validateRLSPredicatesForUpdatedRecords(
-        records.flatMap(({ setColumns, recordBefore }) =>
-          isDefined(recordBefore)
-            ? [{ setColumns, rawRecordBefore: recordBefore }]
-            : [],
-        ),
-      );
+    await this.validateRLSPredicatesForUpdatedRecords(
+      records.flatMap(({ setColumns, recordBefore }) =>
+        isDefined(recordBefore)
+          ? [{ setColumns, rawRecordBefore: recordBefore }]
+          : [],
+      ),
+    );
 
     const batches = canUpdateRecordsInOneStatement({
       records,
@@ -1255,15 +1254,15 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       columnsToReturn,
     });
 
-    await this.validateRLSPredicatesForWrittenRecords({
+    await this.validateRLSPredicatesForWriteTimeComputedColumns({
       updates: records.flatMap(({ setColumns, recordBefore }) =>
         isDefined(recordBefore)
           ? [{ rawRecordBefore: recordBefore, setColumns }]
           : [],
       ),
       writeTimeComputedRecords,
-      recordIdsToCheckAfterWrite,
     });
+    await this.validateWrittenRecordsAreUpdatable(rawRecordsBefore);
 
     await writtenRecordsValidator?.validate({
       writtenRecords: generatedMaps,
@@ -2085,15 +2084,14 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       setColumns = columns;
     }
 
-    const recordIdsToCheckAfterWrite =
-      kind === 'update' && isDefined(setColumns)
-        ? await this.validateRLSPredicatesForUpdatedRecords(
-            recordsBefore.map((rawRecordBefore) => ({
-              rawRecordBefore,
-              setColumns,
-            })),
-          )
-        : [];
+    if (kind === 'update' && isDefined(setColumns)) {
+      await this.validateRLSPredicatesForUpdatedRecords(
+        recordsBefore.map((rawRecordBefore) => ({
+          rawRecordBefore,
+          setColumns,
+        })),
+      );
+    }
 
     const planBeforeRecordDeleted =
       kind === 'delete'
@@ -2135,14 +2133,14 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         : [];
 
     if (kind === 'update' && isDefined(setColumns)) {
-      await this.validateRLSPredicatesForWrittenRecords({
+      await this.validateRLSPredicatesForWriteTimeComputedColumns({
         updates: recordsBefore.map((rawRecordBefore) => ({
           rawRecordBefore,
           setColumns,
         })),
         writeTimeComputedRecords,
-        recordIdsToCheckAfterWrite,
       });
+      await this.validateWrittenRecordsAreUpdatable(recordsBefore);
     }
 
     if (isDefined(writtenRecordsValidator)) {
@@ -2319,18 +2317,16 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     ).getMany<ObjectRecord>({ noFormatting: true });
   }
 
-  // The check before the write could neither see the formula values its passes then changed, nor follow related record paths
-  private async validateRLSPredicatesForWrittenRecords({
+  // Row-level rules are first checked before the write, against the formula values its passes then changed
+  private async validateRLSPredicatesForWriteTimeComputedColumns({
     updates,
     writeTimeComputedRecords,
-    recordIdsToCheckAfterWrite,
   }: {
     updates: {
       rawRecordBefore: ObjectRecord;
       setColumns: Record<string, unknown>;
     }[];
     writeTimeComputedRecords: ObjectRecord[];
-    recordIdsToCheckAfterWrite: string[];
   }): Promise<void> {
     const computedRecordById = new Map(
       writeTimeComputedRecords.map((computedRecord) => [
@@ -2357,25 +2353,11 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       },
     );
 
-    const recordIdsToCheck = [
-      ...new Set([
-        ...recordIdsToCheckAfterWrite,
-        ...(await this.validateRLSPredicatesForUpdatedRecords(changedUpdates)),
-      ]),
-    ];
-
-    if (recordIdsToCheck.length === 0) {
+    if (changedUpdates.length === 0) {
       return;
     }
 
-    await this.options.internalContext.recordPermissions.assertWrittenRecordsUpdatableOrThrow(
-      {
-        principals: this.resolvePermissionsPrincipalsOrThrow(),
-        objectMetadataId: this.options.flatObjectMetadata.id,
-        recordIds: recordIdsToCheck,
-        transactionScope: this.buildRecordPermissionTransactionScope(),
-      },
-    );
+    await this.validateRLSPredicatesForUpdatedRecords(changedUpdates);
   }
 
   private async validateRLSPredicatesForUpdatedRecords(
@@ -2383,24 +2365,38 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       rawRecordBefore: ObjectRecord;
       setColumns: Record<string, unknown>;
     }[],
-  ): Promise<string[]> {
-    if (this.options.shouldBypassPermissionChecks || updates.length === 0) {
-      return [];
+  ): Promise<void> {
+    if (this.options.shouldBypassPermissionChecks) {
+      return;
     }
 
-    const { recordIdsToCheckAfterWrite } =
-      await this.options.internalContext.recordPermissions.assertUpdatesKeepRecordAccessOrThrow(
-        {
-          principals: this.resolvePermissionsPrincipalsOrThrow(),
-          objectMetadataId: this.options.flatObjectMetadata.id,
-          updates,
-          formatRecords: (rawRecords) =>
-            this.formatResult<ObjectRecord[]>(rawRecords),
-          transactionScope: this.buildRecordPermissionTransactionScope(),
-        },
-      );
+    await this.options.internalContext.recordPermissions.assertUpdatesKeepRecordAccessOrThrow(
+      {
+        principals: this.resolvePermissionsPrincipalsOrThrow(),
+        objectMetadataId: this.options.flatObjectMetadata.id,
+        updates,
+        formatRecords: (rawRecords) =>
+          this.formatResult<ObjectRecord[]>(rawRecords),
+        transactionScope: this.buildRecordPermissionTransactionScope(),
+      },
+    );
+  }
 
-    return recordIdsToCheckAfterWrite;
+  private async validateWrittenRecordsAreUpdatable(
+    records: ObjectRecord[],
+  ): Promise<void> {
+    if (this.options.shouldBypassPermissionChecks || records.length === 0) {
+      return;
+    }
+
+    await this.options.internalContext.recordPermissions.assertWrittenRecordsUpdatableOrThrow(
+      {
+        principals: this.resolvePermissionsPrincipalsOrThrow(),
+        objectMetadataId: this.options.flatObjectMetadata.id,
+        recordIds: records.map(({ id }) => String(id)),
+        transactionScope: this.buildRecordPermissionTransactionScope(),
+      },
+    );
   }
 
   private async recomputeRecordAccessGroupIdsAfterWrite(args: {
