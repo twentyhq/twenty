@@ -4,7 +4,6 @@ import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { PersonAvatar } from '@/app-preview/primitives/PersonAvatar';
 
 import { type EmailThread } from '../types/email-thread';
@@ -15,7 +14,7 @@ const Row = styled.div`
   box-sizing: border-box;
   color: ${THEME_LIGHT.font.color.secondary};
   display: flex;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   gap: 8px;
   height: 48px;
   padding: 0 16px;
@@ -82,7 +81,7 @@ const Preview = styled.span`
 
 const ReceivedAt = styled.span`
   flex-shrink: 0;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.sm)};
+  font-size: ${THEME_LIGHT.font.size.sm};
   padding: 0 4px;
   white-space: nowrap;
 `;

@@ -9,10 +9,11 @@ export const StyledMarkdownContainer = styled.div<{
   displayMode: MarkdownDisplayMode;
 }>`
   border-radius: ${themeCssVariables.border.radius.sm};
+  font-size: ${themeCssVariables.text.body.size};
   line-height: ${({ displayMode }) =>
     displayMode === 'default'
-      ? `calc(${themeCssVariables.text.lineHeight.lg} * 100%)`
-      : themeCssVariables.spacing[6]};
+      ? themeCssVariables.text.body.lineHeightParagraph
+      : themeCssVariables.text.body.lineHeightReading};
   margin: ${({ displayMode }) =>
     displayMode === 'default' ? `${themeCssVariables.spacing['1.5']} 0` : '0'};
   overflow-x: auto;
@@ -58,50 +59,35 @@ export const StyledMarkdownContainer = styled.div<{
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4,
+  h5,
+  h6 {
     font-weight: ${themeCssVariables.font.weight.semiBold};
   }
 
   h1 {
-    font-size: 1.6em;
-    line-height: 1.25;
+    font-size: ${themeCssVariables.heading.title.size};
+    line-height: ${themeCssVariables.heading.title.lineHeight};
     margin-bottom: 12px;
     margin-top: 24px;
   }
 
   h2 {
-    font-size: 1.3em;
-    line-height: 1.25;
+    font-size: ${themeCssVariables.heading.page.size};
+    line-height: ${themeCssVariables.heading.page.lineHeight};
     margin-bottom: 10px;
     margin-top: 20px;
   }
 
-  h3 {
-    font-size: 1.15em;
-    line-height: 1.25;
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: ${themeCssVariables.heading.section.size};
+    line-height: ${themeCssVariables.heading.section.lineHeight};
     margin-bottom: 8px;
     margin-top: 18px;
-  }
-
-  h4 {
-    font-size: 1.05em;
-    line-height: 1.25;
-    margin-bottom: 8px;
-    margin-top: 16px;
-  }
-
-  h5 {
-    font-size: 0.95em;
-    line-height: 1.25;
-    margin-bottom: 6px;
-    margin-top: 14px;
-  }
-
-  h6 {
-    font-size: 0.85em;
-    line-height: 1.25;
-    margin-bottom: 6px;
-    margin-top: 12px;
   }
 
   hr {
@@ -139,7 +125,7 @@ export const StyledMarkdownContainer = styled.div<{
     background-color: ${themeCssVariables.background.transparent.light};
     border-radius: ${themeCssVariables.border.radius.sm};
     font-family: ${themeCssVariables.code.font.family}, monospace;
-    font-size: 0.9em;
+    font-size: inherit;
     padding: ${themeCssVariables.spacing[0]} ${themeCssVariables.spacing[1]};
   }
 

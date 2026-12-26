@@ -38,7 +38,47 @@ export const themeCssVariables = {
       },
     },
   },
+  heading: {
+    display: {
+      size: 'var(--t-heading-display-size)',
+      weight: 'var(--t-heading-display-weight)',
+      lineHeight: 'var(--t-heading-display-line-height)',
+    },
+    title: {
+      size: 'var(--t-heading-title-size)',
+      weight: 'var(--t-heading-title-weight)',
+      lineHeight: 'var(--t-heading-title-line-height)',
+    },
+    page: {
+      size: 'var(--t-heading-page-size)',
+      weight: 'var(--t-heading-page-weight)',
+      lineHeight: 'var(--t-heading-page-line-height)',
+    },
+    section: {
+      size: 'var(--t-heading-section-size)',
+      weight: 'var(--t-heading-section-weight)',
+      lineHeight: 'var(--t-heading-section-line-height)',
+    },
+  },
   text: {
+    body: {
+      size: 'var(--t-text-body-size)',
+      lineHeight: 'var(--t-text-body-line-height)',
+      lineHeightParagraph: 'var(--t-text-body-line-height-paragraph)',
+      lineHeightReading: 'var(--t-text-body-line-height-reading)',
+    },
+    description: {
+      size: 'var(--t-text-description-size)',
+      lineHeight: 'var(--t-text-description-line-height)',
+    },
+    caption: {
+      size: 'var(--t-text-caption-size)',
+      lineHeight: 'var(--t-text-caption-line-height)',
+    },
+    micro: {
+      size: 'var(--t-text-micro-size)',
+      lineHeight: 'var(--t-text-micro-line-height)',
+    },
     lineHeight: {
       lg: 'var(--t-text-line-height-lg)',
       md: 'var(--t-text-line-height-md)',

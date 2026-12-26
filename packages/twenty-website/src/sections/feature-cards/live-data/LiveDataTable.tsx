@@ -14,7 +14,6 @@ import { sharedAssetUrls } from '@/app-preview/data/shared-asset-urls';
 import { Chip } from '@/app-preview/primitives/Chip';
 import { useHorizontalDragScroll } from '@/platform/motion';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { APP_PREVIEW_CHROME } from '@/app-preview/app-preview-chrome';
 import { LIVE_DATA_SCENE } from '@/tokens/feature-scenes/live-data-scene';
 import { EASING, DURATION } from '@/tokens';
@@ -248,7 +247,7 @@ const HeaderCellContent = styled.div`
 const HeaderLabel = styled.span`
   color: ${theme.font.color.tertiary};
   font-family: ${APP_FONT};
-  font-size: ${previewFontSize(theme.font.size.md)};
+  font-size: ${theme.font.size.md};
   font-weight: ${theme.font.weight.medium};
   line-height: 1.4;
   min-width: 0;
@@ -313,7 +312,7 @@ const HeaderFillContent = styled.div`
 const MutedText = styled.span`
   color: ${theme.font.color.tertiary};
   font-family: ${APP_FONT};
-  font-size: ${previewFontSize(theme.font.size.md)};
+  font-size: ${theme.font.size.md};
   font-weight: ${theme.font.weight.regular};
   line-height: 1.4;
   white-space: nowrap;
@@ -348,7 +347,7 @@ const StatusChip = styled.div<{ $edited?: boolean; $hoveredByAlice?: boolean }>`
     $edited ? SCENE.colors.tagPurple : SCENE.colors.tagGreen};
   display: inline-flex;
   font-family: ${APP_FONT};
-  font-size: ${previewFontSize(theme.font.size.md)};
+  font-size: ${theme.font.size.md};
   font-weight: ${theme.font.weight.regular};
   height: 20px;
   justify-content: center;

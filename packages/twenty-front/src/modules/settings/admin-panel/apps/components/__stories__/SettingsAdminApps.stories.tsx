@@ -141,18 +141,11 @@ export const DisplaysAuthorAndInstallCount: Story = {
 
     const applicationName = await canvas.findByText('Acme app');
     const applicationNameStyle = getComputedStyle(applicationName);
-    const rootFontSizeInPixels = Number.parseFloat(
-      getComputedStyle(applicationName.ownerDocument.documentElement).fontSize,
-    );
-    const mediumFontSizeInPixels =
-      Number.parseFloat(
-        applicationNameStyle.getPropertyValue('--t-font-size-md'),
-      ) * rootFontSizeInPixels;
 
     expect(applicationName).toBeVisible();
     expect(applicationName).toHaveStyle({
       color: applicationNameStyle.getPropertyValue('--t-font-color-primary'),
-      fontSize: `${mediumFontSizeInPixels}px`,
+      fontSize: applicationNameStyle.getPropertyValue('--t-font-size-md'),
     });
     expect(applicationName.parentElement).toHaveStyle({
       gap: applicationNameStyle.getPropertyValue('--t-spacing-2'),

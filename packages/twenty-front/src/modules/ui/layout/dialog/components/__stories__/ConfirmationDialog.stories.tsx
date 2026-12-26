@@ -102,8 +102,8 @@ export const Default: Story = {
       textAlign: 'center',
     });
     const descriptionStyle = getComputedStyle(description);
-    expect(Number.parseFloat(descriptionStyle.lineHeight)).toBe(
-      Number.parseFloat(descriptionStyle.fontSize) * 1.5,
+    expect(descriptionStyle.lineHeight).toBe(
+      descriptionStyle.getPropertyValue('--t-text-body-line-height-paragraph'),
     );
     expect(footer).toHaveStyle({
       gap: '8px',

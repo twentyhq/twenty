@@ -3,7 +3,6 @@ import { IconTrendingDown, IconTrendingUp } from '@/icons';
 
 import { EASING, mediaUp, REDUCED_MOTION } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { APP_PREVIEW_TONES } from '@/tokens/app-preview/app-preview-tones';
 
 import { DASHBOARD_CHARTS } from './DashboardCharts';
@@ -68,7 +67,7 @@ const WidgetTitle = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
   flex-shrink: 0;
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   line-height: 1.4;
   overflow: hidden;

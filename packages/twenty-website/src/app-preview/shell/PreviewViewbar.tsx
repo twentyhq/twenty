@@ -3,7 +3,6 @@ import { IconChevronDown, IconLayoutKanban, IconList } from '@/icons';
 
 import { mediaUp } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { MiniIcon } from '../primitives/MiniIcon';
 import { type PageType } from '../types';
@@ -37,7 +36,7 @@ const ViewSwitcher = styled.div<{ $tableAligned?: boolean }>`
 const ViewName = styled.span`
   color: ${THEME_LIGHT.font.color.secondary};
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   line-height: 1.4;
   white-space: nowrap;
@@ -46,7 +45,7 @@ const ViewName = styled.span`
 const ViewCount = styled.span`
   color: ${THEME_LIGHT.font.color.light};
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   line-height: 1.4;
   white-space: nowrap;
@@ -79,7 +78,7 @@ const ViewAction = styled.span`
   color: ${THEME_LIGHT.font.color.secondary};
   display: flex;
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.regular};
   height: 24px;
   line-height: 1.4;
