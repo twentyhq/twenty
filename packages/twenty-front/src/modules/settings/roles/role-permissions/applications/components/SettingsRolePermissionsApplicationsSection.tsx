@@ -14,8 +14,9 @@ import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsO
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { SettingsRolePermissionsNavigationTableRow } from '@/settings/roles/role-permissions/components/SettingsRolePermissionsNavigationTableRow';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
-import { useApplicationPermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useApplicationPermissionFlagConfig';
+import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
 import { getGrantedPermissionFlagCount } from '@/settings/roles/role-permissions/permission-flags/utils/getGrantedPermissionFlagCount';
+import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
 import { getRolePermissionFlagsAccessSummary } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
@@ -51,7 +52,7 @@ export const SettingsRolePermissionsApplicationsSection = ({
   );
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const applications = getPermissionApplications(currentWorkspace);
-  const applicationPermissions = useApplicationPermissionFlagConfig();
+  const permissionFlags = useSettingsPermissionFlags();
 
   return (
     <Section.Root>
@@ -90,9 +91,11 @@ export const SettingsRolePermissionsApplicationsSection = ({
           </TableRow>
           <TableBody>
             {applications.map((application) => {
-              const permissions = applicationPermissions.filter(
-                (permission) => permission.applicationId === application.id,
-              );
+              const permissions = getRolePermissionFlags({
+                permissionFlags,
+                role: settingsDraftRole,
+                applicationId: application.id,
+              });
 
               return (
                 <SettingsRolePermissionsNavigationTableRow

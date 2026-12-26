@@ -21,7 +21,7 @@ import { type ApplicationEntity } from 'src/engine/core-modules/application/appl
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { buildApplicationLogoUrl } from 'src/engine/core-modules/application/utils/build-application-logo-url.util';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { ForbiddenError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
@@ -263,7 +263,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -290,7 +290,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -317,7 +317,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -344,7 +344,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -371,7 +371,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -398,7 +398,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -428,7 +428,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ): Promise<ApplicationContentDTO | null> {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -455,7 +455,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'manage',

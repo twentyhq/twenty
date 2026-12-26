@@ -693,6 +693,16 @@ msgstr "Το {appDisplayName} θα ήθελε να:"
 msgid "{appLabel} installed"
 msgstr "Το {appLabel} εγκαταστάθηκε"
 
+#. js-lingui-id: izHcjs
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{applicationName} adds {countList}"
+msgstr "Το {applicationName} προσθέτει {countList}"
+
+#. js-lingui-id: Arn2Al
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{applicationName} adds no logic functions, agents, skills or MCP servers"
+msgstr "Το {applicationName} δεν προσθέτει συναρτήσεις λογικής, πράκτορες, δεξιότητες ή διακομιστές MCP"
+
 #. js-lingui-id: jUUqOu
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMemberActionsCell.tsx
 msgid "{applicationName} can no longer access the account of {memberName}"
@@ -784,7 +794,7 @@ msgstr "{cardCount, plural, one {Έγκριση # ενέργειας;} other {Έ
 #. js-lingui-id: QzLd18
 #: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
 msgid "{categoryCount, plural, one {# category} other {# categories}}"
-msgstr ""
+msgstr "{categoryCount, plural, one {# κατηγορία} other {# κατηγορίες}}"
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -821,6 +831,26 @@ msgstr "{count, plural, one {{formattedCount} προβολή σελίδας} oth
 msgid "{count, plural, one {{formattedCount} usage event} other {{formattedCount} usage events}}"
 msgstr "{count, plural, one {{formattedCount} συμβάν χρήσης} other {{formattedCount} συμβάντα χρήσης}}"
 
+#. js-lingui-id: UiiVsp
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# agent} other {# agents}}"
+msgstr "{count, plural, one {# πράκτορας} other {# πράκτορες}}"
+
+#. js-lingui-id: ngRyaD
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# logic function} other {# logic functions}}"
+msgstr "{count, plural, one {# συνάρτηση λογικής} other {# συναρτήσεις λογικής}}"
+
+#. js-lingui-id: zhr4CQ
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
+msgstr "{count, plural, one {# διακομιστής MCP} other {# διακομιστές MCP}}"
+
+#. js-lingui-id: m+pG3Q
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, one {# δεξιότητα} other {# δεξιότητες}}"
+
 #. js-lingui-id: M9lDqR
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
 msgid "{count, plural, one {E.g. {example} for # decimal} other {E.g. {example} for # decimals}}"
@@ -828,6 +858,7 @@ msgstr "{count, plural, one {Π.χ. {example} για # δεκαδικό ψηφί
 
 #. js-lingui-id: pxt1Xf
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "{count} on {objectLabel}"
 msgstr "{count} σε {objectLabel}"
 
@@ -1020,7 +1051,7 @@ msgstr "Χρησιμοποιήθηκε {formattedPercentage}%, {formattedConvers
 #. js-lingui-id: y7P12e
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{freeQuantity} free"
-msgstr ""
+msgstr "{freeQuantity} δωρεάν"
 
 #. js-lingui-id: d3NhPx
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -1056,6 +1087,11 @@ msgstr "{goalCredits, plural, one {δωρεάν πίστωση} other {δωρε�
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "{grantedCreditsDisplay} credits"
 msgstr "{grantedCreditsDisplay} πιστώσεις"
+
+#. js-lingui-id: u+xxEO
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
+msgstr "{grantedPermissionFlagCount} του {permissionFlagCount}"
 
 #. js-lingui-id: LB2Hw6
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -1095,7 +1131,7 @@ msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContacts
 #. js-lingui-id: s3BMNJ
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{includedInPlanQuantity} included in your plan"
-msgstr ""
+msgstr "{includedInPlanQuantity} περιλαμβάνονται στο πρόγραμμά σας"
 
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
@@ -1281,6 +1317,16 @@ msgstr "{num, selectordinal, one {{num}η} other {{num}η}}"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 msgid "{numberOfSelectedItems} workspace members"
 msgstr "{numberOfSelectedItems} μέλη χώρου εργασίας"
+
+#. js-lingui-id: yHQk+Z
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "{objectLabel} form"
+msgstr "φόρμα {objectLabel}"
+
+#. js-lingui-id: 88E0bb
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "{objectLabel} page"
+msgstr "σελίδα {objectLabel}"
 
 #. js-lingui-id: luWGLQ
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
@@ -1643,7 +1689,7 @@ msgstr "{totalFieldsCount} ορατά πεδία"
 #. js-lingui-id: OW811U
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{totalLabel}, included in your plan"
-msgstr ""
+msgstr "{totalLabel}, περιλαμβάνεται στο πρόγραμμά σας"
 
 #. js-lingui-id: sQlMlH
 #: src/utils/format/formatRoundedDuration.ts
@@ -2098,6 +2144,11 @@ msgstr "Ένα πρόχειρο υπάρχει ήδη"
 msgid "A draft already exists for this workflow. Are you sure you want to erase it?"
 msgstr "Ένα πρόχειρο υπάρχει ήδη για αυτή τη ροή εργασίας. Είστε βέβαιοι ότι θέλετε να το διαγράψετε;"
 
+#. js-lingui-id: U3OpEP
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "a field"
+msgstr "ένα πεδίο"
+
 #. js-lingui-id: xk6SkO
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run."
@@ -2270,7 +2321,9 @@ msgstr "Αποδεκτές και υπογεγραμμένες DPA για αυτ
 
 #. js-lingui-id: LuXP9q
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 msgid "Access"
 msgstr "Πρόσβαση"
@@ -2403,12 +2456,18 @@ msgstr "Ενέργεια προς έγκριση"
 #. js-lingui-id: 7L01XJ
 #: src/modules/command-menu-item/components/CommandMenuDropdownAtCursor.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/create-related-record/components/SidePanelCreateRelatedRecordPage.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Actions"
 msgstr "Ενέργειες"
+
+#. js-lingui-id: ZDUQB7
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Actions built into Twenty"
+msgstr "Ενέργειες ενσωματωμένες στο Twenty"
 
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -2960,11 +3019,6 @@ msgstr "Προσθήκη λειτουργίας"
 msgid "Add option"
 msgstr "Προσθήκη επιλογής"
 
-#. js-lingui-id: M067Bn
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Add or remove users"
-msgstr "Προσθήκη ή αφαίρεση χρηστών"
-
 #. js-lingui-id: 7YdkgZ
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 msgid "Add Output Field"
@@ -3192,6 +3246,7 @@ msgid "Add URI"
 msgstr "Προσθήκη URI"
 
 #. js-lingui-id: q9e2Bs
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "Add view"
 msgstr "Προσθήκη προβολής"
@@ -3584,7 +3639,6 @@ msgstr "Συγκεντρώνει σχετικές εγγραφές, επομέν
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "AI"
@@ -3822,6 +3876,11 @@ msgstr "Όλα"
 msgid "All {objectLabelPlural}"
 msgstr "Όλα ({objectLabelPlural}"
 
+#. js-lingui-id: cF7bEt
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "All actions"
+msgstr "Όλες οι ενέργειες"
+
 #. js-lingui-id: iKzPQM
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All agents"
@@ -3845,6 +3904,12 @@ msgstr "Όλες οι καταχωρίσεις εφαρμογών σε ολόκ�
 #. js-lingui-id: G6DTnD
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All applications"
+msgstr "Όλες οι εφαρμογές"
+
+#. js-lingui-id: 01+9hA
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
+msgid "All apps"
 msgstr "Όλες οι εφαρμογές"
 
 #. js-lingui-id: QWgUv2
@@ -3962,6 +4027,11 @@ msgstr "Όλα τα Αντικείμενα"
 msgid "All operations"
 msgstr "Όλες οι λειτουργίες"
 
+#. js-lingui-id: hiSiTl
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "All permissions"
+msgstr "Όλα τα δικαιώματα"
+
 #. js-lingui-id: gqXMNe
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "All reasons"
@@ -3988,6 +4058,11 @@ msgstr "Όλοι οι ρόλοι"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
 msgid "All settings"
 msgstr "Όλες οι ρυθμίσεις"
+
+#. js-lingui-id: NihFdJ
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "All settings pages"
+msgstr "Όλες οι σελίδες ρυθμίσεων"
 
 #. js-lingui-id: shNsiv
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
@@ -4053,6 +4128,11 @@ msgstr "Όλα τα μέλη του χώρου εργασίας έχουν ήδ�
 msgid "All workspaces"
 msgstr "Όλοι οι χώροι εργασίας"
 
+#. js-lingui-id: y0n8gR
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "All, including later ones"
+msgstr "Όλα, συμπεριλαμβανομένων αυτών που θα προστεθούν αργότερα"
+
 #. js-lingui-id: h7peZQ
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow"
@@ -4068,11 +4148,6 @@ msgstr "Να επιτρέπεται το {settingsEntryLabel} στις ρυθμ�
 msgid "Allow {settingsEntryLabel} in Windows settings"
 msgstr "Να επιτρέπεται το {settingsEntryLabel} στις ρυθμίσεις των Windows"
 
-#. js-lingui-id: 2M5OF+
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow downloading files and attachments"
-msgstr "Επιτρέπεται η λήψη αρχείων και συνημμένων"
-
 #. js-lingui-id: VwwcyO
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -4084,20 +4159,10 @@ msgstr "Να επιτρέπεται η επεξεργασία"
 msgid "Allow email & password login for SSO bypass users."
 msgstr "Επιτρέψτε τη σύνδεση μέσω email και κωδικού πρόσβασης για χρήστες που παρακάμπτουν το SSO."
 
-#. js-lingui-id: +XmkDf
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow exporting data to CSV files"
-msgstr "Επιτρέψτε την εξαγωγή δεδομένων σε αρχεία CSV"
-
 #. js-lingui-id: q/pgyN
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Allow Google-based login for users with SSO bypass permissions."
 msgstr "Επιτρέψτε τη σύνδεση μέσω Google για χρήστες με δικαιώματα παράκαμψης SSO."
-
-#. js-lingui-id: gCnKdT
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow importing data from CSV files"
-msgstr "Επιτρέψτε την εισαγωγή δεδομένων από αρχεία CSV"
 
 #. js-lingui-id: GMx1K0
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
@@ -4153,11 +4218,6 @@ msgstr "Να επιτρέπεται σε αυτό το πρόγραμμα περ
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
 msgstr "Να επιτρέπεται σε αυτή την προεπισκόπηση να διαβάζει μεταδεδομένα χώρου εργασίας, όπως ονόματα πεδίων και επιλογές; Το στοιχείο μπορεί να στείλει αυτά τα δεδομένα σε εξωτερικές υπηρεσίες."
-
-#. js-lingui-id: JBjv4v
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow uploading files and attachments"
-msgstr "Επιτρέπεται η ανάρτηση αρχείων και συνημμένων"
 
 #. js-lingui-id: vHeVg5
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
@@ -4577,7 +4637,6 @@ msgstr "εφαρμογή"
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -4688,11 +4747,6 @@ msgstr "Η εφαρμογή εγκαταστάθηκε με επιτυχία."
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Application Logs"
 msgstr "Αρχεία καταγραφής εφαρμογής"
-
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Ρυθμίσεις τιμολόγησης εφαρμογής"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -4849,12 +4903,21 @@ msgstr "εφαρμογές"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsApplicationList.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
 msgid "Apps"
 msgstr "Εφαρμογές"
+
+#. js-lingui-id: 0q52gw
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+msgid "Apps installed in this workspace"
+msgstr "Εφαρμογές εγκατεστημένες σε αυτόν τον χώρο εργασίας"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5093,7 +5156,6 @@ msgstr "Ζητήστε από έναν διαχειριστή χώρου εργ�
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/side-panel/components/SidePanelAskAiInfo.tsx
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
 msgid "Ask AI"
@@ -5888,7 +5950,6 @@ msgstr "Χρεώνεται ανά"
 #: src/modules/settings/billing/components/SettingsBillingTabBar.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Billing"
 msgstr "Χρέωση"
@@ -6078,6 +6139,7 @@ msgstr "Παραβιάσεις"
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
+#: src/modules/views/single-view/components/SingleViewPageBreadcrumb.tsx
 msgid "Breadcrumb"
 msgstr "Ψίγμα πλοήγησης"
 
@@ -6172,6 +6234,11 @@ msgstr "Ενσωματωμένα μοντέλα από αυτόν τον πάρ�
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Built-in providers activated by API key. Click to manage models."
 msgstr "Ενσωματωμένοι πάροχοι που ενεργοποιούνται με κλειδί API. Κάντε κλικ για διαχείριση μοντέλων."
+
+#. js-lingui-id: 2Wc3sr
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Built-in settings pages and actions"
+msgstr "Ενσωματωμένες σελίδες ρυθμίσεων και ενέργειες"
 
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
@@ -6534,6 +6601,11 @@ msgstr "Δοκιμαστική αποστολή καμπάνιας"
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts
 msgid "Campaign unscheduled and back in your drafts"
 msgstr "Ο προγραμματισμός της καμπάνιας ακυρώθηκε και επέστρεψε στα πρόχειρά σας"
+
+#. js-lingui-id: TTWSSc
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Can use {applicationName}"
+msgstr "Μπορεί να χρησιμοποιεί το {applicationName}"
 
 #. js-lingui-id: AnhtKd
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
@@ -7057,11 +7129,6 @@ msgstr "Συνεδρίες συνομιλίας"
 #: src/modules/ai-chat/instance/utils/openAiChatThreadStream.ts
 msgid "Chat stopped: no more available credits."
 msgstr "Η συνομιλία διακόπηκε: δεν υπάρχουν άλλες διαθέσιμες πιστώσεις."
-
-#. js-lingui-id: UxeiNP
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Chat with AI agents and use AI features"
-msgstr "Συνομιλήστε με πράκτορες AI και χρησιμοποιήστε λειτουργίες AI"
 
 #. js-lingui-id: yOaaWk
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -7771,11 +7838,6 @@ msgstr "Επεξεργαστής Κώδικα"
 msgid "Code Execution"
 msgstr "Εκτέλεση κώδικα"
 
-#. js-lingui-id: T9qjpu
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Code Interpreter"
-msgstr "Διερμηνευτής κώδικα"
-
 #. js-lingui-id: IxHJmF
 #. placeholder {0}: beautifyExactDateTime(pendingRecoveryCodeExpiresAt)
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
@@ -7938,6 +8000,11 @@ msgstr "Εικονίδιο εντολής"
 #: src/modules/side-panel/hooks/useSidePanelMenu.ts
 msgid "Command Menu"
 msgstr "Μενού Εντολών"
+
+#. js-lingui-id: VWvane
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Command menu · {location}"
+msgstr "Μενού εντολών · {location}"
 
 #. js-lingui-id: rCuQyC
 #. placeholder {0}: formatShortcut({ shortcut: ['Mod', 'K'] })
@@ -8835,6 +8902,7 @@ msgid "Cookie"
 msgstr "Μπισκότο"
 
 #. js-lingui-id: XQVCXB
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copied as JSON"
 msgstr "Αντιγράφηκε ως JSON"
@@ -8868,6 +8936,7 @@ msgid "Copy"
 msgstr "Αντιγραφή"
 
 #. js-lingui-id: Qv14oC
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "Αντιγραφή ως JSON"
@@ -9487,11 +9556,6 @@ msgstr "Δημιουργήστε ένα ολοήμερο συμβάν"
 msgid "Create an application"
 msgstr "Δημιουργία εφαρμογής"
 
-#. js-lingui-id: 8ZjIgO
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Create and configure AI agents"
-msgstr "Δημιουργία και διαμόρφωση πρακτόρων AI"
-
 #. js-lingui-id: vgdzLf
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 msgid "Create another"
@@ -9508,7 +9572,6 @@ msgid "Create calendar event"
 msgstr "Δημιουργία συμβάντος ημερολογίου"
 
 #. js-lingui-id: fbe2ik
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/CreateCalendarEventAction.ts
 msgid "Create Calendar Event"
 msgstr "Δημιουργία συμβάντος ημερολογίου"
@@ -9517,11 +9580,6 @@ msgstr "Δημιουργία συμβάντος ημερολογίου"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Create calendar events"
 msgstr "Δημιουργία συμβάντων ημερολογίου"
-
-#. js-lingui-id: fQj/UU
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Create calendar events via connected accounts"
-msgstr "Δημιουργία συμβάντων ημερολογίου μέσω συνδεδεμένων λογαριασμών"
 
 #. js-lingui-id: 4+EmHM
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
@@ -9639,11 +9697,6 @@ msgstr "Δημιουργία Χώρου Εργασίας"
 #: src/pages/auth/SignInUp.tsx
 msgid "Create your workspace"
 msgstr "Δημιουργήστε το χώρο εργασίας σας"
-
-#. js-lingui-id: OHF273
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Create, edit, and delete workspace views"
-msgstr "Δημιουργία, επεξεργασία και διαγραφή προβολών χώρου εργασίας"
 
 #. js-lingui-id: d+F6q9
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -10301,11 +10354,6 @@ msgstr "Προσαρμογή διάταξης"
 msgid "Customize page layouts"
 msgstr "Προσαρμογή διατάξεων σελίδας"
 
-#. js-lingui-id: NSv0tC
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Customize page layouts and UI structure"
-msgstr "Προσαρμογή διατάξεων σελίδας και δομής διεπαφής χρήστη"
-
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
@@ -10484,11 +10532,6 @@ msgstr "Ετικέτες δεδομένων"
 #: src/modules/settings/data-model/constants/SettingsDataModelPage.ts
 msgid "Data model"
 msgstr "Μοντέλο δεδομένων"
-
-#. js-lingui-id: 4BuYDo
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Data Model"
-msgstr "Μοντέλο Δεδομένων"
 
 #. js-lingui-id: zAfYtx
 #: src/utils/title-utils.ts
@@ -10764,6 +10807,11 @@ msgstr "Προεπιλεγμένη Χώρα"
 msgid "Default Country Code"
 msgstr "Προεπιλεγμένος Κωδικός Χώρας"
 
+#. js-lingui-id: H9MrHy
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+msgid "Default for every app without its own setting, with all its permissions"
+msgstr "Προεπιλογή για κάθε εφαρμογή χωρίς δική της ρύθμιση, με όλα τα δικαιώματά της"
+
 #. js-lingui-id: Zrez13
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Default Models"
@@ -10823,11 +10871,6 @@ msgstr "Ορίστε το όνομα και την περιγραφή του α�
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Define the name and instructions for this skill"
 msgstr "Ορίστε το όνομα και τις οδηγίες για αυτή τη δεξιότητα"
-
-#. js-lingui-id: Ntu10D
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Define user roles and access levels"
-msgstr "Ορίστε ρόλους χρηστών και επίπεδα πρόσβασης"
 
 #. js-lingui-id: ErLA3E
 #: src/pages/settings/ai/SettingsToolDetail.tsx
@@ -11393,6 +11436,11 @@ msgstr "Απόρριψη"
 msgid "Deny access"
 msgstr "Άρνηση πρόσβασης"
 
+#. js-lingui-id: 3M3FGt
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Depends on this role and {otherTests}"
+msgstr "Εξαρτάται από αυτόν τον ρόλο και {otherTests}"
+
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
 #: src/modules/settings/applications/components/SettingsApplicationVariableLabelRow.tsx
@@ -11577,7 +11625,6 @@ msgstr "Προγραμματιστής"
 #. js-lingui-id: n+SX4g
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/developers/playground/SettingsGraphQLPlayground.tsx
 #: src/pages/settings/developers/playground/SettingsRestPlayground.tsx
 msgid "Developers"
@@ -12049,11 +12096,6 @@ msgstr "Λήψη αρχείου"
 msgid "Download files"
 msgstr "Λήψη αρχείων"
 
-#. js-lingui-id: IDPv1P
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Download Files"
-msgstr "Λήψη αρχείων"
-
 #. js-lingui-id: BU+6gf
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "Download sample"
@@ -12380,11 +12422,6 @@ msgstr "Επεξεργασία όλων των εγγραφών"
 msgid "Edit column"
 msgstr "Επεξεργασία στήλης"
 
-#. js-lingui-id: DMIYL8
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Edit data structure and fields"
-msgstr "Επεξεργασία δομής δεδομένων και πεδίων"
-
 #. js-lingui-id: ZwR0Vd
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
 msgid "Edit each side"
@@ -12463,11 +12500,6 @@ msgstr "Επεξεργασία αντιστοιχιζόμενων {objectLabelPl
 msgid "Edit message"
 msgstr "Επεξεργασία μηνύματος"
 
-#. js-lingui-id: IaSCqp
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Edit own profile information"
-msgstr ""
-
 #. js-lingui-id: h2KoTu
 #: src/modules/settings/billing/components/SettingsBillingContent.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -12480,11 +12512,6 @@ msgstr "Επεξεργασία τρόπου πληρωμής, προβολή τ�
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "Επεξεργασία καρφιτσωμένης καρτέλας: {0}"
-
-#. js-lingui-id: QJQd1J
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Edit Profile"
-msgstr ""
 
 #. js-lingui-id: 49lAth
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -12965,11 +12992,6 @@ msgstr "Άδεια καρτέλα"
 #: src/modules/advanced-text-editor/extensions/toggle/createToggleNodeView.ts
 msgid "Empty toggle. Click to add a block."
 msgstr "Κενός διακόπτης. Κάντε κλικ για να προσθέσετε ένα μπλοκ."
-
-#. js-lingui-id: q11Dk2
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Enable bypass options"
-msgstr "Ενεργοποίηση επιλογών παράκαμψης"
 
 #. js-lingui-id: +EDob0
 #: src/modules/media-access/components/ManagedIframeSession.tsx
@@ -14020,6 +14042,11 @@ msgstr ""
 "\n"
 "**Δωρεάν**: χωρίς πιστώσεις, χωρίς μέτρηση χρήσης."
 
+#. js-lingui-id: YkRdXs
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Everywhere"
+msgstr "Παντού"
+
 #. js-lingui-id: LG6l5T
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UserTableColumn.tsx
 msgid "ex: {firstDefinedValue}"
@@ -14256,11 +14283,6 @@ msgstr "Εξηγήστε τι κάνει αυτή η ροή εργασίας, β
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "Εξερευνήστε τα δεδομένα σας"
-
-#. js-lingui-id: 2KAI4N
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Export CSV"
-msgstr "Εξαγωγή CSV"
 
 #. js-lingui-id: e2LsfZ
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -15462,6 +15484,7 @@ msgid "Finding {objectLabel}"
 msgstr "Γίνεται εύρεση {objectLabel}"
 
 #. js-lingui-id: JmZ/+d
+#: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Finish"
 msgstr "Ολοκλήρωση"
@@ -15873,7 +15896,7 @@ msgstr "Από τις {0}, θα χρεωθείτε {priceLabel}."
 #. js-lingui-id: w1dDYQ
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "From {applicationName}"
-msgstr ""
+msgstr "Από το {applicationName}"
 
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -15935,16 +15958,6 @@ msgstr "Πλήρες"
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
 msgid "Full access"
 msgstr "Πλήρης πρόσβαση"
-
-#. js-lingui-id: C4RwTo
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
-msgid "Full access to layout permissions"
-msgstr "Πλήρης πρόσβαση στα δικαιώματα διάταξης"
-
-#. js-lingui-id: a8PRjm
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
-msgid "Full access to logic permissions"
-msgstr "Πλήρης πρόσβαση στα δικαιώματα λογικής"
 
 #. js-lingui-id: aerYcp
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
@@ -16164,6 +16177,11 @@ msgstr "Γερμανικά"
 #: src/modules/ai/constants/DataResidencyConfig.ts
 msgid "Germany"
 msgstr "Γερμανία"
+
+#. js-lingui-id: 9dBggK
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Get all permissions of {applicationName}"
+msgstr "Λήψη όλων των δικαιωμάτων του {applicationName}"
 
 #. js-lingui-id: AWtGgd
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -16772,6 +16790,11 @@ msgstr "Κρυφά Πεδία"
 msgid "Hidden from email-domain discovery. Members and invitees still see it."
 msgstr "Κρυφό από την ανακάλυψη μέσω domain email. Τα μέλη και οι προσκεκλημένοι εξακολουθούν να το βλέπουν."
 
+#. js-lingui-id: bf1huJ
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Hidden from this role"
+msgstr "Κρυφό από αυτόν τον ρόλο"
+
 #. js-lingui-id: vLyv1R
 #: src/modules/object-record/record-group/hooks/useRecordGroupActions.ts
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableColumnHeadDropdownMenu.tsx
@@ -17017,7 +17040,6 @@ msgid "HTTP request"
 msgstr "Αίτηση HTTP"
 
 #. js-lingui-id: DvpBQM
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/HttpRequestAction.ts
 msgid "HTTP Request"
 msgstr "Αίτηση HTTP"
@@ -17298,7 +17320,6 @@ msgstr "imap.example.com"
 #. js-lingui-id: tSVr6t
 #: src/modules/settings/admin-panel/components/SettingsAdminUserWorkspaceActions.tsx
 #: src/modules/settings/members/components/MemberInfosTab.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Impersonate"
 msgstr "Μίμηση"
@@ -17312,11 +17333,6 @@ msgstr "Μίμηση χρηστών"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Impersonate workspace members"
 msgstr "Υποδύεστε μέλη χώρου εργασίας"
-
-#. js-lingui-id: n3ohBy
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Impersonate workspace users"
-msgstr "Παριστάνουν τους χρήστες του χώρου εργασίας"
 
 #. js-lingui-id: 1ZMDWV
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
@@ -17377,11 +17393,6 @@ msgstr "Εισαγωγή όλων των email"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Import contacts"
 msgstr "Εισαγωγή επαφών"
-
-#. js-lingui-id: 2CeOI3
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Import CSV"
-msgstr "Εισαγωγή CSV"
 
 #. js-lingui-id: mz2YIm
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -17545,7 +17556,7 @@ msgstr "Περιλαμβάνεται"
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Included in your plan"
-msgstr ""
+msgstr "Περιλαμβάνεται στο πρόγραμμά σας"
 
 #. js-lingui-id: 6FtcQl
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -17555,8 +17566,24 @@ msgstr "Περιλαμβάνονται ανά θέση"
 #. js-lingui-id: 11h9eK
 #: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Includes"
 msgstr "Περιλαμβάνει"
+
+#. js-lingui-id: P3i91M
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Including actions Twenty adds later"
+msgstr "Συμπεριλαμβανομένων των ενεργειών που θα προσθέσει αργότερα το Twenty"
+
+#. js-lingui-id: cbRSoL
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Including pages Twenty adds later"
+msgstr "Συμπεριλαμβανομένων των σελίδων που θα προσθέσει αργότερα το Twenty"
+
+#. js-lingui-id: hpARqh
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Including permissions {applicationName} adds later"
+msgstr "Συμπεριλαμβανομένων των δικαιωμάτων που θα προσθέσει αργότερα το {applicationName}"
 
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
@@ -17788,7 +17815,6 @@ msgstr "Εγκατάσταση του {name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Install and manage workspace apps"
 msgstr "Εγκατάσταση και διαχείριση εφαρμογών χώρου εργασίας"
 
@@ -19065,7 +19091,6 @@ msgstr "διάταξη"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/layout/constants/SettingsLayoutPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -19076,11 +19101,6 @@ msgstr "διάταξη"
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 msgid "Layout"
 msgstr "Διάταξη"
-
-#. js-lingui-id: MZiD3f
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Layout All Access"
-msgstr "Πλήρης πρόσβαση στη διάταξη"
 
 #. js-lingui-id: W4nIBb
 #: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
@@ -19098,15 +19118,10 @@ msgstr "Μενού προσαρμογής διάταξης"
 msgid "Layout mode: {0}"
 msgstr "Λειτουργία διάταξης: {0}"
 
-#. js-lingui-id: Yu6DEI
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Layout permissions"
-msgstr "Δικαιώματα διάταξης"
-
-#. js-lingui-id: yU0QVO
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Layouts"
-msgstr "Διατάξεις"
+#. js-lingui-id: cv+qkb
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
+msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
+msgstr "Κανόνες διάταξης που εμφανίζουν ή αποκρύπτουν στοιχεία για αυτόν τον ρόλο. Αλλάξτε έναν κανόνα κατά την προσαρμογή της διάταξης."
 
 #. js-lingui-id: Fy0GYm
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -19232,11 +19247,6 @@ msgstr "Να επιτρέπεται στους δημιουργούς να μο�
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Επιτρέψτε στους πίνακες ελέγχου να έχουν φίλτρα που μπορούν να αλλάζουν οι θεατές. Κάθε φίλτρο εφαρμόζεται στα γραφικά στοιχεία που το χρησιμοποιούν."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Επιτρέψτε στους προγραμματιστές να ορίζουν τις τιμές των εφαρμογών τους στις ρυθμίσεις εγγραφής αντί στο manifest."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -19681,6 +19691,16 @@ msgstr "Φόρτωση εφαρμογών..."
 msgid "Loading behavior settings..."
 msgstr "Φόρτωση ρυθμίσεων συμπεριφοράς..."
 
+#. js-lingui-id: xCmdPb
+#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton.tsx
+msgid "Loading calendar event"
+msgstr "Φόρτωση συμβάντος ημερολογίου"
+
+#. js-lingui-id: pnsCfv
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCallSkeleton.tsx
+msgid "Loading call"
+msgstr "Φόρτωση κλήσης"
+
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
 msgid "Loading chats..."
@@ -19702,6 +19722,11 @@ msgstr "Φόρτωση csv ... "
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 msgid "Loading document viewer..."
 msgstr "Φόρτωση προβολέα εγγράφων..."
+
+#. js-lingui-id: t+k+0Q
+#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton.tsx
+msgid "Loading email"
+msgstr "Φόρτωση email"
 
 #. js-lingui-id: A6/Vxy
 #: src/modules/activities/emails/components/LinkEmailThreadsDropdown.tsx
@@ -19794,9 +19819,6 @@ msgid "Loading your progress"
 msgstr "Φόρτωση της προόδου σας"
 
 #. js-lingui-id: Z3FXyt
-#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
-#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
-#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -19906,16 +19928,6 @@ msgstr "Αποσυνδέθηκε"
 msgid "Logged out all other devices"
 msgstr "Έγινε αποσύνδεση όλων των άλλων συσκευών"
 
-#. js-lingui-id: wuCnq1
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
-msgid "Logic"
-msgstr "Λογική"
-
-#. js-lingui-id: j6smJJ
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Logic All Access"
-msgstr "Πλήρης πρόσβαση στη λογική"
-
 #. js-lingui-id: sTlKkx
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "logic function"
@@ -19940,11 +19952,6 @@ msgstr "Οι εκτελέσεις της συνάρτησης λογικής σ�
 #: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Logic functions"
 msgstr "Συναρτήσεις λογικής"
-
-#. js-lingui-id: k2kPUY
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Logic permissions"
-msgstr "Δικαιώματα λογικής"
 
 #. js-lingui-id: z0t9bb
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
@@ -20058,11 +20065,6 @@ msgstr "Συντήρηση"
 msgid "Maintenance mode"
 msgstr "Λειτουργία συντήρησης"
 
-#. js-lingui-id: MOLprz
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Make HTTP requests to external APIs"
-msgstr ""
-
 #. js-lingui-id: sOv4bh
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Make HTTP requests to external services"
@@ -20076,11 +20078,6 @@ msgstr "Υποβολή αιτημάτων HTTP σε εξωτερικές υπη�
 msgid "Manage"
 msgstr "Διαχείριση"
 
-#. js-lingui-id: oAmlXS
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage API keys, webhooks, and apps"
-msgstr "Διαχείριση κλειδιών API, webhooks και εφαρμογών"
-
 #. js-lingui-id: +nqVyF
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -20089,11 +20086,6 @@ msgstr "Διαχείριση κλειδιών API, webhooks και εφαρμο�
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Manage billing"
 msgstr "Διαχείριση χρέωσης"
-
-#. js-lingui-id: IT5nsa
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage billing and subscriptions"
-msgstr "Διαχείριση χρέωσης και συνδρομών"
 
 #. js-lingui-id: nvgUPq
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
@@ -20152,7 +20144,6 @@ msgstr "Διαχείριση αντικειμένων, πεδίων και σχ�
 
 #. js-lingui-id: hqozOj
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Manage own app preferences and accounts"
 msgstr "Διαχείριση των δικών σας προτιμήσεων εφαρμογών και λογαριασμών"
 
@@ -20160,11 +20151,6 @@ msgstr "Διαχείριση των δικών σας προτιμήσεων ε�
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Manage roles and permissions"
 msgstr "Διαχείριση ρόλων και δικαιωμάτων"
-
-#. js-lingui-id: eGGH1l
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage security policies"
-msgstr "Διαχείριση πολιτικών ασφαλείας"
 
 #. js-lingui-id: 36pD/j
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -20211,14 +20197,8 @@ msgstr "Διαχειριστείτε όσους έχουν καταργήσει 
 msgid "Manage views"
 msgstr "Διαχείριση προβολών"
 
-#. js-lingui-id: /berfj
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Manage Views"
-msgstr "Διαχείριση προβολών"
-
 #. js-lingui-id: fEqDWx
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Manage workflows"
 msgstr "Διαχείριση ροών εργασίας"
 
@@ -21395,8 +21375,11 @@ msgstr "N/A"
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
@@ -23109,6 +23092,11 @@ msgstr "Δεν υπάρχουν μεταβλητές προς ρύθμιση γ�
 msgid "No version reported in this period"
 msgstr "Δεν αναφέρθηκε καμία έκδοση σε αυτήν την περίοδο"
 
+#. js-lingui-id: /ujMzp
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+msgid "No view found"
+msgstr "Δεν βρέθηκε προβολή"
+
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
 msgid "No workflow runs yet"
@@ -23203,6 +23191,7 @@ msgstr "Ρυθμίσεις κόμβου"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
 #: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -23705,6 +23694,16 @@ msgstr "του"
 msgid "Of"
 msgstr "Του"
 
+#. js-lingui-id: az8lvo
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "Off"
+msgstr "Ανενεργό"
+
+#. js-lingui-id: w7Rs/a
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
+msgstr "Η απενεργοποίηση εμποδίζει αυτόν τον ρόλο να εκτελεί τις συναρτήσεις λογικής, τους πράκτορες και τις δεξιότητές του. Οι οθόνες του ακολουθούν τις διατάξεις σελίδων."
+
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
 msgid "Off the beaten path"
@@ -23748,6 +23747,7 @@ msgstr "Παράλειψη μηδενικών τιμών"
 
 #. js-lingui-id: Z5HWHd
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "On"
 msgstr "Την"
 
@@ -24542,6 +24542,11 @@ msgstr "Άλλες συνομιλίες που ακολουθείτε"
 msgid "Other clients"
 msgstr "Άλλοι πελάτες"
 
+#. js-lingui-id: SQnFAc
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "other conditions"
+msgstr "άλλες προϋποθέσεις"
+
 #. js-lingui-id: Pquq4V
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Other inbox conversations"
@@ -25195,6 +25200,7 @@ msgstr "Σημαίες δικαιώματος"
 #. js-lingui-id: 9cDpsw
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
@@ -25875,6 +25881,7 @@ msgstr "Πολιτική Απορρήτου"
 #. js-lingui-id: zwBp5t
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
 msgid "Private"
 msgstr "Ιδιωτικό"
@@ -25887,7 +25894,7 @@ msgstr "Ιδιωτικές εγγραφές"
 #. js-lingui-id: u1df8v
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Private view"
-msgstr ""
+msgstr "Ιδιωτική προβολή"
 
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -27308,7 +27315,7 @@ msgid "Remove override"
 msgstr "Κατάργηση παράκαμψης"
 
 #. js-lingui-id: cp/fZQ
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsFlagRow.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsGrantRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsPermissionRow.tsx
 msgid "Remove permission"
 msgstr "Αφαίρεση δικαιώματος"
@@ -28025,6 +28032,11 @@ msgstr "ρόλος"
 msgid "Role"
 msgstr "Ρόλος"
 
+#. js-lingui-id: 45RHgN
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "role app"
+msgstr "εφαρμογή ρόλου"
+
 #. js-lingui-id: l2yKTq
 #: src/modules/object-core/agents/components/CoreAgentNewRoleDraftEffect.tsx
 msgid "Role for {agentLabel} agent"
@@ -28068,8 +28080,7 @@ msgstr "Ο ρόλος ενημερώθηκε με επιτυχία"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+#: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Roles"
 msgstr "Ρόλοι"
@@ -28158,6 +28169,11 @@ msgstr "Γραμμές και στήλες"
 msgid "Ruby"
 msgstr "Ρουμπινί"
 
+#. js-lingui-id: oAN4H/
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
+msgid "Rule"
+msgstr "Κανόνας"
+
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Rule activated."
@@ -28213,11 +28229,6 @@ msgstr "Εκτέλεση πρακτόρων AI και έναρξη συνομι�
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "Εκτέλεση κώδικα"
-
-#. js-lingui-id: rRyKdg
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Run code to analyze files and data"
-msgstr "Εκτέλεση κώδικα για την ανάλυση αρχείων και δεδομένων"
 
 #. js-lingui-id: UPaWvi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -28778,7 +28789,7 @@ msgstr "Αναζήτηση ημερολογίων"
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 msgid "Search category"
-msgstr ""
+msgstr "Αναζήτηση κατηγορίας"
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -28992,6 +29003,11 @@ msgstr "Αναζήτηση βημάτων και πεδίων"
 msgid "Search tools"
 msgstr "Αναζήτηση εργαλείων"
 
+#. js-lingui-id: D4Stbw
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+msgid "Search views"
+msgstr "Αναζήτηση προβολών"
+
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
@@ -29192,7 +29208,6 @@ msgstr "Ενότητες"
 #. js-lingui-id: a3LDKx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/security/SettingsSecuritySsoIdentifyProvider.tsx
 msgid "Security"
@@ -29792,7 +29807,6 @@ msgstr "Αποστολή email"
 
 #. js-lingui-id: i/TzEU
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendEmailAction.ts
 msgid "Send Email"
 msgstr "Αποστολή Email"
@@ -29807,11 +29821,6 @@ msgstr "Αποστολή email"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Send emails from connected accounts"
 msgstr "Αποστολή email από συνδεδεμένους λογαριασμούς"
-
-#. js-lingui-id: CqsED8
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Send emails via connected accounts"
-msgstr "Αποστολή email μέσω συνδεδεμένων λογαριασμών"
 
 #. js-lingui-id: l/ipRX
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
@@ -30049,11 +30058,6 @@ msgstr "Ορισμός ως κύριο"
 msgid "Set fields created in the future as \"visible\""
 msgstr "Ορίστε τα πεδία που θα δημιουργηθούν στο μέλλον ως \"ορατά\""
 
-#. js-lingui-id: 6KA8xy
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Set global workspace preferences"
-msgstr "Ορισμός προτιμήσεων καθολικού χώρου εργασίας"
-
 #. js-lingui-id: 1VGWc8
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 msgid "Set limit for this workspace"
@@ -30184,6 +30188,16 @@ msgstr "Ρυθμίσεις"
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "settings menu item"
 msgstr "στοιχείο μενού ρυθμίσεων"
+
+#. js-lingui-id: RTNqgt
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "Settings pages"
+msgstr "Σελίδες ρυθμίσεων"
+
+#. js-lingui-id: 7mQ9FM
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Settings pages built into Twenty"
+msgstr "Σελίδες ρυθμίσεων ενσωματωμένες στο Twenty"
 
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -30526,6 +30540,16 @@ msgstr "Εμφάνιση των προβολών ως κουμπιά μενού 
 msgid "Shown above the fields, for example what to fill in and why"
 msgstr "Εμφανίζεται πάνω από τα πεδία, για παράδειγμα τι να συμπληρώσετε και γιατί"
 
+#. js-lingui-id: knizUF
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Shown only to this role"
+msgstr "Εμφανίζεται μόνο σε αυτόν τον ρόλο"
+
+#. js-lingui-id: IMgAY6
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Shown to this role and {otherRoles}"
+msgstr "Εμφανίζεται σε αυτόν τον ρόλο και {otherRoles}"
+
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 msgid "Side by side"
@@ -30543,6 +30567,16 @@ msgstr "Πλάγιος Πίνακας"
 #: src/modules/keyboard-shortcut-menu/components/KeyboardShortcutMenuOpenContent.tsx
 msgid "Side Panel"
 msgstr "Πλάγιος Πίνακας"
+
+#. js-lingui-id: uWi2Q+
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Sidebar"
+msgstr "Πλευρική γραμμή"
+
+#. js-lingui-id: iRAMvz
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Sidebar · {folderName}"
+msgstr "Πλευρική γραμμή · {folderName}"
 
 #. js-lingui-id: QWUT9V
 #: src/modules/navigation/components/MainNavigationDrawerContextMenu.tsx
@@ -31131,7 +31165,6 @@ msgid "SSO (SAML / OIDC)"
 msgstr "SSO (SAML / OIDC)"
 
 #. js-lingui-id: qBpBSc
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "SSO Bypass"
 msgstr "Παράκαμψη SSO"
@@ -32065,6 +32098,11 @@ msgstr "Δεξιότητες συστήματος"
 msgid "Tab"
 msgstr "Καρτέλα"
 
+#. js-lingui-id: d0+XHS
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Tab · {pageLayoutName}"
+msgstr "Καρτέλα · {pageLayoutName}"
+
 #. js-lingui-id: 6kUFOP
 #. placeholder {0}: tabsLength + 1
 #: src/modules/page-layout/hooks/useCreatePageLayoutTab.ts
@@ -32357,6 +32395,11 @@ msgstr "Αυτή η ώρα δεν είναι πλέον διαθέσιμη. Επ
 msgid "That's about {formattedNewlyEarnedAiActions} AI actions. Credits never expire."
 msgstr "Αυτό αντιστοιχεί σε περίπου {formattedNewlyEarnedAiActions} ενέργειες AI. Οι μονάδες πίστωσης δεν λήγουν ποτέ."
 
+#. js-lingui-id: AUiPXl
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the {fieldLabel} field"
+msgstr "το πεδίο {fieldLabel}"
+
 #. js-lingui-id: XOno1Y
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
 msgid "The {pendingEndTypeLabel} arrangement stops applying now and stays in the history. It cannot be restarted: add a new one instead."
@@ -32503,6 +32546,11 @@ msgstr "Ο προεπιλεγμένος ρόλος δεν μπορεί να δι
 msgid "The description of this field"
 msgstr "Η περιγραφή αυτού του πεδίου"
 
+#. js-lingui-id: q16Rak
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the device"
+msgstr "τη συσκευή"
+
 #. js-lingui-id: xJSPh6
 #: src/modules/settings/members/components/MemberInfosTab.tsx
 msgid "The email associated to this account"
@@ -32592,6 +32640,11 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του marketplace. Ελ�
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "The MCP servers could not be loaded, so this step cannot be edited right now."
 msgstr "Δεν ήταν δυνατή η φόρτωση των διακομιστών MCP, επομένως αυτό το βήμα δεν μπορεί να επεξεργαστεί αυτήν τη στιγμή."
+
+#. js-lingui-id: GTU6lN
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the member"
+msgstr "το μέλος"
 
 #. js-lingui-id: dlvYjD
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -34381,6 +34434,11 @@ msgstr "Ενεργοποίηση ειδοποιήσεων"
 msgid "Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages."
 msgstr "Μετατρέψτε την καρτέλα AI σε εισερχόμενα για διαλογή, ανάθεση, αναβολή και παρακολούθηση συνομιλιών, επιτρέψτε στις ροές εργασίας να στέλνουν μηνύματα και ερωτήσεις πρακτόρων στα εισερχόμενα ενός μέλους και εμφανίστε μια καρτέλα Συνομιλίες στις σελίδες εγγραφών."
 
+#. js-lingui-id: z95wg9
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+msgid "Turning access off stops this role from running these. Event and schedule triggers keep running."
+msgstr "Η απενεργοποίηση της πρόσβασης εμποδίζει αυτόν τον ρόλο να τα εκτελεί. Οι ενεργοποιητές συμβάντων και προγραμματισμού συνεχίζουν να εκτελούνται."
+
 #. js-lingui-id: R3c2/s
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 msgid "Turns"
@@ -34401,6 +34459,11 @@ msgstr "Μετατρέπει το true σε false και το false σε true."
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Turquoise"
 msgstr "Τιρκουάζ"
+
+#. js-lingui-id: mjtt7m
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Twenty"
+msgstr "Twenty"
 
 #. js-lingui-id: 8pmRvi
 #: src/pages/onboarding/SyncEmails.tsx
@@ -34820,6 +34883,7 @@ msgstr "Άγνωστο μέλος"
 #. js-lingui-id: num3KD
 #: src/modules/mention/components/MentionRecordChip.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Unknown object"
 msgstr "Άγνωστο αντικείμενο"
 
@@ -35521,11 +35585,6 @@ msgstr "Ανέβασμα αρχείου"
 msgid "Upload files"
 msgstr "Ανέβασμα αρχείων"
 
-#. js-lingui-id: HAKBY9
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Upload Files"
-msgstr "Ανέβασμα αρχείων"
-
 #. js-lingui-id: 6MxxvO
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Upload image"
@@ -35711,6 +35770,16 @@ msgstr "Συμβάντα χρήσης"
 msgid "Usage period"
 msgstr "Περίοδος χρήσης"
 
+#. js-lingui-id: RZCroc
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use {applicationName}"
+msgstr "Χρήση του {applicationName}"
+
+#. js-lingui-id: zjTNoq
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use {applicationName} with all its permissions"
+msgstr "Χρήση του {applicationName} με όλα τα δικαιώματά του"
+
 #. js-lingui-id: jFGgyP
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesSection.tsx
 msgid "Use a backup code to sign in if you lose access to your authenticator app. Each code works once."
@@ -35720,6 +35789,11 @@ msgstr "Χρησιμοποιήστε έναν εφεδρικό κωδικό γι
 #: src/pages/auth/SignInUp.tsx
 msgid "Use a backup or recovery code"
 msgstr "Χρησιμοποιήστε έναν εφεδρικό κωδικό ή κωδικό ανάκτησης"
+
+#. js-lingui-id: go5F+A
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use all apps with all their permissions"
+msgstr "Χρήση όλων των εφαρμογών με όλα τα δικαιώματά τους"
 
 #. js-lingui-id: SyMU3+
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -35874,11 +35948,6 @@ msgstr "Χρήσιμο για πίνακες pivot/junction"
 msgid "User"
 msgstr "Χρήστης"
 
-#. js-lingui-id: QsMj72
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "User Apps"
-msgstr "Εφαρμογές χρήστη"
-
 #. js-lingui-id: zw/lpB
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
 msgid "User Context"
@@ -35933,7 +36002,6 @@ msgstr "Χώροι εργασίας χρήστη"
 #. js-lingui-id: Sxm8rQ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Users"
 msgstr "Χρήστες"
 
@@ -36363,6 +36431,7 @@ msgstr "Βιολετί"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
@@ -36869,6 +36938,11 @@ msgstr "Τι εμφανίζει κάθε γλώσσα για τις ετικέτ
 msgid "What each language displays for this object"
 msgstr "Τι εμφανίζει κάθε γλώσσα για αυτό το αντικείμενο"
 
+#. js-lingui-id: c1leg2
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+msgid "What it runs"
+msgstr "Τι εκτελεί"
+
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 msgid "What people see when the condition is false, and where it shows."
@@ -37034,6 +37108,7 @@ msgstr "Όταν λήξει η δοκιμαστική περίοδός σας, �
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
@@ -37101,6 +37176,11 @@ msgstr "Ολόκληρη εγγραφή"
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Widget"
 msgstr "Γραφικό στοιχείο"
+
+#. js-lingui-id: s24z9h
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Widget · {pageLayoutName}"
+msgstr "Γραφικό στοιχείο · {pageLayoutName}"
 
 #. js-lingui-id: v1P7Gm
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -37280,7 +37360,6 @@ msgstr "Εκδόσεις ροής εργασίας"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflows"
@@ -37337,8 +37416,8 @@ msgstr "Έναρξη εργάσιμων ωρών"
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -37404,11 +37483,6 @@ msgstr "Περιοχή Εργασίας"
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Workspace access is also managed by an application."
 msgstr "Η πρόσβαση στον χώρο εργασίας διαχειρίζεται επίσης μέσω μιας εφαρμογής."
-
-#. js-lingui-id: +fMuCU
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Workspace Apps"
-msgstr "Εφαρμογές χώρου εργασίας"
 
 #. js-lingui-id: rxazlH
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -37522,7 +37596,7 @@ msgstr "Κατάσταση υγείας αναβάθμισης χώρου εργ
 #. js-lingui-id: Ji0kKk
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Workspace view"
-msgstr ""
+msgstr "Προβολή χώρου εργασίας"
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

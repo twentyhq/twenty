@@ -1,10 +1,12 @@
 import {
   type AgentManifest,
-  getRoleManifestGrantsNotCoveredBy,
+  diffGrants,
+  type LegacyCompliantRoleManifest,
+  normalizeLegacyCompliantRoleManifest,
   type ObjectManifest,
   type PermissionFlagManifest,
-  type LegacyCompliantRoleManifest,
-  type RoleManifestGrant,
+  type RecordsPermissionAction,
+  type RoleGrant,
 } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -22,12 +24,13 @@ type PermissionFlagDescriptor = Pick<
 
 type AgentNamesByRoleUniversalIdentifier = Map<string, string[]>;
 
-const OBJECT_ACTION_LABELS = {
-  canReadObjectRecords: 'read',
-  canUpdateObjectRecords: 'update',
-  canSoftDeleteObjectRecords: 'soft-delete',
-  canDestroyObjectRecords: 'destroy',
-} as const;
+const RECORDS_ACTION_LABELS = {
+  canReadAllRecords: 'read',
+  canCreateAllRecords: 'create',
+  canUpdateAllRecords: 'update',
+  canSoftDeleteAllRecords: 'soft-delete',
+  canDestroyAllRecords: 'destroy',
+} as const satisfies Record<RecordsPermissionAction, string>;
 
 const buildSystemPermissionFlagNameByUniversalIdentifier = (
   systemPermissionFlag: Record<string, string>,
@@ -58,7 +61,7 @@ const describeGrant = ({
   permissionFlags,
   systemPermissionFlagNameByUniversalIdentifier,
 }: {
-  grant: RoleManifestGrant;
+  grant: RoleGrant;
   objects: ObjectDescriptor[];
   permissionFlags: PermissionFlagDescriptor[];
   systemPermissionFlagNameByUniversalIdentifier: Map<string, string>;
@@ -72,7 +75,7 @@ const describeGrant = ({
 
   switch (grant.type) {
     case 'ALL_OBJECT_RECORDS':
-      return `${OBJECT_ACTION_LABELS[grant.action]} all object records`;
+      return `${RECORDS_ACTION_LABELS[grant.action]} all object records`;
     case 'ALL_SETTINGS':
       return 'update all settings';
     case 'ALL_TOOLS':
@@ -100,7 +103,7 @@ const describeGrant = ({
       return `permission flag ${flagKey}`;
     }
     case 'OBJECT_RECORDS':
-      return `${OBJECT_ACTION_LABELS[grant.action]} ${describeObject(grant.objectUniversalIdentifier)} records`;
+      return `${RECORDS_ACTION_LABELS[grant.action]} ${describeObject(grant.objectUniversalIdentifier)} records`;
     case 'FIELD_VALUE':
       return `${grant.action === 'canReadFieldValue' ? 'read' : 'update'} field ${grant.fieldUniversalIdentifier} of ${describeObject(grant.objectUniversalIdentifier)}`;
     case 'ROW_LEVEL_RESTRICTION':
@@ -186,11 +189,22 @@ const validateAgentRolesAreCoveredByApplicationRole = ({
         return [];
       }
 
-      const uncoveredGrants = getRoleManifestGrantsNotCoveredBy({
-        role: agentRole,
-        superset: applicationRole,
-        applicationUniversalIdentifier,
-        applicationPermissionFlags: permissionFlags,
+      const uncoveredGrants = diffGrants({
+        requested: normalizeLegacyCompliantRoleManifest({
+          role: agentRole,
+          applicationUniversalIdentifier,
+        }),
+        granted: normalizeLegacyCompliantRoleManifest({
+          role: applicationRole,
+          applicationUniversalIdentifier,
+        }),
+        permissionFlags: permissionFlags.map(
+          ({ universalIdentifier, permissionType }) => ({
+            universalIdentifier,
+            permissionType: permissionType ?? 'tool',
+            applicationUniversalIdentifier,
+          }),
+        ),
       });
 
       if (uncoveredGrants.length === 0) {

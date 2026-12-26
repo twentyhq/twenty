@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
+import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolInputSchema } from 'src/engine/core-modules/tool-provider/types/tool-input-schema.type';
@@ -13,7 +13,7 @@ export abstract class WorkflowBaseTool<
   isAvailableToCaller(context: ToolContext): boolean {
     return (
       isDefined(context.authContext) &&
-      getReachableApplications({
+      getCallingApplicationScope({
         callingApplication: context.application,
         operation: 'trigger',
         workspaceCustomApplicationId:

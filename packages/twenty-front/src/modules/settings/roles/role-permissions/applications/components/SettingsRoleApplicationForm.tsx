@@ -8,7 +8,8 @@ import { getRoleApplicationContentDescription } from '@/settings/roles/role-perm
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
 import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
-import { useApplicationPermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useApplicationPermissionFlagConfig';
+import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
+import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -43,14 +44,12 @@ export const SettingsRoleApplicationForm = ({
     roleId,
   );
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const applicationPermissions = useApplicationPermissionFlagConfig().filter(
-    (permission) => permission.applicationId === applicationId,
-  );
 
   const application = getPermissionApplications(currentWorkspace).find(
     ({ id }) => id === applicationId,
   );
   const { content } = useInstalledApplicationContent({ applicationId });
+  const permissionFlags = useSettingsPermissionFlags();
 
   if (!isDefined(application)) {
     return (
@@ -63,7 +62,13 @@ export const SettingsRoleApplicationForm = ({
 
   const applicationName = application.name;
   const isEditable = settingsDraftRole.isEditable;
-  const hasPermissions = isNonEmptyArray(applicationPermissions);
+  const hasPermissions = isNonEmptyArray(
+    getRolePermissionFlags({
+      permissionFlags,
+      role: settingsDraftRole,
+      applicationId: application.id,
+    }),
+  );
   const access = getRoleApplicationAccess({
     role: settingsDraftRole,
     application,
@@ -126,7 +131,7 @@ export const SettingsRoleApplicationForm = ({
           )}
         </>
       }
-      permissions={applicationPermissions}
+      applicationId={application.id}
       access={access}
     >
       {isDefined(content) && (

@@ -4,7 +4,10 @@ import {
   type ObjectRecordCreateEvent,
 } from 'twenty-sdk/define';
 
-import { SLACK_ASSISTANT_WORKER_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  SLACK_ASSISTANT_WORKER_UNIVERSAL_IDENTIFIER,
+  SLACK_ASSISTANT_REQUEST_OBJECT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { SLACK_ASSISTANT_REQUEST_OBJECT_NAME } from 'src/logic-functions/constants/slack-assistant-request-object-name';
 import { SLACK_ASSISTANT_REQUEST_TIMEOUT_SECONDS } from 'src/logic-functions/constants/slack-assistant-request-timeout-seconds';
 import { slackAssistantWorkerHandler } from 'src/logic-functions/handlers/slack-assistant-worker-handler';
@@ -28,7 +31,10 @@ export default defineLogicFunction({
     'Answers Slack Assistant Requests recorded before the app upgrade that moved answering into slack-assistant-request. Kept for one release so queued requests are drained; requests recorded after the upgrade are already claimed and skipped here.',
   timeoutSeconds: SLACK_ASSISTANT_REQUEST_TIMEOUT_SECONDS,
   handler: slackAssistantWorkerDrainHandler,
-  databaseEventTriggerSettings: {
-    eventName: `${SLACK_ASSISTANT_REQUEST_OBJECT_NAME}.created`,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier:
+      SLACK_ASSISTANT_REQUEST_OBJECT_UNIVERSAL_IDENTIFIER,
+    action: 'created',
   },
 });

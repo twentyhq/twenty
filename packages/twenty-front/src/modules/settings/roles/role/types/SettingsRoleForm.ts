@@ -36,7 +36,7 @@ type RoleValueGroupedInTheForm =
 
 export type SettingsRoleFormPermissionFlag = Pick<
   SettingsRolePermissionsSettingPermission,
-  'key' | 'name' | 'description'
+  'universalIdentifier' | 'label' | 'description'
 >;
 
 export type SettingsRoleForm = {

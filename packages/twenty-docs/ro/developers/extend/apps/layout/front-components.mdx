@@ -416,7 +416,9 @@ export default defineLogicFunction({
 
 ### Apelarea API-ului REST Twenty {#calling-the-twenty-rest-api}
 
-Pentru a apela rute HTTP ale aplicației sau pentru a citi și scrie înregistrări Twenty dintr-un front component, folosește `RestApiClient` din `twenty-client-sdk/rest`. Trimite căile de forma `/s/...` către URL-ul de bază al funcțiilor spațiului tău de lucru, iar orice altă cale, inclusiv `/rest/...`, către `TWENTY_API_URL`.
+Pentru a apela rutele HTTP ale aplicației tale dintr-un front component, folosește `RestApiClient` din `twenty-client-sdk/rest`. Trimite căile de forma `/s/...` către URL-ul de bază al funcțiilor spațiului tău de lucru, iar orice altă cale, inclusiv `/rest/...`, către `TWENTY_API_URL`.
+
+Pentru a citi și scrie înregistrări Twenty, preferă [`CoreApiClient`](/ro/developers/extend/apps/logic/logic-functions#typed-api-clients-twenty-client-sdk): este generat din schema workspace-ului tău, în timp ce un răspuns `/rest/...` nu este tipizat.
 
 Acționează întotdeauna ca persoana care se uită la pagină. `runAs: 'application'` este o opțiune exclusivă pentru funcțiile logice: o componentă nu primește niciodată propriul token al aplicației tale, astfel că solicitarea lui aici generează o eroare. Pune activitatea care necesită propriul acces al aplicației în spatele unei funcții logice și apeleaz-o în schimb pe aceasta.
 
@@ -449,8 +451,9 @@ import { RestApiClient, RestApiClientError } from 'twenty-client-sdk/rest';
 const client = new RestApiClient();
 
 try {
-  const people = await client.get('/rest/people', {
-    query: { limit: 10 },
+  await client.post('/s/github/fetch-prs', {
+    owner: 'twentyhq',
+    repo: 'twenty',
   });
 } catch (error) {
   if (error instanceof RestApiClientError) {

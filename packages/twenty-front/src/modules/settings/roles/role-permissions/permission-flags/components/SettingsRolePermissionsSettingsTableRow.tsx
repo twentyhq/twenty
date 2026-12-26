@@ -48,7 +48,9 @@ export const SettingsRolePermissionsSettingsTableRow = ({
 
   const isPermissionEnabled =
     settingsDraftRole.permissionFlags?.some(
-      (permissionFlag) => permissionFlag.flag === permission.key,
+      (permissionFlag) =>
+        permissionFlag.permissionFlagUniversalIdentifier ===
+        permission.universalIdentifier,
     ) ?? false;
 
   const isChecked = isPermissionEnabled || hasAllAccess;
@@ -64,7 +66,7 @@ export const SettingsRolePermissionsSettingsTableRow = ({
           ...currentPermissions,
           {
             id: v4(),
-            flag: permission.key,
+            permissionFlagUniversalIdentifier: permission.universalIdentifier,
             roleId,
           },
         ],
@@ -73,7 +75,9 @@ export const SettingsRolePermissionsSettingsTableRow = ({
       setSettingsDraftRole({
         ...settingsDraftRole,
         permissionFlags: currentPermissions.filter(
-          (p) => p.flag !== permission.key,
+          (permissionFlag) =>
+            permissionFlag.permissionFlagUniversalIdentifier !==
+            permission.universalIdentifier,
         ),
       });
     }
@@ -88,7 +92,7 @@ export const SettingsRolePermissionsSettingsTableRow = ({
 
   return (
     <TableRow
-      key={permission.key}
+      key={permission.universalIdentifier}
       gridAutoColumns="3fr 4fr 24px"
       onClick={handleRowClick}
       cursor={isDisabled ? 'default' : 'pointer'}
@@ -101,7 +105,7 @@ export const SettingsRolePermissionsSettingsTableRow = ({
             stroke={theme.icon.stroke.sm}
           />
         </StyledIconContainer>
-        <StyledName>{permission.name}</StyledName>
+        <StyledName>{permission.label}</StyledName>
       </TableCell>
       <TableCell gap={themeCssVariables.spacing[2]}>
         <StyledDescription>{permission.description}</StyledDescription>
@@ -112,7 +116,7 @@ export const SettingsRolePermissionsSettingsTableRow = ({
         onClick={(e) => e.stopPropagation()}
       >
         <Checkbox
-          aria-label={permission.name}
+          aria-label={permission.label}
           checked={isChecked}
           disabled={isDisabled}
           onCheckedChange={(isChecked) => handleChange(isChecked)}

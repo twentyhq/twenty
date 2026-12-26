@@ -1,15 +1,17 @@
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
-import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { type WorkflowAiAgentCrudPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions';
 import { type WorkflowAiAgentObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermissionChange';
 import { type WorkflowAiAgentObjectPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermission';
 import { WorkflowAiAgentPermissionsPermissionRow } from './WorkflowAiAgentPermissionsPermissionRow';
 import { useLingui } from '@lingui/react/macro';
 
 type WorkflowAiAgentPermissionsCrudListProps = {
-  permissions: Array<{
-    key: SettingsRoleObjectPermissionKey;
+  permissions: (Pick<
+    WorkflowAiAgentCrudPermission,
+    'key' | 'iconPermission'
+  > & {
     label: string;
-  }>;
+  })[];
   objectPermissions?: WorkflowAiAgentObjectPermission;
   readonly: boolean;
   onAddPermission?: (change: WorkflowAiAgentObjectPermissionChange) => void;
