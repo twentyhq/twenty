@@ -444,7 +444,7 @@ describe('agent runs that wait (integration)', () => {
     }
   });
 
-  it('drops a firing that finds the conversation of its trigger waiting on an earlier run', async () => {
+  it('starts a conversation of its own for a firing that finds the one of its trigger waiting on an earlier run', async () => {
     const runTurn = mockAgent(
       buildWaitingAgentExecutionResult({
         toolName: 'wait_for_event',
@@ -492,10 +492,17 @@ describe('agent runs that wait (integration)', () => {
 
       await fire();
 
-      // the queue runs jobs in order, so the dropped firing is over once a later job has run
-      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      await expectEventually(() => {
+        expect(runTurn).toHaveBeenCalledTimes(2);
+      });
 
-      expect(runTurn).toHaveBeenCalledTimes(1);
+      const ownThreadId = runTurn.mock.calls[1][0].threadId;
+
+      assertIsDefinedOrThrow(ownThreadId);
+      expect(ownThreadId).not.toBe(threadId);
+      await expectEventually(async () => {
+        expect(await findTurnStatuses(ownThreadId)).toEqual(['completed']);
+      });
       expect(await findTurnStatuses(threadId)).toEqual(['waiting_for_input']);
       expect(await findSuspensions('AGENT_TRIGGER', agentId)).toEqual([
         expect.objectContaining({ id: wakeUpId }),

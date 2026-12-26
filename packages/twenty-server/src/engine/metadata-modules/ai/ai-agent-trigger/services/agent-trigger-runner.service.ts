@@ -1,3 +1,4 @@
+import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
 import { type AgentTrigger } from 'twenty-shared/application';
@@ -67,6 +68,7 @@ export class AgentTriggerRunnerService
 
   constructor(
     private readonly agentRunnerService: AgentRunnerService,
+    private readonly agentRunSuspensionService: AgentRunSuspensionService,
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
     private readonly agentActorContextService: AgentActorContextService,
     private readonly runIdentityService: RunIdentityService,
@@ -77,6 +79,42 @@ export class AgentTriggerRunnerService
 
   onModuleInit(): void {
     this.callerHandlerRegistry.register('AGENT_TRIGGER', this);
+  }
+
+  // As for a workflow step's keyed conversation: one holding a paused run has no room for
+  // another, so the firing starts its own
+  private async findConversation({
+    workspaceId,
+    agent,
+    trigger,
+  }: {
+    workspaceId: string;
+    agent: Pick<TriggeredRun['agent'], 'id' | 'applicationId'>;
+    trigger: AgentTrigger;
+  }): Promise<{ threadId: string; isCreated: boolean }> {
+    const buildThreadId = (threadKey: string) =>
+      buildAgentRunThreadId({
+        applicationId: agent.applicationId,
+        agentId: agent.id,
+        threadKey,
+      });
+    const ownConversation = {
+      threadId: buildThreadId(buildAgentTriggerThreadKey({ id: trigger.id })),
+      isCreated: true,
+    };
+
+    if (trigger.conversation?.scope !== 'TRIGGER') {
+      return ownConversation;
+    }
+
+    const threadId = buildThreadId(buildAgentTriggerThreadKey(trigger));
+    const { isWaiting } =
+      await this.agentRunSuspensionService.findConversationWait({
+        workspaceId,
+        thread: { id: threadId, pendingQuestionMessageId: null },
+      });
+
+    return isWaiting ? ownConversation : { threadId, isCreated: false };
   }
 
   async run({
@@ -103,14 +141,11 @@ export class AgentTriggerRunnerService
 
     await this.agentRunnerService.start({
       workspaceId,
-      conversation: {
-        threadId: buildAgentRunThreadId({
-          applicationId: agent.applicationId,
-          agentId: agent.id,
-          threadKey: buildAgentTriggerThreadKey(trigger),
-        }),
-        isCreated: trigger.conversation?.scope !== 'TRIGGER',
-      },
+      conversation: await this.findConversation({
+        workspaceId,
+        agent,
+        trigger,
+      }),
       caller: { type: 'AGENT_TRIGGER', ref },
       spec: {
         agentId: agent.id,
