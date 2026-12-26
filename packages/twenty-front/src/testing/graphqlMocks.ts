@@ -21,7 +21,6 @@ import { BILLING_PARTNER_CODE } from '@/settings/billing/graphql/queries/billing
 import { BILLING_PORTAL_SESSION } from '@/settings/billing/graphql/queries/billingPortalSession';
 import { GET_RESOURCE_CREDIT_USAGE } from '@/settings/billing/graphql/queries/getResourceCreditUsage';
 import { BILLING_PLANS } from '@/settings/billing/graphql/queries/billingPlans';
-import { GET_ROLE } from '@/settings/roles/graphql/queries/getRoleQuery';
 import { mockedPermissionFlags } from '~/testing/mock-data/permission-flags';
 import { GET_PERMISSION_FLAGS } from '@/settings/roles/graphql/queries/getPermissionFlagsQuery';
 import { GET_ROLES } from '@/settings/roles/graphql/queries/getRolesQuery';
@@ -531,15 +530,6 @@ export const graphqlMocks = {
       return HttpResponse.json({
         data: {
           getPermissionFlags: mockedPermissionFlags,
-        },
-      });
-    }),
-    graphql.query(getOperationName(GET_ROLE) ?? '', ({ variables }) => {
-      const role = mockedRoles.find((role) => role.id === variables.id);
-
-      return HttpResponse.json({
-        data: {
-          getRole: role ?? null,
         },
       });
     }),

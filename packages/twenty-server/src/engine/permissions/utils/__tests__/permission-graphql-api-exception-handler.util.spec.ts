@@ -88,17 +88,6 @@ describe('permissionGraphqlApiExceptionHandler', () => {
     );
   });
 
-  it('should rethrow exception for METHOD_NOT_ALLOWED', () => {
-    const exception = new PermissionsException(
-      'Method not allowed',
-      PermissionsExceptionCode.METHOD_NOT_ALLOWED,
-    );
-
-    expect(() => permissionGraphqlApiExceptionHandler(exception)).toThrow(
-      exception,
-    );
-  });
-
   it('should rethrow exception for internal error codes', () => {
     const exception = new PermissionsException(
       'Default role not found',

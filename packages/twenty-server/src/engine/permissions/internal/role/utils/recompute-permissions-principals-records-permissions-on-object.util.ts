@@ -2,7 +2,7 @@
 
 import { isDefined } from 'twenty-shared/utils';
 
-import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { type PermissionsAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -13,7 +13,7 @@ export const recomputePermissionsPrincipalsRecordsPermissionsOnObject = ({
   computedRecordPermissions,
   objectMetadataId,
 }: Pick<
-  PermissionsObjectAccessRequest,
+  PermissionsAccessRequest,
   'principals' | 'metadataMaps' | 'computedRecordPermissions'
 > & {
   objectMetadataId: string;

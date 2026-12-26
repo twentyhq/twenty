@@ -9,17 +9,12 @@ import {
   type LegacyRowLevelPermissionPredicateGroupManifest,
   type RowLevelPermissionRuleManifest,
 } from '@/application/roleManifestType';
+import { buildRecordsPermissions } from '@/application/utils/buildRecordsPermissions';
 import { resolveCreateGrant } from '@/application/utils/resolveCreateGrant';
 import { nestRowLevelPermissionRuleManifests } from '@/application/utils/nestRowLevelPermissionRuleManifests';
 import { isDefined } from '@/utils/validation/isDefined';
 
-const NO_ALL_RECORDS_PERMISSIONS = {
-  canReadAllRecords: false,
-  canCreateAllRecords: false,
-  canUpdateAllRecords: false,
-  canSoftDeleteAllRecords: false,
-  canDestroyAllRecords: false,
-} satisfies Required<AllRecordsPermissionsManifest>;
+const NO_ALL_RECORDS_PERMISSIONS = buildRecordsPermissions(() => false);
 
 const pickDefinedAllRecordsPermissions = ({
   canReadAllRecords,

@@ -23,6 +23,5 @@ export const buildRecordShareAccessSQLCondition = (
     objectMetadataId: request.flatObjectMetadata.id,
     principalIds: recordShareAccessRequirement.principalIds,
     accessLevels: recordShareAccessRequirement.accessLevels,
-    isUncorrelated: true,
   });
 };

@@ -3,6 +3,7 @@ import {
   type FieldRestrictionsManifest,
   flattenRowLevelPermissionRuleManifests,
   getFieldPermissionUniversalIdentifier,
+  RECORDS_PERMISSION_ACTIONS,
   type RoleManifest,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
@@ -20,14 +21,6 @@ import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager
 import { type UniversalFlatRowLevelPermissionPredicateGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-row-level-permission-predicate-group.type';
 import { type UniversalFlatRowLevelPermissionPredicate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-row-level-permission-predicate.type';
 import { type UniversalFlatRowLevelPermissionRule } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-row-level-permission-rule.type';
-
-const ALL_RECORDS_PERMISSION_KEYS = [
-  'canReadAllRecords',
-  'canCreateAllRecords',
-  'canUpdateAllRecords',
-  'canSoftDeleteAllRecords',
-  'canDestroyAllRecords',
-] as const;
 
 export const fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow = ({
   roleManifest,
@@ -117,7 +110,7 @@ export const fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow = ({
       .filter(
         (objectRecordsPermissionsManifest) =>
           isDefined(objectRecordsPermissionsManifest.universalIdentifier) ||
-          ALL_RECORDS_PERMISSION_KEYS.some((allRecordsPermissionKey) =>
+          RECORDS_PERMISSION_ACTIONS.some((allRecordsPermissionKey) =>
             isDefined(
               objectRecordsPermissionsManifest[allRecordsPermissionKey],
             ),

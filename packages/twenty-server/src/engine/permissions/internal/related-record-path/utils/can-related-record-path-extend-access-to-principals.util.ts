@@ -5,7 +5,7 @@ import {
   canAccessThroughRlsPermission,
 } from 'twenty-shared/utils';
 
-import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { type PermissionsAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { canRelatedRecordPathExtendAccessToObject } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access-to-object.util';
 import { findRelatedRecordPathsExtendingAccess } from 'src/engine/permissions/internal/related-record-path/utils/find-related-record-paths-extending-access.util';
 import { areRecordIdsReadableByPrincipals } from 'src/engine/permissions/internal/role/utils/are-record-ids-readable-by-principals.util';
@@ -16,7 +16,7 @@ const areMainRolesGrantingDirectAccess = ({
   flatObjectMetadata,
   operationType,
 }: Pick<
-  PermissionsObjectAccessRequest,
+  PermissionsAccessRequest,
   'principals' | 'metadataMaps' | 'flatObjectMetadata' | 'operationType'
 >): boolean =>
   principals.mainPrincipal.roleIds.some((roleId) => {
@@ -40,7 +40,7 @@ export const canRelatedRecordPathExtendAccessToPrincipals = ({
   request,
   visitedObjectMetadataIds = [],
 }: {
-  request: PermissionsObjectAccessRequest;
+  request: PermissionsAccessRequest;
   visitedObjectMetadataIds?: string[];
 }): boolean => {
   const nextVisitedObjectMetadataIds = [

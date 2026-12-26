@@ -87,9 +87,7 @@ export class AccessGroupRepository {
   }: {
     workspaceId: string;
     newAccessGroups: AccessGroupWithoutCompactId[];
-  }): Promise<AccessGroup[]> {
-    const insertedAccessGroups: AccessGroup[] = [];
-
+  }): Promise<void> {
     for (
       let start = 0;
       start < newAccessGroups.length;
@@ -97,11 +95,10 @@ export class AccessGroupRepository {
     ) {
       const batch = newAccessGroups.slice(start, start + INSERT_BATCH_SIZE);
 
-      const insertedRows =
-        await this.recordPermissionQueryService.execute<AccessGroupRow>({
-          workspaceId,
-          query: {
-            sql: `INSERT INTO ${buildAccessGroupTableExpression(workspaceId)}
+      await this.recordPermissionQueryService.execute({
+        workspaceId,
+        query: {
+          sql: `INSERT INTO ${buildAccessGroupTableExpression(workspaceId)}
             ("objectMetadataId", "type", "ruleShapeHash", "unreadableFieldIds", "memberFieldValues", "value", "groupHash")
             VALUES ${batch
               .map(
@@ -109,42 +106,35 @@ export class AccessGroupRepository {
                   `(:objectMetadataId${index}, :type${index}, :ruleShapeHash${index}, CAST(:unreadableFieldIds${index} AS uuid[]), CAST(:memberFieldValues${index} AS jsonb), :value${index}, :groupHash${index})`,
               )
               .join(', ')}
-            ON CONFLICT DO NOTHING
-            RETURNING "compactId", "groupHash", "objectMetadataId", "type", "ruleShapeHash", "unreadableFieldIds", "memberFieldValues", "value"`,
-            parameters: Object.fromEntries(
-              batch.flatMap((newAccessGroup, index) => {
-                const { memberFieldValues, value } = findAccessGroupTypeHandler(
-                  newAccessGroup.type,
-                ).toRowColumns(newAccessGroup);
+            ON CONFLICT DO NOTHING`,
+          parameters: Object.fromEntries(
+            batch.flatMap((newAccessGroup, index) => {
+              const { memberFieldValues, value } = findAccessGroupTypeHandler(
+                newAccessGroup.type,
+              ).toRowColumns(newAccessGroup);
 
-                return [
-                  [`objectMetadataId${index}`, newAccessGroup.objectMetadataId],
-                  [`type${index}`, newAccessGroup.type],
-                  [`ruleShapeHash${index}`, newAccessGroup.ruleShapeHash],
-                  [
-                    `unreadableFieldIds${index}`,
-                    newAccessGroup.unreadableFieldIds,
-                  ],
-                  [
-                    `memberFieldValues${index}`,
-                    isDefined(memberFieldValues)
-                      ? JSON.stringify(memberFieldValues)
-                      : null,
-                  ],
-                  [`value${index}`, value],
-                  [`groupHash${index}`, newAccessGroup.groupHash],
-                ];
-              }),
-            ),
-          },
-        });
-
-      insertedAccessGroups.push(
-        ...insertedRows.map(fromAccessGroupRowToAccessGroup),
-      );
+              return [
+                [`objectMetadataId${index}`, newAccessGroup.objectMetadataId],
+                [`type${index}`, newAccessGroup.type],
+                [`ruleShapeHash${index}`, newAccessGroup.ruleShapeHash],
+                [
+                  `unreadableFieldIds${index}`,
+                  newAccessGroup.unreadableFieldIds,
+                ],
+                [
+                  `memberFieldValues${index}`,
+                  isDefined(memberFieldValues)
+                    ? JSON.stringify(memberFieldValues)
+                    : null,
+                ],
+                [`value${index}`, value],
+                [`groupHash${index}`, newAccessGroup.groupHash],
+              ];
+            }),
+          ),
+        },
+      });
     }
-
-    return insertedAccessGroups;
   }
 
   async deleteAccessGroups({
