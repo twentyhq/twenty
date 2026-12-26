@@ -55,7 +55,12 @@ export class RunIdentityService {
           application,
           actingWorkflow,
         })),
-        limits: identity.limits,
+        // Tokens issued during the run name only a member and an application, so its own role follows as a limit
+        limits:
+          identity.authority.type === 'apiKey' ||
+          identity.authority.type === 'workflow'
+            ? [...identity.limits, identity.authority]
+            : identity.limits,
       };
     } catch (error) {
       if (
