@@ -34,11 +34,11 @@ export const validateRoleDocumentDoesNotLockOutActorOrThrow = ({
     return;
   }
 
-  const keepsRolesPermissionFlag = (
+  const hasRolesPermissionFlag = (
     roleManifest.permissionFlagUniversalIdentifiers ?? []
   ).includes(SystemPermissionFlag[PermissionFlagType.ROLES]);
 
-  if (!keepsRolesPermissionFlag) {
+  if (!hasRolesPermissionFlag) {
     throw new PermissionsException(
       PermissionsExceptionMessage.CANNOT_REVOKE_OWN_SETTINGS_ACCESS,
       PermissionsExceptionCode.CANNOT_REVOKE_OWN_SETTINGS_ACCESS,
