@@ -13,13 +13,12 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
-import { msg } from '@lingui/core/macro';
-import GraphQLJSON from 'graphql-type-json';
-import { roleManifestSchema } from 'twenty-shared/application';
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { RoleManifestScalarType } from 'src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
@@ -222,24 +221,12 @@ export class RoleResolver {
   @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
   async saveRole(
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @Args('role', { type: () => GraphQLJSON }) role: unknown,
+    @Args('role', { type: () => RoleManifestScalarType }) role: RoleManifest,
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
-    const parsedRole = roleManifestSchema.safeParse(role);
-
-    if (!parsedRole.success) {
-      throw new PermissionsException(
-        `Invalid role: ${parsedRole.error.message}`,
-        PermissionsExceptionCode.INVALID_ARG,
-        {
-          userFriendlyMessage: msg`The role could not be saved because it is invalid.`,
-        },
-      );
-    }
-
     return this.roleService.saveRole({
-      roleManifest: parsedRole.data,
+      roleManifest: role,
       workspaceId: workspace.id,
       actingRoleIds: await this.getActingRoleIds({
         workspaceId: workspace.id,

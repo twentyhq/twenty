@@ -10,6 +10,8 @@
 export type { AgentManifest } from './agentManifestType';
 export type {
   AgentTriggerType,
+  AgentTriggerConversationScope,
+  AgentTriggerConversation,
   AgentDatabaseEventTrigger,
   AgentCronTrigger,
   AgentAppEventTrigger,
@@ -94,6 +96,7 @@ export type {
 export type { ConnectionProviderManifest } from './connectionProviderManifestType';
 export type { ConnectionProviderScope } from './connectionProviderScopeType';
 export type { ConnectionProviderType } from './connectionProviderType';
+export { AGENT_TRIGGER_CONVERSATION_SCOPES } from './constants/AgentTriggerConversationScopes';
 export { AGENT_TRIGGER_EVENT_NAME_PATTERN } from './constants/AgentTriggerEventNamePattern';
 export { AGENT_TRIGGER_LIMITS } from './constants/AgentTriggerLimits';
 export { AGENT_TRIGGER_TYPES } from './constants/AgentTriggerTypes';

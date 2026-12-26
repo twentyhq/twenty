@@ -759,14 +759,13 @@ const buildFeaturedAppDetail = (
   issueReportUrl: null,
   galleryImages: [],
   installCount: 0,
-  defaultRoleUniversalIdentifier: null,
+  defaultRole: null,
   requestedCapabilities: [],
   requestedIframeMediaPermissions: [],
   billsCredits: false,
   billingPrices: [],
   planPriceInclusions: [],
   objects: [],
-  roles: [],
 });
 
 export const OptimisticAppInstall: Story = {

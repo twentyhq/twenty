@@ -21,6 +21,7 @@ type AgentSummary = {
     type: string;
     isActive: boolean;
     instructions: string | null;
+    conversation?: { scope: string };
     settings: Record<string, unknown>;
   }[];
 };
@@ -145,7 +146,11 @@ describe('MCP agent tools (integration)', () => {
           instructions: 'Write a note about the new opportunity.',
           settings: { eventName: 'opportunity.created' },
         },
-        { type: 'CRON', settings: { pattern: '0 9 * * 1' } },
+        {
+          type: 'CRON',
+          conversation: { scope: 'TRIGGER' },
+          settings: { pattern: '0 9 * * 1' },
+        },
       ],
     });
 
@@ -162,6 +167,11 @@ describe('MCP agent tools (integration)', () => {
       isActive: true,
       instructions: 'Write a note about the new opportunity.',
       settings: { eventName: 'opportunity.created' },
+    });
+    expect(agent.triggers[0].conversation).toBeUndefined();
+    expect(agent.triggers[1]).toMatchObject({
+      type: 'CRON',
+      conversation: { scope: 'TRIGGER' },
     });
     expect(await listAgentIds()).toContain(agent.id);
 

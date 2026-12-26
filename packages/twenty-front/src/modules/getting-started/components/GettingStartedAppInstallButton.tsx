@@ -2,7 +2,6 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useUpdateGettingStarted } from '@/getting-started/hooks/useUpdateGettingStarted';
 import { SettingsApplicationInstallPermissionValidationModal } from '@/marketplace/components/SettingsApplicationInstallPermissionValidationModal';
 import { useInstallMarketplaceApp } from '@/marketplace/hooks/useInstallMarketplaceApp';
-import { getMarketplaceAppDefaultRoleManifest } from '@/marketplace/utils/getMarketplaceAppDefaultRoleManifest';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useQuery } from '@apollo/client/react';
@@ -82,9 +81,7 @@ export const GettingStartedAppInstallButton = ({
           modalInstanceId={modalInstanceId}
           appDisplayName={marketplaceAppDetail.name}
           appLogoUrl={marketplaceAppDetail.logoUrl ?? undefined}
-          defaultRole={getMarketplaceAppDefaultRoleManifest(
-            marketplaceAppDetail,
-          )}
+          defaultRole={marketplaceAppDetail.defaultRole ?? undefined}
           appObjects={marketplaceAppDetail.objects ?? undefined}
           requestedCapabilities={marketplaceAppDetail.requestedCapabilities}
           requestedIframeMediaPermissions={
