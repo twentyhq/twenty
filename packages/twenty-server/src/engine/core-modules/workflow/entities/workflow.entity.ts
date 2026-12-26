@@ -138,7 +138,6 @@ export class WorkflowEntity extends SyncableEntity implements PrivatableEntity {
   })
   createdBy: Relation<UserWorkspaceEntity> | null;
 
-  // Who its automatic runs act as; written since 2.76, not read yet as older servers still leave it empty
   @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_RUN_AS_TO_WORKFLOW_UPGRADE_COMMAND_NAME,
   })
