@@ -52,7 +52,6 @@ export type RemovedWorkspaceCacheKeyName = 'ORMEntityMetadatas';
 export type WorkspaceDerivedCacheDataMap = {
   objectIdByName: Record<string, string>;
   fieldIdByObjectIdAndName: Map<string, string>;
-  roleIdsWithAllRecordsAccess: string[];
   roleIdsByTarget: RoleIdsByTarget;
   graphQLResolverNameMap: Record<string, ResolverNameMapEntry>;
   coreWorkflowVersionsByCoreWorkflowId: CoreWorkflowVersionsByCoreWorkflowId;

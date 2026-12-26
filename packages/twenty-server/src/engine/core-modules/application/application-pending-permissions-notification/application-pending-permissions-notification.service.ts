@@ -12,11 +12,10 @@ import { APPROVE_APPLICATION_PERMISSIONS_TOOL_NAME } from 'src/engine/core-modul
 import { buildPendingPermissionsNoticeText } from 'src/engine/core-modules/application/application-pending-permissions-notification/utils/build-pending-permissions-notice-text.util';
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
-import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/application/utils/find-workspace-member-ids-with-permission-flags.util';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { resolveProposedToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/resolve-proposed-tool-call.util';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/user/utils/find-workspace-member-ids-with-permission-flags.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 
@@ -41,7 +40,6 @@ export class ApplicationPendingPermissionsNotificationService {
   constructor(
     private readonly applicationGrantRoleService: ApplicationGrantRoleService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly settingPermissionsService: SettingPermissionsService,
     private readonly agentInboxService: AgentInboxService,
     private readonly toolRegistryService: ToolRegistryService,
     private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
@@ -64,12 +62,19 @@ export class ApplicationPendingPermissionsNotificationService {
     applicationId,
     version,
   }: NotifyApproversArgs): Promise<void> {
-    const { featureFlagsMap, flatApplicationMaps, flatWorkspaceMemberMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'featureFlagsMap',
-        'flatApplicationMaps',
-        'flatWorkspaceMemberMaps',
-      ]);
+    const {
+      featureFlagsMap,
+      flatApplicationMaps,
+      flatWorkspaceMemberMaps,
+      roleIdsByTarget,
+      rolesAccess,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'featureFlagsMap',
+      'flatApplicationMaps',
+      'flatWorkspaceMemberMaps',
+      'roleIdsByTarget',
+      'rolesAccess',
+    ]);
 
     if (!featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]) {
       return;
@@ -92,19 +97,11 @@ export class ApplicationPendingPermissionsNotificationService {
     }
 
     const recipientWorkspaceMemberIds =
-      await findWorkspaceMemberIdsWithPermissionFlags({
-        workspaceMembers: Object.values(flatWorkspaceMemberMaps.byId).filter(
-          isDefined,
-        ),
-        userWorkspaceIdByUserId:
-          flatWorkspaceMemberMaps.userWorkspaceIdByUserId,
+      findWorkspaceMemberIdsWithPermissionFlags({
         permissionFlags: RECIPIENT_PERMISSION_FLAGS,
-        userWorkspaceHasPermissionFlag: ({ userWorkspaceId, permissionFlag }) =>
-          this.settingPermissionsService.userWorkspaceHasPermissionFlag({
-            workspaceId,
-            userWorkspaceId,
-            permissionFlag,
-          }),
+        flatWorkspaceMemberMaps,
+        roleIdsByTarget,
+        rolesAccess,
       });
 
     if (!isNonEmptyArray(recipientWorkspaceMemberIds)) {
