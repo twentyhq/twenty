@@ -7,9 +7,8 @@ import { PrincipalPermissionsReadService } from 'src/engine/permissions/principa
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
-import { fromFlatRolePermissionFlagToRolePermissionFlagDto } from 'src/engine/metadata-modules/role-permission-flag/utils/from-flat-role-permission-flag-to-role-permission-flag-dto.util';
 import { fromFlatRoleToRoleDto } from 'src/engine/metadata-modules/role/utils/fromFlatRoleToRoleDto.util';
+import { getRolePermissionFlagDtos } from 'src/engine/metadata-modules/role/utils/get-role-permission-flag-dtos.util';
 import { type RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -101,15 +100,11 @@ export class RolePermissionsService {
 
       rolesByUserWorkspaceId.get(flatRoleTarget.userWorkspaceId)?.push({
         ...fromFlatRoleToRoleDto(flatRole),
-        permissionFlags: findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: flatRole.rolePermissionFlagIds,
-          flatEntityMaps: flatRolePermissionFlagMaps,
-        }).map((flatRolePermissionFlag) =>
-          fromFlatRolePermissionFlagToRolePermissionFlagDto(
-            flatRolePermissionFlag,
-            flatPermissionFlagMaps,
-          ),
-        ),
+        permissionFlags: getRolePermissionFlagDtos({
+          flatRole,
+          flatRolePermissionFlagMaps,
+          flatPermissionFlagMaps,
+        }),
       });
     }
 

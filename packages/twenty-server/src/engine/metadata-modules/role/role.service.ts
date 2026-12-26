@@ -35,6 +35,7 @@ import { RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { type UpdateRoleInput } from 'src/engine/metadata-modules/role/dtos/update-role.input';
 import { buildRoleDocumentFromToFlatEntityMaps } from 'src/engine/metadata-modules/role/utils/build-role-document-from-to-flat-entity-maps.util';
 import { fromFlatRoleToRoleDto } from 'src/engine/metadata-modules/role/utils/fromFlatRoleToRoleDto.util';
+import { getRolePermissionFlagDtos } from 'src/engine/metadata-modules/role/utils/get-role-permission-flag-dtos.util';
 import { validateRoleDocumentOrThrow } from 'src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util';
 import {
   validateRoleDeletionDoesNotLockOutActorOrThrow,
@@ -46,7 +47,6 @@ import {
   RowLevelPermissionPredicateExceptionCode,
 } from 'src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception';
 import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
-import { fromFlatRolePermissionFlagToRolePermissionFlagDto } from 'src/engine/metadata-modules/role-permission-flag/utils/from-flat-role-permission-flag-to-role-permission-flag-dto.util';
 import { fromCreateRoleTargetInputToFlatRoleTargetToCreate } from 'src/engine/metadata-modules/role-target/utils/from-create-role-target-input-to-flat-role-target-to-create.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -116,15 +116,11 @@ export class RoleService {
         flatRole.isEditable &&
         flatRole.applicationId === workspaceCustomFlatApplication.id;
 
-      roleDto.permissionFlags = findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: flatRole.rolePermissionFlagIds,
-        flatEntityMaps: flatRolePermissionFlagMaps,
-      }).map((flatRolePermissionFlag) =>
-        fromFlatRolePermissionFlagToRolePermissionFlagDto(
-          flatRolePermissionFlag,
-          flatPermissionFlagMaps,
-        ),
-      );
+      roleDto.permissionFlags = getRolePermissionFlagDtos({
+        flatRole,
+        flatRolePermissionFlagMaps,
+        flatPermissionFlagMaps,
+      });
 
       roleDto.objectPermissions = findManyFlatEntityByIdInFlatEntityMaps({
         flatEntityIds: flatRole.objectPermissionIds,
