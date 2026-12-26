@@ -171,6 +171,46 @@ export class RecordRuleReadRepository {
     return new Set(rows.map(({ id }) => id));
   }
 
+  async findRecordIdsMatchingSQLConditionOnceUpdated({
+    workspaceId,
+    flatObjectMetadata,
+    updates,
+    sqlCondition,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    flatObjectMetadata: FlatObjectMetadata;
+    updates: { recordId: string; setColumns: Record<string, unknown> }[];
+    sqlCondition: SQLCondition;
+    transactionScope?: RecordPermissionTransactionScope;
+  }): Promise<Set<string>> {
+    const tableExpression = buildWorkspaceTableExpression({
+      workspaceId,
+      tableName: computeObjectTargetTable(flatObjectMetadata),
+    });
+    const tableAlias = escapeIdentifier(flatObjectMetadata.nameSingular);
+
+    const rows = await this.recordPermissionQueryService.execute<{
+      id: string;
+    }>({
+      workspaceId,
+      transactionScope,
+      query: {
+        sql: `SELECT ${tableAlias}."id"
+          FROM jsonb_to_recordset(CAST(:recordUpdates AS jsonb)) AS "record_update"("recordId" uuid, "setColumns" jsonb)
+          JOIN ${tableExpression} AS "stored_record" ON "stored_record"."id" = "record_update"."recordId"
+          CROSS JOIN LATERAL jsonb_populate_record("stored_record", "record_update"."setColumns") AS ${tableAlias}
+          WHERE ${sqlCondition.sql}`,
+        parameters: {
+          ...sqlCondition.parameters,
+          recordUpdates: JSON.stringify(updates),
+        },
+      },
+    });
+
+    return new Set(rows.map(({ id }) => id));
+  }
+
   async findRelationValuesByWorkspaceMemberId({
     workspaceId,
     lookups,

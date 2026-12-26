@@ -56,6 +56,7 @@ import { isObjectOperationDisabledToPrincipals } from 'src/engine/permissions/in
 import { canRelatedRecordPathExtendAccessToObject } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access-to-object.util';
 import { areRecordIdsReadableByPrincipals } from 'src/engine/permissions/internal/role/utils/are-record-ids-readable-by-principals.util';
 import { canRelatedRecordPathExtendAccess } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access.util';
+import { findRelatedRecordPathsExtendingAccess } from 'src/engine/permissions/internal/related-record-path/utils/find-related-record-paths-extending-access.util';
 import { canRelatedRecordPathExtendAccessToPrincipals } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access-to-principals.util';
 import { type RelatedRecordPathUnreadableNestedField } from 'src/engine/permissions/internal/related-record-path/utils/find-related-record-path-unreadable-nested-fields.util';
 import { buildRecordShareOrPrivateRecordAccessSQLCondition } from 'src/engine/permissions/internal/combine/utils/build-record-share-or-private-record-access-sql-condition.util';
@@ -72,7 +73,7 @@ import {
 } from 'src/engine/permissions/permissions.exception';
 import { PermissionsMetadataMapsService } from 'src/engine/permissions/internal/combine/services/permissions-metadata-maps.service';
 import { type RecordPermissionsDTO } from 'src/engine/permissions/internal/record-permissions/dtos/record-permissions.dto';
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isObject } from '@sniptt/guards';
 import { findAccessibleRecordIds } from 'src/engine/permissions/internal/combine/utils/find-accessible-record-ids.util';
 import { type PrivateRecordState } from 'src/engine/permissions/internal/private-record/types/private-record-state.type';
 import { type RecordShareGrant } from 'src/engine/permissions/internal/record-share/types/record-share-grant.type';
@@ -660,20 +661,43 @@ export class RecordPermissionsReadService {
     const updatableRecordIdsBefore = await evaluate(
       updates.map(({ rawRecordBefore }) => rawRecordBefore),
     );
+    const updatesOfUpdatableRecords = updates.filter(({ rawRecordBefore }) =>
+      updatableRecordIdsBefore.has(String(rawRecordBefore.id)),
+    );
     const updatableRecordIdsAfter = await evaluate(
-      updates
-        .filter(({ rawRecordBefore }) =>
-          updatableRecordIdsBefore.has(String(rawRecordBefore.id)),
-        )
-        .map(({ rawRecordBefore, setColumns }) => ({
-          ...rawRecordBefore,
-          ...setColumns,
-        })),
+      updatesOfUpdatableRecords.map(({ rawRecordBefore, setColumns }) => ({
+        ...rawRecordBefore,
+        ...setColumns,
+      })),
+    );
+    const remainingUpdates = updatesOfUpdatableRecords.filter(
+      ({ rawRecordBefore }) =>
+        !updatableRecordIdsAfter.has(String(rawRecordBefore.id)),
     );
 
+    if (remainingUpdates.length === 0) {
+      return;
+    }
+
+    const recordIdsUpdatableThroughRelatedRecordPaths =
+      await this.findRecordIdsUpdatableThroughRelatedRecordPathsOnceUpdated({
+        objectAccessRequest: {
+          principals,
+          metadataMaps,
+          computedRecordPermissions,
+          flatObjectMetadata,
+          operationType: 'update',
+        },
+        updates: remainingUpdates,
+        transactionScope,
+      });
+
     if (
-      [...updatableRecordIdsBefore].some(
-        (id) => !updatableRecordIdsAfter.has(id),
+      remainingUpdates.some(
+        ({ rawRecordBefore }) =>
+          !recordIdsUpdatableThroughRelatedRecordPaths.has(
+            String(rawRecordBefore.id),
+          ),
       )
     ) {
       throw new PermissionsException(
@@ -681,6 +705,56 @@ export class RecordPermissionsReadService {
         PermissionsExceptionCode.RLS_VALIDATION_FAILED,
       );
     }
+  }
+
+  private async findRecordIdsUpdatableThroughRelatedRecordPathsOnceUpdated({
+    objectAccessRequest,
+    updates,
+    transactionScope,
+  }: {
+    objectAccessRequest: PermissionsObjectAccessRequest;
+    updates: {
+      rawRecordBefore: ObjectRecord;
+      setColumns: Record<string, unknown>;
+    }[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<Set<string>> {
+    const { principals, flatObjectMetadata } = objectAccessRequest;
+    const tableAlias = flatObjectMetadata.nameSingular;
+    const sqlCondition = this.buildRelatedRecordPathJoinSQLCondition({
+      ...objectAccessRequest,
+      tableAlias,
+      buildEntrySQLCondition: (entry) =>
+        entry.tableAlias !== tableAlias &&
+        this.buildEntrySQLCondition({ ...objectAccessRequest, ...entry }),
+    });
+
+    if (!isObject(sqlCondition)) {
+      return new Set();
+    }
+
+    const pathColumnNames = new Set(
+      findRelatedRecordPathsExtendingAccess(objectAccessRequest).flatMap(
+        ({ hops }) => hops.slice(-1).map((hop) => hop.targetColumnName),
+      ),
+    );
+
+    return this.recordRuleReadRepository.findRecordIdsMatchingSQLConditionOnceUpdated(
+      {
+        workspaceId: principals.workspaceId,
+        flatObjectMetadata,
+        updates: updates.map(({ rawRecordBefore, setColumns }) => ({
+          recordId: rawRecordBefore.id,
+          setColumns: Object.fromEntries(
+            Object.entries(setColumns).filter(([columnName]) =>
+              pathColumnNames.has(columnName),
+            ),
+          ),
+        })),
+        sqlCondition,
+        transactionScope,
+      },
+    );
   }
 
   private async assertRelationTargetRecordsReadableOrThrow({
