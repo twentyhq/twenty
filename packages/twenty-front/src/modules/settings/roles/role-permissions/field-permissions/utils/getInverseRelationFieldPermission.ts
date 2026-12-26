@@ -13,7 +13,10 @@ export const getInverseRelationFieldPermission = ({
   fieldMetadataItem,
   fieldPermissions,
 }: {
-  fieldPermission: FieldPermission;
+  fieldPermission: Pick<
+    FieldPermission,
+    'roleId' | 'canReadFieldValue' | 'canUpdateFieldValue'
+  >;
   fieldMetadataItem: Pick<FieldMetadataItem, 'type' | 'relation'>;
   fieldPermissions: FieldPermission[];
 }): FieldPermission | undefined => {

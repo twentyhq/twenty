@@ -15,13 +15,15 @@ export const getRoleWithApplicationAccess = ({
   access: Partial<ApplicationAccess>;
 }): RoleWithPartialMembers => {
   const existingRoleApplication = role.roleApplications.find(
-    ({ authorizedApplicationId }) => authorizedApplicationId === application.id,
+    ({ authorizedApplicationUniversalIdentifier }) =>
+      authorizedApplicationUniversalIdentifier ===
+      application.universalIdentifier,
   );
 
   const roleApplication = {
     id: existingRoleApplication?.id ?? v4(),
     roleId: role.id,
-    authorizedApplicationId: application.id,
+    authorizedApplicationUniversalIdentifier: application.universalIdentifier,
     ...getRoleApplicationAccess({ role, application }),
     ...access,
   };

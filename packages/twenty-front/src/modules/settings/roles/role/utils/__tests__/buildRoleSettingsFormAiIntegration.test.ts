@@ -100,7 +100,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
           {
             id: 'linkedin-entry-id',
             roleId: 'role-id',
-            authorizedApplicationId: 'linkedin-id',
+            authorizedApplicationUniversalIdentifier: 'linkedin',
             canAccessApplication: true,
             canAccessAllPermissionFlags: false,
           },
@@ -113,11 +113,11 @@ describe('buildRoleSettingsFormAiIntegration', () => {
       canAccessAllApplications: false,
       roleApplications: [
         expect.objectContaining({
-          authorizedApplicationId: 'linkedin-id',
+          authorizedApplicationUniversalIdentifier: 'linkedin',
           canAccessAllPermissionFlags: false,
         }),
         expect.objectContaining({
-          authorizedApplicationId: 'exa-id',
+          authorizedApplicationUniversalIdentifier: 'exa',
           canAccessApplication: true,
           canAccessAllPermissionFlags: true,
         }),
@@ -150,11 +150,11 @@ describe('buildRoleSettingsFormAiIntegration', () => {
       canAccessAllApplications: true,
       roleApplications: [
         expect.objectContaining({
-          authorizedApplicationId: 'linkedin-id',
+          authorizedApplicationUniversalIdentifier: 'linkedin',
           canAccessApplication: false,
         }),
         expect.objectContaining({
-          authorizedApplicationId: 'custom-id',
+          authorizedApplicationUniversalIdentifier: 'workspace-custom',
           canAccessApplication: false,
         }),
       ],

@@ -66,12 +66,12 @@ export const useRuleConditionSyncToDraftRole = ({
       );
 
       const newPredicates = currentRecordFilters.map((filter) => ({
-        ...convertRecordFilterToPredicate(
+        ...convertRecordFilterToPredicate({
           filter,
           roleId,
-          objectMetadataItem.id,
-          previousPredicateById.get(filter.id),
-        ),
+          objectMetadataId: objectMetadataItem.id,
+          existingPredicate: previousPredicateById.get(filter.id),
+        }),
         rowLevelPermissionRuleId,
       }));
 

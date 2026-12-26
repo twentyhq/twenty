@@ -40,11 +40,11 @@ describe('rowLevelPermissionPredicateConversion', () => {
     );
 
     const predicate = isDefined(recordFilter)
-      ? convertRecordFilterToPredicate(
-          recordFilter,
-          'role-id',
-          'company-object',
-        )
+      ? convertRecordFilterToPredicate({
+          filter: recordFilter,
+          roleId: 'role-id',
+          objectMetadataId: 'company-object',
+        })
       : null;
 
     expect(predicate).toEqual(

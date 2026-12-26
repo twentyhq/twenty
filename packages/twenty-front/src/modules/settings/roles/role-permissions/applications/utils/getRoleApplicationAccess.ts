@@ -19,7 +19,9 @@ export const getRoleApplicationAccess = ({
   application: Pick<PermissionApplication, 'id' | 'universalIdentifier'>;
 }): ApplicationAccess => {
   const roleApplication = role.roleApplications.find(
-    ({ authorizedApplicationId }) => authorizedApplicationId === application.id,
+    ({ authorizedApplicationUniversalIdentifier }) =>
+      authorizedApplicationUniversalIdentifier ===
+      application.universalIdentifier,
   );
   const roleAccess = {
     canAccessAllApplications: role.canAccessAllApplications,

@@ -23,7 +23,6 @@ type IdentifiedMetadata = { id: string; universalIdentifier: string };
 export type RoleDocumentMetadata = {
   objectMetadataItems: IdentifiedMetadata[];
   fieldMetadataItems: IdentifiedMetadata[];
-  applications: IdentifiedMetadata[];
 };
 
 const findUniversalIdentifierOrThrow = ({
@@ -81,7 +80,6 @@ export const getRoleDocument = ({
 }): RoleManifest => {
   const objectUniversalIdentifierById = byId(metadata.objectMetadataItems);
   const fieldUniversalIdentifierById = byId(metadata.fieldMetadataItems);
-  const applicationUniversalIdentifierById = byId(metadata.applications);
   const toObjectUniversalIdentifier = (objectMetadataId: string) =>
     findUniversalIdentifierOrThrow({
       universalIdentifierById: objectUniversalIdentifierById,
@@ -289,27 +287,18 @@ export const getRoleDocument = ({
           permissionFlagUniversalIdentifier,
       )
       .toSorted(),
-    // An entry for an app that is no longer installed has nothing left to grant
     applicationPermissions: role.roleApplications
-      .flatMap(
+      .map(
         ({
-          authorizedApplicationId,
+          authorizedApplicationUniversalIdentifier,
           canAccessApplication,
           canAccessAllPermissionFlags,
-        }) => {
-          const applicationUniversalIdentifier =
-            applicationUniversalIdentifierById.get(authorizedApplicationId);
-
-          return isDefined(applicationUniversalIdentifier)
-            ? [
-                {
-                  applicationUniversalIdentifier,
-                  canAccessApplication,
-                  canAccessAllPermissionFlags,
-                },
-              ]
-            : [];
-        },
+        }) => ({
+          applicationUniversalIdentifier:
+            authorizedApplicationUniversalIdentifier,
+          canAccessApplication,
+          canAccessAllPermissionFlags,
+        }),
       )
       .toSorted((applicationA, applicationB) =>
         applicationA.applicationUniversalIdentifier.localeCompare(
