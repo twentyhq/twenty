@@ -392,6 +392,7 @@ export class RoleService {
 
     validateRoleDocumentOrThrow({
       roleManifest,
+      flatObjectMetadataMaps: dependencyFlatEntityMaps.flatObjectMetadataMaps,
       flatFieldMetadataMaps: dependencyFlatEntityMaps.flatFieldMetadataMaps,
     });
 
