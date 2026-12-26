@@ -160,7 +160,6 @@ describe('Wait for event workflow (e2e)', () => {
     createdWorkflowRunId = v4();
 
     const state = {
-      identity: { authority: { type: 'application' }, limits: [] },
       flow: { trigger, steps },
       stepInfos: {
         trigger: { status: 'NOT_STARTED', result: {} },

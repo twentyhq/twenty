@@ -64,7 +64,7 @@ export class WorkflowRunWorkspaceService {
     trigger: WorkflowTrigger;
     steps: WorkflowAction[];
     createdBy: ActorMetadata;
-    identity: RunIdentity | null;
+    identity: RunIdentity;
     status: WorkflowRunStatus.ENQUEUED | WorkflowRunStatus.FAILED;
     triggerPayload: object;
     workflowRunId?: string;
@@ -630,7 +630,7 @@ export class WorkflowRunWorkspaceService {
       trigger: WorkflowTrigger | null;
     };
     triggerPayload: object;
-    identity: RunIdentity | null;
+    identity: RunIdentity;
     error?: string;
   }): WorkflowRunState | undefined {
     if (

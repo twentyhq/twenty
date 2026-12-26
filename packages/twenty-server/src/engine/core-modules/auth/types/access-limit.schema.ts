@@ -7,8 +7,6 @@ import { z } from 'zod';
 export const accessLimitSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('agent'), agentId: z.string() }),
   z.object({ type: z.literal('application'), applicationId: z.string() }),
-  z.object({ type: z.literal('apiKey'), apiKeyId: z.string() }),
-  z.object({ type: z.literal('workflow'), workflowId: z.string() }),
   z.object({
     type: z.literal('scope'),
     scope: z.custom<AiRunScope>(isPlainObject),

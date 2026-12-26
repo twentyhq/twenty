@@ -48,8 +48,8 @@ export type WorkflowRunState = {
     steps: WorkflowAction[];
   };
   stepInfos: WorkflowRunStepInfos;
-  // Empty on runs that could not start for lack of one, and on finished runs older than identities
-  identity?: RunIdentity | null;
+  // Absent on runs created before identities were recorded
+  identity?: RunIdentity;
   workflowRunError?: string;
 };
 

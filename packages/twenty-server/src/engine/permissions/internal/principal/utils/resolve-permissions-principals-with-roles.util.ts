@@ -183,26 +183,18 @@ const findLimitRoleId = ({
   limit: Exclude<AccessLimit, { type: 'scope' }>;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string | undefined => {
-  const { roleIdsByTarget } = roleMaps;
-
-  switch (limit.type) {
-    case 'agent':
-      return roleIdsByTarget.agentId[limit.agentId]?.[0];
-    case 'apiKey':
-      return roleIdsByTarget.apiKeyId[limit.apiKeyId]?.[0];
-    case 'workflow':
-      return roleIdsByTarget.workflowId[limit.workflowId]?.[0];
-    case 'application': {
-      const flatApplication = findActiveFlatApplication({
-        applicationId: limit.applicationId,
-        roleMaps,
-      });
-
-      return isDefined(flatApplication)
-        ? findApplicationRoleId({ flatApplication, roleMaps })
-        : undefined;
-    }
+  if (limit.type === 'agent') {
+    return roleMaps.roleIdsByTarget.agentId[limit.agentId]?.[0];
   }
+
+  const flatApplication = findActiveFlatApplication({
+    applicationId: limit.applicationId,
+    roleMaps,
+  });
+
+  return isDefined(flatApplication)
+    ? findApplicationRoleId({ flatApplication, roleMaps })
+    : undefined;
 };
 
 type PermissionsIdentities = {

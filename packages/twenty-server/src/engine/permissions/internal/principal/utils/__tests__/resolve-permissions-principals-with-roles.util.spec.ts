@@ -12,7 +12,6 @@ const roleMaps: PermissionsPrincipalsRoleMaps = {
   roleIdsByTarget: {
     ...createEmptyRoleIdsByTarget(),
     apiKeyId: { 'api-key-id': ['main-role'] },
-    workflowId: { 'workflow-with-role': ['workflow-role'] },
     agentId: {
       'step-agent': ['step-agent-role'],
       'outer-agent': ['outer-agent-role'],
@@ -51,20 +50,16 @@ const resolve = (limits: AccessLimit[]) =>
   });
 
 describe('resolvePermissionsPrincipalsWithRoles with limits', () => {
-  it('limits by every inherited role on top of the acting agent', () => {
+  it('limits by the inherited agent and application on top of the acting agent', () => {
     const principals = resolve([
       { type: 'agent', agentId: 'outer-agent' },
       { type: 'application', applicationId: 'oauth-client' },
-      { type: 'apiKey', apiKeyId: 'api-key-id' },
-      { type: 'workflow', workflowId: 'workflow-with-role' },
     ]);
 
     expect(getPermissionsPrincipalsLimitingRoleIds(principals!)).toEqual([
       'step-agent-role',
       'outer-agent-role',
       'oauth-client-role',
-      'main-role',
-      'workflow-role',
     ]);
   });
 
@@ -79,8 +74,6 @@ describe('resolvePermissionsPrincipalsWithRoles with limits', () => {
   it.each<AccessLimit>([
     { type: 'agent', agentId: 'agent-without-role' },
     { type: 'application', applicationId: 'uninstalled-oauth-client' },
-    { type: 'apiKey', apiKeyId: 'revoked-api-key' },
-    { type: 'workflow', workflowId: 'workflow-without-role' },
   ])('denies everything once an inherited $type has no role', (limit) => {
     expect(resolve([limit])).toBeUndefined();
   });
@@ -102,7 +95,13 @@ describe('resolvePermissionsPrincipalsWithRoles for a workflow running with its 
         workflowId,
         agentId,
       },
-      roleMaps,
+      roleMaps: {
+        ...roleMaps,
+        roleIdsByTarget: {
+          ...roleMaps.roleIdsByTarget,
+          workflowId: { 'workflow-with-role': ['workflow-role'] },
+        },
+      },
       runtimeLimitingRoles: [],
     });
 
