@@ -8,6 +8,7 @@ import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
 import {
   type ApiKeyWorkspaceAuthContext,
@@ -47,20 +48,22 @@ export class RunIdentityService {
     application: FlatApplication;
     actingWorkflow?: ActingWorkflow;
   }): Promise<RunAuthContext | null> {
+    const { authority } = identity;
+    // Tokens issued during the run name only a member and an application, so its own role follows as a limit
+    const ownRoleLimits: AccessLimit[] =
+      authority.type === 'apiKey' || authority.type === 'workflow'
+        ? [authority]
+        : [];
+
     try {
       return {
         ...(await this.buildAuthorityAuthContextOrThrow({
           workspace,
-          authority: identity.authority,
+          authority,
           application,
           actingWorkflow,
         })),
-        // Tokens issued during the run name only a member and an application, so its own role follows as a limit
-        limits:
-          identity.authority.type === 'apiKey' ||
-          identity.authority.type === 'workflow'
-            ? [...identity.limits, identity.authority]
-            : identity.limits,
+        limits: [...identity.limits, ...ownRoleLimits],
       };
     } catch (error) {
       if (
