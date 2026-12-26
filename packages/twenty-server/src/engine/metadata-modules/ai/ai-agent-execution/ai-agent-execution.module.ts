@@ -28,6 +28,7 @@ import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-
 import { AgentRunJobScopeService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-job-scope.service';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentRunPendingWakeUpHandlerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-pending-wake-up-handler.service';
+import { RunAgentTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/tools/run-agent.tool';
 import { AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import { AgentRunSettlementService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-settlement.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
@@ -98,6 +99,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     InboxMessageResolver,
     AgentRunResolver,
     AgentRunService,
+    RunAgentTool,
     AiGenerateService,
     AgentRunSettlementService,
     AgentRunnerService,

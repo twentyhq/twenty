@@ -117,12 +117,18 @@ export class McpProtocolService {
     workspaceId: string,
     userId?: string,
     apiKey?: FlatApiKey,
+    application?: FlatApplication,
   ): Promise<ActorMetadata> {
+    // names the client the call came through, so a record tells a member from the bot acting for them
+    const context = isDefined(application)
+      ? { applicationId: application.id }
+      : {};
+
     let actorMetadata: ActorMetadata = {
       source: FieldActorSource.AGENT,
       workspaceMemberId: null,
       name: 'Agent',
-      context: {},
+      context,
     };
 
     if (isDefined(apiKey)) {
@@ -130,7 +136,7 @@ export class McpProtocolService {
         source: FieldActorSource.AGENT,
         workspaceMemberId: null,
         name: apiKey.name,
-        context: {},
+        context: { ...context, apiKeyId: apiKey.id },
       };
     } else if (isDefined(userId)) {
       const { flatWorkspaceMemberMaps } =
@@ -149,7 +155,7 @@ export class McpProtocolService {
           name:
             `${workspaceMember.name?.firstName ?? ''} ${workspaceMember.name?.lastName ?? ''}`.trim() ||
             'Agent',
-          context: {},
+          context,
         };
       }
     }
@@ -172,6 +178,7 @@ export class McpProtocolService {
       workspace.id,
       options?.userId,
       options?.apiKey,
+      options?.application,
     );
 
     const toolContext: ToolContext = {
