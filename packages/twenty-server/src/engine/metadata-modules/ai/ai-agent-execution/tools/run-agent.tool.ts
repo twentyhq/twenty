@@ -1,3 +1,7 @@
+import {
+  AiException,
+  AiExceptionCode,
+} from 'src/engine/metadata-modules/ai/ai.exception';
 import { ToolCategory } from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -58,9 +62,27 @@ export class RunAgentTool extends BaseTool<typeof runAgentInputSchema> {
       };
     }
 
-    const agent = (
-      await this.agentService.findManyAgents({ workspaceId })
-    ).find(({ id }) => id === input.agentId);
+    // a run already hands work over with its own wait tool, one level deep
+    if ('agentId' in authContext && isDefined(authContext.agentId)) {
+      return {
+        success: false,
+        message: 'Failed to run agent: an agent run cannot start another here',
+        error: 'An agent run cannot call run_agent',
+      };
+    }
+
+    const agent = await this.agentService
+      .findOneAgentById({ id: input.agentId, workspaceId })
+      .catch((error: unknown) => {
+        if (
+          error instanceof AiException &&
+          error.code === AiExceptionCode.AGENT_NOT_FOUND
+        ) {
+          return undefined;
+        }
+
+        throw error;
+      });
 
     if (!isDefined(agent)) {
       return {

@@ -2,6 +2,10 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import { RunAgentTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/tools/run-agent.tool';
+import {
+  AiException,
+  AiExceptionCode,
+} from 'src/engine/metadata-modules/ai/ai.exception';
 import { type AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 
 const AGENT_ID = '0b0f3b52-5a5f-4f0e-8a51-6a1f6a7f1c11';
@@ -25,6 +29,14 @@ const API_KEY_AUTH_CONTEXT = {
   apiKey: { id: 'api-key-id' },
 } as unknown as WorkspaceAuthContext;
 
+const AGENT_RUN_AUTH_CONTEXT = {
+  type: 'user',
+  workspace: WORKSPACE,
+  userWorkspaceId: 'user-workspace-id',
+  workspaceMemberId: 'workspace-member-id',
+  agentId: 'calling-agent-id',
+} as unknown as WorkspaceAuthContext;
+
 const buildTool = () => {
   const run = jest.fn().mockResolvedValue({
     threadId: 'thread-id',
@@ -36,7 +48,16 @@ const buildTool = () => {
   });
   const tool = new RunAgentTool(
     {
-      findManyAgents: jest.fn().mockResolvedValue([AGENT]),
+      findOneAgentById: jest.fn(async ({ id }: { id: string }) => {
+        if (id !== AGENT_ID) {
+          throw new AiException(
+            'Agent not found',
+            AiExceptionCode.AGENT_NOT_FOUND,
+          );
+        }
+
+        return AGENT;
+      }),
     } as unknown as AgentService,
     { run } as unknown as AgentRunService,
   );
@@ -174,6 +195,21 @@ describe('RunAgentTool', () => {
         context: buildContext(undefined),
       }),
     ).toMatchObject({ success: false });
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('refuses a call made from inside an agent run', async () => {
+    const { tool, run } = buildTool();
+
+    expect(
+      await tool.execute({
+        input: { agentId: AGENT_ID, prompt: 'Find three leads' },
+        context: buildContext(AGENT_RUN_AUTH_CONTEXT),
+      }),
+    ).toMatchObject({
+      success: false,
+      error: 'An agent run cannot call run_agent',
+    });
     expect(run).not.toHaveBeenCalled();
   });
 });

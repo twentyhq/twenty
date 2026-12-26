@@ -119,7 +119,6 @@ export class McpProtocolService {
     apiKey?: FlatApiKey,
     application?: FlatApplication,
   ): Promise<ActorMetadata> {
-    // names the client the call came through, so a record tells a member from the bot acting for them
     const context = isDefined(application)
       ? { applicationId: application.id }
       : {};
