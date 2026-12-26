@@ -31,7 +31,6 @@ import { McpServerToolSyncService } from 'src/engine/metadata-modules/mcp-server
 import { findMcpServerSignInFlatConnectionProvider } from 'src/engine/metadata-modules/mcp-server/utils/find-mcp-server-sign-in-flat-connection-provider.util';
 import { validateMcpServerSignInInputOrThrow } from 'src/engine/metadata-modules/mcp-server/utils/validate-mcp-server-sign-in-input-or-throw.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
 @Injectable()
@@ -319,15 +318,12 @@ export class McpServerService {
 
     if (
       !isDefined(flatMcpServer) ||
-      !isApplicationReachable({
-        reachableApplications:
-          await this.applicationAccessService.resolveReachableApplications({
-            authContext: caller.authContext,
-            callingApplication: caller.application,
-            operation: 'manage',
-          }),
+      !(await this.applicationAccessService.isReachable({
+        authContext: caller.authContext,
+        callingApplication: caller.application,
+        operation: 'manage',
         applicationId: flatMcpServer.applicationId,
-      })
+      }))
     ) {
       throw new McpServerException(
         `MCP server ${id} not found`,

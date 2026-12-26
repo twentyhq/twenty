@@ -60,7 +60,6 @@ import {
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 type CallingApplication = NonNullable<
   ApplicationCallerOperation['callingApplication']
@@ -166,17 +165,16 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
       label: 'response format',
     });
 
-    const reachableApplications =
-      await this.applicationAccessService.resolveReachableApplications({
-        authContext,
-        callingApplication: callerApplication,
-        operation: 'trigger',
-      });
     const agent = await this.findCallerAgentOrThrow({
       workspaceId: workspace.id,
       agentUniversalIdentifier: input.agentUniversalIdentifier,
       canUseApplication: (applicationId) =>
-        isApplicationReachable({ reachableApplications, applicationId }),
+        this.applicationAccessService.isReachable({
+          applicationId,
+          authContext,
+          callingApplication: callerApplication,
+          operation: 'trigger',
+        }),
     });
 
     if (!agent.isActive) {
@@ -347,7 +345,7 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
   }: {
     workspaceId: string;
     agentUniversalIdentifier: string;
-    canUseApplication: (applicationId: string) => boolean;
+    canUseApplication: (applicationId: string) => boolean | Promise<boolean>;
   }) {
     const agentRow = await this.agentRepository.findOne(workspaceId, {
       where: { universalIdentifier: agentUniversalIdentifier },
@@ -362,7 +360,7 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
 
     const agent = resolveEffectiveAgent(agentRow);
 
-    if (!canUseApplication(agent.applicationId)) {
+    if (!(await canUseApplication(agent.applicationId))) {
       throw new AiException(
         `Agent ${agentUniversalIdentifier} belongs to an application the caller cannot use`,
         AiExceptionCode.RUN_AGENT_NOT_ALLOWED,

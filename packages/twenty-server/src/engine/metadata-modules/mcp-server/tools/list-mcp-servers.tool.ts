@@ -9,7 +9,6 @@ import { MCP_SERVER_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-s
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
 import { toMcpServerToolResult } from 'src/engine/metadata-modules/mcp-server/tools/utils/to-mcp-server-tool-result.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 const listMcpServersInputSchema = z.strictObject({});
 
@@ -37,19 +36,14 @@ export class ListMcpServersTool extends BaseTool<
   async execute({
     context,
   }: ToolExecuteArgs<typeof listMcpServersInputSchema>): Promise<ToolOutput> {
-    const [workspaceMcpServers, reachableApplications] = await Promise.all([
-      this.mcpServerService.findAll(context.workspaceId),
-      this.applicationAccessService.resolveReachableApplications({
+    const reachableMcpServers =
+      await this.applicationAccessService.filterReachable({
+        items: await this.mcpServerService.findAll(context.workspaceId),
         authContext: context.authContext,
         callingApplication: context.application,
         operation: 'read',
-      }),
-    ]);
-    const mcpServers = workspaceMcpServers
-      .filter(({ applicationId }) =>
-        isApplicationReachable({ reachableApplications, applicationId }),
-      )
-      .map(toMcpServerToolResult);
+      });
+    const mcpServers = reachableMcpServers.map(toMcpServerToolResult);
 
     return {
       success: true,

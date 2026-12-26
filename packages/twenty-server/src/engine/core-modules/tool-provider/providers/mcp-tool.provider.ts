@@ -27,7 +27,6 @@ import { McpServerToolCallService } from 'src/engine/metadata-modules/mcp-server
 import { McpServerToolSyncService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-sync.service';
 import { isMcpServerDueForToolSync } from 'src/engine/metadata-modules/mcp-server/utils/is-mcp-server-due-for-tool-sync.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 const CATALOG_TOOL_SYNC_TIMEOUT_MS = 5_000;
 
@@ -149,22 +148,15 @@ export class McpToolProvider implements ToolProvider {
         },
       );
 
-    const reachableApplications =
-      await this.applicationAccessService.resolveReachableApplications({
-        authContext,
-        callingApplication: application,
-        operation: 'trigger',
-      });
-
-    return Object.values(flatMcpServerMaps.byUniversalIdentifier).filter(
-      (mcpServer): mcpServer is FlatMcpServer =>
-        isDefined(mcpServer) &&
-        mcpServer.isActive &&
-        isApplicationReachable({
-          reachableApplications,
-          applicationId: mcpServer.applicationId,
-        }),
-    );
+    return this.applicationAccessService.filterReachable({
+      items: Object.values(flatMcpServerMaps.byUniversalIdentifier).filter(
+        (mcpServer): mcpServer is FlatMcpServer =>
+          isDefined(mcpServer) && mcpServer.isActive,
+      ),
+      authContext,
+      callingApplication: application,
+      operation: 'trigger',
+    });
   }
 
   private async syncServersDueForToolSync({

@@ -10,7 +10,6 @@ import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.serv
 import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-read-access-policy.constant';
 import { toAgentSummary } from 'src/engine/metadata-modules/ai/ai-agent/tools/utils/to-agent-summary.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 const listAgentsInputSchema = z.strictObject({});
 
@@ -38,25 +37,17 @@ export class ListAgentsTool extends BaseTool<typeof listAgentsInputSchema> {
     context,
   }: ToolExecuteArgs<typeof listAgentsInputSchema>): Promise<ToolOutput> {
     const { workspaceId } = context;
-    const [agents, reachableApplications] = await Promise.all([
-      this.agentService.findManyAgents({ workspaceId }),
-      this.applicationAccessService.resolveReachableApplications({
-        authContext: context.authContext,
-        callingApplication: context.application,
-        operation: 'read',
-      }),
-    ]);
+    const agents = await this.applicationAccessService.filterReachable({
+      items: await this.agentService.findManyAgents({ workspaceId }),
+      authContext: context.authContext,
+      callingApplication: context.application,
+      operation: 'read',
+    });
 
     const listedAgents = (
       await this.agentService.toAgentDtos({
         flatAgentsWithRoleId: agents.filter(
-          (agent) =>
-            agent.isActive &&
-            !agent.isSystem &&
-            isApplicationReachable({
-              reachableApplications,
-              applicationId: agent.applicationId,
-            }),
+          (agent) => agent.isActive && !agent.isSystem,
         ),
         workspaceId,
       })

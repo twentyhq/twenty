@@ -60,13 +60,8 @@ const buildService = async (
               throw applicationDenial;
             }
           }),
-          resolveReachableApplications: jest
-            .fn()
-            .mockResolvedValue(
-              isApplicationAuthorized
-                ? { type: 'all' }
-                : { type: 'some', applicationIds: new Set() },
-            ),
+          filterReachable: async <TItem>({ items }: { items: TItem[] }) =>
+            isApplicationAuthorized ? items : [],
         },
       },
       {

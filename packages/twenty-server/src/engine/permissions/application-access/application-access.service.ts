@@ -32,6 +32,10 @@ type ApplicationCaller = {
   operation: ApplicationCallerOperation['operation'];
 };
 
+type MaybeApplicationCaller = Omit<ApplicationCaller, 'authContext'> & {
+  authContext: WorkspaceAuthContext | undefined;
+};
+
 @Injectable()
 export class ApplicationAccessService {
   constructor(
@@ -43,9 +47,7 @@ export class ApplicationAccessService {
     authContext,
     callingApplication,
     operation,
-  }: Omit<ApplicationCaller, 'authContext'> & {
-    authContext: WorkspaceAuthContext | undefined;
-  }): Promise<ReachableApplications> {
+  }: MaybeApplicationCaller): Promise<ReachableApplications> {
     // without a caller there is no role to authorize an application
     if (!isDefined(authContext)) {
       return { type: 'some', applicationIds: new Set() };
@@ -83,6 +85,30 @@ export class ApplicationAccessService {
     }
 
     return { type: 'some', applicationIds: authorizedApplicationIds };
+  }
+
+  async filterReachable<TItem extends { applicationId?: string | null }>({
+    items,
+    ...caller
+  }: MaybeApplicationCaller & { items: TItem[] }): Promise<TItem[]> {
+    const reachableApplications =
+      await this.resolveReachableApplications(caller);
+
+    return items.filter(({ applicationId }) =>
+      isApplicationReachable({ reachableApplications, applicationId }),
+    );
+  }
+
+  async isReachable({
+    applicationId,
+    ...caller
+  }: MaybeApplicationCaller & {
+    applicationId: string | null | undefined;
+  }): Promise<boolean> {
+    return isApplicationReachable({
+      reachableApplications: await this.resolveReachableApplications(caller),
+      applicationId,
+    });
   }
 
   // what a token may see goes by owner; what a role may use goes by the code the item runs

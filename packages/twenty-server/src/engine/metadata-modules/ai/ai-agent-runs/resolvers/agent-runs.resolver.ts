@@ -30,7 +30,6 @@ import { AgentRunsService } from 'src/engine/metadata-modules/ai/ai-agent-runs/s
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
@@ -100,22 +99,16 @@ export class AgentRunsResolver {
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<AgentRunSummaryDTO[]> {
-    const [flatAgents, reachableApplications] = await Promise.all([
-      this.agentService.findManyAgents({ workspaceId }),
-      this.applicationAccessService.resolveReachableApplications({
-        authContext,
-        callingApplication,
-        operation: 'read',
-      }),
-    ]);
+    const flatAgents = await this.applicationAccessService.filterReachable({
+      items: await this.agentService.findManyAgents({ workspaceId }),
+      authContext,
+      callingApplication,
+      operation: 'read',
+    });
 
     return this.agentRunStatisticsService.findRunSummaries({
       workspaceId,
-      agentIds: flatAgents
-        .filter(({ applicationId }) =>
-          isApplicationReachable({ reachableApplications, applicationId }),
-        )
-        .map((flatAgent) => flatAgent.id),
+      agentIds: flatAgents.map((flatAgent) => flatAgent.id),
     });
   }
 

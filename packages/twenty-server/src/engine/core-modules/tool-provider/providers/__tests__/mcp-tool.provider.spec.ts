@@ -43,15 +43,15 @@ const buildProvider = async (unreachableApplicationIds: string[]) => {
       {
         provide: ApplicationAccessService,
         useValue: {
-          resolveReachableApplications: async () => ({
-            type: 'some',
-            applicationIds: new Set(
-              [MCP_SERVER.applicationId].filter(
-                (applicationId) =>
-                  !unreachableApplicationIds.includes(applicationId),
-              ),
+          filterReachable: async <TItem extends { applicationId: string }>({
+            items,
+          }: {
+            items: TItem[];
+          }) =>
+            items.filter(
+              ({ applicationId }) =>
+                !unreachableApplicationIds.includes(applicationId),
             ),
-          }),
         },
       },
       { provide: McpServerToolCallService, useValue: { callTool } },

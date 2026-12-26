@@ -75,7 +75,7 @@ const buildService = (overrides: Record<string, unknown>) => {
     ),
     applicationLookupService as never,
     {
-      resolveReachableApplications: async () => ({ type: 'all' }),
+      isReachable: async () => true,
     } as never,
     agentRepository as never,
   );

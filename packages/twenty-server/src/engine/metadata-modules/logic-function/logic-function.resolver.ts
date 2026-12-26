@@ -59,7 +59,6 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 const LOGIC_FUNCTION_READ_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -183,12 +182,6 @@ export class LogicFunctionResolver {
     callingApplication: FlatApplication | undefined,
   ): Promise<LogicFunctionDTO[]> {
     try {
-      const reachableApplications =
-        await this.applicationAccessService.resolveReachableApplications({
-          authContext,
-          callingApplication,
-          operation: 'read',
-        });
       const {
         flatLogicFunctionMaps,
         flatObjectMetadataMaps,
@@ -205,23 +198,27 @@ export class LogicFunctionResolver {
           },
         );
 
-      return Object.values(flatLogicFunctionMaps.byUniversalIdentifier)
-        .filter(
-          (flatLogicFunction): flatLogicFunction is FlatLogicFunction =>
-            isDefined(flatLogicFunction) &&
-            !isDefined(flatLogicFunction.deletedAt) &&
-            isApplicationReachable({
-              reachableApplications,
-              applicationId: flatLogicFunction.applicationId,
-            }),
-        )
-        .map((flatLogicFunction) =>
-          fromFlatLogicFunctionToLogicFunctionDto({
-            flatLogicFunction,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-          }),
-        );
+      const flatLogicFunctions =
+        await this.applicationAccessService.filterReachable({
+          items: Object.values(
+            flatLogicFunctionMaps.byUniversalIdentifier,
+          ).filter(
+            (flatLogicFunction): flatLogicFunction is FlatLogicFunction =>
+              isDefined(flatLogicFunction) &&
+              !isDefined(flatLogicFunction.deletedAt),
+          ),
+          authContext,
+          callingApplication,
+          operation: 'read',
+        });
+
+      return flatLogicFunctions.map((flatLogicFunction) =>
+        fromFlatLogicFunctionToLogicFunctionDto({
+          flatLogicFunction,
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps,
+        }),
+      );
     } catch (error) {
       return logicFunctionGraphQLApiExceptionHandler(error);
     }
