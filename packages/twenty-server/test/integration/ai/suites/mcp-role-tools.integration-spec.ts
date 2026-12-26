@@ -216,6 +216,38 @@ describe('MCP role tools (integration)', () => {
     );
   });
 
+  it('should count who holds each role, and name them for a single role', async () => {
+    const overview = await executeToolThroughMcp<{
+      roles: (RoleSummary & {
+        assignments?: unknown;
+        assignmentCounts: { workspaceMembers: number };
+      })[];
+    }>({
+      toolName: 'list_roles',
+      toolArguments: { includeAssignments: true },
+    });
+    const adminRole = overview.result?.roles.find(
+      ({ label }) => label === 'Admin',
+    );
+
+    jestExpectToBeDefined(adminRole);
+    expect(adminRole.assignments).toBeUndefined();
+
+    const details = await executeToolThroughMcp<{
+      roles: { assignments: { workspaceMembers: { name: string }[] } }[];
+    }>({
+      toolName: 'list_roles',
+      toolArguments: { roleId: adminRole.id, includeAssignments: true },
+    });
+    const workspaceMembers =
+      details.result?.roles[0].assignments.workspaceMembers ?? [];
+
+    expect(workspaceMembers.map(({ name }) => name)).toContain('Jane Austen');
+    expect(workspaceMembers).toHaveLength(
+      adminRole.assignmentCounts.workspaceMembers,
+    );
+  });
+
   it('should save nothing and list every problem when one part is invalid', async () => {
     const refused = await executeToolThroughMcp({
       toolName: 'save_role',

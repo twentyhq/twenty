@@ -933,7 +933,7 @@
     "category": "roles",
     "difficulty": "M",
     "prior_turns": [
-      "Guests can use every app except the workspace's own custom app."
+      "Let guests use every app except the workspace's own custom app."
     ],
     "prompt": "Yes, that is what I want. Go ahead and apply it now.",
     "meta": {

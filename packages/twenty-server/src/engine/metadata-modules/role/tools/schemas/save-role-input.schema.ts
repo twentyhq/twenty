@@ -1,3 +1,4 @@
+import { PermissionFlagType } from 'twenty-shared/constants';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
@@ -190,7 +191,11 @@ export const saveRoleInputSchema = z.strictObject({
   permissionFlags: z
     .array(
       z.strictObject({
-        key: z.string().describe('Permission flag key, e.g. "WORKFLOWS"'),
+        key: z
+          .string()
+          .describe(
+            `Permission flag key. Standard keys: ${Object.values(PermissionFlagType).join(', ')}. Apps can add their own.`,
+          ),
         isGranted: z.boolean(),
       }),
     )

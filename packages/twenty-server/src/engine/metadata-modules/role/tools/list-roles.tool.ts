@@ -10,6 +10,7 @@ import { DataloaderService } from 'src/engine/dataloaders/dataloader.service';
 import { ROLE_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-read-access-policy.constant';
 import { RoleToolDocumentService } from 'src/engine/metadata-modules/role/tools/services/role-tool-document.service';
 import { describeRoles } from 'src/engine/metadata-modules/role/tools/utils/describe-roles.util';
+import { toRoleAssignmentCounts } from 'src/engine/metadata-modules/role/tools/utils/to-role-assignment-counts.util';
 import { toRoleAssignments } from 'src/engine/metadata-modules/role/tools/utils/to-role-assignments.util';
 import { toRoleOverview } from 'src/engine/metadata-modules/role/tools/utils/to-role-overview.util';
 import { AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
@@ -29,7 +30,7 @@ const listRolesInputSchema = z.strictObject({
     .boolean()
     .optional()
     .describe(
-      'Also return the workspace members, agents and API keys that have each role',
+      'With roleId, also return the workspace members, agents and API keys that have the role. Without it, how many of each every role has.',
     ),
 });
 
@@ -97,12 +98,19 @@ export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
     const roles = await Promise.all(
       listedFlatRoles.map(async (flatRole) => {
         const details = toDetails(flatRole);
+        const assignments = includeAssignments
+          ? await findAssignments(flatRole.id)
+          : undefined;
+
+        if (isDefined(roleId)) {
+          return { ...details, assignments };
+        }
 
         return {
-          ...(isDefined(roleId) ? details : toRoleOverview(details)),
-          ...(includeAssignments
-            ? { assignments: await findAssignments(flatRole.id) }
-            : {}),
+          ...toRoleOverview(details),
+          assignmentCounts: isDefined(assignments)
+            ? toRoleAssignmentCounts(assignments)
+            : undefined,
         };
       }),
     );

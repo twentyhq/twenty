@@ -1710,7 +1710,7 @@ Separately:
 ## Tools
 
 Read (allowed before confirmation):
-- \`list_roles\`: an overview of every role, or with \`roleId\` everything one role can do. \`includeAssignments\` adds who holds each role.
+- \`list_roles\`: an overview of every role, or with \`roleId\` everything one role can do. \`includeAssignments\` adds who holds that role, or how many hold each one in the overview.
 - \`check_record_access\`: what one member can do on given records, all layers combined. Use it to verify any change.
 - \`list_related_record_paths\`, \`get_record_sharing\` (who can access one record and why).
 - \`list_objects\` / \`list_fields\`: object and field names.
