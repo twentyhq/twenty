@@ -5,7 +5,6 @@ import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-perm
 import { SETTINGS_ROLE_RECORDS_GRANT_KEY_BY_OPERATION } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleRecordsGrantKeyByOperation';
 import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
 
-// Without an object, the operations every object gets by default
 export const getObjectOperations = ({
   role,
   objectUniversalIdentifier,

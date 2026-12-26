@@ -141,6 +141,7 @@ export const convertPredicateToRecordFilter = (
   };
 };
 
+// getPredicateFromManifest keeps the identifier of an unknown field, so it is sent back unchanged
 const toOptionalFieldUniversalIdentifier = ({
   fieldMetadataId,
   fieldUniversalIdentifierById,
@@ -149,10 +150,9 @@ const toOptionalFieldUniversalIdentifier = ({
   fieldUniversalIdentifierById: Map<string, string>;
 }): string | null =>
   isDefined(fieldMetadataId)
-    ? (fieldUniversalIdentifierById.get(fieldMetadataId) ?? null)
+    ? (fieldUniversalIdentifierById.get(fieldMetadataId) ?? fieldMetadataId)
     : null;
 
-// A filter added in the draft becomes a predicate identified by the filter id
 export const convertRecordFilterToPredicateManifest = ({
   filter,
   fieldUniversalIdentifierById,

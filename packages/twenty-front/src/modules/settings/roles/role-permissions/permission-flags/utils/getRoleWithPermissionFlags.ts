@@ -1,6 +1,5 @@
 import { type RoleManifest } from 'twenty-shared/application';
 
-// Grants exactly the given flags among the changeable ones and keeps every other flag of the role
 export const getRoleWithPermissionFlags = ({
   role,
   changeableUniversalIdentifiers,

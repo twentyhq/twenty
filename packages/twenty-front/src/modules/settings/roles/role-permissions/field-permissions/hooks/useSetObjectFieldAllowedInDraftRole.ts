@@ -1,10 +1,8 @@
-import { FieldMetadataType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
-
 import { fieldMetadataItemsSelector } from '@/metadata-store/states/fieldMetadataItemsSelector';
 import { flatObjectMetadataItemsSelector } from '@/object-metadata/states/flatObjectMetadataItemsSelector';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
+import { findInverseObjectField } from '@/settings/roles/role-permissions/field-permissions/utils/findInverseObjectField';
 import { getRoleWithObjectFieldAllowedChange } from '@/settings/roles/role-permissions/field-permissions/utils/getRoleWithObjectFieldAllowedChange';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -20,29 +18,6 @@ export const useSetObjectFieldAllowedInDraftRole = (roleId: string) => {
   const flatObjectMetadataItems = useAtomStateValue(
     flatObjectMetadataItemsSelector,
   );
-
-  const findInverseObjectField = ({
-    type,
-    relation,
-  }: Pick<FieldMetadataItem, 'type' | 'relation'>) => {
-    if (type !== FieldMetadataType.RELATION || !isDefined(relation)) {
-      return undefined;
-    }
-
-    const inverseField = fieldMetadataItems.find(
-      ({ id }) => id === relation.targetFieldMetadata.id,
-    );
-    const inverseObject = flatObjectMetadataItems.find(
-      ({ id }) => id === relation.targetObjectMetadata.id,
-    );
-
-    return isDefined(inverseField) && isDefined(inverseObject)
-      ? {
-          objectUniversalIdentifier: inverseObject.universalIdentifier,
-          fieldUniversalIdentifier: inverseField.universalIdentifier,
-        }
-      : undefined;
-  };
 
   const setObjectFieldAllowedInDraftRole = ({
     objectUniversalIdentifier,
@@ -65,7 +40,11 @@ export const useSetObjectFieldAllowedInDraftRole = (roleId: string) => {
           objectUniversalIdentifier,
           fieldUniversalIdentifier: fieldMetadataItem.universalIdentifier,
         },
-        inverseObjectField: findInverseObjectField(fieldMetadataItem),
+        inverseObjectField: findInverseObjectField({
+          fieldMetadataItem,
+          fieldMetadataItems,
+          objectMetadataItems: flatObjectMetadataItems,
+        }),
         mode,
         isAllowed,
       }),

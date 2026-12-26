@@ -11,10 +11,13 @@ export const getCoreAgentEnabledToolFlags = ({
       >
     | undefined;
   toolFlagUniversalIdentifiers: string[];
-}): string[] =>
-  role?.canAccessAllTools
-    ? toolFlagUniversalIdentifiers
-    : (role?.permissionFlagUniversalIdentifiers ?? []).filter(
-        (universalIdentifier) =>
-          toolFlagUniversalIdentifiers.includes(universalIdentifier),
-      );
+}): string[] => {
+  if (role?.canAccessAllTools === true) {
+    return toolFlagUniversalIdentifiers;
+  }
+
+  return (role?.permissionFlagUniversalIdentifiers ?? []).filter(
+    (universalIdentifier) =>
+      toolFlagUniversalIdentifiers.includes(universalIdentifier),
+  );
+};

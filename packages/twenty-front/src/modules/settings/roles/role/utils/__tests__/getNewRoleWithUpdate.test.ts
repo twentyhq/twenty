@@ -32,7 +32,7 @@ const newRole = getRoleWithDefaultAdvancedObjectPermissions({
   canUseRowLevelPermissions: true,
 });
 
-const getAttachmentRules = (role: RoleManifest) =>
+const getAttachmentRules = (role: Pick<RoleManifest, 'recordsPermissions'>) =>
   role.recordsPermissions.objects.find(
     ({ objectUniversalIdentifier }) => objectUniversalIdentifier === ATTACHMENT,
   )?.rowLevelRecordsPermissions;

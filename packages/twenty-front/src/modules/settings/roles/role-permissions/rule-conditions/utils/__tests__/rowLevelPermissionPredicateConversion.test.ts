@@ -61,6 +61,13 @@ describe('rowLevelPermissionPredicateConversion', () => {
   it.each([
     ['a value', VALUE_PREDICATE],
     ['a relation of the member', MEMBERSHIP_PREDICATE],
+    [
+      'a member field the page does not know',
+      {
+        ...MEMBERSHIP_PREDICATE,
+        workspaceMemberFieldUniversalIdentifier: 'unknown-field',
+      },
+    ],
   ])(
     'should leave a condition on %s unchanged when its rule is only opened',
     (_, predicateManifest) => {

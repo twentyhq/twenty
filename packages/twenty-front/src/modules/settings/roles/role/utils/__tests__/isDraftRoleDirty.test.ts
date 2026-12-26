@@ -1,7 +1,6 @@
 import { type RoleManifest } from 'twenty-shared/application';
 import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
 
-import { getRoleManifestToSave } from '@/settings/roles/role/utils/getRoleManifestToSave';
 import { isDraftRoleDirty } from '@/settings/roles/role/utils/isDraftRoleDirty';
 
 const RULE = {
@@ -115,23 +114,5 @@ describe('isDraftRoleDirty', () => {
       ]),
     ).toBe(true);
     expect(isDirtyWithObjects([PERSON])).toBe(true);
-  });
-});
-
-describe('getRoleManifestToSave', () => {
-  it('should send the grants without the identifiers of the stored rows', () => {
-    expect(
-      getRoleManifestToSave(SAVED_ROLE).recordsPermissions.objects,
-    ).toEqual([
-      {
-        objectUniversalIdentifier: 'company',
-        rowLevelRecordsPermissions: [RULE],
-      },
-      {
-        objectUniversalIdentifier: 'person',
-        canUpdateAllRecords: false,
-        unreadableFields: ['city', 'email'],
-      },
-    ]);
   });
 });

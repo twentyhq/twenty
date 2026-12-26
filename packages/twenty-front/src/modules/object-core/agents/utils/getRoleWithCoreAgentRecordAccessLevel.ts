@@ -25,19 +25,21 @@ export const getRoleWithCoreAgentRecordAccessLevel = ({
   ).map(({ objectKey }) => objectKey);
   const operations = isEnabled ? changedOperations : [];
 
-  return isDefined(objectUniversalIdentifier)
-    ? getRoleWithObjectOperations({
-        role,
-        objectUniversalIdentifier,
-        operations,
-        changedOperations,
-      })
-    : {
-        ...role,
-        recordsPermissions: getRecordsGrantWithOperations({
-          recordsGrant: role.recordsPermissions,
-          operations,
-          changedOperations,
-        }),
-      };
+  if (isDefined(objectUniversalIdentifier)) {
+    return getRoleWithObjectOperations({
+      role,
+      objectUniversalIdentifier,
+      operations,
+      changedOperations,
+    });
+  }
+
+  return {
+    ...role,
+    recordsPermissions: getRecordsGrantWithOperations({
+      recordsGrant: role.recordsPermissions,
+      operations,
+      changedOperations,
+    }),
+  };
 };

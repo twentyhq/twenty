@@ -19,7 +19,7 @@ const buildChannelRecordRule = ({
   role: { recordsPermissions },
   channelRecordFieldUniversalIdentifier,
 }: {
-  role: RoleManifest;
+  role: Pick<RoleManifest, 'recordsPermissions'>;
   channelRecordFieldUniversalIdentifier: string;
 }): RowLevelRecordsPermissionsManifest => ({
   universalIdentifier: v7(),

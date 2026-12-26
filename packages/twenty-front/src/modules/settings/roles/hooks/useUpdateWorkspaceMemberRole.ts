@@ -64,22 +64,24 @@ export const useUpdateWorkspaceMemberRole = (roleId: string) => {
     if (data?.updateWorkspaceMemberRole !== undefined) {
       const updatedWorkspaceMember = data.updateWorkspaceMemberRole;
 
-      setSettingsPersistedRole((persistedRole) =>
-        isDefined(persistedRole)
-          ? {
-              ...persistedRole,
-              workspaceMembers: [
-                ...persistedRole.workspaceMembers,
-                {
-                  id: updatedWorkspaceMember.id,
-                  name: updatedWorkspaceMember.name,
-                  userEmail: updatedWorkspaceMember.userEmail,
-                  userId: updatedWorkspaceMember.userId,
-                },
-              ],
-            }
-          : persistedRole,
-      );
+      setSettingsPersistedRole((persistedRole) => {
+        if (!isDefined(persistedRole)) {
+          return persistedRole;
+        }
+
+        return {
+          ...persistedRole,
+          workspaceMembers: [
+            ...persistedRole.workspaceMembers,
+            {
+              id: updatedWorkspaceMember.id,
+              name: updatedWorkspaceMember.name,
+              userEmail: updatedWorkspaceMember.userEmail,
+              userId: updatedWorkspaceMember.userId,
+            },
+          ],
+        };
+      });
     }
 
     return data?.updateWorkspaceMemberRole;
