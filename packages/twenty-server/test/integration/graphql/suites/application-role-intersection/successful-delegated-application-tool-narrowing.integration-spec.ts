@@ -22,12 +22,9 @@ const WEBHOOK_TOOL_NAMES = [
 
 // GraphQL refuses applications on role writes, and the tools follow the same access policy
 const ROLE_WRITE_TOOL_NAMES = [
-  'create_role',
-  'update_role',
+  'save_role',
   'delete_role',
   'assign_role_to_workspace_member',
-  'set_object_permissions',
-  'set_row_level_permission_rules',
 ];
 
 const executeListWebhooksThroughMcp = (token: string) =>

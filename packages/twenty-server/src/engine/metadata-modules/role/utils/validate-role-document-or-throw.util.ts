@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { type RoleManifest } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { isFieldRestrictableOnRowLevelPermissionRule } from 'src/engine/metadata-modules/object-permission/utils/is-field-restrictable-on-row-level-permission-rule.util';
@@ -21,14 +21,17 @@ const hasDuplicates = (values: string[]) =>
 
 export const validateRoleDocumentOrThrow = ({
   roleManifest: { recordsPermissions, applicationPermissions = [] },
+  flatObjectMetadataMaps,
   flatFieldMetadataMaps,
 }: {
   roleManifest: Pick<
     RoleManifest,
     'recordsPermissions' | 'applicationPermissions'
   >;
-  flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
-}): void => {
+} & Pick<
+  AllFlatEntityMaps,
+  'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
+>): void => {
   if (
     hasDuplicates(
       recordsPermissions.objects.map(
@@ -50,7 +53,13 @@ export const validateRoleDocumentOrThrow = ({
     );
   }
 
+  const writableButNotReadableObjectNames: string[] = [];
+
   for (const objectRecordsPermissions of recordsPermissions.objects) {
+    const objectName =
+      flatObjectMetadataMaps.byUniversalIdentifier[
+        objectRecordsPermissions.objectUniversalIdentifier
+      ]?.nameSingular ?? objectRecordsPermissions.objectUniversalIdentifier;
     const canReadRecords =
       objectRecordsPermissions.canReadAllRecords ??
       recordsPermissions.canReadAllRecords ??
@@ -63,13 +72,7 @@ export const validateRoleDocumentOrThrow = ({
     );
 
     if (!canReadRecords && canWriteRecords) {
-      throw new PermissionsException(
-        PermissionsExceptionMessage.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT,
-        PermissionsExceptionCode.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT,
-        {
-          userFriendlyMessage: msg`You cannot grant edit permissions without also granting read permissions. Please enable read access first.`,
-        },
-      );
+      writableButNotReadableObjectNames.push(objectName);
     }
 
     for (const {
@@ -88,7 +91,7 @@ export const validateRoleDocumentOrThrow = ({
           !isFieldRestrictableOnRowLevelPermissionRule(flatFieldMetadata)
         ) {
           throw new PermissionsException(
-            `Field ${flatFieldMetadata.name} cannot be restricted on a row level permission rule`,
+            `Field ${flatFieldMetadata.name} cannot be restricted on a row level permission rule of ${objectName}: it is required or a morph relation. Restrict it on the whole object instead`,
             PermissionsExceptionCode.INVALID_ARG,
             {
               userFriendlyMessage: msg`Required fields and morph relations cannot be restricted on a row level permission rule.`,
@@ -97,5 +100,15 @@ export const validateRoleDocumentOrThrow = ({
         }
       }
     }
+  }
+
+  if (isNonEmptyArray(writableButNotReadableObjectNames)) {
+    throw new PermissionsException(
+      `${PermissionsExceptionMessage.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT}: ${writableButNotReadableObjectNames.join(', ')}`,
+      PermissionsExceptionCode.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT,
+      {
+        userFriendlyMessage: msg`You cannot grant edit permissions without also granting read permissions. Please enable read access first.`,
+      },
+    );
   }
 };

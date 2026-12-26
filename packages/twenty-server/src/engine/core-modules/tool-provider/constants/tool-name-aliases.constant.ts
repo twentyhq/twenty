@@ -4,11 +4,17 @@ import { addToolArguments } from 'src/engine/core-modules/tool-provider/utils/ad
 import { omitToolArguments } from 'src/engine/core-modules/tool-provider/utils/omit-tool-arguments.util';
 import { renameToolArgument } from 'src/engine/core-modules/tool-provider/utils/rename-tool-argument.util';
 import { relationFieldsToCreateFieldsArguments } from 'src/engine/core-modules/tool-provider/utils/relation-fields-to-create-fields-arguments.util';
+import { toSaveRoleArguments } from 'src/engine/core-modules/tool-provider/utils/to-save-role-arguments.util';
 import { wrapToolArgumentsInArray } from 'src/engine/core-modules/tool-provider/utils/wrap-tool-arguments-in-array.util';
 
 const VIEW_CHILDREN_LIST_ALIAS: ToolNameAlias = {
   toolName: 'get_view',
   toToolArguments: renameToolArgument({ fromKey: 'viewId', toKey: 'id' }),
+};
+
+const SAVE_ROLE_ALIAS: ToolNameAlias = {
+  toolName: 'save_role',
+  toToolArguments: toSaveRoleArguments,
 };
 
 const renameCampaignIdToId = renameToolArgument({
@@ -77,9 +83,8 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   list_logic_function_tools: 'list_workflow_logic_functions',
   inspect_front_component: 'get_front_component_draft',
   find_connected_accounts: 'list_connected_accounts',
-  upsert_object_permissions: 'set_object_permissions',
-  upsert_row_level_permission_rules: 'set_row_level_permission_rules',
-  upsert_permission_flags: 'set_permission_flags',
+  create_role: SAVE_ROLE_ALIAS,
+  update_role: SAVE_ROLE_ALIAS,
   create_complete_workflow: {
     toolName: 'save_workflow',
     toToolArguments: omitToolArguments(['description']),

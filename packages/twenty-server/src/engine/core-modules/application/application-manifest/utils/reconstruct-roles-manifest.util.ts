@@ -7,6 +7,7 @@ import {
   type LegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
 
+import { fromFlatFieldPermissionToFieldRestriction } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-field-permission-to-field-restriction.util';
 import { fromFlatObjectPermissionToObjectRecordsPermissionsManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-object-permission-to-object-records-permissions-manifest.util';
 import { fromFlatPermissionFlagToPermissionFlagManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-permission-flag-to-permission-flag-manifest.util';
 import { fromFlatRoleApplicationToApplicationPermissionGrant } from 'src/engine/metadata-modules/flat-role-application/utils/from-flat-role-application-to-application-permission-grant.util';
@@ -16,7 +17,10 @@ import {
   type ChildMetadataName,
   type ParentStatus,
 } from 'src/engine/core-modules/application/application-manifest/types/export-classification.type';
-import { buildObjectRecordsPermissionsManifests } from 'src/engine/core-modules/application/application-manifest/utils/build-object-records-permissions-manifests.util';
+import {
+  buildObjectRecordsPermissionsManifests,
+  type FieldRestriction,
+} from 'src/engine/core-modules/application/application-manifest/utils/build-object-records-permissions-manifests.util';
 import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { compareByCodePoint } from 'src/engine/core-modules/application/application-manifest/utils/compare-by-code-point.util';
 import { createChildDecider } from 'src/engine/core-modules/application/application-manifest/utils/create-child-decider.util';
@@ -40,16 +44,7 @@ type RoleChildren = {
     ObjectRecordsPermissionsManifest,
     'rowLevelRecordsPermissions' | keyof FieldRestrictionsManifest
   >[];
-  fieldRestrictions: {
-    objectUniversalIdentifier: string;
-    fieldUniversalIdentifier: string;
-    rowLevelPermissionRuleUniversalIdentifier: string | null;
-    canReadFieldValue: boolean | null;
-    canUpdateFieldValue: boolean | null;
-    universalIdentifier: string;
-    applicationUniversalIdentifier: string;
-    roleUniversalIdentifier: string;
-  }[];
+  fieldRestrictions: FieldRestriction[];
   permissionFlagUniversalIdentifiers: string[];
   applicationPermissions: Required<ApplicationPermissionGrant>[];
 };
@@ -208,20 +203,9 @@ export const reconstructRolesManifest = ({
     ) {
       childrenOf(
         flatFieldPermission.roleUniversalIdentifier,
-      )?.fieldRestrictions.push({
-        objectUniversalIdentifier:
-          flatFieldPermission.objectMetadataUniversalIdentifier,
-        fieldUniversalIdentifier:
-          flatFieldPermission.fieldMetadataUniversalIdentifier,
-        rowLevelPermissionRuleUniversalIdentifier:
-          flatFieldPermission.rowLevelPermissionRuleUniversalIdentifier,
-        canReadFieldValue: flatFieldPermission.canReadFieldValue ?? null,
-        canUpdateFieldValue: flatFieldPermission.canUpdateFieldValue ?? null,
-        universalIdentifier: flatFieldPermission.universalIdentifier,
-        applicationUniversalIdentifier:
-          flatFieldPermission.applicationUniversalIdentifier,
-        roleUniversalIdentifier: flatFieldPermission.roleUniversalIdentifier,
-      });
+      )?.fieldRestrictions.push(
+        fromFlatFieldPermissionToFieldRestriction({ flatFieldPermission }),
+      );
     }
   }
 

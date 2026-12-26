@@ -1,6 +1,6 @@
 import { getEditDistance } from 'twenty-shared/workflow';
 
-const MAX_TOOL_NAME_SUGGESTIONS = 3;
+const MAX_NAME_SUGGESTIONS = 3;
 const PREFIX_MATCH_WEIGHT = 0.5;
 
 const getMaxDistance = (candidate: string): number =>
@@ -17,20 +17,22 @@ const getCommonPrefixLength = (left: string, right: string): number => {
   return index;
 };
 
-export const findSimilarToolNames = (
-  toolName: string,
-  candidateToolNames: string[],
-): string[] =>
-  candidateToolNames
+export const findSimilarNames = ({
+  name,
+  candidateNames,
+}: {
+  name: string;
+  candidateNames: string[];
+}): string[] =>
+  candidateNames
     .filter(
       (candidate) =>
-        Math.abs(candidate.length - toolName.length) <=
-        getMaxDistance(candidate),
+        Math.abs(candidate.length - name.length) <= getMaxDistance(candidate),
     )
     .map((candidate) => ({
       candidate,
-      distance: getEditDistance(toolName, candidate),
-      prefixLength: getCommonPrefixLength(toolName, candidate),
+      distance: getEditDistance(name, candidate),
+      prefixLength: getCommonPrefixLength(name, candidate),
     }))
     .filter(
       ({ candidate, distance }) =>
@@ -47,5 +49,5 @@ export const findSimilarToolNames = (
         leftScore - rightScore || left.candidate.localeCompare(right.candidate)
       );
     })
-    .slice(0, MAX_TOOL_NAME_SUGGESTIONS)
+    .slice(0, MAX_NAME_SUGGESTIONS)
     .map(({ candidate }) => candidate);

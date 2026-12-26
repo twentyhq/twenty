@@ -239,7 +239,7 @@ describe('saveRole', () => {
     });
 
     expect(errors?.[0]?.message).toBe(
-      PermissionsExceptionMessage.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT,
+      `${PermissionsExceptionMessage.CANNOT_GIVE_WRITING_PERMISSION_ON_NON_READABLE_OBJECT}: company`,
     );
   });
 
