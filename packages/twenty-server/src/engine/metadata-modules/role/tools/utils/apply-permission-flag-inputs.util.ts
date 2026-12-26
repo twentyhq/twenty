@@ -12,8 +12,8 @@ export const applyPermissionFlagInputs = ({
 }: {
   permissionFlagInputs: SaveRolePermissionFlagInput[];
   storedPermissionFlagIdentifiers: string[];
-  nameResolver: RoleInputNameResolver;
-  problems: RoleInputProblems;
+  nameResolver: Pick<RoleInputNameResolver, 'findPermissionFlag'>;
+  problems: Pick<RoleInputProblems, 'reportRepeated'>;
 }): string[] => {
   const permissionFlagIdentifiers = new Set(storedPermissionFlagIdentifiers);
 

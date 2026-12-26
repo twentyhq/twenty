@@ -55,8 +55,11 @@ export const applyObjectInputs = ({
 }: {
   objectInputs: SaveRoleObjectInput[];
   storedObjects: ObjectRecordsPermissionsManifest[];
-  flatEntityMaps: RoleToolFlatEntityMaps;
-  nameResolver: RoleInputNameResolver;
+  flatEntityMaps: Pick<
+    RoleToolFlatEntityMaps,
+    'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
+  >;
+  nameResolver: Pick<RoleInputNameResolver, 'findObject' | 'findField'>;
   problems: RoleInputProblems;
 }): ObjectRecordsPermissionsManifest[] => {
   const flatWorkspaceMemberObjectMetadata =

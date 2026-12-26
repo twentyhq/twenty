@@ -29,8 +29,8 @@ export const buildRuleManifestFromRuleInput = ({
   flatObjectMetadata: FlatObjectMetadata;
   flatWorkspaceMemberObjectMetadata: FlatObjectMetadata;
   flatObjectMetadataMaps: AllFlatEntityMaps['flatObjectMetadataMaps'];
-  nameResolver: RoleInputNameResolver;
-  problems: RoleInputProblems;
+  nameResolver: Pick<RoleInputNameResolver, 'findField'>;
+  problems: Pick<RoleInputProblems, 'report'>;
 }): RowLevelRecordsPermissionsManifest => {
   const {
     id,
@@ -256,28 +256,30 @@ export const buildRuleManifestFromRuleInput = ({
     ...ruleOperations
   } = ruleManifest;
 
+  const rootConditions = {
+    predicates: rootPredicates,
+    predicateGroups: rootPredicateGroups,
+  };
+  const ruleAccess = { ...ruleOperations, unreadableFields, uneditableFields };
+
   // A rule's field restrictions are stored on its first group, so the group has to hold every condition
   const needsWrappingGroup =
     isNonEmptyArray(uneditableFields) &&
     (isNonEmptyArray(rootPredicates) || rootPredicateGroups.length !== 1);
 
+  if (!needsWrappingGroup) {
+    return { ...ruleAccess, ...rootConditions };
+  }
+
   return {
-    ...ruleOperations,
-    ...(needsWrappingGroup
-      ? {
-          predicateGroups: [
-            {
-              universalIdentifier: v4(),
-              logicalOperator:
-                RowLevelPermissionPredicateGroupLogicalOperator.AND,
-              position: 0,
-              predicates: rootPredicates,
-              predicateGroups: rootPredicateGroups,
-            },
-          ],
-        }
-      : { predicates: rootPredicates, predicateGroups: rootPredicateGroups }),
-    unreadableFields,
-    uneditableFields,
+    ...ruleAccess,
+    predicateGroups: [
+      {
+        universalIdentifier: v4(),
+        logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator.AND,
+        position: 0,
+        ...rootConditions,
+      },
+    ],
   };
 };

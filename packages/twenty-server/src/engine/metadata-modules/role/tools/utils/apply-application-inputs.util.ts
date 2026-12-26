@@ -15,8 +15,8 @@ export const applyApplicationInputs = ({
   applicationInputs: SaveRoleApplicationInput[];
   storedApplications: ApplicationPermissionGrant[];
   canAccessAllApplications: boolean;
-  nameResolver: RoleInputNameResolver;
-  problems: RoleInputProblems;
+  nameResolver: Pick<RoleInputNameResolver, 'findApplication'>;
+  problems: Pick<RoleInputProblems, 'reportRepeated'>;
 }): ApplicationPermissionGrant[] => {
   const applicationByIdentifier = new Map(
     storedApplications.map((applicationPermission) => [
