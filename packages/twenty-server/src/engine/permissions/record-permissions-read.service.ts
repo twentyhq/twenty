@@ -635,6 +635,16 @@ export class RecordPermissionsReadService {
       }),
     });
 
+    if (
+      canRelatedRecordPathExtendAccess({
+        metadataMaps,
+        flatObjectMetadata,
+        operationType: 'update',
+      })
+    ) {
+      return;
+    }
+
     const context = this.buildWriteRowAccessEvaluationContext({
       workspaceId: principals.workspaceId,
       flatObjectMetadata,
@@ -676,11 +686,52 @@ export class RecordPermissionsReadService {
         (id) => !updatableRecordIdsAfter.has(id),
       )
     ) {
-      throw new PermissionsException(
-        'Updated record does not satisfy row-level security constraints of your current role',
-        PermissionsExceptionCode.RLS_VALIDATION_FAILED,
-      );
+      throw this.buildUpdatedRecordAccessLostException();
     }
+  }
+
+  async assertWrittenRecordsUpdatableOrThrow({
+    principals,
+    objectMetadataId,
+    recordIds,
+    transactionScope,
+  }: {
+    principals: PermissionsPrincipalsWithRolesContext;
+    objectMetadataId: string;
+    recordIds: string[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<void> {
+    const objectAccessRequest = await this.findObjectAccessRequestOrThrow({
+      principals,
+      objectMetadataId,
+      operationType: 'update',
+    });
+
+    if (
+      !arePrincipalsRestrictedByRlsRule(objectAccessRequest) ||
+      !canRelatedRecordPathExtendAccess(objectAccessRequest)
+    ) {
+      return;
+    }
+
+    const updatableRecordIds = await this.findAccessibleRecordIds({
+      principals,
+      objectMetadataId,
+      operationType: 'update',
+      recordIds,
+      transactionScope,
+    });
+
+    if (recordIds.some((recordId) => !updatableRecordIds.has(recordId))) {
+      throw this.buildUpdatedRecordAccessLostException();
+    }
+  }
+
+  private buildUpdatedRecordAccessLostException(): PermissionsException {
+    return new PermissionsException(
+      'Updated record does not satisfy row-level security constraints of your current role',
+      PermissionsExceptionCode.RLS_VALIDATION_FAILED,
+    );
   }
 
   private async assertRelationTargetRecordsReadableOrThrow({
