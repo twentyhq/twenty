@@ -107,6 +107,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
     string,
     WorkspaceLocalCacheEntry<CacheDataType>
   >();
+  private readonly recentlyRenewedKeys = new Set<string>();
   private sweepTimer?: ReturnType<typeof setInterval>;
   private packingTimer?: ReturnType<typeof setInterval>;
   private readonly workspaceCacheProviders = new Map<
@@ -419,6 +420,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
             ...(
               await this.getOrRecomputeProviderEntries(workspaceId, missingKeys)
             ).hashes,
+            ...(await this.getCacheHashes(workspaceId, missingKeys)),
           };
 
     const cacheOrDerivedCacheHashes: Partial<
@@ -492,6 +494,8 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
 
     const hashes = await this.cacheStorage.mget<string>(hashKeys);
 
+    await this.renewExpiry({ workspaceId, cacheKeyNames });
+
     const result: Partial<Record<WorkspaceCacheKeyName, string>> = {};
 
     for (const [index, keyName] of cacheKeyNames.entries()) {
@@ -501,6 +505,27 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
     }
 
     return result;
+  }
+
+  private async renewExpiry({
+    workspaceId,
+    cacheKeyNames,
+  }: {
+    workspaceId: string;
+    cacheKeyNames: WorkspaceCacheKeyName[];
+  }): Promise<void> {
+    const keysToRenew = this.buildCacheEntryKeys(
+      workspaceId,
+      cacheKeyNames,
+    ).filter((key) => !this.recentlyRenewedKeys.has(key));
+
+    await Promise.all(
+      keysToRenew.map((key) => {
+        this.recentlyRenewedKeys.add(key);
+
+        return this.cacheStorage.expire(key, WORKSPACE_CACHE_TTL_MS);
+      }),
+    );
   }
 
   public async flush(
@@ -666,6 +691,8 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
         keysNeedingDataFromRedis.push(keyName);
       }
     }
+
+    await this.renewExpiry({ workspaceId, cacheKeyNames });
 
     return {
       validatedEntries,
@@ -956,6 +983,8 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
   }
 
   private sweepLocalCache(): void {
+    this.recentlyRenewedKeys.clear();
+
     const now = Date.now();
 
     const evicted = sweepLocalCache(this.localCache, now, {
