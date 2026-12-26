@@ -8,6 +8,7 @@ import { WorkspaceApiKeyMapCacheService } from 'src/engine/core-modules/api-key/
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
+import { WORKSPACE_CACHE_TTL_MS } from 'src/engine/workspace-cache/constants/workspace-cache-ttl-ms.constant';
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
 import { WorkspaceCacheMetricsService } from 'src/engine/workspace-cache/services/workspace-cache-metrics.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -30,17 +31,25 @@ describe('WorkspaceCacheService', () => {
   let service: WorkspaceCacheService;
   let redisHashes: Map<string, string>;
   let mget: jest.Mock<Promise<unknown[]>, [string[]]>;
+  let expire: jest.Mock;
+  let runScript: jest.Mock;
+  let missingHashes: Set<string>;
   let evictLocalCacheAfterRedisHashes: (() => void) | null;
 
   beforeEach(async () => {
     evictLocalCacheAfterRedisHashes = null;
 
     redisHashes = new Map();
+    missingHashes = new Set();
+    expire = jest.fn().mockResolvedValue(true);
+    runScript = jest.fn();
     mget = jest.fn((keys: string[]) => {
       const values = keys.map((key) =>
-        key.endsWith(':hash')
-          ? (redisHashes.get(key) ?? REDIS_HASH)
-          : ROLES_PERMISSIONS,
+        missingHashes.has(key)
+          ? undefined
+          : key.endsWith(':hash')
+            ? (redisHashes.get(key) ?? REDIS_HASH)
+            : ROLES_PERMISSIONS,
       );
       const result = Promise.resolve(values);
       const evict = evictLocalCacheAfterRedisHashes;
@@ -57,7 +66,10 @@ describe('WorkspaceCacheService', () => {
       providers: [
         WorkspaceCacheService,
         Reflector,
-        { provide: CacheStorageNamespace.EngineWorkspace, useValue: { mget } },
+        {
+          provide: CacheStorageNamespace.EngineWorkspace,
+          useValue: { mget, expire, runScript },
+        },
         { provide: getDataSourceToken(), useValue: {} },
         {
           provide: DiscoveryService,
@@ -75,6 +87,8 @@ describe('WorkspaceCacheService', () => {
             stop: jest.fn(),
             recordUnpacking: jest.fn(),
             recordPackingRun: jest.fn(),
+            recordRecompute: jest.fn(),
+            recordRedisWrite: jest.fn(),
           },
         },
       ],
@@ -126,6 +140,43 @@ describe('WorkspaceCacheService', () => {
     redisHashes.set(`rolesPermissions:${WORKSPACE_ID}:hash`, 'hash-2');
     await checkPermissions();
     expect((await readBoth()).hashes.rolesPermissions).toBe('hash-2');
+  });
+
+  it('renews the expiry of entries in use at most once an hour', async () => {
+    const readHashes = () =>
+      service.getCacheHashes(WORKSPACE_ID, ['rolesPermissions']);
+
+    await readHashes();
+    await readHashes();
+
+    expect(expire.mock.calls).toEqual([
+      [`rolesPermissions:${WORKSPACE_ID}:hash`, WORKSPACE_CACHE_TTL_MS],
+      [`rolesPermissions:${WORKSPACE_ID}:data`, WORKSPACE_CACHE_TTL_MS],
+    ]);
+
+    jest.advanceTimersByTime(60 * 60 * 1000);
+    await readHashes();
+
+    expect(expire).toHaveBeenCalledTimes(4);
+  });
+
+  it('uses the published hash when another server publishes the entry first', async () => {
+    const hashKey = `rolesPermissions:${WORKSPACE_ID}:hash`;
+
+    missingHashes.add(hashKey);
+    runScript.mockImplementation(async () => {
+      missingHashes.delete(hashKey);
+
+      return [0];
+    });
+
+    const readCombinedHash = () =>
+      service.getOrRecomputeCombinedHash(WORKSPACE_ID, ['rolesPermissions']);
+
+    const hashWhilePublishing = await readCombinedHash();
+
+    expect(runScript).toHaveBeenCalledTimes(1);
+    expect(await readCombinedHash()).toBe(hashWhilePublishing);
   });
 });
 
