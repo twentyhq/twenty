@@ -163,6 +163,27 @@ const toStreamParts = (
     { type: 'finish', finishReason: 'stop', totalUsage: EMPTY_USAGE },
   ] as TextStreamPart<ToolSet>[];
 
+const buildStartedTurn = (turn: AgentExecutionResult) => ({
+  turn: {} as never,
+  spenders: {},
+  isStructuredOutputInSameRequest: false,
+  source: {
+    parts: new ReadableStream({
+      start: (controller) => {
+        toStreamParts(turn.steps ?? []).forEach((part) =>
+          controller.enqueue(part),
+        );
+        controller.close();
+      },
+    }),
+    modelConfig: {
+      contextWindowTokens: 100_000,
+      inputCostPerMillionTokens: 0,
+      outputCostPerMillionTokens: 0,
+    } as AiModelConfig,
+  },
+});
+
 // Each turn streams the reply its steps hold through the real pipeline, and ends as the given
 // execution; an error fails the turn as it starts
 export const mockAgentRunTurns = (
@@ -181,28 +202,46 @@ export const mockAgentRunTurns = (
       continue;
     }
 
-    startTurn.mockImplementationOnce(async () => ({
-      turn: {} as never,
-      spenders: {},
-      isStructuredOutputInSameRequest: false,
-      source: {
-        parts: new ReadableStream({
-          start: (controller) => {
-            toStreamParts(turn.steps ?? []).forEach((part) =>
-              controller.enqueue(part),
-            );
-            controller.close();
-          },
-        }),
-        modelConfig: {
-          contextWindowTokens: 100_000,
-          inputCostPerMillionTokens: 0,
-          outputCostPerMillionTokens: 0,
-        } as AiModelConfig,
-      },
-    }));
+    startTurn.mockImplementationOnce(async () => buildStartedTurn(turn));
     completeTurn.mockResolvedValueOnce({ ...turn, structuredOutputSteps: [] });
   }
+
+  return startTurn;
+};
+
+// For runs that interleave, where the order of turns is not known: each turn ends as the
+// execution resolved from its own input, which may call the tools the turn was given
+export const mockAgentRunTurnsWith = (
+  resolveTurn: (
+    input: Parameters<AgentRunTurnService['startTurn']>[0],
+  ) => Promise<AgentExecutionResult>,
+) => {
+  const service = getAppProviderByClassName<AgentRunTurnService>(
+    'AgentRunTurnService',
+  );
+  const turnsByStarted = new WeakMap<object, AgentExecutionResult>();
+  const startTurn = jest
+    .spyOn(service, 'startTurn')
+    .mockImplementation(async (input) => {
+      const turn = await resolveTurn(input);
+      const started = buildStartedTurn(turn);
+
+      turnsByStarted.set(started, turn);
+
+      return started;
+    });
+
+  jest
+    .spyOn(service, 'completeTurn')
+    .mockImplementation(async ({ started }) => {
+      const turn = turnsByStarted.get(started);
+
+      if (turn === undefined) {
+        throw new Error('The turn was not started by this mock');
+      }
+
+      return { ...turn, structuredOutputSteps: [] };
+    });
 
   return startTurn;
 };

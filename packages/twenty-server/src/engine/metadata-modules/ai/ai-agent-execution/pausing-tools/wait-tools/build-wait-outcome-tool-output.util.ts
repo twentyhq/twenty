@@ -33,6 +33,18 @@ export const buildWaitOutcomeToolOutput = (
           'Stopped waiting: the event did not happen before the timeout.',
         result: { status: 'expired' },
       };
+    case 'RUN_SETTLED':
+      return outcome.run.status === 'COMPLETED'
+        ? {
+            success: true,
+            message: 'The agent finished.',
+            result: { status: 'completed', result: outcome.run.result },
+          }
+        : {
+            success: false,
+            message: 'The agent failed.',
+            error: outcome.run.error,
+          };
     case 'MESSAGE_RECEIVED':
       return {
         success: true,

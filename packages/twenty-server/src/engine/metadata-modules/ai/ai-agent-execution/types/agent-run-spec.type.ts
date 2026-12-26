@@ -18,6 +18,8 @@ export type AgentRunSpec = AgentRunPersonaSpec & {
   capabilities: {
     // ask_question, request_form and propose_tool_call, answered from the conversation
     canAskHumans: boolean;
+    // run_agent, which hands work to another agent and waits on its outcome
+    canDelegate?: boolean;
   };
   toolLoadingStrategy?: AgentToolLoadingStrategy;
 };
