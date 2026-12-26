@@ -33,7 +33,7 @@ export const generateMetadataClient = async ({
     output: outputPath,
     scalarTypes: {
       ...COMMON_SCALAR_TYPES,
-      RoleManifest: "import('twenty-shared/application').RoleManifest",
+      RoleManifest: 'Record<string, unknown>',
       Upload: 'File',
     },
   });

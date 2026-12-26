@@ -10,7 +10,7 @@ export type Scalars = {
     DateTime: string,
     JSON: Record<string, unknown>,
     JSONObject: any,
-    RoleManifest: import('twenty-shared/application').RoleManifest,
+    RoleManifest: Record<string, unknown>,
     UUID: string,
     Upload: File,
 }
