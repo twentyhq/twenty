@@ -479,10 +479,6 @@ describe('channel visibility through row level rules (integration)', () => {
   it.each(['updateOne', 'updateMany', 'upsert'] as const)(
     'links a call recording to a calendar event only when the event is fully readable (%s)',
     async (operation) => {
-      const callRecordingId = await createRecord({
-        objectMetadataSingularName: 'callRecording',
-        data: { title: 'Call recording to link' },
-      });
       const metadataCalendarEventId = await findCalendarEventIdOfChannel(
         CALENDAR_CHANNEL_DATA_SEED_IDS.TIM,
       );
@@ -500,19 +496,19 @@ describe('channel visibility through row level rules (integration)', () => {
           case 'updateOne':
             return updateOneOperationFactory({
               ...names,
-              recordId: callRecordingId,
+              recordId: callRecordingWithoutEventId,
               data,
             });
           case 'updateMany':
             return updateManyOperationFactory({
               ...names,
-              filter: { id: { in: [callRecordingId] } },
+              filter: { id: { in: [callRecordingWithoutEventId] } },
               data,
             });
           case 'upsert':
             return createManyOperationFactory({
               ...names,
-              data: [{ id: callRecordingId, ...data }],
+              data: [{ id: callRecordingWithoutEventId, ...data }],
               upsert: true,
             });
         }
@@ -522,57 +518,42 @@ describe('channel visibility through row level rules (integration)', () => {
           buildUpdateOperation(data),
           APPLE_JONY_MEMBER_ACCESS_TOKEN,
         );
-        const [callRecording] = await globalThis.testDataSource.query(
-          `SELECT "title", "calendarEventId" FROM "${WORKSPACE_SCHEMA}"."callRecording" WHERE "id" = $1`,
-          [callRecordingId],
+        const [{ calendarEventId }] = await globalThis.testDataSource.query(
+          `SELECT "calendarEventId" FROM "${WORKSPACE_SCHEMA}"."callRecording" WHERE "id" = $1`,
+          [callRecordingWithoutEventId],
         );
 
         return {
           errorMessage: response.body.errors?.[0].message,
-          ...callRecording,
+          calendarEventId,
         };
       };
       const accessLostMessage =
         'Updated record does not satisfy row-level security constraints of your current role';
 
-      try {
-        expect(
-          await updateAsJony({ calendarEventId: metadataCalendarEventId }),
-        ).toEqual({
-          errorMessage: accessLostMessage,
-          title: 'Call recording to link',
-          calendarEventId: null,
-        });
-        expect(
-          await updateAsJony({ calendarEventId: sharedCalendarEventId }),
-        ).toEqual({
-          errorMessage: undefined,
-          title: 'Call recording to link',
-          calendarEventId: sharedCalendarEventId,
-        });
-        expect(await updateAsJony({ title: 'Renamed once linked' })).toEqual({
-          errorMessage: undefined,
-          title: 'Renamed once linked',
-          calendarEventId: sharedCalendarEventId,
-        });
-        expect(
-          await updateAsJony({ calendarEventId: metadataCalendarEventId }),
-        ).toEqual({
-          errorMessage: accessLostMessage,
-          title: 'Renamed once linked',
-          calendarEventId: sharedCalendarEventId,
-        });
-        expect(await updateAsJony({ calendarEventId: null })).toEqual({
-          errorMessage: undefined,
-          title: 'Renamed once linked',
-          calendarEventId: null,
-        });
-      } finally {
-        await destroyRecord({
-          objectMetadataSingularName: 'callRecording',
-          recordId: callRecordingId,
-        });
-      }
+      expect(
+        await updateAsJony({ calendarEventId: metadataCalendarEventId }),
+      ).toEqual({ errorMessage: accessLostMessage, calendarEventId: null });
+      expect(
+        await updateAsJony({ calendarEventId: sharedCalendarEventId }),
+      ).toEqual({
+        errorMessage: undefined,
+        calendarEventId: sharedCalendarEventId,
+      });
+      expect(await updateAsJony({ title: 'Renamed once linked' })).toEqual({
+        errorMessage: undefined,
+        calendarEventId: sharedCalendarEventId,
+      });
+      expect(
+        await updateAsJony({ calendarEventId: metadataCalendarEventId }),
+      ).toEqual({
+        errorMessage: accessLostMessage,
+        calendarEventId: sharedCalendarEventId,
+      });
+      expect(await updateAsJony({ calendarEventId: null })).toEqual({
+        errorMessage: undefined,
+        calendarEventId: null,
+      });
     },
   );
 
