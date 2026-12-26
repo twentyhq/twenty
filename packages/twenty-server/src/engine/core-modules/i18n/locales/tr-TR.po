@@ -1341,7 +1341,7 @@ msgstr "Tepki veren aracı; üyeler ve sohbet asistanı için boş"
 #. js-lingui-id: +EJ5D1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr ""
+msgstr "Aracı tetikleyicisinin konuşma kapsamı \"RUN\" veya \"TRIGGER\" olmalıdır"
 
 #. js-lingui-id: FwHD8A
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -1708,7 +1708,7 @@ msgstr "Bu isimle bir MCP sunucusu zaten mevcut."
 #. js-lingui-id: +Q4e+b
 #: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "An object or an application is listed more than once."
-msgstr ""
+msgstr "Bir nesne veya uygulama birden fazla kez listelenmiş."
 
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
@@ -16312,12 +16312,12 @@ msgstr "Yanıt tamamlanmadan önce kesildi."
 #. js-lingui-id: fFdtxd
 #: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
 msgid "The role could not be saved because it is invalid."
-msgstr ""
+msgstr "Rol geçersiz olduğu için kaydedilemedi."
 
 #. js-lingui-id: V9fv7x
 #: src/engine/metadata-modules/role/tools/utils/apply-save-role-input-or-throw.util.ts
 msgid "The role was not saved because some of the requested changes are not valid."
-msgstr ""
+msgstr "İstenen değişikliklerden bazıları geçerli olmadığından rol kaydedilmedi."
 
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts

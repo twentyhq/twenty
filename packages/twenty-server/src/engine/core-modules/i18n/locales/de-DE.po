@@ -1341,7 +1341,7 @@ msgstr "Agent, der reagiert hat; bei Mitgliedern und dem Chat-Assistenten leer"
 #. js-lingui-id: +EJ5D1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr ""
+msgstr "Der Gesprächsbereich des Agent-Triggers muss \"RUN\" oder \"TRIGGER\" sein"
 
 #. js-lingui-id: FwHD8A
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -1708,7 +1708,7 @@ msgstr "Ein MCP-Server mit diesem Namen existiert bereits."
 #. js-lingui-id: +Q4e+b
 #: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "An object or an application is listed more than once."
-msgstr ""
+msgstr "Ein Objekt oder eine Anwendung ist mehr als einmal aufgeführt."
 
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
@@ -16312,12 +16312,12 @@ msgstr "Die Antwort wurde unterbrochen, bevor sie abgeschlossen werden konnte."
 #. js-lingui-id: fFdtxd
 #: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
 msgid "The role could not be saved because it is invalid."
-msgstr ""
+msgstr "Die Rolle konnte nicht gespeichert werden, weil sie ungültig ist."
 
 #. js-lingui-id: V9fv7x
 #: src/engine/metadata-modules/role/tools/utils/apply-save-role-input-or-throw.util.ts
 msgid "The role was not saved because some of the requested changes are not valid."
-msgstr ""
+msgstr "Die Rolle wurde nicht gespeichert, weil einige der angeforderten Änderungen ungültig sind."
 
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
