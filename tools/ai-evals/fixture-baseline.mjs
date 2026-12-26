@@ -1,6 +1,7 @@
 import { mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { CALENDAR_COVERAGE } from './advanced-judgment.mjs';
 import { digest, readJson, RunError, writeJson } from './files.mjs';
 import { reviewedRecordToolRevision } from './verified-actions.mjs';
 import { captureSupplementalReference } from './supplemental-reference.mjs';
@@ -18,6 +19,34 @@ function fixtureSchema(query) {
   if (!/^workspace_[a-z0-9]+$/.test(schema))
     throw new RunError('Apple snapshot missing');
   return schema;
+}
+
+// The Apple seed randomizes both event cancellations and participant responses.
+export function calendarCoverage(query, schema) {
+  return JSON.parse(
+    query(`
+    with deals as (
+      select o.id, c.name,
+        count(e.id) as events,
+        count(e.id) filter (where not e."isCanceled") as live,
+        count(e.id) filter (where not e."isCanceled" and p."responseStatus"='ACCEPTED') as accepted
+      from ${schema}.opportunity o
+      join ${schema}.company c on c.id=o."companyId" and c."deletedAt" is null
+      left join ${schema}."calendarEventParticipant" p
+        on p."personId"=o."pointOfContactId" and p."deletedAt" is null
+      left join ${schema}."calendarEvent" e
+        on e.id=p."calendarEventId" and e."deletedAt" is null
+      where o.stage='PROPOSAL' and o."deletedAt" is null
+      group by o.id,c.name
+    )
+    select json_build_object(
+      'total', count(*),
+      'missing', count(*) filter (where events=0),
+      'live', count(*) filter (where live>0),
+      'cancelled', coalesce(json_agg(name order by name) filter (where events>0 and live=0),'[]'),
+      'exceptions', coalesce(json_agg(name order by name) filter (where live>0 and accepted=0),'[]')
+    ) from deals`),
+  );
 }
 
 function inspectBaseline(query, schema, cases) {
@@ -123,6 +152,9 @@ function inspectBaseline(query, schema, cases) {
     }),
   );
   return {
+    calendar: cases.some((row) => row.id === CALENDAR_COVERAGE)
+      ? calendarCoverage(query, schema)
+      : undefined,
     task: { id, assignee },
     audit,
     contractVersion: 2,

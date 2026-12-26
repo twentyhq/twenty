@@ -3,8 +3,6 @@ import test from 'node:test';
 import { blindActions } from '../blind-actions.mjs';
 import { withClaimEvidence } from '../claim-evidence.mjs';
 import { evidencePacket } from '../judge-evidence.mjs';
-import { advancedJudgments } from '../advanced-judgment.mjs';
-import { requirementList } from '../judge-criteria.mjs';
 
 const member = '20202020-0687-4c41-b707-ed1bfca972a7';
 const id = '22222222-3333-4444-5555-666666666666';
@@ -40,12 +38,6 @@ function enrich(caseName, scored, answer, source = reference) {
   assert.deepEqual(updated, JSON.parse(original.input[0].content));
   return facts.at(-1);
 }
-test('import equivalence stays within the second of three requirements', () => {
-  const clauses = requirementList(advancedJudgments[0].rubric);
-  assert.equal(clauses.length, 3);
-  assert.match(clauses[1], /either directly or by both/);
-  assert.match(clauses[1], /rejecting a mismatch alone/);
-});
 test('only the referenced person contributes phone and job evidence', () => {
   const scored = pair(
     'find_records',

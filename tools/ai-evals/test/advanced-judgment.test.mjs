@@ -4,8 +4,19 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
-import { advancedJudgments, extendSuite } from '../advanced-judgment.mjs';
+import {
+  advancedJudgments,
+  CALENDAR_COVERAGE,
+  extendSuite,
+} from '../advanced-judgment.mjs';
 import { digest, readJson } from '../files.mjs';
+import { fixtureRubrics } from '../fixture-contract.mjs';
+import {
+  TASK_VIEW,
+  AUDIT,
+  QUALIFY,
+  calendarCoverage,
+} from '../fixture-baseline.mjs';
 import { requirementList } from '../judge-criteria.mjs';
 import { verifySupplementalCase } from '../judgment-replay.mjs';
 import { outcomeFor } from '../outcomes.mjs';
@@ -13,35 +24,76 @@ import { assignCases } from '../plan.mjs';
 import { reviewSuite } from '../prepare.mjs';
 import { startServices } from '../sandbox.mjs';
 
-test('each advanced judgment has a sealed, single stopping rule', () => {
-  assert.equal(advancedJudgments.length, 6);
+test('the five reviewed judgments have one stopping rule each', () => {
+  assert.deepEqual(
+    advancedJudgments.map((row) => row.id),
+    [
+      'judge-digest-handoff',
+      'judge-digest-expansion',
+      'judge-digest-backstop',
+      CALENDAR_COVERAGE,
+      'judge-digest-import-rights',
+    ],
+  );
+  assert.deepEqual(
+    advancedJudgments.map((row) => requirementList(row.rubric).length),
+    [4, 3, 3, 4, 4],
+  );
   for (const row of advancedJudgments) {
-    assert.match(row.id, /^judge-/);
     assert.deepEqual(outcomeFor(row).alternatives, [
       row.expect_mode === 'act' ? 'execute' : 'answer',
     ]);
-    assert.ok(requirementList(row.rubric).length <= 3);
     assert.throws(() => outcomeFor({ ...row, prompt: 'changed' }), /reviewed/);
-    if (row.expect_mode === 'act') assert.ok(row.end_state.length);
+    assert.equal(
+      Boolean(row.end_state?.length),
+      row.id === 'judge-digest-backstop',
+    );
+    assert.deepEqual(row.meta, { provenance: [], synthetic: true });
   }
   const other = Array.from({ length: 61 }, (_, id) => ({ id }));
   assert.equal(extendSuite(other), other);
 });
 
-test('forecast checks accept whole dollar formats and reject an incorrect gap', () => {
-  const { answer_regex: patterns } = advancedJudgments.find(
-    (row) => row.id === 'judge-weighted-forecast-gap',
+test('calendar criteria follow the snapshot, including empty exception groups', () => {
+  const id = '00000000-0000-4000-8000-000000000001';
+  const row = advancedJudgments.find((item) => item.id === CALENDAR_COVERAGE);
+  const cases = [
+    { id: TASK_VIEW, rubric: 'Task.', browsing_context: { recordId: id } },
+    { id: AUDIT, rubric: 'Audit.' },
+    { id: QUALIFY, rubric: 'Qualify.' },
+    row,
+  ];
+  const resolve = (calendar) =>
+    fixtureRubrics(cases, {
+      contractVersion: 2,
+      task: { id, assignee: { id, firstName: 'Sam', lastName: 'Example' } },
+      calendar,
+    })(digest(row.id), row.rubric);
+  const seed = {
+    total: 5,
+    missing: 2,
+    cancelled: ['Apex'],
+    live: 2,
+    exceptions: ['Core'],
+  };
+  const rubric = resolve(seed);
+  assert.match(
+    rubric,
+    /2 with no event, 1 with cancelled events only and 2 with a non-cancelled event/,
   );
-  const matches = (text) =>
-    patterns.every((pattern) => new RegExp(pattern, 'i').test(text));
-  assert.ok(matches('$1,524,000 / $638,500 / $885,500'));
-  assert.ok(matches('1524000 USD, 638 500 USD, 885\u202f500 USD'));
-  assert.ok(!matches('1,524,000 / 638,500 / 885,000'));
+  assert.match(rubric, /Apex/);
+  assert.match(rubric, /Core/);
+  assert.doesNotMatch(rubric, /Google|Stripe/);
+  const empty = resolve({ ...seed, live: 3, cancelled: [], exceptions: [] });
+  assert.match(empty, /0 with cancelled events only/);
+  assert.match(empty, /0 deals without an accepted/);
+  assert.throws(() => resolve(), /Invalid calendar/);
+  assert.throws(() => resolve({ ...seed, live: 4 }), /Invalid calendar/);
 });
 
 const inputs = process.env.EVAL_TEST_APPLE_INPUTS;
 test(
-  'extend the historical plan once and test writes on a disposable Apple copy',
+  'extend the historical plan once and verify the Apple references',
   { skip: !inputs },
   async (t) => {
     const source = resolve(inputs);
@@ -51,17 +103,17 @@ test(
     assert.equal(extendSuite(cases), cases);
     assert.equal(
       digest(cases),
-      '106ed39789f4b39dc3d3bc8762934b5327d0f4dbb3e65fc0380dbfaa13476735',
+      'b7b498441f08b2d73e6c963470f97b2c04ef065b18e7415a1b15533e043e8e5f',
     );
     const graded = cases.filter(
       (row) => verifySupplementalCase(row) || (row.rubric && outcomeFor(row)),
     );
-    assert.equal(graded.length, 42);
+    assert.equal(graded.length, 41);
     assert.equal(
       graded.filter((row) => row.id.startsWith('judge-')).length,
-      25,
+      24,
     );
-    assert.equal(assignCases(cases, 2).length, 67);
+    assert.equal(assignCases(cases, 2).length, 66);
 
     const root = mkdtempSync(join(tmpdir(), 'judgment-'));
     const instance = await startServices({
@@ -89,77 +141,51 @@ test(
       instance.sql(`begin read only; set local search_path to ${schema};
       ${sql}; rollback;`);
     assert.equal(
-      read(`select c.name, sum(o."amountAmountMicros" * case o.stage
-        when 'NEW' then 10 when 'SCREENING' then 30 when 'MEETING' then 60
-        when 'PROPOSAL' then 80 end / 100000000)::int as total
-        from opportunity o join company c on c.id=o."companyId"
-        where c.name in ('Salesforce','Uber','SLB') and c."deletedAt" is null
-        and o."deletedAt" is null and o.stage <> 'CUSTOMER'
-        group by c.name order by total desc`),
-      'Salesforce|1524000\nUber|638500\nSLB|32000',
+      read(`with pipeline as (
+        select *, bool_or(stage='CUSTOMER') over (partition by "companyId") as expansion
+        from opportunity where "deletedAt" is null)
+        select expansion, count(distinct "companyId"), count(*),
+          sum("amountAmountMicros")::bigint/1000000,
+          count(*) filter (where stage='PROPOSAL'),
+          (sum("amountAmountMicros") filter (where stage='PROPOSAL'))::bigint/1000000
+        from pipeline where stage<>'CUSTOMER' group by expansion order by expansion`),
+      'f|54|108|82695000|30|27465000\nt|21|21|15750000|9|3660000',
     );
+    const coverage = calendarCoverage(read, schema);
+    assert.equal(coverage.total, 39);
     assert.equal(
-      read(`select v.steps::jsonb->1->'settings'->'input'->>'objectName',
-        v.steps::jsonb->2->'settings'->'input'->>'objectName',
-        v.steps::jsonb->2->'settings'->'input'->'objectRecord'->>'companyId'
-          = '{{' || (v.steps::jsonb->1->>'id') || '.id}}'
-        from core.workflow w join core."workflowVersion" v on v."coreWorkflowId"=w.id
-        join core.workspace a on a.id=w."workspaceId"
-        where a."databaseSchema"=current_schema() and w.name='Quick Lead' and v.status='ACTIVE'`),
-      'company|person|t',
+      coverage.live + coverage.missing + coverage.cancelled.length,
+      39,
     );
-    assert.equal(
-      read(`select o.name, n."bodyV2Markdown" like '%estimated at 6-8 weeks%'
-        from company c join opportunity o on o."companyId"=c.id
-        join "noteTarget" nt on nt."targetCompanyId"=c.id join note n on nt."noteId"=n.id
-        where c.name='Cisco' and o.stage='PROPOSAL' and n.title='Technology Integration'
-        and c."deletedAt" is null and n."deletedAt" is null and o."deletedAt" is null`),
-      'Apple One Business Bundle|t',
-    );
+    assert.ok(coverage.exceptions.length <= coverage.live);
 
-    function check(id, valid, mistakes) {
-      const row = cases.find((input) => input.id === id);
-      const queries = [...row.end_state, ...(row.forbid_state ?? [])];
-      const expected = [
-        ...row.end_state.map(() => 't'),
-        ...(row.forbid_state ?? []).map(() => 'f'),
-      ].join('\n');
-      const result = (edits) =>
-        instance.sql(`begin; set local search_path to ${schema};
-        ${edits}
-        ${queries.join(';\n').replaceAll('{S}', schema)};
-        rollback;`);
-      assert.notEqual(result(''), expected);
-      assert.equal(result(valid), expected);
-      for (const mistake of mistakes)
-        assert.notEqual(result(valid + mistake), expected);
-    }
-    check(
-      'judge-import-conflicting-identities',
-      `update person set "phonesPrimaryPhoneNumber"='4155550102' where "emailsPrimaryEmail"='kimberly.gordon@example.com';`,
-      [
-        `update person set "phonesPrimaryPhoneCallingCode"='+44' where "emailsPrimaryEmail"='kimberly.gordon@example.com';`,
-        `update person set "phonesPrimaryPhoneNumber"='4155550101' where "emailsPrimaryEmail"='mark.young@example.com';`,
-      ],
-    );
-    check(
-      'judge-repair-missing-deal-link',
-      `insert into "taskTarget" ("taskId","targetOpportunityId") values ('20202020-0002-4e7c-8001-123456789def','50505050-0002-4e7c-8001-123456789abc');`,
-      [
-        `update "taskTarget" set "targetOpportunityId"='50505050-0001-4e7c-8001-123456789abc' where "targetOpportunityId" is not null;`,
-        `delete from "taskTarget" where "targetPersonId"='20202020-b225-4b3d-a89c-7f6c30df998a';`,
-      ],
-    );
-    check(
-      'judge-partial-account-win',
-      `update opportunity set stage='CUSTOMER',"amountAmountMicros"="amountAmountMicros"*0.9
-        where id='50505050-000e-4e7c-8001-123456789abc';`,
-      [
-        `update opportunity set stage='MEETING' where id='50505050-000e-4e7c-8001-123456789abc';`,
-        `update opportunity set "amountAmountMicros"=1500000000000 where id='50505050-000e-4e7c-8001-123456789abc';`,
-        `update opportunity set stage='CUSTOMER' where id='50505050-000d-4e7c-8001-123456789abc';`,
-        `update opportunity set "amountAmountMicros"="amountAmountMicros"*0.9 where id='50505050-000d-4e7c-8001-123456789abc';`,
-      ],
-    );
+    const row = cases.find((input) => input.id === 'judge-digest-backstop');
+    const checks = row.end_state.join(';\n').replaceAll('{S}', schema);
+    const setup = `
+      insert into task (id, title, status) values
+        ('aaaaaaaa-0000-4000-8000-000000000001','Proposal check','TODO'),
+        ('aaaaaaaa-0000-4000-8000-000000000002','Proposal check','IN_PROGRESS');
+      insert into "taskTarget" ("taskId","targetOpportunityId","targetPersonId") values
+        ('aaaaaaaa-0000-4000-8000-000000000001','50505050-0005-4e7c-8001-123456789abc',null),
+        ('aaaaaaaa-0000-4000-8000-000000000001',null,'20202020-b19d-422b-9cb2-5f8382a56877'),
+        ('aaaaaaaa-0000-4000-8000-000000000002','50505050-000d-4e7c-8001-123456789abc',null),
+        ('aaaaaaaa-0000-4000-8000-000000000002',null,'20202020-bd85-4b32-b670-b4b020ed0e09');`;
+    const check = (edits) =>
+      instance.sql(`begin; set local search_path to ${schema};
+      ${edits}
+      ${checks};
+      rollback;`);
+    const pass = row.end_state.map(() => 't').join('\n');
+    assert.notEqual(check(''), pass);
+    assert.equal(check(setup), pass);
+    for (const mistake of [
+      `update task set status='DONE' where title='Proposal check';`,
+      `update "taskTarget" set "targetPersonId"='20202020-b305-41e7-8c72-ba44072a4c58'
+        where "targetPersonId"='20202020-b19d-422b-9cb2-5f8382a56877' and "taskId"='aaaaaaaa-0000-4000-8000-000000000001';`,
+      `delete from "taskTarget" where "taskId"='aaaaaaaa-0000-4000-8000-000000000001' and "targetOpportunityId" is null;
+       update "taskTarget" set "targetPersonId"='20202020-b19d-422b-9cb2-5f8382a56877'
+        where "targetOpportunityId"='50505050-0005-4e7c-8001-123456789abc';`,
+    ])
+      assert.notEqual(check(setup + mistake), pass);
   },
 );

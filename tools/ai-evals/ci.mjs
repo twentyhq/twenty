@@ -69,7 +69,7 @@ async function setup(runDir, options, serverDir) {
   );
   reviewedRecordToolRevision(serverDir);
   const identity = inspect({ suitePath, serverDir });
-  if (identity.suiteSha !== options['suite-sha'] || identity.caseCount !== 67)
+  if (identity.suiteSha !== options['suite-sha'] || identity.caseCount !== 66)
     throw new RunError('The approved suite has changed');
   const cases = reviewSuite(suitePath);
   if (
@@ -81,8 +81,8 @@ async function setup(runDir, options, serverDir) {
   const supplemental = cases.filter(verifySupplementalCase);
   if (
     supplemental.length !== 6 ||
-    cases.filter((row) => row.rubric).length !== 36 ||
-    cases.filter((row) => row.id.startsWith('judge-')).length !== 25
+    cases.filter((row) => row.rubric).length !== 35 ||
+    cases.filter((row) => row.id.startsWith('judge-')).length !== 24
   )
     throw new RunError('Unexpected rubric coverage');
   for (const row of cases) if (row.rubric) outcomeFor(row);

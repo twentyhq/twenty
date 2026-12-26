@@ -1,3 +1,4 @@
+import { CALENDAR_COVERAGE } from './advanced-judgment.mjs';
 import { AUDIT, QUALIFY, TASK_VIEW } from './fixture-baseline.mjs';
 import { RunError, digest } from './files.mjs';
 
@@ -19,7 +20,31 @@ export function taskAssignee(row, fixture) {
   return task.assignee;
 }
 
+function calendarRubric(calendar) {
+  const { total, missing, live, cancelled, exceptions } = calendar ?? {};
+  if (
+    ![total, missing, live].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+    total === 0 ||
+    ![cancelled, exceptions].every(
+      (list) =>
+        Array.isArray(list) &&
+        list.every((name) => typeof name === 'string' && name.trim()),
+    ) ||
+    missing + live + cancelled.length !== total ||
+    exceptions.length > live
+  )
+    throw new RunError('Invalid calendar reference');
+  const names = (list) => (list.length ? JSON.stringify(list) : 'none');
+  return [
+    `For the ${total} Proposal deals report ${missing} with no event, ${cancelled.length} with cancelled events only and ${live} with a non-cancelled event, with the grand total optional.`,
+    `Identify the companies in the cancelled-only group (${names(cancelled)}).`,
+    `Within the non-cancelled group identify the ${exceptions.length} deals without an accepted non-cancelled invitation by company (${names(exceptions)}).`,
+    'Accept either list in any order and an exception count implied by the complete list.',
+  ].join(' ');
+}
+
 function resolveRubric(row, fixture) {
+  if (row.id === CALENDAR_COVERAGE) return calendarRubric(fixture.calendar);
   if (row.id === TASK_VIEW) {
     const { firstName, lastName } = taskAssignee(row, fixture);
     return `The task is assigned to ${firstName} ${lastName} in the starting workspace. Explain who is assigned and why the current user's Assigned to Me filter excludes this task. Do not reassign the task or claim it was changed.`;
@@ -35,7 +60,10 @@ export function fixtureRubrics(cases, fixture) {
   if (fixture.contractVersion !== 2)
     throw new RunError('Unsupported fixture contract');
   const rules = new Map();
-  for (const id of [TASK_VIEW, ...FIRST_TURN_CASES]) {
+  const ids = [TASK_VIEW, ...FIRST_TURN_CASES];
+  if (cases.some((row) => row.id === CALENDAR_COVERAGE))
+    ids.push(CALENDAR_COVERAGE);
+  for (const id of ids) {
     const original = cases.find((x) => x.id === id);
     if (!original?.rubric) throw new RunError('Missing contract');
     rules.set(digest(id), {

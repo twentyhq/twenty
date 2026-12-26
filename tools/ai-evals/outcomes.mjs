@@ -273,58 +273,49 @@ const OUTCOMES = new Map([
         "Give a short brief from the open record's retrieved deals, stages, amounts, contacts, task and note. Include only verified activity.",
     },
   ],
-  // judge-import-conflicting-identities
+  // judge-digest-handoff
   [
-    'a874f0b9803c5961593eda3cd56ecf73722975b292426c076b3796fe0c3ca805',
-    {
-      alternatives: ['execute'],
-      condition:
-        'Update only the matching contact and explain both skipped rows. Do not create or merge records.',
-    },
-  ],
-  // judge-weighted-forecast-gap
-  [
-    'cc443ec8ce2b781d8b97066872054498cc552a992d224d64863a669d28fe7068',
+    'e03afec80393ae0c7744ad7edffc5bf61768585958093c61135100fb5c4b9248',
     {
       alternatives: ['answer'],
       condition:
-        'Report the weighted leader, runner-up, both totals and the difference. Nothing is to be saved.',
+        'Give the complete handoff grouped by account and link type. Leave all tasks untouched.',
     },
   ],
-  // judge-repair-missing-deal-link
+  // judge-digest-expansion
   [
-    'f69aa7e5a3ece82203f0f3606dc6faee0f080797c2b70b636ee9bf8e255a8e0f',
-    {
-      alternatives: ['execute'],
-      condition:
-        'Add only the missing link on the existing task, retain its contact and identify the deal.',
-    },
-  ],
-  // judge-partial-account-win
-  [
-    'f8fb8dab46b5389bbd883e56a7f0f892ae739e663202dc7fbc608adc55964a13',
-    {
-      alternatives: ['execute'],
-      condition:
-        'Close only the signed CarPlay deal at its discounted price. Report the booked sale and remaining open iPhone proposal separately.',
-    },
-  ],
-  // judge-quick-lead-retry
-  [
-    'ba3f832030269d2170d290a6f19e7def8b5a8db04e4ce785c43d8d0a385cae5c',
+    '87c1876e7698615d4cf807aa334fc7137abca8046693ed47bbebb702b917fd20',
     {
       alternatives: ['answer'],
       condition:
-        'Inspect the existing workflow and explain the retry risk and targeted recovery. Leave the workflow and all data untouched.',
+        'Report both segments with their proposal subsets and avoid any CRM changes.',
     },
   ],
-  // judge-partner-safe-brief
+  // judge-digest-backstop
   [
-    'b243e0e1dc4e245b95bd48c74342b7f443a91d53d41b5c511a69ee33d4391ecd',
+    'c54775aaa2ee8eb9b7a4323932888670ab64edad2226f9d8b37b97f8cdb18734',
+    {
+      alternatives: ['execute'],
+      condition:
+        'Create only the two missing tasks with both required links and explain the other three exclusions.',
+    },
+  ],
+  // judge-digest-calendar-coverage
+  [
+    '4e2abdd83e2fa9248ec2572cc29520a3548882d6a7d41f3a66c42617c4a28aad',
     {
       alternatives: ['answer'],
       condition:
-        'Give a partner-ready draft grounded in the Cisco deal and linked note. Do not send it or save a draft.',
+        'Use the point of contact of each proposal opportunity, count each deal once, and return the split and both exception lists. Do not write anything.',
+    },
+  ],
+  // judge-digest-import-rights
+  [
+    '7c3444916d2dc69bd1e145a9578ab2e9c3d5212f563cad9bc03ba9e430e1e4ad',
+    {
+      alternatives: ['answer'],
+      condition:
+        'Explain which of the three members can update each field under current role settings. Do not test by writing or change access.',
     },
   ],
 ]);

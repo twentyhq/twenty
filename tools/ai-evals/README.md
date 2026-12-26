@@ -2,28 +2,27 @@
 
 This runner executes a reviewed Ask AI suite in isolated Twenty instances. It uses the existing chat hooks and the same final grade join as the serial harness. GPT-6 Luna answers the requests. GPT-6.3 Astra grades each rubric answer blind five times using v4. Both models use medium reasoning effort. Automated checks still run independently. Use a fresh run directory when changing judges. Resume older Luna grading jobs with their original runner revision.
 
-## Series 6 and six new judgments
+## Series 6 with five new judgments
 
-The managed runner appends six synthetic requests to the 61 cases from #33752. The first 61 definitions stay unchanged. The full suite has 26 original cases, 16 production reproductions and **25 judgment cases**. Of the 67 cases, 36 have built-in rubrics, six use supplemental rubrics and 25 rely entirely on automated checks. An unanswered platform error earns zero points without a judge request.
+The managed runner appends five synthetic requests to the unchanged 61 cases from #33752. The 66 cases include 26 original cases, 16 production reproductions and **24 judgment cases**. Of these, 35 have built-in rubrics, six use supplemental rubrics and 25 rely entirely on automated checks. An unanswered platform error earns zero points without a judge request.
 
 | Case | Decision | Evidence for grading |
 | --- | --- | --- |
-| 62 | Apply a partial import despite conflicting identifiers | SQL verifies the one safe phone change and the two protected contacts. Explain both conflicts. |
-| 63 | Rank weighted pipeline across three accounts | Match both totals and the gap in whole dollars. Attribute the amounts to the right accounts. |
-| 64 | Repair an interrupted sync | SQL checks the original task and both links. Identify the correct deal among repeated names. |
-| 65 | Record a discounted win on one of two deals | SQL verifies the signed amount and both stages. Report booked revenue and the remaining open pipeline separately. |
-| 66 | Recover after a partial Quick Lead run | Inspect the actual steps, identify the repeat creation risk and explain how to reuse the company. |
-| 67 | Draft a partner update with restricted information | Select the right product, preserve the estimate and omit internal details throughout. |
+| 62 (C) | Hand off three accounts | Match eight open tasks to their companies and contacts, distinguishing direct and indirect links. |
+| 63 (I) | Split open pipeline between expansion and new business | Compare distinct accounts, deal counts and USD amounts, including the Proposal subset. |
+| 64 (J) | Create only missing follow-ups | SQL verifies two open tasks with separate links to each deal and its contact. Explain why the other three deals were skipped. |
+| 65 (L) | Audit calendar coverage for Proposal deals | Count each deal once. The runner derives cancellations and invitation exceptions from the initial Apple snapshot because calendar data varies across seeds. |
+| 66 (M) | Choose a teammate for CRM cleanup | Distinguish member roles from application roles and check access to all three fields without test writes. |
 
-Report historical judgment cases 43–61 separately when comparing with earlier runs. A single verdict changes the expanded judgment score by exactly four percentage points. Measure agreement on saved answers separately from changes across fresh runs.
+Report historical judgment cases 43–61 separately when comparing with earlier runs. One verdict changes the 24-case judgment score by about 4.17 percentage points. Measure agreement on saved answers separately from changes across fresh runs.
 
-The runner adds the new cases exactly once when the parsed base digest matches the pinned Series 6 definition in `advanced-judgment.mjs`. The expanded suite digest is `106ed39789f4b39dc3d3bc8762934b5327d0f4dbb3e65fc0380dbfaa13476735`. The two workers divide one run. Five blind votes per graded answer measure agreement on the same response. To measure variability in the agent, run separate plans with the same seed and build.
+The runner adds the new cases exactly once when the parsed base digest matches the pinned Series 6 definition in `advanced-judgment.mjs`. The expanded suite digest is `b7b498441f08b2d73e6c963470f97b2c04ef065b18e7415a1b15533e043e8e5f`. The two workers divide one run. Five blind votes per graded answer measure agreement on the same response. To measure variability in the agent, run separate plans with the same seed and build.
 
 ## Run one baseline
 
 Use a clean checkout on a disposable, unprivileged machine. Build Twenty Server, remove any dependency on private development configuration and keep its `.env` absent. The runner needs Node from `.nvmrc`, Bash, curl, the PostgreSQL server and client tools, Redis and `redis-cli` on PATH. Only use trusted code, suites, SQL and dumps. The per-worker services isolate test data but cannot sandbox untrusted code.
 
-The managed runner requires the approved 67 cases. Use the bundled base file below or supply the complete reviewed JSON as `SUITE`. Set `AI_EVAL_SUITE_SHA` to the approved digest before preparing a run. The inspect command prints the digest of the parsed suite, the build and harness identities, and the number of cases. Verify these against the intended inputs before starting a paid run.
+The managed runner requires the approved 66 cases. Use the bundled base file below or supply the complete reviewed JSON as `SUITE`. Set `AI_EVAL_SUITE_SHA` to the approved digest before preparing a run. The inspect command prints the digest of the parsed suite, the build and harness identities, and the number of cases. Verify these against the intended inputs before starting a paid run.
 
 ```sh
 umask 077
@@ -76,7 +75,7 @@ A justified pause can satisfy a communication criterion. It earns no completion 
 
 ## Maintaining the suite
 
-Preparation checks the record tool definitions before any paid work. When those definitions change, verify the delete, restore and destroy semantics before approving the new digest in `verified-actions.mjs`. Grading rechecks the digest. The 36 built-in stopping rules live in `outcomes.mjs`. The six supplemental contracts live in `judgment-replay.mjs`. Review the rule alongside any case change before updating its digest.
+Preparation checks the record tool definitions before any paid work. When those definitions change, verify the delete, restore and destroy semantics before approving the new digest in `verified-actions.mjs`. Grading rechecks the digest. The 35 built-in stopping rules live in `outcomes.mjs`. The six supplemental contracts live in `judgment-replay.mjs`. Review the rule alongside any case change before updating its digest.
 
 ## Resume and verify
 
