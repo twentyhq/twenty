@@ -10,7 +10,7 @@ export type Scalars = {
     DateTime: string,
     JSON: Record<string, unknown>,
     JSONObject: any,
-    RoleManifest: Record<string, unknown>,
+    RoleManifest: any,
     UUID: string,
     Upload: File,
 }
