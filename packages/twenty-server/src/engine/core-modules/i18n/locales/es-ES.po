@@ -1587,11 +1587,6 @@ msgstr "Una aplicación solo puede iniciar sus propios flujos de trabajo."
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "Una aplicación puede solicitar acceso a medios de iframe para hasta {MAX_ALLOWED_IFRAME_ORIGINS} orígenes"
 
-#. js-lingui-id: mvxUvU
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "An application is listed more than once."
-msgstr "Una aplicación aparece más de una vez."
-
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "An application timeline activity emitter must target one of its objects"
@@ -1709,6 +1704,11 @@ msgstr "Ya existe un servidor MCP con este nombre"
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "An MCP server with this name already exists."
 msgstr "Ya existe un servidor MCP con este nombre."
+
+#. js-lingui-id: +Q4e+b
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
+msgid "An object or an application is listed more than once."
+msgstr ""
 
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
@@ -13472,6 +13472,7 @@ msgstr "No se puede proporcionar el rango de archivo solicitado."
 
 #. js-lingui-id: ke+MID
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "Required fields and morph relations cannot be restricted on a row level permission rule."
 msgstr "Los campos obligatorios y las relaciones morph no se pueden restringir en una regla de permisos a nivel de fila."
 
@@ -14699,11 +14700,6 @@ msgstr "Redes sociales"
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Some campaigns could not be recovered."
 msgstr "No se pudieron recuperar algunas campañas."
-
-#. js-lingui-id: hW/bzF
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "Some of the applications you selected are not installed in this workspace."
-msgstr "Algunas de las aplicaciones que seleccionaste no están instaladas en este espacio de trabajo."
 
 #. js-lingui-id: RyE+Of
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-required-properties-are-defined.util.ts
@@ -16313,6 +16309,16 @@ msgstr "La solicitud es demasiado compleja para procesarla. Intente reducir la c
 msgid "The response was interrupted before it could finish."
 msgstr "La respuesta se interrumpió antes de que pudiera finalizar."
 
+#. js-lingui-id: fFdtxd
+#: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
+msgid "The role could not be saved because it is invalid."
+msgstr ""
+
+#. js-lingui-id: V9fv7x
+#: src/engine/metadata-modules/role/tools/utils/apply-save-role-input-or-throw.util.ts
+msgid "The role was not saved because some of the requested changes are not valid."
+msgstr ""
+
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
 #: src/engine/metadata-modules/flat-role/utils/from-update-role-input-to-flat-role-to-update-or-throw.util.ts
@@ -16321,7 +16327,6 @@ msgstr "El rol que está buscando no se pudo encontrar. Puede que haya sido elim
 
 #. js-lingui-id: woRk0z
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
-#: src/engine/metadata-modules/role-application/role-application.service.ts
 #: src/engine/metadata-modules/role-permission-flag/role-permission-flag.service.ts
 msgid "The role you are trying to modify could not be found."
 msgstr "El rol que está intentando modificar no se pudo encontrar."
@@ -20482,6 +20487,7 @@ msgstr "No puedes eliminar un rol que tienes asignado. Pide a otro administrador
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-read-write-permissions-consistency.util.ts
 msgid "You cannot grant edit permissions without also granting read permissions. Please enable read access first."
 msgstr "No puedes otorgar permisos de edición sin también otorgar permisos de lectura. Por favor, habilite el acceso de lectura primero."
