@@ -18,26 +18,21 @@ export const buildFormulaFieldDescriptorsFromFlatEntityMaps = ({
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
 }): ExpressionFieldDescriptor[] =>
   buildFormulaFieldDescriptors({
-    flatFieldMetadatas: getFlatFieldsFromFlatObjectMetadata(
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
-    ),
+    flatObjectMetadata,
+    flatObjectMetadataMaps,
     getSettings: ({ settings }) => settings,
-    findRelationTargetFlatFieldMetadatas: ({
+    findFlatFieldMetadatas: (sourceFlatObjectMetadata: FlatObjectMetadata) =>
+      getFlatFieldsFromFlatObjectMetadata(
+        sourceFlatObjectMetadata,
+        flatFieldMetadataMaps,
+      ),
+    findRelationTargetFlatObjectMetadata: ({
       relationTargetObjectMetadataId,
-    }) => {
-      const targetFlatObjectMetadata = isDefined(relationTargetObjectMetadataId)
+    }) =>
+      isDefined(relationTargetObjectMetadataId)
         ? findFlatEntityByIdInFlatEntityMaps({
             flatEntityId: relationTargetObjectMetadataId,
             flatEntityMaps: flatObjectMetadataMaps,
           })
-        : undefined;
-
-      return isDefined(targetFlatObjectMetadata)
-        ? getFlatFieldsFromFlatObjectMetadata(
-            targetFlatObjectMetadata,
-            flatFieldMetadataMaps,
-          )
-        : [];
-    },
+        : undefined,
   });

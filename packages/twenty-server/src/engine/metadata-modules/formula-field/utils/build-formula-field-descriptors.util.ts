@@ -1,3 +1,4 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   type FieldMetadataFormula,
   type FieldMetadataType,
@@ -5,6 +6,7 @@ import {
   type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
+  buildCurrentWorkspaceMemberExpressionField,
   getFieldMetadataFormulaEvaluation,
   isDefined,
   isQueryTimeFormulaFieldMetadata,
@@ -21,11 +23,18 @@ type FormulaFieldDescriptorSource = {
 
 type FormulaFieldDescriptorSourceReader<
   TFlatFieldMetadata extends FormulaFieldDescriptorSource,
+  TFlatObjectMetadata,
 > = {
+  flatObjectMetadataMaps: {
+    byUniversalIdentifier: Partial<Record<string, TFlatObjectMetadata>>;
+  };
   getSettings: (flatFieldMetadata: TFlatFieldMetadata) => object | null;
-  findRelationTargetFlatFieldMetadatas: (
-    flatFieldMetadata: TFlatFieldMetadata,
+  findFlatFieldMetadatas: (
+    flatObjectMetadata: TFlatObjectMetadata,
   ) => TFlatFieldMetadata[];
+  findRelationTargetFlatObjectMetadata: (
+    flatFieldMetadata: TFlatFieldMetadata,
+  ) => TFlatObjectMetadata | undefined;
 };
 
 const toScalarFieldDescriptor = ({
@@ -47,38 +56,71 @@ const toScalarFieldDescriptor = ({
 // A formula reads stored values only, so query-time formulas are left out on both sides of a relation
 export const buildFormulaFieldDescriptors = <
   TFlatFieldMetadata extends FormulaFieldDescriptorSource,
+  TFlatObjectMetadata,
 >({
-  flatFieldMetadatas,
+  flatObjectMetadata,
+  flatObjectMetadataMaps,
   getSettings,
-  findRelationTargetFlatFieldMetadatas,
+  findFlatFieldMetadatas,
+  findRelationTargetFlatObjectMetadata,
 }: {
-  flatFieldMetadatas: TFlatFieldMetadata[];
-} & FormulaFieldDescriptorSourceReader<TFlatFieldMetadata>): ExpressionFieldDescriptor[] => {
+  flatObjectMetadata: TFlatObjectMetadata;
+} & FormulaFieldDescriptorSourceReader<
+  TFlatFieldMetadata,
+  TFlatObjectMetadata
+>): ExpressionFieldDescriptor[] => {
   const isStored = (flatFieldMetadata: TFlatFieldMetadata) =>
     !isQueryTimeFormulaFieldMetadata(flatFieldMetadata);
+  const buildRelationTargetFields = (
+    relationTargetFlatObjectMetadata: TFlatObjectMetadata,
+  ) =>
+    findFlatFieldMetadatas(relationTargetFlatObjectMetadata)
+      .filter(isStored)
+      .map(toScalarFieldDescriptor);
 
-  return flatFieldMetadatas.filter(isStored).map((flatFieldMetadata) => {
-    const settings = getSettings(flatFieldMetadata);
-    const relationType =
-      isDefined(settings) && 'relationType' in settings
-        ? settings.relationType
-        : undefined;
+  const fields = findFlatFieldMetadatas(flatObjectMetadata)
+    .filter(isStored)
+    .map((flatFieldMetadata) => {
+      const settings = getSettings(flatFieldMetadata);
+      const relationType =
+        isDefined(settings) && 'relationType' in settings
+          ? settings.relationType
+          : undefined;
 
-    if (
-      relationType !== RelationType.MANY_TO_ONE &&
-      relationType !== RelationType.ONE_TO_MANY
-    ) {
-      return toScalarFieldDescriptor(flatFieldMetadata);
-    }
+      if (
+        relationType !== RelationType.MANY_TO_ONE &&
+        relationType !== RelationType.ONE_TO_MANY
+      ) {
+        return toScalarFieldDescriptor(flatFieldMetadata);
+      }
 
-    return {
-      ...toScalarFieldDescriptor(flatFieldMetadata),
-      relationType,
-      relationTargetFields: findRelationTargetFlatFieldMetadatas(
-        flatFieldMetadata,
-      )
-        .filter(isStored)
-        .map(toScalarFieldDescriptor),
-    };
-  });
+      const relationTargetFlatObjectMetadata =
+        findRelationTargetFlatObjectMetadata(flatFieldMetadata);
+
+      return {
+        ...toScalarFieldDescriptor(flatFieldMetadata),
+        relationType,
+        relationTargetFields: isDefined(relationTargetFlatObjectMetadata)
+          ? buildRelationTargetFields(relationTargetFlatObjectMetadata)
+          : [],
+      };
+    });
+
+  const workspaceMemberFlatObjectMetadata =
+    flatObjectMetadataMaps.byUniversalIdentifier[
+      STANDARD_OBJECTS.workspaceMember.universalIdentifier
+    ];
+
+  if (!isDefined(workspaceMemberFlatObjectMetadata)) {
+    return fields;
+  }
+
+  return [
+    ...fields,
+    buildCurrentWorkspaceMemberExpressionField({
+      workspaceMemberFields: buildRelationTargetFields(
+        workspaceMemberFlatObjectMetadata,
+      ),
+    }),
+  ];
 };

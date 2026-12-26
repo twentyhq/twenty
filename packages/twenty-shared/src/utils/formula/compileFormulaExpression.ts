@@ -114,6 +114,32 @@ export const compileFormulaExpression = ({
     };
   }
 
+  const isStored =
+    isFormulaEvaluationWrittenToColumn(evaluation) || isAggregating;
+  const isQueryTimeOnlyPath = (path: string) => {
+    const [rootSegment] = path.split('.');
+
+    return (
+      path === EXPRESSION_NOW_VARIABLE_NAME ||
+      fields.some(
+        ({ name, formulaEvaluation }) =>
+          name === rootSegment && formulaEvaluation === 'QUERY_TIME',
+      )
+    );
+  };
+  const unsupportedPath = isStored
+    ? paths.find(isQueryTimeOnlyPath)
+    : undefined;
+
+  if (isDefined(unsupportedPath)) {
+    return {
+      isValid: false,
+      errorMessage: `A stored formula cannot read "${unsupportedPath}". Read it from a live formula instead.`,
+      errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
+      errorParams: { path: unsupportedPath },
+    };
+  }
+
   if (evaluation === 'WRITE_TIME') {
     const readFields = Object.values(compilation.bindings).map(
       (universalIdentifier) =>
@@ -141,13 +167,6 @@ export const compileFormulaExpression = ({
     }
   }
 
-  const isStored =
-    isFormulaEvaluationWrittenToColumn(evaluation) || isAggregating;
-  // `now` moves without any record changing, so a stored value reading it would go stale
-  const unsupportedPath = isStored
-    ? paths.find((path) => path === EXPRESSION_NOW_VARIABLE_NAME)
-    : undefined;
-
   const updatedAtPath = isStored ? findUpdatedAtPath(paths) : undefined;
 
   if (isDefined(updatedAtPath)) {
@@ -156,15 +175,6 @@ export const compileFormulaExpression = ({
       errorMessage: `A stored formula cannot read "${updatedAtPath}"`,
       errorCode: 'UPDATED_AT_IN_STORED_FORMULA',
       errorParams: { path: updatedAtPath },
-    };
-  }
-
-  if (isDefined(unsupportedPath)) {
-    return {
-      isValid: false,
-      errorMessage: `A stored formula cannot read "${unsupportedPath}". Read it from a live formula instead.`,
-      errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
-      errorParams: { path: unsupportedPath },
     };
   }
 

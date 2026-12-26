@@ -60,24 +60,17 @@ export const buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps = ({
   ];
 
   return buildFormulaFieldDescriptors({
-    flatFieldMetadatas: findUniversalFlatFieldMetadatas(
-      universalFlatObjectMetadata,
-    ),
+    flatObjectMetadata: universalFlatObjectMetadata,
+    flatObjectMetadataMaps: universalFlatObjectMetadataMaps,
     getSettings: ({ universalSettings }) => universalSettings,
-    findRelationTargetFlatFieldMetadatas: ({
+    findFlatFieldMetadatas: findUniversalFlatFieldMetadatas,
+    findRelationTargetFlatObjectMetadata: ({
       relationTargetObjectMetadataUniversalIdentifier,
-    }) => {
-      const targetUniversalFlatObjectMetadata = isDefined(
-        relationTargetObjectMetadataUniversalIdentifier,
-      )
+    }) =>
+      isDefined(relationTargetObjectMetadataUniversalIdentifier)
         ? universalFlatObjectMetadataMaps.byUniversalIdentifier[
             relationTargetObjectMetadataUniversalIdentifier
           ]
-        : undefined;
-
-      return isDefined(targetUniversalFlatObjectMetadata)
-        ? findUniversalFlatFieldMetadatas(targetUniversalFlatObjectMetadata)
-        : [];
-    },
+        : undefined,
   });
 };

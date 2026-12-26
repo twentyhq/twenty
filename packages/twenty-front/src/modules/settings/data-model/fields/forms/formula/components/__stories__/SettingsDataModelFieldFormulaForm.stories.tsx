@@ -109,6 +109,22 @@ export const RejectsRelatedRecordsOutsideAnAggregate: Story = {
   },
 };
 
+export const AcceptsTheCurrentWorkspaceMember: Story = {
+  decorators: [
+    buildFormDecorator(
+      'isDefined($currentWorkspaceMember) and createdBy.workspaceMemberId == $currentWorkspaceMember.id',
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByRole('textbox', { name: 'Formula' }),
+    ).toBeVisible();
+    expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+  },
+};
+
 export const AcceptsAnAggregateOfRelatedRecords: Story = {
   decorators: [buildFormDecorator('count(noteTargets)')],
   play: async ({ canvasElement }) => {

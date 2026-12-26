@@ -145,6 +145,7 @@ type WrittenRecordsValidator = {
 
 type WorkspaceRepositoryOptions<TEntity extends ObjectLiteral> = {
   tableShape: WorkspaceTableShape;
+  computedColumnParameters: Record<string, unknown>;
   flatObjectMetadata: FlatObjectMetadata;
   internalContext: WorkspaceInternalContext;
   authContext: WorkspaceAuthContext;
@@ -218,7 +219,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         onBeforeExecute: (queryBuilder) => this.onBeforeExecute(queryBuilder),
         formatResult: (records) => this.formatResult(records),
       },
-    );
+    ).setParameters(this.options.computedColumnParameters);
   }
 
   formatResult<T>(records: unknown): T {

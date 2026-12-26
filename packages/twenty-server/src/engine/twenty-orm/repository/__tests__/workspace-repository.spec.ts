@@ -88,6 +88,16 @@ const DISABLED_FEATURE_FLAGS_MAP = Object.values(FeatureFlagKey).reduce<
 const API_KEY_ID = 'api-key-id';
 const ROLE_ID = 'role-id';
 
+const COMPUTED_COLUMN_SHAPES_READING_A_PARAMETER: WorkspaceTableShape['computedColumnShapes'] =
+  [
+    {
+      columnName: 'isOwnedByReader',
+      sqlType: 'boolean',
+      expression: '("record"."id" IS NOT DISTINCT FROM :readerId::uuid)',
+      dependencies: [],
+    },
+  ];
+
 const getStatementKind = (statement: CompiledStatement) =>
   statement.text.split(' ')[0];
 
@@ -96,17 +106,20 @@ const buildRepository = ({
   shouldSkipEventEmission,
   statementResultsByKind = {},
   computedColumnShapes,
+  computedColumnParameters = {},
 }: {
   shouldBypassPermissionChecks?: boolean;
   shouldSkipEventEmission: boolean;
   statementResultsByKind?: Record<string, Record<string, unknown>[][]>;
   computedColumnShapes?: WorkspaceTableShape['computedColumnShapes'];
+  computedColumnParameters?: Record<string, unknown>;
 }) => {
   const executedStatements: CompiledStatement[] = [];
   const emitDatabaseBatchEvent = jest.fn();
 
   const repository = new WorkspaceRepository({
     tableShape: { ...tableShape, computedColumnShapes },
+    computedColumnParameters,
     flatObjectMetadata,
     internalContext: {
       workspaceId: 'workspace-id',
@@ -547,5 +560,67 @@ describe('WorkspaceRepository mutations', () => {
 
       expect(getExecutedStatementKinds()).toEqual(['SELECT', 'DELETE']);
     });
+  });
+});
+
+describe('WorkspaceRepository computed column parameters', () => {
+  it('should bind them on a read and on a count', async () => {
+    const { repository, executedStatements } = buildRepository({
+      shouldSkipEventEmission: true,
+      computedColumnShapes: COMPUTED_COLUMN_SHAPES_READING_A_PARAMETER,
+      computedColumnParameters: { readerId: 'reader-id' },
+    });
+
+    await repository.find();
+    await repository.count();
+
+    expect(executedStatements.map(({ values }) => values)).toEqual([
+      ['reader-id'],
+      ['reader-id'],
+    ]);
+  });
+
+  it('should keep them on the before-image and the write of a mutation filtered on a computed column', async () => {
+    const { repository, executedStatements } = buildRepository({
+      shouldSkipEventEmission: false,
+      computedColumnShapes: COMPUTED_COLUMN_SHAPES_READING_A_PARAMETER,
+      computedColumnParameters: { readerId: 'reader-id' },
+      statementResultsByKind: {
+        SELECT: [
+          [{ delivery_id: 'written-id', delivery_state: 'PENDING' }],
+          [{ delivery_id: 'written-id', delivery_state: 'SENT' }],
+        ],
+        UPDATE: [[{ delivery_id: 'written-id' }]],
+      },
+    });
+    const idSubQueryBuilder = repository
+      .createQueryBuilder('delivery')
+      .select('delivery.id')
+      .where('"delivery"."isOwnedByReader" = :isOwnedByReader', {
+        isOwnedByReader: true,
+      });
+    const selectQueryBuilder = repository
+      .createQueryBuilder('delivery')
+      .where(`"delivery"."id" IN (${idSubQueryBuilder.getQuery()})`)
+      .setParameters(idSubQueryBuilder.getParameters());
+
+    await repository.runMutation({
+      selectQueryBuilder,
+      rowLevelPermissionsApplied: true,
+      kind: 'update',
+      columnsToReturn: ['id'],
+      data: { state: 'SENT' },
+    });
+
+    expect(
+      executedStatements.map((statement) => ({
+        kind: getStatementKind(statement),
+        values: statement.values,
+      })),
+    ).toEqual([
+      { kind: 'SELECT', values: ['reader-id', true] },
+      { kind: 'UPDATE', values: ['SENT', 'reader-id', true] },
+      { kind: 'SELECT', values: [['written-id']] },
+    ]);
   });
 });

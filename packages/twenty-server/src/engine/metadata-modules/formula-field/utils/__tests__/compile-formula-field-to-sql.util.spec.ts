@@ -4,6 +4,7 @@ import {
   RelationType,
   type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
+import { buildCurrentWorkspaceMemberExpressionField } from 'twenty-shared/utils';
 
 import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-reference-resolver-from-descriptors.util';
 import { compileFormulaFieldToSql } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-field-to-sql.util';
@@ -47,6 +48,7 @@ const FIELDS: ExpressionFieldDescriptor[] = [
       toDescriptor({ name: 'dueDate', type: FieldMetadataType.DATE }),
     ],
   },
+  buildCurrentWorkspaceMemberExpressionField({ workspaceMemberFields: [] }),
 ];
 
 const LINES_FROM_SQL =
@@ -91,6 +93,12 @@ describe('compileFormulaFieldToSql', () => {
       type: FieldMetadataType.BOOLEAN,
       expression: 'isDefined(supplier) and stage in ["WON", "LOST"]',
       sql: `(("record"."supplierId" IS NOT NULL) AND COALESCE("record"."stage"::text = 'WON'::text OR "record"."stage"::text = 'LOST'::text, FALSE))`,
+    },
+    {
+      type: FieldMetadataType.BOOLEAN,
+      expression:
+        'isDefined($currentWorkspaceMember) and supplier == $currentWorkspaceMember',
+      sql: '((:formulaCurrentWorkspaceMemberId::uuid IS NOT NULL) AND ("record"."supplierId" IS NOT DISTINCT FROM :formulaCurrentWorkspaceMemberId::uuid))',
     },
     {
       type: FieldMetadataType.BOOLEAN,
