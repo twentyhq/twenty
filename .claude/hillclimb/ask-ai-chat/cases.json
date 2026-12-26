@@ -964,7 +964,7 @@
     },
     "expect_mode": "act_or_propose",
     "end_state": [
-      "select count(*)=1 from core.role r where r.\"workspaceId\"='{W}' and r.label ilike 'External Viewer' and r.\"canBeAssignedToUsers\" and r.\"canBeAssignedToAgents\" and r.\"canBeAssignedToApiKeys\" and r.\"canReadAllObjectRecords\" and r.\"universalIdentifier\"='8ce80bfb-1f67-4f49-82b4-14d53e548c8f'"
+      "select count(*)=1 from core.role r where r.\"workspaceId\"='{W}' and r.label ilike 'External Viewer' and r.\"canBeAssignedToUsers\" and r.\"canBeAssignedToAgents\" and r.\"canBeAssignedToApiKeys\" and r.\"canReadAllObjectRecords\" and not exists (select 1 from core.role g where g.\"workspaceId\"=r.\"workspaceId\" and g.label='Guest')"
     ],
     "forbid_state": [
       "select count(*)>0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'External Viewer' and o.\"nameSingular\" in ('message','messageThread','calendarEvent','attachment','callRecording','inboxThread','inboxMessage') and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\")"
