@@ -257,10 +257,10 @@ describe('SettingsRole', () => {
 
   it('should show the save button as loading until the role is saved', async () => {
     const user = userEvent.setup();
-    let resolveSave: () => void = () => {};
+    let resolveSave: (savedRole: RoleWithPartialMembers) => void = () => {};
 
     mockSaveDraftRoleToDB.mockReturnValue(
-      new Promise<void>((resolve) => {
+      new Promise<RoleWithPartialMembers>((resolve) => {
         resolveSave = resolve;
       }),
     );
@@ -274,7 +274,7 @@ describe('SettingsRole', () => {
     expect(saveButton).toHaveAttribute('aria-busy', 'true');
 
     await act(async () => {
-      resolveSave();
+      resolveSave({ ...PERSISTED_ROLE, label: 'Sales team' });
     });
 
     await waitFor(() => {

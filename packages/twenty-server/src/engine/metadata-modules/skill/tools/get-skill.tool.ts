@@ -10,7 +10,6 @@ import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/cons
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 const getSkillInputSchema = z.strictObject({
   id: z.uuid().describe('Skill ID, from list_skills or load_skills'),
@@ -43,15 +42,12 @@ export class GetSkillTool extends BaseTool<typeof getSkillInputSchema> {
 
     if (
       !isDefined(skill) ||
-      !isApplicationReachable({
-        reachableApplications:
-          await this.applicationAccessService.resolveReachableApplications({
-            authContext: context.authContext,
-            callingApplication: context.application,
-            operation: 'read',
-          }),
+      !(await this.applicationAccessService.isReachable({
+        authContext: context.authContext,
+        callingApplication: context.application,
+        operation: 'read',
         applicationId: skill.applicationId,
-      })
+      }))
     ) {
       return {
         success: false,

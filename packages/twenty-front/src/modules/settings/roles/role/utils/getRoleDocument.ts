@@ -26,10 +26,13 @@ export type RoleDocumentMetadata = {
   applications: IdentifiedMetadata[];
 };
 
-const findUniversalIdentifierOrThrow = (
-  universalIdentifierById: Map<string, string>,
-  id: string,
-) => {
+const findUniversalIdentifierOrThrow = ({
+  universalIdentifierById,
+  id,
+}: {
+  universalIdentifierById: Map<string, string>;
+  id: string;
+}) => {
   const universalIdentifier = universalIdentifierById.get(id);
 
   if (!isDefined(universalIdentifier)) {
@@ -69,7 +72,6 @@ const getFieldRestrictions = ({
   };
 };
 
-// The role as the saveRole mutation takes it
 export const getRoleDocument = ({
   role,
   metadata,
@@ -81,15 +83,15 @@ export const getRoleDocument = ({
   const fieldUniversalIdentifierById = byId(metadata.fieldMetadataItems);
   const applicationUniversalIdentifierById = byId(metadata.applications);
   const toObjectUniversalIdentifier = (objectMetadataId: string) =>
-    findUniversalIdentifierOrThrow(
-      objectUniversalIdentifierById,
-      objectMetadataId,
-    );
+    findUniversalIdentifierOrThrow({
+      universalIdentifierById: objectUniversalIdentifierById,
+      id: objectMetadataId,
+    });
   const toFieldUniversalIdentifier = (fieldMetadataId: string) =>
-    findUniversalIdentifierOrThrow(
-      fieldUniversalIdentifierById,
-      fieldMetadataId,
-    );
+    findUniversalIdentifierOrThrow({
+      universalIdentifierById: fieldUniversalIdentifierById,
+      id: fieldMetadataId,
+    });
   const toOptionalFieldUniversalIdentifier = (
     fieldMetadataId: string | null | undefined,
   ) =>

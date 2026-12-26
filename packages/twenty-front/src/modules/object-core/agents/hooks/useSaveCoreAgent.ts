@@ -90,14 +90,12 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
       if (isRoleDirty) {
         const savedRole = await saveDraftRoleToDB();
 
-        if (isDefined(savedRole)) {
-          setCoreAgentInitialDraftRole(savedRole);
-          setCoreAgentDraftRole((currentDraftRole) =>
-            isDeeplyEqual(currentDraftRole, coreAgentDraftRole)
-              ? savedRole
-              : currentDraftRole,
-          );
-        }
+        setCoreAgentInitialDraftRole(savedRole);
+        setCoreAgentDraftRole((currentDraftRole) =>
+          isDeeplyEqual(currentDraftRole, coreAgentDraftRole)
+            ? savedRole
+            : currentDraftRole,
+        );
       }
 
       if (isDraftDirty) {

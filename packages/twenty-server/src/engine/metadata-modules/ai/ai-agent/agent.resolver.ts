@@ -32,7 +32,6 @@ import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agen
 import { AGENT_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-write-access-policy.constant';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 @UseInterceptors(
   WorkspaceMigrationGraphqlApiExceptionInterceptor,
@@ -67,19 +66,16 @@ export class AgentResolver {
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<AgentDTO[]> {
-    const [flatAgentsWithRoleId, reachableApplications] = await Promise.all([
-      this.agentService.findManyAgents({ workspaceId }),
-      this.applicationAccessService.resolveReachableApplications({
+    const flatAgentsWithRoleId =
+      await this.applicationAccessService.filterReachable({
+        items: await this.agentService.findManyAgents({ workspaceId }),
         authContext,
         callingApplication,
         operation: 'read',
-      }),
-    ]);
+      });
 
     return this.agentService.toAgentDtos({
-      flatAgentsWithRoleId: flatAgentsWithRoleId.filter(({ applicationId }) =>
-        isApplicationReachable({ reachableApplications, applicationId }),
-      ),
+      flatAgentsWithRoleId,
       workspaceId,
     });
   }

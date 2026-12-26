@@ -129,7 +129,6 @@ export const convertPredicateToRecordFilter = (
   };
 };
 
-// A filter added in the draft becomes a predicate identified by the filter id
 export const convertRecordFilterToPredicate = (
   filter: RecordFilter,
   roleId: string,
