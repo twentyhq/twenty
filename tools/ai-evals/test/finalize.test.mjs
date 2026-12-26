@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -174,17 +174,25 @@ test('legacy rubric CLI preserves ungraded rows and reports the same verdicts', 
       import.meta.url,
     ),
   );
-  const run = () =>
-    spawnSync(process.execPath, [script, join(runDir, 'merged/v1')], {
-      encoding: 'utf8',
-    });
+  // In a linked checkout Node resolves the module URL but leaves argv[1] symlinked.
+  const run = () => {
+    const result = spawnSync(
+      process.execPath,
+      [realpathSync(script), join(runDir, 'merged/v1')],
+      {
+        encoding: 'utf8',
+      },
+    );
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    return result.stdout;
+  };
   writeJson(runDir, 'merged/cases.json', readJson(runDir, 'inputs/cases.json'));
   writeText(runDir, 'merged/v1/rubric-grades.jsonl', '');
-  assert.match(run().stdout, /2 rubric row\(s\) still ungraded/);
+  const ungraded = readLines(runDir, 'merged/v1/results.jsonl');
+  assert.match(run(), /2 rubric row\(s\) still ungraded/);
+  assert.deepEqual(readLines(runDir, 'merged/v1/results.jsonl'), ungraded);
   await finalize(setup);
   const before = readLines(runDir, 'merged/v1/results.jsonl');
-  const result = run();
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /merged 2 rubric grade/);
+  assert.match(run(), /merged 2 rubric grade/);
   assert.deepEqual(readLines(runDir, 'merged/v1/results.jsonl'), before);
 });
