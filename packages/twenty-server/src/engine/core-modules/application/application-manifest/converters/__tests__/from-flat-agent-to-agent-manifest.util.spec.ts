@@ -57,11 +57,13 @@ const AGENT_MANIFEST: Required<AgentManifest> = {
         updatedFields: ['name'],
         batchMode: true,
       },
+      conversation: { scope: 'TRIGGER' },
     },
     {
       universalIdentifier: APP_EVENT_TRIGGER_UID,
       type: 'EVENT',
       settings: { on: 'appEvent', eventUniversalIdentifier: EVENT_UID },
+      conversation: { scope: 'TRIGGER' },
     },
   ],
 };
@@ -98,6 +100,7 @@ describe('fromFlatAgentToAgentManifest', () => {
       settings: { eventUniversalIdentifier: EVENT_UID },
       isActive: true,
       instructions: null,
+      conversation: { scope: 'TRIGGER' },
     });
   });
 

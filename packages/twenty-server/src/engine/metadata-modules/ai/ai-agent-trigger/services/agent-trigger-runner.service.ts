@@ -2,7 +2,6 @@ import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
 import { type AgentTrigger } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 import { z } from 'zod';
 
 import { buildCreatedByFromAgent } from 'src/engine/core-modules/actor/utils/build-created-by-from-agent.util';
@@ -21,6 +20,7 @@ import { type AgentRunCallerHandler } from 'src/engine/metadata-modules/ai/ai-ag
 import { type OwnerWaitingState } from 'src/engine/core-modules/pending-wake-up/types/owner-waiting-state.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
 import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-thread-id.util';
+import { buildAgentTriggerThreadKey } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-thread-key.util';
 import { AGENT_TRIGGER_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-base-system-prompt.constant';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
 import { buildAgentTriggerMessages } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-messages.util';
@@ -107,9 +107,9 @@ export class AgentTriggerRunnerService
         threadId: buildAgentRunThreadId({
           applicationId: agent.applicationId,
           agentId: agent.id,
-          threadKey: `trigger:${trigger.id}:${v4()}`,
+          threadKey: buildAgentTriggerThreadKey(trigger),
         }),
-        isCreated: true,
+        isCreated: trigger.conversation?.scope !== 'TRIGGER',
       },
       caller: { type: 'AGENT_TRIGGER', ref },
       spec: {

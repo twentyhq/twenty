@@ -12,12 +12,14 @@ const fromAgentTriggerToAgentTriggerManifest = ({
   id,
   isActive,
   instructions,
+  conversation,
   ...trigger
 }: AgentTrigger): AgentTriggerManifest => {
   const options = {
     universalIdentifier: id,
     ...(isActive ? {} : { isActive }),
     ...(isDefined(instructions) ? { instructions } : {}),
+    ...(isDefined(conversation) ? { conversation } : {}),
   };
 
   if (trigger.type !== 'APP_EVENT') {
