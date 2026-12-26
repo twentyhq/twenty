@@ -18,20 +18,24 @@ import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTe
 jest.mock('@/object-metadata/hooks/useObjectMetadataItems', () => ({
   useObjectMetadataItems: () => ({
     objectMetadataItems: [
-      { nameSingular: 'workflow', openRecordIn: 'RECORD_PAGE' },
-      { nameSingular: 'lead', openRecordIn: 'USER_CHOICE' },
+      { nameSingular: 'workflow', openRecordIn: 'RECORD_PAGE', fields: [] },
+      {
+        nameSingular: 'lead',
+        openRecordIn: 'USER_CHOICE',
+        fields: [
+          {
+            id: 'files-field-id',
+            universalIdentifier: 'files-field-universal-identifier',
+            type: 'FILES',
+          },
+          {
+            id: 'text-field-id',
+            universalIdentifier: 'text-field-universal-identifier',
+            type: 'TEXT',
+          },
+        ],
+      },
     ],
-  }),
-}));
-
-jest.mock('@/object-metadata/utils/getFieldMetadataItemById', () => ({
-  getFieldMetadataItemById: (parameters: { fieldMetadataId: string }) => ({
-    fieldMetadataItem:
-      parameters.fieldMetadataId === 'files-field-id'
-        ? { id: 'files-field-id', type: 'FILES' }
-        : parameters.fieldMetadataId === 'text-field-id'
-          ? { id: 'text-field-id', type: 'TEXT' }
-          : undefined,
   }),
 }));
 
@@ -1458,6 +1462,52 @@ describe('useFrontComponentExecutionContext', () => {
 
       const [uploadedFile] = mockDirectUploadFile.mock.calls[0];
       expect(uploadedFile.name).toBe('note.webm');
+    });
+
+    it('should upload into the field an app names by universal identifier', async () => {
+      mockDirectUploadFile.mockResolvedValue({
+        id: 'file-1',
+        path: 'files-field/file-1.webm',
+        url: 'https://example.com/files/file-1.webm',
+        size: 14,
+      });
+
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      const uploadResult =
+        await result.current.frontComponentHostCommunicationApi.uploadFile(
+          buildRecordedBlob(),
+          {
+            fieldMetadataUniversalIdentifier:
+              'files-field-universal-identifier',
+          },
+        );
+
+      expect(mockDirectUploadFile).toHaveBeenCalledWith(
+        expect.any(File),
+        expect.objectContaining({ fieldMetadataId: 'files-field-id' }),
+      );
+      expect(uploadResult).toMatchObject({ status: 'uploaded' });
+    });
+
+    it('should reject a universal identifier no field has without uploading', async () => {
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      const uploadResult =
+        await result.current.frontComponentHostCommunicationApi.uploadFile(
+          buildRecordedBlob(),
+          { fieldMetadataUniversalIdentifier: 'unknown-universal-identifier' },
+        );
+
+      expect(uploadResult).toEqual({
+        status: 'failed',
+        reason: 'invalid-params',
+      });
+      expect(mockDirectUploadFile).not.toHaveBeenCalled();
     });
 
     it('should reject non-FILES fields without uploading', async () => {
