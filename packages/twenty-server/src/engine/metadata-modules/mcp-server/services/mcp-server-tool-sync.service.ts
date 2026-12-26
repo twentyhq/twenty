@@ -19,7 +19,6 @@ type McpServerToSync = Pick<
 > & {
   userWorkspaceId?: string;
   shouldDiscardToolsOnFailure?: boolean;
-  timeoutMs?: number;
 };
 
 @Injectable()
@@ -34,8 +33,9 @@ export class McpServerToolSyncService {
   ) {}
 
   // Never throws: an unreachable server must not block saving its settings, the reason lands in toolsSyncError.
-  async syncTools(mcpServer: McpServerToSync): Promise<void> {
+  async syncTools(mcpServer: McpServerToSync): Promise<boolean> {
     const { id, workspaceId, shouldDiscardToolsOnFailure = false } = mcpServer;
+    let isSynced = true;
 
     try {
       const tools = await this.fetchSanitizedTools(mcpServer);
@@ -46,6 +46,8 @@ export class McpServerToolSyncService {
         { tools, toolsSyncedAt: new Date(), toolsSyncError: null },
       );
     } catch (error) {
+      isSynced = false;
+
       const message =
         error instanceof Error ? error.message : 'Unknown MCP server error';
 
@@ -69,6 +71,8 @@ export class McpServerToolSyncService {
     await this.workspaceManyOrAllFlatEntityMapsCacheService.invalidateFlatEntityMaps(
       { workspaceId, flatMapsKeys: ['flatMcpServerMaps'] },
     );
+
+    return isSynced;
   }
 
   private async fetchSanitizedTools(
@@ -76,7 +80,6 @@ export class McpServerToolSyncService {
   ): Promise<McpServerTool[]> {
     const remoteTools = await this.mcpServerClientService.listTools({
       target: mcpServer,
-      timeoutMs: mcpServer.timeoutMs,
     });
     const sanitizedTools = remoteTools.map(sanitizeMcpServerTool);
     const droppedToolNames = remoteTools

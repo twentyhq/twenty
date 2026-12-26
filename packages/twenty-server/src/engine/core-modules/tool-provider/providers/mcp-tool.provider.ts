@@ -22,14 +22,9 @@ import { fromMcpToolTargetToToolIndexEntry } from 'src/engine/core-modules/tool-
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatMcpServer } from 'src/engine/metadata-modules/flat-mcp-server/types/flat-mcp-server.type';
-import { McpServerClientService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-client.service';
 import { McpServerToolCallService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service';
-import { McpServerToolSyncService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-sync.service';
-import { isMcpServerDueForToolSync } from 'src/engine/metadata-modules/mcp-server/utils/is-mcp-server-due-for-tool-sync.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
-
-const CATALOG_TOOL_SYNC_TIMEOUT_MS = 5_000;
 
 @Injectable()
 export class McpToolProvider implements ToolProvider {
@@ -38,8 +33,6 @@ export class McpToolProvider implements ToolProvider {
   constructor(
     private readonly featureFlagService: FeatureFlagService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
-    private readonly mcpServerClientService: McpServerClientService,
-    private readonly mcpServerToolSyncService: McpServerToolSyncService,
     private readonly mcpServerToolCallService: McpServerToolCallService,
     private readonly applicationAccessService: ApplicationAccessService,
   ) {}
@@ -57,15 +50,8 @@ export class McpToolProvider implements ToolProvider {
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
     const mcpServers = await this.findReachableMcpServers(context);
-    const hasSyncedAny = await this.syncServersDueForToolSync({
-      mcpServers,
-      userWorkspaceId: context.userWorkspaceId,
-    });
-    const upToDateMcpServers = hasSyncedAny
-      ? await this.findReachableMcpServers(context)
-      : mcpServers;
 
-    return buildMcpToolTargets(upToDateMcpServers).map((target) => {
+    return buildMcpToolTargets(mcpServers).map((target) => {
       const indexEntry = fromMcpToolTargetToToolIndexEntry(target);
 
       return includeSchemas
@@ -165,35 +151,5 @@ export class McpToolProvider implements ToolProvider {
           applicationId: mcpServer.applicationId,
         }),
     );
-  }
-
-  private async syncServersDueForToolSync({
-    mcpServers,
-    userWorkspaceId,
-  }: {
-    mcpServers: FlatMcpServer[];
-    userWorkspaceId: string | undefined;
-  }): Promise<boolean> {
-    const now = new Date();
-    const syncOutcomes = await Promise.all(
-      mcpServers
-        .filter((mcpServer) => isMcpServerDueForToolSync({ mcpServer, now }))
-        .map(async (mcpServer) => {
-          const target = { ...mcpServer, userWorkspaceId };
-
-          if (!(await this.mcpServerClientService.canCallerConnect(target))) {
-            return false;
-          }
-
-          await this.mcpServerToolSyncService.syncTools({
-            ...target,
-            timeoutMs: CATALOG_TOOL_SYNC_TIMEOUT_MS,
-          });
-
-          return true;
-        }),
-    );
-
-    return syncOutcomes.some((hasSynced) => hasSynced);
   }
 }

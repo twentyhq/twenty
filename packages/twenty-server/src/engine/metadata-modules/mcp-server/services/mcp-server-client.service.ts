@@ -39,16 +39,10 @@ export class McpServerClientService {
   ) {}
 
   // One deadline spans the handshake and every page: the sync runs inside a mutation.
-  async listTools({
-    target,
-    timeoutMs = LIST_TOOLS_TIMEOUT_MS,
-  }: {
-    target: McpServerTarget;
-    timeoutMs?: number;
-  }): Promise<Tool[]> {
+  async listTools({ target }: { target: McpServerTarget }): Promise<Tool[]> {
     return this.withConnectedClient({
       target,
-      timeoutMs,
+      timeoutMs: LIST_TOOLS_TIMEOUT_MS,
       run: ({ client, signal }) => this.listToolPages({ client, signal }),
     });
   }
