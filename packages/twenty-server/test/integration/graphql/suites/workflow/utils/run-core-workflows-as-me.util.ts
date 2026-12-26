@@ -1,4 +1,5 @@
-import request from 'supertest';
+import { runCoreWorkflowsAsMeQueryFactory } from 'test/integration/graphql/suites/workflow/utils/run-core-workflows-as-me-query-factory.util';
+import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 
 export const runCoreWorkflowsAsMe = async ({
   coreWorkflowIds,
@@ -7,13 +8,10 @@ export const runCoreWorkflowsAsMe = async ({
   coreWorkflowIds: string[];
   token: string;
 }) => {
-  const { body } = await request(`http://localhost:${APP_PORT}`)
-    .post('/graphql')
-    .set('Authorization', `Bearer ${token}`)
-    .send({
-      query: `mutation ($input: RunCoreWorkflowsAsMeInput!) { runCoreWorkflowsAsMe(input: $input) }`,
-      variables: { input: { coreWorkflowIds } },
-    });
+  const { body } = await makeGraphqlApiRequest(
+    runCoreWorkflowsAsMeQueryFactory({ coreWorkflowIds }),
+    token,
+  );
 
   return body;
 };

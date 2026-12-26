@@ -82,6 +82,7 @@ import { ApplicationAccessService } from 'src/engine/permissions/application-acc
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getLogicFunctionTokenLimits } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-token-limits.util';
 import { getUserFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-from-auth-context.util';
@@ -222,6 +223,7 @@ export class LogicFunctionExecutorService {
 
     await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
       authContext,
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
       flatLogicFunction: flatEntities.flatLogicFunction,
     });
 
@@ -389,8 +391,10 @@ export class LogicFunctionExecutorService {
     };
 
     // Inline code requires no permission flag, only its application
-    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+    await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
       authContext,
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
+      operation: 'trigger',
       applicationIds: [flatApplication.id],
     });
 

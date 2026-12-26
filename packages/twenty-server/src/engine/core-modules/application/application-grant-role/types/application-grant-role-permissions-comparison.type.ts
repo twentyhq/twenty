@@ -1,8 +1,11 @@
-import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
+import {
+  type DeclaredRoleGrants,
+  type RolePermissionGrants,
+} from 'twenty-shared/application';
 
 export type ApplicationGrantRolePermissionsComparison = {
-  requestedPermissions: GrantRolePermissions;
-  grantPermissions: GrantRolePermissions;
+  requestedPermissions: DeclaredRoleGrants;
+  grantPermissions: RolePermissionGrants;
   ownObjectUniversalIdentifiers: ReadonlySet<string>;
   ownApplicationUniversalIdentifier: string;
 };

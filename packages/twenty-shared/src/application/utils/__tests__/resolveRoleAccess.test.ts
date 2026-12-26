@@ -199,12 +199,18 @@ describe('isTwentyPermissionFlagGrantedByRoleAccess', () => {
 });
 
 describe('buildRoleAccessFromGrants', () => {
-  it('denies whatever the grants leave unset and keys application entries by application', () => {
+  it('denies the switches the grants leave unset and keys application entries by application', () => {
     expect(
       buildRoleAccessFromGrants({
         grants: {
           canAccessAllTools: true,
-          applicationPermissions: [{ applicationUniversalIdentifier: EXA }],
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: EXA,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: false,
+            },
+          ],
         },
       }),
     ).toEqual({
@@ -214,7 +220,7 @@ describe('buildRoleAccessFromGrants', () => {
       permissionFlagUniversalIdentifiers: [],
       applicationAccessByUniversalIdentifier: {
         [EXA]: {
-          canAccessApplication: false,
+          canAccessApplication: true,
           canAccessAllPermissionFlags: false,
         },
       },

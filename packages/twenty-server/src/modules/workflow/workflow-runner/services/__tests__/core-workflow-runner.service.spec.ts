@@ -25,10 +25,13 @@ const WORKFLOWS = {
   },
 };
 
-const buildService = (
-  triggerType: WorkflowTriggerType,
-  { runAs }: { runAs: typeof RUN_AS | null } = { runAs: RUN_AS },
-) => {
+const buildService = ({
+  triggerType,
+  runAs = RUN_AS,
+}: {
+  triggerType: WorkflowTriggerType;
+  runAs?: typeof RUN_AS | null;
+}) => {
   const messageQueueService = { add: jest.fn() };
   const workflowRunWorkspaceService = {
     endWorkflowRun: jest.fn(),
@@ -128,7 +131,7 @@ describe('CoreWorkflowRunnerService', () => {
         runBothWorkflows,
         messageQueueService,
         workflowRunWorkspaceService,
-      } = buildService(triggerType);
+      } = buildService({ triggerType });
 
       await runBothWorkflows();
 
@@ -169,7 +172,7 @@ describe('CoreWorkflowRunnerService', () => {
       runBothWorkflows,
       messageQueueService,
       workflowRunWorkspaceService,
-    } = buildService(WorkflowTriggerType.MANUAL);
+    } = buildService({ triggerType: WorkflowTriggerType.MANUAL });
 
     messageQueueService.add.mockRejectedValueOnce(
       new MessageQueueException(
@@ -198,7 +201,10 @@ describe('CoreWorkflowRunnerService', () => {
       runBothWorkflows,
       messageQueueService,
       workflowRunWorkspaceService,
-    } = buildService(WorkflowTriggerType.DATABASE_EVENT, { runAs: null });
+    } = buildService({
+      triggerType: WorkflowTriggerType.DATABASE_EVENT,
+      runAs: null,
+    });
 
     await runBothWorkflows();
 

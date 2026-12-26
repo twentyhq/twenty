@@ -25,7 +25,7 @@ import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 import { canOpenFrontComponentMcpAppSession } from 'src/engine/api/mcp/utils/can-open-front-component-mcp-app-session.util';
 import { getMcpToolAnnotations } from 'src/engine/api/mcp/utils/get-mcp-tool-annotations.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
@@ -221,7 +221,7 @@ export class McpAppService {
     if (
       !isDefined(frontComponent) ||
       frontComponent.isHeadless ||
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication: caller.callingApplication,
         applicationId: frontComponent.applicationId,
         operation: 'read',

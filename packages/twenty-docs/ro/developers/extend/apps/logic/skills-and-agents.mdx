@@ -478,8 +478,9 @@ aplicația ta atunci când nimeni nu a făcut. Nu depășește niciodată rolul 
 o aplicație fără un rol implicit nu o poate apela.
 
 Fără `scope`, apelul citeşte şi nu scrie nici o înregistrare. Pentru a-i permite să utilizeze
-baza de date, transmite un `scope`. Folosește propriile sale proprietăți (`canReadAllObjectRecords`,
-`objectPermissions`, `fieldPermissions`), nu blocul `recordsPermissions` al unui rol:
+baza de date, transmite un `scope`. Declară accesul la înregistrări în `recordsPermissions`, același bloc pe care îl utilizează un rol.
+`canAccessAllApplications` și `applicationPermissions` (pentru fiecare aplicație, după
+`applicationUniversalIdentifier`) selectează aplicațiile ale căror instrumente le poate utiliza:
 
 ```ts
 const { object } = await ai.generate({
@@ -493,9 +494,11 @@ const { object } = await ai.generate({
     },
   },
   scope: {
-    objectPermissions: [
-      { objectUniversalIdentifier: OPPORTUNITY_UID, canReadObjectRecords: true },
-    ],
+    recordsPermissions: {
+      objects: [
+        { objectUniversalIdentifier: OPPORTUNITY_UID, canReadAllRecords: true },
+      ],
+    },
   },
 });
 ```

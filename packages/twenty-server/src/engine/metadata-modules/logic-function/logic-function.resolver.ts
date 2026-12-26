@@ -22,7 +22,7 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { UsageLimitGraphqlApiExceptionFilter } from 'src/engine/core-modules/usage-limit/filters/usage-limit-graphql-api-exception.filter';
@@ -58,6 +58,8 @@ import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/wor
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 const LOGIC_FUNCTION_READ_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -121,6 +123,7 @@ export class LogicFunctionResolver {
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly subscriptionService: SubscriptionService,
     private readonly eventLogLiveService: EventLogLiveService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   @Query(() => LogicFunctionDTO)
@@ -174,12 +177,18 @@ export class LogicFunctionResolver {
   @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_READ_ACCESS_POLICY))
   @AllowSuspendedWorkspace()
   async findManyLogicFunctions(
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<LogicFunctionDTO[]> {
     try {
+      const reachableApplications =
+        await this.applicationAccessService.resolveReachableApplications({
+          authContext,
+          callingApplication,
+          operation: 'read',
+        });
       const {
         flatLogicFunctionMaps,
         flatObjectMetadataMaps,
@@ -201,11 +210,9 @@ export class LogicFunctionResolver {
           (flatLogicFunction): flatLogicFunction is FlatLogicFunction =>
             isDefined(flatLogicFunction) &&
             !isDefined(flatLogicFunction.deletedAt) &&
-            canCallerReachApplication({
-              callingApplication,
+            isApplicationReachable({
+              reachableApplications,
               applicationId: flatLogicFunction.applicationId,
-              operation: 'read',
-              workspaceCustomApplicationId,
             }),
         )
         .map((flatLogicFunction) =>
@@ -443,7 +450,7 @@ export class LogicFunctionResolver {
       channel: SubscriptionChannel.LOGIC_FUNCTION_LOGS_CHANNEL,
       workspaceId: workspace.id,
       mapPayload: (payload) =>
-        canCallerReachApplication({
+        isApplicationInCallingApplicationScope({
           callingApplication,
           applicationId: payload.logicFunctionLogs.applicationId,
           operation: 'read',

@@ -45,47 +45,66 @@ export const buildRoleSettingsFormAiIntegration = ({
 }): SettingsFormAiIntegration => {
   const currentPermissionFlags = role.permissionFlags ?? [];
 
-  const getGrantedPermissionFlagKeys = (
+  const isGranted = (permissionFlagUniversalIdentifier: string) =>
+    currentPermissionFlags.some(
+      (currentPermissionFlag) =>
+        currentPermissionFlag.permissionFlagUniversalIdentifier ===
+        permissionFlagUniversalIdentifier,
+    );
+
+  const getGrantedPermissionFlagUniversalIdentifiers = (
     permissionFlags: SettingsRoleFormPermissionFlag[],
   ) =>
     permissionFlags
-      .map(({ key }) => key)
-      .filter((key) => currentPermissionFlags.some(({ flag }) => flag === key));
+      .map(({ universalIdentifier }) => universalIdentifier)
+      .filter(isGranted);
 
   const getUpdatedPermissionFlags = (
     sections: {
       permissionFlags: SettingsRoleFormPermissionFlag[];
-      selectedKeys: string[] | undefined;
+      selectedUniversalIdentifiers: string[] | undefined;
     }[],
   ) => {
     const updatedSections = sections.flatMap(
-      ({ permissionFlags, selectedKeys }) =>
-        isDefined(selectedKeys) ? [{ permissionFlags, selectedKeys }] : [],
+      ({ permissionFlags, selectedUniversalIdentifiers }) =>
+        isDefined(selectedUniversalIdentifiers)
+          ? [{ permissionFlags, selectedUniversalIdentifiers }]
+          : [],
     );
 
     if (updatedSections.length === 0) {
       return undefined;
     }
 
-    const updatedKeys = updatedSections.flatMap(({ permissionFlags }) =>
-      permissionFlags.map(({ key }) => key),
+    const updatedUniversalIdentifiers = updatedSections.flatMap(
+      ({ permissionFlags }) =>
+        permissionFlags.map(({ universalIdentifier }) => universalIdentifier),
     );
-    const selectedKeys = updatedSections.flatMap(
-      ({ selectedKeys }) => selectedKeys,
+    const selectedUniversalIdentifiers = updatedSections.flatMap(
+      ({ selectedUniversalIdentifiers }) => selectedUniversalIdentifiers,
     );
 
     return [
       ...currentPermissionFlags.filter(
-        ({ flag }) =>
-          !updatedKeys.includes(flag) || selectedKeys.includes(flag),
+        ({ permissionFlagUniversalIdentifier }) =>
+          !updatedUniversalIdentifiers.includes(
+            permissionFlagUniversalIdentifier,
+          ) ||
+          selectedUniversalIdentifiers.includes(
+            permissionFlagUniversalIdentifier,
+          ),
       ),
-      ...updatedKeys
+      ...updatedUniversalIdentifiers
         .filter(
-          (key) =>
-            selectedKeys.includes(key) &&
-            !currentPermissionFlags.some(({ flag }) => flag === key),
+          (universalIdentifier) =>
+            selectedUniversalIdentifiers.includes(universalIdentifier) &&
+            !isGranted(universalIdentifier),
         )
-        .map((flag) => ({ id: v4(), flag, roleId: role.id })),
+        .map((permissionFlagUniversalIdentifier) => ({
+          id: v4(),
+          permissionFlagUniversalIdentifier,
+          roleId: role.id,
+        })),
     ];
   };
 
@@ -157,11 +176,13 @@ export const buildRoleSettingsFormAiIntegration = ({
         ).filter((key) => role[key]),
         recordPermissions: getAllObjectsOperations(role),
         hasAllSettingsPages: role.canUpdateAllSettings,
-        settingsPages: getGrantedPermissionFlagKeys(
+        settingsPages: getGrantedPermissionFlagUniversalIdentifiers(
           settingsPagePermissionFlags,
         ),
         hasAllActions: role.canAccessAllTools,
-        actions: getGrantedPermissionFlagKeys(actionPermissionFlags),
+        actions: getGrantedPermissionFlagUniversalIdentifiers(
+          actionPermissionFlags,
+        ),
         usableApplicationIds: applications
           .filter(
             (application) =>
@@ -237,11 +258,11 @@ export const buildRoleSettingsFormAiIntegration = ({
       const permissionFlags = getUpdatedPermissionFlags([
         {
           permissionFlags: settingsPagePermissionFlags,
-          selectedKeys: settingsPages,
+          selectedUniversalIdentifiers: settingsPages,
         },
         {
           permissionFlags: actionPermissionFlags,
-          selectedKeys: actions,
+          selectedUniversalIdentifiers: actions,
         },
       ]);
       const applicationsUpdate = getApplicationsUpdate({

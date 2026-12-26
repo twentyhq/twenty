@@ -4,7 +4,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { FIND_ONE_APPLICATION_CONTENT } from '@/applications/graphql/queries/findOneApplicationContent';
 import { APPLICATION_CONTENT_TYPES } from '@/settings/applications/constants/ApplicationContentTypes';
-import { GET_ROLES } from '@/settings/roles/graphql/queries/getRolesQuery';
+import { GET_PERMISSION_FLAGS } from '@/settings/roles/graphql/queries/getPermissionFlagsQuery';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
@@ -12,7 +12,6 @@ import {
   type PageDecoratorArgs,
 } from '~/testing/decorators/PageDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
-import { mockedRoles } from '~/testing/mock-data/generated/metadata/roles/mock-roles-data';
 import {
   mockCurrentWorkspace,
   mockedUserData,
@@ -38,12 +37,17 @@ const NOTIFICATIONS_APPLICATION = {
 const NOTIFICATIONS_PERMISSION_FLAG = {
   __typename: 'PermissionFlag',
   id: 'send-notification',
+  universalIdentifier: '9b0f5c8e-2d6a-4f1b-8c3e-7a5d4e2f1b0c',
   applicationId: NOTIFICATIONS_APPLICATION_ID,
   key: 'APP_SEND_NOTIFICATION',
   label: 'Send notification',
   description: 'Send a notification to a member',
   icon: null,
   permissionType: 'tool',
+  isRelevantForUsers: true,
+  isRelevantForAgents: true,
+  isRelevantForApiKeys: true,
+  position: 0,
 };
 
 const buildContentItem = ({ id, label }: { id: string; label: string }) => ({
@@ -98,12 +102,9 @@ const meta: Meta<PageDecoratorArgs> = {
   parameters: {
     msw: {
       handlers: [
-        graphql.query(getOperationName(GET_ROLES) ?? '', () =>
+        graphql.query(getOperationName(GET_PERMISSION_FLAGS) ?? '', () =>
           HttpResponse.json({
-            data: {
-              getRoles: mockedRoles,
-              getPermissionFlags: [NOTIFICATIONS_PERMISSION_FLAG],
-            },
+            data: { getPermissionFlags: [NOTIFICATIONS_PERMISSION_FLAG] },
           }),
         ),
         graphql.query(
@@ -154,7 +155,7 @@ export const CanUseAndAllPermissions: Story = {
       { name: 'Can use Notifications' },
       { timeout: 5000 },
     );
-    const allPermissions = canvas.getByRole('switch', {
+    const allPermissions = await canvas.findByRole('switch', {
       name: 'All permissions',
     });
     const sendNotification = canvas.getByRole('checkbox', {

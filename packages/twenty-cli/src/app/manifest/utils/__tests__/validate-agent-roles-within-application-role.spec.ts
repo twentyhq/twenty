@@ -128,7 +128,7 @@ describe('validateAgentRolesWithinApplicationRole', () => {
     });
 
     expect(errors).toEqual([
-      'Role "Agent role" used by agent "assistant", "second-assistant" grants more than the application role "Application role": permission flag WORKFLOWS, update person records, read ticket records. The application role must cover every permission an agent role grants.',
+      'Role "Agent role" used by agent "assistant", "second-assistant" grants more than the application role "Application role": permission flag WORKFLOWS, create person records, update person records, read ticket records. The application role must cover every permission an agent role grants.',
     ]);
   });
 
@@ -269,6 +269,7 @@ describe('validateAgentRolesWithinApplicationRole', () => {
               applicationUniversalIdentifier:
                 OTHER_APPLICATION_UNIVERSAL_IDENTIFIER,
               canAccessApplication: true,
+              canAccessAllPermissionFlags: false,
             },
           ],
         }),
