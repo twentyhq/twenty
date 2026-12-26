@@ -7,16 +7,20 @@ import { ApplicationModule } from 'src/engine/core-modules/application/applicati
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { EnterpriseModule } from 'src/engine/core-modules/enterprise/enterprise.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
-import { RowLevelPermissionPredicateGroupEntity } from 'src/engine/metadata-modules/row-level-permission-predicate/entities/row-level-permission-predicate-group.entity';
-import { RowLevelPermissionPredicateGroupService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate-group.service';
+import { ObjectPermissionEntity } from 'src/engine/metadata-modules/object-permission/object-permission.entity';
+import { RowLevelPermissionRuleEntity } from 'src/engine/metadata-modules/row-level-permission-predicate/entities/row-level-permission-rule.entity';
 import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
+import { RowLevelPermissionRuleService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-rule.service';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([RowLevelPermissionPredicateGroupEntity]),
+    TypeOrmModule.forFeature([
+      ObjectPermissionEntity,
+      RowLevelPermissionRuleEntity,
+    ]),
     WorkspaceCacheModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
     WorkspaceMigrationModule,
@@ -26,12 +30,10 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
   ],
   providers: [
     RowLevelPermissionPredicateService,
-    RowLevelPermissionPredicateGroupService,
-    provideWorkspaceScopedRepository(RowLevelPermissionPredicateGroupEntity),
+    RowLevelPermissionRuleService,
+    provideWorkspaceScopedRepository(ObjectPermissionEntity),
+    provideWorkspaceScopedRepository(RowLevelPermissionRuleEntity),
   ],
-  exports: [
-    RowLevelPermissionPredicateService,
-    RowLevelPermissionPredicateGroupService,
-  ],
+  exports: [RowLevelPermissionPredicateService, RowLevelPermissionRuleService],
 })
 export class RowLevelPermissionModule {}
