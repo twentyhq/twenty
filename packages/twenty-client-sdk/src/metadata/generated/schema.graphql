@@ -3545,7 +3545,7 @@ type MarketplaceAppDetail {
   category: String
   connectUrl: String
   content: ApplicationContent
-  defaultRole: JSON
+  defaultRole: RoleManifest
   defaultRoleUniversalIdentifier: String
   description: String
   emailSupport: String
@@ -5227,6 +5227,9 @@ input RoleApplicationInput {
   canAccessAllPermissionFlags: Boolean!
   canAccessApplication: Boolean!
 }
+
+"""A role as an application manifest declares it"""
+scalar RoleManifest
 
 type RolePermissionFlag {
   flag: String! @deprecated(reason: "Use permissionFlagUniversalIdentifier")

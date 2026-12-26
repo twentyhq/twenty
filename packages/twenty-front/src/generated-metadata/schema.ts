@@ -1,3 +1,4 @@
+import type { RoleManifest } from 'twenty-shared/application';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 /** All built-in and custom scalars, mapped to their actual values */
@@ -12,6 +13,7 @@ export type Scalars = {
   DateTime: { input: string; output: string; }
   JSON: { input: any; output: any; }
   JSONObject: { input: any; output: any; }
+  RoleManifest: { input: RoleManifest; output: RoleManifest; }
   UUID: { input: string; output: string; }
   Upload: { input: any; output: any; }
 };
@@ -3733,7 +3735,7 @@ export type MarketplaceAppDetail = {
   category?: Maybe<Scalars['String']['output']>;
   connectUrl?: Maybe<Scalars['String']['output']>;
   content?: Maybe<ApplicationContent>;
-  defaultRole?: Maybe<Scalars['JSON']['output']>;
+  defaultRole?: Maybe<Scalars['RoleManifest']['output']>;
   defaultRoleUniversalIdentifier?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   emailSupport?: Maybe<Scalars['String']['output']>;

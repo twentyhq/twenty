@@ -10,6 +10,7 @@ export type Scalars = {
     DateTime: string,
     JSON: Record<string, unknown>,
     JSONObject: any,
+    RoleManifest: import('twenty-shared/application').RoleManifest,
     UUID: string,
     Upload: File,
 }
@@ -2432,7 +2433,7 @@ export interface MarketplaceAppDetail {
     category?: Scalars['String']
     connectUrl?: Scalars['String']
     content?: ApplicationContent
-    defaultRole?: Scalars['JSON']
+    defaultRole?: Scalars['RoleManifest']
     defaultRoleUniversalIdentifier?: Scalars['String']
     description?: Scalars['String']
     emailSupport?: Scalars['String']

@@ -19,14 +19,23 @@ type ObjectPermissionGroup = {
 const getRecordAccessKey = ({ canRead, canWrite, canDelete }: RecordAccess) =>
   `${canRead ? 'read' : ''}-${canWrite ? 'write' : ''}-${canDelete ? 'delete' : ''}`;
 
+type AllRecordsPermissions = Pick<
+  RecordsPermissions,
+  | 'canReadAllRecords'
+  | 'canCreateAllRecords'
+  | 'canUpdateAllRecords'
+  | 'canSoftDeleteAllRecords'
+  | 'canDestroyAllRecords'
+>;
+
 const getAccessBeyondAllRecords = ({
   objectRecordsPermissions,
   allRecordsPermissions,
 }: {
-  objectRecordsPermissions: RecordsPermissions;
-  allRecordsPermissions: RecordsPermissions;
+  objectRecordsPermissions: AllRecordsPermissions;
+  allRecordsPermissions: AllRecordsPermissions;
 }): RecordAccess => {
-  const isAdded = (permission: keyof RecordsPermissions) =>
+  const isAdded = (permission: keyof AllRecordsPermissions) =>
     objectRecordsPermissions[permission] && !allRecordsPermissions[permission];
 
   return {

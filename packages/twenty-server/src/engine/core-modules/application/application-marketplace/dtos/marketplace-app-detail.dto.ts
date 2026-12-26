@@ -15,6 +15,7 @@ import {
 } from 'twenty-shared/application';
 import { type IframeMediaPermission } from 'twenty-shared/types';
 
+import { RoleManifestScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationContentDTO } from 'src/engine/core-modules/application/application-content/dtos/application-content.dto';
 import { MarketplaceAppObjectDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-object.dto';
 import { MarketplaceAppRoleDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-role.dto';
@@ -130,7 +131,7 @@ export class MarketplaceAppDetailDTO {
   defaultRoleUniversalIdentifier?: string;
 
   @IsOptional()
-  @Field(() => GraphQLJSON, { nullable: true })
+  @Field(() => RoleManifestScalarType, { nullable: true })
   defaultRole?: RoleManifest;
 
   @IsOptional()
