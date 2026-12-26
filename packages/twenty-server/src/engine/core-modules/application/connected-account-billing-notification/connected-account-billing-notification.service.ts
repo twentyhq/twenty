@@ -10,7 +10,7 @@ import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/fla
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { type ConnectedAccountBilledEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-billed.type';
-import { findUserWorkspaceIdsWithPermissionFlags } from 'src/engine/permissions/role/utils/find-user-workspace-ids-with-permission-flags.util';
+import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/user/utils/find-workspace-member-ids-with-permission-flags.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const BILLED_CONNECTED_ACCOUNTS_THREAD_KEY = 'billed-connected-accounts';
@@ -101,26 +101,15 @@ export class ConnectedAccountBillingNotificationService {
       ? flatWorkspaceMemberMaps.byId[connectingMemberId]
       : undefined;
 
-    const allowedUserWorkspaceIds = findUserWorkspaceIdsWithPermissionFlags({
-      permissionFlags: RECIPIENT_PERMISSION_FLAGS,
-      roleIdsByTarget,
-      rolesAccess,
-    });
-    const recipientWorkspaceMemberIds = Object.values(
-      flatWorkspaceMemberMaps.byId,
-    )
-      .filter(isDefined)
-      .filter(({ id, userId }) => {
-        const userWorkspaceId =
-          flatWorkspaceMemberMaps.userWorkspaceIdByUserId[userId];
-
-        return (
-          id !== connectingMemberId &&
-          isDefined(userWorkspaceId) &&
-          allowedUserWorkspaceIds.has(userWorkspaceId)
-        );
-      })
-      .map(({ id }) => id);
+    const recipientWorkspaceMemberIds =
+      findWorkspaceMemberIdsWithPermissionFlags({
+        permissionFlags: RECIPIENT_PERMISSION_FLAGS,
+        flatWorkspaceMemberMaps,
+        roleIdsByTarget,
+        rolesAccess,
+      }).filter(
+        (workspaceMemberId) => workspaceMemberId !== connectingMemberId,
+      );
 
     if (!isNonEmptyArray(recipientWorkspaceMemberIds)) {
       return;

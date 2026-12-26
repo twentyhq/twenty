@@ -4,7 +4,9 @@ import { PrincipalPermissionsReadService } from 'src/engine/permissions/principa
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-const buildFlatEntityMaps = (flatEntities: { id: string }[]) => ({
+const buildFlatEntityMaps = <TFlatEntity extends { id: string }>(
+  flatEntities: TFlatEntity[],
+) => ({
   byUniversalIdentifier: Object.fromEntries(
     flatEntities.map((flatEntity) => [flatEntity.id, flatEntity]),
   ),
@@ -28,10 +30,8 @@ const findRolesByUserWorkspaceIds = async (userWorkspaceIds: string[]) => {
                 id: 'member-role',
                 label: 'Member',
                 rolePermissionFlagIds: ['member-workflows'],
-              } as { id: string },
-              { id: 'system-role', rolePermissionFlagIds: [] } as {
-                id: string;
               },
+              { id: 'system-role', rolePermissionFlagIds: [] },
             ]),
             flatRoleTargetMaps: buildFlatEntityMaps([
               {
@@ -39,13 +39,13 @@ const findRolesByUserWorkspaceIds = async (userWorkspaceIds: string[]) => {
                 roleId: 'member-role',
                 userWorkspaceId: 'user-workspace',
                 isSystemSideEffect: false,
-              } as { id: string },
+              },
               {
                 id: 'system-target',
                 roleId: 'system-role',
                 userWorkspaceId: 'user-workspace',
                 isSystemSideEffect: true,
-              } as { id: string },
+              },
             ]),
             flatRolePermissionFlagMaps: buildFlatEntityMaps([
               {
@@ -53,14 +53,14 @@ const findRolesByUserWorkspaceIds = async (userWorkspaceIds: string[]) => {
                 roleId: 'member-role',
                 permissionFlagId: 'workflows',
                 permissionFlagUniversalIdentifier: 'workflows',
-              } as { id: string },
+              },
             ]),
             flatPermissionFlagMaps: buildFlatEntityMaps([
               {
                 id: 'workflows',
                 universalIdentifier: 'workflows',
                 key: 'WORKFLOWS',
-              } as { id: string },
+              },
             ]),
           }),
         },

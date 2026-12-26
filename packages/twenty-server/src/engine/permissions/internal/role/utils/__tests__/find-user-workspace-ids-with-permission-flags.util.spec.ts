@@ -23,13 +23,16 @@ const rolesAccess = {
   }),
 };
 
-const findUserWorkspaceIds = (
-  permissionFlags: PermissionFlagType[],
-  userWorkspaceId: Record<string, string[]>,
-) => [
+const findUserWorkspaceIds = ({
+  permissionFlags,
+  roleIdsByUserWorkspaceId,
+}: {
+  permissionFlags: PermissionFlagType[];
+  roleIdsByUserWorkspaceId: Record<string, string[]>;
+}) => [
   ...findUserWorkspaceIdsWithPermissionFlags({
     permissionFlags,
-    roleIdsByTarget: { userWorkspaceId },
+    roleIdsByTarget: { userWorkspaceId: roleIdsByUserWorkspaceId },
     rolesAccess,
   }),
 ];
@@ -37,11 +40,14 @@ const findUserWorkspaceIds = (
 describe('findUserWorkspaceIdsWithPermissionFlags', () => {
   it('returns the members of roles granted the flag, directly or through all settings', () => {
     expect(
-      findUserWorkspaceIds([PermissionFlagType.WORKFLOWS], {
-        'uw-none': ['none'],
-        'uw-flag': ['workflows'],
-        'uw-settings': ['settings'],
-        'uw-deleted-role': ['deleted'],
+      findUserWorkspaceIds({
+        permissionFlags: [PermissionFlagType.WORKFLOWS],
+        roleIdsByUserWorkspaceId: {
+          'uw-none': ['none'],
+          'uw-flag': ['workflows'],
+          'uw-settings': ['settings'],
+          'uw-deleted-role': ['deleted'],
+        },
       }),
     ).toEqual(['uw-flag', 'uw-settings']);
   });
@@ -53,28 +59,31 @@ describe('findUserWorkspaceIdsWithPermissionFlags', () => {
     };
 
     expect(
-      findUserWorkspaceIds(
-        [PermissionFlagType.VIEWS],
+      findUserWorkspaceIds({
+        permissionFlags: [PermissionFlagType.VIEWS],
         roleIdsByUserWorkspaceId,
-      ),
+      }),
     ).toEqual(['uw-tool']);
     expect(
-      findUserWorkspaceIds(
-        [PermissionFlagType.WORKFLOWS],
+      findUserWorkspaceIds({
+        permissionFlags: [PermissionFlagType.WORKFLOWS],
         roleIdsByUserWorkspaceId,
-      ),
+      }),
     ).toEqual(['uw-settings']);
   });
 
   it('requires every flag, which different roles of the member can grant', () => {
     expect(
-      findUserWorkspaceIds(
-        [PermissionFlagType.WORKFLOWS, PermissionFlagType.VIEWS],
-        {
+      findUserWorkspaceIds({
+        permissionFlags: [
+          PermissionFlagType.WORKFLOWS,
+          PermissionFlagType.VIEWS,
+        ],
+        roleIdsByUserWorkspaceId: {
           'uw-one-flag': ['workflows'],
           'uw-both-flags': ['workflows', 'tools'],
         },
-      ),
+      }),
     ).toEqual(['uw-both-flags']);
   });
 });

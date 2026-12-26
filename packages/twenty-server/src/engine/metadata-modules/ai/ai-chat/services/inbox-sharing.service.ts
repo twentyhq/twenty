@@ -40,7 +40,7 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
-import { findUserWorkspaceIdsWithPermissionFlags } from 'src/engine/permissions/role/utils/find-user-workspace-ids-with-permission-flags.util';
+import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/user/utils/find-workspace-member-ids-with-permission-flags.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -823,12 +823,14 @@ export class InboxSharingService {
         'roleIdsByTarget',
         'rolesAccess',
       ]);
-    const userWorkspaceIdsWithAiAccess =
-      findUserWorkspaceIdsWithPermissionFlags({
+    const memberIdsWithAiAccess = new Set(
+      findWorkspaceMemberIdsWithPermissionFlags({
         permissionFlags: [PermissionFlagType.AI],
+        flatWorkspaceMemberMaps,
         roleIdsByTarget,
         rolesAccess,
-      });
+      }),
+    );
     const activeUserIds = await this.findActiveUserIds({
       workspaceId,
       userIds: memberIds.flatMap((memberId) => {
@@ -842,16 +844,10 @@ export class InboxSharingService {
       memberIds.filter((memberId) => {
         const userId = flatWorkspaceMemberMaps.byId[memberId]?.userId;
 
-        if (!isDefined(userId) || !activeUserIds.has(userId)) {
-          return false;
-        }
-
-        const userWorkspaceId =
-          flatWorkspaceMemberMaps.userWorkspaceIdByUserId[userId];
-
         return (
-          isDefined(userWorkspaceId) &&
-          userWorkspaceIdsWithAiAccess.has(userWorkspaceId)
+          isDefined(userId) &&
+          activeUserIds.has(userId) &&
+          memberIdsWithAiAccess.has(memberId)
         );
       }),
     );

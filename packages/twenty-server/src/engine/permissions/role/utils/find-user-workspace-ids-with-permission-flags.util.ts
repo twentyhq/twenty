@@ -7,7 +7,6 @@ import { type PermissionFlagType } from 'twenty-shared/constants';
 import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 
-// Each flag may come from a different role of the member
 export const findUserWorkspaceIdsWithPermissionFlags = ({
   permissionFlags,
   roleIdsByTarget,

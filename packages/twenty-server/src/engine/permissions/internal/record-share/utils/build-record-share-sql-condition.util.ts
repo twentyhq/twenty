@@ -39,8 +39,7 @@ export const buildRecordShareSQLCondition = ({
   ];
 
   return {
-    // Not correlated to the row: Postgres reads the grants once and can OR them with an
-    // indexed row filter instead of probing the share table for every row
+    // Uncorrelated, so Postgres reads the grants once instead of probing the share table per row
     sql: `${recordId} = ANY(ARRAY(SELECT ${recordShareAlias}."recordId" FROM ${recordShareTableExpression} AS ${recordShareAlias} WHERE ${grantSQLConditions.join(' AND ')}))`,
     parameters: {
       [objectMetadataIdParameterName]: objectMetadataId,

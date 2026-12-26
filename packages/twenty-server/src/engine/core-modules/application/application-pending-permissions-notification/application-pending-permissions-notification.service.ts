@@ -15,7 +15,7 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { resolveProposedToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/resolve-proposed-tool-call.util';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
-import { findUserWorkspaceIdsWithPermissionFlags } from 'src/engine/permissions/role/utils/find-user-workspace-ids-with-permission-flags.util';
+import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/user/utils/find-workspace-member-ids-with-permission-flags.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 
@@ -96,25 +96,13 @@ export class ApplicationPendingPermissionsNotificationService {
       return;
     }
 
-    const allowedUserWorkspaceIds = findUserWorkspaceIdsWithPermissionFlags({
-      permissionFlags: RECIPIENT_PERMISSION_FLAGS,
-      roleIdsByTarget,
-      rolesAccess,
-    });
-    const recipientWorkspaceMemberIds = Object.values(
-      flatWorkspaceMemberMaps.byId,
-    )
-      .filter(isDefined)
-      .filter(({ userId }) => {
-        const userWorkspaceId =
-          flatWorkspaceMemberMaps.userWorkspaceIdByUserId[userId];
-
-        return (
-          isDefined(userWorkspaceId) &&
-          allowedUserWorkspaceIds.has(userWorkspaceId)
-        );
-      })
-      .map(({ id }) => id);
+    const recipientWorkspaceMemberIds =
+      findWorkspaceMemberIdsWithPermissionFlags({
+        permissionFlags: RECIPIENT_PERMISSION_FLAGS,
+        flatWorkspaceMemberMaps,
+        roleIdsByTarget,
+        rolesAccess,
+      });
 
     if (!isNonEmptyArray(recipientWorkspaceMemberIds)) {
       return;
