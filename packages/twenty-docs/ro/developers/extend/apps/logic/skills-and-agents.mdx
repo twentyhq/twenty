@@ -114,6 +114,8 @@ export default defineAgent({
 
 Un declanșator `EVENT` are aceleași setări ca [`eventTriggerSettings` al unei funcții logice](/ro/developers/extend/apps/logic/logic-functions#database-event-trigger-payload), cu excepția faptului că necesită un obiect și o acțiune. Cu `on: 'appEvent'` și un `eventUniversalIdentifier`, acesta rulează în schimb la unul dintre [evenimentele](/ro/developers/extend/apps/logic/events#triggering-an-agent) aplicației tale, fără obiect sau acțiune, iar rularea sa primește apariția evenimentului, nu o înregistrare. Declanșatorul `DATABASE_EVENT` anterior, cu un `eventName`, este acceptat în continuare. `instructions` (opțional) sunt adăugate la promptul agentului pentru execuțiile pe care le pornește declanșatorul.
 
+`conversation` (opțional) stabilește în ce conversație scrie o rulare. Cu `{ scope: 'RUN' }`, valoarea implicită, fiecare declanșare începe o conversație nouă. Cu `{ scope: 'TRIGGER' }`, fiecare rulare pe care o pornește declanșatorul continuă aceeași conversație, astfel încât agentul vede ce a făcut la declanșările anterioare. O declanșare care găsește acea conversație pusă pe pauză la o așteptare începe propria conversație.
+
 În mod implicit, un agent returnează text liber. Pentru a obține o ieșire structurată, setează `responseFormat` la `{ type: 'json' }` și furnizează `schema`:
 
 ```ts src/agents/structured-agent.ts
