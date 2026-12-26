@@ -55,7 +55,6 @@ export const useSaveDraftRoleToDB = ({
     return fetchedRole;
   };
 
-  // Assignments are not part of the role: a new role gets the ones picked while creating it
   const assignEntitiesToRole = async (savedRoleId: string) => {
     const { workspaceMembers, agents, apiKeys } = newRoleTargets;
 
@@ -89,7 +88,7 @@ export const useSaveDraftRoleToDB = ({
     });
 
     if (!isDefined(data)) {
-      return;
+      throw new Error(doNotTranslate('Role was not saved'));
     }
 
     const savedRoleId = data.saveRole.id;

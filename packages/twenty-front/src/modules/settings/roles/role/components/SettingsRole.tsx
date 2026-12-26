@@ -156,14 +156,12 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
       if (isRoleDirty) {
         const savedRole = await saveDraftRoleToDB();
 
-        if (isDefined(savedRole)) {
-          setSettingsInitialDraftRole(savedRole.manifest);
-          setSettingsDraftRole((currentDraftRole) =>
-            isDeeplyEqual(currentDraftRole, settingsDraftRole)
-              ? savedRole.manifest
-              : currentDraftRole,
-          );
-        }
+        setSettingsInitialDraftRole(savedRole.manifest);
+        setSettingsDraftRole((currentDraftRole) =>
+          isDeeplyEqual(currentDraftRole, settingsDraftRole)
+            ? savedRole.manifest
+            : currentDraftRole,
+        );
 
         await loadCurrentUser();
       }

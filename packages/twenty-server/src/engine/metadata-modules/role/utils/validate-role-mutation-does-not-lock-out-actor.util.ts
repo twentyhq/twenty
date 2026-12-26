@@ -70,7 +70,7 @@ export const validateRoleDocumentDoesNotLockOutActorOrThrow = ({
   roleManifest,
   actingRoleIds,
 }: {
-  flatRole: FlatRole;
+  flatRole: Pick<FlatRole, 'id' | 'isEditable' | 'canUpdateAllSettings'>;
   roleManifest: Pick<
     RoleManifest,
     'canUpdateAllSettings' | 'permissionFlagUniversalIdentifiers'

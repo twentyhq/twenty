@@ -4,15 +4,15 @@ import { isDefined } from 'twenty-shared/utils';
 import { fromPermissionFlagToUniversalFlatRolePermissionFlag } from 'src/engine/core-modules/application/application-manifest/converters/from-permission-flag-to-universal-flat-role-permission-flag.util';
 import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-records-permissions.util';
 import { fromRoleManifestToUniversalFlatRole } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-role.util';
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
+import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-universal-flat-entity-by-universal-identifiers-maps-or-throw.util';
 import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
-import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
-import { type ROLE_DOCUMENT_METADATA_NAMES } from 'src/engine/metadata-modules/role/constants/role-document-metadata-names.constant';
+import { ROLE_DOCUMENT_METADATA_NAMES } from 'src/engine/metadata-modules/role/constants/role-document-metadata-names.constant';
 import { removeDisabledOperationsFromRowLevelPermissionRule } from 'src/engine/metadata-modules/row-level-permission-predicate/utils/remove-disabled-operations-from-row-level-permission-rule.util';
 import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
+import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 
 type RoleDocumentFlatEntityMapsKey = MetadataToFlatEntityMapsKey<
   (typeof ROLE_DOCUMENT_METADATA_NAMES)[number]
@@ -46,8 +46,8 @@ const findRoleUniversalFlatEntityMaps = ({
   flatRole,
   flatEntityMaps,
 }: {
-  flatRole: FlatRole | undefined;
-  flatEntityMaps: Pick<AllFlatEntityMaps, RoleDocumentFlatEntityMapsKey>;
+  flatRole: UniversalFlatRole | undefined;
+  flatEntityMaps: RoleDocumentUniversalFlatEntityMaps;
 }): RoleDocumentUniversalFlatEntityMaps => {
   return {
     flatRoleMaps: toUniversalFlatEntityMaps(
@@ -105,7 +105,7 @@ const getStoredEntities = <TStoredEntity>(storedFlatEntityMaps: {
 }): TStoredEntity[] =>
   Object.values(storedFlatEntityMaps.byUniversalIdentifier).filter(isDefined);
 
-// A stored row keeps its identifier, owner and creation date, so only what the document changes is migrated
+// Without this, every stored row would be deleted and recreated on each save
 const withStoredIdentity = <TUniversalFlatEntity extends StoredIdentity>({
   universalFlatEntities,
   storedEntities,
@@ -155,9 +155,9 @@ export const buildRoleDocumentFromToFlatEntityMaps = ({
   now,
 }: {
   roleManifest: RoleManifest;
-  existingFlatRole: FlatRole | undefined;
+  existingFlatRole: UniversalFlatRole | undefined;
   flatEntityMaps: Pick<
-    AllFlatEntityMaps,
+    AllUniversalFlatEntityMaps,
     RoleDocumentFlatEntityMapsKey | 'flatObjectMetadataMaps'
   >;
   workspaceCustomApplicationUniversalIdentifier: string;
@@ -324,7 +324,7 @@ export const buildRoleDocumentFromToFlatEntityMaps = ({
   };
 
   return Object.fromEntries(
-    (Object.keys(to) as RoleDocumentFlatEntityMapsKey[]).map(
+    ROLE_DOCUMENT_METADATA_NAMES.map(getMetadataFlatEntityMapsKey).map(
       (flatEntityMapsKey) => [
         flatEntityMapsKey,
         { from: from[flatEntityMapsKey], to: to[flatEntityMapsKey] },
