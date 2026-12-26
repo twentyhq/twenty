@@ -90,7 +90,7 @@ export class AgentTriggerRunnerService
   }: {
     workspaceId: string;
     agent: Pick<TriggeredRun['agent'], 'id' | 'applicationId'>;
-    trigger: AgentTrigger;
+    trigger: Pick<AgentTrigger, 'id' | 'conversation'>;
   }): Promise<{ threadId: string; isCreated: boolean }> {
     const buildThreadId = (threadKey: string) =>
       buildAgentRunThreadId({
