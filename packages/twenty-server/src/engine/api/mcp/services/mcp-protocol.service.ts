@@ -93,6 +93,7 @@ import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/cons
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
 import { handleException } from 'src/engine/utils/global-exception-handler.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
 const READ_ONLY_TOOL_ANNOTATIONS = getMcpToolAnnotations({ isReadOnly: true });
 
@@ -109,6 +110,7 @@ export class McpProtocolService {
     private readonly mcpAppService: McpAppService,
     private readonly mcpSkillService: McpSkillService,
     private readonly accessPolicyService: AccessPolicyService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   private async buildActorMetadata(
@@ -237,6 +239,7 @@ export class McpProtocolService {
       [LIST_SKILLS_TOOL_NAME]: {
         ...createListSkillsTool({
           skillService: this.skillService,
+          applicationAccessService: this.applicationAccessService,
           context: toolContext,
           canReadInactiveSkills: async () => {
             const { status } =

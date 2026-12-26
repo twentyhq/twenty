@@ -28,11 +28,25 @@ describe('parseAircallCall', () => {
       hasRecording: true,
       externalNumber: '+1 800-123-4567',
       externalName: 'Gary Jennings',
+      externalFirstName: 'Gary',
+      externalLastName: 'Jennings',
       lineNumber: '+33 1 76 11 11 11',
       lineName: 'French Office',
       teammateName: 'John Doe',
       teammateEmail: 'john.doe@acme.com',
     });
+  });
+
+  it('should read an id and times that Aircall sends as text', () => {
+    expect(
+      parseAircallCall({
+        ...CALL,
+        id: '812',
+        started_at: '1584998199',
+        answered_at: '1584998205',
+        ended_at: '1584998210',
+      }),
+    ).toEqual(parseAircallCall(CALL));
   });
 
   it('should read an anonymous missed call with a voicemail that nobody took', () => {
@@ -52,6 +66,8 @@ describe('parseAircallCall', () => {
       hasVoicemail: true,
       externalNumber: null,
       externalName: null,
+      externalFirstName: null,
+      externalLastName: null,
       teammateName: null,
       teammateEmail: null,
     });

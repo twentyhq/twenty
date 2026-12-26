@@ -6,7 +6,7 @@ import { WorkspaceIteratorService } from 'src/database/commands/command-runners/
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
 import { buildApplicationGrantRoleFromToFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
-import { fromFlatRoleToGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-grant-role-permissions.util';
+import { fromFlatRoleToRolePermissionGrants } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-role-permission-grants.util';
 import { findApplicationGrantRoleFlatRoleTarget } from 'src/database/commands/upgrade-version-command/2-57/utils/find-application-grant-role-flat-role-target.util';
 import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -144,7 +144,7 @@ export class BackfillApplicationGrantRolesCommand extends ProvisionedWorkspaceCo
                 workspaceCustomApplicationUniversalIdentifier:
                   workspaceCustomFlatApplication.universalIdentifier,
                 flatEntityMaps,
-                grantPermissions: fromFlatRoleToGrantRolePermissions({
+                grantPermissions: fromFlatRoleToRolePermissionGrants({
                   flatRole: requestedFlatRole,
                   ...flatEntityMaps,
                 }),

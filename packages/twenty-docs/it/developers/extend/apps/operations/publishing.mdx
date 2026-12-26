@@ -133,7 +133,7 @@ Il valore è un [intervallo semver](https://github.com/npm/node-semver#ranges) s
 * Se `engines.twenty` è impostato e la versione del server di destinazione non soddisfa l'intervallo, il deploy (caricamento del tarball) o l'installazione vengono rifiutati con un errore `SERVER_VERSION_INCOMPATIBLE` e un messaggio che indica sia l'intervallo richiesto sia la versione effettiva del server.
 * Se `engines.twenty` **non è impostato**, non viene eseguito alcun controllo della versione e l'app è accettata su qualsiasi versione del server (retrocompatibile con le app esistenti). Un valore vuoto viene rifiutato come intervallo non valido.
 * Il marketplace non elenca un'app la cui versione più recente dichiara un intervallo `engines.twenty` che il server non soddisfa, oppure un intervallo non valido. L'app rimane registrata e visibile nel pannello di amministrazione.
-* Se sul server non è configurata `APP_VERSION`, il controllo viene ignorato.
+* La versione del server è quella raggiunta dal relativo aggiornamento completato, non la variabile `APP_VERSION`. Se il server non riesce a determinarla, il controllo non riesce con un errore `INVALID_SERVER_VERSION` anziché essere ignorato.
 
 <Note>
   Il server è l'autorità di controllo — convalida `engines.twenty` sia durante il

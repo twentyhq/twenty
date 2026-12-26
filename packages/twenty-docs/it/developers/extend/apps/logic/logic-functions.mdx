@@ -808,6 +808,45 @@ export default defineLogicFunction({
 });
 ```
 
+##### Limitare chi può richiamare una funzione
+
+Elenca i flag di autorizzazione in `requiredPermissionFlagUniversalIdentifiers` per decidere quali ruoli possono richiamare una funzione. Usa i flag di sistema (`SystemPermissionFlag`) o i flag dichiarati dalla tua app con [`definePermissionFlag()`](/it/developers/extend/apps/config/roles). Il ruolo del chiamante deve concedere ogni flag nell'elenco:
+
+```ts src/permission-flags/use-web-search.permission-flag.ts
+import { definePermissionFlag } from 'twenty-sdk/define';
+
+export const USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER =
+  '6f0b8d2e-3c41-4a7e-9b55-1d2f3a4b5c6d';
+
+export default definePermissionFlag({
+  universalIdentifier: USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  key: 'USE_WEB_SEARCH',
+  label: 'Web Search',
+  description: 'Search the web, as an AI tool or a workflow step',
+  permissionType: 'tool',
+});
+```
+
+```ts src/logic-functions/web-search.function.ts
+import { defineLogicFunction } from 'twenty-sdk/define';
+
+import { USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from 'src/permission-flags/use-web-search.permission-flag';
+
+export default defineLogicFunction({
+  // ...
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
+  toolTriggerSettings: {},
+});
+```
+
+* Il controllo riguarda le chiamate dalla chat AI, dagli agenti, da MCP e dalle route server che richiedono l'autenticazione. Un passaggio di un workflow che esegue la funzione viene controllato quando viene eseguito, in base a chi rappresenta l'esecuzione: il membro che ha avviato un'esecuzione manuale, il creatore del workflow per un'esecuzione automatica o l'app stessa per un workflow distribuito dalla tua app.
+* Le esecuzioni avviate da un trigger (cron, eventi del database, route pubbliche) e le chiamate effettuate con il token della tua app non vengono controllate.
+* Una funzione senza flag può essere richiamata da ogni ruolo che può usare la tua app; vedi [app autorizzate](/it/developers/extend/apps/config/roles).
+* Un agente AI ottiene la funzione come strumento solo quando il suo ruolo consente la tua app e concede i flag.
+* Richiede `"engines": { "twenty": ">=2.76.0" }`.
+
 ##### Rendering di una chiamata dello strumento con un componente front
 
 Per impostazione predefinita, una chiamata dello strumento viene visualizzata nella chat AI come riga del passaggio: il nome dello strumento e un indicatore di caricamento finché non restituisce un risultato. Imposta `toolTriggerSettings.frontComponentUniversalIdentifier` su uno dei tuoi [componenti front](/it/developers/extend/apps/layout/front-components) e la chat eseguirà invece il rendering di quel componente in linea, per ogni chiamata a questo strumento.

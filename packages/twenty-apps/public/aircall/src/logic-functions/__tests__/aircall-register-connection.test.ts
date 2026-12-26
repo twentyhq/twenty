@@ -31,8 +31,27 @@ describe('aircallRegisterConnectionHandler', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
+  });
+
+  it('should start importing the calls of the last 30 days', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_584_998_210_500);
+
+    await register();
+
+    expect(fakeLogicFunctionSdk.jobs).toEqual([
+      {
+        payload: {
+          connectedAccountId: CONNECTION_ID,
+          fromUnixSeconds: 1_582_406_210,
+          toUnixSeconds: 1_584_998_210,
+          page: 1,
+        },
+        jobId: `aircall-past-calls-${CONNECTION_ID}-1584998210-1`,
+      },
+    ]);
   });
 
   it('should ask for a retry when Aircall fails', async () => {
@@ -42,6 +61,7 @@ describe('aircallRegisterConnectionHandler', () => {
       RetryableLogicFunctionError,
     );
     expect(fakeLogicFunctionSdk.authFailureReports).toEqual([]);
+    expect(fakeLogicFunctionSdk.jobs).toEqual([]);
   });
 
   it('should ask for a new key instead of retrying when Aircall rejects the key', async () => {

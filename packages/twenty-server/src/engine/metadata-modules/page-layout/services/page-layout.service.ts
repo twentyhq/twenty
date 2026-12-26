@@ -20,7 +20,10 @@ import {
   fromUpdatePageLayoutInputToFlatPageLayoutToUpdateOrThrow,
   type UpdatePageLayoutInputWithId,
 } from 'src/engine/metadata-modules/flat-page-layout/utils/from-update-page-layout-input-to-flat-page-layout-to-update-or-throw.util';
-import { reconstructFlatPageLayoutWithTabsAndWidgets } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
+import {
+  reconstructFlatPageLayoutWithTabsAndWidgets,
+  reconstructFlatPageLayoutsWithTabsAndWidgets,
+} from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
 import { CreatePageLayoutInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/create-page-layout.input';
 import { UpdatePageLayoutInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/update-page-layout.input';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
@@ -66,15 +69,11 @@ export class PageLayoutService {
       .filter((layout) => !isDefined(layout.deletedAt))
       .sort(compareFlatPageLayoutsByCreation);
 
-    return activeLayouts.map((layout) =>
-      fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
-        reconstructFlatPageLayoutWithTabsAndWidgets({
-          layout,
-          flatPageLayoutTabMaps,
-          flatPageLayoutWidgetMaps,
-        }),
-      ),
-    );
+    return reconstructFlatPageLayoutsWithTabsAndWidgets({
+      layouts: activeLayouts,
+      flatPageLayoutTabMaps,
+      flatPageLayoutWidgetMaps,
+    }).map(fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto);
   }
 
   async findBy({
@@ -101,15 +100,11 @@ export class PageLayoutService {
       flatPageLayoutMaps,
     });
 
-    return activeLayouts.map((layout) =>
-      fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
-        reconstructFlatPageLayoutWithTabsAndWidgets({
-          layout,
-          flatPageLayoutTabMaps,
-          flatPageLayoutWidgetMaps,
-        }),
-      ),
-    );
+    return reconstructFlatPageLayoutsWithTabsAndWidgets({
+      layouts: activeLayouts,
+      flatPageLayoutTabMaps,
+      flatPageLayoutWidgetMaps,
+    }).map(fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto);
   }
 
   async findManyPaginated({
@@ -141,15 +136,11 @@ export class PageLayoutService {
     });
     return {
       ...page,
-      items: page.items.map((layout) =>
-        fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
-          reconstructFlatPageLayoutWithTabsAndWidgets({
-            layout,
-            flatPageLayoutTabMaps,
-            flatPageLayoutWidgetMaps,
-          }),
-        ),
-      ),
+      items: reconstructFlatPageLayoutsWithTabsAndWidgets({
+        layouts: page.items,
+        flatPageLayoutTabMaps,
+        flatPageLayoutWidgetMaps,
+      }).map(fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto),
       totalCount: activeLayouts.length,
     };
   }

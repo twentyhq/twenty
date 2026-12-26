@@ -494,8 +494,8 @@ your application when nobody did. It never exceeds your application's role, and
 an application without a default role cannot call it.
 
 Without `scope`, the call reads and writes no records. To let it use the
-database, pass a `scope`. It uses its own properties (`canReadAllObjectRecords`,
-`objectPermissions`, `fieldPermissions`), not a role's `recordsPermissions` block.
+database, pass a `scope`. It declares record access in `recordsPermissions`, the
+same block a role uses.
 `canAccessAllApplications` and `applicationPermissions` (per app, by
 `applicationUniversalIdentifier`) pick the apps whose tools it may use:
 
@@ -511,9 +511,11 @@ const { object } = await ai.generate({
     },
   },
   scope: {
-    objectPermissions: [
-      { objectUniversalIdentifier: OPPORTUNITY_UID, canReadObjectRecords: true },
-    ],
+    recordsPermissions: {
+      objects: [
+        { objectUniversalIdentifier: OPPORTUNITY_UID, canReadAllRecords: true },
+      ],
+    },
   },
 });
 ```

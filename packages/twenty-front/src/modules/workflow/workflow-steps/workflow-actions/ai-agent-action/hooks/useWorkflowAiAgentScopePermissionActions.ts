@@ -6,7 +6,7 @@ import { workflowAiAgentPermissionsSelectedObjectIdState } from '@/workflow/work
 import { type WorkflowAiAgentObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermissionChange';
 import { applyWorkflowAiAgentScopeApplicationChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeApplicationChange';
 import { applyWorkflowAiAgentScopeObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeObjectPermissionChange';
-import { applyWorkflowAiAgentScopePermissionFlagChangeOrThrow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChangeOrThrow';
+import { applyWorkflowAiAgentScopePermissionFlagChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChange';
 import { isUndefined } from '@sniptt/guards';
 import { type AiRunScope } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -61,13 +61,13 @@ export const useWorkflowAiAgentScopePermissionActions = ({
   };
 
   const changePermissionFlag = (
-    permissionFlagKey: string,
+    permissionFlagUniversalIdentifier: string,
     isGranted: boolean,
   ) =>
     onScopeChange(
-      applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
+      applyWorkflowAiAgentScopePermissionFlagChange({
         scope,
-        permissionFlagKey,
+        permissionFlagUniversalIdentifier,
         isGranted,
       }),
     );
@@ -91,12 +91,12 @@ export const useWorkflowAiAgentScopePermissionActions = ({
     },
     onDeletePermission: (change: WorkflowAiAgentObjectPermissionChange) =>
       changeObjectPermission(change, false),
-    onAddPermissionFlag: (permissionFlagKey: string) => {
-      changePermissionFlag(permissionFlagKey, true);
+    onAddPermissionFlag: (permissionFlagUniversalIdentifier: string) => {
+      changePermissionFlag(permissionFlagUniversalIdentifier, true);
       closeAddPermission();
     },
-    onDeletePermissionFlag: (permissionFlagKey: string) =>
-      changePermissionFlag(permissionFlagKey, false),
+    onDeletePermissionFlag: (permissionFlagUniversalIdentifier: string) =>
+      changePermissionFlag(permissionFlagUniversalIdentifier, false),
     onAddApplication: (applicationUniversalIdentifier: string) => {
       changeApplication(applicationUniversalIdentifier, true);
       closeAddPermission();

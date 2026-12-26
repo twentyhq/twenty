@@ -1,33 +1,51 @@
-import { TOOL_PERMISSION_FLAGS } from 'twenty-shared/constants';
 import { v4 } from 'uuid';
 
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 
 export const getRoleWithCoreAgentToolFlags = ({
   role,
-  enabledToolFlags,
+  toolFlagUniversalIdentifiers,
+  enabledToolFlagUniversalIdentifiers,
 }: {
   role: RoleWithPartialMembers;
-  enabledToolFlags: string[];
+  toolFlagUniversalIdentifiers: string[];
+  enabledToolFlagUniversalIdentifiers: string[];
 }): RoleWithPartialMembers => {
-  const toolFlags: string[] = [...TOOL_PERMISSION_FLAGS];
   const permissionFlags = role.permissionFlags ?? [];
 
   return {
     ...role,
     canAccessAllTools:
       role.canAccessAllTools &&
-      toolFlags.every((toolFlag) => enabledToolFlags.includes(toolFlag)),
+      toolFlagUniversalIdentifiers.every((toolFlagUniversalIdentifier) =>
+        enabledToolFlagUniversalIdentifiers.includes(
+          toolFlagUniversalIdentifier,
+        ),
+      ),
     permissionFlags: [
       ...permissionFlags.filter(
-        ({ flag }) =>
-          !toolFlags.includes(flag) || enabledToolFlags.includes(flag),
+        ({ permissionFlagUniversalIdentifier }) =>
+          !toolFlagUniversalIdentifiers.includes(
+            permissionFlagUniversalIdentifier,
+          ) ||
+          enabledToolFlagUniversalIdentifiers.includes(
+            permissionFlagUniversalIdentifier,
+          ),
       ),
-      ...enabledToolFlags
+      ...enabledToolFlagUniversalIdentifiers
         .filter(
-          (toolFlag) => !permissionFlags.some(({ flag }) => flag === toolFlag),
+          (toolFlagUniversalIdentifier) =>
+            !permissionFlags.some(
+              ({ permissionFlagUniversalIdentifier }) =>
+                permissionFlagUniversalIdentifier ===
+                toolFlagUniversalIdentifier,
+            ),
         )
-        .map((toolFlag) => ({ id: v4(), flag: toolFlag, roleId: role.id })),
+        .map((toolFlagUniversalIdentifier) => ({
+          id: v4(),
+          permissionFlagUniversalIdentifier: toolFlagUniversalIdentifier,
+          roleId: role.id,
+        })),
     ],
   };
 };
