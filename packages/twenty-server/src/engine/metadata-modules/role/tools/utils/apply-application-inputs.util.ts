@@ -15,8 +15,8 @@ export const applyApplicationInputs = ({
   applicationInputs: SaveRoleApplicationInput[];
   storedApplications: ApplicationPermissionGrant[];
   canAccessAllApplications: boolean;
-  nameResolver: RoleInputNameResolver;
-  problems: RoleInputProblems;
+  nameResolver: Pick<RoleInputNameResolver, 'findApplication'>;
+  problems: Pick<RoleInputProblems, 'reportRepeated'>;
 }): ApplicationPermissionGrant[] => {
   const applicationByIdentifier = new Map(
     storedApplications.map((applicationPermission) => [
@@ -26,10 +26,10 @@ export const applyApplicationInputs = ({
   );
 
   applicationInputs.forEach((application, index) => {
-    const applicationUniversalIdentifier = nameResolver.findApplication(
-      `applications[${index}].applicationName`,
-      application.applicationName,
-    )?.universalIdentifier;
+    const applicationUniversalIdentifier = nameResolver.findApplication({
+      path: `applications[${index}].applicationName`,
+      name: application.applicationName,
+    })?.universalIdentifier;
 
     if (!isDefined(applicationUniversalIdentifier)) {
       return;
@@ -57,10 +57,10 @@ export const applyApplicationInputs = ({
           : canAccessApplication),
     });
   });
-  problems.reportRepeated(
-    'applications',
-    applicationInputs.map(({ applicationName }) => applicationName),
-  );
+  problems.reportRepeated({
+    path: 'applications',
+    names: applicationInputs.map(({ applicationName }) => applicationName),
+  });
 
   return [...applicationByIdentifier.values()];
 };

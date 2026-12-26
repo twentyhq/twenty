@@ -322,7 +322,10 @@ export class ToolRegistryService {
     const suggestionsByToolName: Record<string, string[]> = {};
 
     for (const toolName of toolNames) {
-      const similarToolNames = findSimilarNames(toolName, candidateToolNames);
+      const similarToolNames = findSimilarNames({
+        name: toolName,
+        candidateNames: candidateToolNames,
+      });
 
       if (similarToolNames.length > 0) {
         suggestionsByToolName[toolName] = similarToolNames;
@@ -379,10 +382,10 @@ export class ToolRegistryService {
             };
           }
 
-          const similarToolNames = findSimilarNames(
-            toolName,
-            index.map((indexEntry) => indexEntry.name),
-          );
+          const similarToolNames = findSimilarNames({
+            name: toolName,
+            candidateNames: index.map((indexEntry) => indexEntry.name),
+          });
           const suggestionHint =
             similarToolNames.length > 0
               ? ` Did you mean: ${similarToolNames.join(', ')}?`

@@ -84,6 +84,18 @@ describe('MCP role tools (integration)', () => {
     ]);
   });
 
+  it('should point a tool that replaced part of a role to save_role', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'set_permission_flags',
+      toolArguments: { roleId: 'any', permissionFlagKeys: [] },
+    });
+
+    expect(output).toMatchObject({
+      success: false,
+      error: expect.stringContaining('call save_role with its id'),
+    });
+  });
+
   it('should create a role, change parts of it, and delete it', async () => {
     const created = await executeToolThroughMcp<RoleDetails>({
       toolName: 'save_role',

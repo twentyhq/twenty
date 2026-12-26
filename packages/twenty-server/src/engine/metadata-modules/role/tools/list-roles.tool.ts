@@ -89,9 +89,9 @@ export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
       ]);
 
       return toRoleAssignments({
-        workspaceMembers: workspaceMembers ?? [],
-        agents: agents ?? [],
-        apiKeys: apiKeys ?? [],
+        workspaceMembers,
+        agents,
+        apiKeys,
       });
     };
 

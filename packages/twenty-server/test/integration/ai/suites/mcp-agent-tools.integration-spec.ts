@@ -10,7 +10,11 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 
 const AGENT_WRITE_TOOL_NAMES = ['create_agent', 'update_agent', 'delete_agent'];
 
-const AGENT_TOOL_NAMES = ['list_agents', ...AGENT_WRITE_TOOL_NAMES];
+const AGENT_TOOL_NAMES = [
+  'list_agents',
+  ...AGENT_WRITE_TOOL_NAMES,
+  'run_agent',
+];
 
 type AgentSummary = {
   id: string;
@@ -211,15 +215,26 @@ describe('MCP agent tools (integration)', () => {
     expect(created.error).toContain('cron');
   });
 
+  it('refuses to run an agent that does not exist', async () => {
+    const run = await executeTool('run_agent', {
+      agentId: randomUUID(),
+      input: 'Summarise the open deals.',
+    });
+
+    expect(run.success).toBe(false);
+    expect(run.error).toContain('not found');
+  });
+
   // The member's canAccessAllTools grants AI but not AI_SETTINGS, a settings flag
   describe('for a member without AI_SETTINGS', () => {
-    it('should list only list_agents in the agent category', async () => {
+    it('should list only the agent tools that change no agent', async () => {
       const catalog = await getMcpToolCatalog({
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
       });
 
       expect(catalog[ToolCategory.AGENT]?.map(({ name }) => name)).toEqual([
         'list_agents',
+        'run_agent',
       ]);
     });
 

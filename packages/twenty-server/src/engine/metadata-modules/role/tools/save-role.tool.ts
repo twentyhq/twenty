@@ -80,14 +80,13 @@ export class SaveRoleTool extends BaseTool<typeof saveRoleInputSchema> {
 
     const { flatRoles, toDetails } =
       await this.roleToolDocumentService.load(workspaceId);
-    const savedFlatRole = flatRoles.find(({ id }) => id === savedRole.id);
 
     return {
       success: true,
       message: `Role "${savedRole.label}" ${isDefined(input.id) ? 'updated' : 'created'}`,
-      result: isDefined(savedFlatRole)
-        ? toDetails(savedFlatRole)
-        : { id: savedRole.id, label: savedRole.label },
+      result: toDetails(
+        this.findFlatRoleOrThrow({ id: savedRole.id, flatRoles }),
+      ),
     };
   }
 
@@ -95,7 +94,7 @@ export class SaveRoleTool extends BaseTool<typeof saveRoleInputSchema> {
     input: { id, label },
     documents: { flatRoles, toManifest },
   }: {
-    input: SaveRoleInput;
+    input: Pick<SaveRoleInput, 'id' | 'label'>;
     documents: RoleToolDocuments;
   }): RoleManifest {
     const flatRoleWithLabel = flatRoles.find((role) => role.label === label);

@@ -17,10 +17,13 @@ const getCommonPrefixLength = (left: string, right: string): number => {
   return index;
 };
 
-export const findSimilarNames = (
-  name: string,
-  candidateNames: string[],
-): string[] =>
+export const findSimilarNames = ({
+  name,
+  candidateNames,
+}: {
+  name: string;
+  candidateNames: string[];
+}): string[] =>
   candidateNames
     .filter(
       (candidate) =>

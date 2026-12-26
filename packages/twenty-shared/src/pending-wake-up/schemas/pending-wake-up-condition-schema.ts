@@ -15,4 +15,5 @@ export const pendingWakeUpConditionSchema = z.discriminatedUnion('type', [
     threadId: z.string(),
     toolCallId: z.string().optional(),
   }),
+  z.object({ type: z.literal('RUN'), runId: z.string() }),
 ]);

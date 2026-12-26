@@ -29,8 +29,8 @@ export const buildRuleManifestFromRuleInput = ({
   flatObjectMetadata: FlatObjectMetadata;
   flatWorkspaceMemberObjectMetadata: FlatObjectMetadata;
   flatObjectMetadataMaps: AllFlatEntityMaps['flatObjectMetadataMaps'];
-  nameResolver: RoleInputNameResolver;
-  problems: RoleInputProblems;
+  nameResolver: Pick<RoleInputNameResolver, 'findField'>;
+  problems: Pick<RoleInputProblems, 'report'>;
 }): RowLevelRecordsPermissionsManifest => {
   const {
     id,
@@ -43,28 +43,31 @@ export const buildRuleManifestFromRuleInput = ({
   const objectUniversalIdentifier = flatObjectMetadata.universalIdentifier;
 
   if (isDefined(id) && !storedRuleIds.includes(id)) {
-    problems.report(
-      `${path}.id`,
-      `this role has no rule ${id} on ${flatObjectMetadata.nameSingular}. ${
+    problems.report({
+      path: `${path}.id`,
+      problem: `this role has no rule ${id} on ${flatObjectMetadata.nameSingular}. ${
         isNonEmptyArray(storedRuleIds)
           ? `Its rules: ${storedRuleIds.join(', ')}.`
           : 'It has none.'
       } Leave id out to add a rule.`,
-    );
+    });
   }
 
   if (!Object.values(operations).some((isGranted) => isGranted === true)) {
-    problems.report(
+    problems.report({
       path,
-      'the rule gives no access. Set at least canReadRecords to true.',
-    );
+      problem: 'the rule gives no access. Set at least canReadRecords to true.',
+    });
   }
 
   const identifierByGroupId = new Map<string, string>();
-  const findGroupIdentifier = (
-    groupPath: string,
-    groupId: string | null | undefined,
-  ): string | null => {
+  const findGroupIdentifier = ({
+    path: groupReferencePath,
+    groupId,
+  }: {
+    path: string;
+    groupId: string | null | undefined;
+  }): string | null => {
     if (!isDefined(groupId)) {
       return null;
     }
@@ -72,10 +75,10 @@ export const buildRuleManifestFromRuleInput = ({
     const groupIdentifier = identifierByGroupId.get(groupId);
 
     if (!isDefined(groupIdentifier)) {
-      problems.report(
-        groupPath,
-        `no group "${groupId}" is listed before it in predicateGroups of this rule.`,
-      );
+      problems.report({
+        path: groupReferencePath,
+        problem: `no group "${groupId}" is listed before it in predicateGroups of this rule.`,
+      });
     }
 
     return groupIdentifier ?? null;
@@ -83,17 +86,17 @@ export const buildRuleManifestFromRuleInput = ({
 
   const groupManifests = predicateGroups.map((group, index) => {
     const groupPath = `${path}.predicateGroups[${index}]`;
-    const parentPredicateGroupUniversalIdentifier = findGroupIdentifier(
-      `${groupPath}.parentPredicateGroupId`,
-      group.parentPredicateGroupId,
-    );
+    const parentPredicateGroupUniversalIdentifier = findGroupIdentifier({
+      path: `${groupPath}.parentPredicateGroupId`,
+      groupId: group.parentPredicateGroupId,
+    });
     const groupUniversalIdentifier = v4();
 
     if (identifierByGroupId.has(group.id)) {
-      problems.report(
-        `${groupPath}.id`,
-        `"${group.id}" is used by more than one group.`,
-      );
+      problems.report({
+        path: `${groupPath}.id`,
+        problem: `"${group.id}" is used by more than one group.`,
+      });
     }
     identifierByGroupId.set(group.id, groupUniversalIdentifier);
 
@@ -118,91 +121,97 @@ export const buildRuleManifestFromRuleInput = ({
 
   const predicateManifests = predicates.flatMap((predicate, index) => {
     const predicatePath = `${path}.predicates[${index}]`;
-    const findFieldIdentifier = (
+    const findFieldIdentifier = ({
+      property,
+      object,
+    }: {
       property:
         | 'fieldName'
         | 'workspaceMemberFieldName'
-        | 'workspaceMemberRelationFilterFieldName',
-      object: FlatObjectMetadata | undefined,
-    ): string | null => {
+        | 'workspaceMemberRelationFilterFieldName';
+      object: FlatObjectMetadata | undefined;
+    }): string | null => {
       const fieldName = predicate[property];
 
       return isDefined(fieldName) && isDefined(object)
-        ? (nameResolver.findField(
-            `${predicatePath}.${property}`,
+        ? (nameResolver.findField({
+            path: `${predicatePath}.${property}`,
             fieldName,
-            object,
-          )?.universalIdentifier ?? null)
+            flatObjectMetadata: object,
+          })?.universalIdentifier ?? null)
         : null;
     };
-    const findRelation = (
-      property: 'relationFieldName' | 'workspaceMemberRelationFieldName',
-      object: FlatObjectMetadata,
-    ) => {
+    const findRelation = ({
+      property,
+      object,
+    }: {
+      property: 'relationFieldName' | 'workspaceMemberRelationFieldName';
+      object: FlatObjectMetadata;
+    }) => {
       const relationFieldName = predicate[property];
 
       if (!isDefined(relationFieldName)) {
         return { relatedObject: object };
       }
 
-      const relationField = nameResolver.findField(
-        `${predicatePath}.${property}`,
-        relationFieldName,
-        object,
-      );
+      const relationField = nameResolver.findField({
+        path: `${predicatePath}.${property}`,
+        fieldName: relationFieldName,
+        flatObjectMetadata: object,
+      });
       const relatedObject = findRelatedObject(relationField);
 
       if (isDefined(relationField) && !isDefined(relatedObject)) {
-        problems.report(
-          `${predicatePath}.${property}`,
-          `"${relationFieldName}" is not a relation to one object.`,
-        );
+        problems.report({
+          path: `${predicatePath}.${property}`,
+          problem: `"${relationFieldName}" is not a relation to one object.`,
+        });
       }
 
       return { relationField, relatedObject };
     };
 
-    const { relationField, relatedObject } = findRelation(
-      'relationFieldName',
-      flatObjectMetadata,
-    );
+    const { relationField, relatedObject } = findRelation({
+      property: 'relationFieldName',
+      object: flatObjectMetadata,
+    });
     const {
       relationField: workspaceMemberRelationField,
       relatedObject: workspaceMemberRelatedObject,
-    } = findRelation(
-      'workspaceMemberRelationFieldName',
-      flatWorkspaceMemberObjectMetadata,
-    );
-    const fieldUniversalIdentifier = findFieldIdentifier(
-      'fieldName',
-      relatedObject,
-    );
+    } = findRelation({
+      property: 'workspaceMemberRelationFieldName',
+      object: flatWorkspaceMemberObjectMetadata,
+    });
+    const fieldUniversalIdentifier = findFieldIdentifier({
+      property: 'fieldName',
+      object: relatedObject,
+    });
     const manifest = {
       universalIdentifier: v4(),
       objectUniversalIdentifier,
       rowLevelPermissionRuleUniversalIdentifier: universalIdentifier,
-      predicateGroupUniversalIdentifier: findGroupIdentifier(
-        `${predicatePath}.predicateGroupId`,
-        predicate.predicateGroupId,
-      ),
+      predicateGroupUniversalIdentifier: findGroupIdentifier({
+        path: `${predicatePath}.predicateGroupId`,
+        groupId: predicate.predicateGroupId,
+      }),
       relationFieldUniversalIdentifier:
         relationField?.universalIdentifier ?? null,
       operand: predicate.operand,
       value: predicate.value ?? null,
       subFieldName: predicate.subFieldName ?? null,
-      workspaceMemberFieldUniversalIdentifier: findFieldIdentifier(
-        'workspaceMemberFieldName',
-        workspaceMemberRelatedObject,
-      ),
+      workspaceMemberFieldUniversalIdentifier: findFieldIdentifier({
+        property: 'workspaceMemberFieldName',
+        object: workspaceMemberRelatedObject,
+      }),
       workspaceMemberSubFieldName:
         predicate.workspaceMemberSubFieldName ?? null,
       workspaceMemberRelationFieldUniversalIdentifier:
         workspaceMemberRelationField?.universalIdentifier ?? null,
       workspaceMemberRelationFilterFieldUniversalIdentifier:
-        findFieldIdentifier(
-          'workspaceMemberRelationFilterFieldName',
-          workspaceMemberRelatedObject,
-        ),
+        findFieldIdentifier({
+          property: 'workspaceMemberRelationFilterFieldName',
+          object: workspaceMemberRelatedObject,
+        }),
       workspaceMemberRelationFilterValues:
         predicate.workspaceMemberRelationFilterValues ?? null,
       position: index,
@@ -217,11 +226,11 @@ export const buildRuleManifestFromRuleInput = ({
   const uneditableFields: string[] = [];
 
   fields.forEach(({ fieldName, access }, index) => {
-    const flatFieldMetadata = nameResolver.findField(
-      `${path}.fields[${index}].fieldName`,
+    const flatFieldMetadata = nameResolver.findField({
+      path: `${path}.fields[${index}].fieldName`,
       fieldName,
       flatObjectMetadata,
-    );
+    });
 
     if (!isDefined(flatFieldMetadata) || access === 'FULL') {
       return;
@@ -247,28 +256,30 @@ export const buildRuleManifestFromRuleInput = ({
     ...ruleOperations
   } = ruleManifest;
 
+  const rootConditions = {
+    predicates: rootPredicates,
+    predicateGroups: rootPredicateGroups,
+  };
+  const ruleAccess = { ...ruleOperations, unreadableFields, uneditableFields };
+
   // A rule's field restrictions are stored on its first group, so the group has to hold every condition
   const needsWrappingGroup =
     isNonEmptyArray(uneditableFields) &&
     (isNonEmptyArray(rootPredicates) || rootPredicateGroups.length !== 1);
 
+  if (!needsWrappingGroup) {
+    return { ...ruleAccess, ...rootConditions };
+  }
+
   return {
-    ...ruleOperations,
-    ...(needsWrappingGroup
-      ? {
-          predicateGroups: [
-            {
-              universalIdentifier: v4(),
-              logicalOperator:
-                RowLevelPermissionPredicateGroupLogicalOperator.AND,
-              position: 0,
-              predicates: rootPredicates,
-              predicateGroups: rootPredicateGroups,
-            },
-          ],
-        }
-      : { predicates: rootPredicates, predicateGroups: rootPredicateGroups }),
-    unreadableFields,
-    uneditableFields,
+    ...ruleAccess,
+    predicateGroups: [
+      {
+        universalIdentifier: v4(),
+        logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator.AND,
+        position: 0,
+        ...rootConditions,
+      },
+    ],
   };
 };

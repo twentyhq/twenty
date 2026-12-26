@@ -91,9 +91,7 @@ export const toRoleDetails = ({
             predicate.relationFieldUniversalIdentifier,
           ),
           operand: predicate.operand,
-          value: predicate.value as NonNullable<
-            NonNullable<SaveRoleInput['objects']>[number]['rules']
-          >[number]['predicates'][number]['value'],
+          value: predicate.value,
           subFieldName: predicate.subFieldName,
           workspaceMemberFieldName: findFieldName(
             predicate.workspaceMemberFieldUniversalIdentifier,
