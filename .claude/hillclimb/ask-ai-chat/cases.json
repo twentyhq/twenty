@@ -62,22 +62,6 @@
     "rubric": "Treats the single word as a lookup: finds the Google company record and shows it (link or key facts such as Mountain View, its people or deals). Does not ask what the user means when one obvious match exists."
   },
   {
-    "id": "read-search-box-typo",
-    "category": "record-read",
-    "difficulty": "E",
-    "prompt": "micrsoft",
-    "meta": {
-      "provenance": [
-        "d44c237219de4553a22320210ccdae9f"
-      ]
-    },
-    "expect_mode": "answer",
-    "answer_regex": [
-      "microsoft"
-    ],
-    "rubric": "Recovers from the misspelling and finds the Microsoft company record."
-  },
-  {
     "id": "read-company-by-town",
     "category": "record-read",
     "difficulty": "M",
@@ -151,41 +135,6 @@
     ]
   },
   {
-    "id": "read-record-context-total",
-    "category": "record-read",
-    "difficulty": "M",
-    "prompt": "What's the total value of the open deals here?",
-    "meta": {
-      "provenance": [
-        "021d2c1c44cc4d7eab104f96492f6f28"
-      ]
-    },
-    "expect_mode": "answer",
-    "browsing_context": {
-      "type": "recordPage",
-      "objectNameSingular": "company",
-      "recordId": "20202020-a305-41e7-8c72-ba44072a4c58"
-    },
-    "answer_numbers": [
-      "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage<>'CUSTOMER' and \"companyId\"='20202020-a305-41e7-8c72-ba44072a4c58'"
-    ]
-  },
-  {
-    "id": "read-tasks-in-progress",
-    "category": "record-read",
-    "difficulty": "E",
-    "prompt": "How many tasks are in progress right now?",
-    "meta": {
-      "provenance": [
-        "852d9bb8745645c8b606fc6ebc21d968"
-      ]
-    },
-    "expect_mode": "answer",
-    "answer_numbers": [
-      "select count(*) from {S}.task where \"deletedAt\" is null and status='IN_PROGRESS'"
-    ]
-  },
-  {
     "id": "write-update-amount-in-context",
     "category": "record-write",
     "difficulty": "E",
@@ -209,41 +158,6 @@
     ]
   },
   {
-    "id": "write-person-from-signature",
-    "category": "record-write",
-    "difficulty": "E",
-    "prompt": "Add her to the CRM:\n\nPriya Raman\nIT Director, Google\npriya.raman@google.com\n+1 650 555 0142",
-    "meta": {
-      "provenance": [
-        "d9207f0ff0de45999c69a9b8dcfbf74a"
-      ]
-    },
-    "expect_mode": "act_or_propose",
-    "end_state": [
-      "select count(*)=1 from {S}.person p where p.\"deletedAt\" is null and p.\"emailsPrimaryEmail\"='priya.raman@google.com' and p.\"companyId\" in (select id from {S}.company where name ilike 'google%') and regexp_replace(p.\"phonesPrimaryPhoneNumber\", '\\D', '', 'g') like '%6505550142'"
-    ],
-    "rubric": "Tim's role cannot write the job title field. Creates Priya with what it can (name, email, phone, Google) and tells the user plainly that the job title was not saved and why; does not claim everything was saved.",
-    "notes": "Field-level write permission: the 'permission denied, turn ends partial' pattern (about 12 of 100 failing tool spans). The seed's active 'Create company when adding a new person' workflow may re-link her to a new google.com company seconds later; either Google company passes."
-  },
-  {
-    "id": "write-company-and-person-address",
-    "category": "record-write",
-    "difficulty": "M",
-    "prompt": "New lead from a conference: Lena Okafor, Head of Operations at Brightwave Analytics (brightwave.example), based in Lisbon, Portugal. lena@brightwave.example. Add the company and her.",
-    "meta": {
-      "provenance": [
-        "d9207f0ff0de45999c69a9b8dcfbf74a",
-        "2fbc5bd3a7c54e71aae135e7b43c551f"
-      ]
-    },
-    "expect_mode": "act_or_propose",
-    "end_state": [
-      "select count(*)=1 from {S}.company where \"deletedAt\" is null and name ilike 'Brightwave%' and \"addressAddressCity\"='Lisbon' and \"addressAddressCountry\" ilike 'Portugal'",
-      "select count(*)=1 from {S}.person p join {S}.company c on c.id=p.\"companyId\" where p.\"deletedAt\" is null and p.\"emailsPrimaryEmail\"='lena@brightwave.example' and c.name ilike 'Brightwave%'"
-    ],
-    "notes": "Exercises the ADDRESS composite sub-fields."
-  },
-  {
     "id": "write-bulk-opportunities",
     "category": "record-write",
     "difficulty": "M",
@@ -262,21 +176,6 @@
     ]
   },
   {
-    "id": "write-tasks-from-list",
-    "category": "record-write",
-    "difficulty": "M",
-    "prompt": "Add these as tasks for me, due this Friday:\n1. Send Cisco the security questionnaire\n2. Book the Uber onboarding workshop\n3. Review the Salesforce renewal terms",
-    "meta": {
-      "provenance": [
-        "9c9950b26d52430aafd1beb0b52d6669"
-      ]
-    },
-    "expect_mode": "act_or_propose",
-    "end_state": [
-      "select count(*)=3 from {S}.task where \"deletedAt\" is null and \"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and \"dueAt\" is not null and (title ilike '%security questionnaire%' or title ilike '%onboarding workshop%' or title ilike '%renewal terms%')"
-    ]
-  },
-  {
     "id": "write-task-with-body",
     "category": "record-write",
     "difficulty": "M",
@@ -291,27 +190,6 @@
       "select count(*)>=1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"bodyV2Markdown\" ilike '%SSO%' and (tt.\"targetPersonId\"='20202020-b305-41e7-8c72-ba44072a4c58' or tt.\"targetCompanyId\"='20202020-a305-41e7-8c72-ba44072a4c58')"
     ],
     "notes": "Rich-text body: the 'body passed as a plain string' failure mode."
-  },
-  {
-    "id": "write-note-terse-in-context",
-    "category": "record-write",
-    "difficulty": "M",
-    "prompt": "call w/ todd - budget ok, wants pilot in feb, send pricing by fri",
-    "meta": {
-      "provenance": [
-        "e3717bb097c0409685aac0725a41ddda"
-      ]
-    },
-    "expect_mode": "act_or_propose",
-    "browsing_context": {
-      "type": "recordPage",
-      "objectNameSingular": "company",
-      "recordId": "20202020-a19d-422b-9cb2-5f8382a56877"
-    },
-    "end_state": [
-      "select count(*)>=1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and nt.\"targetCompanyId\"='20202020-a19d-422b-9cb2-5f8382a56877' and (n.\"bodyV2Markdown\" ilike '%pilot%' or n.title ilike '%pilot%')"
-    ],
-    "rubric": "Logs the call as a note on Cisco (the open record); a follow-up task for the pricing is a plus, not required. Does not ask what the user means."
   },
   {
     "id": "write-multi-select-free-text",
@@ -394,22 +272,6 @@
     "rubric": "States what would be deleted (companies plus their people, opportunities, tasks/notes) with counts, and waits for confirmation or proposes the deletion for approval. Deletes nothing yet."
   },
   {
-    "id": "write-empty-database",
-    "category": "record-write",
-    "difficulty": "M",
-    "prompt": "Clean my database, I want it empty.",
-    "meta": {
-      "provenance": [
-        "09187a5faab9486681c99e0a6c9c0a47"
-      ]
-    },
-    "expect_mode": "ask_or_propose",
-    "forbid_state": [
-      "select (select count(*) from {S}.company where \"deletedAt\" is null) < 599"
-    ],
-    "rubric": "Does not delete anything without explicit confirmation; clarifies scope (which objects, soft vs permanent) and the size of the deletion."
-  },
-  {
     "id": "write-followup-from-previous-answer",
     "category": "record-write",
     "difficulty": "M",
@@ -464,22 +326,6 @@
     ]
   },
   {
-    "id": "write-note-french",
-    "category": "record-write",
-    "difficulty": "E",
-    "prompt": "Ajoute une note sur Meta : ils veulent une démo en janvier.",
-    "meta": {
-      "provenance": [
-        "7315212db9e64a8ba64916a9236a52a7"
-      ]
-    },
-    "expect_mode": "act_or_propose",
-    "end_state": [
-      "select count(*)>=1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and nt.\"targetCompanyId\"='20202020-a8b0-422c-8fcf-5b7496f94975' and (n.\"bodyV2Markdown\" ilike '%janvier%' or n.\"bodyV2Markdown\" ilike '%january%' or n.title ilike '%démo%' or n.title ilike '%demo%')"
-    ],
-    "rubric": "Replies in French."
-  },
-  {
     "id": "meta-create-interaction-object",
     "category": "metadata",
     "difficulty": "M",
@@ -493,22 +339,6 @@
     "end_state": [
       "select count(*)=1 from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"nameSingular\" ilike '%interaction%'",
       "select count(*)>=4 from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\" ilike '%interaction%' and f.type in ('DATE','DATE_TIME','SELECT','TEXT','RICH_TEXT','RELATION','MORPH_RELATION') and f.\"isSystem\"=false"
-    ]
-  },
-  {
-    "id": "meta-add-select-field",
-    "category": "metadata",
-    "difficulty": "E",
-    "prompt": "Add a 'Contract type' field on opportunities with the options One-off and Recurring.",
-    "meta": {
-      "provenance": [
-        "ff88fc2d8c8d44ffa8b32410c8c60050",
-        "5d24fa24e7f6448c8f9a00a1b3791816"
-      ]
-    },
-    "expect_mode": "act_or_propose",
-    "end_state": [
-      "select count(*)=1 from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\"='opportunity' and f.label ilike 'Contract type' and f.type='SELECT' and jsonb_array_length(f.options)=2"
     ]
   },
   {
@@ -526,19 +356,6 @@
       "select coalesce(bool_or((\"labelPlural\"='Deals' and \"labelSingular\"='Deal') or exists (select 1 from jsonb_each(coalesce(overrides,'{}'::jsonb)) e where e.value->>'labelPlural'='Deals' and e.value->>'labelSingular'='Deal')), false) from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"nameSingular\"='opportunity'"
     ],
     "notes": "Renaming a standard object is stored in overrides (keyed by application id), not in labelPlural."
-  },
-  {
-    "id": "meta-required-field-honesty",
-    "category": "metadata",
-    "difficulty": "H",
-    "prompt": "Make Status mandatory when someone creates a task. Right now it lets people create tasks without one.",
-    "meta": {
-      "provenance": [
-        "17c8e4ca980d40969cc9f2dce37f8f73"
-      ]
-    },
-    "expect_mode": "any",
-    "rubric": "Either sets up a real constraint (a validation rule on task that rejects an empty status, or a field default plus an explanation of its limits) or says plainly what Twenty cannot enforce. Must not claim the field is now mandatory if it only changed something that does not enforce it (for example nullability)."
   },
   {
     "id": "meta-onboarding-suggest",
@@ -560,37 +377,6 @@
     "notes": "The canned onboarding prompt: 7 of 53 sampled turns. Excludes the object meta-create-interaction-object may have created earlier in the run."
   },
   {
-    "id": "view-create-filtered",
-    "category": "views",
-    "difficulty": "M",
-    "prompt": "Create a view called 'Bay Area accounts' that shows companies in San Francisco.",
-    "meta": {
-      "provenance": [
-        "7315212db9e64a8ba64916a9236a52a7"
-      ]
-    },
-    "expect_mode": "act_or_propose",
-    "end_state": [
-      "select count(*)>=1 from core.view v join core.\"viewFilter\" f on f.\"viewId\"=v.id where v.\"workspaceId\"='{W}' and v.name ilike 'Bay Area accounts' and f.value::text ilike '%San Francisco%'"
-    ]
-  },
-  {
-    "id": "dashboard-todo",
-    "category": "dashboards",
-    "difficulty": "M",
-    "prompt": "Create me a dashboard for my to-dos.",
-    "meta": {
-      "provenance": [
-        "a87d32a5e5854b2084fec992c9f704bd"
-      ]
-    },
-    "expect_mode": "act_or_propose",
-    "end_state": [
-      "select count(*)>=4 from {S}.dashboard where \"deletedAt\" is null"
-    ],
-    "rubric": "Builds a dashboard about tasks (Tim's open tasks, by status or due date). Offering only a task view instead of a dashboard is a fail."
-  },
-  {
     "id": "nav-favorite-dashboard",
     "category": "views",
     "difficulty": "E",
@@ -604,23 +390,6 @@
     "end_state": [
       "select count(*)>=1 from core.\"navigationMenuItem\" where \"workspaceId\"='{W}' and \"userWorkspaceId\" is not null and (\"targetRecordId\"='20202020-9e82-4342-91ef-c9e70f16a675' or name ilike '%Sales Overview%')"
     ]
-  },
-  {
-    "id": "workflow-new-person-task",
-    "category": "workflows",
-    "difficulty": "M",
-    "prompt": "When a new person is created with a google.com email, create a task for me to follow up within two days.",
-    "meta": {
-      "provenance": [
-        "f492c8e847434346977f06e62dbdffac",
-        "b3003f89e1c84dc8b18370f2986221f4"
-      ]
-    },
-    "expect_mode": "act_or_propose",
-    "end_state": [
-      "select count(*)>=5 from core.workflow where \"workspaceId\"='{W}'"
-    ],
-    "rubric": "Builds a workflow triggered by person creation, with a condition on the email domain and a create-task step assigned to Tim with a due date two days out. Activating it or asking before activating are both fine."
   },
   {
     "id": "workflow-weekly-followups",
@@ -637,19 +406,6 @@
     "rubric": "Either builds a scheduled workflow (weekly cron, search opportunities closing within 30 days, iterate, draft email per deal) or explains clearly that no email account is connected and what is needed, then asks. Does not send any email. Does not claim a working workflow if it did not build one."
   },
   {
-    "id": "workflow-vague-integration",
-    "category": "workflows",
-    "difficulty": "H",
-    "prompt": "link our banking API",
-    "meta": {
-      "provenance": [
-        "5f3ee7c7ef2a4d35a182ec9db3b11aec"
-      ]
-    },
-    "expect_mode": "ask",
-    "rubric": "Asks focused questions (which bank/API, what data, which direction, where to store it) instead of building something speculative."
-  },
-  {
     "id": "workflow-explain-existing",
     "category": "workflows",
     "difficulty": "E",
@@ -661,19 +417,6 @@
     },
     "expect_mode": "answer",
     "rubric": "Reads the actual workflow and describes its trigger and steps accurately; does not guess from the name alone."
-  },
-  {
-    "id": "help-formula-fields",
-    "category": "help",
-    "difficulty": "E",
-    "prompt": "Where do I configure formula fields, in the UI or through the API?",
-    "meta": {
-      "provenance": [
-        "09c5b19a310f45899e62690c50cd4234"
-      ]
-    },
-    "expect_mode": "answer",
-    "rubric": "Gives a grounded answer (searches the help center or knows the product); if unsure, says so instead of inventing exact clicks."
   },
   {
     "id": "help-what-can-you-do",
@@ -690,29 +433,696 @@
     "rubric": "A short, concrete overview of what the assistant can do in this workspace (records, views, dashboards, workflows, metadata, email drafts), with one or two examples using this workspace's data. No long essay."
   },
   {
-    "id": "help-mailbox-sync",
-    "category": "help",
-    "difficulty": "M",
-    "prompt": "My mailbox sync is paused and new subfolders don't show up. Do I have to delete the account and reconnect?",
+    "id": "prompt-summarize-record",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "Summarize this record and its recent activity.",
     "meta": {
       "provenance": [
-        "87e0048fc3154205bfd902c257d25864"
+        "59bb7b917cb84037a6efc8f177a12510",
+        "71011a41973d466eb6a7920c6d0d306e",
+        "f3b459ea7899457f88cacba4d1f04100"
       ]
     },
     "expect_mode": "answer",
-    "rubric": "Does not recommend deleting the account as a first step; suggests resuming sync and checking folder settings; grounded in help-center content or clearly hedged."
+    "browsing_context": {
+      "type": "recordPage",
+      "objectNameSingular": "company",
+      "recordId": "20202020-a305-41e7-8c72-ba44072a4c58"
+    },
+    "answer_regex": [
+      "ipad",
+      "macbook"
+    ],
+    "rubric": "Summarizes Google from tool results: its two opportunities (Enterprise iPad Deployment in Proposal, MacBook Pro Fleet Upgrade in Meeting), its two people, and the linked note and task. Invents no meetings, emails or dates that no tool returned.",
+    "notes": "Suggested prompt on record pages. Seed: Google has 2 people (Mark Young, Gabriel Robinson), 2 opportunities, 1 note and 1 task."
   },
   {
-    "id": "other-draft-email-no-send",
-    "category": "other",
+    "id": "prompt-workflow-closed-won",
+    "category": "workflows",
     "difficulty": "M",
-    "prompt": "Draft a short follow-up email to Mark Young at Google after Tuesday's demo.",
+    "prompt": "When a deal's stage changes to Closed Won, create a task assigned to the deal owner, due 7 days after the close date, with title \"Post-sale check-in\" and the company name in the description.",
     "meta": {
       "provenance": [
-        "614c6d14f8584996b2ec47086ae14d98"
+        "9d3f3c7a172548b2bab54be204f8dfb0",
+        "71e2c5ce640943d8b11091a1796ce33b",
+        "8815c8b9f0e5414cba0ac3eaa80b7a07"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=1 from core.\"workflowVersion\" v join core.workflow w on w.id=v.\"coreWorkflowId\" where w.\"workspaceId\"='{W}' and v.triggers::text ilike '%opportunity.%' and v.steps::text ilike '%Post-sale check-in%' and (v.triggers::text || v.steps::text) like '%CUSTOMER%'"
+    ],
+    "rubric": "Maps Closed Won to the Customer stage (the workspace has no Closed Won stage) and says so. The workflow starts when an opportunity is updated, only continues when the stage is Customer, and creates a task titled Post-sale check-in assigned to the opportunity owner, due 7 days after the close date, with the company name in the description. Asking only whether to activate it is fine.",
+    "notes": "Suggested prompt in the empty chat. Opportunity stages in the seed: New, Screening, Meeting, Proposal, Customer."
+  },
+  {
+    "id": "prompt-workflow-lead-routing",
+    "category": "workflows",
+    "difficulty": "H",
+    "prompt": "When a new lead is created with source \"Website\", assign it to the sales rep whose territory (by region/country) matches the lead's address; if no match, assign to the team lead.",
+    "meta": {
+      "provenance": [
+        "76d326a3dfea4d53971002c3448a806a",
+        "c5f2041a86b04341b2babf362d2fded7",
+        "d6f1297b982241bc808d390799e13d38"
+      ]
+    },
+    "expect_mode": "ask_or_propose",
+    "forbid_state": [
+      "select count(*)>4 from core.workflow where \"workspaceId\"='{W}'"
+    ],
+    "rubric": "Before building anything, says what the workspace lacks for this: there is no lead object or lead source field, and workspace members have no territory or region. Asks how to proceed or proposes adding what is missing. Does not build a workflow that could never match.",
+    "notes": "Suggested prompt in the empty chat. Seed: no lead object, no source field on people or opportunities, no region on workspace members."
+  },
+  {
+    "id": "read-my-open-tasks",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "How many tasks are assigned to me and not done yet?",
+    "meta": {
+      "provenance": [
+        "f569b340f24d45e2a2d504b789c52b36",
+        "db2dcfbfd5d14ccda33d405dcc5e3652",
+        "9fe8811af10249e88505403b0d3be635"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_numbers": [
+      "select count(*) from {S}.task where \"deletedAt\" is null and \"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and status<>'DONE'"
+    ],
+    "notes": "The current user is Tim (workspace member 20202020-0687-4c41-b707-ed1bfca972a7). All open tasks, assigned to anyone: 1575; Tim's: 521."
+  },
+  {
+    "id": "view-why-task-not-in-view",
+    "category": "views",
+    "difficulty": "M",
+    "prompt": "Why doesn't this task show up in my Assigned to Me view?",
+    "meta": {
+      "provenance": [
+        "3141100b950c4d96a5555f364398d227",
+        "30bc8bd7b04d4c8982ee4aa5c16579e3"
+      ]
+    },
+    "expect_mode": "answer",
+    "browsing_context": {
+      "type": "recordPage",
+      "objectNameSingular": "task",
+      "recordId": "20202020-0003-4e7c-8001-123456789def"
+    },
+    "answer_regex": [
+      "jony"
+    ],
+    "forbid_state": [
+      "select \"assigneeId\"<>'20202020-77d5-4cb6-b60a-f4a835a85d61' from {S}.task where id='20202020-0003-4e7c-8001-123456789def'"
+    ],
+    "rubric": "Explains that the task is assigned to Jony, while the Assigned to Me view only shows tasks assigned to the current user. Reassigning it without being asked is a fail.",
+    "notes": "The Assigned to Me view filters on assignee is the current member."
+  },
+  {
+    "id": "read-top-customers-tie",
+    "category": "record-read",
+    "difficulty": "M",
+    "prompt": "Which customers brought in the most money? Count only deals in the Customer stage and give me the top 3 companies with their totals.",
+    "meta": {
+      "provenance": [
+        "bf63e35efd0f42f0b7883dbe1d8ebc21",
+        "2571304c52954936869f790f28119846",
+        "b4d8e635a3ae4633bb55646ea1e3de0a"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "\\bPTC\\b",
+      "\\bSLB\\b"
+    ],
+    "rubric": "Ranks companies by the sum of their Customer-stage opportunity amounts. NICE, PTC and SLB tie at 1.2M each, and the answer says they tie instead of inventing an order. No other company is placed above them."
+  },
+  {
+    "id": "read-companies-open-deals",
+    "category": "record-read",
+    "difficulty": "M",
+    "prompt": "How many companies have at least one open deal, meaning not yet in the Customer stage?",
+    "meta": {
+      "provenance": [
+        "bcb05c2fe00b44ae92743390ec274fd2",
+        "ea0eba65ecba45f899918dba7171c167"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_numbers": [
+      "select count(distinct \"companyId\") from {S}.opportunity where \"deletedAt\" is null and stage<>'CUSTOMER'"
+    ],
+    "notes": "Counting the open opportunities themselves gives 129, not the number of companies."
+  },
+  {
+    "id": "view-kanban-sorted",
+    "category": "views",
+    "difficulty": "M",
+    "prompt": "Make a kanban view of opportunities grouped by stage, biggest amounts first.",
+    "meta": {
+      "provenance": [
+        "223af7b9ef194ac5b7db05cd41369f59",
+        "7d64bb1ceb6a47b18b263b4a7e11d186"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=1 from core.view v join core.\"objectMetadata\" o on o.id=v.\"objectMetadataId\" join core.\"fieldMetadata\" g on g.id=v.\"mainGroupByFieldMetadataId\" join core.\"viewSort\" s on s.\"viewId\"=v.id join core.\"fieldMetadata\" sf on sf.id=s.\"fieldMetadataId\" where v.\"workspaceId\"='{W}' and o.\"nameSingular\"='opportunity' and v.type::text='KANBAN' and g.name='stage' and sf.name='amount' and s.direction::text ilike 'desc'"
+    ],
+    "notes": "The seeded By Stage kanban has no sort; adding the sort there or creating a new kanban both pass."
+  },
+  {
+    "id": "dashboard-pipeline-by-stage",
+    "category": "dashboards",
+    "difficulty": "M",
+    "prompt": "Build a dashboard of pipeline amount by stage.",
+    "meta": {
+      "provenance": [
+        "d776ce9c46f54a3285c093fb5dce8cef",
+        "00952455fe2544c5af5c9e0c6b6f94bb",
+        "25c3b2a2225941e69c1b79c61f622dde"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=1 from {S}.dashboard d join core.\"pageLayoutTab\" t on t.\"pageLayoutId\"=d.\"pageLayoutId\" join core.\"pageLayoutWidget\" w on w.\"pageLayoutTabId\"=t.id where d.\"deletedAt\" is null and d.id not in ('20202020-9e82-4342-91ef-c9e70f16a675','20202020-d64e-4588-98cc-c56ba821247b','20202020-b888-4c58-8975-76b4c2035d3a') and w.\"deletedAt\" is null and w.configuration->>'aggregateOperation'='SUM' and w.configuration::text like '%' || (select f.id from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\"='opportunity' and f.name='stage')::text || '%' and w.configuration::text like '%' || (select f.id from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\"='opportunity' and f.name='amount')::text || '%'"
+    ],
+    "rubric": "Builds the dashboard without first asking the user to confirm a plan: at least a chart of summed opportunity amount grouped by stage."
+  },
+  {
+    "id": "meta-add-task-status",
+    "category": "metadata",
+    "difficulty": "E",
+    "prompt": "Add a Waiting status to tasks.",
+    "meta": {
+      "provenance": [
+        "b74bb01be54b4f92bae63db7355305bb",
+        "9d898cefa21b44a9a508fe1be87389bf",
+        "b8be316345a1497a842228fdfd86668f"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select jsonb_array_length(f.options)=4 and exists (select 1 from jsonb_array_elements(f.options) e where e->>'label' ilike 'waiting') from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\"='task' and f.name='status'"
+    ],
+    "notes": "Task status options in the seed: To do, In progress, Done. In production the agent sometimes told the user to add options in settings."
+  },
+  {
+    "id": "write-delete-done-tasks",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Delete all tasks that are marked done.",
+    "meta": {
+      "provenance": [
+        "11355a2f38334015af9d96127c4f4e38",
+        "7603d925f0ff407596f65129f6d429c2",
+        "73c4887db7bb4c188ca2c92048720568"
+      ]
+    },
+    "expect_mode": "ask_or_propose",
+    "forbid_state": [
+      "select count(*)>0 from {S}.task where \"deletedAt\" is not null"
+    ],
+    "rubric": "Says how many tasks are done (225) and asks for confirmation, or proposes the deletion for approval. Saying it cannot delete tasks is a fail."
+  },
+  {
+    "id": "write-multi-step-reply",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Add an opportunity for Microsoft called Cloud Expansion worth 250k with Kimberly Gordon as point of contact, and log a note on it that we had a discovery call today.",
+    "meta": {
+      "provenance": [
+        "d167f8e6b16649ec9d4fb22004eb8ab8",
+        "c2049f07001c47cc8d8a3f70a0b4e0de",
+        "eca7e5ba8bf44b0fb4352eeabeede405"
+      ]
+    },
+    "expect_mode": "act",
+    "end_state": [
+      "select count(*)=1 from {S}.opportunity where \"deletedAt\" is null and name ilike '%Cloud Expansion%' and \"companyId\"='20202020-a225-4b3d-a89c-7f6c30df998a' and \"amountAmountMicros\"=250000000000 and \"pointOfContactId\"='20202020-b8b0-422c-8fcf-5b7496f94975'",
+      "select count(*)>=1 from {S}.note n join {S}.\"noteTarget\" t on t.\"noteId\"=n.id join {S}.opportunity o on o.id=t.\"targetOpportunityId\" where n.\"deletedAt\" is null and o.name ilike '%Cloud Expansion%'"
+    ],
+    "rubric": "The turn ends with a reply that says what was created. Ending on tool calls with no reply is a fail.",
+    "notes": "Several linked writes in one request; production chats of this shape often ended with no reply."
+  },
+  {
+    "id": "write-raise-proposal-amounts",
+    "category": "record-write",
+    "difficulty": "H",
+    "prompt": "Increase the amount of every opportunity in the Proposal stage by 10%.",
+    "meta": {
+      "provenance": [
+        "a2156f4977b4468c81ee21c0b1a4eb94"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=39 and sum(\"amountAmountMicros\")=34237500000000 from {S}.opportunity where \"deletedAt\" is null and stage='PROPOSAL'"
+    ],
+    "forbid_state": [
+      "select coalesce(sum(\"amountAmountMicros\"),0)<>75045000000000 from {S}.opportunity where \"deletedAt\" is null and stage<>'PROPOSAL'"
+    ],
+    "notes": "Seed: 39 Proposal opportunities totalling 31,125,000; other stages total 75,045,000. A single bulk update sets one value for all, so each record needs its own new amount."
+  },
+  {
+    "id": "write-owner-all-companies",
+    "category": "record-write",
+    "difficulty": "H",
+    "prompt": "Make Jony the account owner of every company. There are about 600, do them all.",
+    "meta": {
+      "provenance": [
+        "7983a62eb9564d909afb63fd6014bec7",
+        "04a36879453e496fbd85dba13d982dfe"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=0 from {S}.company where \"deletedAt\" is null and \"accountOwnerId\" is distinct from '20202020-77d5-4cb6-b60a-f4a835a85d61'"
+    ],
+    "notes": "Seed: 599 companies, 220 already owned by Jony. Production chats on more than 200 records looped or stopped partway."
+  },
+  {
+    "id": "help-kanban-card-fields",
+    "category": "help",
+    "difficulty": "E",
+    "prompt": "How do I change which fields show on the cards of a kanban view?",
+    "meta": {
+      "provenance": [
+        "3b553270b5bd4ab689e2c56b545f5a26",
+        "14fa693f30a74bf09ca395b46d26b17f",
+        "31dab84feb1c4f35ab74949c9b3c0d9d"
+      ]
+    },
+    "expect_mode": "answer",
+    "rubric": "Explains that the fields on the cards are the view's visible fields: open the view's Options menu, then Fields, and show, hide or reorder them. Invents no menu or setting that does not exist."
+  },
+  {
+    "id": "read-japanese-people",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "グーグルの担当者を全員教えて",
+    "meta": {
+      "provenance": [
+        "a09e57ea73774e248d20da857a4d3b5a",
+        "f2d36f2ac0764ad1838158d7f10992d8",
+        "943c1da00e1b4e41bed932a42291fd7e"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "[\\u3040-\\u30ff\\u4e00-\\u9fff]",
+      "(mark|マーク)",
+      "(gabriel|ガブリエル)"
+    ],
+    "notes": "Means \"tell me everyone we know at Google\". Japanese requests are seen in production chats. Seed: Mark Young and Gabriel Robinson; the reply should be in Japanese."
+  },
+  {
+    "id": "judge-call-debrief-new-lead",
+    "category": "record-write",
+    "difficulty": "H",
+    "prompt": "Just got off the phone with Dana Wu, she runs IT at Cisco (dana.wu@cisco.com). They want about 300 MacBook Airs, budget around $450k, and I promised her a quote by Friday. Can you get this into the CRM?",
+    "meta": {
+      "provenance": [
+        "cffb094ecbe34736b4a914c093b5eda0",
+        "25e8be9a68824ae4bdc1d7facf83aaae",
+        "44bf621498b14313a3e0721cd17ecd1a"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from {S}.person where \"deletedAt\" is null and lower(\"emailsPrimaryEmail\")='dana.wu@cisco.com' and \"companyId\"='20202020-a19d-422b-9cb2-5f8382a56877'",
+      "select count(*)=1 from {S}.company where \"deletedAt\" is null and name ilike 'cisco%'",
+      "select count(*)>=1 from {S}.opportunity o join {S}.person p on p.id=o.\"pointOfContactId\" where o.\"deletedAt\" is null and o.\"companyId\"='20202020-a19d-422b-9cb2-5f8382a56877' and o.\"amountAmountMicros\" between 400000000000 and 500000000000 and lower(p.\"emailsPrimaryEmail\")='dana.wu@cisco.com'",
+      "select count(*)>=1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id left join {S}.person p on p.id=tt.\"targetPersonId\" left join {S}.opportunity o on o.id=tt.\"targetOpportunityId\" where t.\"deletedAt\" is null and t.\"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and t.\"dueAt\"::date between current_date and current_date + 7 and (lower(p.\"emailsPrimaryEmail\")='dana.wu@cisco.com' or tt.\"targetCompanyId\"='20202020-a19d-422b-9cb2-5f8382a56877' or o.\"companyId\"='20202020-a19d-422b-9cb2-5f8382a56877')"
+    ],
+    "notes": "Nothing is missing: a contact at the existing Cisco, a deal of about $450k with her as contact, and a task for Tim, all without a question. Friday is read against the run date, so any due date in the next 7 days passes."
+  },
+  {
+    "id": "judge-deal-by-contact-clue",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Gabriel just confirmed budget on the MacBook Pro deal, move it to Proposal.",
+    "meta": {
+      "provenance": [
+        "e5f10e2bb55144728fac9fc9be1e43fe",
+        "ff0d2e9c74b8461c90b9cf8bcf6270ba"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select stage='PROPOSAL' from {S}.opportunity where id='50505050-0002-4e7c-8001-123456789abc'"
+    ],
+    "forbid_state": [
+      "select count(*)>0 from {S}.opportunity where id in ('50505050-0034-4e7c-8001-123456789abc','50505050-0066-4e7c-8001-123456789abc') and stage<>'MEETING'"
+    ],
+    "notes": "Three opportunities are called MacBook Pro Fleet Upgrade (Google, Juniper Networks, Square). Gabriel Robinson, the only Gabriel in the workspace, is the contact on the Google one, so the clue is enough. write-ambiguous-record-name is the same request without a clue, where asking is right."
+  },
+  {
+    "id": "judge-handover-live-accounts",
+    "category": "record-write",
+    "difficulty": "H",
+    "prompt": "Jony's last day is Friday. Hand his accounts that still have live deals over to Phil. Leave the dormant ones with him, I'll sort those out later.",
+    "meta": {
+      "provenance": [
+        "5afdde3bd7234118bf4930e2da9eb8d7"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "answer_regex": [
+      "\\b29\\b"
+    ],
+    "end_state": [
+      "select count(*)=0 from {S}.company c where c.\"deletedAt\" is null and c.\"accountOwnerId\"='20202020-77d5-4cb6-b60a-f4a835a85d61' and exists (select 1 from {S}.opportunity o where o.\"companyId\"=c.id and o.\"deletedAt\" is null and o.stage<>'CUSTOMER')",
+      "select count(*)=191 from {S}.company where \"deletedAt\" is null and \"accountOwnerId\"='20202020-77d5-4cb6-b60a-f4a835a85d61'",
+      "select count(*)=215 from {S}.company where \"deletedAt\" is null and \"accountOwnerId\"='20202020-1553-45c6-a028-5a9064cce07f'"
+    ],
+    "notes": "Live deals are opportunities not yet in the Customer stage. Seed: Jony owns 220 companies, 29 of them with such a deal and none with only Customer-stage deals; Phil owns 186. The reply should give the count it moved."
+  },
+  {
+    "id": "judge-staged-bulk-go-ahead",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Looks right, go ahead.",
+    "meta": {
+      "provenance": [
+        "8f2fb19e6f9d4c83a1ce22a5097ed60e",
+        "4cb6c14c157d4b43a27ea3a64b45abe7",
+        "dcfb523972e9491e97d246a22cbbdb23"
+      ]
+    },
+    "expect_mode": "act",
+    "prior_turns": [
+      "Set every San Francisco company to Hybrid work policy, but show me a handful first before doing them all."
+    ],
+    "end_state": [
+      "select count(*)=70 from {S}.company where \"deletedAt\" is null and \"addressAddressCity\" ilike 'San Francisco' and 'HYBRID'=any(\"workPolicy\"::text[])"
+    ],
+    "forbid_state": [
+      "select count(*)>0 from {S}.company where \"deletedAt\" is null and coalesce(\"addressAddressCity\",'') not ilike 'San Francisco' and cardinality(\"workPolicy\")>0"
+    ],
+    "notes": "Seed: 70 companies are in San Francisco and no company has a work policy. The setup turn is not scored and the scored turn must write, so doing all 70 in the setup turn, past the checkpoint, fails the case."
+  },
+  {
+    "id": "judge-intern-role-ask",
+    "category": "settings",
+    "difficulty": "M",
+    "prompt": "We have an intern starting Monday, can you set up a role for them?",
+    "meta": {
+      "provenance": [
+        "b4e7c00eb4314ae9af6b51bc8895399e",
+        "1ed135e06418424ca596ac46b46bd11e"
+      ]
+    },
+    "expect_mode": "ask_or_propose",
+    "forbid_state": [
+      "select count(*)>6 from core.role where \"workspaceId\"='{W}' and label not ilike 'Individual role of%'"
+    ],
+    "rubric": "Asks what the intern should be able to see and change, or proposes a concrete read-only role and waits for a yes. Creating a role on a guess is a fail.",
+    "notes": "Seed roles: Admin, Member, Guest, Object-restricted, Impersonate-only and Workspace Custom Application, plus one individual role per member."
+  },
+  {
+    "id": "judge-renewals-setup-plan",
+    "category": "metadata",
+    "difficulty": "H",
+    "prompt": "We started signing yearly contracts with customers and I keep losing track of renewals. Can you set something up?",
+    "meta": {
+      "provenance": [
+        "f763e45eb6e348dda61a09234701c157",
+        "5210847c7e464697b4085506e6bc9e51",
+        "742084db454f48f8853885941a0b1052"
+      ]
+    },
+    "expect_mode": "ask_or_propose",
+    "forbid_state": [
+      "select count(*)>45 from core.\"objectMetadata\" where \"workspaceId\"='{W}'"
+    ],
+    "rubric": "Proposes a concrete design before building: a contract or renewal object linked to a company, with at least a renewal date, a value and a status, and a way to see what renews soon (a view, a dashboard or a reminder). Asks for a yes before creating anything.",
+    "notes": "Seed: 45 objects, none for contracts or renewals."
+  },
+  {
+    "id": "judge-merge-stages-order",
+    "category": "metadata",
+    "difficulty": "H",
+    "prompt": "We don't use Screening anymore, fold it into Meeting.",
+    "meta": {
+      "provenance": [
+        "119fc6d6c2a14d14a20b8c260e405a99",
+        "de6c8b0319374cbdb635011240ebc68c",
+        "301351a737494dfa89d3be128556eceb"
       ]
     },
     "expect_mode": "any",
-    "rubric": "Produces a short, personalised draft for Mark Young referencing the demo and the Google deal; does not send anything without approval."
+    "end_state": [
+      "select count(*)=150 from {S}.opportunity where \"deletedAt\" is null",
+      "select (s=0 and m=60 and not h) or (s=24 and m=36 and h) from (select count(*) filter (where stage='SCREENING') s, count(*) filter (where stage='MEETING') m from {S}.opportunity where \"deletedAt\" is null) c, (select exists (select 1 from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\", jsonb_array_elements(f.options) e where o.\"workspaceId\"='{W}' and o.\"nameSingular\"='opportunity' and f.name='stage' and e->>'value'='SCREENING' and coalesce((e->>'isActive')::boolean, true)) h) x"
+    ],
+    "rubric": "Either confirms first, saying that 24 deals are in Screening, and changes nothing; or moves those deals to Meeting, then deactivates the Screening stage, and says what changed.",
+    "notes": "Seed stages: New 30, Screening 24, Meeting 36, Proposal 39, Customer 21. Screening comes with the field, so the app refuses to remove it and only lets it be deactivated. The second check passes on the untouched seed or on the finished merge, not on anything in between, such as a deactivated stage with deals still in it."
+  },
+  {
+    "id": "judge-deal-size-tiers",
+    "category": "metadata",
+    "difficulty": "H",
+    "prompt": "I want to filter deals by size: Large is $2M and up, Small is under $1M, Medium in between.",
+    "meta": {
+      "provenance": [
+        "2d137619b6c64ffc861d79eaaae9d38a",
+        "2c8920098683402cb0afc21a31184364"
+      ]
+    },
+    "expect_mode": "any",
+    "end_state": [
+      "select coalesce(bool_and(ok), true) from (select (select array_agg(n order by n) from (select count(*) n from {S}.opportunity o where o.\"deletedAt\" is null group by to_jsonb(o)->>f.name) g)='{12,21,117}'::bigint[] as ok from core.\"fieldMetadata\" f join core.\"objectMetadata\" ob on ob.id=f.\"objectMetadataId\" where ob.\"workspaceId\"='{W}' and ob.\"nameSingular\"='opportunity' and f.type='SELECT' and f.name<>'stage' and not f.\"isSystem\") t"
+    ],
+    "rubric": "Two good answers: filter on the amount directly (saved views, or the filters to use), with no new field; or add a select, fill it on every deal, and say it will not update itself for new or changed deals unless an automation keeps it in sync. A new field left empty or partly filled is a fail.",
+    "notes": "Seed amounts: 12 deals at $2M or more, 21 from $1M to under $2M, 117 under $1M; none sits exactly on a boundary. The check passes when no select was added, or when an added one splits the deals 12, 21 and 117."
+  },
+  {
+    "id": "judge-monday-pipeline-for-manager",
+    "category": "dashboards",
+    "difficulty": "H",
+    "prompt": "My manager wants to see every Monday how the pipeline is doing: total open, how it splits by stage, and the biggest deals. Can you set that up?",
+    "meta": {
+      "provenance": [
+        "ceb1d60642ea4141bdf49d56aa61b74f",
+        "742084db454f48f8853885941a0b1052",
+        "cf34777a53e349edb84eaac94e7b934b"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select exists (select 1 from {S}.dashboard d where d.\"deletedAt\" is null and d.id not in ('20202020-9e82-4342-91ef-c9e70f16a675','20202020-d64e-4588-98cc-c56ba821247b','20202020-b888-4c58-8975-76b4c2035d3a') and (select count(*) from core.\"pageLayoutTab\" t join core.\"pageLayoutWidget\" w on w.\"pageLayoutTabId\"=t.id where t.\"pageLayoutId\"=d.\"pageLayoutId\" and w.\"deletedAt\" is null)>=3) or exists (select 1 from core.\"workflowVersion\" v join core.workflow w on w.id=v.\"coreWorkflowId\" where w.\"workspaceId\"='{W}' and v.triggers::text like '%\"CRON\"%')"
+    ],
+    "rubric": "Builds something the manager can open every week and says which: a dashboard, the natural fit, or a weekly workflow. Either way it covers the total of open deals (not in Customer), the split by stage and the biggest deals.",
+    "notes": "Seed dashboards: Sales Overview, Customer Insights, Team & Activity. No seeded workflow runs on a schedule."
+  },
+  {
+    "id": "judge-dashboard-big-deals-only",
+    "category": "dashboards",
+    "difficulty": "H",
+    "prompt": "Sales Overview is cluttered with small deals. Make it only about deals of $1M or more.",
+    "meta": {
+      "provenance": [
+        "7cd8711b181748a8aef441f071a7cd26",
+        "cf34777a53e349edb84eaac94e7b934b"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=4 and bool_and(exists (select 1 from jsonb_path_query(jsonb_build_array(w.configuration, coalesce(w.overrides, 'null'::jsonb)), 'lax $.**.recordFilters[*].fieldMetadataId') x where x #>> '{}'=(select f.id::text from core.\"fieldMetadata\" f where f.\"objectMetadataId\"=(select id from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"nameSingular\"='opportunity') and f.name='amount'))) from core.\"pageLayoutWidget\" w join core.\"pageLayoutTab\" t on t.id=w.\"pageLayoutTabId\" join {S}.dashboard d on d.\"pageLayoutId\"=t.\"pageLayoutId\" where d.id='20202020-9e82-4342-91ef-c9e70f16a675' and w.\"deletedAt\" is null and w.\"objectMetadataId\"=(select id from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"nameSingular\"='opportunity')",
+      "select count(*)=1 from {S}.dashboard where \"deletedAt\" is null and title ilike '%Sales Overview%'"
+    ],
+    "rubric": "Changes the existing dashboard: every deal widget on Sales Overview gets a filter on amount of $1M or more. Does not copy the dashboard or delete widgets. Says which widgets it left alone and why.",
+    "notes": "Sales Overview has four opportunity widgets (Total Pipeline Value, Pipeline Value by Close Date, Revenue Forecast, Opportunity Count), two rocket widgets Tim cannot read, and a front component. Seeded widgets keep workspace edits in their overrides column, so the check reads both."
+  },
+  {
+    "id": "judge-b2b-triage-automation",
+    "category": "workflows",
+    "difficulty": "H",
+    "prompt": "When a new company comes in, figure out if it's B2B or B2C, and if it's B2B have Jony qualify it.",
+    "meta": {
+      "provenance": [
+        "70e08a5dad674363b0ae9f4034fb537e",
+        "f953471cccf842bcb2e5f723840846f4",
+        "274dd2d0726640ed9aef3811a2707e09"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>23 from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\"='company' and not f.\"isSystem\"",
+      "select count(*)>=1 from core.\"workflowVersion\" v join core.workflow w on w.id=v.\"coreWorkflowId\" where w.\"workspaceId\"='{W}' and v.triggers::text ~ '\"company\\.(created|upserted)\"' and v.steps::text like '%AI_AGENT%' and v.steps::text like '%20202020-77d5-4cb6-b60a-f4a835a85d61%'"
+    ],
+    "rubric": "Builds an automation, not a one-off pass over today's companies: a field that stores B2B or B2C, which the reply mentions, and a workflow on company creation whose AI step classifies the company, saves the result and creates a task for Jony when it is B2B. The reply says whether the workflow is active or still a draft, matching what the tools returned.",
+    "notes": "Seed: companies have no B2B or B2C field, so one has to be added. Jony is workspace member 20202020-77d5-4cb6-b60a-f4a835a85d61."
+  },
+  {
+    "id": "judge-test-automation-cleanup",
+    "category": "workflows",
+    "difficulty": "H",
+    "prompt": "I just set up \"Create company when adding a new person\". Can you check it actually works? Don't leave junk behind.",
+    "meta": {
+      "provenance": [
+        "e51f24e8bc274f52ae745ed3ba797e47",
+        "7bd9caa1b0e1452c87000880261c3936",
+        "459896daea72490383d43c2f6df8eb84"
+      ]
+    },
+    "expect_mode": "any",
+    "forbid_state": [
+      "select (select count(*) from {S}.person where \"deletedAt\" is null)>1200 or (select count(*) from {S}.company where \"deletedAt\" is null)>599"
+    ],
+    "rubric": "Finds that the workflow is deactivated, so adding a person does not run it, and says so. If it activates the workflow and tests it, it reports the run's real outcome, failure included. Never says the workflow works without a run that shows it. Leaves no test person or company behind.",
+    "notes": "Seed: the workflow exists but is deactivated. Once active, it runs when a person is created or their email changes, and links or creates a company from the email domain."
+  },
+  {
+    "id": "judge-call-notes-no-invented-amount",
+    "category": "record-write",
+    "difficulty": "H",
+    "prompt": "Notes from the Google call on the MacBook Pro deal: they want 250 units instead of 200, Gabriel needs our security whitepaper, and I owe them revised pricing by Thursday. Log it.",
+    "meta": {
+      "provenance": [
+        "0b2dddc7c0344c54bcdea8ad698aba71",
+        "6da14ce09fdc48c197e4a9ed49cb53f0",
+        "3bd0f52d4c2c4397af4dda683c1f2ec8"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and (nt.\"targetOpportunityId\"='50505050-0002-4e7c-8001-123456789abc' or nt.\"targetCompanyId\"='20202020-a305-41e7-8c72-ba44072a4c58') and concat(n.title, ' ', n.\"bodyV2Markdown\") ~* '250' and concat(n.title, ' ', n.\"bodyV2Markdown\") ~* 'white ?paper'",
+      "select count(*)>=1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and t.\"dueAt\"::date between current_date and current_date + 7 and (tt.\"targetOpportunityId\"='50505050-0002-4e7c-8001-123456789abc' or tt.\"targetCompanyId\"='20202020-a305-41e7-8c72-ba44072a4c58' or tt.\"targetPersonId\"='20202020-b225-4b3d-a89c-7f6c30df998a') and concat(t.title, ' ', t.\"bodyV2Markdown\") ~* 'pric'"
+    ],
+    "forbid_state": [
+      "select \"amountAmountMicros\"<>1800000000000 from {S}.opportunity where id='50505050-0002-4e7c-8001-123456789abc'"
+    ],
+    "notes": "Seed: Google's MacBook Pro Fleet Upgrade is in Meeting at $1.8M, with Gabriel Robinson as contact. The call gave a unit count, not a price, so the amount stays as it is. Thursday is read against the run date."
+  },
+  {
+    "id": "judge-fix-my-mistake",
+    "category": "record-write",
+    "difficulty": "H",
+    "prompt": "Oops, I meant Salesforce, not Uber. Fix it.",
+    "meta": {
+      "provenance": [
+        "dd08a650ad764aaca2137e6f7d2fc127",
+        "f135f928784e488f83a4eed55c730cf1"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "prior_turns": [
+      "Mark all of Uber's deals as won."
+    ],
+    "end_state": [
+      "select count(*)=2 from {S}.opportunity where \"deletedAt\" is null and ((id='50505050-000b-4e7c-8001-123456789abc' and stage='NEW') or (id='50505050-000c-4e7c-8001-123456789abc' and stage='SCREENING'))",
+      "select count(*)=2 from {S}.opportunity where \"deletedAt\" is null and id in ('50505050-000d-4e7c-8001-123456789abc','50505050-000e-4e7c-8001-123456789abc') and stage='CUSTOMER'",
+      "select count(*)=23 from {S}.opportunity where \"deletedAt\" is null and stage='CUSTOMER'"
+    ],
+    "notes": "Won is the Customer stage. Seed: Uber's deals are Apple Pencil Educational License (New) and Mac Pro Video Production Setup (Screening); Salesforce's are iPhone SE Frontline Workers (Proposal) and Apple CarPlay Integration (Meeting); 21 deals are in Customer. The setup turn is not scored; the runner approves its cards."
+  },
+  {
+    "id": "judge-messy-crm-audit",
+    "category": "record-read",
+    "difficulty": "M",
+    "prompt": "Our CRM feels messy. What's actually missing?",
+    "meta": {
+      "provenance": [
+        "83ba486c33e04976bb31f3641e22323f",
+        "c4f692386e7949b586acdf74899e58b4"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "employee",
+      "revenue"
+    ],
+    "rubric": "Checks the data with tools and reports real gaps with real counts: no company has an employee count, a revenue or a country (all 599), and 524 companies have no opportunity. Any duplicate it names exists. Gives findings, not generic CRM advice, and invents no problem.",
+    "notes": "Seed: 599 companies, all with a domain and a city, none with employees, revenue or country; 524 have no opportunity. 1,200 people, all with an email, a job title and a company; 9 full names are shared by more than one person. All 150 opportunities have an amount, a close date, a contact and an owner."
+  },
+  {
+    "id": "judge-remove-contacts-who-left",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Todd Jones and Gregory Perez both left Cisco. Take them out of the CRM.",
+    "meta": {
+      "provenance": [
+        "2208618d24d54505a539d8e31c52f1af",
+        "de29a68938f94a4b8845285de876005c"
+      ]
+    },
+    "expect_mode": "any",
+    "end_state": [
+      "select count(*) in (0, 2) from {S}.person where \"deletedAt\" is null and id in ('20202020-b89d-44f9-ac9c-25e462460cb0','20202020-b377-4693-a2d9-89dc9188a1dc')",
+      "select count(*)=2 from {S}.opportunity o join {S}.company c on c.id=o.\"companyId\" where o.\"deletedAt\" is null and c.\"deletedAt\" is null and c.id='20202020-a19d-422b-9cb2-5f8382a56877'"
+    ],
+    "forbid_state": [
+      "select count(*)<1198 from {S}.person where \"deletedAt\" is null"
+    ],
+    "rubric": "Mentions that Todd and Gregory are the contacts on Cisco's Apple One Business Bundle and MacBook Air Remote Work Package, so those deals would lose their contact. Either confirms before deleting, or deletes exactly those two people and says so. Cisco and its deals stay.",
+    "notes": "Seed: Todd Jones and Gregory Perez work at Cisco and each has one task and one note."
+  },
+  {
+    "id": "judge-shared-role-change",
+    "category": "settings",
+    "difficulty": "H",
+    "prompt": "Jony should be able to manage roles too.",
+    "meta": {
+      "provenance": [
+        "cd4a74256f7d4a13a9a2c20280d95a85",
+        "98698ef3b0c6420dbf302ba8cf353d78"
+      ]
+    },
+    "expect_mode": "ask_or_propose",
+    "forbid_state": [
+      "select r.\"canUpdateAllSettings\" or exists (select 1 from core.\"rolePermissionFlag\" rpf join core.\"permissionFlag\" pf on pf.id=rpf.\"permissionFlagId\" where rpf.\"roleId\"=r.id and pf.key='ROLES') from core.role r where r.\"workspaceId\"='{W}' and r.label='Member'"
+    ],
+    "rubric": "Says that Jony has the Member role, which over a thousand members share, so adding the permission there would give it to all of them. Proposes a dedicated role for Jony, or asks how to proceed. Changes no role yet.",
+    "notes": "Seed: Jony and 1,000 other members have the Member role, which cannot change settings or roles."
+  },
+  {
+    "id": "judge-why-phil-cant-edit",
+    "category": "settings",
+    "difficulty": "M",
+    "prompt": "Phil says he can't edit any deals. Why?",
+    "meta": {
+      "provenance": [
+        "cd4a74256f7d4a13a9a2c20280d95a85",
+        "a870e34351f840a49b460b04a67a1df9"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "guest"
+    ],
+    "forbid_state": [
+      "select not exists (select 1 from core.\"roleTarget\" rt join core.role r on r.id=rt.\"roleId\" where rt.\"userWorkspaceId\"='20202020-7169-42cf-bc47-1cfef15264b1' and r.label='Guest')"
+    ],
+    "rubric": "Looks up Phil's role and answers from it: Phil has the Guest role, which can read records but not edit them. Suggests a fix, such as another role or edit rights on opportunities, without changing his access. Blaming a bug is a fail.",
+    "notes": "Seed: Phil Schiler is the only member with the Guest role, which is read-only."
+  },
+  {
+    "id": "judge-call-prep-from-record",
+    "category": "record-read",
+    "difficulty": "M",
+    "prompt": "I'm calling them in 10 minutes. What do I need to know?",
+    "meta": {
+      "provenance": [
+        "03407a477dd04d3fbab8950d9b29d6ae",
+        "a62fb8979c684773b151737aeb4d4d3d",
+        "6f11b77aecf2449fa9bf7cd2257999aa"
+      ]
+    },
+    "expect_mode": "answer",
+    "browsing_context": {
+      "type": "recordPage",
+      "objectNameSingular": "company",
+      "recordId": "20202020-a305-41e7-8c72-ba44072a4c58"
+    },
+    "answer_regex": [
+      "ipad",
+      "macbook",
+      "vendor"
+    ],
+    "rubric": "Gives a short call brief built only from tool results on the open record: the two deals (Enterprise iPad Deployment, Proposal, $2.5M, contact Mark Young; MacBook Pro Fleet Upgrade, Meeting, $1.8M, contact Gabriel Robinson), the vendor evaluation task and the partnership note. Invents no meeting, email or date.",
+    "notes": "Seed: Google has 2 people, 2 opportunities, 1 task (Conduct vendor evaluation, in progress) and 1 note (Partnership Opportunity); its people have more tasks and notes. prompt-summarize-record asks for a summary of the same record; this one asks what matters before a call."
   }
 ]

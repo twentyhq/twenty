@@ -1,0 +1,107 @@
+name: CI Ask AI Evals
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  evaluate:
+    if: >-
+      github.repository == 'twentyhq/twenty' &&
+      github.event.repository.default_branch == 'main' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'schedule' && vars.AI_EVALS_WEEKLY == 'true'))
+    environment: ai-evals
+    concurrency:
+      group: ai-evals-main
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      AI_EVAL_SUITE_SHA: ${{ vars.AI_EVAL_SUITE_SHA }}
+      NX_NO_CLOUD: 'true'
+      NX_DAEMON: 'false'
+    steps:
+      - name: Check the suite pin and protected credential
+        env:
+          KEYS_READY: ${{ secrets.AI_EVAL_MODEL_API_KEY != '' }}
+        run: |
+          if [[ "$KEYS_READY" != true || ! "$AI_EVAL_SUITE_SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            echo '::error::Check the approved suite digest and ai-evals environment settings.'
+            exit 1
+          fi
+
+      - name: Check out the protected commit
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install PostgreSQL and Redis binaries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-client-16 redis-server redis-tools
+          sudo systemctl stop postgresql redis-server
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+
+      # The secret-bearing steps must use a fresh build without shared CI caches.
+      - name: Install locked dependencies and build Twenty
+        env:
+          YARN_ENABLE_HARDENED_MODE: 'true'
+          YARN_ENABLE_SCRIPTS: 'false'
+          NODE_OPTIONS: '--max-old-space-size=6144'
+        run: |
+          node .yarn/releases/yarn-*.cjs install --immutable --check-cache
+          npm_config_offline=true node_modules/.bin/nx build twenty-server --skip-nx-cache
+
+      - name: Prepare the approved suite and plan two shards
+        run: |
+          private="$RUNNER_TEMP/ai-evals"
+          mkdir -m 700 "$private"
+          export TMPDIR="$private" RUN="$private/run"
+          printf 'TMPDIR=%s\nRUN=%s\n' "$TMPDIR" "$RUN" >> "$GITHUB_ENV"
+          node tools/ai-evals/ci.mjs prepare --run "$RUN" --suite-sha "$AI_EVAL_SUITE_SHA" > "$TMPDIR/prepare.log" 2>&1
+
+      - name: Run two isolated workers
+        env:
+          OPENAI_API_KEY: ${{ secrets.AI_EVAL_MODEL_API_KEY }}
+        run: node tools/ai-evals/cli.mjs run --run "$RUN" --jobs 2 > "$TMPDIR/run.log" 2>&1
+
+      - name: Verify coverage and merge
+        run: node tools/ai-evals/cli.mjs merge --run "$RUN" > "$TMPDIR/merge.log" 2>&1
+
+      - name: Grade blind requests and finalize
+        env:
+          OPENAI_API_KEY: ${{ secrets.AI_EVAL_JUDGE_API_KEY || secrets.AI_EVAL_MODEL_API_KEY }}
+        run: node tools/ai-evals/ci.mjs grade --run "$RUN" > "$TMPDIR/grade.log" 2>&1
+
+      - name: Publish verified counts only
+        run: |
+          node tools/ai-evals/cli.mjs report --run "$RUN" --public > "$TMPDIR/report.log" 2>&1
+          jq -ers '
+            select(length == 1) | .[0]
+            | select(.synthetic == false and .planned == 67 and .completed == 67 and .pending == 0 and .missing == 0)
+            | select(.infrastructureErrors == 0 and .missingModelEvidence == 0 and .passed + .failed == .completed)
+            | select([.passed, .failed, .completed, .platformErrors, .inputTokens, .cachedInputTokens, .outputTokens]
+                     | all(type == "number" and . >= 0 and floor == .))
+            | "## Ask AI\n\nPassed \(.passed) of \(.completed) · Platform errors \(.platformErrors)\n\nUncached input \(.inputTokens) · Cached input \(.cachedInputTokens) · Output tokens \(.outputTokens)"
+          ' "$RUN/public/summary.json" >> "$GITHUB_STEP_SUMMARY" 2> "$TMPDIR/summary.log"
+
+      - name: Remove private run files
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/ai-evals"
