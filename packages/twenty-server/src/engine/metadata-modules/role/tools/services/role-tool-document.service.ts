@@ -27,7 +27,7 @@ export class RoleToolDocumentService {
   ) {}
 
   async load(workspaceId: string): Promise<RoleToolDocuments> {
-    const [flatEntityMaps, canReadRowLevelPermissions] = await Promise.all([
+    const [flatEntityMaps, hasRowLevelPermissionFeature] = await Promise.all([
       this.workspaceCacheService.getOrRecompute(workspaceId, [
         ...ROLE_DOCUMENT_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS,
         'flatObjectMetadataMaps',
@@ -43,7 +43,7 @@ export class RoleToolDocumentService {
       fromFlatRoleToRoleManifest({
         flatRole,
         flatEntityMaps,
-        canReadRowLevelPermissions,
+        hasRowLevelPermissionFeature,
       });
 
     return {

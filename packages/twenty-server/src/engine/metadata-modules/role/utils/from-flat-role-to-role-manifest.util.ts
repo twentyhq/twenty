@@ -31,16 +31,16 @@ const byPosition = (
 export const fromFlatRoleToRoleManifest = ({
   flatRole,
   flatEntityMaps,
-  canReadRowLevelPermissions,
+  hasRowLevelPermissionFeature,
 }: {
   flatRole: FlatRole;
   flatEntityMaps: Pick<AllFlatEntityMaps, RoleDocumentFlatEntityMapsKey>;
-  canReadRowLevelPermissions: boolean;
+  hasRowLevelPermissionFeature: boolean;
 }): RoleManifest => {
   const stored = findRoleUniversalFlatEntityMaps({ flatRole, flatEntityMaps });
 
   const { rules } = nestRowLevelPermissionRuleManifests({
-    rules: canReadRowLevelPermissions
+    rules: hasRowLevelPermissionFeature
       ? getFlatEntities(stored.flatRowLevelPermissionRuleMaps).map(
           (flatRowLevelPermissionRule) =>
             fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest({
@@ -105,16 +105,39 @@ export const fromFlatRoleToRoleManifest = ({
           }),
         ),
         rowLevelPermissionRules: rules,
-        fieldRestrictions: getFlatEntities(stored.flatFieldPermissionMaps).map(
-          (flatFieldPermission) =>
+        fieldRestrictions: getFlatEntities(stored.flatFieldPermissionMaps)
+          // Without its rule, a rule's restriction would hide the field on every record
+          .filter(
+            ({
+              rowLevelPermissionPredicateGroupUniversalIdentifier,
+              rowLevelPermissionRuleUniversalIdentifier,
+            }) =>
+              !isDefined(rowLevelPermissionPredicateGroupUniversalIdentifier) ||
+              (hasRowLevelPermissionFeature &&
+                isDefined(rowLevelPermissionRuleUniversalIdentifier)),
+          )
+          .map((flatFieldPermission) =>
             fromFlatFieldPermissionToFieldRestriction({ flatFieldPermission }),
-        ),
+          ),
       }).map(
         ({
           universalIdentifier: _universalIdentifier,
           fieldPermissionIdentifiers: _fieldPermissionIdentifiers,
+          rowLevelRecordsPermissions,
           ...objectRecordsPermissions
-        }) => objectRecordsPermissions,
+        }) => ({
+          ...objectRecordsPermissions,
+          ...(isDefined(rowLevelRecordsPermissions)
+            ? {
+                rowLevelRecordsPermissions: rowLevelRecordsPermissions.map(
+                  ({
+                    fieldPermissionIdentifiers: _ruleFieldPermissionIdentifiers,
+                    ...rule
+                  }) => rule,
+                ),
+              }
+            : {}),
+        }),
       ),
     },
   };
