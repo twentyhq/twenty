@@ -1,5 +1,4 @@
 import { type FlatAgent } from '@/metadata-store/types/FlatAgent';
-import { type RoleManifest } from 'twenty-shared/application';
 import { type Role, type WorkspaceMember } from '~/generated-metadata/graphql';
 
 export type PartialWorkspaceMember = Omit<
@@ -34,7 +33,6 @@ export type RoleWithPartialMembers = Pick<
   | 'canBeAssignedToUsers'
   | 'canBeAssignedToAgents'
   | 'canBeAssignedToApiKeys'
+  | 'manifest'
 > &
-  RoleTargets & {
-    manifest: RoleManifest;
-  };
+  RoleTargets;

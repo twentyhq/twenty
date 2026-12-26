@@ -335,6 +335,9 @@ describe('saveRole', () => {
       },
     });
 
-    expect(errors).toBeDefined();
+    expect(errors?.[0]?.message).toContain('Invalid role');
+    expect(errors?.[0]?.extensions?.userFriendlyMessage).toBe(
+      'The role could not be saved because it is invalid.',
+    );
   });
 });

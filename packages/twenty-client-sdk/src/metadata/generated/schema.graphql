@@ -3545,6 +3545,7 @@ type MarketplaceAppDetail {
   category: String
   connectUrl: String
   content: ApplicationContent
+  defaultRole: RoleManifest
   defaultRoleUniversalIdentifier: String
   description: String
   emailSupport: String
@@ -3555,14 +3556,14 @@ type MarketplaceAppDetail {
   issueReportUrl: String
   latestAvailableVersion: String
   logoUrl: String
-  manifest: JSON @deprecated(reason: "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead")
+  manifest: JSON @deprecated(reason: "Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead")
   name: String!
   objects: [MarketplaceAppObject!]
   planPriceInclusions: [ApplicationPlanPriceInclusion!]
   pricingDescription: String
   requestedCapabilities: [String!]!
   requestedIframeMediaPermissions: [IframeMediaPermission!]!
-  roles: [MarketplaceAppRole!]
+  roles: [MarketplaceAppRole!] @deprecated(reason: "Use defaultRole instead")
   screenshots: [String!]! @deprecated(reason: "Use galleryImages instead")
   sourcePackage: String
   sourceType: ApplicationRegistrationSourceType!
@@ -4091,7 +4092,7 @@ type Mutation {
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   runSettingsFormAi(input: RunSettingsFormAiInput!): SettingsFormAiResult!
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
-  saveRole(role: JSON!): Role!
+  saveRole(role: RoleManifest!): Role!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
   sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, quotedMessageId: UUID, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
   sendEmail(input: SendEmailInput!): SendEmailOutput!
@@ -5204,7 +5205,7 @@ type Role {
   label: String!
 
   """The whole role, as saveRole takes it"""
-  manifest: JSON!
+  manifest: RoleManifest!
   objectPermissions: [ObjectPermission!]
   permissionFlags: [RolePermissionFlag!]
   roleApplications: [RoleApplication!]!
@@ -5224,6 +5225,9 @@ type RoleApplication {
   id: UUID!
   roleId: UUID!
 }
+
+"""A role as an application manifest declares it"""
+scalar RoleManifest
 
 type RolePermissionFlag {
   flag: String! @deprecated(reason: "Use permissionFlagUniversalIdentifier")

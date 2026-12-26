@@ -2,9 +2,11 @@ import { msg, t } from '@lingui/core/macro';
 import { isBoolean, isNonEmptyString, isNull, isString } from '@sniptt/guards';
 import { CronExpressionParser } from 'cron-parser';
 import {
+  AGENT_TRIGGER_CONVERSATION_SCOPES,
   AGENT_TRIGGER_EVENT_NAME_PATTERN,
   AGENT_TRIGGER_LIMITS,
   AGENT_TRIGGER_TYPES,
+  type AgentTriggerConversation,
 } from 'twenty-shared/application';
 import { isDefined, isPlainObject, isValidUuid } from 'twenty-shared/utils';
 
@@ -118,6 +120,14 @@ const validateCronTriggerSettings = (
   return [];
 };
 
+const isAgentTriggerConversation = (
+  conversation: unknown,
+): conversation is AgentTriggerConversation =>
+  isPlainObject(conversation) &&
+  AGENT_TRIGGER_CONVERSATION_SCOPES.some(
+    (scope) => scope === conversation.scope,
+  );
+
 const validateAgentTrigger = (
   trigger: unknown,
 ): AgentTriggerValidationError[] => {
@@ -125,7 +135,7 @@ const validateAgentTrigger = (
     return [buildInvalidTriggerError(t`Each agent trigger must be an object`)];
   }
 
-  const { id, type, isActive, instructions, settings } = trigger;
+  const { id, type, isActive, instructions, conversation, settings } = trigger;
   const errors: AgentTriggerValidationError[] = [];
 
   if (!isString(id) || !isValidUuid(id)) {
@@ -155,6 +165,14 @@ const validateAgentTrigger = (
     errors.push(
       buildInvalidTriggerError(
         t`Agent trigger instructions cannot exceed ${maxLength} characters`,
+      ),
+    );
+  }
+
+  if (isDefined(conversation) && !isAgentTriggerConversation(conversation)) {
+    errors.push(
+      buildInvalidTriggerError(
+        t`Agent trigger conversation scope must be "RUN" or "TRIGGER"`,
       ),
     );
   }

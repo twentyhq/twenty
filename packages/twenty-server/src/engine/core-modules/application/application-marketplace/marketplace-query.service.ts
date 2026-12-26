@@ -183,6 +183,14 @@ export class MarketplaceQueryService {
         registration,
       );
     const manifest = registration.manifest;
+    const applicationUniversalIdentifier =
+      manifest?.application?.universalIdentifier ??
+      registration.universalIdentifier;
+    const defaultRole = manifest?.roles?.find(
+      ({ universalIdentifier }) =>
+        universalIdentifier ===
+        manifest.application?.defaultRoleUniversalIdentifier,
+    );
 
     const installCount =
       await this.applicationService.countInstalledWorkspacesForApplication(
@@ -242,16 +250,15 @@ export class MarketplaceQueryService {
       installCount,
       defaultRoleUniversalIdentifier:
         registration.manifest?.application?.defaultRoleUniversalIdentifier,
-      roles: isDefined(manifest)
-        ? manifest.roles?.map((role) =>
-            this.toMarketplaceAppRoleDTO({
-              role,
-              applicationUniversalIdentifier:
-                manifest.application?.universalIdentifier ??
-                registration.universalIdentifier,
-            }),
-          )
+      defaultRole: isDefined(defaultRole)
+        ? normalizeLegacyCompliantRoleManifest({
+            role: defaultRole,
+            applicationUniversalIdentifier,
+          })
         : undefined,
+      roles: manifest?.roles?.map((role) =>
+        this.toMarketplaceAppRoleDTO({ role, applicationUniversalIdentifier }),
+      ),
       objects: manifest?.objects?.map(
         ({ universalIdentifier, labelSingular, labelPlural }) => ({
           universalIdentifier,

@@ -3,7 +3,7 @@ import { gql } from '@apollo/client';
 
 export const SAVE_ROLE = gql`
   ${ROLE_FRAGMENT}
-  mutation SaveRole($role: JSON!) {
+  mutation SaveRole($role: RoleManifest!) {
     saveRole(role: $role) {
       ...RoleFragment
     }
