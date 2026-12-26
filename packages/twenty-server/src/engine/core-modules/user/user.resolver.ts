@@ -14,7 +14,7 @@ import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storag
 import { msg } from '@lingui/core/macro';
 import { GraphQLJSONObject } from 'graphql-type-json';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { SupportDriver } from 'src/engine/core-modules/twenty-config/interfaces/support.interface';
@@ -278,15 +278,14 @@ export class UserResolver {
         workspaceId: workspace.id,
       });
 
-    const roleOfUserWorkspace =
+    const rolesByUserWorkspaceId =
       await this.rolePermissionsService.findRolesByUserWorkspaceIds({
         userWorkspaceIds: [userWorkspace.id],
         workspaceId,
       });
+    const userWorkspaceRoles = rolesByUserWorkspaceId.get(userWorkspace.id);
 
-    const userWorkspaceRoles = roleOfUserWorkspace.get(userWorkspace.id);
-
-    if (!isDefined(userWorkspaceRoles)) {
+    if (!isNonEmptyArray(userWorkspaceRoles)) {
       throw new Error('UserEntity workspace roles not found');
     }
 

@@ -1,23 +1,21 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { In } from 'typeorm';
+import { isDefined } from 'twenty-shared/utils';
 
-import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
-import { type RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { fromFlatRolePermissionFlagToRolePermissionFlagDto } from 'src/engine/metadata-modules/role-permission-flag/utils/from-flat-role-permission-flag-to-role-permission-flag-dto.util';
+import { fromFlatRoleToRoleDto } from 'src/engine/metadata-modules/role/utils/fromFlatRoleToRoleDto.util';
+import { type RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
 export class RolePermissionsService {
   constructor(
-    @InjectWorkspaceScopedRepository(RoleTargetEntity)
-    private readonly roleTargetRepository: WorkspaceScopedRepository<RoleTargetEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
@@ -66,44 +64,55 @@ export class RolePermissionsService {
   }: {
     userWorkspaceIds: string[];
     workspaceId: string;
-  }): Promise<Map<string, RoleEntity[]>> {
-    if (!isNonEmptyArray(userWorkspaceIds)) {
-      return new Map();
+  }): Promise<Map<string, RoleDTO[]>> {
+    const {
+      flatRoleMaps,
+      flatRoleTargetMaps,
+      flatRolePermissionFlagMaps,
+      flatPermissionFlagMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatRoleMaps',
+      'flatRoleTargetMaps',
+      'flatRolePermissionFlagMaps',
+      'flatPermissionFlagMaps',
+    ]);
+    const rolesByUserWorkspaceId = new Map<string, RoleDTO[]>(
+      userWorkspaceIds.map((userWorkspaceId) => [userWorkspaceId, []]),
+    );
+
+    for (const flatRoleTarget of Object.values(
+      flatRoleTargetMaps.byUniversalIdentifier,
+    )) {
+      if (
+        !isDefined(flatRoleTarget?.userWorkspaceId) ||
+        flatRoleTarget.isSystemSideEffect
+      ) {
+        continue;
+      }
+
+      const flatRole = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: flatRoleTarget.roleId,
+        flatEntityMaps: flatRoleMaps,
+      });
+
+      if (!isDefined(flatRole)) {
+        continue;
+      }
+
+      rolesByUserWorkspaceId.get(flatRoleTarget.userWorkspaceId)?.push({
+        ...fromFlatRoleToRoleDto(flatRole),
+        permissionFlags: findManyFlatEntityByIdInFlatEntityMaps({
+          flatEntityIds: flatRole.rolePermissionFlagIds,
+          flatEntityMaps: flatRolePermissionFlagMaps,
+        }).map((flatRolePermissionFlag) =>
+          fromFlatRolePermissionFlagToRolePermissionFlagDto(
+            flatRolePermissionFlag,
+            flatPermissionFlagMaps,
+          ),
+        ),
+      });
     }
 
-    const allRoleTargets = (
-      await this.roleTargetRepository.find(workspaceId, {
-        where: {
-          userWorkspaceId: In(userWorkspaceIds),
-        },
-        relations: {
-          role: {
-            rolePermissionFlags: {
-              permissionFlag: true,
-            },
-          },
-        },
-      })
-    ).filter((roleTarget) => !roleTarget.isSystemSideEffect);
-
-    if (!allRoleTargets.length) {
-      return new Map();
-    }
-
-    const rolesMap = new Map<string, RoleEntity[]>();
-
-    for (const userWorkspaceId of userWorkspaceIds) {
-      const roleTargetsOfUserWorkspace = allRoleTargets.filter(
-        (roleTarget) => roleTarget.userWorkspaceId === userWorkspaceId,
-      );
-
-      const rolesOfUserWorkspace = roleTargetsOfUserWorkspace
-        .map((roleTarget) => roleTarget.role)
-        .filter(isDefined);
-
-      rolesMap.set(userWorkspaceId, rolesOfUserWorkspace);
-    }
-
-    return rolesMap;
+    return rolesByUserWorkspaceId;
   }
 }
