@@ -1587,11 +1587,6 @@ msgstr "Aplikacja może uruchamiać tylko własne przepływy pracy."
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "Aplikacja może żądać dostępu do multimediów iframe dla maksymalnie {MAX_ALLOWED_IFRAME_ORIGINS} źródeł"
 
-#. js-lingui-id: mvxUvU
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "An application is listed more than once."
-msgstr "Aplikacja jest wymieniona więcej niż raz."
-
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "An application timeline activity emitter must target one of its objects"
@@ -1709,6 +1704,11 @@ msgstr "Serwer MCP o tej nazwie już istnieje"
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "An MCP server with this name already exists."
 msgstr "Serwer MCP o tej nazwie już istnieje."
+
+#. js-lingui-id: +Q4e+b
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
+msgid "An object or an application is listed more than once."
+msgstr ""
 
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
@@ -13472,6 +13472,7 @@ msgstr "Nie można obsłużyć żądanego zakresu pliku."
 
 #. js-lingui-id: ke+MID
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "Required fields and morph relations cannot be restricted on a row level permission rule."
 msgstr "Pola wymagane i relacje morficzne nie mogą być ograniczane w regule uprawnień na poziomie wiersza."
 
@@ -14699,11 +14700,6 @@ msgstr "Media społecznościowe"
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Some campaigns could not be recovered."
 msgstr "Nie udało się odzyskać niektórych kampanii."
-
-#. js-lingui-id: hW/bzF
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "Some of the applications you selected are not installed in this workspace."
-msgstr "Niektóre wybrane przez Ciebie aplikacje nie są zainstalowane w tej przestrzeni roboczej."
 
 #. js-lingui-id: RyE+Of
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-required-properties-are-defined.util.ts
@@ -16313,6 +16309,11 @@ msgstr "Żądanie jest zbyt złożone do przetworzenia. Spróbuj zmniejszyć lic
 msgid "The response was interrupted before it could finish."
 msgstr "Odpowiedź została przerwana przed zakończeniem."
 
+#. js-lingui-id: fFdtxd
+#: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
+msgid "The role could not be saved because it is invalid."
+msgstr ""
+
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
 #: src/engine/metadata-modules/flat-role/utils/from-update-role-input-to-flat-role-to-update-or-throw.util.ts
@@ -16321,7 +16322,6 @@ msgstr "Nie można znaleźć szukanej roli. Może zostać usunięta lub możesz 
 
 #. js-lingui-id: woRk0z
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
-#: src/engine/metadata-modules/role-application/role-application.service.ts
 #: src/engine/metadata-modules/role-permission-flag/role-permission-flag.service.ts
 msgid "The role you are trying to modify could not be found."
 msgstr "Nie można znaleźć roli, którą próbujesz edytować."
@@ -20482,6 +20482,7 @@ msgstr "Nie możesz usunąć roli, do której jesteś przypisany. Poproś innego
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-read-write-permissions-consistency.util.ts
 msgid "You cannot grant edit permissions without also granting read permissions. Please enable read access first."
 msgstr "Nie możesz przyznać uprawnień do edycji bez jednoczesnego przyznania uprawnień do odczytu. Najpierw włącz dostęp do odczytu."

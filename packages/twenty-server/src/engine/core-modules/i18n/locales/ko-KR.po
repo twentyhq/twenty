@@ -1587,11 +1587,6 @@ msgstr "애플리케이션은 자체 워크플로만 시작할 수 있습니다.
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "애플리케이션은 최대 {MAX_ALLOWED_IFRAME_ORIGINS}개의 오리진에 대해 iframe 미디어 액세스를 요청할 수 있습니다"
 
-#. js-lingui-id: mvxUvU
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "An application is listed more than once."
-msgstr "애플리케이션이 두 번 이상 나열되었습니다."
-
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "An application timeline activity emitter must target one of its objects"
@@ -1709,6 +1704,11 @@ msgstr "이 이름을 가진 MCP 서버가 이미 존재합니다"
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "An MCP server with this name already exists."
 msgstr "이 이름을 가진 MCP 서버가 이미 존재합니다."
+
+#. js-lingui-id: +Q4e+b
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
+msgid "An object or an application is listed more than once."
+msgstr ""
 
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
@@ -13472,6 +13472,7 @@ msgstr "요청한 파일 범위를 제공할 수 없습니다."
 
 #. js-lingui-id: ke+MID
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "Required fields and morph relations cannot be restricted on a row level permission rule."
 msgstr "필수 필드 및 morph 관계는 행 수준 권한 규칙에서 제한할 수 없습니다."
 
@@ -14699,11 +14700,6 @@ msgstr "소셜"
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Some campaigns could not be recovered."
 msgstr "일부 캠페인을 복구할 수 없습니다."
-
-#. js-lingui-id: hW/bzF
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "Some of the applications you selected are not installed in this workspace."
-msgstr "선택한 일부 애플리케이션이 이 작업공간에 설치되어 있지 않습니다."
 
 #. js-lingui-id: RyE+Of
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-required-properties-are-defined.util.ts
@@ -16313,6 +16309,11 @@ msgstr "요청이 너무 복잡하여 처리할 수 없습니다. 요청한 루�
 msgid "The response was interrupted before it could finish."
 msgstr "응답이 완료되기 전에 중단되었습니다."
 
+#. js-lingui-id: fFdtxd
+#: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
+msgid "The role could not be saved because it is invalid."
+msgstr ""
+
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
 #: src/engine/metadata-modules/flat-role/utils/from-update-role-input-to-flat-role-to-update-or-throw.util.ts
@@ -16321,7 +16322,6 @@ msgstr "찾고 있는 역할을 찾을 수 없습니다. 삭제되었거나 접�
 
 #. js-lingui-id: woRk0z
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
-#: src/engine/metadata-modules/role-application/role-application.service.ts
 #: src/engine/metadata-modules/role-permission-flag/role-permission-flag.service.ts
 msgid "The role you are trying to modify could not be found."
 msgstr "수정하려는 역할을 찾을 수 없습니다."
@@ -20482,6 +20482,7 @@ msgstr "현재 할당된 역할은 삭제할 수 없습니다. 다른 관리자�
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-read-write-permissions-consistency.util.ts
 msgid "You cannot grant edit permissions without also granting read permissions. Please enable read access first."
 msgstr "읽기 권한을 부여하지 않고 편집 권한을 부여할 수 없습니다. 먼저 읽기 접근을 활성화하십시오."

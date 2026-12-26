@@ -1587,11 +1587,6 @@ msgstr "Egy alkalmazás csak a saját munkafolyamatait indíthatja el."
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "Egy alkalmazás legfeljebb {MAX_ALLOWED_IFRAME_ORIGINS} eredethez kérhet iframe-médiahozzáférést"
 
-#. js-lingui-id: mvxUvU
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "An application is listed more than once."
-msgstr "Egy alkalmazás többször is szerepel a listán."
-
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "An application timeline activity emitter must target one of its objects"
@@ -1709,6 +1704,11 @@ msgstr "Már létezik ilyen nevű MCP-kiszolgáló"
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "An MCP server with this name already exists."
 msgstr "Már létezik ilyen nevű MCP-kiszolgáló."
+
+#. js-lingui-id: +Q4e+b
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
+msgid "An object or an application is listed more than once."
+msgstr ""
 
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
@@ -13472,6 +13472,7 @@ msgstr "A kért fájltartomány nem szolgálható ki."
 
 #. js-lingui-id: ke+MID
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "Required fields and morph relations cannot be restricted on a row level permission rule."
 msgstr "A kötelező mezők és a morfológiai kapcsolatok nem korlátozhatók rekordszintű jogosultsági szabályban."
 
@@ -14699,11 +14700,6 @@ msgstr "Közösségi média"
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Some campaigns could not be recovered."
 msgstr "Néhány kampányt nem sikerült helyreállítani."
-
-#. js-lingui-id: hW/bzF
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "Some of the applications you selected are not installed in this workspace."
-msgstr "Néhány kiválasztott alkalmazás nincs telepítve ebben a munkaterületen."
 
 #. js-lingui-id: RyE+Of
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-required-properties-are-defined.util.ts
@@ -16313,6 +16309,11 @@ msgstr "A kérés túl összetett a feldolgozáshoz. Próbálja meg csökkenteni
 msgid "The response was interrupted before it could finish."
 msgstr "A válasz megszakadt, mielőtt befejeződhetett volna."
 
+#. js-lingui-id: fFdtxd
+#: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
+msgid "The role could not be saved because it is invalid."
+msgstr ""
+
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
 #: src/engine/metadata-modules/flat-role/utils/from-update-role-input-to-flat-role-to-update-or-throw.util.ts
@@ -16321,7 +16322,6 @@ msgstr "A szerepkör, amit keres, nem található. Lehet, hogy törölték, vagy
 
 #. js-lingui-id: woRk0z
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
-#: src/engine/metadata-modules/role-application/role-application.service.ts
 #: src/engine/metadata-modules/role-permission-flag/role-permission-flag.service.ts
 msgid "The role you are trying to modify could not be found."
 msgstr "A szerepkör, amelyet módosítani próbál, nem található."
@@ -20482,6 +20482,7 @@ msgstr "Nem törölhet egy olyan szerepkört, amelyhez Ön is hozzá van rendelv
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-read-write-permissions-consistency.util.ts
 msgid "You cannot grant edit permissions without also granting read permissions. Please enable read access first."
 msgstr "Nem adhat szerkesztési engedélyt olvasási engedély nélkül. Kérjük, először engedélyezze az olvasási hozzáférést."

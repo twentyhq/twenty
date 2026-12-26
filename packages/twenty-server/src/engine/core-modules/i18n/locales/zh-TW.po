@@ -1587,11 +1587,6 @@ msgstr "應用程式只能啟動自己的工作流程。"
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "應用程式最多可為 {MAX_ALLOWED_IFRAME_ORIGINS} 個來源請求 iframe 媒體存取權"
 
-#. js-lingui-id: mvxUvU
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "An application is listed more than once."
-msgstr "某個應用程式被列出超過一次。"
-
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "An application timeline activity emitter must target one of its objects"
@@ -1709,6 +1704,11 @@ msgstr "此名稱的 MCP 伺服器已存在"
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "An MCP server with this name already exists."
 msgstr "已存在具有此名稱的 MCP 伺服器。"
+
+#. js-lingui-id: +Q4e+b
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
+msgid "An object or an application is listed more than once."
+msgstr ""
 
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
@@ -13472,6 +13472,7 @@ msgstr "無法提供所要求的檔案範圍。"
 
 #. js-lingui-id: ke+MID
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "Required fields and morph relations cannot be restricted on a row level permission rule."
 msgstr "必填欄位和多型關聯無法在資料列層級權限規則中受到限制。"
 
@@ -14699,11 +14700,6 @@ msgstr "社交"
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Some campaigns could not be recovered."
 msgstr "部分行銷活動無法復原。"
-
-#. js-lingui-id: hW/bzF
-#: src/engine/metadata-modules/role-application/role-application.service.ts
-msgid "Some of the applications you selected are not installed in this workspace."
-msgstr "您選取的部分應用程式未安裝於此工作區。"
 
 #. js-lingui-id: RyE+Of
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-required-properties-are-defined.util.ts
@@ -16313,6 +16309,11 @@ msgstr "此請求過於複雜，無法處理。請嘗試減少請求的根解析
 msgid "The response was interrupted before it could finish."
 msgstr "回應在完成前被中斷。"
 
+#. js-lingui-id: fFdtxd
+#: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
+msgid "The role could not be saved because it is invalid."
+msgstr ""
+
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
 #: src/engine/metadata-modules/flat-role/utils/from-update-role-input-to-flat-role-to-update-or-throw.util.ts
@@ -16321,7 +16322,6 @@ msgstr "找不到您正在尋找的角色。可能已被刪除或者您可能無
 
 #. js-lingui-id: woRk0z
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
-#: src/engine/metadata-modules/role-application/role-application.service.ts
 #: src/engine/metadata-modules/role-permission-flag/role-permission-flag.service.ts
 msgid "The role you are trying to modify could not be found."
 msgstr "您嘗試修改的角色找不到。"
@@ -20482,6 +20482,7 @@ msgstr "無法刪除指派給你的角色。請聯絡另一位管理員來刪除
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-read-write-permissions-consistency.util.ts
 msgid "You cannot grant edit permissions without also granting read permissions. Please enable read access first."
 msgstr "您不能在未授予閱讀權限的情況下授予編輯權限。請先啟用閱讀訪問。"
