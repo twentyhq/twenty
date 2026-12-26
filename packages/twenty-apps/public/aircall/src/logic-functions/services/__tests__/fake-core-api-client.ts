@@ -36,7 +36,15 @@ type FakePersonFilter = {
 
 type FakeWorkspaceMember = { id: string; userEmail: string };
 
-type FakeOpportunity = { id: string; pointOfContactId: string };
+type FakeOpportunity = {
+  id: string;
+  pointOfContactId: string;
+  name?: string;
+  stage?: string;
+  updatedAt?: string;
+};
+
+type FakeCompany = { id: string; name: string };
 
 type FakeQuery = {
   calls?: {
@@ -54,7 +62,17 @@ type FakeQuery = {
     __args: { filter: { id: { in: string[] } | { eq: string } } };
   };
   callTargets?: { __args: { filter: { id: { in: string[] } } } };
-  opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
+  opportunities?: {
+    __args: {
+      filter: {
+        pointOfContactId: { eq: string };
+        stage?: { neq: string };
+      };
+      orderBy?: object[];
+      first?: number;
+    };
+  };
+  companies?: { __args: { filter: { id: { eq: string } } } };
   people?: {
     __args: { filter: { id: { in: string[] } } | { or: FakePersonFilter[] } };
   };
@@ -86,6 +104,7 @@ const callParticipants = new Map<string, FakeRecord>();
 const callRecordings = new Map<string, FakeRecord>();
 const callTargets = new Map<string, FakeRecord>();
 const opportunities: FakeOpportunity[] = [];
+const companies: FakeCompany[] = [];
 const people: FakePerson[] = [];
 const workspaceMembers: FakeWorkspaceMember[] = [];
 const failures: Error[] = [];
@@ -174,6 +193,7 @@ export const fakeCoreApi = {
   callRecordings,
   callTargets,
   opportunities,
+  companies,
   people,
   workspaceMembers,
   failures,
@@ -184,6 +204,7 @@ export const fakeCoreApi = {
     callRecordings.clear();
     callTargets.clear();
     opportunities.length = 0;
+    companies.length = 0;
     people.length = 0;
     workspaceMembers.length = 0;
     failures.length = 0;
@@ -269,15 +290,26 @@ export const fakeCoreApi = {
         }
 
         if (isDefined(query.opportunities)) {
-          const personId =
-            query.opportunities.__args.filter.pointOfContactId.eq;
+          const { filter, orderBy, first } = query.opportunities.__args;
+          const matchingOpportunities = opportunities.filter(
+            ({ pointOfContactId, stage }) =>
+              pointOfContactId === filter.pointOfContactId.eq &&
+              (!isDefined(filter.stage) || stage !== filter.stage.neq),
+          );
+
+          if (isDefined(orderBy)) {
+            matchingOpportunities.sort((left, right) =>
+              (right.updatedAt ?? '').localeCompare(left.updatedAt ?? ''),
+            );
+          }
+
+          const companyId = query.companies?.__args.filter.id.eq;
 
           return {
-            opportunities: toConnection(
-              opportunities.filter(
-                ({ pointOfContactId }) => pointOfContactId === personId,
-              ),
+            companies: toConnection(
+              companies.filter(({ id }) => id === companyId),
             ),
+            opportunities: toConnection(matchingOpportunities.slice(0, first)),
           };
         }
 

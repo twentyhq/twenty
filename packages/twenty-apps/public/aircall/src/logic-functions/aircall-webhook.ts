@@ -7,6 +7,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import {
+  AIRCALL_CALL_CREATED_EVENT,
   AIRCALL_SUMMARY_CREATED_EVENT,
   AIRCALL_TRANSCRIPTION_CREATED_EVENT,
   AIRCALL_WEBHOOK_EVENTS,
@@ -17,6 +18,10 @@ import {
   AircallCallInsightsService,
   type AircallCallInsightsOutcome,
 } from 'src/logic-functions/services/aircall-call-insights.service';
+import {
+  AircallCallerCardService,
+  type AircallCallerCardOutcome,
+} from 'src/logic-functions/services/aircall-caller-card.service';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { isPersonCreationAllowed } from 'src/logic-functions/utils/is-person-creation-allowed.util';
@@ -31,7 +36,10 @@ type AircallWebhookResult =
   | {
       success: true;
       callId: string;
-      outcome: AircallCallSyncOutcome | AircallCallInsightsOutcome;
+      outcome:
+        | AircallCallSyncOutcome
+        | AircallCallInsightsOutcome
+        | AircallCallerCardOutcome;
     }
   | { success: true; skipped: true; event: string }
   | { success: false; error: string };
@@ -171,6 +179,18 @@ export const aircallWebhookHandler = async ({
     });
   }
 
+  if (body.event === AIRCALL_CALL_CREATED_EVENT) {
+    const outcome = await new AircallCallerCardService()
+      .queueCardOrThrow({ call, connectedAccountId })
+      .catch((error: unknown) => {
+        throw new RetryableLogicFunctionError(
+          `[aircall] Could not prepare the caller card of Aircall call ${call.id}: ${toErrorMessage(error)}`,
+        );
+      });
+
+    return { success: true, callId: call.id, outcome };
+  }
+
   const outcome = await saveAircallCallAndQueueAudioOrThrow({
     call,
     connectedAccountId,
@@ -191,7 +211,7 @@ export default defineLogicFunction({
   universalIdentifier: AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'aircall-webhook',
   description:
-    'Checks that a webhook delivery comes from Aircall and saves the finished call, its transcript or its summary in Twenty.',
+    'Checks that a webhook delivery comes from Aircall, then queues the caller card of a starting call, or saves a finished call, its transcript or its summary in Twenty.',
   timeoutSeconds: 20,
   handler: aircallWebhookHandler,
 });

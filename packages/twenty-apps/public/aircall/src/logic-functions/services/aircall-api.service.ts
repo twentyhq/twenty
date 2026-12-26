@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { AircallApiError } from 'src/logic-functions/types/aircall-api-error';
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
+import { type AircallInsightCardLine } from 'src/logic-functions/types/aircall-insight-card-line.type';
 import { type AircallPastCallsPage } from 'src/logic-functions/types/aircall-past-calls-page.type';
 import { type AircallUtterance } from 'src/logic-functions/types/aircall-utterance.type';
 import { type AircallWebhook } from 'src/logic-functions/types/aircall-webhook.type';
@@ -18,7 +19,6 @@ const AIRCALL_API_REQUEST_TIMEOUT_MILLISECONDS = 8_000;
 const AIRCALL_WEBHOOKS_PATH = '/v1/webhooks';
 const AIRCALL_WEBHOOK_NAME = 'Twenty';
 const CALLS_PER_PAGE = 10;
-const NO_CONTENT_STATUS = 204;
 const NOT_FOUND_STATUS = 404;
 
 type AircallRequest = {
@@ -143,6 +143,20 @@ export class AircallApiService {
     return body.summary.content;
   }
 
+  async sendInsightCardOrThrow({
+    callId,
+    lines,
+  }: {
+    callId: string;
+    lines: AircallInsightCardLine[];
+  }): Promise<void> {
+    await this.requestOrThrow({
+      method: 'POST',
+      path: `/v1/calls/${callId}/insight_cards`,
+      body: { contents: lines },
+    });
+  }
+
   async listWebhooksOldestFirstOrThrow(page = 1): Promise<AircallWebhook[]> {
     const path = `${AIRCALL_WEBHOOKS_PATH}?order=asc&per_page=50&page=${page}`;
     const body = await this.requestOrThrow({ method: 'GET', path });
@@ -233,15 +247,15 @@ export class AircallApiService {
       });
     }
 
-    if (response.status === NO_CONTENT_STATUS) {
-      return null;
-    }
+    try {
+      const text = await response.text();
 
-    return response.json().catch((error: unknown) => {
+      return isNonEmptyString(text) ? JSON.parse(text) : null;
+    } catch (error) {
       throw new AircallApiError({
         request,
         reason: `returned an unreadable response: ${toErrorMessage(error)}`,
       });
-    });
+    }
   }
 }

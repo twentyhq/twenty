@@ -5,6 +5,13 @@ import { aircallWebhookHandler } from 'src/logic-functions/aircall-webhook';
 import { fakeCoreApi } from 'src/logic-functions/services/__tests__/fake-core-api-client';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
+const { stageOptions } = vi.hoisted(() => ({
+  stageOptions: [
+    { value: 'PROPOSAL', label: 'Quote sent' },
+    { value: 'CUSTOMER', label: 'Customer' },
+  ],
+}));
+
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
     await import('src/logic-functions/services/__tests__/fake-logic-function-sdk');
@@ -22,6 +29,33 @@ vi.mock('twenty-client-sdk/core', async () => {
   return fakeApi.module;
 });
 
+vi.mock('twenty-client-sdk/metadata', () => ({
+  MetadataApiClient: class {
+    query = async () => ({
+      currentWorkspace: {
+        workspaceUrls: {
+          customUrl: null,
+          subdomainUrl: 'https://acme.twenty.com/',
+        },
+      },
+      objects: {
+        edges: [
+          {
+            node: {
+              fieldsList: [
+                {
+                  name: 'stage',
+                  options: stageOptions,
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+  },
+}));
+
 const CALL_ENDED = {
   event: 'call.ended',
   data: {
@@ -38,6 +72,17 @@ const CALL_ENDED = {
   },
 };
 const TOKEN = '45XXYYZZa08';
+const CALL_CREATED = {
+  event: 'call.created',
+  token: TOKEN,
+  data: { ...CALL_ENDED.data, answered_at: null, ended_at: null },
+};
+const GARY = {
+  id: 'person-1',
+  name: { firstName: 'Gary', lastName: 'Jennings' },
+  companyId: 'company-1',
+  phones: { primaryPhoneNumber: '8001234567', primaryPhoneCallingCode: '+1' },
+};
 const REGISTRATION_KEY = 'aircall-webhook:connection-1:setup-1';
 const CLAIM_KEY = 'aircall-connection:connection-1:setup-1';
 
@@ -431,10 +476,151 @@ describe('aircallWebhookHandler', () => {
     },
   );
 
+  it('should queue a card with the person, their company and their open deal when a call starts', async () => {
+    fakeCoreApi.people.push(GARY);
+    fakeCoreApi.companies.push({ id: 'company-1', name: 'Acme' });
+    fakeCoreApi.opportunities.push(
+      {
+        id: 'opportunity-older',
+        pointOfContactId: 'person-1',
+        name: 'Older deal',
+        stage: 'PROPOSAL',
+        updatedAt: '2026-01-01',
+      },
+      {
+        id: 'opportunity-open',
+        pointOfContactId: 'person-1',
+        name: 'Renewal',
+        stage: 'PROPOSAL',
+        updatedAt: '2026-01-02',
+      },
+      ...Array.from({ length: 20 }, (_, index) => ({
+        id: `opportunity-won-${index}`,
+        pointOfContactId: 'person-1',
+        name: 'Won deal',
+        stage: 'CUSTOMER',
+        updatedAt: '2026-01-03',
+      })),
+    );
+
+    await expect(deliver({ body: CALL_CREATED })).resolves.toEqual({
+      success: true,
+      callId: '812',
+      outcome: 'CARD_QUEUED',
+    });
+
+    const personLink = 'https://acme.twenty.com/object/person/person-1';
+
+    expect(fakeLogicFunctionSdk.jobs).toEqual([
+      {
+        jobId: 'aircall-caller-card-812',
+        payload: {
+          connectedAccountId: 'connection-1',
+          aircallCallId: '812',
+          lines: [
+            { type: 'title', text: 'Contact info', link: personLink },
+            {
+              type: 'shortText',
+              label: 'Name',
+              text: 'Gary Jennings',
+              link: personLink,
+            },
+            {
+              type: 'shortText',
+              label: 'Company',
+              text: 'Acme',
+              link: 'https://acme.twenty.com/object/company/company-1',
+            },
+            {
+              type: 'shortText',
+              label: 'Deal',
+              text: 'Renewal',
+              link: 'https://acme.twenty.com/object/opportunity/opportunity-open',
+            },
+            { type: 'shortText', label: 'Stage', text: 'Quote sent' },
+          ],
+        },
+      },
+    ]);
+    expect(fakeCoreApi.calls.size).toBe(0);
+  });
+
+  it('should not filter on the Customer stage when the workspace removed it', async () => {
+    const [customerOption] = stageOptions.splice(1, 1);
+
+    fakeCoreApi.people.push(GARY);
+    fakeCoreApi.opportunities.push({
+      id: 'opportunity-1',
+      pointOfContactId: 'person-1',
+      name: 'Renewal',
+      stage: 'CUSTOMER',
+    });
+
+    await deliver({ body: CALL_CREATED });
+    stageOptions.push(customerOption);
+
+    expect(fakeLogicFunctionSdk.jobs).toMatchObject([
+      {
+        payload: {
+          lines: expect.arrayContaining([
+            expect.objectContaining({ label: 'Deal', text: 'Renewal' }),
+          ]),
+        },
+      },
+    ]);
+  });
+
+  it('should queue one card when Aircall delivers the start of a call again', async () => {
+    await Promise.all([
+      deliver({ body: CALL_CREATED }),
+      deliver({ body: CALL_CREATED }),
+    ]);
+    await deliver({ body: CALL_CREATED });
+
+    expect(fakeLogicFunctionSdk.jobs).toHaveLength(1);
+  });
+
+  it('should say on the card that nobody has the number', async () => {
+    await deliver({ body: CALL_CREATED });
+
+    expect(fakeLogicFunctionSdk.jobs).toMatchObject([
+      {
+        payload: {
+          lines: [
+            { type: 'title', text: 'Contact info' },
+            { type: 'shortText', label: 'Number', text: '+1 800-123-4567' },
+            { type: 'shortText', label: 'Name', text: 'Not found in Twenty' },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it('should queue no card for a hidden number', async () => {
+    await expect(
+      deliver({
+        body: {
+          ...CALL_CREATED,
+          data: { ...CALL_CREATED.data, raw_digits: 'anonymous' },
+        },
+      }),
+    ).resolves.toMatchObject({ outcome: 'SKIPPED_HIDDEN_NUMBER' });
+    expect(fakeLogicFunctionSdk.jobs).toEqual([]);
+  });
+
+  it('should ask Twenty to retry the card when the person cannot be read', async () => {
+    fakeCoreApi.failures.push(new Error('Too Many Requests'));
+
+    await expect(deliver({ body: CALL_CREATED })).rejects.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
+    expect(fakeLogicFunctionSdk.jobs).toEqual([]);
+  });
+
   it('should skip other events', async () => {
     await expect(
-      deliver({ body: { event: 'call.created', token: TOKEN } }),
-    ).resolves.toEqual({ success: true, skipped: true, event: 'call.created' });
+      deliver({ body: { event: 'call.tagged', token: TOKEN } }),
+    ).resolves.toEqual({ success: true, skipped: true, event: 'call.tagged' });
     expect(fakeCoreApi.calls.size).toBe(0);
   });
 

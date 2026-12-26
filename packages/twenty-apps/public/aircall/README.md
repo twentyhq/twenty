@@ -4,6 +4,8 @@
 
 ## What you get
 
+- **Who's on the line**: when a call starts, Aircall shows the person's name,
+  company, open deal and stage, with links to Twenty
 - **Every finished call logged** on the person, their company and their
   opportunities
 - **Recording or voicemail** on each call that has one, plus the **transcript
@@ -32,9 +34,10 @@ account.
   and Call Recordings can see them, with their audio and transcripts.
 - **Unknown numbers your team calls become people.** To include incoming calls,
   or to add nobody, change **Contact auto-creation** in the app's **Sync** tab.
-- **Data only comes in.** The app copies calls from Aircall and sends none of
-  your Twenty records there. Deleting a call in Aircall keeps the copy in
-  Twenty.
+- **Aircall gets the caller's details.** For each call, the app sends the
+  person's name, company, open deal and stage to Aircall, where the teammates on
+  the call can see them, even without access to those records in Twenty.
+- **Calls are copied.** Deleting a call in Aircall keeps the copy in Twenty.
 
 Sync rules, limits and self-hosting are covered in the
 [setup guide](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/aircall/SETUP.md).

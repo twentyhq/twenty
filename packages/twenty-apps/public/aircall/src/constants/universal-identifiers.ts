@@ -43,6 +43,9 @@ export const AIRCALL_LINK_PAST_CALLS_ON_PERSON_UPDATED_LOGIC_FUNCTION_UNIVERSAL_
 export const AIRCALL_LINK_PAST_CALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
   'd992d3c6-3300-43a5-a5ac-5a39f7504b10';
 
+export const AIRCALL_SEND_CALLER_CARD_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
+  '3be50963-b4e2-4ab4-b0ba-fd123745c651';
+
 export const CONTACT_CREATION_POLICY_VARIABLE_UNIVERSAL_IDENTIFIER =
   'ad34cebb-a783-4fc4-add0-c1717460aff2';
 
@@ -52,6 +55,8 @@ export const AIRCALL_SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER =
 export const AIRCALL_SETTINGS_MENU_ITEM_UNIVERSAL_IDENTIFIER =
   '5522e86c-57d8-4918-9a75-2c68020a43e5';
 
-// A copy of Twenty's own identifier, because twenty-sdk/define is empty inside a running function
+// Copies of Twenty's own identifiers, because twenty-sdk/define is empty inside a running function
 export const CALL_RECORDING_AUDIO_FIELD_UNIVERSAL_IDENTIFIER =
   '2eafc2d0-8fec-430c-a939-65ca5fbc0f08';
+export const OPPORTUNITY_OBJECT_UNIVERSAL_IDENTIFIER =
+  '20202020-9549-49dd-b2b2-883999db8938';
