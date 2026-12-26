@@ -47,7 +47,7 @@ describe('Who a workflow and its runs act as, for the reader (e2e)', () => {
       await queryAsJane({
         query: `query ($coreWorkflowId: UUID!) {
           coreWorkflowById(coreWorkflowId: $coreWorkflowId) {
-            runsAs { type name isAvailable }
+            runsAs { type workspaceMemberId name isAvailable }
           }
         }`,
         variables: { coreWorkflowId },
@@ -79,6 +79,7 @@ describe('Who a workflow and its runs act as, for the reader (e2e)', () => {
   it('names its author, then nobody once unset', async () => {
     expect(await findRunsAs()).toEqual({
       type: 'WORKSPACE_MEMBER',
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       name: 'Jane Austen',
       isAvailable: true,
     });
@@ -96,6 +97,7 @@ describe('Who a workflow and its runs act as, for the reader (e2e)', () => {
 
     expect(await findRunsAs()).toEqual({
       type: 'ROLE',
+      workspaceMemberId: null,
       name: null,
       isAvailable: false,
     });

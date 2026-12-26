@@ -9,7 +9,6 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRolesQueryEffect';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -18,20 +17,19 @@ import { StandardObjectNameSingular, SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { IconInfoCircle, IconLock } from 'twenty-ui/icon';
-import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { isImpersonatingState } from '@/auth/states/isImpersonatingState';
 import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
 import { MemberInfosTab } from '@/settings/members/components/MemberInfosTab';
+import { RemoveMemberDialog } from '@/settings/members/components/RemoveMemberDialog';
 import { MemberPermissionsTab } from '@/settings/members/components/MemberPermissionsTab';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { useWorkspaceMemberRoles } from '@/settings/members/hooks/useWorkspaceMemberRoles';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { useMutation } from '@apollo/client/react';
 import {
-  DeleteUserWorkspaceDocument,
   ImpersonateDocument,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
@@ -50,9 +48,8 @@ const DELETE_MEMBER_MODAL_ID = 'workspace-member-delete-modal';
 export const SettingsWorkspaceMember = () => {
   const { t } = useLingui();
   const { workspaceMemberId = '' } = useParams();
-  const navigateSettings = useNavigateSettings();
   const { enqueueToast } = useToast();
-  const { openDialog, closeDialog } = useDialog();
+  const { openDialog } = useDialog();
   const currentUser = useAtomStateValue(currentUserState);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const { startImpersonating } = useImpersonationSession();
@@ -89,10 +86,6 @@ export const SettingsWorkspaceMember = () => {
 
   const { updateOneRecord } = useUpdateOneRecord();
 
-  const [deleteUserFromWorkspace, { loading: isDeleting }] = useMutation(
-    DeleteUserWorkspaceDocument,
-  );
-
   const debouncedUpdateName = useDebouncedCallback(
     async (firstName: string, lastName: string) => {
       if (
@@ -122,31 +115,6 @@ export const SettingsWorkspaceMember = () => {
     },
     400,
   );
-
-  const handleDeleteMember = async () => {
-    if (!member?.id) {
-      return;
-    }
-    try {
-      await deleteUserFromWorkspace({
-        variables: { workspaceMemberIdToDelete: member.id },
-      });
-      enqueueToast({
-        status: 'success',
-        children: t`Member removed from workspace`,
-      });
-      closeDialog(DELETE_MEMBER_MODAL_ID);
-      navigateSettings(SettingsPath.WorkspaceMembersPage);
-    } catch (error) {
-      enqueueToast({
-        status: 'error',
-        children:
-          error instanceof Error
-            ? error.message
-            : t`Unable to delete member right now`,
-      });
-    }
-  };
 
   const handleImpersonate = async () => {
     if (!member?.userId || !currentWorkspace?.id) {
@@ -265,13 +233,9 @@ export const SettingsWorkspaceMember = () => {
             )}
           </SettingsPageContainer>
 
-          <ConfirmationDialog
+          <RemoveMemberDialog
             dialogId={DELETE_MEMBER_MODAL_ID}
-            title={t`Remove member from workspace`}
-            subtitle={t`This action cannot be undone. This member will be removed and unassigned from their records. Their synced emails and calendars will stop syncing and be reassigned to you.`}
-            onConfirmClick={handleDeleteMember}
-            confirmButtonText={t`Remove member`}
-            loading={isDeleting}
+            member={member}
           />
         </SettingsPageLayout>
       )}

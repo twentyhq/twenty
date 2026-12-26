@@ -30,6 +30,7 @@ type CoreObjectIndexPageLayoutProps = {
   icon: ReactNode;
   numberOfSelectedRecords?: number;
   actionButton?: ReactNode;
+  banner?: ReactNode;
   isInitialLoading: boolean;
   hasError: boolean;
   isEmpty: boolean;
@@ -45,6 +46,7 @@ export const CoreObjectIndexPageLayout = ({
   icon,
   numberOfSelectedRecords = 0,
   actionButton,
+  banner,
   isInitialLoading,
   hasError,
   isEmpty,
@@ -72,6 +74,7 @@ export const CoreObjectIndexPageLayout = ({
           />
         }
       >
+        {banner}
         <StyledTableContainer>
           {hasError && (
             <RecordIndexEmptyStateDisplay

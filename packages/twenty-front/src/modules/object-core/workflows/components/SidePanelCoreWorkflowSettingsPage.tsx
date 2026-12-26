@@ -3,6 +3,8 @@ import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { IconUsers } from 'twenty-ui/icon';
 
+import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { CoreWorkflowVisibilitySettingItem } from '@/object-core/workflows/components/CoreWorkflowVisibilitySettingItem';
@@ -13,6 +15,8 @@ import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelInformationBanner } from '@/side-panel/components/SidePanelInformationBanner/SidePanelInformationBanner';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelWorkflowIdOrThrow } from '@/side-panel/pages/workflow/hooks/useSidePanelWorkflowIdOrThrow';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { RunWorkflowAsMeSettingItem } from '@/workflow/run-identity/components/RunWorkflowAsMeSettingItem';
 import { useRunIdentityLabel } from '@/workflow/run-identity/hooks/useRunIdentityLabel';
 import { getWorkflowCurrentVersion } from '@/workflow/utils/getWorkflowCurrentVersion';
 import { GetCoreWorkflowDocument } from '~/generated/graphql';
@@ -34,16 +38,29 @@ export const SidePanelCoreWorkflowSettingsPage = () => {
     })?.id,
   );
 
+  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const isApplicationManaged = useIsThirdPartyApplication(
+    coreWorkflow?.applicationId,
+  );
+
   if (!isDefined(coreWorkflow)) {
     return null;
   }
 
   const isManual = coreWorkflowVersion?.trigger?.type === 'MANUAL';
   const canRun = isManual || coreWorkflow.runsAs?.isAvailable === true;
+  const canRunAsMe =
+    !isApplicationManaged &&
+    isDefined(coreWorkflowVersion?.trigger) &&
+    !isManual &&
+    coreWorkflow.runsAs?.workspaceMemberId !== currentWorkspaceMember?.id;
 
   return (
     <SidePanelList
-      selectableItemIds={[CORE_WORKFLOW_SETTINGS_ITEM_IDS.VISIBILITY]}
+      selectableItemIds={[
+        ...(canRunAsMe ? [CORE_WORKFLOW_SETTINGS_ITEM_IDS.RUN_AS_ME] : []),
+        CORE_WORKFLOW_SETTINGS_ITEM_IDS.VISIBILITY,
+      ]}
     >
       <SidePanelGroup heading={t`Permissions`}>
         {isDefined(coreWorkflowVersion) && !canRun && (
@@ -64,6 +81,9 @@ export const SidePanelCoreWorkflowSettingsPage = () => {
             }
             contextualTextPosition="right"
           />
+        )}
+        {canRunAsMe && (
+          <RunWorkflowAsMeSettingItem coreWorkflowId={coreWorkflowId} />
         )}
         <CoreWorkflowVisibilitySettingItem coreWorkflow={coreWorkflow} />
       </SidePanelGroup>
