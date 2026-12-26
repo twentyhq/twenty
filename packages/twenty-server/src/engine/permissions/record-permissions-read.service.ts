@@ -635,7 +635,6 @@ export class RecordPermissionsReadService {
       }),
     });
 
-    // Related record paths are only followed in SQL, on the stored record: assertWrittenRecordsUpdatableOrThrow checks it once written
     if (
       canRelatedRecordPathExtendAccess({
         metadataMaps,
