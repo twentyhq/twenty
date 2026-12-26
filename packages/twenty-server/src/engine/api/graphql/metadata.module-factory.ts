@@ -65,6 +65,9 @@ export const metadataModuleFactory = async (
           workspaceCacheService.getOrRecomputeCombinedHash.bind(
             workspaceCacheService,
           ),
+        onCacheMiss: workspaceCacheService.markWorkspaceLocalCacheStale.bind(
+          workspaceCacheService,
+        ),
       }),
       useDisableIntrospectionAndSuggestionsForUnauthenticatedUsers(
         twentyConfigService.get('NODE_ENV') === NodeEnvironment.PRODUCTION,
