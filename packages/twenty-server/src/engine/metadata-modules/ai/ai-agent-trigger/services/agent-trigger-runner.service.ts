@@ -78,7 +78,6 @@ export class AgentTriggerRunnerService
   }: RunAgentTriggerJobData): Promise<void> {
     const ref: AgentTriggerCallerRef = {
       ...triggerRef,
-      // Nobody asked for the run, so it acts as the agent's application
       identity: APPLICATION_RUN_IDENTITY,
     };
     const activeTrigger = await this.findActiveTrigger({ workspaceId, ref });
