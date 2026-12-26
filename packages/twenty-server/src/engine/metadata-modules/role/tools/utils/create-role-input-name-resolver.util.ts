@@ -8,6 +8,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { getObjectMetadataIdByName } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-object-metadata-id-by-name.util';
 import { type FlatPermissionFlag } from 'src/engine/metadata-modules/flat-permission-flag/types/flat-permission-flag.type';
+import { type RoleInputProblems } from 'src/engine/metadata-modules/role/tools/utils/create-role-input-problems.util';
 import { type RoleToolFlatEntityMaps } from 'src/engine/metadata-modules/role/tools/types/role-tool-flat-entity-maps.type';
 
 export type RoleInputNameResolver = {
@@ -43,7 +44,6 @@ const describeSimilarNames = ({
     : listHint;
 };
 
-// Reports an unknown name instead of throwing, so one call tells everything there is to fix
 export const createRoleInputNameResolver = ({
   flatEntityMaps: {
     flatObjectMetadataMaps,
@@ -51,10 +51,10 @@ export const createRoleInputNameResolver = ({
     flatPermissionFlagMaps,
     flatApplicationMaps,
   },
-  reportProblem,
+  problems,
 }: {
   flatEntityMaps: RoleToolFlatEntityMaps;
-  reportProblem: (path: string, problem: string) => void;
+  problems: RoleInputProblems;
 }): RoleInputNameResolver => ({
   findObject: (path, objectName) => {
     const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
@@ -64,7 +64,7 @@ export const createRoleInputNameResolver = ({
     });
 
     if (!isDefined(flatObjectMetadata)) {
-      reportProblem(
+      problems.report(
         path,
         `no object is named "${objectName}". ${describeSimilarNames({
           name: objectName,
@@ -90,7 +90,7 @@ export const createRoleInputNameResolver = ({
     );
 
     if (!isDefined(flatFieldMetadata)) {
-      reportProblem(
+      problems.report(
         path,
         `${flatObjectMetadata.nameSingular} has no field named "${fieldName}". ${describeSimilarNames(
           {
@@ -113,7 +113,7 @@ export const createRoleInputNameResolver = ({
     );
 
     if (!isDefined(flatPermissionFlag)) {
-      reportProblem(
+      problems.report(
         path,
         `no permission flag has the key "${key}". Keys: ${flatPermissionFlags
           .map((candidate) => candidate.key)
@@ -137,7 +137,7 @@ export const createRoleInputNameResolver = ({
       return matchingFlatApplications[0];
     }
 
-    reportProblem(
+    problems.report(
       path,
       isNonEmptyArray(matchingFlatApplications)
         ? `several apps are named "${name}". Use one of their universal identifiers: ${matchingFlatApplications

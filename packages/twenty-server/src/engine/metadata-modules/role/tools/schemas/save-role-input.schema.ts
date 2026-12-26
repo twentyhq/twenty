@@ -231,3 +231,11 @@ export type SaveRoleRuleInput = NonNullable<
 export type SaveRoleFieldInput = NonNullable<
   SaveRoleObjectInput['fields']
 >[number];
+
+export type SaveRolePermissionFlagInput = NonNullable<
+  SaveRoleInput['permissionFlags']
+>[number];
+
+export type SaveRoleApplicationInput = NonNullable<
+  SaveRoleInput['applications']
+>[number];

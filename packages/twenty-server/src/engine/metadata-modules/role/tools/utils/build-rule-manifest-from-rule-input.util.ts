@@ -10,6 +10,7 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type SaveRoleRuleInput } from 'src/engine/metadata-modules/role/tools/schemas/save-role-input.schema';
+import { type RoleInputProblems } from 'src/engine/metadata-modules/role/tools/utils/create-role-input-problems.util';
 import { type RoleInputNameResolver } from 'src/engine/metadata-modules/role/tools/utils/create-role-input-name-resolver.util';
 
 export const buildRuleManifestFromRuleInput = ({
@@ -20,7 +21,7 @@ export const buildRuleManifestFromRuleInput = ({
   flatWorkspaceMemberObjectMetadata,
   flatObjectMetadataMaps,
   nameResolver,
-  reportProblem,
+  problems,
 }: {
   path: string;
   rule: SaveRoleRuleInput;
@@ -29,7 +30,7 @@ export const buildRuleManifestFromRuleInput = ({
   flatWorkspaceMemberObjectMetadata: FlatObjectMetadata;
   flatObjectMetadataMaps: AllFlatEntityMaps['flatObjectMetadataMaps'];
   nameResolver: RoleInputNameResolver;
-  reportProblem: (path: string, problem: string) => void;
+  problems: RoleInputProblems;
 }): RowLevelRecordsPermissionsManifest => {
   const {
     id,
@@ -42,7 +43,7 @@ export const buildRuleManifestFromRuleInput = ({
   const objectUniversalIdentifier = flatObjectMetadata.universalIdentifier;
 
   if (isDefined(id) && !storedRuleIds.includes(id)) {
-    reportProblem(
+    problems.report(
       `${path}.id`,
       `this role has no rule ${id} on ${flatObjectMetadata.nameSingular}. ${
         isNonEmptyArray(storedRuleIds)
@@ -53,7 +54,7 @@ export const buildRuleManifestFromRuleInput = ({
   }
 
   if (!Object.values(operations).some((isGranted) => isGranted === true)) {
-    reportProblem(
+    problems.report(
       path,
       'the rule gives no access. Set at least canReadRecords to true.',
     );
@@ -71,7 +72,7 @@ export const buildRuleManifestFromRuleInput = ({
     const groupIdentifier = identifierByGroupId.get(groupId);
 
     if (!isDefined(groupIdentifier)) {
-      reportProblem(
+      problems.report(
         groupPath,
         `no group "${groupId}" is listed before it in predicateGroups of this rule.`,
       );
@@ -89,7 +90,7 @@ export const buildRuleManifestFromRuleInput = ({
     const groupUniversalIdentifier = v4();
 
     if (identifierByGroupId.has(group.id)) {
-      reportProblem(
+      problems.report(
         `${groupPath}.id`,
         `"${group.id}" is used by more than one group.`,
       );
@@ -152,7 +153,7 @@ export const buildRuleManifestFromRuleInput = ({
       const relatedObject = findRelatedObject(relationField);
 
       if (isDefined(relationField) && !isDefined(relatedObject)) {
-        reportProblem(
+        problems.report(
           `${predicatePath}.${property}`,
           `"${relationFieldName}" is not a relation to one object.`,
         );
