@@ -37,10 +37,10 @@ import { buildRoleDocumentFromToFlatEntityMaps } from 'src/engine/metadata-modul
 import { fromFlatRoleToRoleManifest } from 'src/engine/metadata-modules/role/utils/from-flat-role-to-role-manifest.util';
 import { fromFlatRoleToRoleDto } from 'src/engine/metadata-modules/role/utils/fromFlatRoleToRoleDto.util';
 import { getRolePermissionFlagDtos } from 'src/engine/metadata-modules/role/utils/get-role-permission-flag-dtos.util';
+import { validateRoleDocumentDoesNotLockOutActorOrThrow } from 'src/engine/metadata-modules/role/utils/validate-role-document-does-not-lock-out-actor-or-throw.util';
 import { validateRoleDocumentOrThrow } from 'src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util';
 import {
   validateRoleDeletionDoesNotLockOutActorOrThrow,
-  validateRoleDocumentDoesNotLockOutActorOrThrow,
   validateRoleUpdateDoesNotLockOutActorOrThrow,
 } from 'src/engine/metadata-modules/role/utils/validate-role-mutation-does-not-lock-out-actor.util';
 import {
@@ -433,13 +433,12 @@ export class RoleService {
         workspaceId,
       );
 
-    const declaresRowLevelPermissions =
-      roleManifest.recordsPermissions.objects.some(
-        ({ rowLevelRecordsPermissions }) =>
-          isNonEmptyArray(rowLevelRecordsPermissions),
-      );
+    const hasRowLevelPermissions = roleManifest.recordsPermissions.objects.some(
+      ({ rowLevelRecordsPermissions }) =>
+        isNonEmptyArray(rowLevelRecordsPermissions),
+    );
 
-    if (!canWriteRowLevelPermissions && declaresRowLevelPermissions) {
+    if (!canWriteRowLevelPermissions && hasRowLevelPermissions) {
       throw new RowLevelPermissionPredicateException(
         'Row level permission predicate feature is disabled',
         RowLevelPermissionPredicateExceptionCode.ROW_LEVEL_PERMISSION_FEATURE_DISABLED,

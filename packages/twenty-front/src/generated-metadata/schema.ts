@@ -7729,6 +7729,7 @@ export type Role = {
 export type RoleApplication = {
   __typename?: 'RoleApplication';
   authorizedApplicationId: Scalars['UUID']['output'];
+  authorizedApplicationUniversalIdentifier: Scalars['UUID']['output'];
   canAccessAllPermissionFlags: Scalars['Boolean']['output'];
   canAccessApplication: Scalars['Boolean']['output'];
   id: Scalars['UUID']['output'];

@@ -13,6 +13,9 @@ export class RoleApplicationDTO {
   @Field(() => UUIDScalarType, { nullable: false })
   authorizedApplicationId: string;
 
+  @Field(() => UUIDScalarType, { nullable: false })
+  authorizedApplicationUniversalIdentifier: string;
+
   @Field({ nullable: false })
   canAccessApplication: boolean;
 

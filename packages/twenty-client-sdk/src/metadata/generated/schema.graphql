@@ -5218,6 +5218,7 @@ type Role {
 
 type RoleApplication {
   authorizedApplicationId: UUID!
+  authorizedApplicationUniversalIdentifier: UUID!
   canAccessAllPermissionFlags: Boolean!
   canAccessApplication: Boolean!
   id: UUID!

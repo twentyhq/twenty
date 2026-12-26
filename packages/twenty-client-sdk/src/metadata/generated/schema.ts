@@ -3906,6 +3906,7 @@ export interface Role {
 
 export interface RoleApplication {
     authorizedApplicationId: Scalars['UUID']
+    authorizedApplicationUniversalIdentifier: Scalars['UUID']
     canAccessAllPermissionFlags: Scalars['Boolean']
     canAccessApplication: Scalars['Boolean']
     id: Scalars['UUID']
@@ -9344,6 +9345,7 @@ export interface RoleGenqlSelection{
 
 export interface RoleApplicationGenqlSelection{
     authorizedApplicationId?: boolean | number
+    authorizedApplicationUniversalIdentifier?: boolean | number
     canAccessAllPermissionFlags?: boolean | number
     canAccessApplication?: boolean | number
     id?: boolean | number
