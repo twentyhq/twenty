@@ -77,19 +77,21 @@ describe('replacing row level permission rules with object permissions', () => {
             },
           ];
 
-          return isGrouped
-            ? {
-                ...rule,
-                predicateGroups: [
-                  {
-                    id: v4(),
-                    logicalOperator:
-                      RowLevelPermissionPredicateGroupLogicalOperator.AND,
-                    predicates,
-                  },
-                ],
-              }
-            : { ...rule, predicates };
+          if (!isGrouped) {
+            return { ...rule, predicates };
+          }
+
+          return {
+            ...rule,
+            predicateGroups: [
+              {
+                id: v4(),
+                logicalOperator:
+                  RowLevelPermissionPredicateGroupLogicalOperator.AND,
+                predicates,
+              },
+            ],
+          };
         }),
       },
     });
@@ -185,6 +187,31 @@ describe('replacing row level permission rules with object permissions', () => {
       canReadAllRecords: true,
       canUpdateAllRecords: false,
     });
+  });
+
+  it('should not grant writing on an object the role cannot read', async () => {
+    const objectMetadataId = await createRules({
+      objectName: 'company',
+      fieldName: 'name',
+      rules: [
+        {
+          id: v4(),
+          canReadRecords: false,
+          canUpdateRecords: true,
+          canSoftDeleteRecords: true,
+          isGrouped: true,
+        },
+      ],
+    });
+
+    await replaceRules();
+
+    expect(await findRecordsPermissions(objectMetadataId)).toMatchObject({
+      canReadAllRecords: false,
+      canUpdateAllRecords: false,
+      canSoftDeleteAllRecords: false,
+    });
+    expect(await countRowsOfRole('rowLevelPermissionRule')).toBe(0);
   });
 
   it('should remove a rule on messages without opening them', async () => {
