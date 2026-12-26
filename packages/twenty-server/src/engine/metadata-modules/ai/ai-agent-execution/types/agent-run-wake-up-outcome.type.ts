@@ -4,5 +4,4 @@ import { type AgentRunCallerOutcome } from 'src/engine/metadata-modules/ai/ai-ag
 export type AgentRunWakeUpOutcome =
   | PendingWakeUpOutcome
   | { type: 'MESSAGE_RECEIVED' }
-  // the run this one handed work to ended
   | { type: 'RUN_SETTLED'; run: AgentRunCallerOutcome };

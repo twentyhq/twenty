@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { z } from 'zod';
 
 import { type AgentRunDelegation } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/agent-run-delegation.type';
@@ -22,7 +23,7 @@ const describeAgent = ({
   label,
   description,
 }: AgentRunDelegation['agents'][number]) =>
-  `- ${id}: ${label}${description ? ` (${description})` : ''}`;
+  `- ${id}: ${label}${isNonEmptyString(description) ? ` (${description})` : ''}`;
 
 export const createRunAgentTool = ({
   waitSlot,

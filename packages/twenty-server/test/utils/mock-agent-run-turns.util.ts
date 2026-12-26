@@ -1,5 +1,6 @@
 import { type StepResult, type TextStreamPart, type ToolSet } from 'ai';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type AgentRunTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn.service';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
@@ -235,7 +236,7 @@ export const mockAgentRunTurnsWith = (
     .mockImplementation(async ({ started }) => {
       const turn = turnsByStarted.get(started);
 
-      if (turn === undefined) {
+      if (!isDefined(turn)) {
         throw new Error('The turn was not started by this mock');
       }
 

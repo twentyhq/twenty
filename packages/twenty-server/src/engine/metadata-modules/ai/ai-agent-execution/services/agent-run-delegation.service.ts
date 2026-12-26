@@ -39,7 +39,6 @@ const AGENT_DELEGATION_CALLER_TYPE = 'AGENT_DELEGATION';
 
 const agentDelegationCallerRefSchema = z.object({
   runId: z.string(),
-  // the run that waits on this one: the conversation it waits in, and its own caller
   parent: z.object({
     threadId: z.string(),
     caller: z.object({
@@ -60,7 +59,6 @@ type DelegatingRun = {
   executionContext: AgentRunExecutionContext;
 };
 
-// The run started here has the delegating run as its caller, and its outcome continues that run
 @Injectable()
 export class AgentRunDelegationService
   implements AgentRunCallerHandler, OnModuleInit
@@ -78,7 +76,6 @@ export class AgentRunDelegationService
     this.callerHandlerRegistry.register(AGENT_DELEGATION_CALLER_TYPE, this);
   }
 
-  // undefined for a run with no access of its own to hand over, or no agent it may run
   async findDelegation({
     workspaceId,
     parent: { threadId, caller, persona, executionContext },

@@ -209,7 +209,6 @@ describe('agent runs that hand work to another agent (integration)', () => {
     assertIsDefinedOrThrow(researcherInput);
     assertIsDefinedOrThrow(researcherInput.executionContext.authContext);
 
-    // the agent worked for acts within the limits of the agent that asked, and cannot ask in turn
     expect(
       getAuthContextLimits(researcherInput.executionContext.authContext),
     ).toContainEqual({ type: 'agent', agentId: delegatingAgentId });

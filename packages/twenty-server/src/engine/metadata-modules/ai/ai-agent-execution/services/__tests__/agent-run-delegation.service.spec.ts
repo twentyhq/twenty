@@ -85,10 +85,13 @@ const buildService = ({
 
 const callerInput = { workspaceId: 'workspace-id', caller: DELEGATED_CALLER };
 
-const findDelegation = (
-  service: AgentRunDelegationService,
+const findDelegation = ({
+  service,
   startRun = jest.fn().mockResolvedValue(undefined),
-) =>
+}: {
+  service: AgentRunDelegationService;
+  startRun?: jest.Mock;
+}) =>
   service.findDelegation({
     workspaceId: 'workspace-id',
     parent: {
@@ -116,7 +119,7 @@ describe('AgentRunDelegationService', () => {
         ],
       });
 
-      await expect(findDelegation(service)).resolves.toMatchObject({
+      await expect(findDelegation({ service })).resolves.toMatchObject({
         agents: [{ id: 'reachable', label: 'Reachable', description: null }],
       });
     });
@@ -126,13 +129,13 @@ describe('AgentRunDelegationService', () => {
         agents: [buildAgent({ applicationId: 'other-application' })],
       });
 
-      await expect(findDelegation(service)).resolves.toBeUndefined();
+      await expect(findDelegation({ service })).resolves.toBeUndefined();
     });
 
     it('starts a run that has the delegating run as its caller, cannot delegate, and keeps its limits', async () => {
       const startRun = jest.fn().mockResolvedValue(undefined);
       const { service } = buildService({ agents: [buildAgent({})] });
-      const delegation = await findDelegation(service, startRun);
+      const delegation = await findDelegation({ service, startRun });
 
       const { runId, threadId } = await delegation!.startRun({
         agentId: 'agent-id',

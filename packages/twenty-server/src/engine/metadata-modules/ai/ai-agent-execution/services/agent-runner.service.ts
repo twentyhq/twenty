@@ -503,7 +503,15 @@ export class AgentRunnerService {
     spec,
     persona,
     executionContext,
-  }: AgentRunnerRunInput): Promise<AgentRunDelegation | undefined> {
+  }: Pick<
+    AgentRunnerRunInput,
+    | 'workspaceId'
+    | 'conversation'
+    | 'caller'
+    | 'spec'
+    | 'persona'
+    | 'executionContext'
+  >): Promise<AgentRunDelegation | undefined> {
     if (
       spec.capabilities.canDelegate !== true ||
       !isDefined(conversation) ||
