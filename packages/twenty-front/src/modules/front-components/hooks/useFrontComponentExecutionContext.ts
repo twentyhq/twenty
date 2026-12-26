@@ -2,6 +2,7 @@ import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStore
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
@@ -589,20 +590,19 @@ export const useFrontComponentExecutionContext = ({
 
       const { fieldMetadataUniversalIdentifier, fieldMetadataId } = params;
 
-      if (
-        !isNonEmptyString(fieldMetadataUniversalIdentifier) &&
-        !isNonEmptyString(fieldMetadataId)
-      ) {
-        return { status: 'failed', reason: 'invalid-params' };
-      }
-
-      const fieldMetadataItem = objectMetadataItems
-        .flatMap((objectMetadataItem) => objectMetadataItem.fields)
-        .find((field) =>
-          isNonEmptyString(fieldMetadataUniversalIdentifier)
-            ? field.universalIdentifier === fieldMetadataUniversalIdentifier
-            : field.id === fieldMetadataId,
-        );
+      const fieldMetadataItem = isNonEmptyString(
+        fieldMetadataUniversalIdentifier,
+      )
+        ? objectMetadataItems
+            .flatMap((objectMetadataItem) => objectMetadataItem.fields)
+            .find(
+              (field) =>
+                field.universalIdentifier === fieldMetadataUniversalIdentifier,
+            )
+        : isNonEmptyString(fieldMetadataId)
+          ? getFieldMetadataItemById({ fieldMetadataId, objectMetadataItems })
+              .fieldMetadataItem
+          : undefined;
 
       // A non-FILES target would fail at attach time, stranding the uploaded file.
       if (fieldMetadataItem?.type !== FieldMetadataType.FILES) {
