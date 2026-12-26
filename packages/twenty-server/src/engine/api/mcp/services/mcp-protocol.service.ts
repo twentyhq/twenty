@@ -113,12 +113,17 @@ export class McpProtocolService {
     private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
-  private async buildActorMetadata(
-    workspaceId: string,
-    userId?: string,
-    apiKey?: FlatApiKey,
-    application?: FlatApplication,
-  ): Promise<ActorMetadata> {
+  private async buildActorMetadata({
+    workspaceId,
+    userId,
+    apiKey,
+    application,
+  }: {
+    workspaceId: string;
+    userId?: string;
+    apiKey?: FlatApiKey;
+    application?: FlatApplication;
+  }): Promise<ActorMetadata> {
     const context = isDefined(application)
       ? { applicationId: application.id }
       : {};
@@ -173,12 +178,12 @@ export class McpProtocolService {
       agentId?: string;
     },
   ): Promise<{ toolSet: McpToolSet; toolContext: ToolContext }> {
-    const actorMetadata = await this.buildActorMetadata(
-      workspace.id,
-      options?.userId,
-      options?.apiKey,
-      options?.application,
-    );
+    const actorMetadata = await this.buildActorMetadata({
+      workspaceId: workspace.id,
+      userId: options?.userId,
+      apiKey: options?.apiKey,
+      application: options?.application,
+    });
 
     const toolContext: ToolContext = {
       workspaceId: workspace.id,
