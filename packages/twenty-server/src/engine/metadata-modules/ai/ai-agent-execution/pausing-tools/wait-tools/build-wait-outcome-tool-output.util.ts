@@ -34,17 +34,19 @@ export const buildWaitOutcomeToolOutput = (
         result: { status: 'expired' },
       };
     case 'RUN_SETTLED':
-      return outcome.run.status === 'COMPLETED'
-        ? {
-            success: true,
-            message: 'The agent finished.',
-            result: { status: 'completed', result: outcome.run.result },
-          }
-        : {
-            success: false,
-            message: 'The agent failed.',
-            error: outcome.run.error,
-          };
+      if (outcome.run.status !== 'COMPLETED') {
+        return {
+          success: false,
+          message: 'The agent failed.',
+          error: outcome.run.error,
+        };
+      }
+
+      return {
+        success: true,
+        message: 'The agent finished.',
+        result: { status: 'completed', result: outcome.run.result },
+      };
     case 'MESSAGE_RECEIVED':
       return {
         success: true,

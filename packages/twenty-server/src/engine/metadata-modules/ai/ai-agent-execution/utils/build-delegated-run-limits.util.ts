@@ -3,8 +3,7 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
 
-// Everything the delegating run acts within: the limits it inherited, and its own agent. The run
-// it hands work to keeps them all, so it never reaches what its parent could not
+// The delegating run's own agent is added, so the run it starts never reaches past it
 export const buildDelegatedRunLimits = (
   parentRunAuthContext: WorkspaceAuthContext,
 ): AccessLimit[] =>

@@ -209,8 +209,7 @@ export const mockAgentRunTurns = (
   return startTurn;
 };
 
-// For runs that interleave, where the order of turns is not known: each turn ends as the
-// execution resolved from its own input, which may call the tools the turn was given
+// For runs that interleave in an unknown order: each turn is resolved from its own input
 export const mockAgentRunTurnsWith = (
   resolveTurn: (
     input: Parameters<AgentRunTurnService['startTurn']>[0],

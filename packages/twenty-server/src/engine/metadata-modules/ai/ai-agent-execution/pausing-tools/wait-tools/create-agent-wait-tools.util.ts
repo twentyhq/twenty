@@ -14,7 +14,6 @@ import { type AgentWaitSlot } from 'src/engine/metadata-modules/ai/ai-agent-exec
 export const createAgentWaitTools = ({
   delegation,
 }: {
-  // absent for a run that cannot hand work to another agent
   delegation?: AgentRunDelegation;
 } = {}) => {
   const waitSlot: AgentWaitSlot = { isTaken: false };

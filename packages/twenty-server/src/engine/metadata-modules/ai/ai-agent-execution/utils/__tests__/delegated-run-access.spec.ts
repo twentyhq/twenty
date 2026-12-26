@@ -50,8 +50,6 @@ const ROLE_MAPS = buildRoleMaps({
   'delegated-agent': ['delegated-agent-role'],
 });
 
-// the same steps a delegation takes: the parent's run hands over its limits, and the delegated run
-// is built from the parent's caller, those limits and its own agent
 const resolveDelegatedRunPrincipals = ({
   parentCallerAuthContext,
   roleMaps = ROLE_MAPS,

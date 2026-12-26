@@ -102,7 +102,6 @@ export class AgentRunSuspensionService {
     });
   }
 
-  // the suspended run of a conversation, when what it waits on is that run's outcome
   async findRunWaitingOnRun({
     workspaceId,
     threadId,

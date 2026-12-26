@@ -7,8 +7,7 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 
-// A delegated run acts as its parent's caller does today, within the limits its parent handed over.
-// Limits are only ever added, so no change to the caller can take one away
+// Limits are only ever added, so no change to the parent's caller can take one away
 export const buildDelegatedRunAuthContext = ({
   parentCallerAuthContext,
   limits,

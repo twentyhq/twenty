@@ -1,3 +1,7 @@
+import {
+  AiException,
+  AiExceptionCode,
+} from 'src/engine/metadata-modules/ai/ai.exception';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 
 import { randomUUID } from 'node:crypto';
@@ -56,8 +60,7 @@ type DelegatingRun = {
   executionContext: AgentRunExecutionContext;
 };
 
-// Lets a run hand work to another agent and wait on it. The run it starts has the delegating run as
-// its caller: it acts as that run does, within that run's limits, and its outcome continues it
+// The run started here has the delegating run as its caller, and its outcome continues that run
 @Injectable()
 export class AgentRunDelegationService
   implements AgentRunCallerHandler, OnModuleInit
@@ -129,7 +132,10 @@ export class AgentRunDelegationService
         const agent = agents.find(({ id }) => id === agentId);
 
         if (!isDefined(agent)) {
-          throw new Error(`Agent ${agentId} cannot be run from here`);
+          throw new AiException(
+            `Agent ${agentId} cannot be run from here`,
+            AiExceptionCode.AGENT_NOT_FOUND,
+          );
         }
 
         const runId = randomUUID();
@@ -170,8 +176,7 @@ export class AgentRunDelegationService
     };
   }
 
-  // Derived from the parent's caller on each segment, so the run loses what its parent loses,
-  // and billed to whoever the parent is billed to
+  // Derived from the parent's caller on each segment, so the run loses what its parent loses
   async buildExecutionContext({
     workspaceId,
     caller,

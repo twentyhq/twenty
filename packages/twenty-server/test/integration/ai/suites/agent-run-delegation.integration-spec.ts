@@ -39,7 +39,6 @@ type RunAgentExecute = (
   options: { toolCallId: string; messages: [] },
 ) => Promise<unknown>;
 
-// calls the run_agent tool the turn was given, as the model would, and ends the turn on it
 const handWorkTo = async ({
   pausingTools,
   agentId,
