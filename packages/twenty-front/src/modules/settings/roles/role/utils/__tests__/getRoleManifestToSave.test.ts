@@ -1,5 +1,8 @@
 import { type RoleManifest } from 'twenty-shared/application';
-import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
+import {
+  RowLevelPermissionPredicateGroupLogicalOperator,
+  RowLevelPermissionPredicateOperand,
+} from 'twenty-shared/types';
 
 import { getRoleManifestToSave } from '@/settings/roles/role/utils/getRoleManifestToSave';
 
@@ -22,16 +25,9 @@ const ROLE: RoleManifest = {
     canReadAllRecords: true,
     objects: [
       {
-        universalIdentifier: 'stored-object-permission',
         objectUniversalIdentifier: 'person',
         canUpdateAllRecords: false,
         unreadableFields: ['email', 'city'],
-        fieldPermissionIdentifiers: [
-          {
-            fieldUniversalIdentifier: 'email',
-            universalIdentifier: 'stored-field-permission',
-          },
-        ],
       },
       {
         objectUniversalIdentifier: 'company',
@@ -42,7 +38,7 @@ const ROLE: RoleManifest = {
 };
 
 describe('getRoleManifestToSave', () => {
-  it('should send the grants without the identifiers of the stored rows', () => {
+  it('should send the objects and their fields in a stable order', () => {
     expect(getRoleManifestToSave(ROLE).recordsPermissions.objects).toEqual([
       {
         objectUniversalIdentifier: 'company',
@@ -54,6 +50,53 @@ describe('getRoleManifestToSave', () => {
         unreadableFields: ['city', 'email'],
       },
     ]);
+  });
+
+  it('should drop the null properties of conditions at any depth and keep falsy values', () => {
+    const [PREDICATE] = RULE.predicates;
+    const buildRole = (nullProperties: object, value: boolean | number) => ({
+      ...ROLE,
+      recordsPermissions: {
+        objects: [
+          {
+            objectUniversalIdentifier: 'company',
+            rowLevelRecordsPermissions: [
+              {
+                universalIdentifier: 'rule',
+                predicateGroups: [
+                  {
+                    universalIdentifier: 'group',
+                    logicalOperator:
+                      RowLevelPermissionPredicateGroupLogicalOperator.AND,
+                    ...nullProperties,
+                    predicateGroups: [
+                      {
+                        universalIdentifier: 'nested-group',
+                        logicalOperator:
+                          RowLevelPermissionPredicateGroupLogicalOperator.OR,
+                        ...nullProperties,
+                        predicates: [
+                          { ...PREDICATE, ...nullProperties, value },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(
+      getRoleManifestToSave(buildRole({ position: null }, false))
+        .recordsPermissions.objects,
+    ).toStrictEqual(buildRole({}, false).recordsPermissions.objects);
+    expect(
+      getRoleManifestToSave(buildRole({ position: 0 }, 0)).recordsPermissions
+        .objects,
+    ).toStrictEqual(buildRole({ position: 0 }, 0).recordsPermissions.objects);
   });
 
   it('should keep the access to an app the page does not know', () => {

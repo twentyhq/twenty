@@ -2,12 +2,12 @@ import {
   type FieldRestrictionsManifest,
   type ObjectRecordsPermissionsManifest,
   type RoleManifest,
+  type RowLevelPermissionRulePredicateGroupManifest,
 } from 'twenty-shared/application';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { getRulePredicates } from '@/settings/roles/role-permissions/object-overrides/utils/getRulePredicates';
 
-// Stored rows are matched by field and object, so their identifiers are not sent back
 const getFieldRestrictionsToSave = ({
   unreadableFields,
   uneditableFields,
@@ -20,11 +20,39 @@ const getFieldRestrictionsToSave = ({
   }),
 });
 
+const withoutNullProperties = <TManifest extends object>(
+  manifest: TManifest,
+): TManifest =>
+  Object.fromEntries(
+    Object.entries(manifest).filter(([, value]) => isDefined(value)),
+  ) as TManifest;
+
+type Conditions = Pick<
+  RowLevelPermissionRulePredicateGroupManifest,
+  'predicates' | 'predicateGroups'
+>;
+
+// The conditions editor writes null where a stored condition has no property
+const getConditionsToSave = ({
+  predicates,
+  predicateGroups,
+}: Conditions): Conditions => ({
+  ...(isNonEmptyArray(predicates) && {
+    predicates: predicates.map(withoutNullProperties),
+  }),
+  ...(isNonEmptyArray(predicateGroups) && {
+    predicateGroups: predicateGroups.map(
+      ({ predicates, predicateGroups, ...predicateGroup }) => ({
+        ...withoutNullProperties(predicateGroup),
+        ...getConditionsToSave({ predicates, predicateGroups }),
+      }),
+    ),
+  }),
+});
+
 const getObjectToSave = ({
-  universalIdentifier: _universalIdentifier,
   unreadableFields,
   uneditableFields,
-  fieldPermissionIdentifiers: _fieldPermissionIdentifiers,
   rowLevelRecordsPermissions = [],
   ...objectGrant
 }: ObjectRecordsPermissionsManifest): ObjectRecordsPermissionsManifest => {
@@ -34,10 +62,12 @@ const getObjectToSave = ({
       ({
         unreadableFields,
         uneditableFields,
-        fieldPermissionIdentifiers: _fieldPermissionIdentifiers,
+        predicates,
+        predicateGroups,
         ...rule
       }) => ({
         ...rule,
+        ...getConditionsToSave({ predicates, predicateGroups }),
         ...getFieldRestrictionsToSave({ unreadableFields, uneditableFields }),
       }),
     );

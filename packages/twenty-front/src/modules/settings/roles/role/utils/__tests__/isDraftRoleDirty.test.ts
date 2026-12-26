@@ -23,16 +23,9 @@ const SAVED_ROLE: RoleManifest = {
     canReadAllRecords: true,
     objects: [
       {
-        universalIdentifier: 'stored-object-permission',
         objectUniversalIdentifier: 'person',
         canUpdateAllRecords: false,
         unreadableFields: ['email', 'city'],
-        fieldPermissionIdentifiers: [
-          {
-            fieldUniversalIdentifier: 'email',
-            universalIdentifier: 'stored-field-permission',
-          },
-        ],
       },
       {
         objectUniversalIdentifier: 'company',
@@ -91,6 +84,27 @@ describe('isDraftRoleDirty', () => {
           rowLevelRecordsPermissions: [
             RULE,
             { universalIdentifier: 'unfinished-rule', canReadRecords: true },
+          ],
+        },
+      ]),
+    ).toBe(false);
+  });
+
+  it('should ignore the null properties the conditions editor writes', () => {
+    expect(
+      isDirtyWithObjects([
+        PERSON,
+        {
+          ...COMPANY,
+          rowLevelRecordsPermissions: [
+            {
+              ...RULE,
+              predicates: RULE.predicates.map((predicate) => ({
+                ...predicate,
+                value: null,
+                subFieldName: null,
+              })),
+            },
           ],
         },
       ]),

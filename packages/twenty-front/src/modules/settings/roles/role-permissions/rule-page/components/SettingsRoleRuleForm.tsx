@@ -7,7 +7,7 @@ import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-per
 import { SettingsRoleRuleAllowsSection } from '@/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection';
 import { SettingsRoleRuleConditionsSection } from '@/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
-import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
+import { getRoleRule } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleRule';
 import { getRulePredicates } from '@/settings/roles/role-permissions/object-overrides/utils/getRulePredicates';
 import { getPredicateValueString } from '@/settings/roles/role-permissions/rule-conditions/utils/rowLevelPermissionPredicateConversion';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
@@ -17,7 +17,6 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSettingsRoleSubPageLinks } from '@/settings/roles/hooks/useSettingsRoleSubPageLinks';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { type RoleManifest } from 'twenty-shared/application';
 import {
   isDefined,
   isRecordFilterValueValid,
@@ -79,19 +78,17 @@ export const SettingsRoleRuleForm = ({
     objectUniversalIdentifier,
   });
 
-  const findRule = (role: RoleManifest | undefined) =>
-    isDefined(role)
-      ? getObjectRecordsPermissions({
-          role,
-          objectUniversalIdentifier,
-        })?.rowLevelRecordsPermissions?.find(
-          ({ universalIdentifier }) =>
-            universalIdentifier === rowLevelPermissionRuleId,
-        )
-      : undefined;
+  const ruleReference = {
+    objectUniversalIdentifier,
+    ruleUniversalIdentifier: rowLevelPermissionRuleId,
+  };
 
-  const rule = findRule(settingsDraftRole);
-  const isRuleSaved = isDefined(findRule(settingsPersistedRole?.manifest));
+  const rule = getRoleRule({ role: settingsDraftRole, ...ruleReference });
+  const isRuleSaved =
+    isDefined(settingsPersistedRole) &&
+    isDefined(
+      getRoleRule({ role: settingsPersistedRole.manifest, ...ruleReference }),
+    );
 
   const { breadcrumbLinks, finishPath: finishButtonPath } =
     useSettingsRoleSubPageLinks({
