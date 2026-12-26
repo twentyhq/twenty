@@ -2,7 +2,6 @@ import { type YogaDriverConfig } from '@graphql-yoga/nestjs';
 import * as Sentry from '@sentry/node';
 import GraphQLJSON from 'graphql-type-json';
 import { ApiPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 
 import { GRAPHQL_FIELD_RESOLVER_ENHANCERS } from 'src/engine/api/graphql/graphql-config/constants/graphql-field-resolver-enhancers.constant';
 import { NodeEnvironment } from 'src/engine/core-modules/twenty-config/interfaces/node-environment.interface';
@@ -59,13 +58,9 @@ export const metadataModuleFactory = async (
       }),
       useCachedMetadata({
         cacheGetter: async (key: string) => {
-          const cachedResponse = await cacheStorageService.get(key);
+          await cacheStorageService.expire(key, WORKSPACE_CACHE_TTL_MS);
 
-          if (isDefined(cachedResponse)) {
-            await cacheStorageService.expire(key, WORKSPACE_CACHE_TTL_MS);
-          }
-
-          return cachedResponse;
+          return cacheStorageService.get(key);
         },
         cacheSetter: (key: string, value: unknown) =>
           cacheStorageService.set(key, value, WORKSPACE_CACHE_TTL_MS),

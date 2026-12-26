@@ -142,7 +142,7 @@ describe('WorkspaceCacheService', () => {
     expect((await readBoth()).hashes.rolesPermissions).toBe('hash-2');
   });
 
-  it('renews the expiry of entries in use at most once an hour', async () => {
+  it('renews the expiry of entries in use at most once per sweep', async () => {
     const readHashes = () =>
       service.getCacheHashes(WORKSPACE_ID, ['rolesPermissions']);
 
@@ -154,7 +154,7 @@ describe('WorkspaceCacheService', () => {
       [`rolesPermissions:${WORKSPACE_ID}:data`, WORKSPACE_CACHE_TTL_MS],
     ]);
 
-    jest.advanceTimersByTime(60 * 60 * 1000);
+    jest.advanceTimersByTime(60 * 1000);
     await readHashes();
 
     expect(expire).toHaveBeenCalledTimes(4);

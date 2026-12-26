@@ -69,7 +69,6 @@ const MAX_LOCAL_CACHE_ENTRIES = 6_000;
 const MIN_EVICT_KEYS = 100;
 const LOCAL_ENTRY_TTL_MS = 30 * 60 * 1000;
 const LOCAL_CACHE_SWEEP_INTERVAL_MS = 60 * 1000;
-const EXPIRY_RENEWAL_INTERVAL_MS = WORKSPACE_CACHE_TTL_MS / 6;
 const PACKING_INTERVAL_MS = 500;
 const PACKING_PONDERATION_BUDGET = 64;
 const MIN_IDLE_BEFORE_PACKING_MS = 60 * 1000;
@@ -108,7 +107,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
     string,
     WorkspaceLocalCacheEntry<CacheDataType>
   >();
-  private readonly expiryRenewedAtByKey = new Map<string, number>();
+  private readonly recentlyRenewedKeys = new Set<string>();
   private sweepTimer?: ReturnType<typeof setInterval>;
   private packingTimer?: ReturnType<typeof setInterval>;
   private readonly workspaceCacheProviders = new Map<
@@ -413,18 +412,16 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
       (cacheKeyName) => !isDefined(cachedHashes[cacheKeyName]),
     );
 
-    const sourceHashes = { ...cachedHashes };
-
-    if (missingKeys.length > 0) {
-      const { hashes: recomputedHashes } =
-        await this.getOrRecomputeProviderEntries(workspaceId, missingKeys);
-      const publishedHashes = await this.getCacheHashes(
-        workspaceId,
-        missingKeys,
-      );
-
-      Object.assign(sourceHashes, recomputedHashes, publishedHashes);
-    }
+    const sourceHashes =
+      missingKeys.length === 0
+        ? cachedHashes
+        : {
+            ...cachedHashes,
+            ...(
+              await this.getOrRecomputeProviderEntries(workspaceId, missingKeys)
+            ).hashes,
+            ...(await this.getCacheHashes(workspaceId, missingKeys)),
+          };
 
     const cacheOrDerivedCacheHashes: Partial<
       Record<WorkspaceCacheOrDerivedCacheKeyName, string>
@@ -497,6 +494,8 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
 
     const hashes = await this.cacheStorage.mget<string>(hashKeys);
 
+    await this.renewExpiry(workspaceId, cacheKeyNames);
+
     const result: Partial<Record<WorkspaceCacheKeyName, string>> = {};
 
     for (const [index, keyName] of cacheKeyNames.entries()) {
@@ -505,11 +504,6 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    await this.renewExpiry(
-      workspaceId,
-      cacheKeyNames.filter((keyName) => isDefined(result[keyName])),
-    );
-
     return result;
   }
 
@@ -517,28 +511,17 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
     workspaceId: string,
     cacheKeyNames: WorkspaceCacheKeyName[],
   ): Promise<void> {
-    const now = Date.now();
-    const keyNamesToRenew = cacheKeyNames.filter((keyName) => {
-      const renewedAt = this.expiryRenewedAtByKey.get(
-        this.buildCacheKey(workspaceId, keyName),
-      );
-
-      return (
-        !isDefined(renewedAt) || now - renewedAt >= EXPIRY_RENEWAL_INTERVAL_MS
-      );
-    });
-
-    for (const keyName of keyNamesToRenew) {
-      this.expiryRenewedAtByKey.set(
-        this.buildCacheKey(workspaceId, keyName),
-        now,
-      );
-    }
+    const keysToRenew = this.buildCacheEntryKeys(
+      workspaceId,
+      cacheKeyNames,
+    ).filter((key) => !this.recentlyRenewedKeys.has(key));
 
     await Promise.all(
-      this.buildCacheEntryKeys(workspaceId, keyNamesToRenew).map((key) =>
-        this.cacheStorage.expire(key, WORKSPACE_CACHE_TTL_MS),
-      ),
+      keysToRenew.map((key) => {
+        this.recentlyRenewedKeys.add(key);
+
+        return this.cacheStorage.expire(key, WORKSPACE_CACHE_TTL_MS);
+      }),
     );
   }
 
@@ -706,10 +689,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    await this.renewExpiry(
-      workspaceId,
-      cacheKeyNames.filter((_, index) => isDefined(redisHashes[index])),
-    );
+    await this.renewExpiry(workspaceId, cacheKeyNames);
 
     return {
       validatedEntries,
@@ -1000,6 +980,8 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
   }
 
   private sweepLocalCache(): void {
+    this.recentlyRenewedKeys.clear();
+
     const now = Date.now();
 
     const evicted = sweepLocalCache(this.localCache, now, {
@@ -1011,12 +993,6 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
 
     if (evicted > 0) {
       this.cacheMetricsService.recordEviction(evicted);
-    }
-
-    for (const [key, renewedAt] of this.expiryRenewedAtByKey) {
-      if (now - renewedAt >= EXPIRY_RENEWAL_INTERVAL_MS) {
-        this.expiryRenewedAtByKey.delete(key);
-      }
     }
   }
 
