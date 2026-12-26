@@ -80,7 +80,7 @@ const VIEW_FILTER_OPERAND_TO_PREDICATE_OPERAND: Record<
 };
 
 export const convertPredicateToRecordFilter = (
-  predicate: RowLevelPermissionPredicate,
+  predicate: Omit<RowLevelPermissionPredicate, 'universalIdentifier'>,
   fieldMetadataItem: FieldMetadataItem | undefined,
 ): RecordFilter | null => {
   if (!isDefined(fieldMetadataItem)) {
@@ -129,15 +129,21 @@ export const convertPredicateToRecordFilter = (
   };
 };
 
+// A filter added in the draft becomes a predicate identified by the filter id
 export const convertRecordFilterToPredicate = (
   filter: RecordFilter,
   roleId: string,
   objectMetadataId: string,
+  existingPredicate?: Pick<RowLevelPermissionPredicate, 'universalIdentifier'>,
 ): RowLevelPermissionPredicate => {
+  const universalIdentifier =
+    existingPredicate?.universalIdentifier ?? filter.id;
+
   if (isDefined(filter.rlsDynamicValue)) {
     return {
       __typename: 'RowLevelPermissionPredicate',
       id: filter.id,
+      universalIdentifier,
       fieldMetadataId: filter.fieldMetadataId,
       relationFieldMetadataId: null,
       objectMetadataId,
@@ -165,6 +171,7 @@ export const convertRecordFilterToPredicate = (
   return {
     __typename: 'RowLevelPermissionPredicate',
     id: filter.id,
+    universalIdentifier,
     fieldMetadataId: filter.fieldMetadataId,
     relationFieldMetadataId: null,
     objectMetadataId,
@@ -211,6 +218,7 @@ export const convertRecordFilterGroupToPredicateGroup = ({
   objectMetadataId: string;
   existingPredicateGroup?: Pick<
     RowLevelPermissionPredicateGroup,
+    | 'universalIdentifier'
     | 'canReadRecords'
     | 'canUpdateRecords'
     | 'canSoftDeleteRecords'
@@ -221,6 +229,8 @@ export const convertRecordFilterGroupToPredicateGroup = ({
   return {
     __typename: 'RowLevelPermissionPredicateGroup',
     id: filterGroup.id,
+    universalIdentifier:
+      existingPredicateGroup?.universalIdentifier ?? filterGroup.id,
     parentRowLevelPermissionPredicateGroupId:
       filterGroup.parentRecordFilterGroupId ?? null,
     logicalOperator:

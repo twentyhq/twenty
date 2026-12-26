@@ -13,6 +13,7 @@ import { SettingsRoleSettings } from '@/settings/roles/role-settings/components/
 import { SettingsRoleFormAi } from '@/settings/roles/role/components/SettingsRoleFormAi';
 import { SettingsRoleLabelContainer } from '@/settings/roles/role/components/SettingsRoleLabelContainer';
 import { SETTINGS_ROLE_DETAIL_TABS } from '@/settings/roles/role/constants/SettingsRoleDetailTabs';
+import { useIsRoleDocumentDirty } from '@/settings/roles/role/hooks/useIsRoleDocumentDirty';
 import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { settingsInitialDraftRoleFamilyState } from '@/settings/roles/states/settingsInitialDraftRoleFamilyState';
@@ -33,7 +34,6 @@ import { IconLock, IconSettings, IconUserPlus } from 'twenty-ui/icon';
 
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
-import { getRoleDirtyFields } from '@/settings/roles/role/utils/getRoleDirtyFields';
 import { useLingui } from '@lingui/react/macro';
 
 type SettingsRoleProps = {
@@ -118,11 +118,11 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
     },
   ];
 
-  const dirtyFields = getRoleDirtyFields(
-    settingsDraftRole,
-    settingsPersistedRole,
-  );
-  const isRoleDirty = Object.keys(dirtyFields).length > 0;
+  const isRoleDocumentDirty = useIsRoleDocumentDirty({
+    role: settingsDraftRole,
+    initialRole: settingsPersistedRole,
+  });
+  const isRoleDirty = isCreateMode || isRoleDocumentDirty;
   const isDirty = isRoleDirty || isRoleInboxChannelAccessDirty;
 
   const handleCancel = () => {
@@ -140,7 +140,7 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
   };
 
   const handleSave = async () => {
-    if (isDefined(dirtyFields.label) && dirtyFields.label === '') {
+    if (settingsDraftRole.label === '') {
       enqueueToast({
         status: 'error',
         children: t`Role name cannot be empty`,
@@ -151,7 +151,7 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
     setIsSaving(true);
 
     try {
-      if (isCreateMode || isRoleDirty) {
+      if (isRoleDirty) {
         const savedRole = await saveDraftRoleToDB();
 
         if (isDefined(savedRole)) {
@@ -167,7 +167,10 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
       }
       if (isRoleInboxChannelAccessDirty) {
         await saveRoleInboxChannelAccess();
-      } else if (isDefined(dirtyFields.canAccessAllInboxChannels)) {
+      } else if (
+        settingsDraftRole.canAccessAllInboxChannels !==
+        settingsPersistedRole?.canAccessAllInboxChannels
+      ) {
         await refreshInboxChannels();
       }
     } catch (error) {

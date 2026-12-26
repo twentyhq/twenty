@@ -263,6 +263,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
         rowLevelPermissionRules: [
           {
             id: 'rule-id',
+            universalIdentifier: 'rule-id',
             objectMetadataId: 'attachment-id',
             canReadRecords: true,
             canCreateRecords: false,

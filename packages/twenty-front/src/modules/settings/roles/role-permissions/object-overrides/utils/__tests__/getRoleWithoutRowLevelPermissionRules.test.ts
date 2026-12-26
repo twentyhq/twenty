@@ -12,6 +12,7 @@ import {
 const buildRule = (id: string): RowLevelPermissionRule => ({
   __typename: 'RowLevelPermissionRule',
   id,
+  universalIdentifier: id,
   objectMetadataId: 'company',
   canReadRecords: true,
   canCreateRecords: false,
@@ -29,6 +30,7 @@ const buildPredicateGroup = ({
 }): RowLevelPermissionPredicateGroup => ({
   __typename: 'RowLevelPermissionPredicateGroup',
   id,
+  universalIdentifier: id,
   parentRowLevelPermissionPredicateGroupId: null,
   logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator.AND,
   positionInRowLevelPermissionPredicateGroup: null,
@@ -52,6 +54,7 @@ const buildPredicate = ({
 }): RowLevelPermissionPredicate => ({
   __typename: 'RowLevelPermissionPredicate',
   id,
+  universalIdentifier: id,
   fieldMetadataId: 'field-id',
   relationFieldMetadataId,
   objectMetadataId: 'company',

@@ -42,6 +42,7 @@ const buildPredicate = ({
   rowLevelPermissionRuleId: string;
 }): RoleDefinition['rowLevelPermissionPredicates'][number] => ({
   id,
+  universalIdentifier: id,
   roleId: 'role-id',
   objectMetadataId: OBJECT_METADATA_ID,
   fieldMetadataId: 'filtered-field-id',
@@ -64,6 +65,7 @@ const buildPredicateGroup = ({
   rowLevelPermissionRuleId: string;
 }): RoleDefinition['rowLevelPermissionPredicateGroups'][number] => ({
   id,
+  universalIdentifier: id,
   roleId: 'role-id',
   objectMetadataId: OBJECT_METADATA_ID,
   parentRowLevelPermissionPredicateGroupId: parentId,

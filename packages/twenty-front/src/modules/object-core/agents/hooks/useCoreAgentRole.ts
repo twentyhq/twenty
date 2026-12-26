@@ -5,7 +5,7 @@ import { coreAgentDraftRoleFamilyState } from '@/object-core/agents/states/coreA
 import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentInitialDraftRoleFamilyState';
 import { coreAgentNewRoleIdFamilyState } from '@/object-core/agents/states/coreAgentNewRoleIdFamilyState';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
-import { getRoleDirtyFields } from '@/settings/roles/role/utils/getRoleDirtyFields';
+import { useIsRoleDocumentDirty } from '@/settings/roles/role/hooks/useIsRoleDocumentDirty';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -58,6 +58,11 @@ export const useCoreAgentRole = (
       settingsPersistedRole.isEditable &&
       isRoleExclusiveToAgent);
 
+  const isRoleDocumentDirty = useIsRoleDocumentDirty({
+    role: coreAgentDraftRole,
+    initialRole: coreAgentInitialDraftRole,
+  });
+
   const updateRole = (
     getNextRole: (role: RoleWithPartialMembers) => RoleWithPartialMembers,
   ) => setCoreAgentDraftRole(getNextRole);
@@ -68,10 +73,6 @@ export const useCoreAgentRole = (
     role: isDraftRoleReady ? coreAgentDraftRole : undefined,
     updateRole,
     canEditRole,
-    isRoleDirty:
-      isDraftRoleReady &&
-      Object.keys(
-        getRoleDirtyFields(coreAgentDraftRole, coreAgentInitialDraftRole),
-      ).length > 0,
+    isRoleDirty: isDraftRoleReady && isRoleDocumentDirty,
   };
 };

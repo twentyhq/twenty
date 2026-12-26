@@ -6,6 +6,7 @@ const ROLE = {
   rowLevelPermissionRules: [
     {
       id: 'rule-id',
+      universalIdentifier: 'rule-id',
       objectMetadataId: 'company',
       canReadRecords: true,
       canCreateRecords: false,

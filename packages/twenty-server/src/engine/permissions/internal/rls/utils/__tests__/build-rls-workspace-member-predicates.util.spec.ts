@@ -13,6 +13,7 @@ const buildPredicate = (
   predicate: Partial<RowLevelPermissionPredicate> &
     Pick<RowLevelPermissionPredicate, 'id'>,
 ): RowLevelPermissionPredicate => ({
+  universalIdentifier: predicate.id,
   fieldMetadataId: 'ownerField',
   objectMetadataId: 'opportunity',
   operand: RowLevelPermissionPredicateOperand.IS,

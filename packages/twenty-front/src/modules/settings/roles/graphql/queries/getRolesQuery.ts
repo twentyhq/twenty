@@ -51,6 +51,7 @@ export const GET_ROLES = gql`
       }
       rowLevelPermissionRules {
         id
+        universalIdentifier
         objectMetadataId
         canCreateRecords
         canReadRecords

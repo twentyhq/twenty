@@ -3,15 +3,15 @@ import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
-import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
 import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
-import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import {
-  UpdateOneRoleDocument,
-  UpsertRoleApplicationsDocument,
+  SaveRoleDocument,
+  UpdateWorkspaceMemberRoleDocument,
 } from '~/generated-metadata/graphql';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 
 const mockMutationsByDocument = new Map<unknown, jest.Mock>();
@@ -20,48 +20,51 @@ jest.mock('@apollo/client/react', () => ({
   ...jest.requireActual('@apollo/client/react'),
   useMutation: (document: unknown) => {
     if (!mockMutationsByDocument.has(document)) {
-      mockMutationsByDocument.set(document, jest.fn().mockResolvedValue({}));
+      mockMutationsByDocument.set(
+        document,
+        jest.fn().mockResolvedValue({ data: { saveRole: { id: 'role-id' } } }),
+      );
     }
 
     return [mockMutationsByDocument.get(document)];
   },
   useApolloClient: () => ({
-    query: jest
-      .fn()
-      .mockResolvedValue({ data: { getRoles: [mockPersistedRole] } }),
+    query: jest.fn().mockResolvedValue({ data: { getRoles: [ROLE] } }),
   }),
 }));
 
-const mockPersistedRole: RoleWithPartialMembers = {
+const ROLE: RoleWithPartialMembers = {
   ...DEFAULT_SETTINGS_DRAFT_ROLE,
   id: 'role-id',
+  universalIdentifier: 'role-universal-identifier',
   label: 'Sales',
-  isEditable: true,
-  canAccessAllApplications: true,
-  roleApplications: [
+  canBeAssignedToUsers: true,
+  workspaceMembers: [
     {
-      id: 'linkedin-entry-id',
-      roleId: 'role-id',
-      authorizedApplicationId: 'linkedin-id',
-      canAccessApplication: false,
-      canAccessAllPermissionFlags: false,
+      id: 'workspace-member-id',
+      name: { firstName: 'Ada', lastName: 'Lovelace' },
+      userEmail: 'ada@example.com',
+      userId: 'user-id',
     },
   ],
 };
 
-const saveDraftRole = async (draftRole: RoleWithPartialMembers) => {
+const saveDraftRole = async ({
+  draftRole,
+  isCreateMode,
+}: {
+  draftRole: RoleWithPartialMembers;
+  isCreateMode: boolean;
+}) => {
   const store = createStore();
 
-  store.set(
-    settingsPersistedRoleFamilyState.atomFamily('role-id'),
-    mockPersistedRole,
-  );
+  store.set(currentWorkspaceState.atom, mockCurrentWorkspace);
 
   const { result } = renderHook(
     () =>
       useSaveDraftRoleToDB({
         roleId: 'role-id',
-        isCreateMode: false,
+        isCreateMode,
         draftRole,
       }),
     {
@@ -74,13 +77,6 @@ const saveDraftRole = async (draftRole: RoleWithPartialMembers) => {
   await act(async () => {
     await result.current.saveDraftRoleToDB();
   });
-
-  return {
-    updateRole: mockMutationsByDocument.get(UpdateOneRoleDocument),
-    upsertRoleApplications: mockMutationsByDocument.get(
-      UpsertRoleApplicationsDocument,
-    ),
-  };
 };
 
 describe('useSaveDraftRoleToDB', () => {
@@ -92,68 +88,43 @@ describe('useSaveDraftRoleToDB', () => {
     mockMutationsByDocument.clear();
   });
 
-  it('saves only the default when all apps is turned off', async () => {
-    const { updateRole, upsertRoleApplications } = await saveDraftRole({
-      ...mockPersistedRole,
-      canAccessAllApplications: false,
-    });
+  it('saves the whole role in one mutation', async () => {
+    await saveDraftRole({ draftRole: ROLE, isCreateMode: false });
 
-    expect(updateRole).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variables: {
-          updateRoleInput: {
-            id: 'role-id',
-            update: expect.objectContaining({
-              canAccessAllApplications: false,
-            }),
-          },
-        },
-      }),
-    );
-    expect(upsertRoleApplications).not.toHaveBeenCalled();
+    const saveRole = mockMutationsByDocument.get(SaveRoleDocument);
+
+    expect(saveRole).toHaveBeenCalledTimes(1);
+    expect(saveRole).toHaveBeenCalledWith({
+      variables: {
+        role: expect.objectContaining({
+          universalIdentifier: 'role-universal-identifier',
+          label: 'Sales',
+        }),
+      },
+    });
+    expect(
+      mockMutationsByDocument.get(UpdateWorkspaceMemberRoleDocument),
+    ).not.toHaveBeenCalled();
   });
 
-  it('saves the apps the role sets on its own', async () => {
-    const { upsertRoleApplications } = await saveDraftRole(
-      getRoleWithApplicationAccess({
-        role: mockPersistedRole,
-        application: {
-          id: 'exa-id',
-          universalIdentifier: 'exa',
-        },
-        access: { canAccessAllPermissionFlags: false },
-      }),
-    );
-
-    expect(upsertRoleApplications).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variables: {
-          upsertRoleApplicationsInput: {
-            roleId: 'role-id',
-            roleApplications: [
-              {
-                authorizedApplicationId: 'linkedin-id',
-                canAccessApplication: false,
-                canAccessAllPermissionFlags: false,
-              },
-              {
-                authorizedApplicationId: 'exa-id',
-                canAccessApplication: true,
-                canAccessAllPermissionFlags: false,
-              },
-            ],
-          },
-        },
-      }),
-    );
-  });
-
-  it('leaves the apps alone when nothing about them changed', async () => {
-    const { upsertRoleApplications } = await saveDraftRole({
-      ...mockPersistedRole,
-      label: 'Sales team',
+  it('creates a role under the id the page chose, then assigns its members', async () => {
+    await saveDraftRole({
+      draftRole: { ...ROLE, id: '', universalIdentifier: undefined },
+      isCreateMode: true,
     });
 
-    expect(upsertRoleApplications).not.toHaveBeenCalled();
+    expect(mockMutationsByDocument.get(SaveRoleDocument)).toHaveBeenCalledWith({
+      variables: {
+        role: expect.objectContaining({ universalIdentifier: 'role-id' }),
+      },
+    });
+    expect(
+      mockMutationsByDocument.get(UpdateWorkspaceMemberRoleDocument),
+    ).toHaveBeenCalledWith({
+      variables: {
+        roleId: 'role-id',
+        workspaceMemberId: 'workspace-member-id',
+      },
+    });
   });
 });
