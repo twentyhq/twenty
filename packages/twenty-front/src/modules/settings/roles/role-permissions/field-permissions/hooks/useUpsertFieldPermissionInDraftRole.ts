@@ -2,24 +2,24 @@ import { fieldMetadataItemsSelector } from '@/metadata-store/states/fieldMetadat
 import { getInverseRelationFieldPermission } from '@/settings/roles/role-permissions/field-permissions/utils/getInverseRelationFieldPermission';
 import { getRoleWithUpsertedFieldPermission } from '@/settings/roles/role-permissions/field-permissions/utils/getRoleWithUpsertedFieldPermission';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
+import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 import { type FieldPermission } from '~/generated-metadata/graphql';
 
 export const useUpsertFieldPermissionInDraftRole = (roleId: string) => {
+  const store = useStore();
   const setSettingsDraftRole = useSetAtomFamilyState(
     settingsDraftRoleFamilyState,
     roleId,
   );
-  const fieldMetadataItems = useAtomStateValue(fieldMetadataItemsSelector);
 
   const upsertFieldPermissionInDraftRole = (
     fieldPermissionToUpsert: FieldPermission,
   ) => {
-    const fieldMetadataItem = fieldMetadataItems.find(
-      ({ id }) => id === fieldPermissionToUpsert.fieldMetadataId,
-    );
+    const fieldMetadataItem = store
+      .get(fieldMetadataItemsSelector.atom)
+      .find(({ id }) => id === fieldPermissionToUpsert.fieldMetadataId);
 
     setSettingsDraftRole((currentSettingsDraftRole) => {
       const roleWithFieldPermission = getRoleWithUpsertedFieldPermission(

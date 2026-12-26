@@ -124,59 +124,45 @@ export const buildRoleDocumentFromToFlatEntityMaps = ({
       `${fieldMetadataUniversalIdentifier}:${rowLevelPermissionPredicateGroupUniversalIdentifier ?? ''}`,
   });
 
-  const rowLevelPermissionMaps: Pick<
-    RoleDocumentUniversalFlatEntityMaps,
-    | 'flatRowLevelPermissionRuleMaps'
-    | 'flatRowLevelPermissionPredicateGroupMaps'
-    | 'flatRowLevelPermissionPredicateMaps'
-  > = canWriteRowLevelPermissions
-    ? {
-        flatRowLevelPermissionRuleMaps: toUniversalFlatEntityMaps(
-          withStoredIdentity({
-            universalFlatEntities: recordsPermissions.rules.map((rule) => ({
-              ...rule,
-              ...removeDisabledOperationsFromRowLevelPermissionRule({
-                ruleOperations: rule,
-                flatObjectMetadata:
-                  flatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
-                    rule.objectMetadataUniversalIdentifier
-                  ],
-              }),
-            })),
-            storedEntities: getStoredEntities(
-              from.flatRowLevelPermissionRuleMaps,
-            ),
-            getNaturalKey: byUniversalIdentifier,
+  const documentRowLevelPermissionMaps = {
+    flatRowLevelPermissionRuleMaps: toUniversalFlatEntityMaps(
+      withStoredIdentity({
+        universalFlatEntities: recordsPermissions.rules.map((rule) => ({
+          ...rule,
+          ...removeDisabledOperationsFromRowLevelPermissionRule({
+            ruleOperations: rule,
+            flatObjectMetadata:
+              flatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
+                rule.objectMetadataUniversalIdentifier
+              ],
           }),
-        ),
-        flatRowLevelPermissionPredicateGroupMaps: toUniversalFlatEntityMaps(
-          withStoredIdentity({
-            universalFlatEntities: recordsPermissions.predicateGroups,
-            storedEntities: getStoredEntities(
-              from.flatRowLevelPermissionPredicateGroupMaps,
-            ),
-            getNaturalKey: byUniversalIdentifier,
-          }),
-        ),
-        flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps(
-          withStoredIdentity({
-            universalFlatEntities: recordsPermissions.predicates,
-            storedEntities: getStoredEntities(
-              from.flatRowLevelPermissionPredicateMaps,
-            ),
-            getNaturalKey: byUniversalIdentifier,
-          }),
-        ),
-      }
-    : {
-        flatRowLevelPermissionRuleMaps: from.flatRowLevelPermissionRuleMaps,
-        flatRowLevelPermissionPredicateGroupMaps:
+        })),
+        storedEntities: getStoredEntities(from.flatRowLevelPermissionRuleMaps),
+        getNaturalKey: byUniversalIdentifier,
+      }),
+    ),
+    flatRowLevelPermissionPredicateGroupMaps: toUniversalFlatEntityMaps(
+      withStoredIdentity({
+        universalFlatEntities: recordsPermissions.predicateGroups,
+        storedEntities: getStoredEntities(
           from.flatRowLevelPermissionPredicateGroupMaps,
-        flatRowLevelPermissionPredicateMaps:
+        ),
+        getNaturalKey: byUniversalIdentifier,
+      }),
+    ),
+    flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps(
+      withStoredIdentity({
+        universalFlatEntities: recordsPermissions.predicates,
+        storedEntities: getStoredEntities(
           from.flatRowLevelPermissionPredicateMaps,
-      };
+        ),
+        getNaturalKey: byUniversalIdentifier,
+      }),
+    ),
+  };
 
   const to: RoleDocumentUniversalFlatEntityMaps = {
+    ...from,
     flatRoleMaps: toUniversalFlatEntityMaps([
       isDefined(existingFlatRole)
         ? {
@@ -209,7 +195,7 @@ export const buildRoleDocumentFromToFlatEntityMaps = ({
             ...storedFieldPermissions.filter(isRowLevelFieldPermission),
           ],
     ),
-    ...rowLevelPermissionMaps,
+    ...(canWriteRowLevelPermissions ? documentRowLevelPermissionMaps : {}),
     flatRolePermissionFlagMaps: toUniversalFlatEntityMaps(
       withStoredIdentity({
         universalFlatEntities: (
