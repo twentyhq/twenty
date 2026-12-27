@@ -249,8 +249,7 @@ Returns the signing secret. Give it to the receiver: each payload carries X-Twen
 
 exports[`MCP webhook tools (integration) should refuse delete_webhook with an id that is not a UUID 1`] = `
 {
-  "error": "The arguments do not match the input schema of delete_webhook: ✖ Invalid UUID
-  → at id",
+  "error": "delete_webhook did not run. id: expected uuid. Correct only the invalid arguments and keep the others unchanged.",
   "message": "Invalid arguments for delete_webhook",
   "success": false,
 }

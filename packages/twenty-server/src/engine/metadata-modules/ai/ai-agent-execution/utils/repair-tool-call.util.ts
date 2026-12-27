@@ -1,15 +1,18 @@
 import { Logger } from '@nestjs/common';
 
 import {
+  InvalidToolInputError,
   type LanguageModel,
   type LanguageModelUsage,
   NoSuchToolError,
   Output,
+  TypeValidationError,
   generateText,
 } from 'ai';
 import { isDefined } from 'twenty-shared/utils';
 import { type z } from 'zod';
 
+import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type UsageSpenders } from 'src/engine/core-modules/usage/types/usage-spenders.type';
 import { AiBillingService } from 'src/engine/metadata-modules/ai/ai-billing/services/ai-billing.service';
@@ -67,6 +70,20 @@ export const repairToolCall = async ({
   let usage: LanguageModelUsage | undefined;
 
   try {
+    // The SDK rejects native tool inputs before dispatch. Its wrapper repeats the full input.
+    const validationError =
+      InvalidToolInputError.isInstance(error) &&
+      TypeValidationError.isInstance(error.cause)
+        ? error.cause.cause
+        : undefined;
+    const correction =
+      validationError instanceof Error
+        ? buildInvalidToolArgumentsOutput({
+            toolName: toolCall.toolName,
+            error: validationError,
+          }).error
+        : error.message;
+
     const result = await generateText({
       model,
       output: Output.object({ schema: schema as z.ZodTypeAny }),
@@ -77,7 +94,7 @@ export const repairToolCall = async ({
         JSON.stringify(toolCall.input, null, 2),
         ``,
         `Error encountered:`,
-        error.message,
+        correction,
         ``,
         `Please fix the input to exactly match the required schema.`,
         `Pay special attention to:`,

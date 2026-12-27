@@ -32,8 +32,9 @@ export const buildUnknownToolArgumentsOutput = ({
 
   return buildInvalidToolArgumentsOutput({
     toolName,
-    error: new Error(
-      `unknown argument(s) ${unknownArgumentNames.join(', ')}. Accepted arguments: ${knownArgumentNames.join(', ')}.`,
-    ),
+    error: {
+      unknownKeys: unknownArgumentNames,
+      acceptedKeys: knownArgumentNames,
+    },
   });
 };

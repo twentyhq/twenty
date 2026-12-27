@@ -18,7 +18,7 @@ describe('buildUnknownToolArgumentsOutput', () => {
       success: false,
       message: 'Invalid arguments for find_many_people',
       error:
-        'The arguments do not match the input schema of find_many_people: unknown argument(s) city. Accepted arguments: select, filter.',
+        'find_many_people did not run. Check unknown argument(s) city. Accepted arguments: select, filter. Correct only the invalid arguments and keep the others unchanged.',
     });
   });
 
