@@ -26,7 +26,7 @@ export const isDispatchableTriggerListeningToRecordEvent = <
 
   const { type, settings } = trigger;
 
-  // TODO: remove in 2.78 with the trigger rows fence. Legacy settings name the event they listen to
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Legacy settings name the event they listen to
   if (isLegacyDatabaseEventTriggerSettings(settings)) {
     return isDatabaseEventTriggerListeningToEvent({
       triggerEventName: settings.eventName,

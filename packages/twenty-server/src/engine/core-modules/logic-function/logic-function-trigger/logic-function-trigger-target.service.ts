@@ -73,7 +73,7 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
 
   findTriggers: LogicFunctionTriggerTargetServiceContract['findTriggers'] =
     async (workspaceId) => {
-      // TODO: remove in 2.78 with the trigger rows fence
+      // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
       if (
         !(await this.triggerRowsReadinessService.areTriggerRowsReady(
           'LOGIC_FUNCTION',
@@ -99,7 +99,7 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
       });
     };
 
-  // TODO: remove in 2.78 with the trigger rows fence
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
   findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: LogicFunctionTriggerTargetServiceContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
     async () => {
       if (

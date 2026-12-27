@@ -121,6 +121,15 @@ const createEntityActionsBuilderTask = <T extends AllMetadataName>(
       additionalCacheDataMaps,
       buildOptions,
       dependencyOptimisticFlatEntityMaps: optimisticAllFlatEntityMaps,
+      failedUniversalIdentifiers: new Set(
+        Object.values(orchestratorFailureReport)
+          .flat()
+          .map(
+            ({ flatEntityMinimalInformation }) =>
+              flatEntityMinimalInformation.universalIdentifier,
+          )
+          .filter(isDefined),
+      ),
       from: fromToFlatEntityMaps.from,
       to: fromToFlatEntityMaps.to,
       workspaceId,

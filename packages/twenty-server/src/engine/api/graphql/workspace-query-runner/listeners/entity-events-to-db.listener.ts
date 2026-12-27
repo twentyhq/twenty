@@ -243,7 +243,7 @@ export class EntityEventsToDbListener {
         recordEvent: getRecordEventToMatch(batchEvent),
       });
 
-    // TODO: remove in 2.78 with the trigger rows fence
+    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
     const targetTypesReadFromLegacyStores =
       await this.triggerRowsReadinessService.findTargetTypesWithoutReadyTriggerRows();
 

@@ -12,8 +12,7 @@ type DispatchableTriggerBase<TTarget extends TriggerTarget> = {
   target: TTarget;
 };
 
-// TODO: remove in 2.78 with the trigger rows fence. A trigger read from a legacy store keeps the settings
-// stored there, and the step filter of a workflow
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. A legacy trigger keeps its stored settings and a workflow its step filter
 export type LegacyDatabaseEventTriggerSettings = DatabaseEventTriggerSettings;
 
 type LegacyWorkflowStepFilter = { filter?: TriggerFilterSettings };

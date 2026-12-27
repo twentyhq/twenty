@@ -5,7 +5,7 @@ import { type AgentTriggerTarget } from 'src/engine/core-modules/trigger/types/t
 import { type FlatAgentMaps } from 'src/engine/metadata-modules/flat-agent/types/flat-agent-maps.type';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 
-// TODO: remove in 2.78 with the trigger rows fence
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
 export const collectAgentTriggers = (
   flatAgentMaps: Pick<FlatAgentMaps, 'byUniversalIdentifier'>,
 ): DispatchableTrigger<AgentTriggerTarget>[] =>
