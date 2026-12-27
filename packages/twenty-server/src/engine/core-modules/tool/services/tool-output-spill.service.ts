@@ -20,17 +20,55 @@ type SpillContext = {
 
 type SpillOptions = {
   toolName: string;
+  isReadOnly: boolean;
 };
 
 const OUTPUT_NAVIGATION_TOOL_NAME_SET = new Set<string>(
   OUTPUT_NAVIGATION_TOOL_NAMES,
 );
 
-const NAVIGATION_TOOL_TRUNCATION_GUIDANCE =
-  'Narrow the query (more specific pattern or paths, lower maxMatches/maxItems/contextChars) or page through the data with the offset parameter to reach the omitted middle.';
+const MAX_OUTCOME_FIELD_BYTES = 1024;
 
-const SPILL_FAILURE_TRUNCATION_GUIDANCE =
-  'Re-run the tool with narrower filters or pagination to retrieve the omitted middle.';
+const truncateInlineText = (
+  text: string,
+  maxBytes = MAX_OUTCOME_FIELD_BYTES,
+  guidance = 'Only part of this message is shown.',
+) => {
+  // Escape sequences count toward the model-visible budget. Leave room for the truncation marker.
+  for (let budget = maxBytes; budget >= 256; budget = Math.floor(budget / 2)) {
+    const fragment = truncateHeadTail({ text, maxBytes: budget, guidance });
+
+    if (Buffer.byteLength(JSON.stringify(fragment)) <= maxBytes) {
+      return fragment;
+    }
+  }
+
+  return '…';
+};
+
+const getInlineOutcome = (output: ToolOutput): ToolOutput => {
+  const { warnings, modelInputFile } = output;
+
+  return {
+    success: output.success,
+    message: truncateInlineText(output.message ?? ''),
+    error: isDefined(output.error)
+      ? truncateInlineText(output.error)
+      : undefined,
+    warnings:
+      isDefined(warnings) &&
+      Buffer.byteLength(JSON.stringify(warnings)) > MAX_OUTCOME_FIELD_BYTES
+        ? [truncateInlineText(warnings.join('\n'))]
+        : warnings,
+    modelInputFile: isDefined(modelInputFile)
+      ? {
+          ...modelInputFile,
+          filename: truncateInlineText(modelInputFile.filename),
+        }
+      : undefined,
+    status: output.status,
+  };
+};
 
 @Injectable()
 export class ToolOutputSpillService {
@@ -68,12 +106,16 @@ export class ToolOutputSpillService {
       return output;
     }
 
+    const outcome = getInlineOutcome(output);
+
     if (OUTPUT_NAVIGATION_TOOL_NAME_SET.has(options.toolName)) {
       return this.buildTruncatedInlineOutput(
-        output,
+        outcome,
         serialized,
         sizeBytes,
-        NAVIGATION_TOOL_TRUNCATION_GUIDANCE,
+        options.toolName === 'extract_json_paths'
+          ? 'Read fewer paths or use array slices, smaller maxItems or lower maxDepth on the same file.'
+          : 'Narrow the pattern, lower maxMatches or contextChars, or page with offset on the same file.',
       );
     }
 
@@ -101,60 +143,73 @@ export class ToolOutputSpillService {
         },
       });
 
-      const hint = `Output too large to inline (${formatBytes(sizeBytes)}). "preview" is a truncated sample (first items, all keys). To read the full data, call learn_tools with extract_json_paths (for json objects) or search_output (for text), then invoke it through execute_tool with this fileId; or use code_interpreter for analysis. These are registry tools, not directly callable.`;
-
-      return {
-        success: output.success,
-        message: output.message,
+      const hint = `Full output (${formatBytes(sizeBytes)}) saved. To read it, use learn_tools then execute_tool with extract_json_paths (JSON) or search_output (text) and outputRef.fileId. Any preview is partial.`;
+      const stored = {
+        ...outcome,
         result: {
           spilled: true,
           outputRef: {
             fileId: savedFile.id,
             filename,
           },
-          preview,
           hint,
         },
       };
+      const withPreview = { ...stored, result: { ...stored.result, preview } };
+
+      return Buffer.byteLength(JSON.stringify(withPreview)) <=
+        MAX_INLINE_TOOL_OUTPUT_BYTES
+        ? withPreview
+        : stored;
     } catch (error) {
       this.logger.warn(
         `Failed to spill large output for "${options.toolName}"; returning truncated output inline.`,
         error,
       );
 
-      return {
-        ...this.buildTruncatedInlineOutput(
-          output,
-          serialized,
-          sizeBytes,
-          SPILL_FAILURE_TRUNCATION_GUIDANCE,
-        ),
-        warnings: [
-          ...(output.warnings ?? []),
-          'Large output spill failed; the output was truncated inline.',
-        ],
-      };
+      const guidance = options.isReadOnly
+        ? 'If more detail is needed, narrow the read or request a smaller page.'
+        : 'Verify with a read if needed. Do not repeat a write to recover its output.';
+
+      return this.buildTruncatedInlineOutput(
+        {
+          ...outcome,
+          warnings: [
+            ...(outcome.warnings ?? []),
+            `Could not save the full output. ${guidance}`,
+          ],
+        },
+        serialized,
+        sizeBytes,
+        'Full output unavailable.',
+      );
     }
   }
 
   private buildTruncatedInlineOutput(
-    output: ToolOutput,
+    outcome: ToolOutput,
     serialized: string,
     sizeBytes: number,
     guidance: string,
   ): ToolOutput {
-    return {
-      success: output.success,
-      message: output.message,
+    const truncated = {
+      ...outcome,
       result: {
         truncated: true,
         originalSizeBytes: sizeBytes,
-        content: truncateHeadTail({
-          text: serialized,
-          maxBytes: MAX_INLINE_TOOL_OUTPUT_BYTES,
-          guidance,
-        }),
+        content: '',
       },
     };
+    const available =
+      MAX_INLINE_TOOL_OUTPUT_BYTES -
+      Buffer.byteLength(JSON.stringify(truncated));
+
+    truncated.result.content = truncateInlineText(
+      serialized,
+      available,
+      guidance,
+    );
+
+    return truncated;
   }
 }

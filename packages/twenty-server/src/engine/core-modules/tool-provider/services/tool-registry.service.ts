@@ -169,16 +169,10 @@ export class ToolRegistryService {
           return unknownArgumentsOutput;
         }
 
-        const result = await this.toolExecutorService.dispatch(
-          descriptor,
+        return this.executeCatalogEntry({
+          entry: descriptor,
           args,
           context,
-        );
-
-        return this.transformToolOutput({
-          output: result,
-          toolName: descriptor.name,
-          workspaceId: context.workspaceId,
           options,
         });
       };
@@ -490,40 +484,36 @@ export class ToolRegistryService {
     context: ToolContext;
     options?: ToolOutputTransformOptions;
   }): Promise<ToolOutput> {
-    const result = await this.toolExecutorService.dispatch(
+    const output = await this.toolExecutorService.dispatch(
       entry,
       args,
       context,
     );
+    const { executionRef } = entry;
 
-    return this.transformToolOutput({
-      output: result,
-      toolName: entry.name,
-      workspaceId: context.workspaceId,
-      options,
-    });
-  }
-
-  private async transformToolOutput({
-    output,
-    toolName,
-    workspaceId,
-    options,
-  }: {
-    output: ToolOutput;
-    toolName: string;
-    workspaceId: string;
-    options?: ToolOutputTransformOptions;
-  }): Promise<ToolOutput> {
-    const compacted = options?.compactOutput
-      ? (stripEmptyValues(output) as ToolOutput)
-      : output;
+    // Empty values are evidence when the caller asked for a specific field or path.
+    const preserveEmptyValues =
+      entry.name === 'extract_json_paths' ||
+      (executionRef.kind === 'database_crud' &&
+        (executionRef.operation === 'find_many' ||
+          executionRef.operation === 'find_one') &&
+        Array.isArray(args?.select) &&
+        !args.select.includes('*'));
+    const compacted =
+      options?.compactOutput && !preserveEmptyValues
+        ? (stripEmptyValues(output) as ToolOutput)
+        : output;
 
     const inlined = options?.spillLargeOutput
       ? await this.toolOutputSpillService.spillIfTooLarge(
           compacted,
-          { workspaceId },
-          { toolName },
+          { workspaceId: context.workspaceId },
+          {
+            toolName: entry.name,
+            isReadOnly:
+              entry.isReadOnly === true &&
+              executionRef.kind !== 'mcp_server_tool',
+          },
         )
       : compacted;
 
