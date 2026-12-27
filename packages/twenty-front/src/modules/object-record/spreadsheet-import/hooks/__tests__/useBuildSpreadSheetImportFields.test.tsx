@@ -249,6 +249,69 @@ describe('useBuildSpreadSheetImportFields', () => {
     expect(lastNameField?.isCompositeSubField).toBe(true);
   });
 
+  it('should offer phone and email category columns only when the field has categories', () => {
+    const { result } = renderHook(() => useBuildSpreadsheetImportFields(), {
+      wrapper: Wrapper,
+    });
+
+    const categories = [
+      {
+        id: 'mobile-id',
+        label: 'Mobile',
+        value: 'MOBILE',
+        icon: 'IconDeviceMobile',
+        position: 0,
+      },
+    ];
+
+    const spreadsheetImportFields = result.current.buildSpreadsheetImportFields(
+      [
+        createMockFieldMetadataItem({
+          id: 'phones-id',
+          type: FieldMetadataType.PHONES,
+          name: 'phones',
+          label: 'Phones',
+          settings: { categories },
+        }),
+        createMockFieldMetadataItem({
+          id: 'emails-id',
+          type: FieldMetadataType.EMAILS,
+          name: 'emails',
+          label: 'Emails',
+          settings: { categories },
+        }),
+        createMockFieldMetadataItem({
+          id: 'work-phones-id',
+          type: FieldMetadataType.PHONES,
+          name: 'workPhones',
+          label: 'Work Phones',
+        }),
+      ],
+    );
+
+    const categoryFieldKeys = spreadsheetImportFields
+      .filter((field) =>
+        ['primaryPhoneCategory', 'categories'].includes(
+          field.compositeSubFieldKey ?? '',
+        ),
+      )
+      .map((field) => field.key);
+
+    expect(categoryFieldKeys).toEqual([
+      'Primary Phone Category (phones)',
+      'Email Categories (emails)',
+    ]);
+
+    const primaryPhoneCategoryField = spreadsheetImportFields.find(
+      (field) => field.key === 'Primary Phone Category (phones)',
+    );
+
+    expect(primaryPhoneCategoryField?.fieldType).toEqual({
+      type: 'select',
+      options: [{ label: 'Mobile', value: 'MOBILE', Icon: 'MockIcon' }],
+    });
+  });
+
   it('should keep the English label of a translated sub-field as an alternate match', () => {
     i18n.load('fr-FR', {
       [COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.FULL_NAME]

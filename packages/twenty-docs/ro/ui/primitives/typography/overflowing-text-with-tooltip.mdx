@@ -96,7 +96,7 @@ export const ImportResult = () => (
 );
 ```
 
-Conținutul React necesită un `tooltipContent` cu șir simplu. Pentru textul de tip șir, acel prop poate suprascrie eticheta tooltipului; în caz contrar, se utilizează textul însuși. O etichetă goală sau lipsă nu deschide un tooltip. URL-urile de tip șir rămân text simplu. Furnizați explicit linkuri în `text` sau prin `render`. Conținutul linkului și navigarea rămân sub controlul apelantului.
+`tooltipContent` acceptă conținut text sau nod. Conținutul React în `text` îl necesită. Cu text de tip șir, poate suprascrie eticheta indicelui; în caz contrar, se folosește textul propriu-zis. O etichetă goală sau lipsă nu deschide un tooltip. URL-urile de tip șir rămân text simplu. Furnizați explicit linkuri în `text` sau prin `render`. Conținutul linkului și navigarea rămân sub controlul apelantului.
 
 `alwaysShowTooltip` permite tooltipul chiar și fără trunchiere. `tooltipDelay` controlează întârzierea la trecerea cu indicatorul și are implicit valoarea de 500 de milisecunde. `tooltipPlace` are implicit valoarea `bottom`.
 
@@ -118,7 +118,7 @@ export const DocumentationLink = () => (
 );
 ```
 
-Utilizați o singură ancoră pentru întreaga etichetă sau furnizați ancore individuale în conținut React cu un `tooltipContent` simplu. Componenta nu adaugă ancore proprii. Păstrați conținutul tooltipului informativ.
+Utilizați o singură ancoră pentru întreaga etichetă sau furnizați ancore individuale în conținutul React cu un `tooltipContent`. Componenta nu adaugă ancore proprii. Păstrați conținutul tooltipului informativ.
 
 ## Migrare {#migration}
 

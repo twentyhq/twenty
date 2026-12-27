@@ -4,10 +4,15 @@ import Cookies from 'js-cookie';
 import { type ReactNode } from 'react';
 
 import { useInitializeQueryParamState } from '@/app/hooks/useInitializeQueryParamState';
+import { billingCheckoutSessionState } from '@/auth/states/billingCheckoutSessionState';
 import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
+import {
+  BillingPlanKey,
+  SubscriptionInterval,
+} from '~/generated-metadata/graphql';
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <JotaiProvider store={jotaiStore}>{children}</JotaiProvider>
@@ -33,6 +38,22 @@ describe('useInitializeQueryParamState', () => {
   afterEach(() => {
     Cookies.remove('partner');
     window.history.pushState({}, '', '/');
+  });
+
+  it('should store the plan chosen before signup', () => {
+    const billingCheckoutSession = {
+      plan: BillingPlanKey.ORGANIZATION_V2,
+      interval: SubscriptionInterval.Month,
+      requirePaymentMethod: true,
+    };
+
+    initializeQueryParamStateAt(
+      `/welcome?billingCheckoutSession=${encodeURIComponent(JSON.stringify(billingCheckoutSession))}`,
+    );
+
+    expect(jotaiStore.get(billingCheckoutSessionState.atom)).toEqual(
+      billingCheckoutSession,
+    );
   });
 
   it('should store the normalized partner from the via param in the cookie', () => {

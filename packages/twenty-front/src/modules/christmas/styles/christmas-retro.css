@@ -1,0 +1,268 @@
+.christmas {
+  --christmas-red: #c01f38;
+  --christmas-frame: #5158b8;
+}
+
+.christmas body {
+  background: transparent;
+  font-family: var(--t-font-family);
+  font-size: var(--t-font-size-md);
+  -webkit-font-smoothing: none;
+  font-synthesis: none;
+}
+
+.christmas #root > div,
+.christmas #root > div > div {
+  background-color: transparent;
+}
+
+.christmas #root::before {
+  animation: christmas-snowfall 24s steps(96) infinite;
+  background: var(--christmas-snow) 0 0 / 256px 192px;
+  content: '';
+  inset: -192px 0 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+
+@keyframes christmas-snowfall {
+  to {
+    transform: translateY(192px);
+  }
+}
+
+@keyframes christmas-blink {
+  to {
+    background-position-y: -32px;
+  }
+}
+
+.christmas div:has(> [data-click-outside-id='page-action-container']),
+.christmas
+  [data-click-outside-id='navigation-drawer']
+  > div:not([role])
+  > div:first-child {
+  isolation: isolate;
+  position: relative;
+}
+
+.christmas div:has(> [data-click-outside-id='page-action-container']),
+.christmas
+  [data-click-outside-id='navigation-drawer']
+  > div:not([role])
+  > div:first-child
+  > div:first-child {
+  box-sizing: border-box;
+  padding-top: 10px;
+}
+
+.christmas div:has(> [data-click-outside-id='page-action-container'])::before,
+.christmas
+  [data-click-outside-id='navigation-drawer']
+  > div:not([role])
+  > div:first-child::before {
+  animation: christmas-blink 1.6s steps(2) infinite;
+  background: var(--christmas-garland) 0 0 / 64px 32px repeat-x;
+  content: '';
+  height: 16px;
+  inset: 0 0 auto;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas #root::before,
+  .christmas div:has(> [data-click-outside-id='page-action-container'])::before,
+  .christmas
+    [data-click-outside-id='navigation-drawer']
+    > div:not([role])
+    > div:first-child::before {
+    animation: none;
+  }
+}
+
+.christmas
+  [data-click-outside-id='navigation-drawer']
+  > div:not([role])::after {
+  background: var(--christmas-village) left bottom / 256px 80px repeat-x;
+  content: '';
+  flex-shrink: 0;
+  height: 80px;
+  margin-bottom: calc(-1 * var(--t-spacing-4));
+  pointer-events: none;
+}
+
+.christmas .navigation-drawer-item[aria-current],
+.christmas
+  .navigation-drawer-item:has(.navigation-drawer-item-label[aria-current]) {
+  background: var(--christmas-red);
+  color: #ffffff;
+}
+
+.christmas .navigation-drawer-item[aria-current] *,
+.christmas
+  .navigation-drawer-item:has(.navigation-drawer-item-label[aria-current])
+  * {
+  color: #ffffff;
+}
+
+.christmas .section-title-container {
+  --t-font-color-light: #3ddc6b;
+  --t-font-color-tertiary: #3ddc6b;
+
+  color: #3ddc6b;
+}
+
+.christmas :is(h1, h2) {
+  color: #ffe14d;
+}
+
+.christmas svg text {
+  font-family: var(--t-font-family) !important;
+  font-size: 16px !important;
+}
+
+.christmas [id^='scroll-wrapper-record-table'] {
+  border-top: 12px solid var(--christmas-red);
+  border-image: var(--christmas-knit) 12 0 0 / 12px 0 0 repeat;
+}
+
+.christmas .header-cell .record-table-cell-content {
+  color: #ffe14d;
+}
+
+.christmas
+  .table-row:not([data-active='true'], [data-focused='true']):hover
+  .table-cell:not([data-selected], [data-dragging]) {
+  background: #1a1e5a;
+}
+
+.christmas
+  :is(button, a):is([data-color='neutral'], [data-color='accent']):is(
+    [data-variant='outline'],
+    [data-variant='solid']
+  ) {
+  --tw-button-background: #232768;
+  --tw-button-border: transparent;
+  --tw-button-color: #f4f6ff;
+  --tw-button-hover: #2c3180;
+  --tw-button-active: #14174a;
+
+  box-shadow:
+    inset 2px 2px 0 var(--christmas-frame),
+    inset -2px -2px 0 #04051a;
+}
+
+.christmas
+  :is(button, a):is([data-color='neutral'], [data-color='accent']):is(
+    [data-variant='outline'],
+    [data-variant='solid']
+  ):active {
+  box-shadow:
+    inset 2px 2px 0 #04051a,
+    inset -2px -2px 0 var(--christmas-frame);
+}
+
+.christmas :is(button, a)[data-color='accent'][data-variant='solid'] {
+  --tw-button-background: var(--christmas-snow-cap) top left / 32px 6px repeat-x
+    var(--christmas-red);
+  --tw-button-color: #ffffff;
+  --tw-button-hover: var(--christmas-snow-cap) top left / 32px 6px repeat-x
+    #e5304a;
+  --tw-button-active: var(--christmas-snow-cap) top left / 32px 6px repeat-x
+    #8c1c2c;
+
+  box-shadow: inset -2px -2px 0 #7a1222;
+}
+
+.christmas [data-floating-ui-viewport] > div {
+  border: 2px solid #f4f6ff;
+  box-shadow: 4px 4px 0 #04051a;
+}
+
+.christmas [data-floating-ui-viewport] [data-highlighted],
+.christmas
+  [data-floating-ui-viewport]
+  div:has(> [data-highlighted]):has(> .hoverable-buttons) {
+  background: var(--christmas-red);
+  color: #ffffff;
+}
+
+.christmas [role='tooltip'],
+.christmas [id^='toast-']:is([role='status'], [role='alert']) {
+  background: #ffffff;
+  border: 0;
+  box-shadow:
+    inset 0 0 0 2px #ffffff,
+    inset 0 0 0 4px var(--christmas-red);
+  color: #10123a;
+}
+
+.christmas
+  [data-testid='dialog-viewport']
+  > :is([role='dialog'], [role='alertdialog']) {
+  border: 2px solid #ffffff;
+  box-shadow:
+    inset 0 0 0 2px var(--t-background-primary),
+    inset 0 0 0 4px var(--christmas-red),
+    6px 6px 0 #04051a;
+}
+
+.christmas
+  :is([style*='--tw-tag-background'], [style*='--tw-status-background']):not(
+    [data-variant='ghost'],
+    [data-variant='outline'],
+    [style*='--tw-tag-background: transparent']
+  ) {
+  background: var(--tw-tag-text, var(--tw-status-text-color));
+  color: #10123a;
+}
+
+.christmas [style*='--tw-status-background']::before {
+  background-color: #10123a;
+}
+
+.christmas [data-click-outside-id='record-board-card'] > div > div {
+  background-image: var(--christmas-snow-cap);
+  background-position: 0 -4px;
+  background-repeat: repeat-x;
+  background-size: 64px 12px;
+}
+
+.christmas :is(input, textarea) {
+  --t-accent-accent9: #ffe14d;
+}
+
+.christmas .react-flow {
+  --xy-background-color: var(--t-background-primary);
+}
+
+.christmas ::-webkit-scrollbar {
+  height: 12px;
+  width: 12px;
+}
+
+.christmas * {
+  scrollbar-color: auto !important;
+}
+
+.christmas ::-webkit-scrollbar-track,
+.christmas ::-webkit-scrollbar-corner {
+  background: #070824;
+}
+
+.christmas ::-webkit-scrollbar-thumb {
+  background: repeating-linear-gradient(
+    135deg,
+    #ffffff 0 6px,
+    #ff4d5e 6px 12px
+  );
+  border: 2px solid #070824;
+}
+
+:root.christmas :focus-visible:not(input, textarea, [contenteditable='true']) {
+  outline: 2px dashed #ffe14d !important;
+  outline-offset: 1px !important;
+}

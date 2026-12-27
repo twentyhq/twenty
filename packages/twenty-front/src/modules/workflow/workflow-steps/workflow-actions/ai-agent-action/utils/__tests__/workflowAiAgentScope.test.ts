@@ -1,10 +1,7 @@
-import {
-  PermissionFlagType,
-  SystemPermissionFlag,
-} from 'twenty-shared/constants';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 
+import { applyWorkflowAiAgentScopeApplicationChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeApplicationChange';
 import { applyWorkflowAiAgentScopeObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeObjectPermissionChange';
-import { applyWorkflowAiAgentScopePermissionFlagChangeOrThrow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChangeOrThrow';
 import { getWorkflowAiAgentScopePermissions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions';
 
 const objectMetadataItems = [
@@ -21,17 +18,16 @@ describe('workflow AI agent scope', () => {
     expect(
       getWorkflowAiAgentScopePermissions({
         scope: {
-          canReadAllObjectRecords: true,
-          objectPermissions: [
-            {
-              objectUniversalIdentifier: 'person',
-              canUpdateObjectRecords: true,
-            },
-            {
-              objectUniversalIdentifier: 'unknown',
-              canReadObjectRecords: true,
-            },
-          ],
+          recordsPermissions: {
+            canReadAllRecords: true,
+            objects: [
+              {
+                objectUniversalIdentifier: 'person',
+                canUpdateAllRecords: true,
+              },
+              { objectUniversalIdentifier: 'unknown', canReadAllRecords: true },
+            ],
+          },
           permissionFlagUniversalIdentifiers: [
             SystemPermissionFlag.SEND_EMAIL_TOOL,
             SystemPermissionFlag.WORKSPACE,
@@ -41,23 +37,18 @@ describe('workflow AI agent scope', () => {
       }),
     ).toEqual({
       objectPermissions: [
-        {
-          objectMetadataId: null,
-          canReadObjectRecords: true,
-          canUpdateObjectRecords: undefined,
-          canSoftDeleteObjectRecords: undefined,
-          canDestroyObjectRecords: undefined,
-        },
+        { objectMetadataId: null, canReadAllRecords: true },
         {
           objectMetadataId: 'person-id',
           objectUniversalIdentifier: 'person',
-          canUpdateObjectRecords: true,
+          canUpdateAllRecords: true,
         },
       ],
-      permissionFlagKeys: [
-        PermissionFlagType.SEND_EMAIL_TOOL,
-        PermissionFlagType.WORKSPACE,
+      permissionFlagUniversalIdentifiers: [
+        SystemPermissionFlag.SEND_EMAIL_TOOL,
+        SystemPermissionFlag.WORKSPACE,
       ],
+      applicationUniversalIdentifiers: [],
       otherPermissionLabels: [],
     });
   });
@@ -68,31 +59,28 @@ describe('workflow AI agent scope', () => {
         scope: {
           canUpdateAllSettings: true,
           canAccessAllTools: true,
-          canReadAllObjectRecords: true,
-          objectPermissions: [
-            {
-              objectUniversalIdentifier: 'company',
-              canReadObjectRecords: false,
-            },
-          ],
-          fieldPermissions: [
-            {
-              objectUniversalIdentifier: 'person',
-              fieldUniversalIdentifier: 'email',
-              canReadFieldValue: false,
-            },
-            {
-              objectUniversalIdentifier: 'person',
-              fieldUniversalIdentifier: 'phone',
-              canUpdateFieldValue: false,
-            },
-          ],
+          canAccessAllApplications: true,
+          recordsPermissions: {
+            canReadAllRecords: true,
+            objects: [
+              {
+                objectUniversalIdentifier: 'company',
+                canReadAllRecords: false,
+              },
+              {
+                objectUniversalIdentifier: 'person',
+                unreadableFields: ['email'],
+                uneditableFields: ['phone'],
+              },
+            ],
+          },
         },
         objectMetadataItems,
       }).otherPermissionLabels,
     ).toEqual([
       'All settings',
       'All tools',
+      'All apps',
       'See Companies (denied)',
       'Field permissions on People',
     ]);
@@ -103,17 +91,19 @@ describe('workflow AI agent scope', () => {
       applyWorkflowAiAgentScopeObjectPermissionChange({
         scope: undefined,
         objectUniversalIdentifier: 'person',
-        permissionKey: 'canUpdateObjectRecords',
+        operation: 'canUpdateAllRecords',
         isGranted: true,
       }),
     ).toEqual({
-      objectPermissions: [
-        {
-          objectUniversalIdentifier: 'person',
-          canReadObjectRecords: true,
-          canUpdateObjectRecords: true,
-        },
-      ],
+      recordsPermissions: {
+        objects: [
+          {
+            objectUniversalIdentifier: 'person',
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+          },
+        ],
+      },
     });
   });
 
@@ -121,61 +111,61 @@ describe('workflow AI agent scope', () => {
     expect(
       applyWorkflowAiAgentScopeObjectPermissionChange({
         scope: {
-          canReadAllObjectRecords: true,
-          objectPermissions: [
-            {
-              objectUniversalIdentifier: 'person',
-              canReadObjectRecords: true,
-              canUpdateObjectRecords: true,
-            },
-          ],
+          recordsPermissions: {
+            canReadAllRecords: true,
+            objects: [
+              {
+                objectUniversalIdentifier: 'person',
+                canReadAllRecords: true,
+                canUpdateAllRecords: true,
+              },
+            ],
+          },
         },
         objectUniversalIdentifier: 'person',
-        permissionKey: 'canReadObjectRecords',
+        operation: 'canReadAllRecords',
         isGranted: false,
       }),
-    ).toEqual({ canReadAllObjectRecords: true, objectPermissions: [] });
+    ).toEqual({ recordsPermissions: { canReadAllRecords: true, objects: [] } });
   });
 
   it('keeps the other grants of the scope when a grant is removed', () => {
-    const fieldPermissions = [
-      {
-        objectUniversalIdentifier: 'person',
-        fieldUniversalIdentifier: 'email',
-        canReadFieldValue: false,
-      },
-    ];
+    const personRecordsPermissions = {
+      objectUniversalIdentifier: 'person',
+      unreadableFields: ['email'],
+    };
 
     expect(
       applyWorkflowAiAgentScopeObjectPermissionChange({
         scope: {
-          canReadAllObjectRecords: true,
-          canUpdateAllObjectRecords: true,
           canUpdateAllSettings: true,
-          fieldPermissions,
-          objectPermissions: [
-            {
-              objectUniversalIdentifier: 'company',
-              canUpdateObjectRecords: true,
-              canDestroyObjectRecords: false,
-            },
-          ],
+          recordsPermissions: {
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+            objects: [
+              personRecordsPermissions,
+              {
+                objectUniversalIdentifier: 'company',
+                canUpdateAllRecords: true,
+                canDestroyAllRecords: false,
+              },
+            ],
+          },
         },
         objectUniversalIdentifier: 'company',
-        permissionKey: 'canUpdateObjectRecords',
+        operation: 'canUpdateAllRecords',
         isGranted: false,
       }),
     ).toEqual({
-      canReadAllObjectRecords: true,
-      canUpdateAllObjectRecords: true,
       canUpdateAllSettings: true,
-      fieldPermissions,
-      objectPermissions: [
-        {
-          objectUniversalIdentifier: 'company',
-          canDestroyObjectRecords: false,
-        },
-      ],
+      recordsPermissions: {
+        canReadAllRecords: true,
+        canUpdateAllRecords: true,
+        objects: [
+          personRecordsPermissions,
+          { objectUniversalIdentifier: 'company', canDestroyAllRecords: false },
+        ],
+      },
     });
   });
 
@@ -183,45 +173,82 @@ describe('workflow AI agent scope', () => {
     expect(
       applyWorkflowAiAgentScopeObjectPermissionChange({
         scope: {
-          canReadAllObjectRecords: true,
-          canUpdateAllObjectRecords: true,
+          recordsPermissions: {
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+          },
           permissionFlagUniversalIdentifiers: [],
         },
         objectUniversalIdentifier: null,
-        permissionKey: 'canReadObjectRecords',
+        operation: 'canReadAllRecords',
         isGranted: false,
       }),
-    ).toEqual({ permissionFlagUniversalIdentifiers: [] });
+    ).toEqual({
+      recordsPermissions: {},
+      permissionFlagUniversalIdentifiers: [],
+    });
   });
 
-  it('keeps the flags it does not know when a flag is granted or removed', () => {
-    const scope = {
-      permissionFlagUniversalIdentifiers: [
-        'flag-from-a-newer-server',
-        SystemPermissionFlag.SEND_EMAIL_TOOL,
-      ],
+  it('grants an application with all its permissions and removes it, keeping the others', () => {
+    const exaPermission = {
+      applicationUniversalIdentifier: 'exa',
+      canAccessApplication: true,
+      canAccessAllPermissionFlags: true,
+    };
+    const workspaceCustomPermission = {
+      applicationUniversalIdentifier: 'workspace-custom',
+      canAccessApplication: true,
+      canAccessAllPermissionFlags: true,
     };
 
-    const grantedScope = applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
-      scope,
-      permissionFlagKey: PermissionFlagType.HTTP_REQUEST_TOOL,
+    const scope = applyWorkflowAiAgentScopeApplicationChange({
+      scope: {
+        recordsPermissions: { canReadAllRecords: true },
+        applicationPermissions: [exaPermission],
+      },
+      applicationUniversalIdentifier: 'workspace-custom',
       isGranted: true,
     });
 
-    expect(grantedScope.permissionFlagUniversalIdentifiers).toEqual([
-      'flag-from-a-newer-server',
-      SystemPermissionFlag.SEND_EMAIL_TOOL,
-      SystemPermissionFlag.HTTP_REQUEST_TOOL,
-    ]);
+    expect(scope).toEqual({
+      recordsPermissions: { canReadAllRecords: true },
+      applicationPermissions: [exaPermission, workspaceCustomPermission],
+    });
     expect(
-      applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
-        scope: grantedScope,
-        permissionFlagKey: PermissionFlagType.SEND_EMAIL_TOOL,
+      getWorkflowAiAgentScopePermissions({ scope, objectMetadataItems })
+        .applicationUniversalIdentifiers,
+    ).toEqual(['exa', 'workspace-custom']);
+    expect(
+      applyWorkflowAiAgentScopeApplicationChange({
+        scope,
+        applicationUniversalIdentifier: 'exa',
         isGranted: false,
-      }).permissionFlagUniversalIdentifiers,
-    ).toEqual([
-      'flag-from-a-newer-server',
-      SystemPermissionFlag.HTTP_REQUEST_TOOL,
-    ]);
+      }),
+    ).toEqual({
+      recordsPermissions: { canReadAllRecords: true },
+      applicationPermissions: [workspaceCustomPermission],
+    });
+  });
+
+  it('does not list an application the scope denies', () => {
+    expect(
+      getWorkflowAiAgentScopePermissions({
+        scope: {
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: 'exa',
+              canAccessApplication: false,
+              canAccessAllPermissionFlags: false,
+            },
+            {
+              applicationUniversalIdentifier: 'linkedin',
+              canAccessApplication: false,
+              canAccessAllPermissionFlags: true,
+            },
+          ],
+        },
+        objectMetadataItems,
+      }).applicationUniversalIdentifiers,
+    ).toEqual([]);
   });
 });

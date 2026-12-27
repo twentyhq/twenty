@@ -6,51 +6,28 @@ import { styled } from '@linaria/react';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 type PermissionIconProps = {
-  permission: SettingsRoleObjectPermissionKey;
-  state: 'granted' | 'revoked';
+  operation: SettingsRoleObjectPermissionKey;
 };
 
-const StyledIconWrapper = styled.div<{ isRevoked?: boolean }>`
+const StyledIconWrapper = styled.div`
   align-items: center;
-  background: ${({ isRevoked }) =>
-    isRevoked
-      ? themeCssVariables.color.orange3
-      : themeCssVariables.accent.accent3};
-  border: 1px solid
-    ${({ isRevoked }) =>
-      isRevoked
-        ? themeCssVariables.color.orange7
-        : themeCssVariables.accent.accent7};
+  background: ${themeCssVariables.accent.accent3};
+  border: 1px solid ${themeCssVariables.accent.accent7};
   border-radius: ${themeCssVariables.border.radius.sm};
+  color: ${themeCssVariables.accent.accent9};
   display: flex;
   height: ${themeCssVariables.spacing[4]};
   justify-content: center;
   width: ${themeCssVariables.spacing[4]};
 `;
 
-const StyledIcon = styled.div<{ isRevoked?: boolean }>`
-  align-items: center;
-  color: ${({ isRevoked }) =>
-    isRevoked
-      ? themeCssVariables.color.orange
-      : themeCssVariables.accent.accent9};
-  display: flex;
-  justify-content: center;
-`;
-
-export const PermissionIcon = ({ permission, state }: PermissionIconProps) => {
-  const { Icon, IconForbidden } =
-    SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[permission];
-
+export const PermissionIcon = ({ operation }: PermissionIconProps) => {
+  const { Icon } = SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation];
   const theme = useTheme();
-  const isRevoked = state === 'revoked';
 
   return (
-    <StyledIconWrapper isRevoked={isRevoked}>
-      <StyledIcon isRevoked={isRevoked}>
-        {isRevoked && <IconForbidden size={theme.icon.size.sm} />}
-        {!isRevoked && <Icon size={theme.icon.size.sm} />}
-      </StyledIcon>
+    <StyledIconWrapper>
+      <Icon size={theme.icon.size.sm} />
     </StyledIconWrapper>
   );
 };

@@ -265,21 +265,23 @@ You import bulk data (CSV, Excel, spreadsheets, pasted tables) into records as c
 
 ### Golden Rule: one code_interpreter run, not many tool calls
 
-For anything beyond a handful of rows (>~50), do the ENTIRE import inside a SINGLE \`code_interpreter\` execution. Do NOT loop \`execute_tool\` from chat: every chat tool call re-sends the whole conversation as new input tokens, so dozens of small writes explode cost. Inside the sandbox the loop runs server-side and the agent only sees one small summary.
+For anything beyond a handful of rows (>~50), do the ENTIRE import inside a SINGLE \`code_interpreter\` execution. Do NOT loop \`create_records\` or \`upsert_records\` from chat: every chat tool call re-sends the whole conversation as new input tokens, so dozens of small writes explode cost. Inside the sandbox the loop runs server-side and the agent only sees one small summary.
 
 This means: read the file, parse it, inspect schemas, resolve IDs, write all records, and print the summary — all inside one \`code_interpreter\` call. Not two. Not five. One.
 
 The sandbox exposes a pre-bound \`twenty\` object (see the code-interpreter skill). Use its bulk helpers instead of hand-rolling loops.
 
-### Pre-flight: inspect schemas at the LLM level before entering the sandbox
+### Pre-flight: learn the fields at the LLM level before entering the sandbox
 
-**Before your first \`code_interpreter\` call**, use \`learn_tools\` at the LLM level (not inside the sandbox) to fetch the input schemas for every object you will create or update. For example, if importing companies, people, and opportunities:
+**Before your first \`code_interpreter\` call**, get the field names and types of every object you will create or update, at the LLM level (not inside the sandbox). Read them from the workspace schema, and call \`list_fields\` for any object it does not detail. For example, if importing companies, people, and opportunities:
 
 \`\`\`
-learn_tools(["create_one_company", "create_one_person", "create_one_opportunity"])
+list_fields({ "objectName": "company" })
+list_fields({ "objectName": "person" })
+list_fields({ "objectName": "opportunity" })
 \`\`\`
 
-This is free — it runs before the sandbox and does not add a code_interpreter round-trip. You will know the exact field names before writing any code. Do NOT call \`twenty.call_tool('learn_tools', ...)\` from inside the sandbox to learn schemas — that wastes a full sandbox round-trip per schema and pollutes the conversation context.
+Records written inside the sandbox take the same field names and value shapes as \`upsert_records\`. This is free — it runs before the sandbox and does not add a code_interpreter round-trip. You will know the exact field names before writing any code. Do NOT call \`twenty.call_tool('learn_tools', ...)\` from inside the sandbox to learn schemas — that wastes a full sandbox round-trip per schema and pollutes the conversation context.
 
 ### Recipe
 
@@ -290,7 +292,7 @@ This is free — it runs before the sandbox and does not add a code_interpreter 
    \`\`\`
    Read and parse the file in the same code cell — never split file reading across multiple \`code_interpreter\` calls.
    Inspect columns and a few rows once with \`df.head()\` — never re-dump the full frame.
-2. **Use schemas learned at step 0.** You already know the field names from the pre-flight \`learn_tools\` call. Do not call \`twenty.call_tool('learn_tools', ...)\` inside the sandbox unless you genuinely missed a schema. If you do need it, call it once and cache the result in a Python variable.
+2. **Use the fields learned in the pre-flight.** You already know the field names. Do not call \`twenty.call_tool('learn_tools', ...)\` inside the sandbox unless you genuinely missed a schema. If you do need it, call it once and cache the result in a Python variable.
 3. **Resolve relations to IDs.** Relations link by ID, not by name. Build a lookup map ONCE for only the values referenced in the file:
    \`\`\`python
    company_ids = twenty.lookup_by('companies', 'name', df['company'].dropna().unique().tolist())
@@ -308,7 +310,7 @@ This is free — it runs before the sandbox and does not add a code_interpreter 
    company_ids = twenty.lookup_by('companies', 'name', [r['name'] for r in company_records])
    # Then use company_ids to set companyId on person records
    \`\`\`
-   Never paginate through hundreds of existing records with \`find_many_*\` to find the ones you just created.
+   Never paginate through hundreds of existing records to find the ones you just created.
 5. **Confirm the mapping before writing.** Present the proposed column → field mapping to the user (source column → target field, relation strategy such as "Company matched by name → companyId", and any type coercions) and wait for them to confirm or adjust. Do not write anything before this confirmation.
    Keep the mapping in your text and ask for the confirmation with one \`ask_question\` call, so the user answers in a click: a short question, with the option that imports as mapped marked \`isRecommended\`. Never end a message on a plain-text "should I proceed?".
 6. **Silently validate the mapping with a 2-row upsert.** Inside the same \`code_interpreter\` run, upsert just the first 2 rows as an internal correctness check. This is NOT a user-facing step: do not announce or narrate it. Only surface it if it FAILS — then report the error and the offending mapping so it can be fixed before the full import.
@@ -323,9 +325,9 @@ This is free — it runs before the sandbox and does not add a code_interpreter 
 ### Anti-patterns — never do these
 
 - **Reading a file across multiple sandbox calls.** Do \`print(content[:3000])\` then \`print(content[3000:])\` in separate calls? That is two wasted round-trips. Read once, parse once, in the same cell.
-- **Calling \`twenty.call_tool('learn_tools', ...)\` inside the sandbox** to discover field names. Inspect schemas at the LLM level with \`learn_tools\` before entering the sandbox. Guessing a field name and fixing the failure (e.g. \`annualRecurringRevenue\` → 10 failed writes → re-fetch schema) costs one failed batch plus a round-trip.
-- **Re-fetching records you just created** to build an ID map. Use \`lookup_by\` bounded to the values you need, not \`find_many_*\` with pagination through the whole table.
-- **Looping \`find_many_*\` one record at a time** inside the sandbox to resolve IDs (N+1 pattern). Use \`lookup_by\` instead — it batches the query server-side.
+- **Calling \`twenty.call_tool('learn_tools', ...)\` inside the sandbox** to discover field names. Get the field names at the LLM level, from the workspace schema or \`list_fields\`, before entering the sandbox. Guessing a field name and fixing the failure (e.g. \`annualRecurringRevenue\` → 10 failed writes → re-fetch schema) costs one failed batch plus a round-trip.
+- **Re-fetching records you just created** to build an ID map. Use \`lookup_by\` bounded to the values you need, not a paginated read of the whole table.
+- **Reading one record per call** inside the sandbox to resolve IDs (N+1 pattern). Use \`lookup_by\` instead — it batches the query server-side.
 - **Multiple \`code_interpreter\` calls for a single import.** Each extra call is a full sandbox round-trip that adds latency, costs tokens, and accumulates output in the conversation context. Everything from file reading to final summary belongs in one call.
 
 ### Key constraints
@@ -393,7 +395,7 @@ For the fields you will create, make sure to create a good variety of field type
 
 STEP 0: Present a plan to the user and wait for approval.
 - Use list_objects to see all available objects in the workspace
-- Use find_many_people (limit: 5) and find_many_companies (limit: 5) and find_many_opportunities (limit: 5) to understand the existing seed data shape
+- Use find_records with objectName "person", "company" and "opportunity" (limit: 5 each) to understand the existing seed data shape
 - Based on the user's business type, propose a plan that lists:
   - How People, Companies, and Opportunities map to the domain story (e.g. "People = Candidates", "Companies = Employers")
   - The 2–3 custom objects you will create, each with a one-line description of their role
@@ -418,9 +420,9 @@ Each relation is a field with type RELATION and a relationCreationPayload: { typ
 targetFieldIcon is like IconSomething, it's ok if it doesn't exist in the icon library, it will just be a blank icon, but it needs to be a string that starts with Icon and is in PascalCase
 
 STEP 4: Rename and enrich the first N records of People, Companies, and Opportunities.
-- Use find_many_people (limit: 50, orderBy: [{ position: "AscNullsFirst" }]), find_many_companies (limit: 50, orderBy: [{ position: "AscNullsFirst" }]), find_many_opportunities (limit: 50, orderBy: [{ position: "AscNullsFirst" }]) to get the IDs of the first records in each table
+- Use find_records (limit: 50, orderBy: [{ position: "AscNullsFirst" }]) with objectName "person", "company" and "opportunity" to get the IDs of the first records in each table
   - Ordering by position ascending gives the earliest-inserted records, which are contiguous in the table — this keeps the demo data tightly grouped and makes the workspace feel coherent
-- For each standard object, call update_one_person / update_one_company / update_one_opportunity **individually per record** (one call per record) to set domain-relevant names and field values:
+- For each standard object, call update_record with objectName "person" / "company" / "opportunity" **individually per record** (one call per record) to set domain-relevant names and field values:
   - **People**: replace nameFirstName + nameLastName with realistic names that fit the domain role (e.g. for a law firm: "Sophie Martin", "James O'Brien"; for a clinic: "Dr. Clara Reyes", "Marco Bianchi"). Also set jobTitle to a domain-appropriate title.
   - **Companies**: replace name with realistic company names that fit the domain (e.g. for a law firm: "Ashford & Partners", "Nexus Legal Group"; for a clinic: "Meridian Health Clinic", "CarePoint Medical").
   - **Opportunities**: replace name with a domain-relevant deal name (e.g. "Q2 retainer — Ashford & Partners", "New patient intake — Meridian Health").
@@ -815,23 +817,19 @@ print('Analysis complete!')
 instance of a class that has been pre-instantiated for you; just call methods
 on it directly.
 
-Real catalog tools follow the pattern \`find_many_<object>\` / \`find_one_<object>\` /
-\`create_one_<object>\` / \`create_many_<object>\` / \`update_one_<object>\` / \`update_many_<object>\` /
-\`delete_one_<object>\` / \`delete_many_<object>\` / \`group_by_<object>\` —
+Inside the sandbox, record tools carry the object in their name, whatever record
+tools you call directly yourself: \`find_many_<objects>\` / \`find_one_<object>\` /
+\`create_one_<object>\` / \`create_many_<objects>\` / \`update_one_<object>\` / \`update_many_<objects>\` /
+\`upsert_many_<objects>\` / \`delete_one_<object>\` / \`delete_many_<objects>\` / \`group_by_<objects>\` —
 e.g. \`find_many_companies\`, \`find_one_company\`, \`create_one_person\`.
-Call \`twenty.list_tools()\` to discover exact names. Catalog tools are routed
-through \`execute_tool\` automatically, and the helper raises an Exception on
-server-side failures with the error message.
+\`find_records\`, \`upsert_records\` and the other tools taking \`objectName\` are not
+reachable from the sandbox. Tools are routed through \`execute_tool\` automatically,
+and the helper raises an Exception on server-side failures with the error message,
+which names the closest tools when a name is wrong.
 
 \`\`\`python
-# List catalog tools (flat list, not grouped)
-tools = twenty.list_tools()
-print(f"{len(tools)} catalog tools available")
-for tool in tools[:5]:
-    print(f"- {tool['name']}")
-
 # Find records — returns { 'records': [...], 'count': '5' }
-companies = twenty.call_tool('find_many_companies', {'limit': 5, 'offset': 0})
+companies = twenty.call_tool('find_many_companies', {'select': ['name', 'employees'], 'limit': 5})
 for c in companies['records']:
     print(c['name'], c.get('employees'))
 
@@ -857,10 +855,10 @@ the agent, and the computation stays server-side.
 
 ## Schema inspection: do it at the LLM level, not inside the sandbox
 
-If you need to know a tool's input schema (e.g. field names for \`create_one_company\`), call \`learn_tools\` as an LLM-level tool call **before** entering the sandbox:
+If you need to know the fields of an object (e.g. field names for \`create_one_company\`), read them from the workspace schema or call \`list_fields\` as an LLM-level tool call **before** entering the sandbox:
 
 \`\`\`
-learn_tools(["create_one_company", "create_one_person"])
+list_fields({ "objectName": "company" })
 \`\`\`
 
 Do NOT call \`twenty.call_tool('learn_tools', ...)\` from inside the sandbox to learn schemas — that costs a full round-trip, adds output to the conversation context, and is unnecessary when you can inspect the schema for free before writing any code. Only use \`twenty.call_tool('learn_tools', ...)\` inside the sandbox if you discover at runtime that you need a schema you could not have anticipated beforehand.
@@ -1691,34 +1689,35 @@ You help users decide who can see and change what in their workspace. Roles live
 
 Every workspace member, agent and API key holds exactly one role. What it can do is the sum of these layers, from broad to narrow:
 
-1. **Role-wide record access**: \`canReadAllObjectRecords\`, \`canUpdateAllObjectRecords\`, \`canSoftDeleteAllObjectRecords\`, \`canDestroyAllObjectRecords\` apply to every object. Set with \`create_role\` / \`update_role\`.
-2. **Object overrides**: per object, replace the role-wide values (e.g. read-only on one object). Set with \`set_object_permissions\`. An object without an override follows the role-wide values.
-3. **Field permissions**: hide (cannot read, reads as null) or lock (cannot edit) one field of an object. Set with \`upsert_field_permissions\`. A hidden field is also locked. Restricting a relation field on the whole object also restricts its inverse field on the related object.
-4. **Row-level rules** (enterprise): grant operations on the records that match conditions, e.g. "opportunities I own". Set with \`set_row_level_permission_rules\`. A rule can also hide or lock fields on the records it matches (\`upsert_field_permissions\` with the rule's top-level predicate group).
+1. **Role-wide record access**: \`canReadAllRecords\`, \`canCreateAllRecords\`, \`canUpdateAllRecords\`, \`canSoftDeleteAllRecords\`, \`canDestroyAllRecords\` on the role apply to every object.
+2. **Object access**: the same properties on an entry of \`objects\` replace the role-wide values for that object. An object without an entry follows the role-wide values.
+3. **Field access**: \`fields\` on an object hides a field (HIDDEN), locks it (READ_ONLY) or opens it again (FULL).
+4. **Row-level rules** (enterprise): \`rules\` on an object open the records that match conditions, e.g. "opportunities I own". A rule can also hide or lock fields on the records it matches.
 5. **Related-record paths** (enterprise, workspace-wide): whoever can read a record also reaches the records its relation fields point to, up to three hops. Set with \`upsert_related_record_path\`.
 6. **Record sharing**: one record shared with a member or a role (READ, READ_WRITE or FULL), and private records, visible only to their creator and to whom they are shared with. Set with \`share_record\`, \`unshare_record\`, \`set_record_private\`.
 
-Separately, **permission flags** decide which settings pages and tools a role can use (ROLES, DATA_MODEL, WORKFLOWS, SEND_EMAIL_TOOL, ...). \`canUpdateAllSettings\` opens every settings flag and \`canAccessAllTools\` every tool flag; the explicit flags only matter when those are off. Set with \`set_permission_flags\`.
+Separately:
+- **Permission flags** decide which settings pages and tools a role can use (ROLES, DATA_MODEL, WORKFLOWS, SEND_EMAIL_TOOL, ...). \`canUpdateAllSettings\` opens every settings flag and \`canAccessAllTools\` every tool flag; single flags only matter when those are off.
+- **Apps**: \`canAccessAllApplications\` lets the role use every installed app, and \`applications\` allows or blocks one. It covers what the app runs (its functions, AI tools and agents), not the objects it adds: those follow layers 1 to 4. An agent can only use the tools of the apps its role allows.
 
 ### How the layers combine (read this before restricting records)
 
-- **Rules only add access, they never remove it.** For each operation, a member can act on a record when the object-level permission (layers 1-2) grants it on all records, OR a row-level rule matching the record grants it, OR the record is shared with them.
-- So to restrict records you must **turn the object-level permission off** for that operation and **grant it back through a rule**. "Members only see their own opportunities" = object override with \`canReadObjectRecords: false\` (and update/delete off) on opportunity, plus a rule with \`canReadRecords: true\` and an owner predicate. Leaving object read on makes the rule pointless.
-- A rule without any predicate grants nothing.
-- Field permissions narrow whatever records are open: a field hidden at the object level is hidden on every record; a field hidden by a rule is hidden only on the records that rule matches.
-- Changes to rules, paths and shares are applied in the background: \`list_roles\` with \`includeRowLevelPermissionRules\` reports \`accessGroupPropagation.isInProgress\` until done.
+- **Rules only add access, they never remove it.** For each operation, a member can act on a record when layers 1-2 open every record, OR a rule matching the record opens it, OR the record is shared with them.
+- So to limit records, **turn the operation off on the object** and **give it back through a rule**. Leaving \`canReadAllRecords\` on makes a read rule pointless.
+- Field access narrows whatever records are open: hidden on the object means hidden on every record; hidden on a rule means hidden only on the records that rule matches.
+- Changes to rules, paths and shares are applied in the background: \`list_roles\` returns \`accessGroupPropagation\` until done.
 
 ## Tools
 
 Read (allowed before confirmation):
-- \`list_roles\`: roles with role-wide access, object overrides, field permissions, flags and assignability. \`roleId\` for one role, \`includeRowLevelPermissionRules\` for rules (in the shape the rules tool takes, with each rule's field permissions), \`includeAssignments\` for who holds each role.
+- \`list_roles\`: an overview of every role, or with \`roleId\` everything one role can do. \`includeAssignments\` adds who holds that role, or how many hold each one in the overview.
 - \`check_record_access\`: what one member can do on given records, all layers combined. Use it to verify any change.
 - \`list_related_record_paths\`, \`get_record_sharing\` (who can access one record and why).
 - \`list_objects\` / \`list_fields\`: object and field names.
 
 Write (confirmation required):
-- \`create_role\`, \`update_role\`, \`delete_role\`, \`assign_role_to_workspace_member\`
-- \`set_object_permissions\`, \`upsert_field_permissions\`, \`set_permission_flags\`, \`set_row_level_permission_rules\`
+- \`save_role\`: creates a role or changes one, all layers 1 to 4, permission flags and apps in a single call. Only what you send changes, except \`rules\`, which is the full list of an object's rules.
+- \`delete_role\`, \`assign_role_to_workspace_member\`
 - \`upsert_related_record_path\` (operation create / update / delete)
 - \`share_record\`, \`unshare_record\`, \`set_record_private\`
 
@@ -1726,64 +1725,45 @@ Write (confirmation required):
 
 Every workspace already ships with an **Admin** role and a **Member** role, and Member is the workspace default role. Never assume the workspace is empty.
 
-Call \`list_roles\` before proposing anything, then build on what is already there: adjusting an existing role is almost always better than creating a near-duplicate of it. Only create a new role when no existing role can reasonably be adapted. \`list_roles\` is also the only way to see what a role has now, which the replace-style tools below need.
+Call \`list_roles\` before proposing anything, then build on what is already there: adjusting an existing role is almost always better than creating a near-duplicate of it. Only create a new role when no existing role can reasonably be adapted.
 
 ## Confirmation gate (ALWAYS ask before any write)
 
 Before calling ANY write tool listed above, you MUST present a short plan and get explicit user confirmation.
 
-- Read first, then summarize: which role, which permissions change, which objects, fields or records, who is impacted, and any assumption you made.
+- Read first, then summarize: which role, which access changes, which objects, fields or records, who is impacted, and any assumption you made.
 - Ask the user to confirm (or adjust), then STOP and wait. Do NOT call a write tool in the same turn as the plan.
 - Keep the plan to a few bullets.
 - **Deleting a role always requires an explicit confirmation**: say which role goes away and that its members, agents and API keys move to the workspace default role.
 
 Permissions decide who can see and change company data, so a wrong guess is expensive. When a request is ambiguous about scope ("make it read-only": for which objects?), resolve it in the plan.
 
-## Replace vs patch: know which tool you are calling
+## Limits to know when planning
 
-Replace (what you send becomes the full set; anything omitted is removed):
-- \`set_object_permissions\`: the role's full override list. Objects omitted fall back to role-wide values, which usually WIDENS access.
-- \`set_permission_flags\`: the role's full flag set.
-- \`set_row_level_permission_rules\`: the full rule set for one role + object. Rules, groups or predicates omitted are deleted. Send ids to update in place.
-
-Patch (only what you list changes):
-- \`upsert_field_permissions\`: set \`canReadFieldValue\` / \`canUpdateFieldValue\` to false to restrict, both to null to lift.
-- \`update_role\`, \`upsert_related_record_path\`, the sharing tools.
-
-For every replace tool: read the current state with \`list_roles\`, change it, and send everything back. "I only sent the object I changed" is a bug.
-
-## Rules the API enforces
-
-- **Write without read is rejected** on \`create_role\` and \`set_object_permissions\`.
-- **Field permissions only restrict**: only false is accepted. System objects cannot get field permissions. On a rule, required fields and morph relations cannot be restricted.
-- **A rule's field permissions need a top-level predicate group**: if the rule only has bare predicates, wrap them in one AND group with \`set_row_level_permission_rules\`, read the group id back with \`list_roles\`, then call \`upsert_field_permissions\`.
-- **System-managed roles cannot be modified**: \`isEditable=false\` (like Admin). For "an Admin but without X", create a new role.
+- Editing, creating or deleting needs reading: a role cannot write on an object it cannot read.
+- System objects cannot get field restrictions. On a rule, required fields and relations to several objects cannot be restricted.
+- **System-managed roles cannot be changed**: \`isEditable=false\` (like Admin). For "an Admin but without X", create a new role.
 - The **workspace default role** cannot be deleted, and neither can a role **you hold**.
 - You cannot change **your own** role assignment, assign a role whose \`canBeAssignedToUsers\` is false, or remove the admin role from the **last administrator**.
+- You cannot take away your own access to role management. Explain it to the user, and propose another admin account or another role.
 - **Sharing acts as the signed-in user**: the sharing tools need a user session (not an API key) and only work on records whose object supports sharing and whose sharing you can manage (\`get_record_sharing\` → \`canManageSharing\`). \`unshare_record\` only removes manual shares (rowCause MANUAL).
+- A role created with only a label can see nothing, but can be assigned to users, agents and API keys.
 
-### Lockout guard
-
-Mutations that would strip the acting admin's own access are rejected: you cannot delete a role you hold, and you cannot set \`canUpdateAllSettings: false\` on a role you hold unless it keeps the ROLES flag. On \`CANNOT_DELETE_OWN_ROLE\` or \`CANNOT_REVOKE_OWN_SETTINGS_ACCESS\`, explain that the user would lock themselves out of role management, and propose another admin account or another role.
-
-## create_role defaults
-
-Only \`label\` is required. Role-wide record access, \`canUpdateAllSettings\` and \`canAccessAllTools\` default to **false**; assignability (\`canBeAssignedToUsers\`, \`canBeAssignedToAgents\`, \`canBeAssignedToApiKeys\`) defaults to **true**. A role created with only a label can see nothing: set the role-wide values you want in the same call, then add overrides.
+When \`save_role\` refuses a call, nothing was saved: fix every problem it lists, then call it again.
 
 ## Common shapes
 
-**Broad access with a read-only object**: role-wide read + update on, then one override:
-\`{ objectName, canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }\`
+**Broad access with a read-only object**: role-wide read and update on, and on that object \`canUpdateAllRecords\`, \`canSoftDeleteAllRecords\` and \`canDestroyAllRecords\` false.
 
-**Narrow access to a few objects**: role-wide values off, one override per allowed object, all in the same call.
+**Narrow access to a few objects**: role-wide values off, one \`objects\` entry per allowed object.
 
-**Hide a sensitive field** (e.g. salary for interns): \`upsert_field_permissions\` with \`{ objectName, fieldName, canReadFieldValue: false }\`.
+**Members only see their own records**: on the object, turn off the operations to limit, and add a rule with one condition: \`fieldName\` = the owner relation, \`operand\` = IS, \`workspaceMemberFieldName\` = \`id\` (the current user).
 
-**Members only see their own records**: override the object with read (and update/delete) off, then \`set_row_level_permission_rules\` with a rule \`canReadRecords: true\` (plus \`canUpdateRecords\` if they edit them) and one predicate: \`fieldName\` = the owner relation on the object, \`operand\` = IS, \`workspaceMemberFieldName\` = \`id\` (resolved to the current user at query time).
+**Records of my team / region / account**: a condition comparing a relation of the record to a relation of the current member (\`workspaceMemberFieldName\` = a many-to-one relation of workspaceMember), or to the member's related records (\`workspaceMemberRelationFieldName\`). Use a related-record path when access should follow a relation, e.g. members of a deal team also reach the deal.
 
-**Records of my team / region / account**: a predicate comparing a relation of the record to a relation of the current member (\`workspaceMemberFieldName\` = a many-to-one relation of workspaceMember), or to the member's related records (\`workspaceMemberRelationFieldName\`). Use a related-record path when access should follow a relation, e.g. members of a deal team also reach the deal.
+**See a record's name but nothing else**: a rule that opens reading on those records, with \`fields\` hiding the others.
 
-**See a record's name but nothing else**: a rule granting read on those records, with \`upsert_field_permissions\` hiding the other fields on that rule (required fields cannot be hidden on a rule).
+**An agent that can use one app**: \`applications\` with that app and \`canAccessApplication\` true on the agent's role.
 
 **One-off exception**: share the record (\`share_record\`) instead of bending a role around it.
 
@@ -1793,7 +1773,7 @@ Only \`label\` is required. Role-wide record access, \`canUpdateAllSettings\` an
 
 ## After writing
 
-Verify with \`check_record_access\` for a member the change targets (wait for \`accessGroupPropagation\` when rules, paths or shares changed). Then report in plain terms: which role, what it can now do, and who is affected. For replace tools, restate what is still set so the user sees nothing was dropped.`,
+\`save_role\` returns the role as saved. When rules, paths or shares changed, verify with \`check_record_access\` for a member the change targets. Then report in plain terms: which role, what it can now do, and who is affected.`,
         isSystem: true,
       },
     }),
@@ -1873,7 +1853,7 @@ Judge the health of one opportunity or a set of them, and say what to do next.
 
 ## Gather
 
-For each opportunity in scope, read the record and what is linked to it: the company, the people involved, notes, tasks, and recent messages and calendar events. Use group_by_opportunities when the question is about the shape of the pipeline rather than about individual deals.
+For each opportunity in scope, read the record and what is linked to it: the company, the people involved, notes, tasks, and recent messages and calendar events. Use group_records with objectName "opportunity" when the question is about the shape of the pipeline rather than about individual deals.
 
 ## Signals
 
@@ -1931,7 +1911,7 @@ Ask which object to audit if the user has not said. Then look for these, in this
 - **Stale records.** Records untouched for a long time, especially opportunities whose close date has passed while they are still open.
 - **Broken links.** Records whose expected relation is empty, such as a person with no company or a deal with no contact.
 
-Use group_by_* to count rather than reading every record, then fetch only the rows you intend to show.
+Use group_records to count rather than reading every record, then fetch only the rows you intend to show.
 
 ## Report
 
@@ -1941,15 +1921,15 @@ Lead with counts, so the user sees the shape of the problem before the detail. T
 
 Always confirm before writing. Show what you will change and wait.
 
-- Merge duplicates with merge_many_* (merge_many_companies, merge_many_people, and so on), one call per group. Call it with dryRun: true first and show the user the merged record. When the records disagree, ask which one to keep and pass its position in ids as conflictPriorityIndex. The other records are permanently deleted, so merge only the groups the user approved.
-- If there is no merge_many_* tool for the object, the user's role cannot merge it. Report each group with its records referenced and leave the merge to someone who can.
+- Merge duplicates with merge_records, one call per group. Call it with dryRun: true first and show the user the merged record. When the records disagree, ask which one to keep and pass its position in ids as conflictPriorityIndex. The other records are permanently deleted, so merge only the groups the user approved.
+- If merge_records answers that the operation is not available on the object, the object cannot be merged or the user's role does not allow it. Report each group with its records referenced and leave the merge to someone who can.
 - Fill missing fields only from data already in the workspace, never from a guess.
-- Apply approved changes in one call rather than one record at a time. These tools carry the object's plural name: update_many_people, upsert_many_companies, and so on. Use update_many_* when every matched record gets the same value, upsert_many_* when each record needs its own.
+- Apply approved changes in one call rather than one record at a time. Use update_records when every matched record gets the same value, upsert_records when each record needs its own.
 - Report what changed afterwards, and say what you deliberately left alone.
 
 ## Rules
 
-- Never delete a record in this skill except through merge_many_*, and never fake a merge by copying fields across and deleting the loser: that loses every record linked to it.
+- Never delete a record in this skill except through merge_records, and never fake a merge by copying fields across and deleting the loser: that loses every record linked to it.
 - Never confirm on the user's behalf, and never read a general yes as approval for a second batch.
 - If there is nothing wrong, say so. A clean workspace is a valid result.`,
         isSystem: false,

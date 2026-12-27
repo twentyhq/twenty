@@ -19,6 +19,7 @@ import { type EnqueueJobInputDTO } from 'src/engine/core-modules/application/app
 import { type EnqueueJobsInputDTO } from 'src/engine/core-modules/application/application-job/dtos/enqueue-jobs.input';
 import { type JobStatusDTO } from 'src/engine/core-modules/message-queue/dtos/job-status.dto';
 import { isValidMessageQueueLimiter } from 'src/engine/core-modules/message-queue/utils/is-valid-message-queue-limiter.util';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { buildQueueJobId } from 'src/engine/core-modules/application/application-job/utils/build-queue-job-id.util';
 import {
   ApplicationException,
@@ -48,12 +49,14 @@ export class ApplicationJobService {
     workspaceId,
     userId,
     userWorkspaceId,
+    limits,
     input,
   }: {
     applicationId: string;
     workspaceId: string;
     userId: string | null;
     userWorkspaceId: string | null;
+    limits: AccessLimit[];
     input: EnqueueJobInputDTO;
   }): Promise<EnqueueJobResult> {
     const { enqueued, logicFunctionUniversalIdentifier, jobIds } =
@@ -62,6 +65,7 @@ export class ApplicationJobService {
         workspaceId,
         userId,
         userWorkspaceId,
+        limits,
         input: {
           logicFunctionUniversalIdentifier:
             input.logicFunctionUniversalIdentifier,
@@ -79,12 +83,14 @@ export class ApplicationJobService {
     workspaceId,
     userId,
     userWorkspaceId,
+    limits,
     input,
   }: {
     applicationId: string;
     workspaceId: string;
     userId: string | null;
     userWorkspaceId: string | null;
+    limits: AccessLimit[];
     input: EnqueueJobsInputDTO;
   }): Promise<EnqueueJobsResult> {
     const { logicFunctionUniversalIdentifier, limiter } = input;
@@ -139,6 +145,7 @@ export class ApplicationJobService {
             payload: jobItem.payload ?? {},
             ...(isDefined(userId) ? { userId } : {}),
             ...(isDefined(userWorkspaceId) ? { userWorkspaceId } : {}),
+            limits,
           },
           jobId: buildQueueJobId({ workspaceId, jobId: jobIds[index] }),
           isJobIdGenerated: !isDefined(jobItem.jobId),

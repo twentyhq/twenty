@@ -1,19 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
-import {
-  type PermissionFlagType,
-  SystemPermissionFlag,
-} from 'twenty-shared/constants';
+import { isTwentyPermissionFlagGrantedByRoleAccess } from 'twenty-shared/application';
 
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
 
 import { ROLES_PERMISSIONS_ROWS_REQUIREMENT } from 'src/engine/metadata-modules/role/constants/roles-permissions-rows-requirement.constant';
 import { buildResolveMorphRelationPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-morph-relation-permission-field-ids.util';
 import { computeRoleRecordsPermissions } from 'src/engine/permissions/role/utils/compute-role-records-permissions.util';
-import { buildIsPermissionFlagGranted } from 'src/engine/permissions/role/utils/build-is-permission-flag-granted.util';
+import { getRolePermissionFlagUniversalIdentifiers } from 'src/engine/metadata-modules/role/utils/get-role-permission-flag-universal-identifiers.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
-import { type PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/types/workspace-cache-provider-context.type';
 
@@ -55,19 +51,11 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
     const permissionsByRoleId: Record<string, RoleRecordsPermissions> = {};
 
     for (const role of roles) {
-      const isPermissionFlagGranted = buildIsPermissionFlagGranted({
-        role,
-        permissionFlagUniversalIdentifiers: (
-          rolePermissionFlags.byRoleId.get(role.id) ?? []
-        ).map((rolePermissionFlagRow) =>
-          this.getRolePermissionFlagUniversalIdentifier({
-            flag: rolePermissionFlagRow.flag,
-            permissionFlag: permissionFlagById.get(
-              rolePermissionFlagRow.permissionFlagId,
-            ),
-          }),
-        ),
-      });
+      const permissionFlagUniversalIdentifiers =
+        getRolePermissionFlagUniversalIdentifiers({
+          rolePermissionFlags: rolePermissionFlags.byRoleId.get(role.id) ?? [],
+          permissionFlagById,
+        });
 
       permissionsByRoleId[role.id] = computeRoleRecordsPermissions({
         roleDefinition: {
@@ -76,7 +64,15 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
           canUpdateAllObjectRecords: role.canUpdateAllObjectRecords,
           canSoftDeleteAllObjectRecords: role.canSoftDeleteAllObjectRecords,
           canDestroyAllObjectRecords: role.canDestroyAllObjectRecords,
-          isPermissionFlagGranted,
+          isPermissionFlagGranted: (permissionFlag) =>
+            isTwentyPermissionFlagGrantedByRoleAccess({
+              roleAccess: {
+                canUpdateAllSettings: role.canUpdateAllSettings,
+                canAccessAllTools: role.canAccessAllTools,
+                permissionFlagUniversalIdentifiers,
+              },
+              permissionFlag,
+            }),
           isPrincipalBaseAccessRole: isPrincipalBaseAccessRole(role),
           objectPermissions: objectPermissions.byRoleId.get(role.id) ?? [],
           fieldPermissions: fieldPermissions.byRoleId.get(role.id) ?? [],
@@ -93,18 +89,5 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
     }
 
     return permissionsByRoleId;
-  }
-
-  private getRolePermissionFlagUniversalIdentifier({
-    flag,
-    permissionFlag,
-  }: {
-    flag: PermissionFlagType;
-    permissionFlag:
-      | Pick<PermissionFlagEntity, 'universalIdentifier'>
-      | undefined;
-  }): string {
-    // The permissionFlag relation is stripped until the 2.6.0 upgrade cursor, so fall back to the legacy flag column
-    return permissionFlag?.universalIdentifier ?? SystemPermissionFlag[flag];
   }
 }

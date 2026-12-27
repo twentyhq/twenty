@@ -8,7 +8,7 @@ exports[`useDeleteOneRecord A. Starting from empty cache 1. Should successfully 
 }
 `;
 
-exports[`useDeleteOneRecord B. Starting from filled cache 1. Should handle successfull record deletion 1`] = `
+exports[`useDeleteOneRecord B. Starting from filled cache 1. Should handle successful record deletion 1`] = `
 {
   "__typename": "Person",
   "attachments": [],
@@ -97,7 +97,7 @@ exports[`useDeleteOneRecord B. Starting from filled cache 1. Should handle succe
 }
 `;
 
-exports[`useDeleteOneRecord B. Starting from filled cache 1. Should handle successfull record deletion 2`] = `
+exports[`useDeleteOneRecord B. Starting from filled cache 1. Should handle successful record deletion 2`] = `
 {
   "__typename": "Company",
   "accountOwner": {},

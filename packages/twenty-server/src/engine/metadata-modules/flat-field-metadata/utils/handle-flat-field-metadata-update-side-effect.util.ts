@@ -29,8 +29,7 @@ export type FlatFieldMetadataUpdateSideEffects =
 type HandleFlatFieldMetadataUpdateSideEffectArgs = FromTo<
   FlatFieldMetadata,
   'flatFieldMetadata'
-> &
-  Pick<
+> & { workspaceCustomApplicationUniversalIdentifier: string } & Pick<
     AllFlatEntityMaps,
     | 'flatIndexMaps'
     | 'flatObjectMetadataMaps'
@@ -57,6 +56,7 @@ export const FLAT_FIELD_METADATA_UPDATE_EMPTY_SIDE_EFFECTS: FlatFieldMetadataUpd
     flatViewFieldsToDelete: [],
     flatViewFieldsToUpdate: [],
     flatViewSortsToDelete: [],
+    flatViewSortsToUpdate: [],
     flatViewsToUpdate: [],
   };
 
@@ -72,6 +72,7 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
   flatViewFieldMaps,
   flatViewSortMaps,
   flatFieldMetadataOptionMaps,
+  workspaceCustomApplicationUniversalIdentifier,
 }: HandleFlatFieldMetadataUpdateSideEffectArgs): FieldInputTranspilationResult<FlatFieldMetadataUpdateSideEffects> => {
   const sideEffectResult = structuredClone(
     FLAT_FIELD_METADATA_UPDATE_EMPTY_SIDE_EFFECTS,
@@ -94,9 +95,12 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
       flatViewsToDelete,
       flatViewFieldsToDelete,
       flatViewFiltersToDelete,
+      flatViewFiltersToUpdate,
       flatViewSortsToDelete,
+      flatViewSortsToUpdate,
       flatViewsToUpdate,
     } = handleFieldMetadataDeactivationSideEffects({
+      flatFieldMetadataMaps,
       flatViewMaps,
       fromFlatFieldMetadata,
       toFlatFieldMetadata,
@@ -110,7 +114,9 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
     sideEffectResult.flatViewsToDelete.push(...flatViewsToDelete);
     sideEffectResult.flatViewFieldsToDelete.push(...flatViewFieldsToDelete);
     sideEffectResult.flatViewFiltersToDelete.push(...flatViewFiltersToDelete);
+    sideEffectResult.flatViewFiltersToUpdate.push(...flatViewFiltersToUpdate);
     sideEffectResult.flatViewSortsToDelete.push(...flatViewSortsToDelete);
+    sideEffectResult.flatViewSortsToUpdate.push(...flatViewSortsToUpdate);
   } else if (
     isEnumFlatFieldMetadata(toFlatFieldMetadata) &&
     isEnumFlatFieldMetadata(fromFlatFieldMetadata)
@@ -123,6 +129,7 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
       flatViewGroupsToUpdate,
       flatViewFieldsToUpdate,
     } = handleEnumFlatFieldMetadataUpdateSideEffects({
+      workspaceCustomApplicationUniversalIdentifier,
       flatViewMaps,
       flatViewFilterMaps,
       flatViewFieldMaps,

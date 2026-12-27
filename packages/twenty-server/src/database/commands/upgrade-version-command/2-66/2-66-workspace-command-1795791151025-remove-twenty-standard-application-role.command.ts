@@ -34,16 +34,16 @@ export class RemoveTwentyStandardApplicationRoleCommand extends ProvisionedWorks
         { workspaceId },
       );
 
-    const { flatRoleTargetByApplicationIdMaps } =
+    const { roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatRoleTargetByApplicationIdMaps',
+        'roleIdsByTarget',
       ]);
 
     const hasRequestedRole = isDefined(
       twentyStandardFlatApplication.requestedRoleId,
     );
     const hasGrantRole = isDefined(
-      flatRoleTargetByApplicationIdMaps[twentyStandardFlatApplication.id],
+      roleIdsByTarget.targetApplicationId[twentyStandardFlatApplication.id],
     );
 
     if (!hasRequestedRole && !hasGrantRole) {

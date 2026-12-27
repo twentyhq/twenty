@@ -10,6 +10,7 @@ import {
   type FlatFieldMetadataTypeValidator,
 } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-type-validator.type';
 import { FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
+import { validateAvatarFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util';
 import { validateCategoriesFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util';
 import { validateEnumSelectFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util';
 import { validateFilesFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util';
@@ -59,6 +60,7 @@ export class FlatFieldMetadataTypeValidatorService {
       ACTOR: DEFAULT_NO_VALIDATION,
       ADDRESS: DEFAULT_NO_VALIDATION,
       ARRAY: DEFAULT_NO_VALIDATION,
+      AVATAR: validateAvatarFlatFieldMetadata,
       BOOLEAN: DEFAULT_NO_VALIDATION,
       CURRENCY: DEFAULT_NO_VALIDATION,
       DATE: DEFAULT_NO_VALIDATION,

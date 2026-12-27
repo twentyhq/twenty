@@ -26,6 +26,7 @@ export const ALL_METADATA_NAME = {
   commandMenuItem: 'commandMenuItem',
   navigationMenuItem: 'navigationMenuItem',
   rolePermissionFlag: 'rolePermissionFlag',
+  roleApplication: 'roleApplication',
   permissionFlag: 'permissionFlag',
   objectPermission: 'objectPermission',
   fieldPermission: 'fieldPermission',

@@ -324,7 +324,7 @@ describe('MCP tool catalog (integration)', () => {
       const roleToolNames = catalog[ToolCategory.ROLE].map((tool) => tool.name);
 
       expect(roleToolNames).toEqual(
-        expect.arrayContaining(['list_roles', 'create_role', 'update_role']),
+        expect.arrayContaining(['list_roles', 'save_role']),
       );
     });
 
@@ -337,7 +337,7 @@ describe('MCP tool catalog (integration)', () => {
         .flat()
         .map((tool) => tool.name);
 
-      expect(allToolNames).not.toEqual(expect.arrayContaining(['create_role']));
+      expect(allToolNames).not.toEqual(expect.arrayContaining(['save_role']));
 
       // Proves the empty ROLE category is gating rather than a broken catalog
       expect(catalog[ToolCategory.DATABASE_CRUD]?.length).toBeGreaterThan(0);

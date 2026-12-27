@@ -8,7 +8,6 @@ import {
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import {
@@ -27,6 +26,7 @@ import { McpServerClientService } from 'src/engine/metadata-modules/mcp-server/s
 import { McpServerToolCallService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service';
 import { McpServerToolSyncService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-sync.service';
 import { isMcpServerDueForToolSync } from 'src/engine/metadata-modules/mcp-server/utils/is-mcp-server-due-for-tool-sync.util';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
 const CATALOG_TOOL_SYNC_TIMEOUT_MS = 5_000;
 
@@ -40,6 +40,7 @@ export class McpToolProvider implements ToolProvider {
     private readonly mcpServerClientService: McpServerClientService,
     private readonly mcpServerToolSyncService: McpServerToolSyncService,
     private readonly mcpServerToolCallService: McpServerToolCallService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   async isAvailable(context: ToolContext): Promise<boolean> {
@@ -134,6 +135,11 @@ export class McpToolProvider implements ToolProvider {
   }: Pick<ToolContext, 'workspaceId' | 'application' | 'authContext'>): Promise<
     FlatMcpServer[]
   > {
+    // an application's servers check their caller, so a context without one reaches none
+    if (!isDefined(authContext)) {
+      return [];
+    }
+
     const { flatMcpServerMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -142,18 +148,15 @@ export class McpToolProvider implements ToolProvider {
         },
       );
 
-    return Object.values(flatMcpServerMaps.byUniversalIdentifier).filter(
-      (mcpServer): mcpServer is FlatMcpServer =>
-        isDefined(mcpServer) &&
-        mcpServer.isActive &&
-        canCallerReachApplication({
-          callingApplication: application,
-          applicationId: mcpServer.applicationId,
-          operation: 'trigger',
-          workspaceCustomApplicationId:
-            authContext?.workspace.workspaceCustomApplicationId,
-        }),
-    );
+    return this.applicationAccessService.filterReachable({
+      items: Object.values(flatMcpServerMaps.byUniversalIdentifier).filter(
+        (mcpServer): mcpServer is FlatMcpServer =>
+          isDefined(mcpServer) && mcpServer.isActive,
+      ),
+      authContext,
+      callingApplication: application,
+      operation: 'trigger',
+    });
   }
 
   private async syncServersDueForToolSync({

@@ -20,6 +20,7 @@ describe('isApplicationBillingPrice', () => {
         description: 'Monthly price per workspace member',
         currency: 'USD',
         per: 'WORKSPACE_MEMBER',
+        freeQuantity: 2,
       }),
     ).toBe(true);
   });
@@ -35,6 +36,12 @@ describe('isApplicationBillingPrice', () => {
     ['a negative amountCents', { ...price, amountCents: -1 }],
     ['an unknown currency', { ...price, currency: 'EUR' }],
     ['an unknown unit', { ...price, per: 'CONNECTION' }],
+    ['free units on a flat price', { ...price, freeQuantity: 2 }],
+    [
+      'a fractional number of free units',
+      { ...price, per: 'WORKSPACE_MEMBER', freeQuantity: 1.5 },
+    ],
+    ['zero free units', { ...price, per: 'WORKSPACE_MEMBER', freeQuantity: 0 }],
   ])('should reject %s', (_, value) => {
     expect(isApplicationBillingPrice(value)).toBe(false);
   });

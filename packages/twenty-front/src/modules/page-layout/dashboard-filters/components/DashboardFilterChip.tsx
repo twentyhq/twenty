@@ -1,15 +1,16 @@
 import { DashboardBooleanFilterChip } from '@/page-layout/dashboard-filters/components/DashboardBooleanFilterChip';
 import { DashboardDateFilterChip } from '@/page-layout/dashboard-filters/components/DashboardDateFilterChip';
-import { DashboardNumberFilterChip } from '@/page-layout/dashboard-filters/components/DashboardNumberFilterChip';
+import { DashboardInlineValueFilterChip } from '@/page-layout/dashboard-filters/components/DashboardInlineValueFilterChip';
 import { DashboardRelationFilterChip } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterChip';
 import { DashboardSelectFilterChip } from '@/page-layout/dashboard-filters/components/DashboardSelectFilterChip';
-import { DashboardTextFilterChip } from '@/page-layout/dashboard-filters/components/DashboardTextFilterChip';
+import { type DashboardFilterChipPlacement } from '@/page-layout/dashboard-filters/types/DashboardFilterChipPlacement';
 import {
   type PageLayoutFilter,
   PageLayoutFilterType,
 } from '~/generated-metadata/graphql';
 
 type DashboardFilterChipProps = {
+  placement: DashboardFilterChipPlacement;
   filter: Pick<
     PageLayoutFilter,
     | 'id'
@@ -23,20 +24,41 @@ type DashboardFilterChipProps = {
   >;
 };
 
-export const DashboardFilterChip = ({ filter }: DashboardFilterChipProps) => {
+export const DashboardFilterChip = ({
+  placement,
+  filter,
+}: DashboardFilterChipProps) => {
   switch (filter.type) {
     case PageLayoutFilterType.DATE:
-      return <DashboardDateFilterChip dateFilter={filter} />;
+      return (
+        <DashboardDateFilterChip placement={placement} dateFilter={filter} />
+      );
     case PageLayoutFilterType.SELECT:
-      return <DashboardSelectFilterChip selectFilter={filter} />;
+      return (
+        <DashboardSelectFilterChip
+          placement={placement}
+          selectFilter={filter}
+        />
+      );
     case PageLayoutFilterType.RELATION:
-      return <DashboardRelationFilterChip relationFilter={filter} />;
+      return (
+        <DashboardRelationFilterChip
+          placement={placement}
+          relationFilter={filter}
+        />
+      );
     case PageLayoutFilterType.NUMBER:
-      return <DashboardNumberFilterChip numberFilter={filter} />;
     case PageLayoutFilterType.TEXT:
-      return <DashboardTextFilterChip textFilter={filter} />;
+      return (
+        <DashboardInlineValueFilterChip placement={placement} filter={filter} />
+      );
     case PageLayoutFilterType.BOOLEAN:
-      return <DashboardBooleanFilterChip booleanFilter={filter} />;
+      return (
+        <DashboardBooleanFilterChip
+          placement={placement}
+          booleanFilter={filter}
+        />
+      );
     default:
       return null;
   }

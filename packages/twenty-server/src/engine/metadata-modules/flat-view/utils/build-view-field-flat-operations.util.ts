@@ -6,12 +6,14 @@ import { DEFAULT_VIEW_FIELD_SIZE } from 'src/engine/metadata-modules/flat-view-f
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
 import { fromCreateViewFieldInputToFlatViewFieldToCreate } from 'src/engine/metadata-modules/flat-view-field/utils/from-create-view-field-input-to-flat-view-field-to-create.util';
 import { fromUpdateViewFieldInputToFlatViewFieldToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view-field/utils/from-update-view-field-input-to-flat-view-field-to-update-or-throw.util';
+import { isSameCanonicalViewField } from 'src/engine/metadata-modules/flat-view-field/utils/is-same-canonical-view-field.util';
 import {
   type CompleteViewChildrenMaps,
   type CompleteViewFieldSpec,
 } from 'src/engine/metadata-modules/flat-view/types/complete-view-children.type';
 import { findViewChildren } from 'src/engine/metadata-modules/flat-view/utils/find-view-children.util';
 import { takeFirstMatch } from 'src/engine/metadata-modules/flat-view/utils/take-first-match.util';
+import { replaceFlatEntities } from 'src/engine/metadata-modules/overrides/utils/replace-flat-entities.util';
 
 export const buildViewFieldFlatOperations = ({
   viewId,
@@ -33,6 +35,7 @@ export const buildViewFieldFlatOperations = ({
   | 'flatViewFieldGroupMaps'
 >): FlatEntityToCreateDeleteUpdate<'viewField'> => {
   const unmatchedFlatViewFields = findViewChildren<FlatViewField>({
+    metadataName: 'viewField',
     flatEntityMaps: flatViewFieldMaps,
     viewId,
   });
@@ -109,7 +112,21 @@ export const buildViewFieldFlatOperations = ({
     );
   });
 
-  operations.flatEntityToDelete = unmatchedFlatViewFields;
+  const replacement = replaceFlatEntities({
+    metadataName: 'viewField',
+    flatEntitiesToRemove: unmatchedFlatViewFields,
+    flatEntitiesToCreate: operations.flatEntityToCreate,
+    flatEntityMaps: flatViewFieldMaps,
+    isSameElement: isSameCanonicalViewField,
+    workspaceCustomApplicationUniversalIdentifier:
+      flatApplication.universalIdentifier,
+  });
 
-  return operations;
+  return {
+    ...replacement,
+    flatEntityToUpdate: [
+      ...operations.flatEntityToUpdate,
+      ...replacement.flatEntityToUpdate,
+    ],
+  };
 };

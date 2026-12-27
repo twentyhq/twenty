@@ -7,6 +7,7 @@ import { useHandleToggleTrashColumnFilter } from '@/object-record/record-index/h
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { AdvancedFilterDropdownButton } from '@/views/advanced-filter-chip/components/AdvancedFilterDropdownButton';
 import { ViewBarDetailsAddFilterButton } from '@/views/components/ViewBarDetailsAddFilterButton';
+import { getViewBarAddFilterDropdownId } from '@/views/utils/getViewBarAddFilterDropdownId';
 import { EditableSortChip } from '@/views/editable-chip/components/EditableSortChip';
 
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
@@ -24,6 +25,7 @@ import { useCheckIsSoftDeleteFilter } from '@/object-record/record-filter/hooks/
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
+import { HIDDEN_SCROLLBAR_CSS } from '@/ui/utilities/scroll/styles/HiddenScrollbarCSS';
 import { AnyFieldSearchDropdownButton } from '@/views/components/AnyFieldSearchDropdownButton';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { getAnyFieldSearchDropdownId } from '@/views/utils/getAnyFieldSearchDropdownId';
@@ -51,10 +53,11 @@ export type ViewBarDetailsProps = {
 const StyledBar = styled.div`
   align-items: center;
   border-top: 1px solid ${themeCssVariables.border.color.light};
+  box-sizing: border-box;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  min-height: 32px;
+  min-height: ${themeCssVariables.spacing[10]};
   padding-bottom: ${themeCssVariables.spacing[1]};
   padding-top: ${themeCssVariables.spacing[1]};
   z-index: 4;
@@ -82,6 +85,10 @@ const StyledFilterContainer = styled.div`
   overflow-x: hidden;
 `;
 
+const StyledChipScrollWrapper = styled(ScrollWrapper)`
+  ${HIDDEN_SCROLLBAR_CSS}
+`;
+
 const StyledSeparatorContainer = styled.div`
   align-items: flex-start;
   align-self: stretch;
@@ -99,6 +106,7 @@ const StyledSeparator = styled.div`
 `;
 
 const StyledAddFilterContainer = styled.div`
+  flex-shrink: 0;
   z-index: 5;
 `;
 
@@ -199,6 +207,12 @@ export const ViewBarDetails = ({
     getAnyFieldSearchDropdownId(recordIndexId),
   );
 
+  // oxlint-disable-next-line twenty/matching-state-variable
+  const isAddFilterMenuOpen = useAtomComponentStateValue(
+    isDropdownOpenComponentState,
+    getViewBarAddFilterDropdownId(recordIndexId),
+  );
+
   const canResetView =
     (viewFiltersAreDifferentFromRecordFilters ||
       viewSortsAreDifferentFromRecordSorts ||
@@ -216,6 +230,7 @@ export const ViewBarDetails = ({
   const shouldExpandViewBar =
     isDefined(currentViewPresetFilter) ||
     shouldShowAnyFieldSearchChip ||
+    isAddFilterMenuOpen ||
     viewFiltersAreDifferentFromRecordFilters ||
     viewSortsAreDifferentFromRecordSorts ||
     viewFilterGroupsAreDifferentFromRecordFilterGroups ||
@@ -232,7 +247,7 @@ export const ViewBarDetails = ({
   return (
     <StyledBar>
       <StyledFilterContainer>
-        <ScrollWrapper
+        <StyledChipScrollWrapper
           componentInstanceId={viewBarId}
           defaultEnableYScroll={false}
         >
@@ -283,7 +298,7 @@ export const ViewBarDetails = ({
               </ObjectFilterDropdownComponentInstanceContext.Provider>
             ))}
           </StyledChipContainer>
-        </ScrollWrapper>
+        </StyledChipScrollWrapper>
         {hasFilterButton && (
           <StyledAddFilterContainer>
             <ViewBarDetailsAddFilterButton />

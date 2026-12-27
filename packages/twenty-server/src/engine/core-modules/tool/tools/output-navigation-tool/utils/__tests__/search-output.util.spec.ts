@@ -1,7 +1,11 @@
 import { MAX_SEARCH_OUTPUT_CONTEXT_CHARS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-context-chars.constant';
 import { MAX_SEARCH_OUTPUT_MATCHES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-matches.constant';
 import { SEARCH_OUTPUT_MAX_MATCH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/search-output-max-match-length.constant';
-import { searchOutput } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/search-output.util';
+import { SEARCH_OUTPUT_TIMEOUT_MS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/search-output-timeout-ms.constant';
+import {
+  searchOutput,
+  SearchOutputTimeoutError,
+} from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/search-output.util';
 
 const multiLineContent = [
   'line 0 ok',
@@ -194,5 +198,23 @@ describe('searchOutput', () => {
         contextChars: 0,
       }),
     ).toThrow('Search pattern must be a non-empty string.');
+  });
+
+  it('stops a slow pattern within the time limit', () => {
+    const startedAt = performance.now();
+
+    expect(() =>
+      searchOutput({
+        content: 'a'.repeat(100_000),
+        pattern: '.*b',
+        maxMatches: 10,
+        offset: 0,
+        contextChars: 0,
+      }),
+    ).toThrow(SearchOutputTimeoutError);
+
+    expect(performance.now() - startedAt).toBeLessThan(
+      SEARCH_OUTPUT_TIMEOUT_MS + 3000,
+    );
   });
 });

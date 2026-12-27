@@ -3,22 +3,13 @@ import { Inject, Logger, Scope } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  InboxThreadConversationType,
-  type CodeExecutionData,
-} from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
-import {
-  assertUnreachable,
-  isDefined,
-  isNonEmptyArray,
-} from 'twenty-shared/utils';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { type MessageQueueJobContext } from 'src/engine/core-modules/message-queue/interfaces/message-queue-job.interface';
 
 import { buildActorMetadataFromAuthContext } from 'src/engine/core-modules/actor/utils/build-actor-metadata-from-auth-context.util';
-import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -28,19 +19,20 @@ import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { STREAM_INBOX_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-inbox-job-name.constant';
 import { type StreamInboxJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-inbox-job.types';
-import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
-import { InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
 import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
 import { InboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox.service';
 import { InboxReplyExecutionPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-reply-execution-policy.service';
 import { AgentTurnStreamService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
-import { ChatExecutionService } from 'src/engine/metadata-modules/ai/ai-chat/services/chat-execution.service';
+import { AssistantTurnService } from 'src/engine/metadata-modules/ai/ai-chat/services/assistant-turn.service';
+import { InboxMemberConversationCallerService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-conversation-caller.service';
+import { buildAssistantRunSpec } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-assistant-run-spec.util';
+import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
+import { createAgentWaitTools } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/create-agent-wait-tools.util';
+import { findAgentRunWait } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/find-agent-run-wait.util';
 import { type InboxTurnOutcome } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-turn-outcome.type';
 import { type InboxStreamClaim } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
-import { findInboxReplyMentionedWorkspaceMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-inbox-reply-mentioned-workspace-member-ids.util';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
-import { getInboxThreadMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-inbox-thread-member-ids.util';
 import { tagAiChatStreamScope } from 'src/engine/metadata-modules/ai/ai-chat/utils/tag-ai-chat-stream-scope.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -72,7 +64,9 @@ export class StreamInboxJob {
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly inboxService: InboxService,
-    private readonly chatExecutionService: ChatExecutionService,
+    private readonly assistantTurnService: AssistantTurnService,
+    private readonly memberConversationCallerService: InboxMemberConversationCallerService,
+    private readonly agentRunnerService: AgentRunnerService,
     private readonly eventPublisherService: InboxEventPublisherService,
     private readonly turnStreamService: AgentTurnStreamService,
     private readonly metricsService: MetricsService,
@@ -81,8 +75,6 @@ export class StreamInboxJob {
     private readonly turnRecorderService: AgentTurnRecorderService,
     private readonly workspaceAiDataPolicyService: WorkspaceAiDataPolicyService,
     private readonly featureFlagService: FeatureFlagService,
-    private readonly inboxDeliveryService: InboxDeliveryService,
-    private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
   @Process(STREAM_INBOX_JOB_NAME)
@@ -240,134 +232,96 @@ export class StreamInboxJob {
       data.workspaceId,
     );
 
-    const { streamed, finish } = await this.turnStreamService.streamTurn({
-      workspaceId: data.workspaceId,
-      claim,
-      turnId,
-      agentId: null,
-      isBuiltInAssistant: true,
-      abortSignal,
-      canEndWithToolsOnly: isAiChatInboxEnabled,
-      startTurn: async (writer) => {
-        const turn = await this.chatExecutionService.streamChat({
-          workspace,
-          userWorkspaceId: data.userWorkspaceId,
-          sender,
-          authorizedConversation,
-          streamId: data.streamId,
-          turnId,
-          messages: data.messages,
-          browsingContext: data.browsingContext,
-          modelId: data.modelId,
-          onCodeExecutionUpdate: (codeExecutionData: CodeExecutionData) => {
-            writer.write({
-              type: 'data-code-execution' as const,
-              id: `code-execution-${codeExecutionData.executionId}`,
-              data: codeExecutionData,
-            });
-          },
-          onCompaction: () => {
-            writer.write({
-              type: 'data-compaction' as const,
-              id: `compaction-${data.threadId}`,
-              data: {},
-            });
-          },
-          abortSignal,
-          conversationSizeTokens: data.conversationSizeTokens,
-          onUserCreditsExhausted: ({
-            renewsAt,
-            isFallingBackToWorkspaceCredits,
-          }) =>
-            this.eventPublisherService
-              .publish({
-                threadId: data.threadId,
-                workspaceId: data.workspaceId,
-                event: {
-                  type: 'user-credits-exhausted',
-                  workspaceMemberId:
-                    authorizedConversation.authContext.workspaceMemberId,
-                  isFallingBackToWorkspaceCredits,
-                  renewsAt: renewsAt.toISOString(),
-                },
-              })
-              .catch((error: unknown) =>
-                this.logger.warn(
-                  `Could not publish the user credits notice for stream ${data.streamId}: ${formatErrorWithCause(error)}`,
-                ),
-              ),
-        });
+    const { streamed, completion, finish } =
+      await this.turnStreamService.streamTurn({
+        workspaceId: data.workspaceId,
+        claim,
+        turnId,
+        agentId: null,
+        isBuiltInAssistant: true,
+        abortSignal,
+        canEndWithToolsOnly: isAiChatInboxEnabled,
+        startTurn: async (writer) => {
+          const started = await this.assistantTurnService.start({
+            workspace,
+            userWorkspaceId: data.userWorkspaceId,
+            sender,
+            authorizedConversation,
+            streamId: data.streamId,
+            turnId,
+            messages: data.messages,
+            browsingContext: data.browsingContext,
+            waitTools: createAgentWaitTools(),
+            modelId: data.modelId,
+            abortSignal,
+            conversationSizeTokens: data.conversationSizeTokens,
+            writer,
+          });
 
-        return {
-          source: {
-            parts: turn.stream.stream,
-            modelConfig: turn.modelConfig,
-            getStreamError: turn.getStreamError,
-            pendingWrites: titlePromise.then((generatedTitle) => {
-              if (generatedTitle) {
-                writer.write({
-                  type: 'data-thread-title' as const,
-                  id: `thread-title-${data.threadId}`,
-                  data: { title: generatedTitle },
-                });
-              }
-            }),
-          },
-          getStopReason: turn.getStopReason,
-        };
-      },
-      completeTurn: async ({ started }) => ({
-        modelId: turnModelId,
-        stopReason: started.getStopReason(),
-      }),
-    });
+          return {
+            ...started,
+            source: {
+              ...started.source,
+              pendingWrites: titlePromise.then((generatedTitle) => {
+                if (generatedTitle) {
+                  writer.write({
+                    type: 'data-thread-title' as const,
+                    id: `thread-title-${data.threadId}`,
+                    data: { title: generatedTitle },
+                  });
+                }
+              }),
+            },
+          };
+        },
+        completeTurn: async ({ started: { turn } }) => {
+          const stopReason = turn.getStopReason();
+          const steps = turn.getFinishedSteps();
+          // out of credits ends the turn, whatever it meant to wait for
+          const wait = isDefined(stopReason)
+            ? undefined
+            : findAgentRunWait(steps[steps.length - 1]?.toolResults ?? []);
+
+          return {
+            modelId: turnModelId,
+            stopReason,
+            wait,
+            isWaiting: isDefined(wait),
+          };
+        },
+      });
+
+    if (
+      isDefined(finish) &&
+      (isDefined(completion.wait) || finish.isAwaitingAnswer) &&
+      !finish.isSuperseded &&
+      !streamed.isAborted
+    ) {
+      await this.agentRunnerService.settleTurn({
+        input: {
+          workspaceId: data.workspaceId,
+          caller: this.memberConversationCallerService.buildCaller({
+            threadId: data.threadId,
+            sender,
+          }),
+          spec: buildAssistantRunSpec({
+            title: authorizedConversation.thread.title ?? '',
+            modelId: data.modelId ?? null,
+          }),
+        },
+        execution: { result: {}, stopReason: null, isPaused: true },
+        wait: completion.wait,
+        isAwaitingAnswer: finish.isAwaitingAnswer,
+        summary: null,
+        suspension: null,
+        stream: { claim, abortSignal },
+      });
+    }
+
+    await streamed.started.onFinished?.({ streamed, finish });
 
     if (isDefined(finish)) {
       this.recordTurnOutcome(finish.outcome, turnModelId);
-
-      if (isDefined(finish.threadBefore)) {
-        const mentionedWorkspaceMemberIds =
-          findInboxReplyMentionedWorkspaceMemberIds({
-            replyParts: streamed.replyParts,
-            threadMemberIds: getInboxThreadMemberIds(finish.threadBefore),
-          });
-
-        if (
-          isAiChatInboxEnabled &&
-          finish.threadBefore.conversationType !==
-            InboxThreadConversationType.DIRECT_MESSAGE &&
-          isNonEmptyArray(mentionedWorkspaceMemberIds)
-        ) {
-          await this.inboxDeliveryService
-            .deliverThreadToMemberInboxes({
-              workspaceId: data.workspaceId,
-              threadId: data.threadId,
-              workspaceMemberId:
-                authorizedConversation.authContext.workspaceMemberId,
-              applicationId: sender.applicationId,
-              workspaceMemberIds: mentionedWorkspaceMemberIds,
-              reason: InboxDeliveryReason.MENTION,
-            })
-            .catch((error: unknown) =>
-              this.exceptionHandlerService.captureExceptions([error], {
-                workspace: { id: data.workspaceId },
-                additionalData: {
-                  threadId: data.threadId,
-                  assistantMessageId: streamed.assistantMessageId,
-                },
-              }),
-            );
-        }
-
-        if (!finish.isSuperseded) {
-          await this.inboxService.notifyThreadUsageUpdated({
-            threadBefore: finish.threadBefore,
-            workspaceMemberId:
-              authorizedConversation.authContext.workspaceMemberId,
-            workspaceId: data.workspaceId,
-          });
-        }
-      }
     }
   }
 

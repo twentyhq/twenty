@@ -1,7 +1,6 @@
 import { defineViewField } from '@/sdk/define';
-import { type StandaloneViewFieldManifest } from 'twenty-shared/application';
 
-const validConfig: StandaloneViewFieldManifest = {
+const validConfig: Parameters<typeof defineViewField>[0] = {
   universalIdentifier: '40b17076-ea50-4e42-968e-8989a95f2b5d',
   viewUniversalIdentifier: '0cda0ad4-74da-5ccd-975c-a0e4db43a05a',
   fieldMetadataUniversalIdentifier: '4e0fd7ff-0bbc-47b2-baab-5fe2c0d12557',

@@ -1,6 +1,7 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsRoleSettings } from '@/settings/roles/role-settings/components/SettingsRoleSettings';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
+import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
@@ -16,7 +17,10 @@ const guestRole = mockedRoles[1];
 
 const memberRole = {
   ...mockedRoles[3],
-  universalIdentifier: MEMBER_ROLE_UNIVERSAL_IDENTIFIER,
+  manifest: {
+    ...mockedRoles[3].manifest,
+    universalIdentifier: MEMBER_ROLE_UNIVERSAL_IDENTIFIER,
+  },
 };
 
 const SettingsRoleSettingsWrapper = (
@@ -27,12 +31,18 @@ const SettingsRoleSettingsWrapper = (
     args.roleId,
   );
 
+  const setSettingsPersistedRole = useSetAtomFamilyState(
+    settingsPersistedRoleFamilyState,
+    args.roleId,
+  );
+
   const role = [memberRole, ...mockedRoles].find(
     (role) => role.id === args.roleId,
   );
 
   if (isDefined(role)) {
-    setSettingsDraftRole(role);
+    setSettingsDraftRole(role.manifest);
+    setSettingsPersistedRole(role);
   }
 
   return (

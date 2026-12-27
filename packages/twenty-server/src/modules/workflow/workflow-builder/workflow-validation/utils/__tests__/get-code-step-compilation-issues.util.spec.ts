@@ -36,7 +36,7 @@ describe('getCodeStepCompilationIssues', () => {
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ code: SOURCE }),
-        build,
+        application: { buildCode: build },
       }),
     ).toEqual([]);
     expect(build).toHaveBeenCalledWith(SOURCE);
@@ -46,12 +46,14 @@ describe('getCodeStepCompilationIssues', () => {
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ code: SOURCE }),
-        build: failingBuild(
-          new LogicFunctionException(
-            'Function code compilation failed: Build failed with 1 error: index.ts:3:0: ERROR: Unexpected end of file',
-            LogicFunctionExceptionCode.LOGIC_FUNCTION_COMPILATION_FAILED,
+        application: {
+          buildCode: failingBuild(
+            new LogicFunctionException(
+              'Function code compilation failed: Build failed with 1 error: index.ts:3:0: ERROR: Unexpected end of file',
+              LogicFunctionExceptionCode.LOGIC_FUNCTION_COMPILATION_FAILED,
+            ),
           ),
-        ),
+        },
       }),
     ).toEqual([
       {
@@ -68,12 +70,14 @@ describe('getCodeStepCompilationIssues', () => {
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ code: SOURCE }),
-        build: failingBuild(
-          new LogicFunctionException(
-            'Logic function transpilation is disabled.',
-            LogicFunctionExceptionCode.LOGIC_FUNCTION_DISABLED,
+        application: {
+          buildCode: failingBuild(
+            new LogicFunctionException(
+              'Logic function transpilation is disabled.',
+              LogicFunctionExceptionCode.LOGIC_FUNCTION_DISABLED,
+            ),
           ),
-        ),
+        },
       }),
     ).toEqual([]);
   });
@@ -82,7 +86,9 @@ describe('getCodeStepCompilationIssues', () => {
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ code: SOURCE }),
-        build: failingBuild(new Error('connection reset')),
+        application: {
+          buildCode: failingBuild(new Error('connection reset')),
+        },
       }),
     ).toEqual([]);
   });
@@ -93,7 +99,7 @@ describe('getCodeStepCompilationIssues', () => {
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ logicFunctionId: 'function-1' }),
-        build,
+        application: { buildCode: build },
       }),
     ).toEqual([]);
     expect(build).not.toHaveBeenCalled();

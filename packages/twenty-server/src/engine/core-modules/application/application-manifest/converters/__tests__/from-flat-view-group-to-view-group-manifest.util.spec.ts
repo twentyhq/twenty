@@ -54,6 +54,8 @@ describe('fromFlatViewGroupToViewGroupManifest', () => {
       createdAt: NOW,
       updatedAt: NOW,
       deletedAt: null,
+      isActive: true,
+      overrides: null,
     };
 
     expect(roundTripFlatViewGroup(flatViewGroup)).toBeUndefined();

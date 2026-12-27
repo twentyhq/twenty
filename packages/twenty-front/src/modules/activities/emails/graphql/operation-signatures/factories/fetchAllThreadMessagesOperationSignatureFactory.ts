@@ -4,11 +4,15 @@ import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 
 type FetchAllThreadMessagesOperationSignatureFactory = {
   messageThreadId: string | null;
+  isNewestFirst?: boolean;
 };
 
 export const fetchAllThreadMessagesOperationSignatureFactory: RecordGqlOperationSignatureFactory<
   FetchAllThreadMessagesOperationSignatureFactory
-> = ({ messageThreadId }: FetchAllThreadMessagesOperationSignatureFactory) => ({
+> = ({
+  messageThreadId,
+  isNewestFirst = false,
+}: FetchAllThreadMessagesOperationSignatureFactory) => ({
   objectNameSingular: StandardObjectNameSingular.Message,
   variables: {
     filter: {
@@ -18,7 +22,7 @@ export const fetchAllThreadMessagesOperationSignatureFactory: RecordGqlOperation
     },
     orderBy: [
       {
-        receivedAt: 'AscNullsLast',
+        receivedAt: isNewestFirst ? 'DescNullsFirst' : 'AscNullsLast',
       },
     ],
     limit: QUERY_MAX_RECORDS,

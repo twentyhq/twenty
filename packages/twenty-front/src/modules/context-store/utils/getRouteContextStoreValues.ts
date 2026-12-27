@@ -40,8 +40,6 @@ export const getRouteContextStoreValues = ({
     AppPath.WorkflowCoreShowPage,
   );
   const isCoreWorkflowPage = isCoreWorkflowIndexPage || isCoreWorkflowShowPage;
-  // The chat page and the whole inbox act on chats: the chat on screen, or
-  // the chats selected in the inbox list
   const isAiChatPage =
     isMatchingPathname(pathname, AppPath.AiChat) ||
     isMatchingPathname(pathname, AppPath.AiChatInbox);

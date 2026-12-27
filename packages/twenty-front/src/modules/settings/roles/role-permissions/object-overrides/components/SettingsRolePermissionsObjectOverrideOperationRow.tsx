@@ -59,14 +59,14 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
 
   const operations = getObjectOperations({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     disabledOperations,
   });
   const isChecked = operations.includes(operation);
 
   const handleToggle = () => {
     setObjectOperations({
-      objectMetadataId: objectMetadataItem.id,
+      objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
       operations: getObjectOperationsWithReadDependency({
         previousOperations: operations,
         nextOperations: isChecked
@@ -82,14 +82,13 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
     SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation];
 
   const isReadOrUpdateOperation =
-    operation === 'canReadObjectRecords' ||
-    operation === 'canUpdateObjectRecords';
+    operation === 'canReadAllRecords' || operation === 'canUpdateAllRecords';
   const fieldsSelectMode: SettingsRoleFieldsSelectMode =
-    operation === 'canReadObjectRecords' ? 'read' : 'update';
+    operation === 'canReadAllRecords' ? 'read' : 'update';
   const { fieldMetadataItems, lockedReasonByFieldId } =
     getObjectFieldsSelectState({
       objectMetadataItem,
-      fieldPermissions: [],
+      fieldRestrictions: undefined,
       mode: fieldsSelectMode,
     });
   const hasUnlockedField = fieldMetadataItems.some(

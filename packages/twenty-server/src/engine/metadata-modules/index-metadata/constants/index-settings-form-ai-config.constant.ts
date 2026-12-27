@@ -3,7 +3,6 @@ import { GIN_COMPATIBLE_FIELD_TYPES } from 'twenty-shared/constants';
 import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
 
 export const INDEX_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
-  registryToolCategories: [],
   registryToolNames: [],
   instructions: `The form creates a database index on one object, to speed up the queries that filter or sort its records. The form context has the object, the type of its fields and its existing indexes.
 

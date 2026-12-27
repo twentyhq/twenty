@@ -6,9 +6,9 @@ import {
   type ObjectRecordsOperationType,
 } from 'twenty-shared/types';
 
+import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { COMPANY_FLAT_OBJECT_MOCK } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/company-flat-object.mock';
-import { type PermissionsRowAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { isRowAccessDeniedToPrincipals } from 'src/engine/permissions/internal/combine/utils/is-row-access-denied-to-principals.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
@@ -161,18 +161,20 @@ describe('isRowAccessDeniedToPrincipals', () => {
       canReadObjectRecords: boolean;
     }): PermissionsPrincipalsWithRolesContext => ({
       ...readOnlyPrincipals,
-      runtimeLimitingRole: {
-        recordsPermissions: {
-          ...NO_ROLE_RECORDS_PERMISSIONS,
-          objects: {
-            [flatObjectMetadata.id]: {
-              ...readOnlyPermissions,
-              canReadAllRecords: canReadObjectRecords,
+      runtimeLimitingRoles: [
+        {
+          recordsPermissions: {
+            ...NO_ROLE_RECORDS_PERMISSIONS,
+            objects: {
+              [flatObjectMetadata.id]: {
+                ...readOnlyPermissions,
+                canReadAllRecords: canReadObjectRecords,
+              },
             },
           },
+          roleAccess: MISSING_ROLE_ACCESS,
         },
-        permissionFlags: {},
-      },
+      ],
     });
 
     it('denies what the scope denies, though the role permits it', () => {
@@ -191,18 +193,20 @@ describe('isRowAccessDeniedToPrincipals', () => {
     it('lets a share through when the scope reaches all records for the operation', () => {
       const principals: PermissionsPrincipalsWithRolesContext = {
         ...readOnlyPrincipals,
-        runtimeLimitingRole: {
-          recordsPermissions: {
-            ...NO_ROLE_RECORDS_PERMISSIONS,
-            objects: {
-              [flatObjectMetadata.id]: {
-                ...readOnlyPermissions,
-                canUpdateAllRecords: true,
+        runtimeLimitingRoles: [
+          {
+            recordsPermissions: {
+              ...NO_ROLE_RECORDS_PERMISSIONS,
+              objects: {
+                [flatObjectMetadata.id]: {
+                  ...readOnlyPermissions,
+                  canUpdateAllRecords: true,
+                },
               },
             },
+            roleAccess: MISSING_ROLE_ACCESS,
           },
-          permissionFlags: {},
-        },
+        ],
       };
 
       expect(

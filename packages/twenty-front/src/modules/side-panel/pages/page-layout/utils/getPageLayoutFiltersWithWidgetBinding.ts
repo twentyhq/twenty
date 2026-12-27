@@ -1,20 +1,20 @@
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
+import { type NewDashboardFilter } from '@/side-panel/pages/page-layout/types/NewDashboardFilter';
+import { buildNewDashboardFilter } from '@/side-panel/pages/page-layout/utils/buildNewDashboardFilter';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
-import {
-  type PageLayoutFilter,
-  PageLayoutFilterType,
-} from '~/generated-metadata/graphql';
+import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 const getBindingsWithWidgetBinding = ({
   bindings,
   widgetId,
-  fieldMetadataId,
+  bindingField,
 }: {
   bindings: PageLayoutFilter['bindings'];
   widgetId: string;
-  fieldMetadataId: string | null;
+  bindingField: DashboardFilterBindingField | null;
 }): PageLayoutFilter['bindings'] => {
-  if (!isDefined(fieldMetadataId)) {
+  if (!isDefined(bindingField)) {
     return bindings.filter(
       ({ pageLayoutWidgetId }) => pageLayoutWidgetId !== widgetId,
     );
@@ -27,13 +27,13 @@ const getBindingsWithWidgetBinding = ({
   if (!hasWidgetBinding) {
     return [
       ...bindings,
-      { id: v4(), pageLayoutWidgetId: widgetId, fieldMetadataId },
+      { id: v4(), pageLayoutWidgetId: widgetId, ...bindingField },
     ];
   }
 
   return bindings.map((binding) =>
     binding.pageLayoutWidgetId === widgetId
-      ? { ...binding, fieldMetadataId }
+      ? { ...binding, ...bindingField }
       : binding,
   );
 };
@@ -43,47 +43,39 @@ export const getPageLayoutFiltersWithWidgetBinding = ({
   savedFilterIds,
   filterId,
   widgetId,
-  fieldMetadataId,
+  bindingField,
   newFilter,
 }: {
   filters: PageLayoutFilter[];
   savedFilterIds: string[];
   filterId: string;
   widgetId: string;
-  fieldMetadataId: string | null;
-  newFilter?: Pick<
-    PageLayoutFilter,
-    'label' | 'type' | 'targetObjectMetadataId'
-  >;
+  bindingField: DashboardFilterBindingField | null;
+  newFilter?: NewDashboardFilter;
 }): PageLayoutFilter[] => {
   const filter = filters.find(({ id }) => id === filterId);
 
   if (!isDefined(filter)) {
-    if (!isDefined(newFilter) || !isDefined(fieldMetadataId)) {
+    if (!isDefined(newFilter) || !isDefined(bindingField)) {
       return filters;
     }
 
     return [
       ...filters,
-      {
-        id: filterId,
-        type: newFilter.type,
-        label: newFilter.label,
-        fieldMetadataId:
-          newFilter.type === PageLayoutFilterType.SELECT
-            ? fieldMetadataId
-            : null,
-        targetObjectMetadataId: newFilter.targetObjectMetadataId ?? null,
+      buildNewDashboardFilter({
+        filterId,
+        widgetId,
+        bindingField,
+        newFilter,
         position: Math.max(-1, ...filters.map(({ position }) => position)) + 1,
-        bindings: [{ id: v4(), pageLayoutWidgetId: widgetId, fieldMetadataId }],
-      },
+      }),
     ];
   }
 
   const bindings = getBindingsWithWidgetBinding({
     bindings: filter.bindings,
     widgetId,
-    fieldMetadataId,
+    bindingField,
   });
 
   if (!isNonEmptyArray(bindings) && !savedFilterIds.includes(filterId)) {

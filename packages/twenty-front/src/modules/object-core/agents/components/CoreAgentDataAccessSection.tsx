@@ -1,3 +1,4 @@
+import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectDisabledOperations';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
@@ -10,16 +11,17 @@ import { useTheme } from 'twenty-ui/theme';
 
 import { CoreAgentSectionList } from '@/object-core/agents/components/CoreAgentSectionList';
 import { CoreAgentSectionBody } from '@/object-core/agents/components/CoreAgentSectionBody';
-import { CORE_AGENT_RECORD_ACCESS_LEVELS } from '@/object-core/agents/constants/CoreAgentRecordAccessLevels';
 import { useCoreAgentRole } from '@/object-core/agents/hooks/useCoreAgentRole';
 import { useOpenCoreAgentSidePanelPage } from '@/object-core/agents/hooks/useOpenCoreAgentSidePanelPage';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { type CoreAgentSectionListItem } from '@/object-core/agents/types/CoreAgentSectionListItem';
-import { type CoreAgentRecordAccessLevel } from '@/object-core/agents/types/CoreAgentRecordAccessLevel';
 import { getCoreAgentObjectRules } from '@/object-core/agents/utils/getCoreAgentObjectRules';
-import { getCoreAgentRecordAccessLevels } from '@/object-core/agents/utils/getCoreAgentRecordAccessLevels';
-import { getRoleWithCoreAgentRecordAccessLevel } from '@/object-core/agents/utils/getRoleWithCoreAgentRecordAccessLevel';
+import { getRoleWithCoreAgentOperation } from '@/object-core/agents/utils/getRoleWithCoreAgentOperation';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
+import {
+  SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG,
+  type SettingsRoleObjectPermissionKey,
+} from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
@@ -41,28 +43,28 @@ export const CoreAgentDataAccessSection = ({
 
   const canRemoveAccess = !isReadOnly && canEditRole;
 
-  const formatLevels = (levels: CoreAgentRecordAccessLevel[]) =>
-    levels.length === 0
+  const formatOperations = (operations: SettingsRoleObjectPermissionKey[]) =>
+    operations.length === 0
       ? t`Can't see`
-      : CORE_AGENT_RECORD_ACCESS_LEVELS.filter(({ level }) =>
-          levels.includes(level),
-        )
-          .map(({ label }) => t(label))
+      : operations
+          .map((operation) =>
+            t(SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation].label),
+          )
           .join(', ');
 
   const formatObjectRules = ({
-    levels,
-    objectMetadataId,
+    operations,
+    objectUniversalIdentifier,
   }: {
-    levels: CoreAgentRecordAccessLevel[];
-    objectMetadataId: string;
+    operations: SettingsRoleObjectPermissionKey[];
+    objectUniversalIdentifier: string;
   }) => {
-    if (levels.length === 0) {
+    if (operations.length === 0) {
       return [];
     }
 
     const { hasRule, unreadableFieldCount, readOnlyFieldCount } =
-      getCoreAgentObjectRules({ role, objectMetadataId });
+      getCoreAgentObjectRules({ role, objectUniversalIdentifier });
 
     return [
       hasRule ? t`Record-level permission` : undefined,
@@ -72,7 +74,7 @@ export const CoreAgentDataAccessSection = ({
             other: `Can't see # fields`,
           })
         : undefined,
-      readOnlyFieldCount > 0 && levels.includes('edit')
+      readOnlyFieldCount > 0 && operations.includes('canUpdateAllRecords')
         ? plural(readOnlyFieldCount, {
             one: `Can't edit # field`,
             other: `Can't edit # fields`,
@@ -81,22 +83,24 @@ export const CoreAgentDataAccessSection = ({
     ].filter(isDefined);
   };
 
-  const removeAccess = (objectMetadataId?: string) =>
+  const removeAccess = (objectUniversalIdentifier?: string) =>
     updateRole((currentRole) =>
-      getRoleWithCoreAgentRecordAccessLevel({
+      getRoleWithCoreAgentOperation({
         role: currentRole,
-        level: 'see',
+        operation: 'canReadAllRecords',
         isEnabled: false,
-        objectMetadataId,
+        objectUniversalIdentifier,
       }),
     );
 
-  const allRecordsLevels = getCoreAgentRecordAccessLevels({ role });
+  const allRecordsOperations = isDefined(role)
+    ? getObjectOperations({ role })
+    : [];
 
   const allRecordsItem: CoreAgentSectionListItem = {
     id: 'all-records',
     label: t`All records`,
-    description: formatLevels(allRecordsLevels),
+    description: formatOperations(allRecordsOperations),
     icon: <IconLock size={theme.icon.size.md} />,
     remove: canRemoveAccess
       ? {
@@ -108,18 +112,25 @@ export const CoreAgentDataAccessSection = ({
 
   const objectItems: CoreAgentSectionListItem[] =
     objectMetadataItemsThatCanHavePermission.flatMap((objectMetadataItem) => {
-      const levels = getCoreAgentRecordAccessLevels({
+      if (!isDefined(role)) {
+        return [];
+      }
+
+      const operations = getObjectOperations({
         role,
-        objectMetadataId: objectMetadataItem.id,
+        objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
         disabledOperations: getObjectDisabledOperations(objectMetadataItem),
       });
 
       const objectRules = formatObjectRules({
-        levels,
-        objectMetadataId: objectMetadataItem.id,
+        operations,
+        objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
       });
 
-      if (isDeeplyEqual(levels, allRecordsLevels) && objectRules.length === 0) {
+      if (
+        isDeeplyEqual(operations, allRecordsOperations) &&
+        objectRules.length === 0
+      ) {
         return [];
       }
 
@@ -129,13 +140,16 @@ export const CoreAgentDataAccessSection = ({
         {
           id: objectMetadataItem.id,
           label: objectLabel,
-          description: [formatLevels(levels), ...objectRules].join(' · '),
+          description: [formatOperations(operations), ...objectRules].join(
+            ' · ',
+          ),
           icon: <ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />,
           remove:
-            canRemoveAccess && levels.length > 0
+            canRemoveAccess && operations.length > 0
               ? {
                   label: t`Remove access to ${objectLabel}`,
-                  onClick: () => removeAccess(objectMetadataItem.id),
+                  onClick: () =>
+                    removeAccess(objectMetadataItem.universalIdentifier),
                 }
               : undefined,
         },
@@ -151,7 +165,7 @@ export const CoreAgentDataAccessSection = ({
       <CoreAgentSectionBody>
         <CoreAgentSectionList
           items={
-            allRecordsLevels.length > 0
+            allRecordsOperations.length > 0
               ? [allRecordsItem, ...objectItems]
               : objectItems
           }

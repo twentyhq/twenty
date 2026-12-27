@@ -28,6 +28,8 @@
         "{projectRoot}/expression/dist",
         "{projectRoot}/front-component-build/package.json",
         "{projectRoot}/front-component-build/dist",
+        "{projectRoot}/glyph/package.json",
+        "{projectRoot}/glyph/dist",
         "{projectRoot}/i18n/package.json",
         "{projectRoot}/i18n/dist",
         "{projectRoot}/logic-function/package.json",
@@ -74,6 +76,11 @@
         "{projectRoot}/package.json"
       ],
       "options": { "command": "tsx {projectRoot}/scripts/generateBarrels.ts" }
+    },
+    "generateEmojis": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": { "command": "tsx {projectRoot}/scripts/generateEmojis.ts" }
     },
     "typecheck": { "dependsOn": ["build"] },
     "test": { "dependsOn": ["build"] },

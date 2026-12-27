@@ -170,7 +170,7 @@ describe('buildFieldSettingsFormAiIntegration', () => {
   });
 
   it('should refuse an empty list of options', () => {
-    const { isValueAccepted } = buildFieldSettingsFormAiIntegration({
+    const integration = buildFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
       objectMetadataItems: [],
       fieldType: FieldMetadataType.SELECT,
@@ -179,23 +179,21 @@ describe('buildFieldSettingsFormAiIntegration', () => {
       onUpdate: jest.fn(),
     });
 
-    expect(isValueAccepted?.('options', { options: [] })).toBe(false);
+    expect(integration.onUpdate({ options: [] })).toEqual({
+      appliedFieldNames: [],
+    });
     expect(
-      isValueAccepted?.('options', {
-        options: [{ label: 'Won', color: 'green' }],
-      }),
-    ).toBe(true);
+      integration.onUpdate({ options: [{ label: 'Won', color: 'green' }] }),
+    ).toEqual({ appliedFieldNames: ['options'] });
   });
 
   it('should refuse the values its type refuses', () => {
-    const { isValueAccepted } = buildIntegration();
-
-    expect(isValueAccepted?.('label', { label: 'Renewal' })).toBe(true);
     expect(
-      isValueAccepted?.('customUnicodeDateFormat', {
+      buildIntegration().onUpdate({
+        label: 'Renewal',
         customUnicodeDateFormat: 'DD/MM/YYYY',
       }),
-    ).toBe(false);
+    ).toEqual({ appliedFieldNames: ['label'] });
   });
 
   it('should pass on only the fields the update sets', () => {
@@ -320,11 +318,12 @@ describe('buildFieldSettingsFormAiIntegration', () => {
   it('should ignore a destination object that cannot be a relation target', () => {
     const onUpdate = jest.fn();
 
-    buildRelationIntegration({ onUpdate }).onUpdate({
-      targetObject: remoteObjectMetadataItem.id,
-    });
-
-    expect(onUpdate).toHaveBeenCalledWith({});
+    expect(
+      buildRelationIntegration({ onUpdate }).onUpdate({
+        targetObject: remoteObjectMetadataItem.id,
+      }),
+    ).toEqual({ appliedFieldNames: [] });
+    expect(onUpdate).not.toHaveBeenCalled();
   });
 
   it('should keep a destination picked among several out of the AI reach', () => {
@@ -344,7 +343,7 @@ describe('buildFieldSettingsFormAiIntegration', () => {
       'targetObject',
     );
     expect(values).not.toHaveProperty('targetObject');
-    expect(onUpdate).toHaveBeenCalledWith({});
+    expect(onUpdate).not.toHaveBeenCalled();
   });
 
   describe('with an existing field', () => {

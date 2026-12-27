@@ -26,9 +26,11 @@ import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { PrivateRecordModule } from 'src/engine/permissions/private-record/private-record.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    MetadataVisibilityModule,
     WorkspaceQueryHookModule,
     EventLogEmitterModule,
     FileModule,

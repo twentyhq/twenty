@@ -8,7 +8,7 @@ import { findCoreObjectFilterField } from '@/object-core/filters/utils/findCoreO
 import { Select } from '@/ui/input/components/Select';
 import { useUpsertStepFilterSettings } from '@/workflow/workflow-steps/filters/hooks/useUpsertStepFilterSettings';
 import { WorkflowStepFilterContext } from '@/workflow/workflow-steps/filters/states/context/WorkflowStepFilterContext';
-import { getStepFilterOperands } from '@/workflow/workflow-steps/filters/utils/getStepFilterOperands';
+import { getStepFilterOperands } from 'twenty-shared/workflow';
 
 type CoreObjectFilterFieldSelectProps = {
   filterFields: CoreObjectFilterField[];

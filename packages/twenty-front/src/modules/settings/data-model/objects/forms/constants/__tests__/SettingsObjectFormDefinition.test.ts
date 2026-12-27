@@ -84,6 +84,6 @@ describe('SETTINGS_OBJECT_FORM_DEFINITION', () => {
       icon: null,
     });
 
-    expect(onUpdate).toHaveBeenCalledWith({});
+    expect(onUpdate).not.toHaveBeenCalled();
   });
 });

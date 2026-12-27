@@ -192,7 +192,7 @@ describe('stopGenerate (integration)', () => {
       runId,
       input: {
         responseFormat: JSON_RESPONSE_FORMAT,
-        scope: { canReadAllObjectRecords: true },
+        scope: { recordsPermissions: { canReadAllRecords: true } },
       },
     });
 

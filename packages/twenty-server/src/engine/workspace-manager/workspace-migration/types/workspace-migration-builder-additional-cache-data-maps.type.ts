@@ -7,6 +7,6 @@ export type WorkspaceMigrationBuilderAdditionalCacheDataMaps = Pick<
   Partial<
     Pick<
       WorkspaceCacheOrDerivedCacheDataMap,
-      'flatMetadataShareMaps' | 'userWorkspaceRoleMap'
+      'flatMetadataShareMaps' | 'roleIdsByTarget'
     >
   >;

@@ -1,3 +1,5 @@
+import { StandardObjectNameSingular } from 'twenty-shared/types';
+
 import { ObjectOptionsDropdown } from '@/object-record/object-options-dropdown/components/ObjectOptionsDropdown';
 import { RecordIndexViewBarEffect } from '@/object-record/record-index/components/RecordIndexViewBarEffect';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
@@ -19,10 +21,14 @@ export const RecordIndexViewBar = () => {
   const { hasCurrentViewNonReadableFields } =
     useHasCurrentViewNonReadableFields(objectMetadataItem);
 
+  const shouldShowViewControls =
+    objectMetadataItem.nameSingular !== StandardObjectNameSingular.InboxThread;
+
   return (
     <SpreadsheetImportProvider>
       <ViewBar
         isReadOnly={hasCurrentViewNonReadableFields}
+        shouldShowViewControls={shouldShowViewControls}
         viewBarId={recordIndexId}
         optionsDropdownButton={
           <ObjectOptionsDropdown

@@ -1,7 +1,4 @@
-import {
-  getInboxChannelPermission,
-  type RoleManifest,
-} from 'twenty-shared/application';
+import { type RoleManifest } from 'twenty-shared/application';
 
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 
@@ -24,8 +21,8 @@ export const fromRoleManifestToUniversalFlatRole = ({
     icon: roleManifest.icon ?? null,
     canUpdateAllSettings: roleManifest.canUpdateAllSettings ?? false,
     canAccessAllTools: roleManifest.canAccessAllTools ?? false,
-    canAccessAllAgentChatChannels:
-      getInboxChannelPermission(roleManifest) ?? false,
+    canAccessAllInboxChannels: roleManifest.canAccessAllInboxChannels ?? false,
+    canAccessAllApplications: roleManifest.canAccessAllApplications ?? false,
     canReadAllObjectRecords: recordsPermissions.canReadAllRecords ?? false,
     canCreateAllObjectRecords:
       recordsPermissions.canCreateAllRecords ??
@@ -49,6 +46,7 @@ export const fromRoleManifestToUniversalFlatRole = ({
     rolePermissionFlagUniversalIdentifiers: [],
     rowLevelPermissionPredicateUniversalIdentifiers: [],
     agentChatChannelRoleUniversalIdentifiers: [],
+    roleApplicationUniversalIdentifiers: [],
     rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
     createdAt: now,
     updatedAt: now,

@@ -217,6 +217,20 @@ describe('instagramCallbackHandler', () => {
     expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
+  it('reconnects an account this workspace claimed long before this sign-in', async () => {
+    mocks.kvGet.mockResolvedValueOnce('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('ada.lovelace'),
+      created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    });
+
+    await expect(
+      instagramCallbackHandler(payload, context),
+    ).resolves.toMatchObject({
+      externalAccountId: 'acc_1',
+    });
+  });
+
   it('keeps a profile name made of emoji only', async () => {
     mocks.getUnipileAccount.mockResolvedValue(buildAccount('ada.lovelace'));
     mocks.getUnipileUser.mockResolvedValue({

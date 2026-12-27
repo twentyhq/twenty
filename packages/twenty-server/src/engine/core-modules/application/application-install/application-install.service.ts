@@ -19,7 +19,10 @@ import { Repository } from 'typeorm';
 
 import { assertToolFrontComponentsUseApprovalCardOrThrow } from 'src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util';
 import { buildApplicationFileList } from 'src/engine/core-modules/application/application-install/utils/build-application-file-list.util';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
+import { type ApplicationBillingOperationAmount } from 'src/engine/core-modules/application/types/application-billing-operation-amount.type';
+import { resolveAcceptedBillingOperationAmountsOnInstallCompleted } from 'src/engine/core-modules/application/utils/resolve-accepted-billing-operation-amounts-on-install-completed.util';
 import { resolveAcceptedBillingPricesOnInstallCompleted } from 'src/engine/core-modules/application/utils/resolve-accepted-billing-prices-on-install-completed.util';
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
@@ -58,6 +61,9 @@ import { getApplicationErrorCode } from 'src/engine/core-modules/application/app
 import { getManifestOAuthClientSecretVariableNames } from 'src/engine/core-modules/application/application-install/utils/get-manifest-oauth-client-secret-variable-names.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
+import { APPLICATION_PERMISSIONS_PENDING_EVENT } from 'src/engine/core-modules/application/application-install/constants/application-permissions-pending-event.constant';
+import { type ApplicationPermissionsPendingEvent } from 'src/engine/core-modules/application/application-install/types/application-permissions-pending-event.type';
+import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LOGIC_FUNCTION_QUEUE_RETRY_BACKOFF } from 'src/engine/core-modules/logic-function/logic-function-trigger/constants/logic-function-queue-retry-backoff.constant';
@@ -78,6 +84,7 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 @Injectable()
 export class ApplicationInstallService {
@@ -104,6 +111,8 @@ export class ApplicationInstallService {
     private readonly metricsService: MetricsService,
     private readonly eventLogEmitterService: EventLogEmitterService,
     private readonly billingSubscriptionUpdateService: BillingSubscriptionUpdateService,
+    private readonly applicationRegistrationBillingService: ApplicationRegistrationBillingService,
+    private readonly workspaceEventEmitter: WorkspaceEventEmitter,
   ) {}
 
   async installApplication(params: {
@@ -491,6 +500,7 @@ export class ApplicationInstallService {
           version: newVersion,
           sourcePackage: appRegistration.sourcePackage,
           tarballUrl: resolvedPackage.registryTarballUrl,
+          integrity: resolvedPackage.tarballIntegrity ?? null,
         });
       }
 
@@ -566,8 +576,27 @@ export class ApplicationInstallService {
         version: newVersion,
         acceptedBillingPrices: resolveAcceptedBillingPricesOnInstallCompleted({
           previousVersion,
-          manifestBilling: resolvedPackage.manifest.application.billing,
+          billingPrices:
+            this.applicationRegistrationBillingService.resolveBillingPrices({
+              registration: appRegistration,
+              manifestBillingPrices:
+                resolvedPackage.manifest.application.billing?.prices,
+            }),
         }),
+        acceptedBillingOperationAmounts:
+          resolveAcceptedBillingOperationAmountsOnInstallCompleted({
+            // A development application only mirrors its registration: no workspace accepted its amounts
+            acceptedBillingOperationAmounts:
+              application.sourceType === ApplicationRegistrationSourceType.LOCAL
+                ? null
+                : application.acceptedBillingOperationAmounts,
+            registrationBillingOperationAmounts:
+              this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
+                appRegistration,
+              ),
+            declaredOperations:
+              resolvedPackage.manifest.application.billing?.operations ?? {},
+          }),
         workspaceId: params.workspaceId,
       };
 
@@ -609,6 +638,14 @@ export class ApplicationInstallService {
       });
 
       await progressReporter.reportStepCompleted('FINALIZE');
+
+      if (hasPendingPermissions) {
+        this.workspaceEventEmitter.emitCustomBatchEvent<ApplicationPermissionsPendingEvent>(
+          APPLICATION_PERMISSIONS_PENDING_EVENT,
+          [{ applicationId: application.id, version: newVersion }],
+          params.workspaceId,
+        );
+      }
 
       this.logger.log(
         `Successfully installed app ${universalIdentifier} v${resolvedPackage.packageJson.version ?? 'unknown'}`,
@@ -707,6 +744,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      authContext: buildSystemAuthContext(workspaceId),
       // This version's connection providers are not synced yet when its pre-install hook runs.
       withheldServerVariableNames:
         getManifestOAuthClientSecretVariableNames(manifest),
@@ -769,17 +807,24 @@ export class ApplicationInstallService {
     universalIdentifier,
     version,
     acceptedBillingPrices,
+    acceptedBillingOperationAmounts,
     workspaceId,
   }: {
     applicationId: string;
     universalIdentifier: string;
     version: string;
     acceptedBillingPrices: ApplicationBillingPrice[] | undefined;
+    acceptedBillingOperationAmounts:
+      | Record<string, ApplicationBillingOperationAmount>
+      | undefined;
     workspaceId: string;
   }): Promise<void> {
     await this.applicationService.update(applicationId, {
       version,
       ...(isDefined(acceptedBillingPrices) ? { acceptedBillingPrices } : {}),
+      ...(isDefined(acceptedBillingOperationAmounts)
+        ? { acceptedBillingOperationAmounts }
+        : {}),
       workspaceId,
     });
 
@@ -887,6 +932,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      authContext: buildSystemAuthContext(workspaceId),
     });
 
     if (!isDefined(result)) {

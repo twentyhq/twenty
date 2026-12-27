@@ -48,7 +48,7 @@ export const useRecordGroupReorderConfirmationModal = ({
       toIndex: result.destination.index - 1,
     });
   };
-  const isDragableSortRecordGroup = useAtomComponentSelectorValue(
+  const isDraggableSortRecordGroup = useAtomComponentSelectorValue(
     recordIndexRecordGroupIsDraggableSortComponentSelector,
     recordIndexId,
   );
@@ -59,7 +59,7 @@ export const useRecordGroupReorderConfirmationModal = ({
   const { closeAnyOpenDropdown } = useCloseAnyOpenDropdown();
 
   const handleDragEndWithModal = (result: DraggableListDropResult) => {
-    if (!isDragableSortRecordGroup) {
+    if (!isDraggableSortRecordGroup) {
       closeAnyOpenDropdown();
       openDialog(getRecordGroupReorderConfirmationModalId(recordIndexId));
       setActiveDropdownFocusIdAndMemorizePrevious(null);

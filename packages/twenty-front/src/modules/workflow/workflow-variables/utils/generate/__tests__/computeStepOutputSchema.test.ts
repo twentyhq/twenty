@@ -1,8 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import {
-  computeStepOutputSchema,
-  shouldComputeOutputSchemaOnFrontend,
-} from '@/workflow/workflow-variables/utils/generate/computeStepOutputSchema';
+import { computeStepOutputSchema } from '@/workflow/workflow-variables/utils/generate/computeStepOutputSchema';
 import { FieldMetadataType } from 'twenty-shared/types';
 
 const mockCompanyObjectMetadataItem: EnrichedObjectMetadataItem = {
@@ -603,47 +600,5 @@ describe('computeStepOutputSchema', () => {
 
       expect(result).toEqual({});
     });
-  });
-});
-
-describe('shouldComputeOutputSchemaOnFrontend', () => {
-  it('should return false for CODE', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('CODE')).toBe(false);
-  });
-
-  it('should return false for HTTP_REQUEST', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('HTTP_REQUEST')).toBe(false);
-  });
-
-  it('should return false for AI_AGENT', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('AI_AGENT')).toBe(false);
-  });
-
-  it('should return false for WEBHOOK', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('WEBHOOK')).toBe(false);
-  });
-
-  it('should return false for ITERATOR', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('ITERATOR')).toBe(false);
-  });
-
-  it('should return false for LOGIC_FUNCTION', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('LOGIC_FUNCTION')).toBe(false);
-  });
-
-  it('should return true for DATABASE_EVENT', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('DATABASE_EVENT')).toBe(true);
-  });
-
-  it('should return true for CREATE_RECORD', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('CREATE_RECORD')).toBe(true);
-  });
-
-  it('should return true for FIND_RECORDS', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('FIND_RECORDS')).toBe(true);
-  });
-
-  it('should return true for SEND_EMAIL', () => {
-    expect(shouldComputeOutputSchemaOnFrontend('SEND_EMAIL')).toBe(true);
   });
 });

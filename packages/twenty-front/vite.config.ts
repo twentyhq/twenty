@@ -16,51 +16,15 @@ import {
 import svgr from 'vite-plugin-svgr';
 
 import { FRONT_COMPONENT_MCP_APP_RUNTIME_PATH } from 'twenty-shared/application';
-import { createWywProfilingPlugin } from 'twenty-shared/vite';
+import {
+  createEmojibaseDataPlugin,
+  createWywProfilingPlugin,
+} from 'twenty-shared/vite';
 
 import {
   API_PROXY_PATHS,
   buildApiProxyMatcher,
 } from './src/config/apiProxyPrefixes';
-
-const EMOJIBASE_DATA_FILE_NAMES = ['data.json', 'messages.json'];
-
-// The emoji picker fetches Emojibase data at runtime; serving it ourselves
-// keeps it working where its default CDN is unreachable
-const emojibaseDataPlugin = (): PluginOption => {
-  const emojibaseDataDirectory = path.dirname(
-    createRequire(import.meta.url).resolve('emojibase-data/en/data.json'),
-  );
-
-  return {
-    name: 'emojibase-data',
-    configureServer: (server) => {
-      server.middlewares.use('/emojibase/en', (request, response, next) => {
-        const fileName = (request.url ?? '').replace(/^\//, '');
-
-        if (!EMOJIBASE_DATA_FILE_NAMES.includes(fileName)) {
-          next();
-
-          return;
-        }
-
-        response.setHeader('Content-Type', 'application/json');
-        response.end(
-          fs.readFileSync(path.join(emojibaseDataDirectory, fileName)),
-        );
-      });
-    },
-    generateBundle() {
-      for (const fileName of EMOJIBASE_DATA_FILE_NAMES) {
-        this.emitFile({
-          type: 'asset',
-          fileName: `emojibase/en/${fileName}`,
-          source: fs.readFileSync(path.join(emojibaseDataDirectory, fileName)),
-        });
-      }
-    },
-  };
-};
 
 // MCP App hosts load the front component runtime from the front's origin, like its other static assets
 const frontComponentMcpAppRuntimePlugin = (): PluginOption => {
@@ -161,7 +125,7 @@ export default defineConfig(({ mode }) => {
         plugins: [['@lingui/swc-plugin', {}]],
       }),
       svgr(),
-      emojibaseDataPlugin(),
+      createEmojibaseDataPlugin(),
       frontComponentMcpAppRuntimePlugin(),
       lingui({
         configPath: path.resolve(__dirname, './lingui.config.ts'),

@@ -28,7 +28,11 @@ export class AnswerToolCallInput {
   @IsObject()
   response: Record<string, unknown>;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String, {
+    nullable: true,
+    deprecationReason:
+      'Ignored: an answer continues on the model of the turn that asked.',
+  })
   @IsOptional()
   @IsString()
   modelId?: string;

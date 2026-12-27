@@ -90,7 +90,7 @@ describe('MCP webhook tools for a member without API_KEYS_AND_WEBHOOKS (integrat
       expect(JSON.parse(result.content[0].text)).toMatchObject({
         success: false,
         message: expect.stringContaining(
-          `Tool "${toolName}" needs the "MCP & APIs"`,
+          `Tool "${toolName}" needs the "Developers"`,
         ),
       });
     },

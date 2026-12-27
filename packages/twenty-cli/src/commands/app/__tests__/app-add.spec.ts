@@ -423,6 +423,36 @@ describe('app add', () => {
     expect(await readdir(join(appPath, 'src/fields'))).toEqual(['invoices.ts']);
   });
 
+  it.each(['ONE_TO_MANY', 'MANY_TO_ONE'])(
+    'leaves onDelete out of a %s relation by default',
+    async (relationType) => {
+      const result = await runJson([
+        'field',
+        '--name',
+        'invoice',
+        '--object',
+        OBJECT_IDENTIFIER,
+        '--type',
+        'RELATION',
+        '--target-object',
+        'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        '--target-field',
+        'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+        '--relation-type',
+        relationType,
+      ]);
+
+      expect(result.exitCode, result.stdout).toBe(0);
+      const content = await readFile(
+        join(appPath, 'src/fields/invoice.ts'),
+        'utf8',
+      );
+
+      expect(content).toContain(`relationType: RelationType.${relationType}`);
+      expect(content).not.toContain('onDelete');
+    },
+  );
+
   it('accepts newer universal identifier versions supported by the manifest validator', async () => {
     const identifier = 'aaaaaaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa';
     const result = await runJson([

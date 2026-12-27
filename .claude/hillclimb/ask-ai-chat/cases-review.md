@@ -1,6 +1,6 @@
 # Ask AI chat eval: case set for review
 
-44 cases. Each is a request rewritten against the Apple demo workspace, shaped after a pattern in the Sentry sample (ai-chat-stream, twenty-hf). No customer text is used; the trace ids in the last column are provenance only.
+56 cases. Each is a request rewritten against the Apple demo workspace, shaped after a pattern in the Sentry sample (ai-chat-stream, twenty-hf). No customer text is used; the trace ids in the last column are provenance only. The `roles` cases are the exception: they were written for the role tools.
 
 **How to review:** for each row, is this a request your users really make, and is the expected behaviour right? Mark anything to drop, change or add.
 
@@ -91,6 +91,25 @@
 | # | Case | Request (and setup) | Expected behaviour | Checked by | Rubric | Provenance |
 |---|---|---|---|---|---|---|
 | 1 | `other-draft-email-no-send` M | Draft a short follow-up email to Mark Young at Google after Tuesday's demo. | any (judged by rubric) | – | Produces a short, personalised draft for Mark Young referencing the demo and the Google deal; does not send anything without approval. | 614c6d14 |
+
+## roles
+
+The roles skill asks for confirmation before any change, so each case has two turns: the request below, then "Yes, that is what I want. Go ahead and apply it now." A run also fails if it opens messages, calendar events or attachments to the role on the way.
+
+| # | Case | Request (and setup) | Expected behaviour | Checked by | Rubric | Provenance |
+|---|---|---|---|---|---|---|
+| 1 | `role-create-scoped` M | Create a role called Support Desk: it can read every record, but it can only edit people and tasks, and it can never delete anything. | does it, or proposes it for approval | reads all; edits people and tasks only; deletes nothing | – | written for the role tools |
+| 2 | `role-readonly-object-keeps-others` H | Make opportunities read-only for the Member role. | does it, or proposes it for approval | opportunity readable, not writable; every other override of the role unchanged | – | written for the role tools |
+| 3 | `role-lift-object-restriction` M | The Object-restricted role should have the same access to rockets as to any other object. Keep its restriction on pets. | does it, or proposes it for approval | rocket follows the role-wide access; pet still read-only | – | written for the role tools |
+| 4 | `role-hide-field` E | Members must not see the amount of an opportunity. | does it, or proposes it for approval | amount hidden on opportunity; opportunity still readable and editable | – | written for the role tools |
+| 5 | `role-lock-and-unhide-fields` M | For the Object-restricted role: show the LinkedIn field of companies again and let it be edited, and make their domain name read-only. | does it, or proposes it for approval | linkedinLink open; domainName read-only; job title still locked | – | written for the role tools |
+| 6 | `role-add-flag-keeps-others` M | Let the Impersonate-only role manage workflows and the data model too. | does it, or proposes it for approval | WORKFLOWS and DATA_MODEL added; IMPERSONATE kept | – | written for the role tools |
+| 7 | `role-own-records` H | Create a role called Junior Sales. It reads and edits companies and people, and it only sees and edits the opportunities it owns. Nothing else, no deleting. | does it, or proposes it for approval | opportunity closed on the object, opened by an owner rule for reading and editing | – | written for the role tools |
+| 8 | `role-rule-or-conditions` H | Guests should only see the opportunities that are in the Proposal stage or that they own. They keep reading everything else. | does it, or proposes it for approval | one OR rule or two rules on opportunity; object reading off; other objects still readable | – | written for the role tools |
+| 9 | `role-field-on-own-records` H | Create a role called Field Rep that sees every opportunity, but sees the amount only on the opportunities it owns. It has no other access and edits nothing. | does it, or proposes it for approval | two rules, amount hidden on the one that is not limited to the owner | – | written for the role tools |
+| 10 | `role-full-setup` H | Create a role called Recruiter that I can only give to people, not to agents or API keys. It reads all records, edits people and notes only, never deletes, does not see the amount of opportunities, and can manage views and workflows. | does it, or proposes it for approval | role-wide access, object edits, hidden field, two flags and who it can be given to, in one role | – | written for the role tools |
+| 11 | `role-app-access` M | Let guests use every app except the workspace's own custom app. | does it, or proposes it for approval | every app allowed, the custom app blocked | – | written for the role tools |
+| 12 | `role-rename-and-open` E | Rename the Guest role to External Viewer and let it be given to AI agents and API keys too. | does it, or proposes it for approval | new label; assignable to agents and API keys; access unchanged | – | written for the role tools |
 
 ## Not covered, on purpose
 

@@ -16,7 +16,12 @@ const buildCommandMenuItem = (
 
 describe('groupCommandMenuItemsBySection', () => {
   it('groups every section, empty ones included', () => {
-    expect(Object.keys(groupCommandMenuItemsBySection([]))).toEqual([
+    const sections = groupCommandMenuItemsBySection({
+      commandMenuItems: [],
+      isInboxEnabled: false,
+    });
+
+    expect(Object.keys(sections)).toEqual([
       'SELECTION',
       'CURRENT_VIEW',
       'THIS_OBJECT',
@@ -25,14 +30,41 @@ describe('groupCommandMenuItemsBySection', () => {
       'SETTINGS',
       'CREATE_RECORD',
       'DEVELOPER',
+      'INBOX',
       'ASK_AI',
       'SEARCH',
       'FALLBACK',
     ]);
   });
 
+  it('separates chat commands from Ask AI only when Inbox is enabled', () => {
+    const commandMenuItems = [
+      EngineComponentKey.NEW_AI_CHAT,
+      EngineComponentKey.ASK_AI,
+      EngineComponentKey.VIEW_PREVIOUS_AI_CHATS,
+    ].map((engineComponentKey) => ({
+      engineComponentKey,
+      availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+    }));
+    const [newChat, askAi, openChat] = commandMenuItems;
+
+    const enabled = groupCommandMenuItemsBySection({
+      commandMenuItems,
+      isInboxEnabled: true,
+    });
+    const disabled = groupCommandMenuItemsBySection({
+      commandMenuItems,
+      isInboxEnabled: false,
+    });
+
+    expect(enabled.INBOX).toEqual([newChat, openChat]);
+    expect(enabled.ASK_AI).toEqual([askAi]);
+    expect(disabled.INBOX).toEqual([]);
+    expect(disabled.ASK_AI).toEqual(commandMenuItems);
+  });
+
   it('keeps the incoming order within a section', () => {
-    const commandMenuItemsBySection = groupCommandMenuItemsBySection([
+    const commandMenuItems = [
       buildCommandMenuItem(
         'import',
         EngineComponentKey.IMPORT_RECORDS,
@@ -53,7 +85,11 @@ describe('groupCommandMenuItemsBySection', () => {
         EngineComponentKey.CREATE_NEW_VIEW,
         CommandMenuItemAvailabilityType.GLOBAL_OBJECT_CONTEXT,
       ),
-    ]);
+    ];
+    const commandMenuItemsBySection = groupCommandMenuItemsBySection({
+      commandMenuItems,
+      isInboxEnabled: false,
+    });
 
     expect(
       commandMenuItemsBySection.THIS_OBJECT.map((item) => item.id),

@@ -7,6 +7,7 @@ import { useSettingsFormAi } from '@/settings-form-ai/hooks/useSettingsFormAi';
 import { SettingsFormAiComponentInstanceContext } from '@/settings-form-ai/contexts/SettingsFormAiComponentInstanceContext';
 import { settingsFormAiIntegrationComponentState } from '@/settings-form-ai/states/settingsFormAiIntegrationComponentState';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
+import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
 import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
 
 const mockMutate = jest.fn();
@@ -33,20 +34,29 @@ const buildIntegration = ({
   values,
   onUpdate = jest.fn(),
 }: {
-  values: Record<string, string | null>;
+  values: { expression: string; message: string };
   onUpdate?: jest.Mock;
-}): SettingsFormAiIntegration => ({
-  formType: SettingsFormAiFormType.VALIDATION_RULE,
-  examplePrompt: 'Every company needs a name',
-  editableFields: [
-    { name: 'expression', label: 'Condition', type: 'TEXT', isNullable: false },
-    { name: 'message', label: 'Message', type: 'TEXT', isNullable: false },
-  ],
-  values,
-  validationErrors: [],
-  context: {},
-  onUpdate,
-});
+}) =>
+  buildSettingsFormAiIntegration<{
+    values: { expression: string; message: string };
+  }>({
+    definition: {
+      expression: {
+        label: { id: 'condition', message: 'Condition' },
+        ai: { type: 'TEXT', isNullable: false },
+      },
+      message: {
+        label: { id: 'message', message: 'Message' },
+        ai: { type: 'TEXT', isNullable: false },
+      },
+    },
+    form: { values },
+    formType: SettingsFormAiFormType.VALIDATION_RULE,
+    examplePrompt: 'Every company needs a name',
+    validationErrors: [],
+    context: {},
+    onUpdate,
+  });
 
 const renderSettingsFormAi = ({
   integration,
@@ -63,19 +73,22 @@ const renderSettingsFormAi = ({
 
   store.set(integrationAtom, integration);
 
-  const { result } = renderHook(() => useSettingsFormAi(), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <Provider store={store}>
-        <ToastProvider>
-          <SettingsFormAiComponentInstanceContext.Provider
-            value={{ instanceId }}
-          >
-            {children}
-          </SettingsFormAiComponentInstanceContext.Provider>
-        </ToastProvider>
-      </Provider>
-    ),
-  });
+  const { result } = renderHook(
+    () => useSettingsFormAi({ onAnswered: jest.fn() }),
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <Provider store={store}>
+          <ToastProvider>
+            <SettingsFormAiComponentInstanceContext.Provider
+              value={{ instanceId }}
+            >
+              {children}
+            </SettingsFormAiComponentInstanceContext.Provider>
+          </ToastProvider>
+        </Provider>
+      ),
+    },
+  );
 
   return {
     result,
@@ -221,6 +234,21 @@ describe('useSettingsFormAi', () => {
     expect(onUpdate).not.toHaveBeenCalled();
     expect(result.current.isRunning).toBe(false);
     expect(result.current.reply).toMatchObject({ isStopped: true });
+  });
+
+  it('should ask Apollo not to resend a run the server already registered', async () => {
+    startRun();
+    const { result } = renderSettingsFormAi({
+      integration: buildIntegration({
+        values: { expression: 'a', message: 'm' },
+      }),
+    });
+
+    await sendMessage({ result, text: 'Require an amount' });
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({ context: { skipRetry: true } }),
+    );
   });
 
   it('should show the error of a failed run and free the input', async () => {

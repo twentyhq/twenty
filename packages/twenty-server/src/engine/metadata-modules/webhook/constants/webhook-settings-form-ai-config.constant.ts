@@ -1,7 +1,6 @@
 import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
 
 export const WEBHOOK_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
-  registryToolCategories: [],
   registryToolNames: [],
   instructions: `The form defines a webhook: a POST request the workspace sends to a URL each time one of the chosen events happens.
 

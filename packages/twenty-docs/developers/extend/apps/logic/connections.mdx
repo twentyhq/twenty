@@ -26,7 +26,6 @@ export default defineConnectionProvider({
   universalIdentifier: '9c7d1f5e-6a0b-4d44-be0c-3f8b5a9d4e6f',
   name: 'linear',
   displayName: 'Linear',
-  icon: 'IconBrandLinear',
   // Optional: a logo bundled in your app's public/ folder, shown on the
   // "Connect with" row.
   logo: 'public/linear-logomark.svg',
@@ -576,7 +575,7 @@ await reportConnectionAuthFailure({
 
 This sets `authFailedAt` and the optional reason on the connection. The settings row flips to **Reconnect needed** with a Reconnect button, the connection detail page shows the reason, and `getConnection` starts throwing `AppConnectionAuthFailedError` for that row. The flag and reason clear automatically when the user reconnects. A `reason` longer than 1000 characters is rejected, so truncate provider payloads before passing them.
 
-Only report failures that a reconnect would actually fix (an `invalid_auth`-class rejection from the provider), never transient network errors. An app can only report its own connections, and a request user can only report their own personal credentials.
+Only report failures that a reconnect would actually fix (an `invalid_auth`-class rejection from the provider), never transient network errors. An app can only report its own connections. The helper sends the application's own token, without a user: a token bound to a user is refused, even for that user's personal connection.
 
 The mutation behind this helper ships with Twenty 2.40.0, so calling it against an older server fails. If your app uses it, declare the dependency in your `package.json`: `"engines": { "twenty": ">=2.40.0" }`.
 

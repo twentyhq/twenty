@@ -57,4 +57,67 @@ describe('createAgentWaitTools', () => {
       secondExecutionTools.wait_for_duration.execute({ durationInMinutes: 5 }),
     ).resolves.toMatchObject({ result: { status: 'pending' } });
   });
+
+  describe('run_agent', () => {
+    const buildDelegation = (
+      startRun = jest
+        .fn()
+        .mockResolvedValue({ runId: 'run-id', threadId: 'thread-id' }),
+    ) => ({
+      agents: [{ id: 'agent-id', label: 'Researcher', description: null }],
+      startRun,
+    });
+
+    it('is only offered to a run that can delegate', () => {
+      expect(createAgentWaitTools()).not.toHaveProperty('run_agent');
+      expect(
+        createAgentWaitTools({ delegation: buildDelegation() }),
+      ).toHaveProperty('run_agent');
+    });
+
+    it('waits on the run it started, as the one wait of its execution', async () => {
+      const delegation = buildDelegation();
+      const tools = createAgentWaitTools({ delegation });
+
+      await expect(
+        tools.run_agent?.execute({ agentId: 'agent-id', input: 'Research' }),
+      ).resolves.toMatchObject({
+        result: { status: 'pending', wait: { type: 'RUN', runId: 'run-id' } },
+      });
+      await expect(
+        tools.run_agent?.execute({ agentId: 'agent-id', input: 'Again' }),
+      ).resolves.toMatchObject({ success: false });
+      expect(delegation.startRun).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses an agent the run was not offered, without starting anything', async () => {
+      const delegation = buildDelegation();
+
+      await expect(
+        createAgentWaitTools({ delegation }).run_agent?.execute({
+          agentId: 'another-agent',
+          input: 'Research',
+        }),
+      ).resolves.toMatchObject({ success: false });
+      expect(delegation.startRun).not.toHaveBeenCalled();
+    });
+
+    it('reports a run that could not start and leaves the execution free to wait', async () => {
+      const tools = createAgentWaitTools({
+        delegation: buildDelegation(
+          jest.fn().mockRejectedValue(new Error('queue down')),
+        ),
+      });
+
+      await expect(
+        tools.run_agent?.execute({ agentId: 'agent-id', input: 'Research' }),
+      ).resolves.toMatchObject({
+        success: false,
+        error: 'The agent could not be started: queue down',
+      });
+      await expect(
+        tools.wait_for_duration.execute({ durationInMinutes: 60 }),
+      ).resolves.toMatchObject({ result: { status: 'pending' } });
+    });
+  });
 });

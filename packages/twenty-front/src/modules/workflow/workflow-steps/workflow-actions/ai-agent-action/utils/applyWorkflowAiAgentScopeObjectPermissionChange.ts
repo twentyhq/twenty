@@ -1,11 +1,8 @@
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { type AiRunScope } from 'twenty-shared/ai';
 import {
-  type AiRunScope,
-  type AiRunScopeObjectPermission,
-} from 'twenty-shared/ai';
-import {
-  OBJECT_PERMISSION_ACTIONS,
-  ROLE_LEVEL_FLAG_BY_OBJECT_PERMISSION_ACTION,
+  type ObjectRecordsPermissionsGrant,
+  RECORDS_PERMISSION_ACTIONS,
 } from 'twenty-shared/application';
 import { isDefined, removePropertiesFromRecord } from 'twenty-shared/utils';
 
@@ -14,61 +11,56 @@ import { isDefined, removePropertiesFromRecord } from 'twenty-shared/utils';
 export const applyWorkflowAiAgentScopeObjectPermissionChange = ({
   scope = {},
   objectUniversalIdentifier,
-  permissionKey,
+  operation,
   isGranted,
 }: {
   scope: AiRunScope | undefined;
   objectUniversalIdentifier: string | null;
-  permissionKey: SettingsRoleObjectPermissionKey;
+  operation: SettingsRoleObjectPermissionKey;
   isGranted: boolean;
 }): AiRunScope => {
   const removedActions =
-    permissionKey === 'canReadObjectRecords'
-      ? [...OBJECT_PERMISSION_ACTIONS]
-      : [permissionKey];
+    operation === 'canReadAllRecords'
+      ? [...RECORDS_PERMISSION_ACTIONS]
+      : [operation];
+  const recordsPermissions = scope.recordsPermissions ?? {};
 
   if (!isDefined(objectUniversalIdentifier)) {
-    if (!isGranted) {
-      return removePropertiesFromRecord(
-        scope,
-        removedActions.map(
-          (action) => ROLE_LEVEL_FLAG_BY_OBJECT_PERMISSION_ACTION[action],
-        ),
-      );
-    }
-
     return {
       ...scope,
-      [ROLE_LEVEL_FLAG_BY_OBJECT_PERMISSION_ACTION[permissionKey]]: true,
-      canReadAllObjectRecords: true,
+      recordsPermissions: isGranted
+        ? {
+            ...recordsPermissions,
+            [operation]: true,
+            canReadAllRecords: true,
+          }
+        : removePropertiesFromRecord(recordsPermissions, removedActions),
     };
   }
 
-  const otherObjectPermissions = (scope.objectPermissions ?? []).filter(
-    (objectPermission) =>
-      objectPermission.objectUniversalIdentifier !== objectUniversalIdentifier,
+  const objects = recordsPermissions.objects ?? [];
+  const otherObjects = objects.filter(
+    (object) => object.objectUniversalIdentifier !== objectUniversalIdentifier,
   );
-  const existingObjectPermission = scope.objectPermissions?.find(
-    (objectPermission) =>
-      objectPermission.objectUniversalIdentifier === objectUniversalIdentifier,
+  const existingObject = objects.find(
+    (object) => object.objectUniversalIdentifier === objectUniversalIdentifier,
   ) ?? { objectUniversalIdentifier };
 
-  const changedObjectPermission: AiRunScopeObjectPermission = isGranted
-    ? {
-        ...existingObjectPermission,
-        [permissionKey]: true,
-        canReadObjectRecords: true,
-      }
-    : removePropertiesFromRecord(existingObjectPermission, removedActions);
+  const changedObject: ObjectRecordsPermissionsGrant = isGranted
+    ? { ...existingObject, [operation]: true, canReadAllRecords: true }
+    : removePropertiesFromRecord(existingObject, removedActions);
 
-  const hasRemainingPermission = OBJECT_PERMISSION_ACTIONS.some((action) =>
-    isDefined(changedObjectPermission[action]),
+  const hasRemainingPermission = RECORDS_PERMISSION_ACTIONS.some((action) =>
+    isDefined(changedObject[action]),
   );
 
   return {
     ...scope,
-    objectPermissions: hasRemainingPermission
-      ? [...otherObjectPermissions, changedObjectPermission]
-      : otherObjectPermissions,
+    recordsPermissions: {
+      ...recordsPermissions,
+      objects: hasRemainingPermission
+        ? [...otherObjects, changedObject]
+        : otherObjects,
+    },
   };
 };

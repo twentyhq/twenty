@@ -1,10 +1,9 @@
 import { useSplitPhaseItemsInPrices } from '@/settings/billing/hooks/useSplitPhaseItemsInPrices';
 
 export const useNextInterval = () => {
-  const { splitedPhaseItemsInPrices } = useSplitPhaseItemsInPrices();
+  const { splitPhaseItemsInPrices } = useSplitPhaseItemsInPrices();
 
-  const nextInterval =
-    splitedPhaseItemsInPrices.nextBasePrice?.recurringInterval;
+  const nextInterval = splitPhaseItemsInPrices.nextBasePrice?.recurringInterval;
 
   return { nextInterval };
 };

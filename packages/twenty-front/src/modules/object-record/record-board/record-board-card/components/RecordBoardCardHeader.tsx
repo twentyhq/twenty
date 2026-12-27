@@ -124,6 +124,7 @@ export const RecordBoardCardHeader = () => {
             <Checkbox
               hoverable
               checked={isRecordSelected}
+              aria-label={t`Select card`}
               onClick={(event) => {
                 toggleRecordSelection({
                   recordId,

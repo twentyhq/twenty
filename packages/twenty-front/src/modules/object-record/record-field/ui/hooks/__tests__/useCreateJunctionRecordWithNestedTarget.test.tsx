@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
+import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
 
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { useCreateJunctionRecordWithNestedTarget } from '@/object-record/record-field/ui/hooks/useCreateJunctionRecordWithNestedTarget';
 import { isUsableJunctionConfig } from '@/object-record/record-field/ui/utils/junction/isUsableJunctionConfig';
@@ -19,12 +19,12 @@ import {
   sidePanelNavigationStackState,
   type SidePanelNavigationStackItem,
 } from '@/side-panel/states/sidePanelNavigationStackState';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
+import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
-jest.mock('@/object-metadata/hooks/useObjectMetadataItems');
-jest.mock('@/object-record/hooks/useBuildRecordInputFromRLSPredicates');
 jest.mock('@/object-record/hooks/useCreateOneRecord', () => ({
   useCreateOneRecord: jest.fn(),
 }));
@@ -63,6 +63,40 @@ if (!isUsableJunctionConfig(junctionConfig)) {
   throw new Error('The task target fixture must have a junction relation');
 }
 
+jest.mock(
+  '@/object-metadata/utils/findSingleCreateRowLevelPermissionRule',
+  () => ({
+    findSingleCreateRowLevelPermissionRule: () => ({
+      predicates: [
+        {
+          id: 'assignee',
+          objectMetadataId: taskMetadata.id,
+          fieldMetadataId: getMockFieldMetadataItemOrThrow({
+            objectMetadataItem: taskMetadata,
+            fieldName: 'assignee',
+          }).id,
+          operand: RowLevelPermissionPredicateOperand.IS,
+          workspaceMemberFieldMetadataId: getMockFieldMetadataItemOrThrow({
+            objectMetadataItem:
+              getMockObjectMetadataItemOrThrow('workspaceMember'),
+            fieldName: 'id',
+          }).id,
+        },
+        {
+          id: 'status',
+          objectMetadataId: taskMetadata.id,
+          fieldMetadataId: getMockFieldMetadataItemOrThrow({
+            objectMetadataItem: taskMetadata,
+            fieldName: 'status',
+          }).id,
+          operand: RowLevelPermissionPredicateOperand.IS,
+          value: ['TODO'],
+        },
+      ],
+    }),
+  }),
+);
+
 const mockCreateJunctionRecord = jest.fn(
   async ({ id = '', task }: Partial<ObjectRecord>) => ({
     id,
@@ -73,6 +107,8 @@ const mockCreateJunctionRecord = jest.fn(
 
 const setup = () => {
   const store = createStore();
+  setTestObjectMetadataItemsInMetadataStore(store, objectMetadataItems);
+  store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
   store.set(recordStoreFamilyState.atomFamily('rocket-id'), {
     id: 'rocket-id',
     __typename: 'Rocket',
@@ -122,10 +158,6 @@ const setup = () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  jest.mocked(useObjectMetadataItems).mockReturnValue({ objectMetadataItems });
-  jest.mocked(useBuildRecordInputFromRLSPredicates).mockReturnValue({
-    buildRecordInputFromRLSPredicates: () => ({}),
-  });
   jest.mocked(useCreateOneRecord).mockReturnValue({
     createOneRecord: mockCreateJunctionRecord,
     loading: false,
@@ -161,7 +193,11 @@ it('creates and links a target for each submission, including Create another', a
     ),
   ).toMatchObject({
     objectMetadataId: taskMetadata.id,
-    initialDraftRecord: { title: 'New task' },
+    initialDraftRecord: {
+      title: 'New task',
+      assigneeId: mockedWorkspaceMemberData.id,
+      status: 'TODO',
+    },
   });
 
   const submit = ({

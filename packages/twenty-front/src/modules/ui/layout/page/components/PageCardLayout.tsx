@@ -1,4 +1,5 @@
 import { InformationBannerWrapper } from '@/information-banner/components/InformationBannerWrapper';
+import { PAGE_CARD_FRAME_VARIABLES } from '@/ui/layout/page/constants/PageCardFrameVariables';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
@@ -41,8 +42,19 @@ const StyledMainCardWrapper = styled.div`
 
 const StyledCard = styled.div`
   background: ${themeCssVariables.background.primary};
-  border-left: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: 0;
+  border-color: ${themeCssVariables.border.color.medium};
+  border-end-end-radius: var(${PAGE_CARD_FRAME_VARIABLES.inlineEndRadius}, 0);
+  border-end-start-radius: var(
+    ${PAGE_CARD_FRAME_VARIABLES.inlineStartRadius},
+    0
+  );
+  border-start-end-radius: var(${PAGE_CARD_FRAME_VARIABLES.inlineEndRadius}, 0);
+  border-start-start-radius: var(
+    ${PAGE_CARD_FRAME_VARIABLES.inlineStartRadius},
+    0
+  );
+  border-style: solid;
+  border-width: var(${PAGE_CARD_FRAME_VARIABLES.borderWidth}, 0 0 0 1px);
   box-shadow: ${themeCssVariables.boxShadow.sidebar};
   box-sizing: border-box;
   display: flex;
@@ -53,12 +65,12 @@ const StyledCard = styled.div`
   width: 100%;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
-    border-left: none;
+    border-width: 0;
     box-shadow: none;
   }
 
   @media print {
-    border-left: none;
+    border-width: 0;
     box-shadow: none;
     display: block;
     min-height: auto;

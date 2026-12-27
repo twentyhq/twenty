@@ -17,6 +17,7 @@ const flatWorkflow: FlatWorkflow = {
   isSystem: false,
   isPrivate: false,
   createdByUserWorkspaceId: null,
+  runAs: null,
   navigationMenuItemIds: [],
   navigationMenuItemUniversalIdentifiers: [],
   createdAt: '2026-11-12T00:00:00.000Z',

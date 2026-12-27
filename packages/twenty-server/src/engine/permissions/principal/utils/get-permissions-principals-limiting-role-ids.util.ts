@@ -7,14 +7,19 @@ import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissio
 export const getPermissionsPrincipalsLimitingRoleIds = ({
   mainPrincipal,
   limitingPrincipal,
+  inheritedLimitingRoleIds = [],
   applicationPrincipal,
 }: Pick<
   PermissionsPrincipalsWithRolesContext,
-  'mainPrincipal' | 'limitingPrincipal' | 'applicationPrincipal'
+  | 'mainPrincipal'
+  | 'limitingPrincipal'
+  | 'inheritedLimitingRoleIds'
+  | 'applicationPrincipal'
 >): string[] => [
   ...new Set(
     [
       limitingPrincipal?.roleId,
+      ...inheritedLimitingRoleIds,
       applicationPrincipal.type === 'customApplication' ||
       !isDefined(applicationPrincipal.roleId) ||
       mainPrincipal.roleIds.includes(applicationPrincipal.roleId)

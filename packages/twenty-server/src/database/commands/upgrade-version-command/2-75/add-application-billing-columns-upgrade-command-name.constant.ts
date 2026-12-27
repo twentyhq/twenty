@@ -1,0 +1,2 @@
+export const ADD_APPLICATION_BILLING_COLUMNS_UPGRADE_COMMAND_NAME =
+  '2.75.0_AddApplicationBillingColumnsFastInstanceCommand_1797859652981';

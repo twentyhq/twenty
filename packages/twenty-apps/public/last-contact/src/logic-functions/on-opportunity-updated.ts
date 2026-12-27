@@ -1,6 +1,7 @@
 import {
   defineLogicFunction,
   type ObjectRecordUpdateEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
 import { CoreApiClient } from 'twenty-client-sdk/core';
@@ -37,15 +38,21 @@ const handler = async (
   ]);
 };
 
+const OPPORTUNITY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity;
+
 export default defineLogicFunction({
   universalIdentifier: OPPORTUNITY_UPDATED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'on-opportunity-updated',
   description:
     "Recomputes an opportunity's last contact from its point of contact when the point of contact changes.",
   timeoutSeconds: BATCH_HANDLER_TIMEOUT_SECONDS,
-  databaseEventTriggerSettings: {
-    eventName: 'opportunity.updated',
-    updatedFields: ['pointOfContactId'],
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      OPPORTUNITY.fields.pointOfContact.universalIdentifier,
+    ],
     batchMode: true,
   },
   handler,

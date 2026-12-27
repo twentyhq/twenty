@@ -305,6 +305,22 @@ ${mapObjectMetadataToGraphQLQuery({
 }`);
   }
 
+  if (fieldType === FieldMetadataType.AVATAR) {
+    return doNotTranslate(`${gqlField}
+{
+  iconName
+  iconColor
+  emoji
+  backgroundColor
+  files {
+    fileId
+    label
+    extension
+    url
+  }
+}`);
+  }
+
   if (fieldType === FieldMetadataType.ADDRESS) {
     return doNotTranslate(`${gqlField}
 {
