@@ -4079,6 +4079,7 @@ msgstr "所有原因"
 
 #. js-lingui-id: RQWvR0
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
+#: src/modules/object-core/agents/components/SidePanelCoreAgentRecordAccessSection.tsx
 msgid "all records"
 msgstr "所有記錄"
 
@@ -10962,7 +10963,6 @@ msgstr "刪除"
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
-#: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/object-record/record-field-list/record-detail-section/relation/components/RecordDetailRelationRecordsListItem.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
@@ -11039,7 +11039,7 @@ msgid "Delete {numberOfCoreWorkflows} workflows?"
 msgstr "刪除 {numberOfCoreWorkflows} 個工作流程？"
 
 #. js-lingui-id: 2nRIIp
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions.ts
+#: src/modules/settings/roles/role-permissions/object-overrides/utils/getOperationLabel.ts
 msgid "Delete {objectLabel}"
 msgstr "刪除 {objectLabel}"
 
@@ -11136,11 +11136,6 @@ msgstr "刪除代理"
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Delete all {selectedRecordCount}"
 msgstr "刪除所有 {selectedRecordCount}"
-
-#. js-lingui-id: k2+blJ
-#: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
-msgid "Delete all records"
-msgstr "刪除所有紀錄"
 
 #. js-lingui-id: hGfWDm
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -11593,20 +11588,14 @@ msgid "destroy"
 msgstr "銷毀"
 
 #. js-lingui-id: 2xxBws
-#: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
 msgid "Destroy"
 msgstr "銷毀"
 
 #. js-lingui-id: vI0W/N
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions.ts
+#: src/modules/settings/roles/role-permissions/object-overrides/utils/getOperationLabel.ts
 msgid "Destroy {objectLabel}"
 msgstr "銷毀 {objectLabel}"
-
-#. js-lingui-id: ud791S
-#: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
-msgid "Destroy all records"
-msgstr "銷毀所有紀錄"
 
 #. js-lingui-id: LhvVfx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
@@ -12403,7 +12392,6 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
-#: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
 #: src/modules/object-record/record-group/hooks/useRecordGroupActions.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -12428,7 +12416,7 @@ msgid "Edit {label}, {description}"
 msgstr "編輯 {label}，{description}"
 
 #. js-lingui-id: fGxkii
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions.ts
+#: src/modules/settings/roles/role-permissions/object-overrides/utils/getOperationLabel.ts
 msgid "Edit {objectLabel}"
 msgstr "編輯 {objectLabel}"
 
@@ -12450,11 +12438,6 @@ msgstr "編輯帳戶"
 #: src/modules/layout-customization/hooks/useEnterLayoutCustomizationMode.ts
 msgid "Edit actions"
 msgstr "編輯動作"
-
-#. js-lingui-id: Q0ytOP
-#: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
-msgid "Edit all records"
-msgstr "編輯所有紀錄"
 
 #. js-lingui-id: QM4RhQ
 #: src/modules/side-panel/hooks/useOpenEditColumnInSidePanel.ts
@@ -27291,7 +27274,6 @@ msgstr "移除覆寫"
 
 #. js-lingui-id: cp/fZQ
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsGrantRow.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsPermissionRow.tsx
 msgid "Remove permission"
 msgstr "移除權限"
 
@@ -29191,13 +29173,12 @@ msgid "Security"
 msgstr "安全"
 
 #. js-lingui-id: h+8V38
-#: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
 msgid "See"
 msgstr "查看"
 
 #. js-lingui-id: rJnbMG
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions.ts
+#: src/modules/settings/roles/role-permissions/object-overrides/utils/getOperationLabel.ts
 msgid "See {objectLabel}"
 msgstr "查看{objectLabel}"
 
@@ -29215,11 +29196,6 @@ msgstr "查看與此行事曆活動連結的所有通話錄音"
 #: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
 msgid "See all call recordings linked to this call"
 msgstr "查看連結至此通話的所有通話錄音"
-
-#. js-lingui-id: B5odfQ
-#: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
-msgid "See all records"
-msgstr "查看所有紀錄"
 
 #. js-lingui-id: 3o+CgI
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationShareLinkButtons.tsx

@@ -1,5 +1,5 @@
+import { PermissionIcon } from '@/settings/roles/role-permissions/object-overrides/components/PermissionIcon';
 import { WorkflowAiAgentPermissionsGrantRow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsGrantRow';
-import { WorkflowAiAgentPermissionsPermissionRow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsPermissionRow';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { IconSettings } from 'twenty-ui/icon';
@@ -7,20 +7,17 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 
 const meta = {
   title: 'Modules/Workflow/Actions/AiAgentPermissionRows',
-  component: WorkflowAiAgentPermissionsPermissionRow,
+  component: WorkflowAiAgentPermissionsGrantRow,
   decorators: [ComponentDecorator],
   args: {
-    permission: {
-      key: 'canReadAllRecords',
-      iconPermission: 'canReadObjectRecords',
-      label: 'Read records',
-    },
+    label: 'Read records',
+    startIcon: <PermissionIcon operation="canReadAllRecords" />,
     isEnabled: false,
     readonly: false,
     onAdd: fn(),
     onDelete: fn(),
   },
-} satisfies Meta<typeof WorkflowAiAgentPermissionsPermissionRow>;
+} satisfies Meta<typeof WorkflowAiAgentPermissionsGrantRow>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -28,8 +25,9 @@ type Story = StoryObj<typeof meta>;
 export const ActionOwnership: Story = {
   render: (args) => (
     <>
-      <WorkflowAiAgentPermissionsPermissionRow
-        permission={args.permission}
+      <WorkflowAiAgentPermissionsGrantRow
+        label={args.label}
+        startIcon={args.startIcon}
         isEnabled={false}
         readonly={false}
         onAdd={args.onAdd}

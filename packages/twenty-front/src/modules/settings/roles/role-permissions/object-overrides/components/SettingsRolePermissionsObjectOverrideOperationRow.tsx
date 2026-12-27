@@ -82,10 +82,9 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
     SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation];
 
   const isReadOrUpdateOperation =
-    operation === 'canReadObjectRecords' ||
-    operation === 'canUpdateObjectRecords';
+    operation === 'canReadAllRecords' || operation === 'canUpdateAllRecords';
   const fieldsSelectMode: SettingsRoleFieldsSelectMode =
-    operation === 'canReadObjectRecords' ? 'read' : 'update';
+    operation === 'canReadAllRecords' ? 'read' : 'update';
   const { fieldMetadataItems, lockedReasonByFieldId } =
     getObjectFieldsSelectState({
       objectMetadataItem,

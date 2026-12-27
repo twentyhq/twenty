@@ -1,8 +1,8 @@
+import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { type AiRunScope } from 'twenty-shared/ai';
 import {
   type ObjectRecordsPermissionsGrant,
   RECORDS_PERMISSION_ACTIONS,
-  type RecordsPermissionAction,
 } from 'twenty-shared/application';
 import { isDefined, removePropertiesFromRecord } from 'twenty-shared/utils';
 
@@ -11,18 +11,18 @@ import { isDefined, removePropertiesFromRecord } from 'twenty-shared/utils';
 export const applyWorkflowAiAgentScopeObjectPermissionChange = ({
   scope = {},
   objectUniversalIdentifier,
-  permissionKey,
+  operation,
   isGranted,
 }: {
   scope: AiRunScope | undefined;
   objectUniversalIdentifier: string | null;
-  permissionKey: RecordsPermissionAction;
+  operation: SettingsRoleObjectPermissionKey;
   isGranted: boolean;
 }): AiRunScope => {
   const removedActions =
-    permissionKey === 'canReadAllRecords'
+    operation === 'canReadAllRecords'
       ? [...RECORDS_PERMISSION_ACTIONS]
-      : [permissionKey];
+      : [operation];
   const recordsPermissions = scope.recordsPermissions ?? {};
 
   if (!isDefined(objectUniversalIdentifier)) {
@@ -31,7 +31,7 @@ export const applyWorkflowAiAgentScopeObjectPermissionChange = ({
       recordsPermissions: isGranted
         ? {
             ...recordsPermissions,
-            [permissionKey]: true,
+            [operation]: true,
             canReadAllRecords: true,
           }
         : removePropertiesFromRecord(recordsPermissions, removedActions),
@@ -47,7 +47,7 @@ export const applyWorkflowAiAgentScopeObjectPermissionChange = ({
   ) ?? { objectUniversalIdentifier };
 
   const changedObject: ObjectRecordsPermissionsGrant = isGranted
-    ? { ...existingObject, [permissionKey]: true, canReadAllRecords: true }
+    ? { ...existingObject, [operation]: true, canReadAllRecords: true }
     : removePropertiesFromRecord(existingObject, removedActions);
 
   const hasRemainingPermission = RECORDS_PERMISSION_ACTIONS.some((action) =>

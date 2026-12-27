@@ -1,53 +1,40 @@
+import { PermissionIcon } from '@/settings/roles/role-permissions/object-overrides/components/PermissionIcon';
+import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { getOperationLabel } from '@/settings/roles/role-permissions/object-overrides/utils/getOperationLabel';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
-import { type WorkflowAiAgentCrudPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions';
-import { type WorkflowAiAgentObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermissionChange';
 import { type WorkflowAiAgentObjectPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermission';
-import { WorkflowAiAgentPermissionsPermissionRow } from './WorkflowAiAgentPermissionsPermissionRow';
 import { useLingui } from '@lingui/react/macro';
+import { WorkflowAiAgentPermissionsGrantRow } from './WorkflowAiAgentPermissionsGrantRow';
 
 type WorkflowAiAgentPermissionsCrudListProps = {
-  permissions: (Pick<
-    WorkflowAiAgentCrudPermission,
-    'key' | 'iconPermission'
-  > & {
-    label: string;
-  })[];
+  operations: SettingsRoleObjectPermissionKey[];
+  objectLabel: string;
   objectPermissions?: WorkflowAiAgentObjectPermission;
   readonly: boolean;
-  onAddPermission?: (change: WorkflowAiAgentObjectPermissionChange) => void;
-  objectMetadataId: string;
+  onAddOperation: (operation: SettingsRoleObjectPermissionKey) => void;
 };
 
 export const WorkflowAiAgentPermissionsCrudList = ({
-  permissions,
+  operations,
+  objectLabel,
   objectPermissions,
   readonly,
-  onAddPermission,
-  objectMetadataId,
+  onAddOperation,
 }: WorkflowAiAgentPermissionsCrudListProps) => {
   const { t } = useLingui();
+
   return (
     <SidePanelGroup heading={t`CRUD`}>
-      {permissions.map((permission) => {
-        const isEnabled = objectPermissions?.[permission.key] ?? false;
-
-        return (
-          <WorkflowAiAgentPermissionsPermissionRow
-            key={permission.key}
-            permission={permission}
-            isEnabled={isEnabled}
-            readonly={readonly}
-            shouldShowDeleteButton={false}
-            alwaysShowGranted={true}
-            onAdd={() =>
-              onAddPermission?.({
-                objectMetadataId,
-                permissionKey: permission.key,
-              })
-            }
-          />
-        );
-      })}
+      {operations.map((operation) => (
+        <WorkflowAiAgentPermissionsGrantRow
+          key={operation}
+          label={getOperationLabel({ operation, objectLabel })}
+          startIcon={<PermissionIcon operation={operation} />}
+          isEnabled={objectPermissions?.[operation] ?? false}
+          readonly={readonly}
+          onAdd={() => onAddOperation(operation)}
+        />
+      ))}
     </SidePanelGroup>
   );
 };

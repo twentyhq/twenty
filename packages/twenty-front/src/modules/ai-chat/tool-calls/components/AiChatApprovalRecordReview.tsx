@@ -1,17 +1,15 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalRecordReviewCellValue } from '@/ai-chat/tool-calls/components/AiChatApprovalRecordReviewCellValue';
-import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
 import { type AiChatApprovalReviewCell } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCell';
 import { type AiChatApprovalReviewColumn } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewColumn';
 import { type AiChatApprovalReviewRecord } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewRecord';
 
 const APPROVAL_REVIEW_ROW_HEIGHT = 32;
-const APPROVAL_REVIEW_STATUS_COLUMN_WIDTH = 140;
 const APPROVAL_REVIEW_SELECTION_WIDTH = 16;
 
 const StyledTableViewport = styled.div`
@@ -137,10 +135,10 @@ export const AiChatApprovalRecordReview = ({
     hasRecords && visibleSelectedRecordIds.length === records.length;
   const areSomeRecordsSelected =
     isNonEmptyArray(visibleSelectedRecordIds) && !areAllRecordsSelected;
-  const hasRecordStatuses = records.some(({ status }) => isDefined(status));
-  const minimumWidth =
-    columns.reduce((width, column) => width + column.width, 0) +
-    (hasRecordStatuses ? APPROVAL_REVIEW_STATUS_COLUMN_WIDTH : 0);
+  const minimumWidth = columns.reduce(
+    (width, column) => width + column.width,
+    0,
+  );
   const isReadOnly = disabled || operation === 'delete';
 
   const handleRecordSelectionChange = ({
@@ -170,9 +168,6 @@ export const AiChatApprovalRecordReview = ({
           {columns.map((column) => (
             <StyledColumn key={column.id} columnWidth={column.width} />
           ))}
-          {hasRecordStatuses && (
-            <StyledColumn columnWidth={APPROVAL_REVIEW_STATUS_COLUMN_WIDTH} />
-          )}
         </colgroup>
         <thead>
           <tr>
@@ -201,11 +196,6 @@ export const AiChatApprovalRecordReview = ({
                 </StyledCellContent>
               </StyledHeaderCell>
             ))}
-            {hasRecordStatuses && (
-              <StyledHeaderCell scope="col">
-                <StyledCellContent>{t`Status`}</StyledCellContent>
-              </StyledHeaderCell>
-            )}
           </tr>
         </thead>
         <tbody>
@@ -242,22 +232,11 @@ export const AiChatApprovalRecordReview = ({
                   </StyledCell>
                 );
               })}
-              {hasRecordStatuses && (
-                <StyledCell>
-                  <StyledCellContent>
-                    {isDefined(record.status) && (
-                      <AiChatApprovalOutcome status={record.status} />
-                    )}
-                  </StyledCellContent>
-                </StyledCell>
-              )}
             </StyledRecordRow>
           ))}
           {!hasRecords && (
             <tr>
-              <StyledEmptyCell
-                colSpan={columns.length + Number(hasRecordStatuses)}
-              >
+              <StyledEmptyCell colSpan={columns.length}>
                 {t`No records to review`}
               </StyledEmptyCell>
             </tr>

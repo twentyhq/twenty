@@ -1,4 +1,5 @@
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
+import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { workflowAiAgentPermissionsIsAddingPermissionState } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/states/workflowAiAgentPermissionsIsAddingPermissionState';
 import { workflowAiAgentPermissionsIsSystemObjectsListOpenState } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/states/workflowAiAgentPermissionsIsSystemObjectsListOpenState';
@@ -6,7 +7,6 @@ import { workflowAiAgentPermissionsSelectedObjectIdState } from '@/workflow/work
 import { type WorkflowAiAgentObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermissionChange';
 import { applyWorkflowAiAgentScopeApplicationChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeApplicationChange';
 import { applyWorkflowAiAgentScopeObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeObjectPermissionChange';
-import { applyWorkflowAiAgentScopePermissionFlagChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChange';
 import { isUndefined } from '@sniptt/guards';
 import { type AiRunScope } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -38,7 +38,7 @@ export const useWorkflowAiAgentScopePermissionActions = ({
   };
 
   const changeObjectPermission = (
-    { objectMetadataId, permissionKey }: WorkflowAiAgentObjectPermissionChange,
+    { objectMetadataId, operation }: WorkflowAiAgentObjectPermissionChange,
     isGranted: boolean,
   ) => {
     const objectUniversalIdentifier = isDefined(objectMetadataId)
@@ -54,7 +54,7 @@ export const useWorkflowAiAgentScopePermissionActions = ({
       applyWorkflowAiAgentScopeObjectPermissionChange({
         scope,
         objectUniversalIdentifier,
-        permissionKey,
+        operation,
         isGranted,
       }),
     );
@@ -65,10 +65,12 @@ export const useWorkflowAiAgentScopePermissionActions = ({
     isGranted: boolean,
   ) =>
     onScopeChange(
-      applyWorkflowAiAgentScopePermissionFlagChange({
-        scope,
-        permissionFlagUniversalIdentifier,
-        isGranted,
+      getRoleWithPermissionFlags({
+        role: scope ?? {},
+        changeableUniversalIdentifiers: [permissionFlagUniversalIdentifier],
+        grantedUniversalIdentifiers: isGranted
+          ? [permissionFlagUniversalIdentifier]
+          : [],
       }),
     );
 

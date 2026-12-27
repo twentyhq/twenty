@@ -5,14 +5,10 @@ import {
 } from 'twenty-shared/application';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SETTINGS_ROLE_RECORDS_GRANT_KEY_BY_OPERATION } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleRecordsGrantKeyByOperation';
+import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
 import { getRoleWithDefaultAdvancedObjectPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithDefaultAdvancedObjectPermissions';
 import { getRulePredicates } from '@/settings/roles/role-permissions/object-overrides/utils/getRulePredicates';
-
-const RECORDS_GRANT_KEYS = Object.values(
-  SETTINGS_ROLE_RECORDS_GRANT_KEY_BY_OPERATION,
-);
 
 const serializeFieldRestrictions = ({
   unreadableFields = [],
@@ -56,7 +52,9 @@ const serializeObject = (objectReference: {
   const object = getObjectRecordsPermissions(objectReference);
 
   return JSON.stringify([
-    RECORDS_GRANT_KEYS.map((grantKey) => object?.[grantKey] ?? null),
+    SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.map(
+      (operation) => object?.[operation] ?? null,
+    ),
     serializeFieldRestrictions(object),
     (object?.rowLevelRecordsPermissions ?? []).map(serializeRule).toSorted(),
   ]);
