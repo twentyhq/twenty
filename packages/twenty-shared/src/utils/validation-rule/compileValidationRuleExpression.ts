@@ -6,11 +6,20 @@ import { evaluateValidationRuleExpression } from '@/utils/validation-rule/evalua
 export const compileValidationRuleExpression = ({
   expression,
   fields,
+  variableRootNames,
+  shouldAllowPreviousRelationId,
 }: {
   expression: string;
   fields: ExpressionFieldDescriptor[];
+  variableRootNames?: string[];
+  shouldAllowPreviousRelationId?: boolean;
 }): ExpressionCompilationResult => {
-  const compilation = compileExpression({ expression, fields });
+  const compilation = compileExpression({
+    expression,
+    fields,
+    variableRootNames,
+    shouldAllowPreviousRelationId,
+  });
 
   if (!compilation.isValid) {
     return compilation;

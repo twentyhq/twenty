@@ -415,4 +415,21 @@ describe('compileFormulaFieldToSql', () => {
       }),
     ).toEqual({ isValid: false, errorMessage: 'This formula is too complex' });
   });
+
+  it.each([
+    ['jsonIncludes(name, "pro")', 'jsonIncludes'],
+    ['looseEquals(price, "5")', 'looseEquals'],
+    [
+      'isInRelativeDateRange(dueDate, "THIS", 1, "WEEK", "SUNDAY")',
+      'isInRelativeDateRange with a first day of the week',
+    ],
+  ])(
+    'should refuse %s, which SQL cannot compute alike',
+    (expression, usage) => {
+      expect(compile({ type: FieldMetadataType.BOOLEAN, expression })).toEqual({
+        isValid: false,
+        errorMessage: `${usage} cannot be used in a formula`,
+      });
+    },
+  );
 });

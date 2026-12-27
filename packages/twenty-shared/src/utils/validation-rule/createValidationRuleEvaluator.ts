@@ -1,6 +1,7 @@
 import { type ValidationRuleEvaluationResult } from '@/types/ValidationRuleEvaluationResult';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { createExpressionEvaluator } from '@/utils/expression/createExpressionEvaluator';
+import { toValidationRuleEvaluationResult } from '@/utils/validation-rule/toValidationRuleEvaluationResult';
 
 type ValidationRuleEvaluator = (params: {
   record: Record<string, unknown>;
@@ -17,21 +18,6 @@ export const createValidationRuleEvaluator = ({
 }): ValidationRuleEvaluator => {
   const evaluateExpression = createExpressionEvaluator({ expression, fields });
 
-  return (params) => {
-    const evaluation = evaluateExpression(params);
-
-    if (evaluation.status === 'errored') {
-      return evaluation;
-    }
-
-    if (typeof evaluation.value !== 'boolean') {
-      return {
-        status: 'errored',
-        errorMessage: 'Expression did not return true or false',
-        errorCode: 'NON_BOOLEAN_RESULT',
-      };
-    }
-
-    return evaluation.value ? { status: 'passed' } : { status: 'failed' };
-  };
+  return (params) =>
+    toValidationRuleEvaluationResult(evaluateExpression(params));
 };
