@@ -22,6 +22,7 @@ import {
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
+import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'src/engine/workspace-event-emitter/constants/database-event-trigger-condition-compile-options.constant';
 import { type DatabaseEventConditionRelation } from 'src/engine/workspace-event-emitter/types/database-event-condition-relation.type';
 import { type FindDatabaseEventRelatedRecords } from 'src/engine/workspace-event-emitter/types/find-database-event-related-records.type';
 import { filterEventsByUpdatedFields } from 'src/engine/workspace-event-emitter/utils/filter-events-by-updated-fields.util';
@@ -143,8 +144,6 @@ type ConditionEvaluator = {
   }) => ValidationRuleEvaluationResult;
 };
 
-const CONDITION_VARIABLE_ROOT_NAMES = [EXPRESSION_EVENT_VARIABLE_NAME];
-
 const buildTreeConditionEvaluator = ({
   conditionTree,
   fields,
@@ -167,7 +166,8 @@ const buildTreeConditionEvaluator = ({
   const evaluate = createValidationRuleExpressionNodeEvaluator({
     node,
     fields,
-    variableRootNames: CONDITION_VARIABLE_ROOT_NAMES,
+    variableRootNames:
+      DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS.variableRootNames,
   });
 
   return {
@@ -175,8 +175,7 @@ const buildTreeConditionEvaluator = ({
     compilation: compileValidationRuleExpressionNode({
       node,
       fields,
-      variableRootNames: CONDITION_VARIABLE_ROOT_NAMES,
-      shouldAllowPreviousRelationId: true,
+      ...DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS,
     }),
     evaluate: ({ event, ...records }) =>
       evaluate({
