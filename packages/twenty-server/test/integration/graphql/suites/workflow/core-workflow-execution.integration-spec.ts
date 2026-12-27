@@ -1417,7 +1417,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       const response = await answer({ threadId });
 
       expect(response.body.errors).toBeUndefined();
-      expect(response.body.data.answerToolCall).toBe(true);
+      expect(response.body.data.answerToolCall.streamId).toBeNull();
 
       const run = await waitForRun(runId, 'COMPLETED');
 

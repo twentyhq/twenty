@@ -107,7 +107,6 @@ export class ToolCallAnswerService {
       );
     }
 
-    // the suspended run, or the caller such as a workflow step, that waits on the call
     const wakeUp = await this.pendingWakeUpService.findAnswerWakeUp({
       workspaceId,
       threadId,
@@ -471,7 +470,10 @@ export class ToolCallAnswerService {
     userWorkspaceId,
     workspaceMemberId,
     workspace,
-  }: AnswerToolCallArgs & { messageId: string }): Promise<string | null> {
+  }: Pick<
+    AnswerToolCallArgs,
+    'threadId' | 'userWorkspaceId' | 'workspaceMemberId' | 'workspace'
+  > & { messageId: string }): Promise<string | null> {
     await this.assertHasSettingPermission({
       setting: PermissionFlagType.AI,
       userWorkspaceId,

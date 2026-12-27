@@ -31,7 +31,6 @@ type InboxMemberConversation = z.infer<
   typeof inboxMemberConversationCallerRefSchema
 >;
 
-// A paused turn goes on with the rights its member holds by then; its reply is its outcome
 @Injectable()
 export class InboxMemberConversationCallerService
   implements AgentRunCallerHandler, OnModuleInit

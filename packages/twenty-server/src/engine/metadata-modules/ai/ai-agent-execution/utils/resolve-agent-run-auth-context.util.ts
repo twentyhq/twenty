@@ -11,7 +11,6 @@ export const resolveAgentRunAuthContext = ({
   persona: ResolvedAgentRunPersona;
   authContext: WorkspaceAuthContext | undefined;
 }): WorkspaceAuthContext | undefined => {
-  // the assistant acts as the member it answers
   if (persona.type === 'assistant') {
     return authContext;
   }

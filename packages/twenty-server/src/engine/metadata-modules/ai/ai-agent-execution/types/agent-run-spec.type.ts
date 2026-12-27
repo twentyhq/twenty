@@ -16,7 +16,6 @@ export type AgentRunPersonaSpec =
       assistant: { modelId: string | null };
     };
 
-// an agent or an inline configuration, whose turns the engine builds itself
 export type ConfiguredAgentRunPersonaSpec = Exclude<
   AgentRunPersonaSpec,
   { assistant: object }
