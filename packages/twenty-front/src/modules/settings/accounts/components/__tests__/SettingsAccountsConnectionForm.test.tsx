@@ -8,7 +8,10 @@ import { type AccountType } from 'twenty-shared/constants';
 
 import { SettingsAccountsConnectionForm } from '@/settings/accounts/components/SettingsAccountsConnectionForm';
 import { PASSWORD_MANAGER_IGNORE_ATTRIBUTES } from '@/ui/input/constants/PasswordManagerIgnoreAttributes';
-import { type ConnectionFormData } from '@/settings/accounts/hooks/useImapSmtpCaldavConnectionForm';
+import {
+  type ConnectionFormData,
+  type ConnectionFormValues,
+} from '@/settings/accounts/hooks/useImapSmtpCaldavConnectionForm';
 
 type ConnectionFormWrapperProps = {
   existingProtocols?: AccountType[];
@@ -17,7 +20,11 @@ type ConnectionFormWrapperProps = {
 const ConnectionFormWrapper = ({
   existingProtocols,
 }: ConnectionFormWrapperProps) => {
-  const { control } = useForm<ConnectionFormData>({
+  const { control } = useForm<
+    ConnectionFormValues,
+    unknown,
+    ConnectionFormData
+  >({
     defaultValues: {
       IMAP: { host: '', port: 993 },
       SMTP: { host: '', port: 587 },
