@@ -55,6 +55,7 @@ export { EXCLUDED_FIELD_NAMES_FROM_AGENT_TOOL_SCHEMA } from './ExcludedFieldName
 export { EXPRESSION_DATE_PARTS } from './ExpressionDateParts';
 export { EXPRESSION_DATE_UNITS } from './ExpressionDateUnits';
 export { EXPRESSION_EMPTINESS_SUBFIELDS_BY_COMPOSITE_TYPE } from './ExpressionEmptinessSubfieldsByCompositeType';
+export { EXPRESSION_EVENT_VARIABLE_NAME } from './ExpressionEventVariableName';
 export { EXPRESSION_FUNCTIONS } from './ExpressionFunctions';
 export { EXPRESSION_MAX_LENGTH } from './ExpressionMaxLength';
 export { EXPRESSION_NOW_VARIABLE_NAME } from './ExpressionNowVariableName';
@@ -121,6 +122,8 @@ export { TOTAL_COUNT_GQL_FIELD_NAME } from './TotalCountGqlFieldName';
 export { TWENTY_COMPANIES_BASE_URL } from './TwentyCompaniesBaseUrl';
 export { TWENTY_ICONS_BASE_URL } from './TwentyIconsBaseUrl';
 export { UI_SCALE_VALUES } from './UiScaleValues';
+export { VALIDATION_RULE_ACTIONS_READING_RECORD_BEFORE } from './ValidationRuleActionsReadingRecordBefore';
+export { VALIDATION_RULE_ACTIONS_WITH_PREVIOUS_RECORD } from './ValidationRuleActionsWithPreviousRecord';
 export { VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION } from './ValidationRuleExpressionSyntaxDescription';
 export { VIEW_GROUP_LOAD_LIMIT_OPTIONS } from './ViewGroupLoadLimitOptions';
 export { VIEW_GROUP_VISIBLE_OPTIONS_MAX } from './ViewGroupVisibleOptionsMax';

@@ -34,7 +34,9 @@ const getFunctionCallArgumentCountError = ({
   const expectedArgumentCount =
     minimumArgumentCount === maximumArgumentCount
       ? `${minimumArgumentCount}`
-      : `at least ${minimumArgumentCount}`;
+      : Number.isFinite(maximumArgumentCount)
+        ? `${minimumArgumentCount} to ${maximumArgumentCount}`
+        : `at least ${minimumArgumentCount}`;
 
   return {
     errorMessage: `${functionName} takes ${expectedArgumentCount} argument(s), but got ${argumentCount}`,

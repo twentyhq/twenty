@@ -29,6 +29,7 @@ export const isExpressionDateInRelativeRange = (
   direction: unknown,
   amount: unknown,
   unit: unknown,
+  firstDayOfTheWeek?: unknown,
 ): boolean => {
   if (!isString(value) || (direction !== 'THIS' && !isDefined(amount))) {
     return false;
@@ -39,6 +40,7 @@ export const isExpressionDateInRelativeRange = (
     direction,
     amount: direction === 'THIS' ? undefined : amount,
     unit,
+    firstDayOfTheWeek: firstDayOfTheWeek ?? undefined,
   });
 
   if (!isDefined(instant) || !relativeDateFilter.success) {
