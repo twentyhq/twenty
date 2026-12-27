@@ -32,6 +32,17 @@ import { AgentRunJobScopeService } from 'src/engine/metadata-modules/ai/ai-agent
 import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { AgentRunTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn.service';
+import { type AgentRunTurnStarter } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn-starter-registry.service';
+import {
+  type AgentRunSpec,
+  type ConfiguredAgentRunSpec,
+} from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
+import { AgentRunStopService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-run-stop.service';
+import {
+  AiException,
+  AiExceptionCode,
+} from 'src/engine/metadata-modules/ai/ai.exception';
+import { isUniqueViolationError } from 'src/engine/workspace-query-executor/utils/is-unique-violation-error.util';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
 import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller.type';
 import { type AgentRunCallerHandler } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-handler.type';
@@ -63,6 +74,27 @@ import { withDedicatedAiTrace } from 'src/engine/metadata-modules/ai/ai-models/u
 
 const AGENT_RUN_MAX_CONTINUATIONS = 50;
 
+const buildRunAlreadyExistsException = (runId: string) =>
+  new AiException(
+    `Run ${runId} already exists; pass a new runId`,
+    AiExceptionCode.INVALID_AGENT_INPUT,
+  );
+
+type InRequestAgentRunInput = Omit<
+  AgentRunnerRunInput,
+  'conversation' | 'caller' | 'persona' | 'spec'
+> & {
+  // where the caller follows the run, which it then names with turnId
+  streamChannelId?: string;
+} & (
+    | { spec: ConfiguredAgentRunSpec; turnStarter?: never }
+    // the assistant has no conversation here whose chat would build its turn, so its caller does
+    | {
+        spec: Exclude<AgentRunSpec, ConfiguredAgentRunSpec>;
+        turnStarter: AgentRunTurnStarter;
+      }
+  );
+
 type OpenedAgentRunTurn = {
   turnId: string;
   priorMessages: ExtendedUIMessage[];
@@ -88,6 +120,7 @@ export class AgentRunnerService {
     private readonly messageQueueService: MessageQueueService,
     private readonly agentRunPersonaService: AgentRunPersonaService,
     private readonly turnRecorderService: AgentTurnRecorderService,
+    private readonly agentRunStopService: AgentRunStopService,
     private readonly threadRecordEventService: InboxThreadRecordEventService,
   ) {}
 
@@ -102,12 +135,49 @@ export class AgentRunnerService {
     );
   }
 
-  // a failure after the turn is recorded comes back as the outcome, so the caller still gets the run id
+  // a run its caller follows carries the id its caller chose, so it is the one that can be stopped
   async runInRequest({
     streamChannelId,
-    abortSignal,
     ...input
-  }: Omit<AgentRunnerRunInput, 'conversation' | 'caller' | 'persona'> & {
+  }: InRequestAgentRunInput): Promise<InRequestAgentRun> {
+    const { workspaceId, turnId } = input;
+
+    if (!isDefined(streamChannelId) || !isDefined(turnId)) {
+      return this.runUnclaimedTurn({ input });
+    }
+
+    // a concurrent call that passes this check still fails on the turn's primary key
+    if (
+      isDefined(
+        await this.turnRecorderService.findTurn({ workspaceId, turnId }),
+      )
+    ) {
+      throw buildRunAlreadyExistsException(turnId);
+    }
+
+    return this.agentRunStopService
+      .runStoppable({
+        workspaceId,
+        streamChannelId,
+        work: (abortSignal) =>
+          this.runUnclaimedTurn({ input, streamChannelId, abortSignal }),
+      })
+      .catch((error: unknown) => {
+        if (isUniqueViolationError(error)) {
+          throw buildRunAlreadyExistsException(turnId);
+        }
+
+        throw error;
+      });
+  }
+
+  // a failure after the turn is recorded comes back as the outcome, so the caller still gets the run id
+  private async runUnclaimedTurn({
+    input: { turnStarter, ...input },
+    streamChannelId,
+    abortSignal,
+  }: {
+    input: Omit<InRequestAgentRunInput, 'streamChannelId'>;
     streamChannelId?: string;
     abortSignal?: AbortSignal;
   }): Promise<InRequestAgentRun> {
@@ -136,6 +206,7 @@ export class AgentRunnerService {
           stream: null,
           streamChannelId,
           abortSignal,
+          turnStarter,
           openedTurn,
         }).then(
           (result): AgentRunnerOutcome => result.outcome,
@@ -329,6 +400,7 @@ export class AgentRunnerService {
     streamChannelId,
     // a claimed run is stopped through its thread; an unclaimed one only by the signal its caller passes
     abortSignal = stream?.abortSignal,
+    turnStarter,
     continuationWakeUpId,
     openedTurn: { turnId, priorMessages },
   }: {
@@ -337,6 +409,7 @@ export class AgentRunnerService {
     stream: AgentRunStream | null;
     streamChannelId?: string;
     abortSignal?: AbortSignal;
+    turnStarter?: AgentRunTurnStarter;
     continuationWakeUpId?: string;
     openedTurn: OpenedAgentRunTurn;
   }): Promise<AgentRunnerResult> {
@@ -386,7 +459,10 @@ export class AgentRunnerService {
         isBuiltInAssistant: isAssistant,
         abortSignal,
         startTurn: (writer) =>
-          this.agentRunTurnService.startTurn({ ...turnInput, writer }),
+          this.agentRunTurnService.startTurn(
+            { ...turnInput, writer },
+            turnStarter,
+          ),
         completeTurn: async (streamed) => {
           if (isDefined(streamed.streamError)) {
             throw streamed.streamError;
@@ -437,8 +513,8 @@ export class AgentRunnerService {
             ),
           };
         },
-        // the assistant's reply is the member's to read, where another run's result goes to its caller
-        isBackgroundRun: !isAssistant,
+        // the assistant's reply in a conversation is the member's to read, where any other result goes to its caller
+        isBackgroundRun: !isAssistant || !isDefined(stream),
       }),
     );
 

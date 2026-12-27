@@ -16,7 +16,6 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
 import { type GenerateInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/generate.input';
 import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
-import { buildAgentRunAlreadyExistsException } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-already-exists-exception.util';
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
 import { parseAgentInputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/parse-agent-input-or-throw.util';
 import { readGeneratedOutputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/read-generated-output-or-throw.util';
@@ -25,10 +24,6 @@ import { resolveAgentRunIdentityOrThrow } from 'src/engine/metadata-modules/ai/a
 import { resolveOwnAgentRunStreamChannelIdOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-own-agent-run-stream-channel-id-or-throw.util';
 import { AgentRunStopService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-run-stop.service';
 import { AGENT_RUN_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-run-base-system-prompt.constant';
-import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
-import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
-import { isUniqueViolationError } from 'src/engine/workspace-query-executor/utils/is-unique-violation-error.util';
 import {
   AiException,
   AiExceptionCode,
@@ -41,8 +36,6 @@ export class AiGenerateService {
     private readonly agentRunnerService: AgentRunnerService,
     private readonly agentRunStopService: AgentRunStopService,
     private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
-    @InjectAgentHistoryRepository('agentTurn')
-    private readonly turnRepository: AgentHistoryRepository<AgentTurnWorkspaceEntity>,
   ) {}
 
   async generate({
@@ -88,9 +81,9 @@ export class AiGenerateService {
       );
     }
 
+    // only a followed run has an id its caller knows before it ends, so only it can be stopped
     const streamChannelId = isDefined(requestedRunId)
-      ? await this.resolveStreamChannelIdOrThrow({
-          workspaceId: workspace.id,
+      ? resolveOwnAgentRunStreamChannelIdOrThrow({
           callerApplication,
           callerWorkspaceMemberId: requestWorkspaceMemberId,
           runId: requestedRunId,
@@ -109,8 +102,8 @@ export class AiGenerateService {
         callerApplication,
       });
 
-    const runInRequest = (abortSignal?: AbortSignal) =>
-      this.agentRunnerService.runInRequest({
+    const { runId, outcome, usage } =
+      await this.agentRunnerService.runInRequest({
         workspaceId: workspace.id,
         executionContext,
         spec: {
@@ -136,25 +129,7 @@ export class AiGenerateService {
           senderApplicationId: callerApplication?.id ?? null,
         },
         streamChannelId,
-        abortSignal,
       });
-
-    // only a followed run has an id its caller knows before it ends, so only it can be stopped
-    const { runId, outcome, usage } = await (
-      isDefined(streamChannelId)
-        ? this.agentRunStopService.runStoppable({
-            workspaceId: workspace.id,
-            streamChannelId,
-            work: runInRequest,
-          })
-        : runInRequest()
-    ).catch((error: unknown) => {
-      if (isDefined(requestedRunId) && isUniqueViolationError(error)) {
-        throw buildAgentRunAlreadyExistsException(requestedRunId);
-      }
-
-      throw error;
-    });
 
     const output = readGeneratedOutputOrThrow({
       outcome,
@@ -189,35 +164,5 @@ export class AiGenerateService {
         runId,
       }),
     });
-  }
-
-  private async resolveStreamChannelIdOrThrow({
-    workspaceId,
-    callerApplication,
-    callerWorkspaceMemberId,
-    runId,
-  }: {
-    workspaceId: string;
-    callerApplication: Pick<FlatApplication, 'id'> | undefined;
-    callerWorkspaceMemberId: string | null;
-    runId: string;
-  }): Promise<string> {
-    const streamChannelId = resolveOwnAgentRunStreamChannelIdOrThrow({
-      callerApplication,
-      callerWorkspaceMemberId,
-      runId,
-    });
-
-    // a concurrent call that passes this check still fails on the turn's primary key
-    const existingTurn = await this.turnRepository.findOne(workspaceId, {
-      where: { id: runId },
-      select: ['id'],
-    });
-
-    if (isDefined(existingTurn)) {
-      throw buildAgentRunAlreadyExistsException(runId);
-    }
-
-    return streamChannelId;
   }
 }

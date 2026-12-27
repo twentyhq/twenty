@@ -5,9 +5,11 @@ import {
   convertToModelMessages,
   generateText,
   jsonSchema,
+  type LanguageModelUsage,
   NoObjectGeneratedError,
   NoOutputGeneratedError,
   Output,
+  type StepResult,
   type ToolSet,
   type UIMessageStreamWriter,
 } from 'ai';
@@ -46,13 +48,15 @@ import {
   type ResolvedAgentRunPersona,
   type ResolvedConfiguredAgentRunPersona,
 } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
-import { AgentRunTurnStarterRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn-starter-registry.service';
+import {
+  type AgentRunTurnStarter,
+  AgentRunTurnStarterRegistryService,
+} from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn-starter-registry.service';
 import { type AgentToolLoadingStrategy } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-tool-loading-strategy.type';
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
 import { buildAgentRunCurrentDateSection } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-current-date-section.util';
 import { buildStrictAgentResponseSchema } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-strict-agent-response-schema.util';
 import { buildAgentTurnStreamSource } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-turn-stream-source.util';
-import { readAgentTurnLoopResultOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/read-agent-turn-loop-result-or-throw.util';
 import { getCallLevelProviderOptions } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/provider-options.util';
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
 import { STRUCTURED_OUTPUT_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/structured-output-system-prompt.constant';
@@ -61,12 +65,14 @@ import { AiBillingService } from 'src/engine/metadata-modules/ai/ai-billing/serv
 import { type AgentTurnUsageStep } from 'src/engine/metadata-modules/ai/ai-billing/utils/add-step-to-agent-turn-usage.util';
 import { convertDollarsToCreditsMicro } from 'src/engine/metadata-modules/ai/ai-billing/utils/convert-dollars-to-credits-micro.util';
 import { countNativeWebSearchCallsFromSteps } from 'src/engine/metadata-modules/ai/ai-billing/utils/count-native-web-search-calls-from-steps.util';
+import { EMPTY_LANGUAGE_MODEL_USAGE } from 'src/engine/metadata-modules/ai/ai-billing/constants/empty-language-model-usage';
 import { mergeLanguageModelUsage } from 'src/engine/metadata-modules/ai/ai-billing/utils/merge-language-model-usage.util';
 import {
   type AgentTurnFinish,
   type AgentTurnStreamResult,
   type AgentTurnStreamSource,
 } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
+import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { createHumanInputTools } from 'src/engine/metadata-modules/ai/ai-chat/tools/create-human-input-tools.util';
 import { buildAiTelemetry } from 'src/engine/metadata-modules/ai/ai-models/utils/build-ai-telemetry.util';
 import {
@@ -143,13 +149,18 @@ export class AgentRunTurnService {
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
 
-  async startTurn(input: AgentRunTurnInput): Promise<StartedAgentRunTurn> {
+  async startTurn(
+    input: AgentRunTurnInput,
+    // a run answered within its caller's request has its caller at hand, where a queued one finds it registered
+    turnStarter?: AgentRunTurnStarter,
+  ): Promise<StartedAgentRunTurn> {
     const { persona } = input;
 
     return persona.type === 'assistant'
-      ? this.turnStarterRegistry
-          .getHandlerOrThrow(persona.type)
-          .startTurn({ ...input, persona })
+      ? (
+          turnStarter ??
+          this.turnStarterRegistry.getHandlerOrThrow(persona.type)
+        ).startTurn({ ...input, persona })
       : this.startConfiguredTurn({ ...input, persona });
   }
 
@@ -315,7 +326,7 @@ export class AgentRunTurnService {
       text,
       usage: loopUsage,
       steps: loopSteps,
-    } = await readAgentTurnLoopResultOrThrow({ turn, abortSignal });
+    } = await this.readLoopResultOrThrow({ turn, abortSignal });
     const { registeredModel, toolset } = turn;
     const isPaused = endsOnPausingToolCall({
       steps: loopSteps,
@@ -410,6 +421,52 @@ export class AgentRunTurnService {
       creditsUsedMicro: convertDollarsToCreditsMicro(totalCostInDollars),
       structuredOutputSteps,
     };
+  }
+
+  // a stop before the loop's first step ends rejects the stream's results, so a stopped turn reads the steps that finished
+  private async readLoopResultOrThrow({
+    turn,
+    abortSignal,
+  }: {
+    turn: Pick<AgentTurn, 'stream' | 'getFinishedSteps'>;
+    abortSignal: AbortSignal | undefined;
+  }): Promise<{
+    text: string;
+    usage: LanguageModelUsage;
+    steps: StepResult<ToolSet>[];
+  }> {
+    try {
+      const [text, usage, steps, finishReason] = await Promise.all([
+        turn.stream.text,
+        turn.stream.usage,
+        turn.stream.steps,
+        turn.stream.finishReason,
+      ]);
+
+      if (finishReason === 'interrupted') {
+        throw new AiException(
+          AGENT_TURN_INTERRUPTED_ERROR.message,
+          AiExceptionCode.STREAM_INTERRUPTED,
+        );
+      }
+
+      return { text, usage, steps };
+    } catch (error) {
+      if (!abortSignal?.aborted) {
+        throw error;
+      }
+
+      const steps = turn.getFinishedSteps();
+
+      return {
+        text: steps.map((step) => step.text).join(''),
+        usage: steps.reduce(
+          (usage, step) => mergeLanguageModelUsage(usage, step.usage),
+          EMPTY_LANGUAGE_MODEL_USAGE,
+        ),
+        steps,
+      };
+    }
   }
 
   private async readSameRequestOutputOrThrow(
