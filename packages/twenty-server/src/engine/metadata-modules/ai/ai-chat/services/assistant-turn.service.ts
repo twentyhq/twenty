@@ -50,7 +50,6 @@ type AssistantTurnStartInput = Omit<
   writer: UIMessageStreamWriter<ExtendedUIMessage>;
 };
 
-// Builds the assistant's turn, whether a member's message starts it or the run engine continues it
 @Injectable()
 export class AssistantTurnService implements AgentRunTurnStarter, OnModuleInit {
   private readonly logger = new Logger(AssistantTurnService.name);

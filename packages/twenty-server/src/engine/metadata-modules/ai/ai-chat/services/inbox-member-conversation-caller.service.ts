@@ -28,8 +28,7 @@ type InboxMemberConversation = z.infer<
   typeof inboxMemberConversationCallerRefSchema
 >;
 
-// The member the assistant answers in a conversation. A turn that paused goes on as them, with the
-// rights they hold by then, and its reply is its outcome, so there is none to hand back
+// A paused turn goes on with the rights its member holds by then; its reply is its outcome
 @Injectable()
 export class InboxMemberConversationCallerService
   implements AgentRunCallerHandler, OnModuleInit

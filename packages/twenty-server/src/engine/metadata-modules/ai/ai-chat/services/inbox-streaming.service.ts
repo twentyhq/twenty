@@ -455,7 +455,6 @@ export class InboxStreamingService {
     );
   }
 
-  // what the assistant reads of a conversation: its contexts first, then the messages already sent
   async loadConversationMessages({
     threadId,
     workspaceId,
