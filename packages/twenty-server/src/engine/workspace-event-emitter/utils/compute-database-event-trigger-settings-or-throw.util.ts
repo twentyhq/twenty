@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
+import { EXPRESSION_EVENT_VARIABLE_NAME } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -75,9 +76,12 @@ export const computeDatabaseEventTriggerSettingsOrThrow = ({
     });
   }
 
+  // What the evaluation of a trigger condition can read beyond the record's own fields
   const compilation = compileValidationRuleTree({
     expression: condition,
     fields,
+    variableRootNames: [EXPRESSION_EVENT_VARIABLE_NAME],
+    shouldAllowPreviousRelationId: true,
   });
 
   if (!compilation.isValid) {
