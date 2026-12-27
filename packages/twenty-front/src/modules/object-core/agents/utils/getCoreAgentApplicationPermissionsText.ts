@@ -2,7 +2,6 @@ import { t } from '@lingui/core/macro';
 
 import { type CoreAgentApplication } from '@/object-core/agents/types/CoreAgentApplication';
 
-// Undefined when no permission holds the agent back
 export const getCoreAgentApplicationPermissionsText = ({
   access,
   permissions,

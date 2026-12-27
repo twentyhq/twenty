@@ -148,14 +148,6 @@ export const SidePanelCoreAgentToolsPage = () => {
           <SidePanelCoreAgentApplicationsSection
             applications={matchingApplications}
             isAllApplicationsShown={isAllApplicationsShown}
-            canAccessAllApplications={role?.canAccessAllApplications ?? false}
-            onCanAccessAllApplicationsChange={(canAccessAllApplications) =>
-              updateRole((currentRole) => ({
-                ...currentRole,
-                canAccessAllApplications,
-              }))
-            }
-            isReadOnly={isReadOnly}
           />
         )}
       </SidePanelList>

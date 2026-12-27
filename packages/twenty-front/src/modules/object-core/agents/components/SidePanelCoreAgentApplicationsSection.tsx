@@ -6,6 +6,7 @@ import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/compone
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
 import { CORE_AGENT_ALL_APPLICATIONS_ITEM_ID } from '@/object-core/agents/constants/CoreAgentAllApplicationsItemId';
+import { useCoreAgentSidePanelRole } from '@/object-core/agents/hooks/useCoreAgentSidePanelRole';
 import { coreAgentSidePanelApplicationIdComponentState } from '@/object-core/agents/states/coreAgentSidePanelApplicationIdComponentState';
 import { type CoreAgentApplication } from '@/object-core/agents/types/CoreAgentApplication';
 import { getCoreAgentApplicationAccessText } from '@/object-core/agents/utils/getCoreAgentApplicationAccessText';
@@ -18,25 +19,30 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 type SidePanelCoreAgentApplicationsSectionProps = {
   applications: CoreAgentApplication[];
   isAllApplicationsShown: boolean;
-  canAccessAllApplications: boolean;
-  onCanAccessAllApplicationsChange: (canAccessAllApplications: boolean) => void;
-  isReadOnly: boolean;
 };
 
 export const SidePanelCoreAgentApplicationsSection = ({
   applications,
   isAllApplicationsShown,
-  canAccessAllApplications,
-  onCanAccessAllApplicationsChange,
-  isReadOnly,
 }: SidePanelCoreAgentApplicationsSectionProps) => {
   const { t } = useLingui();
+  const { role, updateRole, isReadOnly } = useCoreAgentSidePanelRole();
+  const canAccessAllApplications = role?.canAccessAllApplications ?? false;
   const { navigateToSidePanelSubPage } = useSidePanelSubPageHistory();
   const setCoreAgentSidePanelApplicationId = useSetAtomComponentState(
     coreAgentSidePanelApplicationIdComponentState,
   );
 
-  const openApplication = ({ id, name }: CoreAgentApplication) => {
+  const toggleAllApplications = () =>
+    updateRole((currentRole) => ({
+      ...currentRole,
+      canAccessAllApplications: !canAccessAllApplications,
+    }));
+
+  const openApplication = ({
+    id,
+    name,
+  }: Pick<CoreAgentApplication, 'id' | 'name'>) => {
     setCoreAgentSidePanelApplicationId(id);
     navigateToSidePanelSubPage(SidePanelSubPages.CoreAgentApplication, name);
   };
@@ -48,7 +54,7 @@ export const SidePanelCoreAgentApplicationsSection = ({
           itemId={CORE_AGENT_ALL_APPLICATIONS_ITEM_ID}
           onEnter={() => {
             if (!isReadOnly) {
-              onCanAccessAllApplicationsChange(!canAccessAllApplications);
+              toggleAllApplications();
             }
           }}
         >
@@ -60,7 +66,7 @@ export const SidePanelCoreAgentApplicationsSection = ({
             )}
             description={t`Including apps installed later`}
             checked={canAccessAllApplications}
-            onCheckedChange={onCanAccessAllApplicationsChange}
+            onCheckedChange={toggleAllApplications}
             disabled={isReadOnly}
           />
         </SelectableListItem>

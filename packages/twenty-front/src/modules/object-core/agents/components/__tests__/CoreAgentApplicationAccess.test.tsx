@@ -98,10 +98,13 @@ const buildLogicFunction = ({
   applicationId: 'linkedin-id',
 });
 
-const renderWithAgentRole = (
-  children: ReactNode,
-  roleOverrides: Partial<RoleManifest> = {},
-) => {
+const renderWithAgentRole = ({
+  children,
+  roleOverrides = {},
+}: {
+  children: ReactNode;
+  roleOverrides?: Partial<RoleManifest>;
+}) => {
   const MetadataWrapper = getJestMetadataAndApolloMocksWrapper({
     apolloMocks: [],
     onInitializeJotaiStore: (store) => {
@@ -160,11 +163,13 @@ const renderWithAgentRole = (
 };
 
 const renderPage = () =>
-  renderWithAgentRole(
-    <SidePanelSubPageRouter>
-      <SidePanelCoreAgentToolsPage />
-    </SidePanelSubPageRouter>,
-  );
+  renderWithAgentRole({
+    children: (
+      <SidePanelSubPageRouter>
+        <SidePanelCoreAgentToolsPage />
+      </SidePanelSubPageRouter>
+    ),
+  });
 
 const getDraftRole = () =>
   jotaiStore.get(coreAgentDraftRoleFamilyState.atomFamily(AGENT_ID));
@@ -266,13 +271,15 @@ describe('SidePanelCoreAgentToolsPage', () => {
 
 describe('CoreAgentToolsSection', () => {
   const renderSection = (roleOverrides: Partial<RoleManifest>) =>
-    renderWithAgentRole(
-      <CoreAgentToolsSection
-        agent={{ id: AGENT_ID, roleId: null }}
-        isReadOnly={false}
-      />,
+    renderWithAgentRole({
+      children: (
+        <CoreAgentToolsSection
+          agent={{ id: AGENT_ID, roleId: null }}
+          isReadOnly={false}
+        />
+      ),
       roleOverrides,
-    );
+    });
 
   it('lists the allowed apps with their tools and removes one', async () => {
     renderSection({

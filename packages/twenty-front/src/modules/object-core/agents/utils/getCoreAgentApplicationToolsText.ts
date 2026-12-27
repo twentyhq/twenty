@@ -1,7 +1,7 @@
 import { plural, t } from '@lingui/core/macro';
-import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type CoreAgentApplication } from '@/object-core/agents/types/CoreAgentApplication';
+import { getCoreAgentToolCountText } from '@/object-core/agents/utils/getCoreAgentToolCountText';
 
 const NAMED_LOGIC_FUNCTION_COUNT = 2;
 
@@ -15,33 +15,21 @@ export const getCoreAgentApplicationToolsText = ({
     .join(', ');
   const otherLogicFunctionCount =
     logicFunctions.length - NAMED_LOGIC_FUNCTION_COUNT;
+  const logicFunctionsText =
+    otherLogicFunctionCount > 0
+      ? t`${logicFunctionNames} and ${otherLogicFunctionCount} more`
+      : logicFunctionNames;
 
-  const mcpServersText = plural(mcpServers.length, {
-    one: 'MCP server',
-    other: '# MCP servers',
-  });
-  const mcpServersToolCount = mcpServers.reduce(
-    (count, { tools }) => count + tools.length,
-    0,
-  );
+  if (mcpServers.length === 0) {
+    return logicFunctions.length === 0 ? t`No tools` : logicFunctionsText;
+  }
 
-  const toolTexts = [
-    ...(logicFunctions.length > 0
-      ? [
-          otherLogicFunctionCount > 0
-            ? t`${logicFunctionNames} and ${otherLogicFunctionCount} more`
-            : logicFunctionNames,
-        ]
-      : []),
-    ...(mcpServers.length > 0
-      ? [
-          plural(mcpServersToolCount, {
-            one: `${mcpServersText}, # tool`,
-            other: `${mcpServersText}, # tools`,
-          }),
-        ]
-      : []),
-  ];
+  const mcpServersText = [
+    plural(mcpServers.length, { one: 'MCP server', other: '# MCP servers' }),
+    getCoreAgentToolCountText({ logicFunctions: [], mcpServers }),
+  ].join(', ');
 
-  return isNonEmptyArray(toolTexts) ? toolTexts.join(' · ') : t`No tools`;
+  return logicFunctions.length === 0
+    ? mcpServersText
+    : [logicFunctionsText, mcpServersText].join(' · ');
 };

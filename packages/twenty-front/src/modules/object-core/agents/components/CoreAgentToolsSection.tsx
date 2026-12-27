@@ -9,6 +9,7 @@ import { useTheme } from 'twenty-ui/theme';
 import { AppChip } from '@/applications/components/AppChip';
 import { CoreAgentSectionList } from '@/object-core/agents/components/CoreAgentSectionList';
 import { CoreAgentSectionBody } from '@/object-core/agents/components/CoreAgentSectionBody';
+import { CORE_AGENT_ALL_APPLICATIONS_ITEM_ID } from '@/object-core/agents/constants/CoreAgentAllApplicationsItemId';
 import { useCoreAgentApplications } from '@/object-core/agents/hooks/useCoreAgentApplications';
 import { useCoreAgentRole } from '@/object-core/agents/hooks/useCoreAgentRole';
 import { useOpenCoreAgentSidePanelPage } from '@/object-core/agents/hooks/useOpenCoreAgentSidePanelPage';
@@ -110,7 +111,7 @@ export const CoreAgentToolsSection = ({
   const canAccessAllApplications = role?.canAccessAllApplications ?? false;
 
   const allApplicationsItem: CoreAgentSectionListItem = {
-    id: 'all-applications',
+    id: CORE_AGENT_ALL_APPLICATIONS_ITEM_ID,
     label: t(SETTINGS_ROLE_FORM_DEFINITION.canAccessAllApplications.label),
     description: t`Including apps installed later`,
     icon: <IconApps size={theme.icon.size.md} />,
