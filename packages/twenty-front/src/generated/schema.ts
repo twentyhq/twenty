@@ -13,8 +13,6 @@ export type Scalars = {
 };
 
 export type AnswerToolCallInput = {
-  /** @deprecated Ignored: an answer continues on the model of the turn that asked. */
-  modelId?: InputMaybe<Scalars['String']['input']>;
   /** The answer, validated against what the tool call asked */
   response: Scalars['JSON']['input'];
   threadId: Scalars['UUID']['input'];
