@@ -340,7 +340,6 @@ describe('the assistant waiting in a chat (integration)', () => {
       });
 
       expect(suspension.conditionType).toBe('RUN');
-      // one tool of that name: the wait, not the one that holds the turn until the agent is done
       expect(
         offeredToolNamesByCall[0].filter((name) => name === 'run_agent'),
       ).toHaveLength(1);

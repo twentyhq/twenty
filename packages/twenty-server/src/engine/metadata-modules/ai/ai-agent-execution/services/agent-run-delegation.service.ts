@@ -86,7 +86,6 @@ export class AgentRunDelegationService
     // the runner's, passed in as the runner is what builds the delegation
     startRun: (run: RunAgentJobData) => Promise<void>;
   }): Promise<AgentRunDelegation | undefined> {
-    // the assistant acts through no application of its own
     const parentApplication =
       persona.type === 'assistant' ? undefined : persona.application;
     const parentRunAuthContext = resolveAgentRunAuthContext({
