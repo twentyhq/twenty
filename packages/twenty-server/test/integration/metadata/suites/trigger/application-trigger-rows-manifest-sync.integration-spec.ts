@@ -9,7 +9,10 @@ import { uploadApplicationFile } from 'test/integration/metadata/suites/applicat
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
-import { expectBackfillToRestoreTriggerRows } from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
+import {
+  backfillDeletedTriggerRows,
+  expectBackfillToRestoreTriggerRows,
+} from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
 import { findTriggerRowsOfApplication } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
@@ -127,6 +130,57 @@ const sync = ({
   });
 
 const findRows = () => findTriggerRowsOfApplication(TEST_APP_ID);
+
+// Writes the legacy columns as an older release left them, and returns how to put them back
+const seedLegacyTriggerColumns = async ({
+  logicFunctionColumns,
+  agentTriggers,
+}: {
+  logicFunctionColumns?: {
+    cronTriggerSettings?: object;
+    databaseEventTriggerSettings?: object;
+  };
+  agentTriggers?: object[];
+}) => {
+  const [storedLogicFunction] = await globalThis.testDataSource.query(
+    `SELECT "cronTriggerSettings", "databaseEventTriggerSettings" FROM core."logicFunction"
+     WHERE "universalIdentifier" = $1`,
+    [SCHEDULED_FUNCTION_ID],
+  );
+  const [storedAgent] = await globalThis.testDataSource.query(
+    `SELECT triggers FROM core."agent" WHERE "universalIdentifier" = $1`,
+    [AGENT_ID],
+  );
+  const writeColumns = async (
+    logicFunction: {
+      cronTriggerSettings: object;
+      databaseEventTriggerSettings: object;
+    },
+    triggers: object[],
+  ) => {
+    await globalThis.testDataSource.query(
+      `UPDATE core."logicFunction"
+       SET "cronTriggerSettings" = $2::jsonb, "databaseEventTriggerSettings" = $3::jsonb
+       WHERE "universalIdentifier" = $1`,
+      [
+        SCHEDULED_FUNCTION_ID,
+        JSON.stringify(logicFunction.cronTriggerSettings),
+        JSON.stringify(logicFunction.databaseEventTriggerSettings),
+      ],
+    );
+    await globalThis.testDataSource.query(
+      `UPDATE core."agent" SET triggers = $2::jsonb WHERE "universalIdentifier" = $1`,
+      [AGENT_ID, JSON.stringify(triggers)],
+    );
+  };
+
+  await writeColumns(
+    { ...storedLogicFunction, ...logicFunctionColumns },
+    agentTriggers ?? storedAgent.triggers,
+  );
+
+  return () => writeColumns(storedLogicFunction, storedAgent.triggers);
+};
 
 const findRowSummaries = async () =>
   (await findRows()).map(({ universalIdentifier, type }) => ({
@@ -251,6 +305,101 @@ describe('trigger rows of an application (e2e)', () => {
 
   it('gets from the upgrade backfill the rows the engine writes', async () => {
     await expectBackfillToRestoreTriggerRows({ findTriggerRows: findRows });
+  });
+
+  it('gets from the upgrade backfill the tree the engine compiles from a text condition', async () => {
+    const [{ databaseEventTriggerSettings }] =
+      await globalThis.testDataSource.query(
+        `SELECT "databaseEventTriggerSettings" FROM core."logicFunction" WHERE "universalIdentifier" = $1`,
+        [SCHEDULED_FUNCTION_ID],
+      );
+    const { conditionTree, ...settingsWithoutTree } =
+      databaseEventTriggerSettings;
+
+    expect(conditionTree).toBeDefined();
+
+    await expectBackfillToRestoreTriggerRows({
+      findTriggerRows: findRows,
+      seedLegacyStores: () =>
+        seedLegacyTriggerColumns({
+          logicFunctionColumns: {
+            databaseEventTriggerSettings: {
+              ...settingsWithoutTree,
+              condition: 'employees > 100',
+            },
+          },
+        }),
+    });
+  });
+
+  it('gets no row from the upgrade backfill for a trigger the engine gives no row', async () => {
+    const [{ databaseEventTriggerSettings }] =
+      await globalThis.testDataSource.query(
+        `SELECT "databaseEventTriggerSettings" FROM core."logicFunction" WHERE "universalIdentifier" = $1`,
+        [SCHEDULED_FUNCTION_ID],
+      );
+    const { conditionTree: _conditionTree, ...settingsWithoutTree } =
+      databaseEventTriggerSettings;
+
+    const { engineRows, backfilledRows, backfillResult, secondBackfillResult } =
+      await backfillDeletedTriggerRows({
+        findTriggerRows: findRows,
+        seedLegacyStores: () =>
+          seedLegacyTriggerColumns({
+            logicFunctionColumns: {
+              cronTriggerSettings: { pattern: 'every monday' },
+              databaseEventTriggerSettings: {
+                ...settingsWithoutTree,
+                condition: 'noSuchField > 100',
+              },
+            },
+            agentTriggers: [
+              {
+                id: AGENT_TRIGGER_ID,
+                type: 'DATABASE_EVENT',
+                settings: { eventName: 'company.*' },
+                isActive: true,
+                instructions: 'Reply to this message',
+              },
+              {
+                id: uuidv4(),
+                type: 'DATABASE_EVENT',
+                settings: { eventName: '*.created' },
+                isActive: true,
+                instructions: 'Reply to this message',
+              },
+              {
+                id: uuidv4(),
+                type: 'CRON',
+                settings: { pattern: '0 9 * * 1', spreadMs: 1 },
+                isActive: true,
+                instructions: 'Reply to this message',
+              },
+            ],
+          }),
+      });
+
+    expect(backfilledRows).toEqual(
+      engineRows.filter(
+        ({ universalIdentifier }) =>
+          universalIdentifier ===
+          logicFunctionTriggerIdentifier(
+            ON_MESSAGE_ADDED_FUNCTION_ID,
+            'APP_EVENT',
+          ),
+      ),
+    );
+    expect(backfillResult.workspaceIdsOfUncompiledConditions).toEqual([
+      SEED_APPLE_WORKSPACE_ID,
+    ]);
+    expect(
+      secondBackfillResult.insertedTriggerCountByWorkspaceId.get(
+        SEED_APPLE_WORKSPACE_ID,
+      ),
+    ).toBe(engineRows.length - backfilledRows.length);
+    expect((await findRows()).map(({ id }) => id)).toHaveLength(
+      engineRows.length,
+    );
   });
 
   it('changes nothing when the same manifest is synced again', async () => {

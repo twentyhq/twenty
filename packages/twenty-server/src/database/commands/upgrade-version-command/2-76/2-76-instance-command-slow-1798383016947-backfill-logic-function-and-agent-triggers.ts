@@ -2,12 +2,12 @@ import { Logger } from '@nestjs/common';
 
 import { type DataSource, type QueryRunner } from 'typeorm';
 
-import { BACKFILL_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_QUERY } from 'src/database/commands/upgrade-version-command/2-76/backfill-logic-function-and-agent-triggers-query.constant';
+import { backfillLogicFunctionAndAgentTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-logic-function-and-agent-triggers.util';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type SlowInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/slow-instance-command.interface';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-type InsertedTriggerCountRow = { workspaceId: string; triggerCount: number };
+const MAX_LOGGED_WORKSPACE_IDS = 50;
 
 @RegisteredInstanceCommand('2.76.0', 1798383016947, { type: 'slow' })
 export class BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand implements SlowInstanceCommand {
@@ -17,22 +17,27 @@ export class BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand implements
 
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
-  // Identifiers are derived from the target, so a second run inserts nothing
   async runDataMigration(dataSource: DataSource): Promise<void> {
-    const insertedRows: InsertedTriggerCountRow[] = await dataSource.query(
-      BACKFILL_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_QUERY,
-    );
+    const {
+      insertedTriggerCountByWorkspaceId,
+      workspaceIdsOfUncompiledConditions,
+    } = await backfillLogicFunctionAndAgentTriggers(dataSource);
 
-    const insertedTriggerCount = insertedRows.reduce(
-      (total, { triggerCount }) => total + triggerCount,
-      0,
-    );
+    const insertedTriggerCount = [
+      ...insertedTriggerCountByWorkspaceId.values(),
+    ].reduce((total, triggerCount) => total + triggerCount, 0);
 
     this.logger.log(
-      `Inserted ${insertedTriggerCount} trigger(s) in ${insertedRows.length} workspace(s)`,
+      `Inserted ${insertedTriggerCount} trigger(s) in ${insertedTriggerCountByWorkspaceId.size} workspace(s)`,
     );
 
-    for (const { workspaceId } of insertedRows) {
+    if (workspaceIdsOfUncompiledConditions.length > 0) {
+      this.logger.warn(
+        `${workspaceIdsOfUncompiledConditions.length} workspace(s) hold a record event trigger whose text condition does not compile, which gets no trigger row: ${workspaceIdsOfUncompiledConditions.slice(0, MAX_LOGGED_WORKSPACE_IDS).join(', ')}`,
+      );
+    }
+
+    for (const workspaceId of insertedTriggerCountByWorkspaceId.keys()) {
       await this.workspaceCacheService.flush(workspaceId, ['flatTriggerMaps']);
     }
   }

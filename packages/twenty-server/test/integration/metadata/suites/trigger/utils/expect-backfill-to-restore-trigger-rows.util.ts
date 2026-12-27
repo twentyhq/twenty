@@ -1,6 +1,6 @@
 import { type TriggerRow } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 
-import { BACKFILL_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_QUERY } from 'src/database/commands/upgrade-version-command/2-76/backfill-logic-function-and-agent-triggers-query.constant';
+import { backfillLogicFunctionAndAgentTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-logic-function-and-agent-triggers.util';
 
 const toComparableRow = ({
   universalIdentifier,
@@ -16,11 +16,14 @@ const toComparableRow = ({
   targetSettings,
 });
 
-// Proves the upgrade backfill writes the rows the engine derives: it must put back the rows it is given, once deleted
-export const expectBackfillToRestoreTriggerRows = async ({
+// Deletes the rows the engine wrote and lets the upgrade backfill write them again.
+// seedLegacyStores changes what the backfill reads and returns how to undo it
+export const backfillDeletedTriggerRows = async ({
   findTriggerRows,
+  seedLegacyStores,
 }: {
   findTriggerRows: () => Promise<TriggerRow[]>;
+  seedLegacyStores?: () => Promise<() => Promise<void>>;
 }) => {
   const engineRows = await findTriggerRows();
 
@@ -30,11 +33,18 @@ export const expectBackfillToRestoreTriggerRows = async ({
     `DELETE FROM core."trigger" WHERE id = ANY($1)`,
     [engineRows.map(({ id }) => id)],
   );
-  await globalThis.testDataSource.query(
-    BACKFILL_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_QUERY,
-  );
 
+  const restoreLegacyStores = await seedLegacyStores?.();
+  const backfillResult = await backfillLogicFunctionAndAgentTriggers(
+    globalThis.testDataSource,
+  );
   const backfilledRows = await findTriggerRows();
+
+  await restoreLegacyStores?.();
+
+  const secondBackfillResult = await backfillLogicFunctionAndAgentTriggers(
+    globalThis.testDataSource,
+  );
 
   // The cached rows still carry the ids the engine gave them
   for (const { id, universalIdentifier } of engineRows) {
@@ -44,13 +54,31 @@ export const expectBackfillToRestoreTriggerRows = async ({
     );
   }
 
-  expect(backfilledRows.map(toComparableRow)).toEqual(
-    engineRows.map(toComparableRow),
-  );
+  return {
+    engineRows: engineRows.map(toComparableRow),
+    backfilledRows: backfilledRows.map(toComparableRow),
+    backfillResult,
+    secondBackfillResult,
+  };
+};
 
-  const insertedByASecondRun = await globalThis.testDataSource.query(
-    BACKFILL_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_QUERY,
-  );
+// Proves the upgrade backfill writes the rows the engine derives: it must put back the rows it is given, once deleted
+export const expectBackfillToRestoreTriggerRows = async ({
+  findTriggerRows,
+  seedLegacyStores,
+}: {
+  findTriggerRows: () => Promise<TriggerRow[]>;
+  seedLegacyStores?: () => Promise<() => Promise<void>>;
+}) => {
+  const { engineRows, backfilledRows } = await backfillDeletedTriggerRows({
+    findTriggerRows,
+    seedLegacyStores,
+  });
 
-  expect(insertedByASecondRun).toEqual([]);
+  expect(backfilledRows).toEqual(engineRows);
+
+  const { insertedTriggerCountByWorkspaceId } =
+    await backfillLogicFunctionAndAgentTriggers(globalThis.testDataSource);
+
+  expect(insertedTriggerCountByWorkspaceId.size).toBe(0);
 };
