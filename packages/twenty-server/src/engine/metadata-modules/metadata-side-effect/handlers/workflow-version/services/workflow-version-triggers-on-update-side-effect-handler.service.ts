@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 
@@ -20,10 +20,6 @@ export class WorkflowVersionTriggersOnUpdateSideEffectHandlerService extends Met
       'When a workflow version changes status, or the trigger of an active version changes, create, update and delete the trigger row of its workflow to match its active version. Any other update leaves it untouched.',
   },
 ) {
-  private readonly logger = new Logger(
-    WorkflowVersionTriggersOnUpdateSideEffectHandlerService.name,
-  );
-
   buildSideEffects({
     flatEntity: universalFlatWorkflowVersion,
     allFlatEntityOperationRecordByMetadataName,
@@ -45,7 +41,6 @@ export class WorkflowVersionTriggersOnUpdateSideEffectHandlerService extends Met
         universalFlatWorkflowVersion.triggers,
       );
 
-    // A draft is edited far more often than a version changes status, and publishes nothing
     if (
       !isDefined(coreWorkflowUniversalIdentifier) ||
       (!hasStatusChanged && !hasActiveTriggerChanged)
@@ -57,7 +52,6 @@ export class WorkflowVersionTriggersOnUpdateSideEffectHandlerService extends Met
       workflowUniversalIdentifier: coreWorkflowUniversalIdentifier,
       allFlatEntityOperationRecordByMetadataName,
       relatedFlatEntityMaps,
-      logger: this.logger,
     });
   }
 }

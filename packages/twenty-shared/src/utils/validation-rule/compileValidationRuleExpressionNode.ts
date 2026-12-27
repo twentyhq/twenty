@@ -10,17 +10,20 @@ export const compileValidationRuleExpressionNode = ({
   fields,
   variableRootNames,
   shouldAllowPreviousRelationId,
+  shouldAllowInternalFunctions,
 }: {
   node: ExpressionNode;
   fields: ExpressionFieldDescriptor[];
   variableRootNames?: string[];
   shouldAllowPreviousRelationId?: boolean;
+  shouldAllowInternalFunctions?: boolean;
 }): ExpressionCompilationResult => {
   const compilation = compileExpressionNode({
     node,
     fields,
     variableRootNames,
     shouldAllowPreviousRelationId,
+    shouldAllowInternalFunctions,
   });
 
   if (!compilation.isValid) {

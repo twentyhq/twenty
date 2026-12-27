@@ -17,6 +17,7 @@ import {
   deriveLegacyWorkflowTriggerSettings,
   type LegacyWorkflowTriggerFieldRow,
   type LegacyWorkflowTriggerObject,
+  type LegacyWorkflowTriggerSettingsDerivation,
   type LegacyWorkflowTriggerType,
   readLegacyStepFilters,
 } from 'src/database/commands/upgrade-version-command/2-76/utils/derive-legacy-workflow-trigger-settings.util';
@@ -53,20 +54,28 @@ type WorkflowTriggerRowToInsert = {
 
 export type WorkflowTriggerBackfillResult = {
   insertedTriggerCountByWorkspaceId: Map<string, number>;
-  // Active versions whose automated trigger gets no row, by why; a filter that does not convert names what stops it
   skippedWorkflowVersionCountByReason: Map<string, number>;
   workspaceIdsOfSkippedWorkflowVersions: string[];
 };
 
 type Queryable = Pick<DataSource, 'query'>;
 
-const toPairKey = (workspaceId: string, name: string) =>
-  `${workspaceId}:${name}`;
+const toPairKey = ({
+  workspaceId,
+  name,
+}: {
+  workspaceId: string;
+  name: string;
+}) => `${workspaceId}:${name}`;
 
-const readObjectNameSingular = ({ settings }: ActiveWorkflowVersionRow) =>
+const readObjectNameSingular = ({
+  settings,
+}: Pick<ActiveWorkflowVersionRow, 'settings'>) =>
   String(settings.eventName).split('.')[0] ?? '';
 
-const hasFilter = ({ settings: { filter } }: ActiveWorkflowVersionRow) =>
+const hasFilter = ({
+  settings: { filter },
+}: Pick<ActiveWorkflowVersionRow, 'settings'>) =>
   isNonEmptyArray(readLegacyStepFilters(filter));
 
 const groupFieldRowsByObjectMetadataId = async ({
@@ -95,7 +104,6 @@ const groupFieldRowsByObjectMetadataId = async ({
   return fieldRowsByObjectMetadataId;
 };
 
-// The objects the record event triggers of a page name, with the fields a watched name or a condition can resolve to
 const findObjectsOfPage = async ({
   queryable,
   page,
@@ -118,7 +126,12 @@ const findObjectsOfPage = async ({
   const filteredObjectKeys = new Set(
     recordEventRows
       .filter(hasFilter)
-      .map((row) => toPairKey(row.workspaceId, readObjectNameSingular(row))),
+      .map((row) =>
+        toPairKey({
+          workspaceId: row.workspaceId,
+          name: readObjectNameSingular(row),
+        }),
+      ),
   );
   // Only a condition reads the fields of the record a relation points to
   const fieldRowsOfRelationTargets = await groupFieldRowsByObjectMetadataId({
@@ -127,7 +140,9 @@ const findObjectsOfPage = async ({
       ...new Set(
         objectRows
           .filter(({ workspaceId, nameSingular }) =>
-            filteredObjectKeys.has(toPairKey(workspaceId, nameSingular)),
+            filteredObjectKeys.has(
+              toPairKey({ workspaceId, name: nameSingular }),
+            ),
           )
           .flatMap(({ id }) => fieldRowsOfObjects.get(id) ?? [])
           .map(
@@ -153,7 +168,7 @@ const findObjectsOfPage = async ({
 
   return new Map(
     objectRows.map(({ id, workspaceId, nameSingular }) => [
-      toPairKey(workspaceId, nameSingular),
+      toPairKey({ workspaceId, name: nameSingular }),
       {
         id,
         fieldRows: fieldRowsOfObjects.get(id) ?? [],
@@ -189,12 +204,42 @@ const findEventKeysOfPage = async ({
 
   return new Set(
     eventRows.map(({ workspaceId, universalIdentifier }) =>
-      toPairKey(workspaceId, universalIdentifier),
+      toPairKey({ workspaceId, name: universalIdentifier }),
     ),
   );
 };
 
-// Fills the workflows that have no trigger row; a row left by an earlier version is never rewritten here
+const deriveTriggerSettingsOfWorkflowVersion = ({
+  workflowVersionRow: {
+    workspaceId,
+    type,
+    settings,
+    isOwnedByWorkflowApplication,
+  },
+  objectByKey,
+  eventKeys,
+}: {
+  workflowVersionRow: Pick<
+    ActiveWorkflowVersionRow,
+    'workspaceId' | 'type' | 'settings' | 'isOwnedByWorkflowApplication'
+  >;
+  objectByKey: Awaited<ReturnType<typeof findObjectsOfPage>>;
+  eventKeys: Awaited<ReturnType<typeof findEventKeysOfPage>>;
+}): LegacyWorkflowTriggerSettingsDerivation => {
+  if (!isOwnedByWorkflowApplication) {
+    return { skipReason: 'APPLICATION_MISMATCH' };
+  }
+
+  return deriveLegacyWorkflowTriggerSettings({
+    type,
+    settings,
+    findObject: (objectNameSingular) =>
+      objectByKey.get(toPairKey({ workspaceId, name: objectNameSingular })),
+    isExistingEvent: (eventUniversalIdentifier) =>
+      eventKeys.has(toPairKey({ workspaceId, name: eventUniversalIdentifier })),
+  });
+};
+
 export const backfillWorkflowTriggers = async (
   queryable: Queryable,
 ): Promise<WorkflowTriggerBackfillResult> => {
@@ -213,17 +258,12 @@ export const backfillWorkflowTriggers = async (
     const rowsToInsert: WorkflowTriggerRowToInsert[] = [];
 
     for (const workflowVersionRow of page) {
-      const { workspaceId, type, settings } = workflowVersionRow;
-      const derivation = workflowVersionRow.isOwnedByWorkflowApplication
-        ? deriveLegacyWorkflowTriggerSettings({
-            type,
-            settings,
-            findObject: (objectNameSingular) =>
-              objectByKey.get(toPairKey(workspaceId, objectNameSingular)),
-            isExistingEvent: (eventUniversalIdentifier) =>
-              eventKeys.has(toPairKey(workspaceId, eventUniversalIdentifier)),
-          })
-        : { skipReason: 'APPLICATION_MISMATCH' as const };
+      const { workspaceId, type } = workflowVersionRow;
+      const derivation = deriveTriggerSettingsOfWorkflowVersion({
+        workflowVersionRow,
+        objectByKey,
+        eventKeys,
+      });
 
       if ('skipReason' in derivation) {
         const stepFilterFailureReasons =

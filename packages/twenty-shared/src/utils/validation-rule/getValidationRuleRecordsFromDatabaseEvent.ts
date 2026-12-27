@@ -1,4 +1,4 @@
-import { VALIDATION_RULE_ACTIONS_READING_RECORD_BEFORE } from '@/constants/ValidationRuleActionsReadingRecordBefore';
+import { VALIDATION_RULE_ACTIONS_READING_BEFORE_SNAPSHOT } from '@/constants/ValidationRuleActionsReadingBeforeSnapshot';
 import { VALIDATION_RULE_ACTIONS_WITH_PREVIOUS_RECORD } from '@/constants/ValidationRuleActionsWithPreviousRecord';
 import { type ObjectRecordEvent } from '@/database-events/object-record-event.event';
 import { type ValidationRuleDatabaseEventAction } from '@/types/ValidationRuleDatabaseEventAction';
@@ -21,7 +21,7 @@ export const getValidationRuleRecordsFromDatabaseEvent = ({
     after?: Record<string, unknown>;
   };
 
-  if (VALIDATION_RULE_ACTIONS_READING_RECORD_BEFORE.includes(action)) {
+  if (VALIDATION_RULE_ACTIONS_READING_BEFORE_SNAPSHOT.includes(action)) {
     return { record: before ?? {} };
   }
 

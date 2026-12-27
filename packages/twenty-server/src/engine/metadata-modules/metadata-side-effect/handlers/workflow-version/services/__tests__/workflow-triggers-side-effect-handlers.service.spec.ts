@@ -4,13 +4,15 @@ import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
-import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 import { WorkflowVersionTriggersOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow-version/services/workflow-version-triggers-on-create-side-effect-handler.service';
 import { WorkflowVersionTriggersOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow-version/services/workflow-version-triggers-on-delete-side-effect-handler.service';
 import { WorkflowVersionTriggersOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow-version/services/workflow-version-triggers-on-update-side-effect-handler.service';
 import { WorkflowTriggersOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-triggers-on-create-side-effect-handler.service';
 import { WorkflowTriggersOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-triggers-on-delete-side-effect-handler.service';
+import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigger.exception';
+import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
+import { type UniversalFlatWorkflow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-workflow.type';
 import { type MetadataSideEffectResult } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
 
 const APPLICATION = '11111111-1111-4111-8111-111111111111';
@@ -33,10 +35,27 @@ const CRON_IDENTIFIER = getWorkflowTriggerUniversalIdentifier({
   triggerType: 'CRON',
 });
 
-const STORED_WORKFLOW = {
+const WORKSPACE = '55555555-5555-4555-8555-555555555555';
+
+const STORED_WORKFLOW: FlatWorkflow = {
+  id: WORKFLOW,
   universalIdentifier: WORKFLOW,
+  workspaceId: WORKSPACE,
+  applicationId: APPLICATION,
   applicationUniversalIdentifier: APPLICATION,
-} as FlatWorkflow;
+  name: 'Workflow',
+  versionDefinitionHash: null,
+  workspaceWorkflowId: null,
+  lastPublishedCoreWorkflowVersionId: null,
+  isPrivate: false,
+  isSystem: false,
+  createdByUserWorkspaceId: null,
+  runAs: null,
+  navigationMenuItemIds: [],
+  navigationMenuItemUniversalIdentifiers: [],
+  createdAt: CREATED_AT,
+  updatedAt: CREATED_AT,
+};
 
 const buildVersion = ({
   universalIdentifier = FIRST_VERSION,
@@ -46,38 +65,54 @@ const buildVersion = ({
   universalIdentifier?: string;
   status?: WorkflowVersionStatus;
   pattern?: string;
-} = {}) =>
-  ({
-    universalIdentifier,
-    applicationUniversalIdentifier: APPLICATION,
-    coreWorkflowUniversalIdentifier: WORKFLOW,
-    status,
-    triggers: [
-      { name: 'Schedule', type: 'CRON', settings: { type: 'CUSTOM', pattern } },
-    ],
-    createdAt: CREATED_AT,
-    updatedAt: CREATED_AT,
-  }) as FlatWorkflowVersion;
+} = {}): FlatWorkflowVersion => ({
+  id: universalIdentifier,
+  universalIdentifier,
+  workspaceId: WORKSPACE,
+  applicationId: APPLICATION,
+  applicationUniversalIdentifier: APPLICATION,
+  isSystemSideEffect: false,
+  workflowId: null,
+  coreWorkflowId: WORKFLOW,
+  coreWorkflowUniversalIdentifier: WORKFLOW,
+  status,
+  steps: null,
+  triggers: [
+    {
+      name: 'Schedule',
+      type: WorkflowTriggerType.CRON,
+      settings: { type: 'CUSTOM', pattern, outputSchema: {} },
+    },
+  ],
+  createdAt: CREATED_AT,
+  updatedAt: CREATED_AT,
+});
 
 const buildStoredTrigger = ({
   versionUniversalIdentifier = FIRST_VERSION,
   pattern = '0 9 * * 1',
-} = {}) =>
-  ({
-    universalIdentifier: CRON_IDENTIFIER,
-    applicationUniversalIdentifier: APPLICATION,
-    type: 'CRON',
-    universalSettings: { pattern },
-    isActive: true,
-    logicFunctionUniversalIdentifier: null,
-    agentUniversalIdentifier: null,
-    workflowUniversalIdentifier: WORKFLOW,
-    targetSettings: {
-      workflowVersionUniversalIdentifier: versionUniversalIdentifier,
-    },
-    createdAt: CREATED_AT,
-    updatedAt: CREATED_AT,
-  }) as FlatTrigger;
+} = {}): FlatTrigger => ({
+  id: CRON_IDENTIFIER,
+  universalIdentifier: CRON_IDENTIFIER,
+  workspaceId: WORKSPACE,
+  applicationId: APPLICATION,
+  applicationUniversalIdentifier: APPLICATION,
+  type: 'CRON',
+  settings: { pattern },
+  universalSettings: { pattern },
+  isActive: true,
+  logicFunctionId: null,
+  logicFunctionUniversalIdentifier: null,
+  agentId: null,
+  agentUniversalIdentifier: null,
+  workflowId: WORKFLOW,
+  workflowUniversalIdentifier: WORKFLOW,
+  targetSettings: {
+    workflowVersionUniversalIdentifier: versionUniversalIdentifier,
+  },
+  createdAt: CREATED_AT,
+  updatedAt: CREATED_AT,
+});
 
 const buildRelatedFlatEntityMaps = ({
   storedVersions = [],
@@ -136,7 +171,7 @@ const updateVersion = ({
             ]),
           ),
         },
-      } as AllFlatEntityOperationRecordByMetadataName,
+      },
       relatedFlatEntityMaps: buildRelatedFlatEntityMaps({
         storedVersions,
         storedTriggers,
@@ -271,35 +306,39 @@ describe('workflow trigger side effect handlers', () => {
       ).toEqual({ status: 'noop' });
     });
 
-    it('removes the row and says why when the active trigger cannot be published', () => {
-      const logger = { warn: jest.fn() };
-      const handler =
-        new WorkflowVersionTriggersOnUpdateSideEffectHandlerService();
-      const version = buildVersion({ pattern: 'every monday' });
-
-      Object.assign(handler, { logger });
-
+    it('refuses a version activated with a trigger that cannot be published', () => {
       expect(
-        triggerOperations(
-          handler.buildSideEffects({
-            flatEntity: version,
-            allFlatEntityOperationRecordByMetadataName: {
-              workflowVersion: {
-                ...EMPTY_OPERATIONS,
-                flatEntityToUpdate: { [FIRST_VERSION]: version },
-              },
-            } as AllFlatEntityOperationRecordByMetadataName,
-            relatedFlatEntityMaps: buildRelatedFlatEntityMaps({
-              storedVersions: [buildVersion()],
-              storedTriggers: [buildStoredTrigger()],
+        updateVersion({
+          version: buildVersion({ pattern: 'every monday' }),
+          storedVersions: [
+            buildVersion({
+              status: WorkflowVersionStatus.DRAFT,
+              pattern: 'every monday',
             }),
-            context: CONTEXT,
-          }),
-        ),
-      ).toMatchObject({ flatEntityToDelete: { [CRON_IDENTIFIER]: {} } });
-      expect(logger.warn).toHaveBeenCalledWith(
-        expect.stringContaining('INVALID_CRON_SCHEDULE'),
-      );
+          ],
+        }),
+      ).toMatchObject({
+        status: 'fail',
+        type: 'update',
+        metadataName: 'workflowVersion',
+        flatEntityMinimalInformation: { universalIdentifier: FIRST_VERSION },
+        errors: [
+          {
+            code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+            message: 'The schedule of the trigger is not valid.',
+          },
+        ],
+      });
+    });
+
+    it('refuses an active version whose trigger changes to one that cannot be published', () => {
+      expect(
+        updateVersion({
+          version: buildVersion({ pattern: 'every monday' }),
+          storedVersions: [buildVersion()],
+          storedTriggers: [buildStoredTrigger()],
+        }),
+      ).toMatchObject({ status: 'fail', type: 'update' });
     });
   });
 
@@ -317,13 +356,59 @@ describe('workflow trigger side effect handlers', () => {
                   ...EMPTY_OPERATIONS,
                   flatEntityToCreate: { [FIRST_VERSION]: version },
                 },
-              } as AllFlatEntityOperationRecordByMetadataName,
+              },
               relatedFlatEntityMaps: buildRelatedFlatEntityMaps({}),
               context: CONTEXT,
             },
           ),
         )?.flatEntityToCreate,
       ).toHaveProperty(CRON_IDENTIFIER);
+    });
+
+    it('keeps the row of a version that was already active when another version is created', () => {
+      const draft = buildVersion({
+        universalIdentifier: SECOND_VERSION,
+        status: WorkflowVersionStatus.DRAFT,
+      });
+
+      expect(
+        new WorkflowVersionTriggersOnCreateSideEffectHandlerService().buildSideEffects(
+          {
+            flatEntity: draft,
+            allFlatEntityOperationRecordByMetadataName: {
+              workflowVersion: {
+                ...EMPTY_OPERATIONS,
+                flatEntityToCreate: { [SECOND_VERSION]: draft },
+              },
+            },
+            relatedFlatEntityMaps: buildRelatedFlatEntityMaps({
+              storedVersions: [buildVersion({ pattern: 'every monday' })],
+              storedTriggers: [buildStoredTrigger()],
+            }),
+            context: CONTEXT,
+          },
+        ),
+      ).toEqual({ status: 'noop' });
+    });
+
+    it('refuses a version created active with a trigger that cannot be published', () => {
+      const version = buildVersion({ pattern: 'every monday' });
+
+      expect(
+        new WorkflowVersionTriggersOnCreateSideEffectHandlerService().buildSideEffects(
+          {
+            flatEntity: version,
+            allFlatEntityOperationRecordByMetadataName: {
+              workflowVersion: {
+                ...EMPTY_OPERATIONS,
+                flatEntityToCreate: { [FIRST_VERSION]: version },
+              },
+            },
+            relatedFlatEntityMaps: buildRelatedFlatEntityMaps({}),
+            context: CONTEXT,
+          },
+        ),
+      ).toMatchObject({ status: 'fail', type: 'create' });
     });
 
     it('removes the row of an active version that gets deleted', () => {
@@ -339,7 +424,7 @@ describe('workflow trigger side effect handlers', () => {
                   ...EMPTY_OPERATIONS,
                   flatEntityToDelete: { [FIRST_VERSION]: version },
                 },
-              } as AllFlatEntityOperationRecordByMetadataName,
+              },
               relatedFlatEntityMaps: buildRelatedFlatEntityMaps({
                 storedVersions: [version],
                 storedTriggers: [buildStoredTrigger()],
@@ -354,10 +439,10 @@ describe('workflow trigger side effect handlers', () => {
 
   describe('on workflow create and delete', () => {
     it('publishes the trigger of the version an application workflow carries', () => {
-      const workflow = {
+      const workflow: UniversalFlatWorkflow = {
         ...STORED_WORKFLOW,
         flatUniversalWorkflowVersion: buildVersion(),
-      } as FlatWorkflow;
+      };
 
       expect(
         triggerOperations(
@@ -369,7 +454,7 @@ describe('workflow trigger side effect handlers', () => {
                   ...EMPTY_OPERATIONS,
                   flatEntityToCreate: { [WORKFLOW]: workflow },
                 },
-              } as AllFlatEntityOperationRecordByMetadataName,
+              },
               relatedFlatEntityMaps: createEmptyAllFlatEntityMaps(),
               context: CONTEXT,
             },
@@ -402,7 +487,7 @@ describe('workflow trigger side effect handlers', () => {
                   ...EMPTY_OPERATIONS,
                   flatEntityToDelete: { [WORKFLOW]: STORED_WORKFLOW },
                 },
-              } as AllFlatEntityOperationRecordByMetadataName,
+              },
               relatedFlatEntityMaps: buildRelatedFlatEntityMaps({
                 storedVersions: [buildVersion()],
                 storedTriggers: [buildStoredTrigger()],

@@ -71,20 +71,24 @@ const validateAgentTargetSettings = (
 
 const validateWorkflowTargetSettings = (
   targetSettings: unknown,
-): TriggerTargetSettingsValidationError[] =>
-  isPlainObject(targetSettings) &&
-  isString(targetSettings.workflowVersionUniversalIdentifier) &&
-  isValidUuid(targetSettings.workflowVersionUniversalIdentifier)
-    ? []
-    : [
-        {
-          code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-          message: t`A trigger that starts a workflow needs the version it was read from`,
-          userFriendlyMessage: msg`A trigger that starts a workflow needs the version it was read from`,
-        },
-      ];
+): TriggerTargetSettingsValidationError[] => {
+  if (
+    isPlainObject(targetSettings) &&
+    isString(targetSettings.workflowVersionUniversalIdentifier) &&
+    isValidUuid(targetSettings.workflowVersionUniversalIdentifier)
+  ) {
+    return [];
+  }
 
-// An agent takes its instructions and conversation, a workflow the version to run, a logic function nothing
+  return [
+    {
+      code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+      message: t`A trigger that starts a workflow needs the version it was read from`,
+      userFriendlyMessage: msg`A trigger that starts a workflow needs the version it was read from`,
+    },
+  ];
+};
+
 export const validateFlatTriggerTargetSettings = ({
   flatTrigger: {
     agentUniversalIdentifier,

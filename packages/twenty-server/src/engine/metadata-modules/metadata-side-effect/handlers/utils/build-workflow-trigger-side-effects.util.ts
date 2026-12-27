@@ -1,26 +1,25 @@
-import { type Logger } from '@nestjs/common';
-
-import { isDefined } from 'twenty-shared/utils';
+import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { deriveUniversalFlatTriggersFromWorkflowVersion } from 'src/engine/metadata-modules/flat-trigger/utils/derive-universal-flat-triggers-from-workflow-version.util';
+import { describeWorkflowTriggerDerivationFailure } from 'src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util';
 import { findFlatTriggersOfTarget } from 'src/engine/metadata-modules/flat-trigger/utils/find-flat-triggers-of-target.util';
 import { applyPendingFlatEntityOperations } from 'src/engine/metadata-modules/metadata-side-effect/handlers/utils/apply-pending-flat-entity-operations.util';
 import { buildFlatTriggerDerivationLookupForSideEffect } from 'src/engine/metadata-modules/metadata-side-effect/handlers/utils/build-flat-trigger-derivation-lookup-for-side-effect.util';
 import { resolveFlatEntityAfterStateForSideEffect } from 'src/engine/metadata-modules/metadata-side-effect/handlers/utils/resolve-flat-entity-after-state-for-side-effect.util';
 import { buildTriggerCompanionSideEffects } from 'src/engine/metadata-modules/metadata-side-effect/handlers/utils/build-trigger-companion-side-effects.util';
+import { isWorkflowAutomatedTrigger } from 'src/engine/metadata-modules/flat-trigger/utils/is-workflow-automated-trigger.util';
+import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigger.exception';
 import { type MetadataSideEffectResult } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
 import { type UniversalFlatWorkflowVersion } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-workflow-version.type';
 
-// Makes the trigger rows of a workflow equal to what its active version states once the migration is applied
 export const buildWorkflowTriggerSideEffects = ({
   workflowUniversalIdentifier,
   managedUniversalFlatWorkflowVersion,
   allFlatEntityOperationRecordByMetadataName,
   relatedFlatEntityMaps,
-  logger,
 }: {
   workflowUniversalIdentifier: string;
   // The version an application workflow carries, which its own side effect writes in the same migration
@@ -35,7 +34,6 @@ export const buildWorkflowTriggerSideEffects = ({
     | 'flatFieldMetadataMaps'
     | 'flatEventMetadataMaps'
   >;
-  logger: Pick<Logger, 'warn'>;
 }): MetadataSideEffectResult => {
   const existingFlatTriggers = findFlatTriggersOfTarget({
     flatTriggerMaps: relatedFlatEntityMaps.flatTriggerMaps,
@@ -74,7 +72,6 @@ export const buildWorkflowTriggerSideEffects = ({
         status === WorkflowVersionStatus.ACTIVE,
     );
 
-  // A deleted workflow, or one without an active version, keeps no trigger
   if (
     !isDefined(universalFlatWorkflow) ||
     !isDefined(activeUniversalFlatWorkflowVersion)
@@ -95,14 +92,46 @@ export const buildWorkflowTriggerSideEffects = ({
       }),
     });
 
-  if (isDefined(failure)) {
-    logger.warn(
-      `Workflow ${workflowUniversalIdentifier} gets no trigger row for its version ${activeUniversalFlatWorkflowVersion.universalIdentifier}: ${JSON.stringify(failure)}`,
-    );
+  if (!isDefined(failure)) {
+    return buildTriggerCompanionSideEffects({
+      derivedFlatTriggers: universalFlatTriggers,
+      existingFlatTriggers,
+    });
   }
 
-  return buildTriggerCompanionSideEffects({
-    derivedFlatTriggers: universalFlatTriggers,
-    existingFlatTriggers,
-  });
+  const storedActiveFlatWorkflowVersion =
+    relatedFlatEntityMaps.flatWorkflowVersionMaps.byUniversalIdentifier[
+      activeUniversalFlatWorkflowVersion.universalIdentifier
+    ];
+  const trigger = activeUniversalFlatWorkflowVersion.triggers?.[0];
+
+  // An already active version keeps its rows: the upgrade may have converted a filter that activation now refuses
+  if (
+    (storedActiveFlatWorkflowVersion?.status === WorkflowVersionStatus.ACTIVE &&
+      fastDeepEqual(
+        storedActiveFlatWorkflowVersion.triggers,
+        activeUniversalFlatWorkflowVersion.triggers,
+      )) ||
+    !isDefined(trigger) ||
+    !isWorkflowAutomatedTrigger(trigger)
+  ) {
+    return { status: 'noop' };
+  }
+
+  return {
+    status: 'fail',
+    type: isDefined(storedActiveFlatWorkflowVersion) ? 'update' : 'create',
+    metadataName: 'workflowVersion',
+    flatEntityMinimalInformation: {
+      universalIdentifier:
+        activeUniversalFlatWorkflowVersion.universalIdentifier,
+    },
+    errors: describeWorkflowTriggerDerivationFailure({ failure, trigger }).map(
+      ({ message, userFriendlyMessage }) => ({
+        code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+        message,
+        userFriendlyMessage,
+      }),
+    ),
+  };
 };

@@ -195,7 +195,7 @@ const buildNumberListFunction = (
   }),
 });
 
-const throwUnsupportedInSql = (usage: string): never => {
+const refuseFormulaSqlUsageOrThrow = (usage: string): never => {
   throw new FormulaSqlCompilationException({
     message: `${usage} cannot be used in a formula`,
   });
@@ -400,7 +400,9 @@ const FORMULA_SQL_FUNCTIONS: Record<
     }) => {
       // Periods are cut by Postgres, whose weeks always start on Monday
       if (isDefined(firstDayOfTheWeek)) {
-        return throwUnsupportedInSql(`${usage} with a first day of the week`);
+        return refuseFormulaSqlUsageOrThrow(
+          `${usage} with a first day of the week`,
+        );
       }
 
       return {
@@ -429,8 +431,6 @@ const FORMULA_SQL_FUNCTIONS: Record<
       };
     },
   },
-  jsonIncludes: { compile: ({ usage }) => throwUnsupportedInSql(usage) },
-  looseEquals: { compile: ({ usage }) => throwUnsupportedInSql(usage) },
 };
 
 export const compileFormulaSqlFunctionOrThrow = ({

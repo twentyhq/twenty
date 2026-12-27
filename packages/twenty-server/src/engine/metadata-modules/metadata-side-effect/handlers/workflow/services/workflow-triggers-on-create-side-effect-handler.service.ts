@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
@@ -19,10 +19,6 @@ export class WorkflowTriggersOnCreateSideEffectHandlerService extends MetadataSi
       'Publish the trigger of the version an application workflow carries as the trigger row of the workflow.',
   },
 ) {
-  private readonly logger = new Logger(
-    WorkflowTriggersOnCreateSideEffectHandlerService.name,
-  );
-
   buildSideEffects({
     flatEntity: universalFlatWorkflow,
     allFlatEntityOperationRecordByMetadataName,
@@ -41,7 +37,6 @@ export class WorkflowTriggersOnCreateSideEffectHandlerService extends MetadataSi
       managedUniversalFlatWorkflowVersion,
       allFlatEntityOperationRecordByMetadataName,
       relatedFlatEntityMaps,
-      logger: this.logger,
     });
   }
 }

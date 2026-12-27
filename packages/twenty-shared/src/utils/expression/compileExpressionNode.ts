@@ -5,6 +5,7 @@ import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescripto
 import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
 import { findExpressionAggregationError } from '@/utils/expression/findExpressionAggregationError';
 import { getExpressionArgumentCountError } from '@/utils/expression/getExpressionArgumentCountError';
+import { findExpressionInternalFunctionError } from '@/utils/expression/internal/findExpressionInternalFunctionError';
 import { getExpressionNodeStructureError } from '@/utils/expression/internal/getExpressionNodeStructureError';
 import { listNamedExpressionNodePaths } from '@/utils/expression/internal/listNamedExpressionNodePaths';
 import { toNamedExpressionNode } from '@/utils/expression/internal/toNamedExpressionNode';
@@ -17,12 +18,14 @@ export const compileExpressionNode = ({
   fields,
   variableRootNames = [],
   shouldAllowPreviousRelationId = false,
+  shouldAllowInternalFunctions = false,
 }: {
   node: ExpressionNode;
   fields: ExpressionFieldDescriptor[];
   // Context roots a VARIABLE node may read, such as the event of a trigger
   variableRootNames?: string[];
   shouldAllowPreviousRelationId?: boolean;
+  shouldAllowInternalFunctions?: boolean;
 }): ExpressionCompilationResult => {
   const printField = buildExpressionFieldPrinter({ fields });
   const structureError = getExpressionNodeStructureError({
@@ -37,6 +40,13 @@ export const compileExpressionNode = ({
   }
 
   const namedNode = toNamedExpressionNode({ node, printField });
+  const internalFunctionError = shouldAllowInternalFunctions
+    ? undefined
+    : findExpressionInternalFunctionError(namedNode);
+
+  if (isDefined(internalFunctionError)) {
+    return { isValid: false, ...internalFunctionError };
+  }
 
   const argumentCountError = getExpressionArgumentCountError(namedNode);
 

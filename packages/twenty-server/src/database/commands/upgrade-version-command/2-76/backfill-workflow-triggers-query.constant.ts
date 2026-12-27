@@ -1,4 +1,3 @@
-// The automated trigger of each active workflow version whose workflow has no trigger row yet, frozen here.
 // $1 is the last version id of the previous page, $2 the page size
 export const FIND_ACTIVE_WORKFLOW_VERSIONS_WITHOUT_TRIGGER_ROW_PAGE_QUERY = `
 SELECT

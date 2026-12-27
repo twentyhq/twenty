@@ -3,11 +3,14 @@ import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescripto
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
 import { type StepFilterConversionEvent } from '@/workflow/types/StepFilterConversionEvent';
+import { type StepFilterConversionMode } from '@/workflow/types/StepFilterConversionMode';
 import {
   type StepFilter,
   type StepFilterGroup,
+  type StepFilterWithPotentiallyDeprecatedOperand,
   StepLogicalOperator,
 } from '@/types/StepFilters';
+import { ViewFilterOperandDeprecated } from '@/types/ViewFilterOperandDeprecated';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
 import { convertStepFiltersToExpressionNode } from '@/workflow/step-filter-expression/convertStepFiltersToExpressionNode';
@@ -75,25 +78,28 @@ const convert = ({
   stepFilters,
   stepFilterGroups = [],
   event = UPDATED,
+  mode,
 }: {
-  stepFilters: StepFilter[];
+  stepFilters: StepFilterWithPotentiallyDeprecatedOperand[];
   stepFilterGroups?: StepFilterGroup[];
   event?: StepFilterConversionEvent;
+  mode?: StepFilterConversionMode;
 }) =>
   convertStepFiltersToExpressionNode({
     stepFilters,
     stepFilterGroups,
     fields: event.kind === 'APP_EVENT' ? [] : FIELDS,
     event,
+    mode,
   });
 
-// The condition as its text, which also proves it is one a trigger accepts
-const convertToText = (
-  filter: FilterDefinition,
-  event: StepFilterConversionEvent = UPDATED,
-) => {
-  const conversion = convert({ stepFilters: [buildStepFilter(filter)], event });
-
+const toText = ({
+  conversion,
+  event = UPDATED,
+}: {
+  conversion: ReturnType<typeof convert>;
+  event?: StepFilterConversionEvent;
+}) => {
   if (!conversion.isConverted) {
     return conversion.failures.map(({ reason }) => reason).join(', ');
   }
@@ -110,6 +116,7 @@ const convertToText = (
       fields,
       variableRootNames: ['event'],
       shouldAllowPreviousRelationId: true,
+      shouldAllowInternalFunctions: true,
     }),
   ).toEqual(expect.objectContaining({ isValid: true }));
 
@@ -118,6 +125,16 @@ const convertToText = (
     printField: buildExpressionFieldPrinter({ fields }),
   });
 };
+
+// The condition as its text, which also proves it is one a trigger accepts
+const convertToText = (
+  filter: FilterDefinition,
+  event: StepFilterConversionEvent = UPDATED,
+) =>
+  toText({
+    conversion: convert({ stepFilters: [buildStepFilter(filter)], event }),
+    event,
+  });
 
 const after = (fieldPath: string) => `properties.after.${fieldPath}`;
 const before = (fieldPath: string) => `properties.before.${fieldPath}`;
@@ -801,15 +818,6 @@ describe('convertStepFiltersToExpressionNode', () => {
       {
         type: 'MULTI_SELECT',
         path: after('tags'),
-        operand: CONTAINS,
-        value: '[1, 2]',
-      },
-      'UNSUPPORTED_VALUE',
-    ],
-    [
-      {
-        type: 'MULTI_SELECT',
-        path: after('tags'),
         operand: IS,
         value: '{{trigger.properties.before.tags}}',
       },
@@ -834,15 +842,169 @@ describe('convertStepFiltersToExpressionNode', () => {
       'UNSUPPORTED_VARIABLE',
     ],
     [
-      { type: 'TEXT', path: 'properties.in', operand: IS, value: 'x' },
+      { type: 'TEXT', path: 'properties.constructor', operand: IS, value: 'x' },
       'UNSUPPORTED_VARIABLE',
     ],
     [
-      { type: 'TEXT', path: 'properties.[0]', operand: IS, value: 'x' },
+      { type: 'TEXT', path: 'properties.items.0', operand: IS, value: 'x' },
       'UNSUPPORTED_VARIABLE',
+    ],
+    [
+      { type: 'TEXT', path: 'properties.a b', operand: IS, value: 'x' },
+      'UNSUPPORTED_VARIABLE',
+    ],
+    [
+      {
+        type: 'unknown',
+        path: 'properties.tags',
+        operand: CONTAINS,
+        value: '[null]',
+      },
+      'UNSUPPORTED_VALUE',
     ],
   ])('should not convert %o: %s', (filter, expectedReason) => {
     expect(convertToText(filter)).toBe(expectedReason);
+  });
+
+  it('should read a key no path can write through the event', () => {
+    expect(
+      convertToText({
+        type: 'TEXT',
+        path: 'properties.[plan name].length',
+        operand: IS,
+        value: 'x',
+      }),
+    ).toBe('readPath(event, "properties", "plan name", "length") == "x"');
+    expect(
+      convertToText({
+        type: 'TEXT',
+        path: 'properties.items.0.in',
+        operand: IS_EMPTY,
+      }),
+    ).toBe('isEmpty(readPath(event, "properties", "items", "0", "in"))');
+  });
+
+  it('should look for what is not a text as a text in a text, and as itself in a list', () => {
+    expect(
+      convertToText({
+        type: 'TEXT',
+        path: after('name'),
+        operand: CONTAINS,
+        value: '[1, "a", true, null, {}]',
+      }),
+    ).toBe(
+      'includes(name, 1) or (isNonEmptyString(name) and includes(name, "1")) or includes(name, "a") or includes(name, true) or (isNonEmptyString(name) and includes(name, "true")) or (isNonEmptyString(name) and includes(name, "null")) or (isNonEmptyString(name) and includes(name, "[object Object]"))',
+    );
+  });
+
+  describe('converting as the workflow filters read', () => {
+    const convertLeniently = (
+      stepFilter: StepFilterWithPotentiallyDeprecatedOperand,
+    ) =>
+      toText({
+        conversion: convert({
+          stepFilters: [stepFilter],
+          mode: 'AS_WORKFLOW_FILTERS_READ',
+        }),
+      });
+    const nameFilter = buildStepFilter({
+      type: 'TEXT',
+      path: after('name'),
+      operand: IS,
+      value: 'x',
+    });
+
+    it('should compare a text that is not a variable as that text', () => {
+      expect(
+        convertLeniently({
+          ...nameFilter,
+          type: 'unknown',
+          stepOutputKey: '',
+          value: '',
+        }),
+      ).toBe('looseEquals("", "")');
+      expect(convertLeniently({ ...nameFilter, stepOutputKey: 'name' })).toBe(
+        '"name" == "x"',
+      );
+    });
+
+    it('should read a field the object lacks, or a path inside a field, from the event', () => {
+      expect(
+        convertLeniently(
+          buildStepFilter({
+            type: 'TEXT',
+            path: after('gone'),
+            operand: IS_EMPTY,
+          }),
+        ),
+      ).toBe('isEmpty(event.properties.after.gone)');
+      expect(
+        convertLeniently(
+          buildStepFilter({
+            type: 'TEXT',
+            path: after('company.gone'),
+            operand: IS_EMPTY,
+          }),
+        ),
+      ).toBe('isEmpty(event.properties.after.company.gone)');
+      expect(
+        convertLeniently(
+          buildStepFilter({
+            type: 'TEXT',
+            path: after('payload.plan'),
+            operand: IS,
+            value: 'pro',
+          }),
+        ),
+      ).toBe('event.properties.after.payload.plan == "pro"');
+    });
+
+    // What a filter saved before its schema was checked can hold, as the database returns it
+    const parseStoredFilter = (
+      storedFilter: string,
+    ): StepFilterWithPotentiallyDeprecatedOperand => ({
+      ...nameFilter,
+      ...JSON.parse(storedFilter),
+    });
+
+    it.each([
+      [
+        '{"type":"NUMBER","operand":"IS","value":5}',
+        'not isEmpty(name) and +name == 5',
+      ],
+      [
+        '{"type":"BOOLEAN","operand":"IS","value":true}',
+        'name == true or name == "true"',
+      ],
+      ['{"type":"TEXT","operand":"IS_EMPTY","value":null}', 'isEmpty(name)'],
+      ['{"type":"TEXT","operand":"IS","value":5}', 'UNSUPPORTED_VALUE'],
+      ['{"type":"NUMBER","operand":"IS","value":true}', 'UNSUPPORTED_VALUE'],
+      ['{"type":"TEXT","operand":"IS","value":null}', 'UNSUPPORTED_VALUE'],
+      ['{"stepOutputKey":5}', 'UNSUPPORTED_LEFT_VALUE'],
+    ])(
+      'should read the value of %s as its text where the filter did: %s',
+      (storedFilter, expectedText) => {
+        expect(convertLeniently(parseStoredFilter(storedFilter))).toBe(
+          expectedText,
+        );
+      },
+    );
+
+    it('should keep refusing all of it by default', () => {
+      expect(
+        [
+          { ...nameFilter, stepOutputKey: '' },
+          buildStepFilter({ type: 'TEXT', path: after('gone'), operand: IS }),
+          parseStoredFilter('{"value":5}'),
+        ].map((stepFilter) =>
+          toText({ conversion: convert({ stepFilters: [stepFilter] }) }),
+        ),
+      ).toEqual([
+        'UNSUPPORTED_LEFT_VALUE',
+        'UNKNOWN_FIELD',
+        'UNSUPPORTED_VALUE',
+      ]);
+    });
   });
 
   it('should not convert a filter on something else than a variable of the trigger', () => {
@@ -898,7 +1060,7 @@ describe('convertStepFiltersToExpressionNode', () => {
               operand: IS,
               value: '3',
             }),
-            operand: 'greaterThan' as ViewFilterOperand,
+            operand: ViewFilterOperandDeprecated.GreaterThanOrEqual,
           },
         ],
       }),
@@ -931,7 +1093,7 @@ describe('convertStepFiltersToExpressionNode', () => {
       logicalOperator: StepLogicalOperator[logicalOperator],
       parentStepFilterGroupId,
     });
-    const toText = (
+    const toGroupsText = (
       stepFilters: StepFilter[],
       stepFilterGroups: StepFilterGroup[],
     ) => {
@@ -946,22 +1108,24 @@ describe('convertStepFiltersToExpressionNode', () => {
     };
 
     it('should give no condition when there is nothing to match', () => {
-      expect(toText([], [])).toEqual({ isConverted: true });
-      expect(toText([], [group('root', 'OR')])).toEqual({ isConverted: true });
+      expect(toGroupsText([], [])).toEqual({ isConverted: true });
+      expect(toGroupsText([], [group('root', 'OR')])).toEqual({
+        isConverted: true,
+      });
       expect(
-        toText([], [group('root', 'AND'), group('child', 'OR', 'root')]),
+        toGroupsText([], [group('root', 'AND'), group('child', 'OR', 'root')]),
       ).toEqual({ isConverted: true });
     });
 
     it('should require every filter when no group is given', () => {
-      expect(toText([isNamed('a', 'gone'), isNamed('b', 'gone')], [])).toBe(
-        'name == "a" and name == "b"',
-      );
+      expect(
+        toGroupsText([isNamed('a', 'gone'), isNamed('b', 'gone')], []),
+      ).toBe('name == "a" and name == "b"');
     });
 
     it('should combine the filters of a group with its operator', () => {
       expect(
-        toText(
+        toGroupsText(
           [isNamed('a', 'root'), isNamed('b', 'root')],
           [group('root', 'OR')],
         ),
@@ -970,7 +1134,7 @@ describe('convertStepFiltersToExpressionNode', () => {
 
     it('should require every root group', () => {
       expect(
-        toText(
+        toGroupsText(
           [
             isNamed('a', 'first'),
             isNamed('b', 'first'),
@@ -983,7 +1147,7 @@ describe('convertStepFiltersToExpressionNode', () => {
 
     it('should nest groups to any depth, an empty one matching everything', () => {
       expect(
-        toText(
+        toGroupsText(
           [isNamed('a', 'root'), isNamed('b', 'both'), isNamed('c', 'deep')],
           [
             group('root', 'OR'),
@@ -995,7 +1159,7 @@ describe('convertStepFiltersToExpressionNode', () => {
         ),
       ).toBe('name == "a" or (name == "b" and name == "c")');
       expect(
-        toText(
+        toGroupsText(
           [isNamed('a', 'root')],
           [group('root', 'OR'), group('empty', 'AND', 'root')],
         ),
@@ -1004,7 +1168,7 @@ describe('convertStepFiltersToExpressionNode', () => {
 
     it('should leave out groups no root group leads to', () => {
       expect(
-        toText(
+        toGroupsText(
           [isNamed('a', 'root'), isNamed('b', 'orphan'), isNamed('c', 'loop')],
           [
             group('root', 'AND'),
@@ -1017,7 +1181,7 @@ describe('convertStepFiltersToExpressionNode', () => {
 
     it('should refuse groups the filter evaluation refuses', () => {
       expect(
-        toText(
+        toGroupsText(
           [isNamed('a', 'root')],
           [group('root', 'AND'), group('root', 'OR')],
         ),
@@ -1030,7 +1194,9 @@ describe('convertStepFiltersToExpressionNode', () => {
           },
         ],
       });
-      expect(toText([isNamed('a', 'gone')], [group('root', 'AND')])).toEqual({
+      expect(
+        toGroupsText([isNamed('a', 'gone')], [group('root', 'AND')]),
+      ).toEqual({
         isConverted: false,
         failures: [
           expect.objectContaining({ reason: 'INVALID_FILTER_GROUPS' }),

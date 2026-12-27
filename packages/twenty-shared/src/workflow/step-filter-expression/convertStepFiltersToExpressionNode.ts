@@ -1,7 +1,12 @@
+import { isBoolean, isNumber, isString } from '@sniptt/guards';
+
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { type StepFilterConversionEvent } from '@/workflow/types/StepFilterConversionEvent';
 import { type StepFilterConversionFailure } from '@/workflow/types/StepFilterConversionFailure';
+import { type StepFilterConversionMode } from '@/workflow/types/StepFilterConversionMode';
+import { type StepFilterOperand } from '@/workflow/step-filter-expression/internal/StepFilterOperand';
+import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import {
   type StepFilterGroup,
   type StepFilterWithPotentiallyDeprecatedOperand,
@@ -32,36 +37,127 @@ const FAILURE_REASONS: StepFilterConversionFailure['reason'][] = [
   'UNSUPPORTED_FIELD_PATH',
 ];
 
+// The filter types whose evaluation reads a number or a boolean value through its text
+const TYPES_READING_VALUES_AS_TEXT = ['DATE', 'DATE_TIME', 'RAW_JSON'];
+const TYPES_READING_NUMBERS_AS_TEXT = ['NUMBER', 'NUMERIC', 'number', 'RATING'];
+const TYPES_READING_BOOLEANS_AS_TEXT = ['BOOLEAN', 'boolean'];
+const OPERANDS_WITHOUT_VALUE = [
+  ViewFilterOperand.IS_EMPTY,
+  ViewFilterOperand.IS_NOT_EMPTY,
+  ViewFilterOperand.IS_IN_PAST,
+  ViewFilterOperand.IS_IN_FUTURE,
+  ViewFilterOperand.IS_TODAY,
+];
+
+const readValueTextOrThrow = ({
+  stepFilter: { type, value, compositeFieldSubFieldName },
+  operand,
+  mode,
+}: {
+  stepFilter: Pick<
+    StepFilterWithPotentiallyDeprecatedOperand,
+    'type' | 'compositeFieldSubFieldName'
+  > & { value: unknown };
+  operand: ViewFilterOperand;
+  mode: StepFilterConversionMode;
+}): string => {
+  if (isString(value)) {
+    return value;
+  }
+
+  if (mode === 'AS_WORKFLOW_FILTERS_READ') {
+    if (OPERANDS_WITHOUT_VALUE.includes(operand)) {
+      return '';
+    }
+
+    const typesReadingValueAsText = [
+      ...TYPES_READING_VALUES_AS_TEXT,
+      ...(isNumber(value) ? TYPES_READING_NUMBERS_AS_TEXT : []),
+      ...(isNumber(value) && compositeFieldSubFieldName !== 'currencyCode'
+        ? ['CURRENCY']
+        : []),
+      ...(isBoolean(value) ? TYPES_READING_BOOLEANS_AS_TEXT : []),
+    ];
+
+    if (
+      (isNumber(value) || isBoolean(value)) &&
+      typesReadingValueAsText.includes(type)
+    ) {
+      return String(value);
+    }
+  }
+
+  return throwStepFilterConversionError(
+    'UNSUPPORTED_VALUE',
+    'The value is not a text',
+  );
+};
+
+// The filter types whose evaluation reads a date or a rank in the filtered value, which a condition does not do on a text
+const TYPES_PARSING_THE_FILTERED_VALUE = ['DATE', 'DATE_TIME', 'RATING'];
+
+const readLeftOperandOrThrow = ({
+  stepFilter: { stepOutputKey, type },
+  fields,
+  event,
+  mode,
+}: {
+  stepFilter: Pick<StepFilterWithPotentiallyDeprecatedOperand, 'type'> & {
+    stepOutputKey: unknown;
+  };
+  fields: ExpressionFieldDescriptor[];
+  event: StepFilterConversionEvent;
+  mode: StepFilterConversionMode;
+}): StepFilterOperand => {
+  const left = isString(stepOutputKey)
+    ? parseStepFilterValue({ value: stepOutputKey, fields, event, mode })
+    : undefined;
+
+  if (left?.kind === 'VARIABLE' && left.isNullable) {
+    return left.operand;
+  }
+
+  return left?.kind === 'LITERAL' &&
+    mode === 'AS_WORKFLOW_FILTERS_READ' &&
+    !TYPES_PARSING_THE_FILTERED_VALUE.includes(type)
+    ? { node: toLiteralNode(left.text) }
+    : throwStepFilterConversionError(
+        'UNSUPPORTED_LEFT_VALUE',
+        'The filtered value is not a variable of the trigger',
+      );
+};
+
 const convertStepFilter = ({
   stepFilter,
   fields,
   event,
+  mode,
 }: {
   stepFilter: StepFilterWithPotentiallyDeprecatedOperand;
   fields: ExpressionFieldDescriptor[];
   event: StepFilterConversionEvent;
+  mode: StepFilterConversionMode;
 }): StepFilterNodeConversion => {
   try {
-    const left = parseStepFilterValue({
-      value: stepFilter.stepOutputKey,
-      fields,
-      event,
-    });
-
-    if (left.kind !== 'VARIABLE' || !left.isNullable) {
-      return throwStepFilterConversionError(
-        'UNSUPPORTED_LEFT_VALUE',
-        'The filtered value is not a variable of the trigger',
-      );
-    }
+    const operand = convertViewFilterOperandToCoreOperand(stepFilter.operand);
 
     return {
       node: buildStepFilterConditionNode({
         type: stepFilter.type,
         subFieldName: stepFilter.compositeFieldSubFieldName,
-        operand: convertViewFilterOperandToCoreOperand(stepFilter.operand),
-        left: left.operand,
-        value: parseStepFilterValue({ value: stepFilter.value, fields, event }),
+        operand,
+        left: readLeftOperandOrThrow({
+          stepFilter,
+          fields,
+          event,
+          mode,
+        }),
+        value: parseStepFilterValue({
+          value: readValueTextOrThrow({ stepFilter, operand, mode }),
+          fields,
+          event,
+          mode,
+        }),
       }),
     };
   } catch (error) {
@@ -119,11 +215,13 @@ export const convertStepFiltersToExpressionNode = ({
   stepFilterGroups = [],
   fields,
   event,
+  mode = 'STRICT',
 }: {
   stepFilters?: StepFilterWithPotentiallyDeprecatedOperand[];
   stepFilterGroups?: StepFilterGroup[];
   fields: ExpressionFieldDescriptor[];
   event: StepFilterConversionEvent;
+  mode?: StepFilterConversionMode;
 }): StepFiltersToExpressionNodeConversion => {
   const filterGroupFailure = findFilterGroupFailure({
     stepFilters,
@@ -138,7 +236,7 @@ export const convertStepFiltersToExpressionNode = ({
   const nodeByStepFilterId = new Map<string, ExpressionNode>();
 
   for (const stepFilter of stepFilters) {
-    const conversion = convertStepFilter({ stepFilter, fields, event });
+    const conversion = convertStepFilter({ stepFilter, fields, event, mode });
 
     if ('failure' in conversion) {
       failures.push(conversion.failure);

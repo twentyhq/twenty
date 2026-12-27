@@ -118,9 +118,11 @@ const logicFunctionTriggerIdentifier = (
 const sync = ({
   logicFunctions,
   agents = [AGENT],
+  expectToFail,
 }: {
   logicFunctions: LogicFunctionManifest[];
   agents?: AgentManifest[];
+  expectToFail?: boolean;
 }) =>
   syncApplication({
     manifest: buildBaseManifest({
@@ -128,6 +130,7 @@ const sync = ({
       roleId: TEST_ROLE_ID,
       overrides: { events: [MESSAGE_ADDED_EVENT], logicFunctions, agents },
     }),
+    expectToFail,
   });
 
 const findRows = () => findTriggerRowsOfApplication(TEST_APP_ID);
@@ -419,6 +422,38 @@ describe('trigger rows of an application (e2e)', () => {
     ).toEqual([]);
     expect(await findRows()).toEqual(rowsBefore);
   });
+
+  it.each([
+    { title: 'created', universalIdentifier: uuidv4() },
+    { title: 'updated', universalIdentifier: SCHEDULED_FUNCTION_ID },
+  ])(
+    'reports only the error of a logic function $title with a trigger',
+    async ({ universalIdentifier }) => {
+      const rowsBefore = await findRows();
+
+      const { errors } = await sync({
+        logicFunctions: [
+          {
+            ...SCHEDULED_FUNCTION,
+            universalIdentifier,
+            handlerName: 'not a handler',
+          },
+          ON_MESSAGE_ADDED_FUNCTION,
+        ],
+        expectToFail: true,
+      });
+
+      expect(errors).toHaveLength(1);
+      expect(errors[0].extensions.summary).toEqual({
+        totalErrors: 1,
+        logicFunction: 1,
+      });
+      expect(errors[0].extensions.userFriendlyMessage).toBe(
+        'Handler name is invalid',
+      );
+      expect(await findRows()).toEqual(rowsBefore);
+    },
+  );
 
   it('deletes the row of a trigger removed from its logic function', async () => {
     const { errors } = await sync({

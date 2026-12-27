@@ -25,6 +25,14 @@ type WorkflowVersion = Parameters<
   typeof deriveUniversalFlatTriggersFromWorkflowVersion
 >[0]['universalFlatWorkflowVersion'];
 
+// Stored triggers are not checked against their type when read
+const toStoredTriggers = (
+  trigger: { type: string; settings: Record<string, unknown> } | undefined,
+): UniversalFlatWorkflowVersion['triggers'] =>
+  JSON.parse(
+    JSON.stringify(trigger ? [{ name: 'Trigger', ...trigger }] : null),
+  );
+
 const derive = (
   trigger: { type: string; settings: Record<string, unknown> } | undefined,
   overrides: Partial<WorkflowVersion> = {},
@@ -38,10 +46,7 @@ const derive = (
       universalIdentifier: WORKFLOW_VERSION,
       applicationUniversalIdentifier: APPLICATION,
       status: WorkflowVersionStatus.ACTIVE,
-      // Stored triggers are not checked against their type when read
-      triggers: (trigger
-        ? [{ name: 'Trigger', ...trigger }]
-        : null) as UniversalFlatWorkflowVersion['triggers'],
+      triggers: toStoredTriggers(trigger),
       createdAt: CREATED_AT,
       updatedAt: CREATED_AT,
       ...overrides,

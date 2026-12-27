@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
@@ -19,10 +19,6 @@ export class WorkflowVersionTriggersOnDeleteSideEffectHandlerService extends Met
       'Delete the trigger row of a workflow whose active version is deleted.',
   },
 ) {
-  private readonly logger = new Logger(
-    WorkflowVersionTriggersOnDeleteSideEffectHandlerService.name,
-  );
-
   buildSideEffects({
     flatEntity: { coreWorkflowUniversalIdentifier },
     allFlatEntityOperationRecordByMetadataName,
@@ -36,7 +32,6 @@ export class WorkflowVersionTriggersOnDeleteSideEffectHandlerService extends Met
       workflowUniversalIdentifier: coreWorkflowUniversalIdentifier,
       allFlatEntityOperationRecordByMetadataName,
       relatedFlatEntityMaps,
-      logger: this.logger,
     });
   }
 }
