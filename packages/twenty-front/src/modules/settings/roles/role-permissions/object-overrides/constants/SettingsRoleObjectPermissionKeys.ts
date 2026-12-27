@@ -2,8 +2,8 @@ import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-perm
 
 export const SETTINGS_ROLE_OBJECT_PERMISSION_KEYS: SettingsRoleObjectPermissionKey[] =
   [
-    'canReadObjectRecords',
-    'canUpdateObjectRecords',
-    'canSoftDeleteObjectRecords',
-    'canDestroyObjectRecords',
+    'canReadAllRecords',
+    'canUpdateAllRecords',
+    'canSoftDeleteAllRecords',
+    'canDestroyAllRecords',
   ];

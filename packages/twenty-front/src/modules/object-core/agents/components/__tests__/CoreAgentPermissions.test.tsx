@@ -282,8 +282,6 @@ describe('SidePanelCoreAgentPermissionsPage', () => {
       expect.objectContaining({
         canReadAllRecords: true,
         canUpdateAllRecords: true,
-        canSoftDeleteAllRecords: false,
-        canDestroyAllRecords: false,
       }),
     ]);
 

@@ -5,7 +5,7 @@ describe('getRecordsGrantWithOperations', () => {
     expect(
       getRecordsGrantWithOperations({
         recordsGrant: {},
-        operations: ['canReadObjectRecords'],
+        operations: ['canReadAllRecords'],
       }),
     ).toEqual({
       canReadAllRecords: true,
@@ -20,7 +20,7 @@ describe('getRecordsGrantWithOperations', () => {
       getRecordsGrantWithOperations({
         recordsGrant: { canReadAllRecords: true },
         operations: [],
-        changedOperations: ['canDestroyObjectRecords'],
+        changedOperations: ['canDestroyAllRecords'],
       }),
     ).toEqual({ canReadAllRecords: true, canDestroyAllRecords: false });
   });
@@ -38,7 +38,7 @@ describe('getRecordsGrantWithOperations', () => {
     expect(
       getRecordsGrantWithOperations({
         recordsGrant: { ...recordsGrant, canUpdateAllRecords: true },
-        operations: ['canReadObjectRecords'],
+        operations: ['canReadAllRecords'],
       }),
     ).toMatchObject({ canCreateAllRecords: false, canUpdateAllRecords: false });
   });

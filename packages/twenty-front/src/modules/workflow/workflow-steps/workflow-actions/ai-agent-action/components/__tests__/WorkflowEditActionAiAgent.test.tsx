@@ -98,7 +98,9 @@ describe('WorkflowEditActionAiAgent', () => {
     renderStep({ action: generateStep, onActionUpdate });
 
     await userEvent.click(screen.getByRole('tab', { name: 'Permissions' }));
-    await userEvent.click(screen.getByRole('switch', { name: 'See' }));
+    await userEvent.click(
+      screen.getByRole('switch', { name: 'See all records' }),
+    );
 
     await waitFor(() =>
       expect(onActionUpdate).toHaveBeenCalledWith(
@@ -107,12 +109,7 @@ describe('WorkflowEditActionAiAgent', () => {
             input: expect.objectContaining({
               scope: {
                 permissionFlagUniversalIdentifiers: ['send-email-tool'],
-                recordsPermissions: {
-                  canReadAllRecords: true,
-                  canUpdateAllRecords: false,
-                  canSoftDeleteAllRecords: false,
-                  canDestroyAllRecords: false,
-                },
+                recordsPermissions: { canReadAllRecords: true },
               },
             }),
           }),
