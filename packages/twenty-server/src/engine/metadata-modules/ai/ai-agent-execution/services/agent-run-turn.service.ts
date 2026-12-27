@@ -5,12 +5,9 @@ import {
   convertToModelMessages,
   generateText,
   jsonSchema,
-  type LanguageModelUsage,
   NoObjectGeneratedError,
   NoOutputGeneratedError,
   Output,
-  type StepResult,
-  type TextStreamPart,
   type ToolSet,
   type UIMessageStreamWriter,
 } from 'ai';
@@ -45,8 +42,6 @@ import {
 import { RunAgentAttachmentService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/run-agent-attachment.service';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
-import { type AgentRunToolsetOverride } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-toolset-override.type';
-import { type AgentRunUsageOperationType } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-usage-operation-type.type';
 import {
   type ResolvedAgentRunPersona,
   type ResolvedConfiguredAgentRunPersona,
@@ -56,25 +51,22 @@ import { type AgentToolLoadingStrategy } from 'src/engine/metadata-modules/ai/ai
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
 import { buildAgentRunCurrentDateSection } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-current-date-section.util';
 import { buildStrictAgentResponseSchema } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-strict-agent-response-schema.util';
+import { buildAgentTurnStreamSource } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-turn-stream-source.util';
+import { readAgentTurnLoopResultOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/read-agent-turn-loop-result-or-throw.util';
 import { getCallLevelProviderOptions } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/provider-options.util';
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
 import { STRUCTURED_OUTPUT_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/structured-output-system-prompt.constant';
 import { NATIVE_WEB_SEARCH_COST_PER_CALL_DOLLARS } from 'src/engine/metadata-modules/ai/ai-billing/constants/native-web-search-cost-per-call-dollars';
-import {
-  AiBillingService,
-  type WebSearchOperationType,
-} from 'src/engine/metadata-modules/ai/ai-billing/services/ai-billing.service';
+import { AiBillingService } from 'src/engine/metadata-modules/ai/ai-billing/services/ai-billing.service';
 import { type AgentTurnUsageStep } from 'src/engine/metadata-modules/ai/ai-billing/utils/add-step-to-agent-turn-usage.util';
 import { convertDollarsToCreditsMicro } from 'src/engine/metadata-modules/ai/ai-billing/utils/convert-dollars-to-credits-micro.util';
 import { countNativeWebSearchCallsFromSteps } from 'src/engine/metadata-modules/ai/ai-billing/utils/count-native-web-search-calls-from-steps.util';
-import { EMPTY_LANGUAGE_MODEL_USAGE } from 'src/engine/metadata-modules/ai/ai-billing/constants/empty-language-model-usage';
 import { mergeLanguageModelUsage } from 'src/engine/metadata-modules/ai/ai-billing/utils/merge-language-model-usage.util';
 import {
   type AgentTurnFinish,
   type AgentTurnStreamResult,
   type AgentTurnStreamSource,
 } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
-import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { createHumanInputTools } from 'src/engine/metadata-modules/ai/ai-chat/tools/create-human-input-tools.util';
 import { buildAiTelemetry } from 'src/engine/metadata-modules/ai/ai-models/utils/build-ai-telemetry.util';
 import {
@@ -99,8 +91,6 @@ export type AgentRunTurnInput = {
   threadId?: string;
   executionContext: AgentRunExecutionContext;
   toolLoadingStrategy?: AgentToolLoadingStrategy;
-  toolsetOverride?: AgentRunToolsetOverride;
-  usageOperationType?: AgentRunUsageOperationType;
   abortSignal?: AbortSignal;
 };
 
@@ -129,15 +119,6 @@ const buildStructuredOutput = (schema: AgentResponseSchema) =>
   Output.object({
     schema: jsonSchema(buildStrictAgentResponseSchema(schema)),
   });
-
-const WEB_SEARCH_OPERATION_TYPE_BY_USAGE_OPERATION_TYPE: Record<
-  AgentRunUsageOperationType,
-  WebSearchOperationType
-> = {
-  [UsageOperationType.AI_CHAT_TOKEN]: UsageOperationType.WEB_SEARCH,
-  [UsageOperationType.AI_WORKFLOW_TOKEN]:
-    UsageOperationType.AI_WORKFLOW_WEB_SEARCH,
-};
 
 const buildSpenders = ({
   persona,
@@ -184,8 +165,6 @@ export class AgentRunTurnService {
     priorMessages = [],
     pausingTools = {},
     canAskHumans = false,
-    toolsetOverride,
-    usageOperationType = UsageOperationType.AI_WORKFLOW_TOKEN,
     abortSignal,
   }: ConfiguredAgentRunTurnInput): Promise<StartedAgentRunTurn> {
     if (!isNonEmptyArray(messages) && !isNonEmptyArray(priorMessages)) {
@@ -203,25 +182,12 @@ export class AgentRunTurnService {
         persona.modelConfiguration?.twitterSearch?.enabled ?? false,
     };
 
-    if (
-      isDefined(toolsetOverride) &&
-      (canAskHumans ||
-        isNonEmptyArray(Object.keys(pausingTools)) ||
-        nativeToolOptions.webSearch ||
-        nativeToolOptions.twitterSearch)
-    ) {
-      throw new AiException(
-        'A toolset override cannot be combined with other tools',
-        AiExceptionCode.INVALID_AGENT_INPUT,
-      );
-    }
-
     const { userWorkspaceId } = executionContext;
     const spenders = buildSpenders({ persona, executionContext });
 
     await this.aiBillingService.assertAiExecutionAllowed({
       workspaceId,
-      operationType: usageOperationType,
+      operationType: UsageOperationType.AI_WORKFLOW_TOKEN,
       spenders,
     });
 
@@ -234,13 +200,10 @@ export class AgentRunTurnService {
       threadId,
       executionContext,
       toolLoadingStrategy,
-      toolsetOverride,
     });
-    const extraTools = toolsetOverride?.extraTools ?? {};
 
     const hasTools =
       registryAccess.type !== 'none' ||
-      isNonEmptyArray(Object.keys(extraTools)) ||
       canAskHumans ||
       isNonEmptyArray(Object.keys(pausingTools)) ||
       nativeToolOptions.webSearch ||
@@ -268,7 +231,6 @@ export class AgentRunTurnService {
           ...(canAskHumans ? createHumanInputTools() : {}),
         },
         canProposeToolCalls: canAskHumans,
-        extraTools,
       },
       buildContext: async ({ modelConfig, toolset }) => ({
         systemPrompt: `${baseSystemPrompt}\n\n${persona.instructions}${
@@ -308,9 +270,8 @@ export class AgentRunTurnService {
       abortSignal,
       billing: {
         workspaceId,
-        operationType: usageOperationType,
-        webSearchOperationType:
-          WEB_SEARCH_OPERATION_TYPE_BY_USAGE_OPERATION_TYPE[usageOperationType],
+        operationType: UsageOperationType.AI_WORKFLOW_TOKEN,
+        webSearchOperationType: UsageOperationType.AI_WORKFLOW_WEB_SEARCH,
         spenders,
       },
       telemetry: {
@@ -324,29 +285,9 @@ export class AgentRunTurnService {
       metricsScope: 'agent',
     });
 
-    let streamError: unknown;
-
     return {
       turn,
-      source: {
-        // a retried provider error never reaches the stream, so only an error part fails the run
-        parts: turn.stream.stream.pipeThrough(
-          new TransformStream<TextStreamPart<ToolSet>, TextStreamPart<ToolSet>>(
-            {
-              transform: (part, controller) => {
-                // a stop can surface as the provider's abort error, and is recorded as a stop instead
-                if (part.type === 'error' && !abortSignal?.aborted) {
-                  streamError ??= part.error;
-                }
-
-                controller.enqueue(part);
-              },
-            },
-          ),
-        ),
-        modelConfig: turn.modelConfig,
-        getStreamError: () => streamError,
-      },
+      source: buildAgentTurnStreamSource({ turn, abortSignal }),
       isStructuredOutputInSameRequest: !hasTools,
     };
   }
@@ -358,7 +299,6 @@ export class AgentRunTurnService {
     responseFormat,
     workspaceId,
     executionContext,
-    usageOperationType = UsageOperationType.AI_WORKFLOW_TOKEN,
     abortSignal,
   }: Pick<
     AgentRunTurnInput,
@@ -366,7 +306,6 @@ export class AgentRunTurnService {
     | 'responseFormat'
     | 'workspaceId'
     | 'executionContext'
-    | 'usageOperationType'
     | 'abortSignal'
   > & {
     started: StartedAgentRunTurn;
@@ -376,7 +315,7 @@ export class AgentRunTurnService {
       text,
       usage: loopUsage,
       steps: loopSteps,
-    } = await this.readLoopResultOrThrow({ turn, abortSignal });
+    } = await readAgentTurnLoopResultOrThrow({ turn, abortSignal });
     const { registeredModel, toolset } = turn;
     const isPaused = endsOnPausingToolCall({
       steps: loopSteps,
@@ -434,7 +373,7 @@ export class AgentRunTurnService {
           modelId: registeredModel.modelId,
           billingInput: { usage: structuredResult.usage },
           workspaceId,
-          operationType: usageOperationType,
+          operationType: UsageOperationType.AI_WORKFLOW_TOKEN,
           spenders: buildSpenders({ persona, executionContext }),
         });
 
@@ -471,52 +410,6 @@ export class AgentRunTurnService {
       creditsUsedMicro: convertDollarsToCreditsMicro(totalCostInDollars),
       structuredOutputSteps,
     };
-  }
-
-  // a stop before the loop's first step ends rejects the stream's results, so a stopped turn reads the steps that finished
-  private async readLoopResultOrThrow({
-    turn,
-    abortSignal,
-  }: {
-    turn: Pick<AgentTurn, 'stream' | 'getFinishedSteps'>;
-    abortSignal: AbortSignal | undefined;
-  }): Promise<{
-    text: string;
-    usage: LanguageModelUsage;
-    steps: StepResult<ToolSet>[];
-  }> {
-    try {
-      const [text, usage, steps, finishReason] = await Promise.all([
-        turn.stream.text,
-        turn.stream.usage,
-        turn.stream.steps,
-        turn.stream.finishReason,
-      ]);
-
-      if (finishReason === 'interrupted') {
-        throw new AiException(
-          AGENT_TURN_INTERRUPTED_ERROR.message,
-          AiExceptionCode.STREAM_INTERRUPTED,
-        );
-      }
-
-      return { text, usage, steps };
-    } catch (error) {
-      if (!abortSignal?.aborted) {
-        throw error;
-      }
-
-      const steps = turn.getFinishedSteps();
-
-      return {
-        text: steps.map((step) => step.text).join(''),
-        usage: steps.reduce(
-          (usage, step) => mergeLanguageModelUsage(usage, step.usage),
-          EMPTY_LANGUAGE_MODEL_USAGE,
-        ),
-        steps,
-      };
-    }
   }
 
   private async readSameRequestOutputOrThrow(
@@ -559,19 +452,12 @@ export class AgentRunTurnService {
     threadId,
     executionContext: { authContext, actorMetadata },
     toolLoadingStrategy,
-    toolsetOverride,
   }: Pick<
     Required<ConfiguredAgentRunTurnInput>,
     'persona' | 'workspaceId' | 'executionContext' | 'toolLoadingStrategy'
   > &
-    Pick<
-      AgentRunTurnInput,
-      'threadId' | 'toolsetOverride'
-    >): Promise<AgentRegistryAccess> {
-    const runAuthContext =
-      toolsetOverride?.authorization === 'caller'
-        ? authContext
-        : resolveAgentRunAuthContext({ persona, authContext });
+    Pick<AgentRunTurnInput, 'threadId'>): Promise<AgentRegistryAccess> {
+    const runAuthContext = resolveAgentRunAuthContext({ persona, authContext });
 
     if (!isDefined(runAuthContext)) {
       return { type: 'none' };
@@ -595,15 +481,6 @@ export class AgentRunTurnService {
           }
         : {}),
     };
-
-    if (isDefined(toolsetOverride)) {
-      return {
-        type: 'allowlisted',
-        toolContext,
-        toolCategories: toolsetOverride.registryToolCategories,
-        toolNames: toolsetOverride.registryToolNames,
-      };
-    }
 
     const { explicitObjectGrants, scope } = persona.permissions;
 

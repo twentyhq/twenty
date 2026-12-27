@@ -127,6 +127,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
   exports: [
     AgentActorContextService,
     AgentCallerConversationService,
+    AgentRunCallerContextService,
     AgentRunCallerHandlerRegistryService,
     AgentRunConversationService,
     AgentRunService,
@@ -136,6 +137,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentRunnerService,
     AgentTurnService,
     AiGenerateService,
+    RunAgentAttachmentService,
   ],
 })
 export class AiAgentExecutionModule {}

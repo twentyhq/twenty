@@ -16,8 +16,7 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
 import { type GenerateInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/generate.input';
 import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
-import { type AgentRunToolsetOverride } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-toolset-override.type';
-import { type AgentRunUsageOperationType } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-usage-operation-type.type';
+import { buildAgentRunAlreadyExistsException } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-already-exists-exception.util';
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
 import { parseAgentInputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/parse-agent-input-or-throw.util';
 import { readGeneratedOutputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/read-generated-output-or-throw.util';
@@ -34,12 +33,6 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
-
-const buildRunAlreadyExistsException = (runId: string) =>
-  new AiException(
-    `Run ${runId} already exists; pass a new runId`,
-    AiExceptionCode.INVALID_AGENT_INPUT,
-  );
 
 @Injectable()
 export class AiGenerateService {
@@ -59,8 +52,6 @@ export class AiGenerateService {
     callerApplication,
     authContext,
     input,
-    toolsetOverride,
-    usageOperationType,
   }: {
     workspace: FlatWorkspace;
     requestUserWorkspaceId: string | null;
@@ -68,8 +59,6 @@ export class AiGenerateService {
     callerApplication?: FlatApplication;
     authContext: WorkspaceAuthContext;
     input: GenerateInputDTO;
-    toolsetOverride?: AgentRunToolsetOverride;
-    usageOperationType?: AgentRunUsageOperationType;
   }): Promise<GenerateResult> {
     const messages = resolveRunAgentMessagesOrThrow({ input: input.input });
     const jsonFields = parseAgentInputOrThrow({
@@ -148,8 +137,6 @@ export class AiGenerateService {
         },
         streamChannelId,
         abortSignal,
-        toolsetOverride,
-        usageOperationType,
       });
 
     // only a followed run has an id its caller knows before it ends, so only it can be stopped
@@ -163,7 +150,7 @@ export class AiGenerateService {
         : runInRequest()
     ).catch((error: unknown) => {
       if (isDefined(requestedRunId) && isUniqueViolationError(error)) {
-        throw buildRunAlreadyExistsException(requestedRunId);
+        throw buildAgentRunAlreadyExistsException(requestedRunId);
       }
 
       throw error;
@@ -228,7 +215,7 @@ export class AiGenerateService {
     });
 
     if (isDefined(existingTurn)) {
-      throw buildRunAlreadyExistsException(runId);
+      throw buildAgentRunAlreadyExistsException(runId);
     }
 
     return streamChannelId;
