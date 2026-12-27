@@ -81,8 +81,7 @@ export class InboxSharingService {
     return hasInboxThreadChannelField({ flatFieldMetadataMaps });
   }
 
-  // TODO(@FelixMalfait): remove once 2.76 leaves the cross-upgrade window. Until then a
-  // narrowed sender is refused where its limits cannot be kept, rather than sent without them
+  // TODO(@FelixMalfait): remove once 2.76 leaves the cross-upgrade window
   async assertHasMessageSenderLimitsOrThrow(
     workspaceId: string,
   ): Promise<void> {

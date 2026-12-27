@@ -70,12 +70,10 @@ export class InboxService {
     workspaceMemberId,
     applicationId,
     limits,
-  }: {
-    workspaceId: string;
-    workspaceMemberId?: string;
-    applicationId?: string;
-    limits?: AccessLimit[];
-  }) {
+  }: Pick<
+    AddMessageArgs,
+    'workspaceId' | 'workspaceMemberId' | 'applicationId' | 'limits'
+  >) {
     return {
       senderLimits: limits,
       senderWorkspaceMemberId: workspaceMemberId ?? null,

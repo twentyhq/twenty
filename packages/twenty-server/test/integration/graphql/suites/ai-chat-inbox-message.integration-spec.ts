@@ -476,6 +476,7 @@ describe('Sending an inbox message as an application', () => {
             answeredBy: {
               userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
               applicationId: null,
+              limits: [],
             },
           }),
         },

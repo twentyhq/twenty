@@ -205,7 +205,7 @@ describe('Answering a chat tool call', () => {
         outcome: {
           type: 'ANSWERED',
           answer: expect.objectContaining({
-            answeredBy: { userWorkspaceId, applicationId: null },
+            answeredBy: { userWorkspaceId, applicationId: null, limits: [] },
           }),
         },
       }),
