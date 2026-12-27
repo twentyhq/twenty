@@ -294,6 +294,7 @@ export class LambdaDriver implements LogicFunctionDriver {
             workspaceId: flatLogicFunction.workspaceId,
             applicationUniversalIdentifier: flatApplication.universalIdentifier,
             builtHandlerPath: flatLogicFunction.builtHandlerPath,
+            checksum: flatLogicFunction.checksum,
           });
         getBuiltCodeMs = Date.now() - fetchStart;
       }

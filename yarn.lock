@@ -43495,6 +43495,7 @@ __metadata:
     lodash.snakecase: "npm:4.1.1"
     lodash.uniq: "npm:^4.5.0"
     lodash.uniqby: "npm:^4.7.0"
+    lru-cache: "npm:^10.4.3"
     marked: "npm:^17.0.6"
     microdiff: "npm:1.4.0"
     mrmime: "npm:^2.0.1"

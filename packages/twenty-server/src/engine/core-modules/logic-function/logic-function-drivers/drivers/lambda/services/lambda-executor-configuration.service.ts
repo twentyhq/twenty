@@ -49,6 +49,7 @@ export class LambdaExecutorConfigurationService {
     return (
       isLambdaFunctionSettled(lambdaExecutor.Configuration) &&
       lambdaExecutor.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME &&
+      lambdaExecutor.Configuration?.MemorySize === EXECUTOR_LAMBDA_MEMORY_MB &&
       this.isVpcConfigUpToDate({
         currentVpcConfig: lambdaExecutor.Configuration?.VpcConfig,
         isEgressProxied,
