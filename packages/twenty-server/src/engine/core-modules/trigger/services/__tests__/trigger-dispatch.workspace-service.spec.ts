@@ -832,7 +832,7 @@ describe('TriggerDispatchWorkspaceService', () => {
     });
   });
 
-  describe('dispatchDueCronTriggers', () => {
+  describe('dispatchDueCronTriggersOfActiveWorkspaces', () => {
     beforeEach(() => {
       jest.useFakeTimers();
       jest.setSystemTime(NOW);
@@ -851,7 +851,7 @@ describe('TriggerDispatchWorkspaceService', () => {
         buildAppEventTrigger(),
       ]);
 
-      await service.dispatchDueCronTriggers();
+      await service.dispatchDueCronTriggersOfActiveWorkspaces();
 
       expect(findWorkspaces).toHaveBeenCalledWith({
         where: { activationStatus: WorkspaceActivationStatus.ACTIVE },
@@ -889,13 +889,42 @@ describe('TriggerDispatchWorkspaceService', () => {
       ]);
     });
 
+    it('should fire, for one workspace, the triggers due at the time the tick fired', async () => {
+      const cronTrigger = buildCronTrigger();
+      const firedAt = new Date(NOW.getTime() - 60_000);
+
+      logicFunctionTargetService.findTriggers.mockResolvedValue([cronTrigger]);
+
+      await service.dispatchDueCronTriggers({
+        workspaceId: WORKSPACE_ID,
+        firedAt,
+      });
+
+      expect(findWorkspaces).not.toHaveBeenCalled();
+      expect(shouldDispatch).toHaveBeenCalledWith(
+        'deduplication-key:cron-trigger',
+        '*/5 * * * *',
+        firedAt,
+      );
+      expect(logicFunctionTargetService.enqueueCronRun.mock.calls).toEqual([
+        [
+          {
+            trigger: cronTrigger,
+            application: APPLICATION,
+            workspaceId: WORKSPACE_ID,
+            firedAt,
+          },
+        ],
+      ]);
+    });
+
     it('should not enqueue a cron trigger that is not due', async () => {
       logicFunctionTargetService.findTriggers.mockResolvedValue([
         buildCronTrigger(),
       ]);
       shouldDispatch.mockResolvedValue(false);
 
-      await service.dispatchDueCronTriggers();
+      await service.dispatchDueCronTriggersOfActiveWorkspaces();
 
       expect(logicFunctionTargetService.enqueueCronRun).not.toHaveBeenCalled();
     });
@@ -907,7 +936,7 @@ describe('TriggerDispatchWorkspaceService', () => {
         { ...cronTrigger, settings: { pattern: undefined as never } },
       ]);
 
-      await service.dispatchDueCronTriggers();
+      await service.dispatchDueCronTriggersOfActiveWorkspaces();
 
       expect(shouldDispatch).not.toHaveBeenCalled();
       expect(logicFunctionTargetService.enqueueCronRun).not.toHaveBeenCalled();
@@ -922,7 +951,7 @@ describe('TriggerDispatchWorkspaceService', () => {
         buildCronTrigger({ applicationId: 'unknown-application-id' }),
       ]);
 
-      await service.dispatchDueCronTriggers();
+      await service.dispatchDueCronTriggersOfActiveWorkspaces();
 
       expect(shouldDispatch).not.toHaveBeenCalled();
       expect(workflowTargetService.enqueueCronRun).not.toHaveBeenCalled();
@@ -947,7 +976,7 @@ describe('TriggerDispatchWorkspaceService', () => {
         ),
       );
 
-      await service.dispatchDueCronTriggers();
+      await service.dispatchDueCronTriggersOfActiveWorkspaces();
 
       // Guards the fixture: two triggers sharing an offset would not show the shift is per trigger
       expect(new Set(spreadOffsets).size).toBe(2);
@@ -966,7 +995,7 @@ describe('TriggerDispatchWorkspaceService', () => {
         buildCronTrigger({ spreadMs: 1 }),
       ]);
 
-      await service.dispatchDueCronTriggers();
+      await service.dispatchDueCronTriggersOfActiveWorkspaces();
 
       expect(shouldDispatch).toHaveBeenCalledWith(
         expect.any(String),
@@ -1006,7 +1035,7 @@ describe('TriggerDispatchWorkspaceService', () => {
         },
       );
 
-      await service.dispatchDueCronTriggers();
+      await service.dispatchDueCronTriggersOfActiveWorkspaces();
 
       expect(captureExceptions).toHaveBeenCalledTimes(1);
       expect(captureExceptions).toHaveBeenCalledWith([failure], {
@@ -1046,7 +1075,7 @@ describe('TriggerDispatchWorkspaceService', () => {
         buildCronTrigger(),
       ]);
 
-      await service.dispatchDueCronTriggers();
+      await service.dispatchDueCronTriggersOfActiveWorkspaces();
 
       expect(captureExceptions).toHaveBeenCalledWith([failure], {
         workspace: { id: WORKSPACE_ID },
@@ -1069,7 +1098,9 @@ describe('TriggerDispatchWorkspaceService', () => {
         targetService.findTriggers.mockResolvedValue([buildCronTrigger()]);
       }
 
-      await service.dispatchDueCronTriggers({ targetTypes: ['AGENT'] });
+      await service.dispatchDueCronTriggersOfActiveWorkspaces({
+        targetTypes: ['AGENT'],
+      });
 
       expect(logicFunctionTargetService.findTriggers).not.toHaveBeenCalled();
       expect(workflowTargetService.findTriggers).not.toHaveBeenCalled();
