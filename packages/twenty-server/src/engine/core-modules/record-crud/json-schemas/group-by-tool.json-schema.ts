@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type JSONSchema7 } from 'json-schema';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import {
   AggregateOperations,
   FirstDayOfTheWeek,
@@ -246,7 +247,7 @@ export const generateGroupByToolInputSchema = ({
         type: 'string',
       },
       limit: {
-        description: `Maximum number of groups to return (default: ${GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT}, max: 100).`,
+        description: `Maximum number of groups to return (default: ${GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT}, max: ${QUERY_MAX_RECORDS}).`,
         default: GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT,
         type: 'integer',
         exclusiveMinimum: 0,

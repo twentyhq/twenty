@@ -2,7 +2,10 @@ import {
   GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
   type GenericRecordToolName,
 } from 'twenty-shared/ai';
-import { MUTATION_MAX_MERGE_RECORDS } from 'twenty-shared/constants';
+import {
+  MUTATION_MAX_MERGE_RECORDS,
+  QUERY_MAX_RECORDS,
+} from 'twenty-shared/constants';
 import { z } from 'zod';
 
 import { RECORD_FILTER_DESCRIPTION } from 'src/engine/core-modules/record-crud/constants/record-filter-description.constant';
@@ -56,11 +59,11 @@ const findRecordsInputSchema = z.strictObject({
     ),
   limit: z
     .number()
-    .int()
-    .positive()
+    .int('expected a positive integer')
+    .positive('expected a positive integer')
     .default(FIND_RECORDS_TOOL_DEFAULT_LIMIT)
     .describe(
-      `Maximum number of records to return (default: ${FIND_RECORDS_TOOL_DEFAULT_LIMIT}, max: 100). Start small and increase only if needed.`,
+      `Maximum number of records to return (default: ${FIND_RECORDS_TOOL_DEFAULT_LIMIT}, max: ${QUERY_MAX_RECORDS}). Start small and increase only if needed.`,
     ),
   offset: z
     .number()
@@ -93,11 +96,11 @@ const groupRecordsInputSchema = z.strictObject({
   filter: filter.optional().describe(RECORD_FILTER_DESCRIPTION),
   limit: z
     .number()
-    .int()
-    .positive()
+    .int('expected a positive integer')
+    .positive('expected a positive integer')
     .default(GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT)
     .describe(
-      `Maximum number of groups to return (default: ${GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT}, max: 100).`,
+      `Maximum number of groups to return (default: ${GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT}, max: ${QUERY_MAX_RECORDS}).`,
     ),
   orderBy: z
     .enum(['ASC', 'DESC'])
@@ -215,13 +218,13 @@ export const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
   defineGenericRecordTool({
     name: 'find_records',
     description:
-      'Search the records of an object with filters, sorting and pagination. Returns the matching records, a "count" of total matches and a "hasNextPage" flag: when it is true, continue with a higher offset before concluding a record is absent or answering count questions.',
+      'Search the records of an object with filters, sorting and pagination. "count" is the total across pages unless marked unavailable. Do not paginate for a known total. If "hasNextPage" is true, advance the offset to list more rows or check for an absent record.',
     inputSchema: findRecordsInputSchema,
   }),
   defineGenericRecordTool({
     name: 'group_records',
     description:
-      'Group the records of an object by one or two fields and compute an aggregate per group. Use for questions like "how many deals per stage?" or "total revenue by company".',
+      'Group the records of an object by one or two fields and compute an aggregate per group. Use for questions like "how many deals per stage?" or "total revenue by company". "groupCount" counts returned groups only. At the limit, more groups may exist.',
     inputSchema: groupRecordsInputSchema,
   }),
   defineGenericRecordTool({

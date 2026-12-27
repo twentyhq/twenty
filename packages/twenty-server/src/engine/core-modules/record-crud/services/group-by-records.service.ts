@@ -117,13 +117,21 @@ export class GroupByRecordsService {
 
       const dimensionLabels = groupBy.map(getGroupByDimensionLabel);
 
+      const aggregation = aggregateFieldName
+        ? `${aggregateOperation}(${aggregateFieldName})`
+        : aggregateOperation;
+      const limitNotice =
+        results.length >= clampedLimit
+          ? ' Limit reached. More groups may exist.'
+          : '';
+
       this.logger.log(
         `Grouped ${objectName} by ${dimensionLabels.join(', ')}: ${results.length} groups`,
       );
 
       return {
         success: true,
-        message: `Grouped ${objectName} by ${dimensionLabels.join(', ')}: ${results.length} groups`,
+        message: `${objectName} by ${dimensionLabels.join(', ')}. Returned ${results.length} groups ordered by ${aggregation} ${orderBy}.${limitNotice}`,
         result: {
           groups: results.map((item) => ({
             dimensions: item.groupByDimensionValues,

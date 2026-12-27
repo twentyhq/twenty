@@ -1,4 +1,5 @@
 import { type JSONSchema7 } from 'json-schema';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 
 import { RECORD_FILTER_DESCRIPTION } from 'src/engine/core-modules/record-crud/constants/record-filter-description.constant';
 import { FIND_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/find-records-tool-default-limit.constant';
@@ -30,7 +31,7 @@ export const generateFindToolInputSchema = ({
   return buildObjectJsonSchema({
     properties: {
       limit: {
-        description: `Maximum number of records to return (default: ${FIND_RECORDS_TOOL_DEFAULT_LIMIT}, max: 100). Start small and increase only if needed.`,
+        description: `Maximum number of records to return (default: ${FIND_RECORDS_TOOL_DEFAULT_LIMIT}, max: ${QUERY_MAX_RECORDS}). Start small and increase only if needed.`,
         default: FIND_RECORDS_TOOL_DEFAULT_LIMIT,
         type: 'integer',
         exclusiveMinimum: 0,

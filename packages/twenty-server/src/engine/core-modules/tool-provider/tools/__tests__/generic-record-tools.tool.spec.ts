@@ -242,6 +242,24 @@ describe('createGenericRecordTools', () => {
     },
   );
 
+  it.each([
+    ['find_records', { select: ['id'], limit: 0 }],
+    ['group_records', { groupBy: [{ stage: true }], limit: 1.5 }],
+  ])(
+    'explains the positive integer limit before running %s',
+    async (toolName, args) => {
+      const { call, resolveAndExecuteDatabaseCrud } = setup();
+
+      const output = await call({
+        toolName,
+        toolArguments: { objectName: 'opportunity', ...args },
+      });
+
+      expect(output.error).toContain('limit: expected a positive integer');
+      expect(resolveAndExecuteDatabaseCrud).not.toHaveBeenCalled();
+    },
+  );
+
   it('should refuse arguments that do not match the schema without running anything', async () => {
     const { call, resolveAndExecuteDatabaseCrud } = setup();
 

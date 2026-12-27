@@ -66,7 +66,7 @@ export class FindRecordsService {
         objectName,
       });
 
-      const { effectiveSelectedFields, warnings } =
+      const { effectiveSelectedFields, warnings, filterSummary } =
         shouldBuildEffectiveSelectFields && isDefined(select)
           ? buildEffectiveSelectedFields({
               select,
@@ -86,7 +86,11 @@ export class FindRecordsService {
                   flatFieldMetadataMaps,
                 }),
             })
-          : { effectiveSelectedFields: allSelectableFields, warnings: [] };
+          : {
+              effectiveSelectedFields: allSelectableFields,
+              warnings: [],
+              filterSummary: '',
+            };
 
       // Add id to orderBy for consistent pagination
       const orderByWithIdCondition: ObjectRecordOrderBy = [
@@ -112,15 +116,37 @@ export class FindRecordsService {
 
       this.logger.log(`Found ${records.length} records in ${objectName}`);
 
+      const end = offset + records.length;
+      const total = isDefined(totalCount)
+        ? `${totalCount} ${objectName} records match.`
+        : `Total ${objectName} matches unavailable. Ignore the zero placeholder in count.`;
+      const page =
+        records.length > 0
+          ? `Showing rows ${offset + 1}–${end}.`
+          : `No rows at offset ${offset}.`;
+      const message = [
+        total,
+        page,
+        pageInfo.hasNextPage && records.length > 0
+          ? `Use offset ${end} only to list more rows.`
+          : '',
+        filterSummary ? `Visible filter fields: ${filterSummary}.` : '',
+        isNonEmptyArray(warnings)
+          ? 'Some requested fields were omitted. See warnings before inferring blank values.'
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+
       return {
         success: true,
-        message: `Found ${records.length} ${objectName} records`,
+        message,
         result: {
           records,
           count: totalCount ?? 0,
           hasNextPage: pageInfo.hasNextPage,
         },
-        ...(isNonEmptyArray(warnings) ? { warnings: warnings } : {}),
+        ...(isNonEmptyArray(warnings) ? { warnings } : {}),
       };
     } catch (error) {
       this.logger.error(`Failed to find records: ${error}`);

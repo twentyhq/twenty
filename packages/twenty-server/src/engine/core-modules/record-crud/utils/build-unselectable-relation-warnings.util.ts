@@ -57,19 +57,19 @@ export const buildUnselectableRelationWarningsByFieldName = ({
       continue;
     }
 
+    if (unreadableFieldMetadataIds.has(field.id)) {
+      warningsByFieldName.set(
+        field.name,
+        'A requested field was omitted because your role restricts access.',
+      );
+      continue;
+    }
+
     if (
       !isFlatFieldMetadataOfTypes(field, [...MORPH_OR_RELATION_FIELD_TYPES]) ||
       isMorphRelationHead(field) ||
       isDefined(selectableRelationFields[field.name])
     ) {
-      continue;
-    }
-
-    if (unreadableFieldMetadataIds.has(field.id)) {
-      warningsByFieldName.set(
-        field.name,
-        `Field '${field.name}' on ${objectName} cannot be selected because your role restricts access to this field.`,
-      );
       continue;
     }
 
@@ -90,7 +90,7 @@ export const buildUnselectableRelationWarningsByFieldName = ({
     }
 
     const warning = isDefined(targetObject)
-      ? `Field '${field.name}' on ${objectName} cannot be selected because you do not have read access to ${targetObject.nameSingular}.`
+      ? `Field '${field.name}' on ${objectName} cannot be selected because you do not have read access to the related records.`
       : `Field '${field.name}' on ${objectName} cannot be selected.`;
 
     warningsByFieldName.set(field.name, warning);

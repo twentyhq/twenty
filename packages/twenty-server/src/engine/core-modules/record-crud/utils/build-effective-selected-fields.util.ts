@@ -4,6 +4,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isNull, isObject } from '@sniptt/guards';
 import { type CommonSelectedFields } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { ObjectRecordFilter } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
+import { buildFilterSummary } from 'src/engine/core-modules/record-crud/utils/build-filter-summary.util';
 import { buildUnselectableRelationWarningsByFieldName } from 'src/engine/core-modules/record-crud/utils/build-unselectable-relation-warnings.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -12,7 +13,6 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { isDefined } from 'twenty-shared/utils';
 
 const SEARCH_VECTOR_FIELD = 'searchVector';
-const LOGICAL_OPERATORS = new Set(['and', 'or', 'not']);
 
 const SUB_FIELDS_TO_EXCLUDE_BY_FIELD_TYPE: Partial<
   Record<FieldMetadataType, Set<string>>
@@ -112,33 +112,6 @@ const buildSelectedField = ({
   };
 };
 
-const extractFilterFieldNames = (
-  filter:
-    | Record<string, unknown>
-    | Record<string, unknown>[]
-    | Partial<ObjectRecordFilter>
-    | Partial<ObjectRecordFilter>[]
-    | undefined,
-): string[] => {
-  if (Array.isArray(filter)) {
-    return filter.flatMap((filterItem) => extractFilterFieldNames(filterItem));
-  }
-
-  if (!isDefined(filter)) {
-    return [];
-  }
-
-  return Object.entries(filter).flatMap(([key, value]) => {
-    if (LOGICAL_OPERATORS.has(key)) {
-      return extractFilterFieldNames(
-        value as Record<string, unknown> | Record<string, unknown>[],
-      );
-    }
-
-    return [key];
-  });
-};
-
 const extractOrderByFieldNames = (orderBy: unknown): string[] => {
   if (!Array.isArray(orderBy)) {
     return [];
@@ -189,8 +162,23 @@ export const buildEffectiveSelectedFields = ({
   selectedFields: CommonSelectedFields;
   selectableRelationFields: CommonSelectedFields['relations'];
   unreadableFieldMetadataIds: ReadonlySet<string>;
-}): { effectiveSelectedFields: CommonSelectedFields; warnings: string[] } => {
-  const filterFieldNames = extractFilterFieldNames(filter);
+}): {
+  effectiveSelectedFields: CommonSelectedFields;
+  warnings: string[];
+  filterSummary: string;
+} => {
+  const fieldNameToType = buildFieldNameToTypeMap(
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+  );
+  const { filterFieldNames, filterSummary } = buildFilterSummary({
+    filter,
+    readableFields: new Set([
+      ...Object.keys(selectedFields.fields),
+      ...Object.keys(selectableRelationFields),
+    ]),
+    fieldNameToType,
+  });
   const orderByFieldNames = extractOrderByFieldNames(orderBy);
 
   const labelIdentifierField = flatObjectMetadata.labelIdentifierFieldMetadataId
@@ -227,11 +215,6 @@ export const buildEffectiveSelectedFields = ({
     unselectableRelationWarningsByFieldName,
   });
 
-  const fieldNameToType = buildFieldNameToTypeMap(
-    flatObjectMetadata,
-    flatFieldMetadataMaps,
-  );
-
   const selectedRelationFields: CommonSelectedFields['relations'] = {};
 
   for (const fieldName of relationSelect) {
@@ -243,6 +226,7 @@ export const buildEffectiveSelectedFields = ({
   }
 
   return {
+    filterSummary,
     effectiveSelectedFields: {
       fields: buildSelectedFieldsOverride(
         cleanSelect.filter((fieldName) => !relationSelect.includes(fieldName)),

@@ -129,7 +129,7 @@ exports[`MCP database tool input schemas should list the input schemas of the no
     },
     "limit": {
       "default": 10,
-      "description": "Maximum number of records to return (default: 10, max: 100). Start small and increase only if needed.",
+      "description": "Maximum number of records to return (default: 10, max: 200). Start small and increase only if needed.",
       "exclusiveMinimum": 0,
       "type": "integer",
     },
@@ -632,7 +632,7 @@ exports[`MCP database tool input schemas should list the input schemas of the no
     },
     "limit": {
       "default": 50,
-      "description": "Maximum number of groups to return (default: 50, max: 100).",
+      "description": "Maximum number of groups to return (default: 50, max: 200).",
       "exclusiveMinimum": 0,
       "type": "integer",
     },
@@ -1550,7 +1550,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     },
     "limit": {
       "default": 10,
-      "description": "Maximum number of records to return (default: 10, max: 100). Start small and increase only if needed.",
+      "description": "Maximum number of records to return (default: 10, max: 200). Start small and increase only if needed.",
       "exclusiveMinimum": 0,
       "type": "integer",
     },
@@ -2954,7 +2954,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     },
     "limit": {
       "default": 50,
-      "description": "Maximum number of groups to return (default: 50, max: 100).",
+      "description": "Maximum number of groups to return (default: 50, max: 200).",
       "exclusiveMinimum": 0,
       "type": "integer",
     },
@@ -5512,7 +5512,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     },
     "limit": {
       "default": 10,
-      "description": "Maximum number of records to return (default: 10, max: 100). Start small and increase only if needed.",
+      "description": "Maximum number of records to return (default: 10, max: 200). Start small and increase only if needed.",
       "exclusiveMinimum": 0,
       "type": "integer",
     },
@@ -6101,7 +6101,7 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     },
     "limit": {
       "default": 50,
-      "description": "Maximum number of groups to return (default: 50, max: 100).",
+      "description": "Maximum number of groups to return (default: 50, max: 200).",
       "exclusiveMinimum": 0,
       "type": "integer",
     },

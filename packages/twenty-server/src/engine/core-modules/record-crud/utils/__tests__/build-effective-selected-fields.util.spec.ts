@@ -617,7 +617,7 @@ describe('buildEffectiveSelectedFields', () => {
         relations: {},
       });
       expect(warnings).toEqual([
-        "Field 'fund' on investorLead cannot be selected because you do not have read access to company.",
+        "Field 'fund' on investorLead cannot be selected because you do not have read access to the related records.",
       ]);
     });
 
@@ -648,7 +648,7 @@ describe('buildEffectiveSelectedFields', () => {
         relations: {},
       });
       expect(warnings).toEqual([
-        "Field 'fund' on investorLead cannot be selected because your role restricts access to this field.",
+        'A requested field was omitted because your role restricts access.',
       ]);
     });
 

@@ -26,7 +26,7 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     shouldResolveRelationTargets: true,
     isAvailable: ({ canReadRecords }) => canReadRecords,
     buildDescription: ({ labelPlural }) =>
-      `Search ${labelPlural} records with a filter, sorting and pagination. Returns the matching records, the total "count" and "hasNextPage": when it is true, more records match, so raise the offset or limit before concluding a record is absent, answering a count or listing every match.`,
+      `Search ${labelPlural} records with a filter, sorting and pagination. "count" is the total across pages unless marked unavailable. Do not paginate for a known total. If "hasNextPage" is true, advance the offset to list more rows or check for an absent record.`,
     buildInputSchema: ({
       objectMetadata,
       unreadableFieldMetadataIds,
@@ -54,7 +54,7 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     shouldResolveRelationTargets: true,
     isAvailable: ({ canReadRecords }) => canReadRecords,
     buildDescription: ({ labelPlural }) =>
-      `Group ${labelPlural} records by one or two fields and compute an aggregate (COUNT, SUM, AVG, MIN, MAX, etc.). Use for questions like "how many deals per stage?" or "total revenue by company". Returns groups with dimension values and aggregate results, ordered by the aggregate value.`,
+      `Group ${labelPlural} records by one or two fields and compute an aggregate (COUNT, SUM, AVG, MIN, MAX, etc.). Use for questions like "how many deals per stage?" or "total revenue by company". "groupCount" counts returned groups only. At the limit, more groups may exist.`,
     buildInputSchema: ({
       objectMetadata,
       unreadableFieldMetadataIds,

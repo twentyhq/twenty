@@ -114,7 +114,7 @@ describe('buildUnselectableRelationWarningsByFieldName', () => {
     const warnings = buildUnselectableRelationWarningsByFieldName(buildArgs());
 
     expect(warnings.get('company')).toBe(
-      "Field 'company' on opportunity cannot be selected because you do not have read access to company.",
+      "Field 'company' on opportunity cannot be selected because you do not have read access to the related records.",
     );
   });
 });
