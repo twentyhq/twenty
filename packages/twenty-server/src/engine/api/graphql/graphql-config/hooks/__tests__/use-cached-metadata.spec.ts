@@ -49,6 +49,7 @@ describe('useCachedMetadata', () => {
     cacheGetter = jest.fn().mockResolvedValue(undefined),
     cacheSetter = jest.fn().mockResolvedValue(undefined),
     dependencyHashGetter = jest.fn().mockResolvedValue('dependency-hash'),
+    onCacheMiss = jest.fn().mockResolvedValue(undefined),
   } = {}) =>
     useCachedMetadata({
       cacheGetter,
@@ -59,6 +60,7 @@ describe('useCachedMetadata', () => {
         },
       },
       dependencyHashGetter,
+      onCacheMiss,
     });
 
   beforeEach(() => {
@@ -172,6 +174,27 @@ describe('useCachedMetadata', () => {
     expect(cacheKey).toContain('dependency-hash');
     expect(cacheSetter).toHaveBeenCalledWith(cacheKey, responseBody);
   });
+
+  it.each([
+    { cachedResponse: undefined, expectedCalls: [['workspace-id']] },
+    { cachedResponse: { data: { views: [] } }, expectedCalls: [] },
+  ])(
+    'calls onCacheMiss only when no response is cached',
+    async ({ cachedResponse, expectedCalls }) => {
+      const onCacheMiss = jest.fn().mockResolvedValue(undefined);
+      const plugin = createPlugin({
+        cacheGetter: jest.fn().mockResolvedValue(cachedResponse),
+        onCacheMiss,
+      });
+
+      await plugin.onRequest?.({
+        endResponse: jest.fn(),
+        serverContext: { req: createRequest() },
+      } as never);
+
+      expect(onCacheMiss.mock.calls).toEqual(expectedCalls);
+    },
+  );
 
   it('shares cache entries across users of a workspace', async () => {
     const cacheGetter = jest.fn().mockResolvedValue(undefined);

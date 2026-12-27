@@ -13,7 +13,6 @@ import { useInstallMarketplaceAppWithPermissionValidation } from '@/marketplace/
 import { useNavigateToInstalledApplication } from '@/marketplace/hooks/useNavigateToInstalledApplication';
 import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
 import { buildApplicationPricingLines } from '@/marketplace/utils/buildApplicationPricingLines';
-import { getMarketplaceAppDefaultRoleManifest } from '@/marketplace/utils/getMarketplaceAppDefaultRoleManifest';
 import { useMarketplaceApplicationContentLink } from '@/settings/applications/hooks/useMarketplaceApplicationContentLink';
 import { SettingsApplicationActionButton } from '@/settings/applications/components/SettingsApplicationActionButton';
 import { SettingsMarketplaceAppConnectButton } from '@/settings/applications/components/SettingsMarketplaceAppConnectButton';
@@ -163,7 +162,7 @@ export const SettingsAvailableApplicationDetails = () => {
     !detail.isListed &&
     !isDefined(builtInApplicationContent);
 
-  const defaultRole = getMarketplaceAppDefaultRoleManifest(detail);
+  const defaultRole = detail?.defaultRole ?? undefined;
 
   const renderContent = () => {
     if (isUnavailable) {

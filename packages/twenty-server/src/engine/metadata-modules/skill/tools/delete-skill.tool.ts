@@ -10,7 +10,6 @@ import { SKILL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/con
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 const deleteSkillInputSchema = z.strictObject({
   id: z.uuid().describe('Skill ID, from list_skills or load_skills'),
@@ -46,15 +45,12 @@ export class DeleteSkillTool extends BaseTool<typeof deleteSkillInputSchema> {
 
     if (
       !isDefined(existingSkill) ||
-      !isApplicationReachable({
-        reachableApplications:
-          await this.applicationAccessService.resolveReachableApplications({
-            authContext: context.authContext,
-            callingApplication: context.application,
-            operation: 'manage',
-          }),
+      !(await this.applicationAccessService.isReachable({
+        authContext: context.authContext,
+        callingApplication: context.application,
+        operation: 'manage',
         applicationId: existingSkill.applicationId,
-      })
+      }))
     ) {
       return {
         success: false,

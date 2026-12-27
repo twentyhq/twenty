@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   UseFilters,
   UseGuards,
@@ -7,7 +8,6 @@ import {
 import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { msg } from '@lingui/core/macro';
-import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { CoreResolver } from 'src/engine/api/graphql/graphql-config/decorators/core-resolver.decorator';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
@@ -60,20 +60,33 @@ import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/uti
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
+import { type AuthPrincipalGuardConfig } from 'src/engine/guards/types/auth-principal-guard-config.type';
 
-const CORE_WORKFLOW_WRITE_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
-    oauthClient: true,
-    application: false,
+const CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
+  userSession: {
+    standard: true,
+    impersonated: true,
+    playground: true,
+    workspaceAgnostic: false,
   },
-  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+  apiKey: false,
+  oauthClient: true,
+  application: false,
+};
+
+const CORE_WORKFLOW_UPDATE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+};
+
+const CORE_WORKFLOW_CREATE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE],
+};
+
+const CORE_WORKFLOW_DELETE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_DELETE],
 };
 
 const CORE_WORKFLOW_READ_ACCESS_POLICY: AccessPolicy = {
@@ -88,7 +101,7 @@ const CORE_WORKFLOW_READ_ACCESS_POLICY: AccessPolicy = {
     oauthClient: true,
     application: true,
   },
-  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
 };
 
 @CoreResolver()
@@ -126,7 +139,7 @@ export class CoreWorkflowResolver {
   }
 
   @Mutation(() => CoreWorkflowDTO, { nullable: true })
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_UPDATE_ACCESS_POLICY))
   async updateCoreWorkflow(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthContext() authContext: WorkspaceAuthContext,
@@ -149,7 +162,7 @@ export class CoreWorkflowResolver {
   }
 
   @Mutation(() => CoreWorkflowDTO)
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_CREATE_ACCESS_POLICY))
   async duplicateCoreWorkflow(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthWorkspaceMember() workspaceMember:
@@ -175,7 +188,7 @@ export class CoreWorkflowResolver {
   }
 
   @Mutation(() => CoreWorkflowDTO)
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_CREATE_ACCESS_POLICY))
   async createCoreWorkflow(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthWorkspaceMember() workspaceMember:
@@ -197,7 +210,7 @@ export class CoreWorkflowResolver {
   }
 
   @Mutation(() => [DeletedCoreWorkflowDTO])
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_DELETE_ACCESS_POLICY))
   async deleteCoreWorkflows(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @Args('input') input: DeleteCoreWorkflowsInput,
@@ -209,7 +222,7 @@ export class CoreWorkflowResolver {
   }
 
   @Mutation(() => CoreWorkflowDTO, { nullable: true })
-  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_UPDATE_ACCESS_POLICY))
   async discardCoreWorkflowDraft(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @Args('input') input: DiscardCoreWorkflowDraftInput,

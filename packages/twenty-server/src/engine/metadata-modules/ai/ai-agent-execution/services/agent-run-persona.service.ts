@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AgentRunPersonaSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
-import { buildRoleExplicitObjectGrants } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-role-explicit-object-grants.util';
+import { fromFlatRoleToRolePermissionGrants } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-role-permission-grants.util';
 import { resolveAgentRunPersonaFromAgent } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-persona-from-agent.util';
 import { resolveAgentRunPersonaFromInlineConfig } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-persona-from-inline-config.util';
 import { AiAgentRoleService } from 'src/engine/metadata-modules/ai/ai-agent-role/ai-agent-role.service';
@@ -126,10 +126,12 @@ export class AgentRunPersonaService {
       return { explicitObjectGrants: null };
     }
 
-    const { flatObjectPermissionMaps, flatRoleMaps } =
+    const { flatRoleMaps, ...rolePermissionFlatEntityMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectPermissionMaps',
         'flatRoleMaps',
+        'flatObjectPermissionMaps',
+        'flatRolePermissionFlagMaps',
+        'flatRoleApplicationMaps',
       ]);
     const agentRole = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: agentRoleId,
@@ -138,9 +140,9 @@ export class AgentRunPersonaService {
 
     return {
       explicitObjectGrants: isDefined(agentRole)
-        ? buildRoleExplicitObjectGrants({
-            role: agentRole,
-            flatObjectPermissionMaps,
+        ? fromFlatRoleToRolePermissionGrants({
+            flatRole: agentRole,
+            ...rolePermissionFlatEntityMaps,
           })
         : {},
     };

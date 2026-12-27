@@ -1,9 +1,12 @@
-import { type Role } from '~/generated-metadata/graphql';
+import { type RoleManifest } from 'twenty-shared/application';
 
 export const shouldShowAllAccessSwitch = ({
   role,
   hasAllAccess,
 }: {
-  role: Pick<Role, 'canBeAssignedToAgents' | 'canBeAssignedToUsers'>;
+  role: Pick<RoleManifest, 'canBeAssignedToAgents' | 'canBeAssignedToUsers'>;
   hasAllAccess: boolean;
-}) => hasAllAccess || !role.canBeAssignedToAgents || role.canBeAssignedToUsers;
+}): boolean =>
+  hasAllAccess ||
+  !role.canBeAssignedToAgents ||
+  (role.canBeAssignedToUsers ?? false);

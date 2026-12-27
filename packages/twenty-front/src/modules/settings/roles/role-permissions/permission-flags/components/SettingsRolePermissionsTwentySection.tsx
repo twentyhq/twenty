@@ -79,7 +79,7 @@ export const SettingsRolePermissionsTwentySection = ({
                   access: {
                     canAccessApplication: true,
                     canAccessAllPermissionFlags:
-                      settingsDraftRole[allAccessField],
+                      settingsDraftRole[allAccessField] ?? false,
                   },
                   grantedPermissionFlagCount: getGrantedPermissionFlagCount({
                     role: settingsDraftRole,

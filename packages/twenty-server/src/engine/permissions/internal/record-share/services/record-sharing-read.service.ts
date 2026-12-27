@@ -315,16 +315,16 @@ export class RecordSharingReadService {
     transactionScope?: RecordPermissionTransactionScope;
   }) {
     const workspaceId = authContext.workspace.id;
-    const { roleIdsWithAllRecordsAccess } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'roleIdsWithAllRecordsAccess',
-      ]);
+    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['rolesAccess'],
+    );
     const principals =
       await this.principalPermissionsReadService.resolvePermissionsPrincipals({
         authContext,
       });
     const canRoleAccessAllRecords = (roleId: string) =>
-      roleIdsWithAllRecordsAccess.includes(roleId);
+      rolesAccess[roleId]?.canUpdateAllSettings ?? false;
     const canAccessAllRecords =
       isDefined(principals) &&
       principals.mainPrincipal.roleIds.some(canRoleAccessAllRecords) &&

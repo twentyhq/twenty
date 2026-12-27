@@ -1,17 +1,7 @@
 import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
 import { buildRoleSettingsFormAiIntegration } from '@/settings/roles/role/utils/buildRoleSettingsFormAiIntegration';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleManifest } from 'twenty-shared/application';
 
-const ROLES_FLAG = {
-  id: 'roles-id',
-  permissionFlagUniversalIdentifier: 'ROLES',
-  roleId: 'role-id',
-};
-const HIDDEN_FLAG = {
-  id: 'hidden-id',
-  permissionFlagUniversalIdentifier: 'HIDDEN',
-  roleId: 'role-id',
-};
 const EXA = {
   id: 'exa-id',
   universalIdentifier: 'exa',
@@ -33,22 +23,23 @@ const buildIntegration = ({
   isAiChatInboxEnabled = false,
   onUpdate = jest.fn(),
 }: {
-  role?: Partial<RoleWithPartialMembers>;
+  role?: Partial<RoleManifest>;
   isAiChatInboxEnabled?: boolean;
   onUpdate?: jest.Mock;
 } = {}) =>
   buildRoleSettingsFormAiIntegration({
     role: {
       ...DEFAULT_SETTINGS_DRAFT_ROLE,
-      id: 'role-id',
       label: 'Sales',
       icon: 'IconUser',
       canBeAssignedToUsers: true,
-      canReadAllObjectRecords: true,
       canAccessAllTools: true,
-      permissionFlags: [ROLES_FLAG, HIDDEN_FLAG],
+      canAccessAllApplications: false,
+      permissionFlagUniversalIdentifiers: ['ROLES', 'HIDDEN'],
+      recordsPermissions: { canReadAllRecords: true, objects: [] },
       ...role,
     },
+    roleTargets: { workspaceMembers: [], agents: [], apiKeys: [] },
     isNewRole: false,
     settingsPagePermissionFlags: [
       {
@@ -67,8 +58,8 @@ const buildIntegration = ({
     ],
     applications: [EXA, LINKEDIN, CUSTOM],
     objectMetadataItems: [
-      { id: 'company-id', labelPlural: 'Companies' },
-      { id: 'attachment-id', labelPlural: 'Attachments' },
+      { universalIdentifier: 'company', labelPlural: 'Companies' },
+      { universalIdentifier: 'attachment', labelPlural: 'Attachments' },
     ],
     isAiChatInboxEnabled,
     onUpdate,
@@ -96,11 +87,9 @@ describe('buildRoleSettingsFormAiIntegration', () => {
 
     buildIntegration({
       role: {
-        roleApplications: [
+        applicationPermissions: [
           {
-            id: 'linkedin-entry-id',
-            roleId: 'role-id',
-            authorizedApplicationId: 'linkedin-id',
+            applicationUniversalIdentifier: 'linkedin',
             canAccessApplication: true,
             canAccessAllPermissionFlags: false,
           },
@@ -111,13 +100,13 @@ describe('buildRoleSettingsFormAiIntegration', () => {
 
     expect(onUpdate).toHaveBeenCalledWith({
       canAccessAllApplications: false,
-      roleApplications: [
+      applicationPermissions: [
         expect.objectContaining({
-          authorizedApplicationId: 'linkedin-id',
+          applicationUniversalIdentifier: 'linkedin',
           canAccessAllPermissionFlags: false,
         }),
         expect.objectContaining({
-          authorizedApplicationId: 'exa-id',
+          applicationUniversalIdentifier: 'exa',
           canAccessApplication: true,
           canAccessAllPermissionFlags: true,
         }),
@@ -134,7 +123,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
 
     expect(onUpdate).toHaveBeenCalledWith({
       canAccessAllApplications: true,
-      roleApplications: [],
+      applicationPermissions: undefined,
     });
   });
 
@@ -148,13 +137,13 @@ describe('buildRoleSettingsFormAiIntegration', () => {
 
     expect(onUpdate).toHaveBeenCalledWith({
       canAccessAllApplications: true,
-      roleApplications: [
+      applicationPermissions: [
         expect.objectContaining({
-          authorizedApplicationId: 'linkedin-id',
+          applicationUniversalIdentifier: 'linkedin',
           canAccessApplication: false,
         }),
         expect.objectContaining({
-          authorizedApplicationId: 'custom-id',
+          applicationUniversalIdentifier: 'workspace-custom',
           canAccessApplication: false,
         }),
       ],
@@ -169,10 +158,13 @@ describe('buildRoleSettingsFormAiIntegration', () => {
     });
 
     expect(onUpdate).toHaveBeenCalledWith({
-      canReadAllObjectRecords: true,
-      canUpdateAllObjectRecords: true,
-      canSoftDeleteAllObjectRecords: false,
-      canDestroyAllObjectRecords: false,
+      recordsPermissions: {
+        canReadAllRecords: true,
+        canUpdateAllRecords: true,
+        canSoftDeleteAllRecords: false,
+        canDestroyAllRecords: false,
+        objects: [],
+      },
     });
   });
 
@@ -187,17 +179,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
 
     expect(onUpdate).toHaveBeenCalledWith({
       canAccessAllTools: false,
-      permissionFlags: [
-        HIDDEN_FLAG,
-        expect.objectContaining({
-          permissionFlagUniversalIdentifier: 'WORKSPACE',
-          roleId: 'role-id',
-        }),
-        expect.objectContaining({
-          permissionFlagUniversalIdentifier: 'IMPORT_CSV',
-          roleId: 'role-id',
-        }),
-      ],
+      permissionFlagUniversalIdentifiers: ['HIDDEN', 'WORKSPACE', 'IMPORT_CSV'],
     });
   });
 
@@ -209,13 +191,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
     });
 
     expect(onUpdate).toHaveBeenCalledWith({
-      permissionFlags: [
-        ROLES_FLAG,
-        HIDDEN_FLAG,
-        expect.objectContaining({
-          permissionFlagUniversalIdentifier: 'IMPORT_CSV',
-        }),
-      ],
+      permissionFlagUniversalIdentifiers: ['ROLES', 'HIDDEN', 'IMPORT_CSV'],
     });
   });
 
@@ -251,26 +227,22 @@ describe('buildRoleSettingsFormAiIntegration', () => {
   it('should give the objects that have their own access', () => {
     const { context } = buildIntegration({
       role: {
-        objectPermissions: [
-          {
-            objectMetadataId: 'attachment-id',
-            canReadObjectRecords: false,
-            canUpdateObjectRecords: false,
-            canSoftDeleteObjectRecords: false,
-            canDestroyObjectRecords: false,
-          },
-        ],
-        rowLevelPermissionRules: [
-          {
-            id: 'rule-id',
-            objectMetadataId: 'attachment-id',
-            canReadRecords: true,
-            canCreateRecords: false,
-            canUpdateRecords: false,
-            canSoftDeleteRecords: true,
-            canDestroyRecords: false,
-          },
-        ],
+        recordsPermissions: {
+          canReadAllRecords: true,
+          objects: [
+            {
+              objectUniversalIdentifier: 'attachment',
+              canReadAllRecords: false,
+              rowLevelRecordsPermissions: [
+                {
+                  universalIdentifier: 'rule',
+                  canReadRecords: true,
+                  canSoftDeleteRecords: true,
+                },
+              ],
+            },
+          ],
+        },
       },
     });
 

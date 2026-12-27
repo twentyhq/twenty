@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { type ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 export const LIST_SKILLS_TOOL_NAME = 'list_skills';
 
@@ -49,15 +48,14 @@ export const createListSkillsTool = ({
         ? await skillService.findAll(context.workspaceId)
         : await skillService.findAllFlatSkills(context.workspaceId);
 
-    const reachableApplications =
-      await applicationAccessService.resolveReachableApplications({
-        authContext: context.authContext,
-        callingApplication: context.application,
-        operation: 'read',
-      });
-    const skills = workspaceSkills.filter(({ applicationId }) =>
-      isApplicationReachable({ reachableApplications, applicationId }),
-    );
+    const skills = await applicationAccessService.filterReachable<
+      (typeof workspaceSkills)[number]
+    >({
+      items: workspaceSkills,
+      authContext: context.authContext,
+      callingApplication: context.application,
+      operation: 'read',
+    });
 
     return {
       skills: skills.map(({ id, name, label, description, isActive }) => ({

@@ -24,7 +24,6 @@ import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/wor
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
@@ -48,18 +47,12 @@ export class McpServerResolver {
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<McpServerDTO[]> {
-    const [mcpServers, reachableApplications] = await Promise.all([
-      this.mcpServerService.findAll(workspace.id),
-      this.applicationAccessService.resolveReachableApplications({
-        authContext,
-        callingApplication,
-        operation: 'read',
-      }),
-    ]);
-
-    return mcpServers.filter(({ applicationId }) =>
-      isApplicationReachable({ reachableApplications, applicationId }),
-    );
+    return this.applicationAccessService.filterReachable({
+      items: await this.mcpServerService.findAll(workspace.id),
+      authContext,
+      callingApplication,
+      operation: 'read',
+    });
   }
 
   @Query(() => McpServerDTO, { nullable: true })
@@ -77,15 +70,12 @@ export class McpServerResolver {
       return null;
     }
 
-    return isApplicationReachable({
-      reachableApplications:
-        await this.applicationAccessService.resolveReachableApplications({
-          authContext,
-          callingApplication,
-          operation: 'read',
-        }),
+    return (await this.applicationAccessService.isReachable({
+      authContext,
+      callingApplication,
+      operation: 'read',
       applicationId: mcpServer.applicationId,
-    })
+    }))
       ? mcpServer
       : null;
   }

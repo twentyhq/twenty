@@ -3,10 +3,11 @@ import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { Checkbox } from 'twenty-ui/primitives/input';
 
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
+import { getGrantedPermissionFlagCount } from '@/settings/roles/role-permissions/permission-flags/utils/getGrantedPermissionFlagCount';
+import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
-import { v4 } from 'uuid';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
@@ -32,28 +33,16 @@ export const SettingsRolePermissionsSettingsTableHeader = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
-  const currentPermissions = settingsDraftRole.permissionFlags ?? [];
-  const permissionFlagsByUniversalIdentifier = new Map(
-    currentPermissions.map((permissionFlag) => [
-      permissionFlag.permissionFlagUniversalIdentifier,
-      permissionFlag,
-    ]),
+  const permissionUniversalIdentifiers = settingsPermissionsConfig.map(
+    ({ universalIdentifier }) => universalIdentifier,
   );
-  const settingsPermissionUniversalIdentifiers = new Set(
-    settingsPermissionsConfig.map(
-      (permission) => permission.universalIdentifier,
-    ),
-  );
+  const grantedPermissionFlagCount = getGrantedPermissionFlagCount({
+    role: settingsDraftRole,
+    permissions: settingsPermissionsConfig,
+  });
   const allSettingsPermissionsEnabled =
     hasAllAccess ||
-    settingsPermissionsConfig.every((permission) =>
-      permissionFlagsByUniversalIdentifier.has(permission.universalIdentifier),
-    );
-
-  const someSettingsPermissionsEnabled = settingsPermissionsConfig.some(
-    (permission) =>
-      permissionFlagsByUniversalIdentifier.has(permission.universalIdentifier),
-  );
+    grantedPermissionFlagCount === permissionUniversalIdentifiers.length;
 
   return (
     <TableRow gridAutoColumns="3fr 4fr 24px">
@@ -67,39 +56,21 @@ export const SettingsRolePermissionsSettingsTableHeader = ({
         <Checkbox
           checked={allSettingsPermissionsEnabled}
           indeterminate={
-            someSettingsPermissionsEnabled && !allSettingsPermissionsEnabled
+            grantedPermissionFlagCount > 0 && !allSettingsPermissionsEnabled
           }
           disabled={!isEditable || hasAllAccess}
           aria-label={t`Toggle all permissions`}
-          onCheckedChange={() => {
-            const newValue = !allSettingsPermissionsEnabled;
-            const otherPermissions = currentPermissions.filter(
-              (permissionFlag) =>
-                !settingsPermissionUniversalIdentifiers.has(
-                  permissionFlag.permissionFlagUniversalIdentifier,
-                ),
-            );
-
-            setSettingsDraftRole({
-              ...settingsDraftRole,
-              permissionFlags: [
-                ...otherPermissions,
-                ...(newValue
-                  ? settingsPermissionsConfig.map(
-                      (permission) =>
-                        permissionFlagsByUniversalIdentifier.get(
-                          permission.universalIdentifier,
-                        ) ?? {
-                          id: v4(),
-                          permissionFlagUniversalIdentifier:
-                            permission.universalIdentifier,
-                          roleId,
-                        },
-                    )
-                  : []),
-              ],
-            });
-          }}
+          onCheckedChange={() =>
+            setSettingsDraftRole((currentSettingsDraftRole) =>
+              getRoleWithPermissionFlags({
+                role: currentSettingsDraftRole,
+                changeableUniversalIdentifiers: permissionUniversalIdentifiers,
+                grantedUniversalIdentifiers: allSettingsPermissionsEnabled
+                  ? []
+                  : permissionUniversalIdentifiers,
+              }),
+            )
+          }
         />
       </TableHeader>
     </TableRow>

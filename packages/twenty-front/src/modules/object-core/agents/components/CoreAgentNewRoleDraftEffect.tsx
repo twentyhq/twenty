@@ -61,10 +61,9 @@ export const CoreAgentNewRoleDraftEffect = ({
     });
     const roleDescription = t`Role for ${agentLabel} agent`;
 
-    if (coreAgentDraftRole.id !== coreAgentNewRoleId) {
+    if (coreAgentDraftRole.universalIdentifier !== coreAgentNewRoleId) {
       const newRole = buildCoreAgentNewRole({
         roleId: coreAgentNewRoleId,
-        agent,
         label: roleLabel,
         description: roleDescription,
       });
@@ -95,7 +94,7 @@ export const CoreAgentNewRoleDraftEffect = ({
     );
   }, [
     agent,
-    coreAgentDraftRole.id,
+    coreAgentDraftRole.universalIdentifier,
     coreAgentDraftRole.label,
     coreAgentNewRoleId,
     setCoreAgentDraftRole,

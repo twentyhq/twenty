@@ -3546,6 +3546,7 @@ type MarketplaceAppDetail {
   category: String
   connectUrl: String
   content: ApplicationContent
+  defaultRole: RoleManifest
   defaultRoleUniversalIdentifier: String
   description: String
   emailSupport: String
@@ -3556,14 +3557,14 @@ type MarketplaceAppDetail {
   issueReportUrl: String
   latestAvailableVersion: String
   logoUrl: String
-  manifest: JSON @deprecated(reason: "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead")
+  manifest: JSON @deprecated(reason: "Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead")
   name: String!
   objects: [MarketplaceAppObject!]
   planPriceInclusions: [ApplicationPlanPriceInclusion!]
   pricingDescription: String
   requestedCapabilities: [String!]!
   requestedIframeMediaPermissions: [IframeMediaPermission!]!
-  roles: [MarketplaceAppRole!]
+  roles: [MarketplaceAppRole!] @deprecated(reason: "Use defaultRole instead")
   screenshots: [String!]! @deprecated(reason: "Use galleryImages instead")
   sourcePackage: String
   sourceType: ApplicationRegistrationSourceType!
@@ -4092,6 +4093,7 @@ type Mutation {
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   runSettingsFormAi(input: RunSettingsFormAiInput!): SettingsFormAiResult!
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
+  saveRole(role: RoleManifest!): Role!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
   sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, quotedMessageId: UUID, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
   sendEmail(input: SendEmailInput!): SendEmailOutput!
@@ -4205,7 +4207,6 @@ type Mutation {
   upsertFieldsWidget(input: UpsertFieldsWidgetInput!): View!
   upsertObjectPermissions(upsertObjectPermissionsInput: UpsertObjectPermissionsInput!): [ObjectPermission!]!
   upsertPermissionFlags(upsertPermissionFlagsInput: UpsertPermissionFlagsInput!): [RolePermissionFlag!]!
-  upsertRoleApplications(upsertRoleApplicationsInput: UpsertRoleApplicationsInput!): [RoleApplication!]!
   upsertRowLevelPermissionRules(input: UpsertRowLevelPermissionRulesInput!): UpsertRowLevelPermissionRulesResult!
   upsertViewWidget(input: UpsertViewWidgetInput!): View!
   upsertWebPushSubscription(input: UpsertWebPushSubscriptionInput!): Boolean!
@@ -5203,6 +5204,9 @@ type Role {
   id: UUID!
   isEditable: Boolean!
   label: String!
+
+  """The whole role, as saveRole takes it"""
+  manifest: RoleManifest!
   objectPermissions: [ObjectPermission!]
   permissionFlags: [RolePermissionFlag!]
   roleApplications: [RoleApplication!]!
@@ -5216,17 +5220,15 @@ type Role {
 
 type RoleApplication {
   authorizedApplicationId: UUID!
+  authorizedApplicationUniversalIdentifier: UUID!
   canAccessAllPermissionFlags: Boolean!
   canAccessApplication: Boolean!
   id: UUID!
   roleId: UUID!
 }
 
-input RoleApplicationInput {
-  authorizedApplicationId: UUID!
-  canAccessAllPermissionFlags: Boolean!
-  canAccessApplication: Boolean!
-}
+"""A role as an application manifest declares it"""
+scalar RoleManifest
 
 type RolePermissionFlag {
   flag: String! @deprecated(reason: "Use permissionFlagUniversalIdentifier")
@@ -5255,6 +5257,7 @@ type RowLevelPermissionPredicate {
   rowLevelPermissionPredicateGroupId: String
   rowLevelPermissionRuleId: String
   subFieldName: String
+  universalIdentifier: String!
   value: JSON
   workspaceMemberFieldMetadataId: String
   workspaceMemberRelationFieldMetadataId: String
@@ -5275,6 +5278,7 @@ type RowLevelPermissionPredicateGroup {
   positionInRowLevelPermissionPredicateGroup: Float
   roleId: String!
   rowLevelPermissionRuleId: String
+  universalIdentifier: String!
 }
 
 enum RowLevelPermissionPredicateGroupLogicalOperator {
@@ -5310,6 +5314,7 @@ type RowLevelPermissionRule {
   canUpdateRecords: Boolean!
   id: UUID!
   objectMetadataId: UUID!
+  universalIdentifier: String!
 }
 
 input RowLevelPermissionRuleInput {
@@ -6615,11 +6620,6 @@ input UpsertObjectPermissionsInput {
 input UpsertPermissionFlagsInput {
   permissionFlagKeys: [String!] @deprecated(reason: "Use permissionFlagUniversalIdentifiers")
   permissionFlagUniversalIdentifiers: [UUID!]
-  roleId: UUID!
-}
-
-input UpsertRoleApplicationsInput {
-  roleApplications: [RoleApplicationInput!]!
   roleId: UUID!
 }
 

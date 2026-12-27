@@ -8,7 +8,6 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -92,28 +91,26 @@ export class LogicFunctionPermissionService {
   }: LogicFunctionCaller & {
     flatLogicFunctions: TFlatLogicFunction[];
   }): Promise<TFlatLogicFunction[]> {
-    const reachableApplications =
-      await this.applicationAccessService.resolveReachableApplications({
+    const reachableLogicFunctions =
+      await this.applicationAccessService.filterReachable({
+        items: flatLogicFunctions,
         authContext,
         callingApplication,
         operation: 'trigger',
       });
 
     const grantedLogicFunctions = await Promise.all(
-      flatLogicFunctions
-        .filter(({ applicationId }) =>
-          isApplicationReachable({ reachableApplications, applicationId }),
-        )
-        .map(async (flatLogicFunction) => {
-          const notGrantedPermissionFlagUniversalIdentifiers =
-            await this.findRequiredPermissionFlagUniversalIdentifiersNotGranted(
-              { authContext, flatLogicFunction },
-            );
+      reachableLogicFunctions.map(async (flatLogicFunction) => {
+        const notGrantedPermissionFlagUniversalIdentifiers =
+          await this.findRequiredPermissionFlagUniversalIdentifiersNotGranted({
+            authContext,
+            flatLogicFunction,
+          });
 
-          return notGrantedPermissionFlagUniversalIdentifiers.length === 0
-            ? flatLogicFunction
-            : undefined;
-        }),
+        return notGrantedPermissionFlagUniversalIdentifiers.length === 0
+          ? flatLogicFunction
+          : undefined;
+      }),
     );
 
     return grantedLogicFunctions.filter(isDefined);

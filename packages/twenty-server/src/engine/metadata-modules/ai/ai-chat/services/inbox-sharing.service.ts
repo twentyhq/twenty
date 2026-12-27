@@ -1,6 +1,5 @@
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { InboxThreadConversationType } from 'twenty-shared/ai';
-import { isTwentyPermissionFlagGrantedByRoleAccess } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { randomUUID } from 'node:crypto';
@@ -41,7 +40,7 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
-import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
+import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/user/utils/find-workspace-member-ids-with-permission-flags.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -61,7 +60,6 @@ export class InboxSharingService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
     private readonly settingPermissionsService: SettingPermissionsService,
-    private readonly rolePermissionsService: RolePermissionsService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly threadAccessService: InboxThreadAccessService,
     @InjectWorkspaceScopedRepository(InboxChannelEntity)
@@ -819,17 +817,20 @@ export class InboxSharingService {
     workspaceId: string;
     memberIds: string[];
   }): Promise<Set<string>> {
-    const [roleIdsByMember, { flatWorkspaceMemberMaps, rolesAccess }] =
-      await Promise.all([
-        this.rolePermissionsService.findWorkspaceMemberRoleIds({
-          workspaceId,
-          workspaceMemberIds: memberIds,
-        }),
-        this.workspaceCacheService.getOrRecompute(workspaceId, [
-          'flatWorkspaceMemberMaps',
-          'rolesAccess',
-        ]),
+    const { flatWorkspaceMemberMaps, roleIdsByTarget, rolesAccess } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkspaceMemberMaps',
+        'roleIdsByTarget',
+        'rolesAccess',
       ]);
+    const memberIdsWithAiAccess = new Set(
+      findWorkspaceMemberIdsWithPermissionFlags({
+        permissionFlags: [PermissionFlagType.AI],
+        flatWorkspaceMemberMaps,
+        roleIdsByTarget,
+        rolesAccess,
+      }),
+    );
     const activeUserIds = await this.findActiveUserIds({
       workspaceId,
       userIds: memberIds.flatMap((memberId) => {
@@ -840,23 +841,13 @@ export class InboxSharingService {
     });
 
     return new Set(
-      memberIds.filter((memberId, index) => {
+      memberIds.filter((memberId) => {
         const userId = flatWorkspaceMemberMaps.byId[memberId]?.userId;
 
         return (
           isDefined(userId) &&
           activeUserIds.has(userId) &&
-          (roleIdsByMember[index] ?? []).some((roleId) => {
-            const roleAccess = rolesAccess[roleId];
-
-            return (
-              isDefined(roleAccess) &&
-              isTwentyPermissionFlagGrantedByRoleAccess({
-                roleAccess,
-                permissionFlag: PermissionFlagType.AI,
-              })
-            );
-          })
+          memberIdsWithAiAccess.has(memberId)
         );
       }),
     );
