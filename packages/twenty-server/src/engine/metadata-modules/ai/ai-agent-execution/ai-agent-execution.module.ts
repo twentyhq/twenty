@@ -39,6 +39,7 @@ import { AgentFileLoaderService } from 'src/engine/metadata-modules/ai/ai-agent-
 import { AgentFilePartService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-part.service';
 import { AgentFileRejectionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-rejection.service';
 import { AgentToolsetService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-toolset.service';
+import { AgentRunTurnStarterRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn-starter-registry.service';
 import { AgentRunTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn.service';
 import { AgentTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-turn.service';
 import { RunAgentAttachmentService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/run-agent-attachment.service';
@@ -111,6 +112,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentFileRejectionService,
     AgentToolsetService,
     AgentRunTurnService,
+    AgentRunTurnStarterRegistryService,
     AgentTurnService,
     // continues suspended runs once answered or woken up, on the server and the worker alike
     AgentRunPendingWakeUpHandlerService,
@@ -130,6 +132,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentRunService,
     AgentRunPersonaService,
     AgentRunSuspensionService,
+    AgentRunTurnStarterRegistryService,
     AgentRunnerService,
     AgentTurnService,
     AiGenerateService,

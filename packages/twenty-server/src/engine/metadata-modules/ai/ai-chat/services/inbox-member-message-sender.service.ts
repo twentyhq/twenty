@@ -19,6 +19,7 @@ import { withWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/w
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
+import { InboxMemberConversationCallerService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-conversation-caller.service';
 import { InboxAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-participation.service';
 import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
 import { InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
@@ -60,6 +61,7 @@ export class InboxMemberMessageSenderService {
     private readonly turnPreflightService: InboxTurnPreflightService,
     private readonly threadLifecycleService: InboxThreadLifecycleService,
     private readonly runSuspensionService: AgentRunSuspensionService,
+    private readonly memberConversationCallerService: InboxMemberConversationCallerService,
     private readonly eventPublisherService: InboxEventPublisherService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly memberMessagePartsService: InboxMemberMessagePartsService,
@@ -358,6 +360,8 @@ export class InboxMemberMessageSenderService {
       workspaceId: actor.workspaceId,
       threadId: thread.id,
     };
+    await this.memberConversationCallerService.stopWaiting(threadAccess);
+
     const [conversationWait, hasQueuedBacklog] = await Promise.all([
       this.runSuspensionService.findConversationWait({
         ...threadAccess,

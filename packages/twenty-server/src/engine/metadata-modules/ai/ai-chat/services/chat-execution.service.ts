@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { convertToModelMessages, hasToolCall } from 'ai';
+import { convertToModelMessages, hasToolCall, type ToolSet } from 'ai';
 import {
   InboxThreadConversationType,
   ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
@@ -10,7 +10,7 @@ import {
 } from 'twenty-shared/ai';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { AppPath, FeatureFlagKey } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { getAppPath, isDefined, isEmptyObject } from 'twenty-shared/utils';
 
 import { getAuthContextApplication } from 'src/engine/core-modules/auth/utils/get-auth-context-application.util';
 import { type CodeExecutionStreamEmitter } from 'src/engine/core-modules/tool/types/code-execution-stream-emitter.type';
@@ -21,6 +21,7 @@ import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/service
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { AGENT_WAIT_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/agent-wait-prompt.constant';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import {
   type AgentStepLoopInput,
@@ -76,7 +77,7 @@ import {
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-type ChatExecutionOptions = {
+export type ChatExecutionOptions = {
   workspace: WorkspaceEntity;
   userWorkspaceId: string;
   sender: InboxSender;
@@ -85,6 +86,8 @@ type ChatExecutionOptions = {
   turnId: string;
   messages: ExtendedUIMessage[];
   browsingContext: BrowsingContextType | null;
+  // the engine's wait tools, which a turn pauses on for the engine to continue it later
+  waitTools: ToolSet;
   onCodeExecutionUpdate: CodeExecutionStreamEmitter;
   onCompaction: () => void;
   modelId?: string;
@@ -95,10 +98,7 @@ type ChatExecutionOptions = {
   >;
 };
 
-type ChatExecutionResult = Pick<
-  AgentTurn,
-  'stream' | 'modelConfig' | 'getStopReason'
-> & {
+type ChatExecutionResult = AgentTurn & {
   getStreamError: () => unknown;
 };
 
@@ -148,6 +148,7 @@ export class ChatExecutionService {
     turnId,
     messages,
     browsingContext,
+    waitTools,
     onCodeExecutionUpdate,
     onCompaction,
     modelId,
@@ -213,6 +214,7 @@ export class ChatExecutionService {
       userWorkspaceId,
       messages,
       browsingContext,
+      waitTools,
       toolContext,
     });
 
@@ -353,8 +355,9 @@ export class ChatExecutionService {
     userWorkspaceId,
     messages,
     browsingContext,
+    waitTools,
     toolContext,
-  }: {
+  }: Pick<ChatExecutionOptions, 'waitTools'> & {
     thread: Pick<InboxThreadWorkspaceEntity, 'id' | 'conversationType'>;
     workspace: Pick<
       WorkspaceEntity,
@@ -405,8 +408,16 @@ export class ChatExecutionService {
     const latestUserMessage = [...messages]
       .reverse()
       .find((message) => message.role === InboxMessageRole.USER);
+    // a paused conversation shows as waiting in the inbox only
+    const offeredWaitTools = isAiChatInboxEnabled ? waitTools : {};
     const assistantProfile: ChatExecutionProfile = {
       ...baseProfile,
+      instructionSections: [
+        ...baseProfile.instructionSections,
+        ...(isEmptyObject(offeredWaitTools)
+          ? []
+          : [{ title: 'Waiting', content: AGENT_WAIT_PROMPT }]),
+      ],
       toolset: {
         registryAccess: {
           type: 'assistant',
@@ -421,7 +432,7 @@ export class ChatExecutionService {
           },
           preloadedToolNames: AI_CHAT_TOOL_NAMES_TO_PRELOAD,
         },
-        pausingTools: createHumanInputTools(),
+        pausingTools: { ...createHumanInputTools(), ...offeredWaitTools },
         canProposeToolCalls: true,
         extraTools:
           isAiChatInboxEnabled && isDefined(latestUserMessage)
