@@ -61,7 +61,7 @@ export class RowLevelPermissionRuleService {
       'flatRowLevelPermissionPredicateMaps',
     ]);
 
-    const findRole = ({
+    const findRoleOrThrow = ({
       roleUniversalIdentifier,
     }: Pick<FlatRowLevelPermissionRule, 'roleUniversalIdentifier'>) =>
       findFlatEntityByUniversalIdentifierOrThrow({
@@ -74,7 +74,7 @@ export class RowLevelPermissionRuleService {
     )
       .filter(isDefined)
       .filter(({ id }) => !keptRuleIds.includes(id))
-      .filter((rule) => !isPrincipalBaseAccessRole(findRole(rule)));
+      .filter((rule) => !isPrincipalBaseAccessRole(findRoleOrThrow(rule)));
 
     if (replacedRules.length === 0) {
       return;
@@ -110,7 +110,7 @@ export class RowLevelPermissionRuleService {
       Object.entries(rulesByRoleAndObject).map(([key, rules]) => {
         const [{ roleUniversalIdentifier, objectMetadataUniversalIdentifier }] =
           rules;
-        const role = findRole(rules[0]);
+        const role = findRoleOrThrow(rules[0]);
         const objectPermission = objectPermissionByRoleAndObject.get(key);
         const isGrantedByARule = (operation: RecordsOperation) =>
           rules.some((rule) => rule[operation]) || undefined;
