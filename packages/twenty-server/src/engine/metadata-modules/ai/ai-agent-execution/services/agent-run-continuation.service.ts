@@ -460,12 +460,26 @@ export class AgentRunContinuationService {
       return CONTINUATION_INPUT_REJECTED;
     }
 
-    const { caller, runSpec } = suspension;
-    const handler = this.callerHandlerRegistry.getHandlerOrThrow(caller.type);
+    const { runSpec } = suspension;
+    const handler = this.callerHandlerRegistry.getHandlerOrThrow(
+      suspension.caller.type,
+    );
+    const [wakingMessageId] = continuation.queuedMessageIds;
 
+    let caller = suspension.caller;
     let result: AgentRunnerResult;
 
     try {
+      if (outcome.type === 'MESSAGE_RECEIVED' && isDefined(wakingMessageId)) {
+        caller =
+          (await handler.onWokenByMessage?.({
+            workspaceId,
+            caller,
+            threadId,
+            messageId: wakingMessageId,
+          })) ?? caller;
+      }
+
       if ((await handler.getWaitingState({ workspaceId, caller })) === 'GONE') {
         await this.agentRunSuspensionService.closeAwaitedCalls({
           workspaceId,
@@ -525,7 +539,7 @@ export class AgentRunContinuationService {
               prompt: null,
               executionContext,
             },
-            suspension,
+            suspension: { ...suspension, caller },
             stream,
             continuationWakeUpId: preparedContinuation.wakeUpId,
             openedTurn: {

@@ -26,14 +26,13 @@ const buildService = () => {
       },
     },
   });
-  const releaseForCaller = jest.fn();
+  const resolveMessage = jest.fn();
   const service = new InboxMemberConversationCallerService(
     { register: jest.fn() } as never,
-    { resolveAuthorizedConversation } as never,
-    { releaseForCaller } as never,
+    { resolveAuthorizedConversation, resolveMessage } as never,
   );
 
-  return { service, resolveAuthorizedConversation, releaseForCaller };
+  return { service, resolveAuthorizedConversation, resolveMessage };
 };
 
 describe('InboxMemberConversationCallerService', () => {
@@ -92,17 +91,22 @@ describe('InboxMemberConversationCallerService', () => {
     ).rejects.toThrow('Database down');
   });
 
-  it('ends every wait of the conversation, whoever started it', async () => {
-    const { service, releaseForCaller } = buildService();
+  it('hands a paused turn to the member whose message wakes it', async () => {
+    const { service, resolveMessage } = buildService();
+    const waker = { userWorkspaceId: 'waker-id', applicationId: null };
 
-    await service.stopWaiting({
-      workspaceId: WORKSPACE_ID,
-      threadId: 'thread-id',
-    });
+    resolveMessage.mockResolvedValue({ sender: waker });
 
-    expect(releaseForCaller).toHaveBeenCalledWith({
-      workspaceId: WORKSPACE_ID,
-      caller: service.buildCaller({ threadId: 'thread-id' } as never),
-    });
+    expect(
+      await service.onWokenByMessage({
+        workspaceId: WORKSPACE_ID,
+        caller: service.buildCaller({
+          threadId: 'thread-id',
+          sender: { userWorkspaceId: 'asker-id', applicationId: null },
+        }),
+        threadId: 'thread-id',
+        messageId: 'message-id',
+      }),
+    ).toEqual(service.buildCaller({ threadId: 'thread-id', sender: waker }));
   });
 });

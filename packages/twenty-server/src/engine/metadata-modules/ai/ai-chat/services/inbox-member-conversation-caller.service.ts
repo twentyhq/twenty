@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { buildActorMetadataFromAuthContext } from 'src/engine/core-modules/actor/utils/build-actor-metadata-from-auth-context.util';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { type OwnerWaitingState } from 'src/engine/core-modules/pending-wake-up/types/owner-waiting-state.type';
-import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { AgentRunCallerHandlerRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-handler-registry.service';
 import { type AgentRunCallerHandler } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-handler.type';
 import { type AgentRunCallerInput } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-input.type';
@@ -36,7 +35,6 @@ export class InboxMemberConversationCallerService
   constructor(
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
     private readonly actorService: InboxActorService,
-    private readonly agentRunSuspensionService: AgentRunSuspensionService,
   ) {}
 
   onModuleInit(): void {
@@ -50,22 +48,22 @@ export class InboxMemberConversationCallerService
     return { type: INBOX_MEMBER_CONVERSATION_CALLER_TYPE, ref: conversation };
   }
 
-  // A message is answered by a turn of its own, as its sender, so it ends the wait of an earlier turn
-  // rather than wake it with the rights of the member who started it
-  async stopWaiting({
+  // a paused turn goes on as whoever wakes it, so a message hands the conversation to its sender
+  async onWokenByMessage({
     workspaceId,
     threadId,
-  }: {
-    workspaceId: string;
+    messageId,
+  }: AgentRunCallerInput & {
     threadId: string;
-  }): Promise<void> {
-    await this.agentRunSuspensionService.releaseForCaller({
+    messageId: string;
+  }): Promise<AgentRunCaller> {
+    const { sender } = await this.actorService.resolveMessage({
       workspaceId,
-      caller: {
-        type: INBOX_MEMBER_CONVERSATION_CALLER_TYPE,
-        ref: { threadId },
-      },
+      threadId,
+      messageId,
     });
+
+    return this.buildCaller({ threadId, sender });
   }
 
   async buildExecutionContext({
