@@ -72,10 +72,7 @@ export class InboxReplyPolicyService {
     userWorkspaceId: string;
     text: string;
   }): Promise<boolean> {
-    if (
-      decision === InboxReplyDecision.REPLY ||
-      decision === InboxReplyDecision.ASSISTANT_CHAT_REPLY
-    ) {
+    if (decision === InboxReplyDecision.REPLY) {
       return true;
     }
 
