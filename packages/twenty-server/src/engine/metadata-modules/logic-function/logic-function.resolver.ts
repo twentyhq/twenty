@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   UseFilters,
   UseGuards,
@@ -14,7 +15,6 @@ import {
 } from '@nestjs/graphql';
 
 import graphqlTypeJson from 'graphql-type-json';
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
@@ -57,10 +57,11 @@ import { ApplicationTargetGuard } from 'src/engine/guards/application-target.gua
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
+import { type AuthPrincipalGuardConfig } from 'src/engine/guards/types/auth-principal-guard-config.type';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
-const LOGIC_FUNCTION_READ_ACCESS_POLICY: AccessPolicy = {
+const LOGIC_FUNCTION_LIST_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
       standard: true,
@@ -75,34 +76,53 @@ const LOGIC_FUNCTION_READ_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [],
 };
 
-const LOGIC_FUNCTION_WORKFLOWS_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: true,
-    oauthClient: true,
-    application: true,
+const LOGIC_FUNCTION_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
+  userSession: {
+    standard: true,
+    impersonated: true,
+    playground: true,
+    workspaceAgnostic: false,
   },
-  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+  apiKey: true,
+  oauthClient: true,
+  application: true,
 };
 
-const LOGIC_FUNCTION_WRITE_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: true,
-    oauthClient: true,
-    application: false,
+const LOGIC_FUNCTION_READ_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: LOGIC_FUNCTION_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_READ],
+};
+
+const LOGIC_FUNCTION_RUN_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: LOGIC_FUNCTION_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_RUN],
+};
+
+const LOGIC_FUNCTION_UPDATE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: LOGIC_FUNCTION_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_UPDATE],
+};
+
+const LOGIC_FUNCTION_WRITE_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
+  userSession: {
+    standard: true,
+    impersonated: true,
+    playground: true,
+    workspaceAgnostic: false,
   },
-  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+  apiKey: true,
+  oauthClient: true,
+  application: false,
+};
+
+const LOGIC_FUNCTION_DELETE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: LOGIC_FUNCTION_WRITE_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_DELETE],
+};
+
+const LOGIC_FUNCTION_CREATE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: LOGIC_FUNCTION_WRITE_AUTH_PRINCIPALS,
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_CREATE],
 };
 
 @UseInterceptors(WorkspaceMigrationGraphqlApiExceptionInterceptor)
@@ -127,7 +147,7 @@ export class LogicFunctionResolver {
 
   @Query(() => LogicFunctionDTO)
   @UseGuards(
-    AccessPolicyGuard(LOGIC_FUNCTION_READ_ACCESS_POLICY),
+    AccessPolicyGuard(LOGIC_FUNCTION_LIST_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async findOneLogicFunction(
@@ -173,7 +193,7 @@ export class LogicFunctionResolver {
   }
 
   @Query(() => [LogicFunctionDTO])
-  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_READ_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_LIST_ACCESS_POLICY))
   @AllowSuspendedWorkspace()
   async findManyLogicFunctions(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
@@ -240,7 +260,7 @@ export class LogicFunctionResolver {
   }
 
   @Query(() => graphqlTypeJson)
-  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_WORKFLOWS_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_READ_ACCESS_POLICY))
   async getAvailablePackages(
     @Args('input') { id }: LogicFunctionIdInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
@@ -279,7 +299,7 @@ export class LogicFunctionResolver {
   }
 
   @Mutation(() => LogicFunctionDTO)
-  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_DELETE_ACCESS_POLICY))
   async deleteOneLogicFunction(
     @Args('input') { id }: LogicFunctionIdInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
@@ -299,7 +319,7 @@ export class LogicFunctionResolver {
   }
 
   @Mutation(() => LogicFunctionDTO)
-  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_CREATE_ACCESS_POLICY))
   async createOneLogicFunction(
     @Args('input') input: CreateLogicFunctionFromSourceInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
@@ -316,7 +336,7 @@ export class LogicFunctionResolver {
 
   @Mutation(() => LogicFunctionExecutionResultDTO)
   @UseGuards(
-    AccessPolicyGuard(LOGIC_FUNCTION_WORKFLOWS_ACCESS_POLICY),
+    AccessPolicyGuard(LOGIC_FUNCTION_RUN_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async executeOneLogicFunction(
@@ -344,7 +364,7 @@ export class LogicFunctionResolver {
 
   @Query(() => String, { nullable: true })
   @UseGuards(
-    AccessPolicyGuard(LOGIC_FUNCTION_WORKFLOWS_ACCESS_POLICY),
+    AccessPolicyGuard(LOGIC_FUNCTION_READ_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async getLogicFunctionSourceCode(
@@ -369,7 +389,7 @@ export class LogicFunctionResolver {
 
   @Mutation(() => Boolean)
   @UseGuards(
-    AccessPolicyGuard(LOGIC_FUNCTION_WORKFLOWS_ACCESS_POLICY),
+    AccessPolicyGuard(LOGIC_FUNCTION_UPDATE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async updateOneLogicFunction(
@@ -428,7 +448,7 @@ export class LogicFunctionResolver {
       );
     },
   })
-  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_WORKFLOWS_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(LOGIC_FUNCTION_READ_ACCESS_POLICY))
   async logicFunctionLogs(
     @Args('input') _: LogicFunctionLogsInput,
     @AuthWorkspace() workspace: WorkspaceEntity,

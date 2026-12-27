@@ -356,6 +356,12 @@ msgstr "{0, plural, one {kredi/dönem} other {kredi/dönem}}"
 msgid "{0, plural, one {Earn {formattedInviteTeamCreditsRewardPerUser} free credit per teammate who joins} other {Earn {formattedInviteTeamCreditsRewardPerUser} free credits per teammate who joins}}"
 msgstr "{0, plural, one {Katılan her ekip arkadaşı için ücretsiz {formattedInviteTeamCreditsRewardPerUser} kredi kazanın} other {Katılan her ekip arkadaşı için ücretsiz {formattedInviteTeamCreditsRewardPerUser} kredi kazanın}}"
 
+#. js-lingui-id: euXSMb
+#. placeholder {0}: mcpServers.length
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
+msgid "{0, plural, one {MCP server} other {# MCP servers}}"
+msgstr "{0, plural, one {MCP sunucusu} other {# MCP sunucusu}}"
+
 #. js-lingui-id: ywXd/t
 #. placeholder {0}: end.occurrenceCount
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -458,6 +464,13 @@ msgstr "{0} Alan"
 #: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
 msgid "{0} filter"
 msgstr "{0} filtre"
+
+#. js-lingui-id: Tk3EWY
+#. placeholder {0}: recordFilter.label
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterValueInput.tsx
+#: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
+msgid "{0} filter value"
+msgstr "{0} filtre değeri"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -1088,6 +1101,11 @@ msgstr "{goalCredits, plural, one {ücretsiz kredi} other {ücretsiz kredi}}"
 msgid "{grantedCreditsDisplay} credits"
 msgstr "{grantedCreditsDisplay} kredi"
 
+#. js-lingui-id: dFZvoP
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationPermissionsText.ts
+msgid "{grantedPermissionCount} of {permissionCount} permissions"
+msgstr "{permissionCount} izinden {grantedPermissionCount} tanesine izin verildi"
+
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
@@ -1205,6 +1223,11 @@ msgstr "{jobCount, plural, one {Seçilen iş yeniden denenecek. Başından başl
 msgid "{keepModelId} (unavailable)"
 msgstr "{keepModelId} (kullanılamıyor)"
 
+#. js-lingui-id: g1WTce
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+msgid "{label} · MCP server"
+msgstr "{label} · MCP sunucusu"
+
 #. js-lingui-id: Xs84Pv
 #: src/modules/ai/utils/getAiModelModeDescription.ts
 msgid "{label} (Auto)"
@@ -1241,6 +1264,11 @@ msgstr "{label}, {statusLabel}"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "{limit, plural, one {# item} other {# items}}"
 msgstr "{limit, plural, one {# öğe} other {# öğeler}}"
+
+#. js-lingui-id: ZbrDwe
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
+msgid "{logicFunctionNames} and {otherLogicFunctionCount} more"
+msgstr "{logicFunctionNames} ve {otherLogicFunctionCount} tane daha"
 
 #. js-lingui-id: 1DrH/j
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1676,6 +1704,11 @@ msgstr "{tabName}, güncellemeler var"
 msgid "{tabName}, needs your attention"
 msgstr "{tabName}, dikkatiniz gerekiyor"
 
+#. js-lingui-id: cXvK1e
+#: src/modules/object-core/agents/utils/getCoreAgentToolCountText.ts
+msgid "{toolCount, plural, =0 {No tools} one {# tool} other {# tools}}"
+msgstr "{toolCount, plural, =0 {Araç yok} one {# araç} other {# araç}}"
+
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
 msgid "{toolCount, plural, one {# tool} other {# tools}}"
@@ -1740,6 +1773,11 @@ msgstr "{unitCount, plural, one {Hafta} other {Hafta}}"
 #: src/modules/ui/input/components/internal/date/components/RelativeDatePickerHeader.tsx
 msgid "{unitCount, plural, one {Year} other {Years}}"
 msgstr "{unitCount, plural, one {Yıl} other {Yıl}}"
+
+#. js-lingui-id: OxTPkn
+#: src/modules/marketplace/utils/buildPermissionFlagSummary.ts
+msgid "{unknownCount, plural, one {Get # other permission} other {Get # other permissions}}"
+msgstr "{unknownCount, plural, one {# ek izin al} other {# ek izin al}}"
 
 #. js-lingui-id: ojkfzC
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
@@ -2320,6 +2358,7 @@ msgid "Accepted and signed DPAs for this workspace, with their template version 
 msgstr "Bu çalışma alanı için kabul edilmiş ve imzalanmış DPA'lar, şablon sürümleri ve tarihleriyle birlikte."
 
 #. js-lingui-id: LuXP9q
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
@@ -4028,6 +4067,7 @@ msgid "All operations"
 msgstr "Tüm işlemler"
 
 #. js-lingui-id: hiSiTl
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "All permissions"
 msgstr "Tüm izinler"
@@ -4637,6 +4677,7 @@ msgstr "uygulama"
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
+#: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -4893,6 +4934,7 @@ msgid "apps"
 msgstr "uygulamalar"
 
 #. js-lingui-id: VDvaN2
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -6327,11 +6369,6 @@ msgstr "{trimmedAuthor} tarafından"
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
 msgstr "Twenty'yi kullanarak <0>Hizmet Koşulları</0>'nı ve <1>Gizlilik Politikası</1>'nı kabul etmiş olursunuz."
 
-#. js-lingui-id: 7l+dLC
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Bypass single sign-on"
-msgstr "Tek oturum açmayı atla"
-
 #. js-lingui-id: Yx41df
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Bypass SSO"
@@ -6602,7 +6639,13 @@ msgstr "Kampanya Test Gönderimi"
 msgid "Campaign unscheduled and back in your drafts"
 msgstr "Kampanyanın zamanlaması kaldırıldı ve taslaklarınıza geri döndü"
 
+#. js-lingui-id: XOrfEk
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationAccessText.ts
+msgid "Can use"
+msgstr "Kullanabilir"
+
 #. js-lingui-id: TTWSSc
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Can use {applicationName}"
 msgstr "{applicationName} kullanılabilir"
@@ -6637,6 +6680,11 @@ msgstr "Tarayamaz mısınız? Kopyalayın."
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
 msgid "Can't see"
 msgstr "Göremez"
+
+#. js-lingui-id: TttG+V
+#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+msgid "Can't use"
+msgstr "Kullanamaz"
 
 #. js-lingui-id: RtHGDr
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -8312,11 +8360,6 @@ msgstr "Bu zaman çizelgesi aktivite türünün yapılandırması"
 msgid "Configure"
 msgstr "Yapılandırın"
 
-#. js-lingui-id: GBFinX
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Configure AI agents"
-msgstr "Yapay zekâ ajanlarını yapılandır"
-
 #. js-lingui-id: +zUMwJ
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Configure an SSO connection"
@@ -9416,6 +9459,7 @@ msgid "Counting recipients..."
 msgstr "Alıcılar sayılıyor..."
 
 #. js-lingui-id: NW9vMU
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/ui/input/components/internal/phone/components/PhoneCountryPickerDropdownButton.tsx
 msgid "Countries"
@@ -9433,6 +9477,11 @@ msgstr "Ülkeler"
 #: src/modules/ui/input/components/internal/phone/components/PhoneCountryPickerDropdownButton.tsx
 msgid "Country"
 msgstr "Ülke"
+
+#. js-lingui-id: hFxegB
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts."
+msgstr "Mantık işlevlerini, aracılarını, becerilerini ve MCP sunucularını kapsar. Ekranları sayfa düzenlerini izler."
 
 #. js-lingui-id: gJdfqX
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -9575,11 +9624,6 @@ msgstr "Takvim Etkinliği Oluşturur?"
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/CreateCalendarEventAction.ts
 msgid "Create Calendar Event"
 msgstr "Takvim Etkinliği Oluştur"
-
-#. js-lingui-id: IpgfI8
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Create calendar events"
-msgstr "Takvim etkinlikleri oluştur"
 
 #. js-lingui-id: 4+EmHM
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
@@ -10008,6 +10052,11 @@ msgstr "Meraklı"
 msgid "currencies"
 msgstr "para birimleri"
 
+#. js-lingui-id: W9narx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
+msgid "Currencies"
+msgstr "Para birimleri"
+
 #. js-lingui-id: Q2lUR2
 #: src/modules/object-record/record-field/ui/meta-types/input/components/CurrencyFieldInput.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -10348,11 +10397,6 @@ msgstr "Çalışma alanınızın görünümünü özelleştirin."
 #: src/pages/settings/layout/SettingsLayout.tsx
 msgid "Customize layout"
 msgstr "Düzeni özelleştir"
-
-#. js-lingui-id: yZs2C9
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Customize page layouts"
-msgstr "Sayfa düzenlerini özelleştir"
 
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -12091,11 +12135,6 @@ msgstr "Dosyayı indir"
 msgid "Download File"
 msgstr "Dosyayı İndir"
 
-#. js-lingui-id: cr4Lz4
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Download files"
-msgstr "Dosyaları İndir"
-
 #. js-lingui-id: BU+6gf
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "Download sample"
@@ -12512,11 +12551,6 @@ msgstr "Ödeme yöntemini düzenleyin, faturalarınızı görün ve daha fazlas�
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "Sabitlenmiş sekmeyi düzenle: {0}"
-
-#. js-lingui-id: 49lAth
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Edit profile information"
-msgstr "Profil bilgilerini düzenle"
 
 #. js-lingui-id: 19vPbj
 #: src/modules/side-panel/hooks/useOpenWidgetSettingsInSidePanel.ts
@@ -14284,11 +14318,6 @@ msgstr "Bu iş akışının ne yaptığını adım adım açıkla."
 msgid "Explore your data"
 msgstr "Verilerinizi keşfedin"
 
-#. js-lingui-id: e2LsfZ
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Export CSV files"
-msgstr "CSV dosyalarını dışa aktar"
-
 #. js-lingui-id: QJwofm
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
 msgid "Export data"
@@ -16055,6 +16084,7 @@ msgid "Function step"
 msgstr "İşlev adımı"
 
 #. js-lingui-id: xANKBj
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 msgid "Functions"
 msgstr "Fonksiyonlar"
@@ -17329,11 +17359,6 @@ msgstr "Kişileştir"
 msgid "Impersonate users"
 msgstr "Kullanıcı kimliğine bürünme"
 
-#. js-lingui-id: JRtW05
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Impersonate workspace members"
-msgstr "Çalışma alanı üyelerini taklit et"
-
 #. js-lingui-id: 1ZMDWV
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 msgid "impersonation"
@@ -17393,11 +17418,6 @@ msgstr "Tüm e-postaları içe aktar"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Import contacts"
 msgstr "Kişileri içe aktar"
-
-#. js-lingui-id: mz2YIm
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Import CSV files"
-msgstr "CSV dosyalarını içe aktar"
 
 #. js-lingui-id: CKnl/+
 #: src/modules/spreadsheet-import/components/SpreadSheetImportModalWrapper.tsx
@@ -17574,6 +17594,17 @@ msgstr "İçerir"
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including actions Twenty adds later"
 msgstr "Twenty'nin sonradan eklediği eylemler dahil"
+
+#. js-lingui-id: qcYtJm
+#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
+msgid "Including apps installed later"
+msgstr "Daha sonra yüklenen uygulamalar dahil"
+
+#. js-lingui-id: 1SsUuo
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+msgid "Including ones added later"
+msgstr "Daha sonra eklenenler dahil"
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
@@ -17812,11 +17843,6 @@ msgstr "{appLabel} yükle"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Install {name}"
 msgstr "{name} yükle"
-
-#. js-lingui-id: sOOkDn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Install and manage workspace apps"
-msgstr "Çalışma alanı uygulamalarını yükleyin ve yönetin"
 
 #. js-lingui-id: 0RAaKu
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -19822,7 +19848,7 @@ msgstr "İlerlemeniz yükleniyor"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminVersionDisplay.tsx
@@ -20065,11 +20091,6 @@ msgstr "Bakım"
 msgid "Maintenance mode"
 msgstr "Bakım modu"
 
-#. js-lingui-id: sOv4bh
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Make HTTP requests to external services"
-msgstr "Harici hizmetlere HTTP istekleri yap"
-
 #. js-lingui-id: wckWOP
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -20079,7 +20100,6 @@ msgid "Manage"
 msgstr "Yönet"
 
 #. js-lingui-id: +nqVyF
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCardHeaderActions.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -20127,11 +20147,6 @@ msgstr "Dizinleri yönet"
 msgid "Manage limits"
 msgstr "Sınırları yönet"
 
-#. js-lingui-id: PxMD2N
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage MCP, API keys, and webhooks"
-msgstr "MCP'yi, API anahtarlarını ve webhook'ları yönetin"
-
 #. js-lingui-id: T6YjCk
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Manage Members"
@@ -20142,21 +20157,6 @@ msgstr "Üyeleri Yönet"
 msgid "Manage objects, fields and relationships"
 msgstr "Nesneleri, alanları ve ilişkileri yönetin"
 
-#. js-lingui-id: hqozOj
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage own app preferences and accounts"
-msgstr "Kendi uygulama tercihlerini ve hesaplarını yönet"
-
-#. js-lingui-id: ojppNn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage roles and permissions"
-msgstr "Rolleri ve izinleri yönet"
-
-#. js-lingui-id: 36pD/j
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage security settings"
-msgstr "Güvenlik ayarlarını yönet"
-
 #. js-lingui-id: 49MfD1
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Manage support access settings"
@@ -20166,11 +20166,6 @@ msgstr "Destek erişim ayarlarını yönet"
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Manage the marketplace application catalog"
 msgstr "Pazar yeri uygulama kataloğunu yönetin"
-
-#. js-lingui-id: vFOJ6L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage the marketplace catalog"
-msgstr "Pazar yeri kataloğunu yönet"
 
 #. js-lingui-id: N7fMy9
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
@@ -20191,26 +20186,6 @@ msgstr "Abonelikten çıkma işlemini yönet"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Manage unsubscribers, opt-out topics, and the page recipients see"
 msgstr "Abonelikten çıkanları, abonelikten çıkma konularını ve alıcıların gördüğü sayfayı yönetin"
-
-#. js-lingui-id: uF/yli
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage views"
-msgstr "Görünümleri Yönet"
-
-#. js-lingui-id: fEqDWx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workflows"
-msgstr "İş akışlarını yönet"
-
-#. js-lingui-id: J+c0BR
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace members"
-msgstr "Çalışma alanı üyelerini yönet"
-
-#. js-lingui-id: zr81mu
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace preferences"
-msgstr "Çalışma alanı tercihlerini yönet"
 
 #. js-lingui-id: waFx9W
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
@@ -20433,8 +20408,8 @@ msgstr "ben"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
@@ -22843,10 +22818,9 @@ msgstr "Sunucudan yanıt yok"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
 #: src/modules/object-record/record-column-lookup/components/RecordTableLookupTargetFieldSelectMenu.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
-#: src/modules/object-record/select/components/MultipleSelectDropdown.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnShowSelect.tsx
@@ -22963,12 +22937,18 @@ msgstr "Henüz test sonucu yok"
 msgid "No text content"
 msgstr "Metin içeriği yok"
 
+#. js-lingui-id: H+ph/B
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
+msgid "No tools"
+msgstr "Araç yok"
+
 #. js-lingui-id: h9Kktq
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
 msgid "No tools match your search"
 msgstr "Aramanızla eşleşen araç yok"
 
 #. js-lingui-id: SCvh4h
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 msgid "No tools synced yet"
 msgstr "Henüz hiçbir araç senkronize edilmedi"
@@ -23698,11 +23678,6 @@ msgstr "-ın/-in"
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "Off"
 msgstr "Kapalı"
-
-#. js-lingui-id: w7Rs/a
-#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
-msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
-msgstr "Kapalı olduğunda bu rolün mantık işlevlerini, ajanlarını ve becerilerini çalıştırması engellenir. Ekranları sayfa düzenlerini izler."
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -26360,11 +26335,6 @@ msgstr "Tüm kanallarda okuyun ve yanıtlayın"
 msgid "Read and write {target}"
 msgstr "{target} öğesini oku ve yaz"
 
-#. js-lingui-id: uPMXgH
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read and write data model configuration"
-msgstr "Veri modeli yapılandırmasını oku ve yaz"
-
 #. js-lingui-id: 549d7o
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Read changelog"
@@ -26388,11 +26358,6 @@ msgstr "E-postaları oku"
 #: src/pages/settings/ai/components/SettingsAiSystemPromptsSection.tsx
 msgid "Read system prompts"
 msgstr "Sistem istemlerini okuyun"
-
-#. js-lingui-id: /nZe2L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read the address, owner and account status of members' private channels"
-msgstr "Üyelerin özel kanallarının adresini, sahibini ve hesap durumunu okuma"
 
 #. js-lingui-id: xcYQap
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -27121,6 +27086,11 @@ msgstr "{0} gezinti menüsü öğesi kaldırılsın mı?"
 msgid "Remove {0} navigation menu items?"
 msgstr "{0} gezinti menüsü öğesi kaldırılsın mı?"
 
+#. js-lingui-id: iY5VbP
+#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+msgid "Remove {applicationName}"
+msgstr "{applicationName} öğesini kaldır"
+
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 msgid "Remove {assistantName}"
@@ -27176,6 +27146,11 @@ msgstr "Erişimi kaldır"
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
 msgid "Remove access to {objectLabel}"
 msgstr "{objectLabel} için erişimi kaldır"
+
+#. js-lingui-id: 0oGgWX
+#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+msgid "Remove access to all apps"
+msgstr "Tüm uygulamalara erişimi kaldır"
 
 #. js-lingui-id: EK2N/p
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
@@ -28219,14 +28194,8 @@ msgstr "Aracın ne döndürdüğünü görmek ve alanlarını sonraki adımlarda
 msgid "Run a workflow and return here to view its executions"
 msgstr "Bir iş akışı çalıştırın ve yürütmelerini görmek için buraya geri dönün"
 
-#. js-lingui-id: 9XmSB1
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents and start AI chats"
-msgstr "Yapay zeka aracılarını çalıştırın ve yapay zeka sohbetleri başlatın"
-
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "Kodu çalıştır"
 
@@ -28586,8 +28555,8 @@ msgstr "SDK"
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata.ts
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
@@ -28633,13 +28602,18 @@ msgstr "Arama"
 msgid "Search {0} options"
 msgstr "{0} seçeneklerini ara"
 
+#. js-lingui-id: n7PgxJ
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
+msgid "Search {fieldLabel} options"
+msgstr "{fieldLabel} seçeneklerinde ara"
+
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
 msgid "Search {lowerCaseTypeLabel}..."
 msgstr "{lowerCaseTypeLabel} ara..."
 
 #. js-lingui-id: ZBqc3v
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 msgid "Search {targetObjectLabelPlural}"
 msgstr "{targetObjectLabelPlural} ara"
@@ -28788,6 +28762,7 @@ msgstr "Takvimlerde ara"
 
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 msgid "Search category"
 msgstr "Kategori ara"
 
@@ -28814,10 +28789,12 @@ msgstr "Yapılandırma değişkenlerini arayın"
 
 #. js-lingui-id: WLfEv1
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 msgid "Search country"
 msgstr "Ülke ara"
 
 #. js-lingui-id: sSARNY
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 msgid "Search currency"
 msgstr "Döviz ara"
@@ -29817,11 +29794,6 @@ msgstr "E-posta Gönder"
 msgid "Send emails"
 msgstr "E-posta gönder"
 
-#. js-lingui-id: ZVpOnk
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Send emails from connected accounts"
-msgstr "Bağlı hesaplardan e-posta gönder"
-
 #. js-lingui-id: l/ipRX
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
 msgid "Send from"
@@ -30299,6 +30271,7 @@ msgstr "Paylaşılan e-posta"
 #. js-lingui-id: YpRmvo
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Shared inbox"
 msgstr "Paylaşılan gelen kutusu"
 
@@ -31077,6 +31050,11 @@ msgstr "Kaynak kodu"
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 msgid "Source Email Address"
 msgstr "Kaynak E-posta Adresi"
+
+#. js-lingui-id: sBJ5MF
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownSourceSelect.tsx
+msgid "Sources"
+msgstr "Kaynaklar"
 
 #. js-lingui-id: xqlr9R
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -33108,7 +33086,7 @@ msgid "This agent comes from an app, so its access can't be changed here."
 msgstr "Bu temsilci bir uygulamadan geliyor, bu nedenle erişimi burada değiştirilemez."
 
 #. js-lingui-id: EVX1ND
-#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
+#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsReadOnlyBanner.tsx
 msgid "This agent comes from an app, so its tools can't be changed here."
 msgstr "Bu temsilci bir uygulamadan geliyor, bu nedenle araçları burada değiştirilemez."
 
@@ -33138,7 +33116,7 @@ msgid "This agent shares its role with other members or agents. Change its acces
 msgstr "Bu temsilci rolünü diğer üyeler veya temsilcilerle paylaşıyor. Erişimini Ayarlar > Roller bölümünden değiştirin."
 
 #. js-lingui-id: YMrA7j
-#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
+#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsReadOnlyBanner.tsx
 msgid "This agent shares its role with other members or agents. Change its tools in Settings > Roles."
 msgstr "Bu temsilci rolünü diğer üyeler veya temsilcilerle paylaşıyor. Araçlarını Ayarlar > Roller bölümünden değiştirin."
 
@@ -35579,7 +35557,6 @@ msgstr "Dosya yükle"
 
 #. js-lingui-id: sCtyHQ
 #: src/modules/activities/files/components/DropZone.tsx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Upload files"
 msgstr "Dosyaları yükle"
 
@@ -37575,6 +37552,7 @@ msgid "Workspace Member ID"
 msgstr "Çalışma Alanı Üye Kimliği"
 
 #. js-lingui-id: wtxjAY
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/members/SettingsWorkspaceMembers.tsx

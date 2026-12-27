@@ -29,7 +29,8 @@ import { ApplicationTargetGuard } from 'src/engine/guards/application-target.gua
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { AGENT_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-create-access-policy.constant';
 import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-read-access-policy.constant';
-import { AGENT_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-write-access-policy.constant';
+import { AGENT_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-delete-access-policy.constant';
+import { AGENT_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-update-access-policy.constant';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
@@ -137,7 +138,7 @@ export class AgentResolver {
 
   @Mutation(() => AgentDTO)
   @UseGuards(
-    AccessPolicyGuard(AGENT_WRITE_ACCESS_POLICY),
+    AccessPolicyGuard(AGENT_UPDATE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async updateOneAgent(
@@ -175,7 +176,7 @@ export class AgentResolver {
 
   @Mutation(() => AgentDTO)
   @UseGuards(
-    AccessPolicyGuard(AGENT_WRITE_ACCESS_POLICY),
+    AccessPolicyGuard(AGENT_DELETE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async deleteOneAgent(
