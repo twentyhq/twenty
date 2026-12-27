@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
-import { IconApps, IconEdit, IconLock, IconSettings } from 'twenty-ui/icon';
+import { IconApps, IconEdit, IconLock } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -12,6 +12,7 @@ import { useAiPermissionsApplications } from '@/ai/permissions/hooks/useAiPermis
 import { getAiPermissionsApplicationPermissionsText } from '@/ai/permissions/utils/getAiPermissionsApplicationPermissionsText';
 import { getAiPermissionsApplicationToolsText } from '@/ai/permissions/utils/getAiPermissionsApplicationToolsText';
 import { getGrantsWithRecordOperation } from '@/ai/permissions/utils/getGrantsWithRecordOperation';
+import { getGrantedSettingsPermissions } from '@/ai/permissions/utils/getGrantedSettingsPermissions';
 import { getGrantedToolFlags } from '@/ai/permissions/utils/getGrantedToolFlags';
 import { getGrantsWithToolFlags } from '@/ai/permissions/utils/getGrantsWithToolFlags';
 import { AppChip } from '@/applications/components/AppChip';
@@ -280,27 +281,15 @@ export const CoreAgentPermissionsSection = ({
   );
 
   const settingsPermissionItems: CoreAgentSectionListItem[] =
-    role?.canUpdateAllSettings
-      ? [
-          {
-            id: 'all-settings',
-            label: t`All settings`,
-            description: t`Settings permission`,
-            icon: <IconSettings size={theme.icon.size.md} />,
-          },
-        ]
-      : settingsPermissions
-          .filter(({ universalIdentifier }) =>
-            role?.permissionFlagUniversalIdentifiers?.includes(
-              universalIdentifier,
-            ),
-          )
-          .map(({ universalIdentifier, label, Icon }) => ({
-            id: universalIdentifier,
-            label,
-            description: t`Settings permission`,
-            icon: <Icon size={theme.icon.size.md} />,
-          }));
+    getGrantedSettingsPermissions({
+      grants: role ?? {},
+      settingsPermissions,
+    }).map(({ id, label, Icon }) => ({
+      id,
+      label,
+      description: t`Settings permission`,
+      icon: <Icon size={theme.icon.size.md} />,
+    }));
 
   return (
     <Section.Root>

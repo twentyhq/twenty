@@ -16,6 +16,7 @@ import { AI_PERMISSIONS_ALL_APPLICATIONS_ITEM_ID } from '@/ai/permissions/consta
 import { useAiPermissionsApplications } from '@/ai/permissions/hooks/useAiPermissionsApplications';
 import { getAiPermissionsRecordAccessItemId } from '@/ai/permissions/utils/getAiPermissionsRecordAccessItemId';
 import { getGrantsWithRecordOperation } from '@/ai/permissions/utils/getGrantsWithRecordOperation';
+import { getGrantedSettingsPermissions } from '@/ai/permissions/utils/getGrantedSettingsPermissions';
 import { getGrantedToolFlags } from '@/ai/permissions/utils/getGrantedToolFlags';
 import { getGrantsWithToolFlags } from '@/ai/permissions/utils/getGrantsWithToolFlags';
 import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
@@ -146,19 +147,7 @@ export const AiPermissionsPanel = <TGrants extends RolePermissionGrants>({
   // settings permissions are granted in Settings > Roles, so they are only listed here
   const grantedSettingsPermissions = isSearching
     ? []
-    : grants.canUpdateAllSettings === true
-      ? [{ id: 'all-settings', label: t`All settings`, Icon: IconSettings }]
-      : settingsPermissions
-          .filter(({ universalIdentifier }) =>
-            grants.permissionFlagUniversalIdentifiers?.includes(
-              universalIdentifier,
-            ),
-          )
-          .map(({ universalIdentifier, label, Icon }) => ({
-            id: universalIdentifier,
-            label,
-            Icon,
-          }));
+    : getGrantedSettingsPermissions({ grants, settingsPermissions });
 
   const isAllApplicationsShown = isNonEmptyArray(applications) && !isSearching;
 
