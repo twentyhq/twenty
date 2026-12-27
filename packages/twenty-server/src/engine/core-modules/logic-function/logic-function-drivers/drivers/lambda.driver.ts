@@ -171,23 +171,6 @@ export class LambdaDriver implements LogicFunctionDriver {
     });
   }
 
-  async isPrebuiltBundlePending({
-    flatLogicFunction,
-    flatApplication,
-    isEgressProxyEnabled,
-  }: LogicFunctionEnsureExecutorUpToDateParams & {
-    isEgressProxyEnabled: boolean;
-  }): Promise<boolean> {
-    return (
-      isLogicFunctionReadyForPrebuiltInstall(flatLogicFunction) &&
-      (await this.executorManager.isPrebuiltBundlePending({
-        flatLogicFunction,
-        flatApplication,
-        isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
-      }))
-    );
-  }
-
   private isEgressProxied(isEgressProxyEnabled: boolean): boolean {
     return (
       isEgressProxyEnabled &&
@@ -255,8 +238,9 @@ export class LambdaDriver implements LogicFunctionDriver {
     env,
     timeoutMs = 900_000,
     proxiedOutboundHosts,
+    onPrebuiltBundlePending,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
-    const { executionMode } = flatLogicFunction;
+    let { executionMode } = flatLogicFunction;
 
     if (
       executionMode === LogicFunctionExecutionMode.PREBUILT &&
@@ -280,11 +264,24 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.executorManager.ensureExecutorUpToDate({
+      const executorContext = {
         flatLogicFunction,
         flatApplication,
         isEgressProxied,
-      });
+      };
+
+      if (isDefined(onPrebuiltBundlePending)) {
+        const { isPrebuiltBundlePending } =
+          await this.executorManager.ensureExecutorRunnable(executorContext);
+
+        if (isPrebuiltBundlePending) {
+          executionMode = LogicFunctionExecutionMode.LIVE;
+          await onPrebuiltBundlePending();
+        }
+      } else {
+        await this.executorManager.ensureExecutorUpToDate(executorContext);
+      }
+
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;

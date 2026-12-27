@@ -97,7 +97,6 @@ import {
   WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
   type WarmUpLogicFunctionJobData,
 } from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-logic-function.job-constants';
-import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 export class LogicFunctionExecutionException extends CustomException<LogicFunctionExecutionExceptionCode> {
   constructor(
@@ -570,32 +569,19 @@ export class LogicFunctionExecutorService {
     let resultLogicFunction: LogicFunctionExecuteResult;
 
     try {
-      const isPrebuiltBundlePending = await driver.isPrebuiltBundlePending({
-        flatLogicFunction,
-        flatApplication,
-        isEgressProxyEnabled: isDefined(allowedOutboundHosts),
-      });
-
-      if (isPrebuiltBundlePending) {
-        await this.enqueuePrebuiltBundleInstall({
-          flatLogicFunction,
-          flatApplication,
-        });
-      }
-
       resultLogicFunction = await driver.execute({
-        flatLogicFunction: isPrebuiltBundlePending
-          ? {
-              ...flatLogicFunction,
-              executionMode: LogicFunctionExecutionMode.LIVE,
-            }
-          : flatLogicFunction,
+        flatLogicFunction,
         flatApplication,
         payload,
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
         proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
+        onPrebuiltBundlePending: () =>
+          this.enqueuePrebuiltBundleInstall({
+            flatLogicFunction,
+            flatApplication,
+          }),
       });
     } catch (error) {
       const redactionSecretValues = await getRedactionSecretValues();

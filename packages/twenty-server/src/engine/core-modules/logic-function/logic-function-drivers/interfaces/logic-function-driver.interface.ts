@@ -36,6 +36,8 @@ export type LogicFunctionExecuteParams = {
   env?: Record<string, string>;
   timeoutMs?: number;
   proxiedOutboundHosts?: string[];
+  // Lets the driver run the function LIVE while its caller installs the prebuilt bundle.
+  onPrebuiltBundlePending?: () => Promise<void>;
 };
 
 export type LogicFunctionEnsureExecutorUpToDateParams = {
@@ -89,11 +91,6 @@ export interface LogicFunctionDriver {
       isEgressProxyEnabled: boolean;
     },
   ): Promise<void>;
-  isPrebuiltBundlePending(
-    params: LogicFunctionEnsureExecutorUpToDateParams & {
-      isEgressProxyEnabled: boolean;
-    },
-  ): Promise<boolean>;
   warmUp(params: LogicFunctionWarmUpParams): Promise<void>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;
 }

@@ -33,10 +33,10 @@ import {
   LAMBDA_EXECUTOR_VERSION,
   LAMBDA_EXECUTOR_VERSION_TAG,
   LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
+  PREBUILT_BUNDLE_FILE_NAME,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { SDK_CLIENT_GENERATOR_FUNCTION_NAME_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/sdk-client-generation-lambda.constant';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
-import { type LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
 import { type SdkClientGenerationService } from 'src/engine/core-modules/sdk-client/sdk-client-generation.service';
@@ -85,6 +85,12 @@ const GREETING_CODE_STEP_SOURCE = `export const main = async (params: { name: st
 const NODE_VERSION_SOURCE = `export const main = async (): Promise<object> => ({
   nodeMajorVersion: Number(process.versions.node.split('.')[0]),
 });`;
+
+const BUNDLE_LOCATION_SOURCE = `export const main = async (): Promise<object> => ({
+  bundleLocation: import.meta.url,
+});`;
+
+const LIVE_BUNDLE_LOCATION = expect.stringContaining('/tmp/');
 
 const buildVersionedSource = (version: number) =>
   `export const main = async (): Promise<object> => ({ version: ${version} });`;
@@ -620,7 +626,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     async () => {
       const { lambdaClient } = flociLambdaDriver;
       const logicFunctionId = await createLogicFunction({
-        sourceHandlerCode: buildVersionedSource(1),
+        sourceHandlerCode: BUNDLE_LOCATION_SOURCE,
       });
       const logicFunctionRepository =
         getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity);
@@ -640,24 +646,15 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       };
 
       expect((await runLogicFunction(logicFunctionId)).data).toEqual({
-        version: 1,
+        bundleLocation: LIVE_BUNDLE_LOCATION,
       });
       expect(await getInstalledChecksum()).toBe('');
 
       await setPrebuilt();
 
-      const lambdaDriver =
-        getAppProviderByClassName<LogicFunctionDriverFactory>(
-          'LogicFunctionDriverFactory',
-        ).getCurrentDriver();
-      const executeSpy = jest.spyOn(lambdaDriver, 'execute');
-
       expect((await runLogicFunction(logicFunctionId)).data).toEqual({
-        version: 1,
+        bundleLocation: LIVE_BUNDLE_LOCATION,
       });
-      expect(
-        executeSpy.mock.lastCall?.[0].flatLogicFunction.executionMode,
-      ).toBe(LogicFunctionExecutionMode.LIVE);
 
       await waitForAllJobsToFinish();
 
@@ -667,13 +664,8 @@ describe('Logic functions on the Lambda driver (integration)', () => {
 
       expect(await getInstalledChecksum()).toBe(checksum);
       expect((await runLogicFunction(logicFunctionId)).data).toEqual({
-        version: 1,
+        bundleLocation: expect.stringContaining(PREBUILT_BUNDLE_FILE_NAME),
       });
-      expect(
-        executeSpy.mock.lastCall?.[0].flatLogicFunction.executionMode,
-      ).toBe(LogicFunctionExecutionMode.PREBUILT);
-
-      executeSpy.mockRestore();
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );

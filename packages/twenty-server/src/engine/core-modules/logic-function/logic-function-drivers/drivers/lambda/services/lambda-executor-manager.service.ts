@@ -92,18 +92,28 @@ export class LambdaExecutorManagerService {
     await this.clearLambdaExecutorCache(executorReference);
   }
 
-  async isPrebuiltBundlePending(
+  async ensureExecutorRunnable(
     context: LambdaExecutorContext,
-  ): Promise<boolean> {
-    const { lambdaExecutor, isConfigured, isCodeInstalled } =
-      await this.getExecutorState(context);
+  ): Promise<{ isPrebuiltBundlePending: boolean }> {
+    const executorState = await this.getExecutorState(context);
 
-    return (
+    if (isExecutorUpToDate(executorState)) {
+      return { isPrebuiltBundlePending: false };
+    }
+
+    const { lambdaExecutor, isConfigured } = executorState;
+
+    if (
       isDefined(lambdaExecutor) &&
       isConfigured &&
-      !isCodeInstalled &&
       !this.executorCode.isExecutorOutdated(lambdaExecutor)
-    );
+    ) {
+      return { isPrebuiltBundlePending: true };
+    }
+
+    await this.ensureExecutorUpToDate(context);
+
+    return { isPrebuiltBundlePending: false };
   }
 
   async ensureExecutorUpToDate(context: LambdaExecutorContext): Promise<void> {
