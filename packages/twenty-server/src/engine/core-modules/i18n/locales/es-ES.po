@@ -1502,30 +1502,6 @@ msgstr "Todas las campañas"
 msgid "All recipients are suppressed for this email domain."
 msgstr "Todos los destinatarios están bloqueados para este dominio de correo electrónico."
 
-#. js-lingui-id: L+17mw
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow downloading files and attachments"
-msgstr "Permitir la descarga de archivos y archivos adjuntos"
-
-#. js-lingui-id: 26phGf
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow exporting data to CSV files"
-msgstr "Permitir exportar datos a archivos CSV"
-
-#. js-lingui-id: Eo/bwH
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow importing data from CSV files"
-msgstr "Permitir importar datos desde archivos CSV"
-
-#. js-lingui-id: XFMm43
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow uploading files and attachments"
-msgstr "Permitir la carga de archivos y archivos adjuntos"
-
 #. js-lingui-id: rvV1hH
 #: src/engine/core-modules/emailing-domain/services/emailing-domain.service.ts
 msgid "Already registered in this workspace."
@@ -5708,6 +5684,12 @@ msgctxt "permissionFlag.label"
 msgid "Download Files"
 msgstr "Descargar archivos"
 
+#. js-lingui-id: gDHPZE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Download files and attachments"
+msgstr ""
+
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6061,12 +6043,6 @@ msgstr "Emoji con el que reaccionó el miembro"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Empty field permissions are not allowed."
 msgstr "No se permiten permisos de campo vacíos."
-
-#. js-lingui-id: p5vK6w
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Enable bypass options"
-msgstr "Habilitar opciones de omisión"
 
 #. js-lingui-id: xFJpEE
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
@@ -6441,6 +6417,12 @@ msgstr "Exportar {objectLabel}"
 msgctxt "permissionFlag.label"
 msgid "Export CSV"
 msgstr "Exportar CSV"
+
+#. js-lingui-id: EBp6rZ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Export data to CSV files"
+msgstr ""
 
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -7846,6 +7828,12 @@ msgstr "Importar {objectLabelPlural}"
 msgctxt "permissionFlag.label"
 msgid "Import CSV"
 msgstr "Importar CSV"
+
+#. js-lingui-id: l/s0Pk
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Import data from CSV files"
+msgstr ""
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9632,6 +9620,12 @@ msgstr "Ubicación"
 msgctxt "fieldMetadata.label"
 msgid "Location"
 msgstr "Ubicación"
+
+#. js-lingui-id: 5cprDT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Log in with another method when single sign-on is required"
+msgstr ""
 
 #. js-lingui-id: V5AXjr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
@@ -18535,6 +18529,12 @@ msgstr "El nombre del campo actualizado no está sincronizado con la etiqueta"
 msgctxt "permissionFlag.label"
 msgid "Upload Files"
 msgstr "Subir archivos"
+
+#. js-lingui-id: /AO6wz
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Upload files and attachments"
+msgstr ""
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts

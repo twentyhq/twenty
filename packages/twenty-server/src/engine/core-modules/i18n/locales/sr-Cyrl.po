@@ -1502,30 +1502,6 @@ msgstr "Све кампање"
 msgid "All recipients are suppressed for this email domain."
 msgstr "Сви примаоци су сузбијени за овај имејл домен."
 
-#. js-lingui-id: L+17mw
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow downloading files and attachments"
-msgstr "Дозволи преузимање датотека и прилога"
-
-#. js-lingui-id: 26phGf
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow exporting data to CSV files"
-msgstr "Дозволи извоз података у CSV датотеке"
-
-#. js-lingui-id: Eo/bwH
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow importing data from CSV files"
-msgstr "Дозволи увоз података из CSV датотека"
-
-#. js-lingui-id: XFMm43
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow uploading files and attachments"
-msgstr "Дозволи отпремање датотека и прилога"
-
 #. js-lingui-id: rvV1hH
 #: src/engine/core-modules/emailing-domain/services/emailing-domain.service.ts
 msgid "Already registered in this workspace."
@@ -5708,6 +5684,12 @@ msgctxt "permissionFlag.label"
 msgid "Download Files"
 msgstr "Преузми датотеке"
 
+#. js-lingui-id: gDHPZE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Download files and attachments"
+msgstr ""
+
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6061,12 +6043,6 @@ msgstr "Емоџи којим је члан реаговао"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Empty field permissions are not allowed."
 msgstr "Празне дозволе поља нису дозвољене."
-
-#. js-lingui-id: p5vK6w
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Enable bypass options"
-msgstr "Активирајте опције заобилажења"
 
 #. js-lingui-id: xFJpEE
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
@@ -6441,6 +6417,12 @@ msgstr "Извези {objectLabel}"
 msgctxt "permissionFlag.label"
 msgid "Export CSV"
 msgstr "Извези CSV"
+
+#. js-lingui-id: EBp6rZ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Export data to CSV files"
+msgstr ""
 
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -7846,6 +7828,12 @@ msgstr "Увези {objectLabelPlural}"
 msgctxt "permissionFlag.label"
 msgid "Import CSV"
 msgstr "Увоз CSV"
+
+#. js-lingui-id: l/s0Pk
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Import data from CSV files"
+msgstr ""
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9632,6 +9620,12 @@ msgstr "Локација"
 msgctxt "fieldMetadata.label"
 msgid "Location"
 msgstr "Локација"
+
+#. js-lingui-id: 5cprDT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Log in with another method when single sign-on is required"
+msgstr ""
 
 #. js-lingui-id: V5AXjr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
@@ -18535,6 +18529,12 @@ msgstr "Ажурирано име поља није синхронизовано
 msgctxt "permissionFlag.label"
 msgid "Upload Files"
 msgstr "Отпремите датотеке"
+
+#. js-lingui-id: /AO6wz
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Upload files and attachments"
+msgstr ""
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
