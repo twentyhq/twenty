@@ -292,8 +292,9 @@ export class StreamInboxJob {
       });
 
     if (
-      isDefined(completion.wait) &&
-      finish?.isSuperseded === false &&
+      isDefined(finish) &&
+      (isDefined(completion.wait) || finish.isAwaitingAnswer) &&
+      !finish.isSuperseded &&
       !streamed.isAborted
     ) {
       await this.agentRunnerService.settleTurn({

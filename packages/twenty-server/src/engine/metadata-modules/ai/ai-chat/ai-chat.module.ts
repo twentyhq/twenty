@@ -145,10 +145,7 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
   exports: [
     InboxThreadModule,
     InboxActorService,
-    InboxQueueService,
-    InboxService,
-    InboxStreamingService,
-    InboxTurnPreflightService,
+    InboxMemberConversationCallerService,
   ],
 })
 export class AiChatModule {}

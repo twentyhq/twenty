@@ -30,9 +30,19 @@ const buildService = () => {
   const service = new InboxMemberConversationCallerService(
     { register: jest.fn() } as never,
     { resolveAuthorizedConversation, resolveMessage } as never,
+    {} as never,
   );
 
   return { service, resolveAuthorizedConversation, resolveMessage };
+};
+
+const WAKER = { userWorkspaceId: 'waker-id', applicationId: null };
+const ASKER_CALLER = {
+  type: 'INBOX_MEMBER_CONVERSATION',
+  ref: {
+    threadId: 'thread-id',
+    sender: { userWorkspaceId: 'asker-id', applicationId: null },
+  },
 };
 
 describe('InboxMemberConversationCallerService', () => {
@@ -93,20 +103,29 @@ describe('InboxMemberConversationCallerService', () => {
 
   it('hands a paused turn to the member whose message wakes it', async () => {
     const { service, resolveMessage } = buildService();
-    const waker = { userWorkspaceId: 'waker-id', applicationId: null };
 
-    resolveMessage.mockResolvedValue({ sender: waker });
+    resolveMessage.mockResolvedValue({ sender: WAKER });
 
     expect(
-      await service.onWokenByMessage({
+      await service.onWokenByMember({
         workspaceId: WORKSPACE_ID,
-        caller: service.buildCaller({
-          threadId: 'thread-id',
-          sender: { userWorkspaceId: 'asker-id', applicationId: null },
-        }),
+        caller: ASKER_CALLER,
         threadId: 'thread-id',
-        messageId: 'message-id',
+        waker: { messageId: 'message-id' },
       }),
-    ).toEqual(service.buildCaller({ threadId: 'thread-id', sender: waker }));
+    ).toMatchObject({ ref: { threadId: 'thread-id', sender: WAKER } });
+  });
+
+  it('hands a paused turn to the member who answers its question', async () => {
+    const { service } = buildService();
+
+    expect(
+      await service.onWokenByMember({
+        workspaceId: WORKSPACE_ID,
+        caller: ASKER_CALLER,
+        threadId: 'thread-id',
+        waker: WAKER,
+      }),
+    ).toMatchObject({ ref: { threadId: 'thread-id', sender: WAKER } });
   });
 });

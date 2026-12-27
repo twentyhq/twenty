@@ -10,6 +10,7 @@ import {
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
+import { answerToolCall } from 'test/integration/graphql/suites/workflow/utils/answer-tool-call.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { removePendingWakeUpJobs } from 'test/integration/utils/remove-pending-wake-up-jobs.util';
@@ -18,6 +19,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type PendingWakeUpResolverService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up-resolver.service';
+import { type PendingWakeUpService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up.service';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -32,6 +34,23 @@ const WAIT_ONE_HOUR: ScriptedModelResponse = {
       toolCallId: 'wait-1',
       toolName: 'wait_for_duration',
       input: JSON.stringify({ durationInMinutes: 60 }),
+    },
+  ],
+  finishReason: { unified: 'tool-calls', raw: undefined },
+  usage: SCRIPTED_MODEL_USAGE,
+};
+
+const ASK_WHICH_PLAN: ScriptedModelResponse = {
+  content: [
+    {
+      type: 'tool-call',
+      toolCallId: 'question-1',
+      toolName: 'ask_question',
+      input: JSON.stringify({
+        header: 'Plan',
+        question: 'Which plan should I quote?',
+        options: [{ label: 'Pro' }, { label: 'Team' }],
+      }),
     },
   ],
   finishReason: { unified: 'tool-calls', raw: undefined },
@@ -258,5 +277,61 @@ describe('the assistant waiting in a chat (integration)', () => {
       },
     ]);
     expect(await findWaitCallStatus(threadId)).toBe('cancelled');
+  });
+
+  it('goes on with the paused turn when its question is answered', async () => {
+    const calls: LanguageModelV4CallOptions[] = [];
+    const { threadId, suspension } = await startWaitingChat(
+      ({ callIndex, options }) => {
+        calls.push(options);
+
+        return callIndex === 0 ? ASK_WHICH_PLAN : answerWith('Quoting Team');
+      },
+    );
+
+    expect(suspension.conditionType).toBe('ANSWER');
+
+    const answer = await answerToolCall({
+      toolCall: { threadId, toolCallId: 'question-1' },
+      response: { selectedOptionIndices: [1] },
+    });
+
+    expect(answer.body.errors).toBeUndefined();
+    await expectEventually(async () => {
+      expect(await findAssistantTexts(threadId)).toEqual(['Quoting Team']);
+      expect(await findSuspensions(threadId)).toEqual([]);
+    });
+
+    const [askingTurn, continuedTurn] = await findTurns(threadId);
+
+    expect(continuedTurn).toMatchObject({
+      workspaceMemberId: askingTurn.workspaceMemberId,
+      isBuiltInAssistant: 'true',
+    });
+    expect(readToolResults(calls[1])).toMatchObject([
+      { toolCallId: 'question-1' },
+    ]);
+  });
+
+  it('goes on as the member who answers a question no run waits on', async () => {
+    const { threadId } = await startWaitingChat(({ callIndex }) =>
+      callIndex === 0 ? ASK_WHICH_PLAN : answerWith('Quoting Pro'),
+    );
+
+    await getAppProviderByClassName<PendingWakeUpService>(
+      'PendingWakeUpService',
+    ).cancel({ workspaceId, owner: { type: 'AGENT_RUN', id: threadId } });
+    expect(await findSuspensions(threadId)).toEqual([]);
+
+    const answer = await answerToolCall({
+      toolCall: { threadId, toolCallId: 'question-1' },
+      response: { selectedOptionIndices: [0] },
+    });
+
+    expect(answer.body.errors).toBeUndefined();
+    await expectEventually(async () => {
+      expect(await findAssistantTexts(threadId)).toEqual(['Quoting Pro']);
+      expect(await findSuspensions(threadId)).toEqual([]);
+    });
   });
 });
