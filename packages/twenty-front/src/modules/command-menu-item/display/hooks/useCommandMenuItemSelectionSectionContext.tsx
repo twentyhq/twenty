@@ -11,7 +11,7 @@ import { CommandMenuItemSelectionRecordStack } from '@/command-menu-item/display
 import { type CommandMenuItemSectionContext } from '@/command-menu-item/types/CommandMenuItemSectionContext';
 import { getSelectedRecordsCountLabel } from '@/command-menu-item/utils/getSelectedRecordsCountLabel';
 import { useContextStoreObjectMetadataItem } from '@/context-store/hooks/useContextStoreObjectMetadataItem';
-import { PreComputedChipGeneratorsContext } from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
+import { recordChipGeneratorsSelector } from '@/object-metadata/states/recordChipGeneratorsSelector';
 import { contextStoreRecordIdsInSelectionOrderComponentState } from '@/context-store/states/contextStoreRecordIdsInSelectionOrderComponentState';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { orderRecordIdsBySelection } from '@/context-store/utils/orderRecordIdsBySelection';
@@ -28,8 +28,8 @@ export const useCommandMenuItemSelectionSectionContext = ():
   | undefined => {
   const { commandMenuContextApi } = useContext(CommandMenuContext);
   const { objectMetadataItem } = useContextStoreObjectMetadataItem();
-  const { identifierChipGeneratorPerObject } = useContext(
-    PreComputedChipGeneratorsContext,
+  const { identifierChipGeneratorPerObject } = useAtomStateValue(
+    recordChipGeneratorsSelector,
   );
 
   const allowRequestsToTwentyIcons = useAtomStateValue(

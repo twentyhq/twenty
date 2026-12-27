@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 import {
@@ -9,12 +8,14 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type FlatAgentWithRoleId } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
 @Injectable()
 export class ManageableAgentService {
   constructor(
     private readonly agentService: AgentService,
     private readonly applicationService: ApplicationService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   async findManageableAgentOrThrow({
@@ -30,11 +31,12 @@ export class ManageableAgentService {
     });
 
     if (
-      !canCallerReachApplication({
+      !(await this.applicationAccessService.isReachable({
+        authContext: context.authContext,
         callingApplication: context.application,
-        applicationId: agent.applicationId,
         operation: 'manage',
-      })
+        applicationId: agent.applicationId,
+      }))
     ) {
       throw new AiException('Agent not found', AiExceptionCode.AGENT_NOT_FOUND);
     }

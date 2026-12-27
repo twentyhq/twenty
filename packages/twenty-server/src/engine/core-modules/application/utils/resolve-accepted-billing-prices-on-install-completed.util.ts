@@ -5,11 +5,11 @@ import { toApplicationBillingPricesOrThrow } from 'src/engine/core-modules/appli
 
 export const resolveAcceptedBillingPricesOnInstallCompleted = ({
   previousVersion,
-  manifestBilling,
+  billingPrices,
 }: {
   previousVersion: string | null | undefined;
-  manifestBilling: { prices?: unknown } | undefined;
+  billingPrices: unknown;
 }): ApplicationBillingPrice[] | undefined =>
   isDefined(previousVersion)
     ? undefined
-    : toApplicationBillingPricesOrThrow(manifestBilling?.prices);
+    : toApplicationBillingPricesOrThrow(billingPrices);

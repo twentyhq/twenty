@@ -1,5 +1,6 @@
 import { useInstalledApplications } from '@/applications/hooks/useInstalledApplications';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
 import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
 import { SettingsRolesTableHeader } from '@/settings/roles/components/SettingsRolesTableHeader';
 import { SettingsRolesTableRow } from '@/settings/roles/components/SettingsRolesTableRow';
@@ -59,6 +60,9 @@ const StyledCreateRoleContainer = styled.div`
 
 export const SettingsRolesList = () => {
   const { t } = useLingui();
+  const customRolesPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.CUSTOM_ROLES,
+  );
   const navigateSettings = useNavigateSettings();
   const [searchTerm, setSearchTerm] = useState('');
   const [showAgentRoles, setShowAgentRoles] = useState(false);
@@ -197,7 +201,8 @@ export const SettingsRolesList = () => {
         <StyledCreateRoleContainer>
           {!hasCustomRolesEntitlement && (
             <OrganizationAdornment
-              tooltipContent={t`Upgrade to Organization to create custom roles`}
+              entitlementKey={BillingEntitlementKey.CUSTOM_ROLES}
+              tooltipContent={t`Upgrade to ${customRolesPlanLabel} to create custom roles`}
             />
           )}
           <Button

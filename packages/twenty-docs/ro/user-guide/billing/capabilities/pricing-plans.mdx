@@ -21,7 +21,9 @@ Pentru o echipă:
 * Rolurile **Admin** și **Membru**
 * Utilizare personală a AI: aproximativ 100 de sarcini AI per membru pe săptămână
 * 1 credit pentru spațiul de lucru per utilizator pe lună
+* Mesagerie LinkedIn: 7 USD per cont pe lună
 * Asistență prin e-mail și chat
+* Apeluri API: 50 pe minut
 
 <Note>
 Funcționalitățile Premium (roluri personalizate, permisiuni la nivel de rând, SSO și altele) nu sunt incluse în planul Pro.
@@ -29,12 +31,26 @@ Funcționalitățile Premium (roluri personalizate, permisiuni la nivel de rând
 
 ### Organization (Cloud)
 
-Pentru mai multe echipe care au nevoie de mai multă AI și control:
+Pentru echipele care trebuie să controleze accesul și să mențină acuratețea datelor:
 
 * Tot ce include Pro
-* De 5 ori mai multă utilizare personală a AI: aproximativ 500 de sarcini AI per membru pe săptămână
+* Utilizare personală a AI: aproximativ 200 de sarcini AI per membru pe săptămână
+* 2 credite pentru spațiul de lucru per utilizator pe lună
+* Call Recorder: 10 ore gratuite per utilizator pe lună, partajate de spațiul de lucru
+* Mesagerie LinkedIn: 1 cont gratuit per membru
+* **[Funcționalități Premium](#premium-features)**: roluri personalizate, permisiuni la nivel de rând, reguli de validare, limite de utilizare și un domeniu personalizat
+* Asistență prin e-mail și chat
+* Apeluri API: 100 pe minut
+
+### Enterprise (în cloud) {#enterprise-cloud}
+
+Pentru companiile care au nevoie de mai mult control și asistență prioritară:
+
+* Totul din Organization
+* Utilizare personală a AI: aproximativ 500 de sarcini AI per membru pe săptămână
 * 4 credite pentru spațiul de lucru per utilizator pe lună
-* **Funcționalități Premium**: roluri personalizate, permisiuni la nivel de rând, SSO și altele
+* Call Recorder: 20 de ore gratuite per utilizator pe lună, partajate de spațiul de lucru
+* SSO (SAML/OIDC), jurnale de audit cu păstrare personalizată a jurnalelor de până la 3 ani și gestionarea indexurilor
 * Suport prioritar
 
 Consultați [Credite](/ro/user-guide/billing/capabilities/credits) pentru a afla cum funcționează utilizarea personală a AI și creditele pentru spațiul de lucru.
@@ -43,9 +59,8 @@ Consultați [Credite](/ro/user-guide/billing/capabilities/credits) pentru a afla
 
 Abonamentele care au început înainte de planurile actuale își păstrează prețul și condițiile atât timp cât rămân pe acestea. Pagina Planuri etichetează aceste planuri drept **Inițiale**. După ce renunțați la unul, nu îl mai puteți alege din nou.
 
-* **Pro (Inițial)**: roluri personalizate cu permisiuni la nivel de câmp, asistență prin e-mail și chat
-* **Organizație (Inițial)**: tot ce include Pro (Inițial), plus funcționalitățile Premium și asistență prioritară
-* Ambele includ 5 credite pentru spațiul de lucru pe lună (50 pe an la facturare anuală) și nicio utilizare personală a AI
+* **Organization (Early)** cu utilizare personală a AI (planul Organization anterior): aproximativ 500 de sarcini AI per membru pe săptămână, 4 credite pentru spațiul de lucru per utilizator pe lună, 20 de ore gratuite Call Recorder per utilizator pe lună, funcționalitățile Premium, SSO, jurnale de audit, gestionarea indexurilor și asistență prioritară. Mesageria LinkedIn costă 7 USD per cont pe lună.
+* **Pro (Early)** și **Organization (Early)** fără utilizare personală a AI: 5 credite pentru spațiul de lucru pe lună (50 pe an la facturare anuală). Ambele includ gestionarea indexurilor. Pro (Early) păstrează rolurile personalizate cu permisiuni la nivel de câmp. Organization (Early) adaugă funcționalitățile Premium, SSO, jurnalele de audit și asistența prioritară.
 
 ## Planuri autogăzduite {#self-hosted-plans}
 
@@ -69,30 +84,33 @@ Pentru echipe care au nevoie de funcționalități premium în timp ce se autog�
 
 ## Funcționalități premium {#premium-features}
 
-Funcționalitățile premium sunt disponibile doar în planurile Organization (Cloud sau Autogăzduit):
+Funcționalitățile Premium sunt disponibile în planurile Organization și Enterprise pe Cloud și în planul Organization (Self-Hosted):
 
 * **Roluri personalizate**: roluri dincolo de Admin și Membru, cu permisiuni pentru obiecte și câmpuri (pe Cloud, Pro (Inițial) le păstrează și pe acestea; instanțele autogăzduite le includ în fiecare plan)
 * **Permisiuni la nivel de rând**: control de acces granular la nivel de înregistrare
-* **Integrare SSO**: autentificare unică (Single Sign-On) cu furnizorul dumneavoastră de identitate
-* **Jurnale de audit**: Verificați ce a făcut fiecare membru al spațiului de lucru
+* **Reguli de validare**: Blocați salvările care încalcă o regulă pe care o definiți
 * **Limite de utilizare pentru membri, chei API și aplicații**: limitați cât poate cheltui fiecare dintre acestea
 * **Domeniu personalizat**: furnizați spațiul de lucru de pe propriul domeniu (disponibil și pentru instanțele autogăzduite)
 * **Spații de lucru nelimitate**: Creați câte spații de lucru doriți (numai pentru auto-găzduire)
 * **Codul sursă privată**: Nu este necesară publicarea modificărilor la un depozit accesibil publicului (doar prin autogăzduire)
 
+Pe Cloud, aceste funcționalități sunt incluse în planul Enterprise și în Organization (Early), dar nu și în planurile Pro și Organization actuale:
+
+* **Integrare SSO**: Autentificare unică cu furnizorul dvs. de identitate (și în Organization (Self-Hosted))
+* **Jurnale de audit**: Verificați ce a făcut fiecare membru al spațiului de lucru (și în Organization (Self-Hosted))
+* **Gestionarea indexurilor**: Creați indexuri personalizate pentru a accelera interogările (și în Pro (Early); instanțele găzduite local o includ în fiecare plan)
+
 ## Schimbarea planurilor {#switching-plans}
 
-### Faceți upgrade la Organization {#upgrade-to-organization}
+### Treceți la alt plan {#switch-to-another-plan}
 
 1. Accesați **Setări → Facturare → Planuri**
-2. Faceți clic pe **Treceți la Organizație**
-3. Confirmați upgrade-ul
+2. Faceți clic pe **Upgrade to** pentru un plan superior sau pe **Switch to** pentru unul inferior
+3. Examinați rezumatul și confirmați
 
-### Faceți downgrade la Pro {#downgrade-to-pro}
+O trecere la un plan superior se aplică imediat, cu o taxă proporțională pentru restul perioadei de facturare curente. O trecere la un plan inferior se aplică la sfârșitul perioadei de facturare curente. În timpul unei perioade de probă, trecerea se aplică imediat, iar perioada de probă continuă.
 
-1. Accesați **Setări → Facturare → Planuri**
-2. Faceți clic pe **Treceți la Pro**
-3. Confirmați retrogradarea
+Înainte de confirmare, rezumatul enumeră funcționalitățile pe care noul plan nu le include. Când noul plan păstrează jurnalele pentru o perioadă mai scurtă, jurnalele mai vechi sunt șterse.
 
 ### Treceți la facturarea anuală {#switch-to-yearly-billing}
 

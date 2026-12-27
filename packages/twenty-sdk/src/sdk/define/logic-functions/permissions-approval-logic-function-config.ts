@@ -9,6 +9,7 @@ export type PermissionsApprovalLogicFunctionConfig = Omit<
   | 'httpRouteTriggerSettings'
   | 'toolTriggerSettings'
   | 'workflowActionTriggerSettings'
+  | 'requiredPermissionFlagUniversalIdentifiers'
   | 'handler'
 > & {
   handler: PermissionsApprovalHandler;

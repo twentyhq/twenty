@@ -609,19 +609,30 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
     trigger: WorkflowTrigger | null;
     steps: WorkflowAction[];
   }): Promise<Record<string, unknown>> {
-    const triggerOutputSchema = isDefined(trigger)
-      ? await this.workflowSchemaService.computeStepOutputSchema({
-          step: trigger,
+    const [triggerOutputSchema, { steps: stepsWithOutputSchemas }] =
+      await Promise.all([
+        isDefined(trigger)
+          ? this.workflowSchemaService.computeStepOutputSchemaIfObjectExists({
+              step: trigger,
+              workspaceId: context.workspaceId,
+              workflowVersionContent: { trigger, steps },
+            })
+          : undefined,
+        this.workflowSchemaService.fillNonPersistedOutputSchemas({
+          trigger: null,
+          steps,
           workspaceId: context.workspaceId,
-          workflowVersionContent: { trigger, steps },
-        })
-      : undefined;
+        }),
+      ]);
 
     return Object.fromEntries([
       ...(isDefined(triggerOutputSchema)
         ? [[TRIGGER_STEP_ID, triggerOutputSchema]]
         : []),
-      ...steps.map((step) => [step.id, step.settings.outputSchema]),
+      ...stepsWithOutputSchemas.map((step) => [
+        step.id,
+        step.settings.outputSchema,
+      ]),
     ]);
   }
 }

@@ -1,171 +1,448 @@
+import { msg } from '@lingui/core/macro';
 import {
   PermissionFlagType,
   SystemPermissionFlag,
   TOOL_PERMISSION_FLAGS,
 } from 'twenty-shared/constants';
 
-import { type PermissionFlagPermissionType } from 'src/engine/metadata-modules/permission-flag/constants/permission-flag-permission-type.constant';
+import { type PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
+import { i18nLabel } from 'src/engine/workspace-manager/twenty-standard-application/utils/i18n-label.util';
 
-export type StandardPermissionFlagDefinition = {
-  key: PermissionFlagType;
-  universalIdentifier: string;
-  label: string;
-  description: string | null;
-  icon: string | null;
-  permissionType: PermissionFlagPermissionType;
-};
-
-type StandardPermissionFlagMetadata = Pick<
-  StandardPermissionFlagDefinition,
-  'label' | 'description' | 'icon'
+type PermissionFlagRelevance = Required<
+  Pick<
+    PermissionFlagEntity,
+    'isRelevantForUsers' | 'isRelevantForAgents' | 'isRelevantForApiKeys'
+  >
 >;
 
-const STANDARD_PERMISSION_FLAG_METADATA: Record<
-  PermissionFlagType,
-  StandardPermissionFlagMetadata
-> = {
-  [PermissionFlagType.API_KEYS_AND_WEBHOOKS]: {
-    label: 'MCP & APIs',
-    description: 'Manage MCP, API keys, and webhooks',
-    icon: 'IconPlug',
-  },
-  [PermissionFlagType.WORKSPACE]: {
-    label: 'Workspace',
-    description: 'Set global workspace preferences',
-    icon: 'IconSettings',
-  },
-  [PermissionFlagType.WORKSPACE_MEMBERS]: {
-    label: 'Users',
-    description: 'Add or remove users',
-    icon: 'IconUsers',
-  },
-  [PermissionFlagType.ROLES]: {
-    label: 'Roles',
-    description: 'Define user roles and access levels',
-    icon: 'IconLock',
-  },
-  [PermissionFlagType.DATA_MODEL]: {
-    label: 'Data Model',
-    description: 'Edit data structure and fields',
-    icon: 'IconHierarchy',
-  },
-  [PermissionFlagType.SECURITY]: {
-    label: 'Security',
-    description: 'Manage security policies',
-    icon: 'IconKey',
-  },
-  [PermissionFlagType.WORKFLOWS]: {
-    label: 'Workflows',
-    description: 'Manage workflows',
-    icon: 'IconSettingsAutomation',
-  },
-  [PermissionFlagType.IMPERSONATE]: {
-    label: 'Impersonate',
-    description: 'Impersonate workspace users',
-    icon: 'IconSpy',
-  },
-  [PermissionFlagType.SSO_BYPASS]: {
-    label: 'SSO Bypass',
-    description: 'Enable bypass options',
-    icon: 'IconShield',
-  },
-  [PermissionFlagType.APPLICATIONS]: {
-    label: 'Workspace Apps',
-    description: 'Install and manage workspace apps',
-    icon: 'IconApps',
-  },
-  [PermissionFlagType.MARKETPLACE_APPS]: {
-    label: 'Marketplace Apps',
-    description: 'Browse and install marketplace apps',
-    icon: 'IconShoppingBag',
-  },
-  [PermissionFlagType.LAYOUTS]: {
-    label: 'Layouts',
-    description: 'Customize page layouts and UI structure',
-    icon: 'IconAppWindow',
-  },
-  [PermissionFlagType.BILLING]: {
-    label: 'Billing',
-    description: 'Manage billing and subscriptions',
-    icon: 'IconCreditCard',
-  },
-  [PermissionFlagType.AI_SETTINGS]: {
-    label: 'AI',
-    description: 'Create and configure AI agents',
-    icon: 'IconSparkles',
-  },
-  [PermissionFlagType.AI]: {
-    label: 'Ask AI',
-    description: 'Chat with AI agents and use AI features',
-    icon: 'IconSparkles',
-  },
-  [PermissionFlagType.VIEWS]: {
-    label: 'Manage Views',
-    description: 'Create, edit, and delete workspace views',
-    icon: 'IconTable',
-  },
-  [PermissionFlagType.UPLOAD_FILE]: {
-    label: 'Upload Files',
-    description: 'Allow uploading files and attachments',
-    icon: 'IconFileUpload',
-  },
-  [PermissionFlagType.DOWNLOAD_FILE]: {
-    label: 'Download Files',
-    description: 'Allow downloading files and attachments',
-    icon: 'IconDownload',
-  },
-  [PermissionFlagType.SEND_EMAIL_TOOL]: {
-    label: 'Send Email',
-    description: 'Send emails via connected accounts',
-    icon: 'IconMail',
-  },
-  [PermissionFlagType.CREATE_CALENDAR_EVENT_TOOL]: {
-    label: 'Create Calendar Event',
-    description: 'Create calendar events via connected accounts',
-    icon: 'IconCalendarEvent',
-  },
-  [PermissionFlagType.HTTP_REQUEST_TOOL]: {
-    label: 'HTTP Request',
-    description: 'Make HTTP requests to external APIs',
-    icon: 'IconApi',
-  },
-  [PermissionFlagType.CODE_INTERPRETER_TOOL]: {
-    label: 'Code Interpreter',
-    description: 'Run code to analyze files and data',
-    icon: 'IconCode',
-  },
-  [PermissionFlagType.IMPORT_CSV]: {
-    label: 'Import CSV',
-    description: 'Allow importing data from CSV files',
-    icon: 'IconFileImport',
-  },
-  [PermissionFlagType.EXPORT_CSV]: {
-    label: 'Export CSV',
-    description: 'Allow exporting data to CSV files',
-    icon: 'IconFileExport',
-  },
-  [PermissionFlagType.CONNECTED_ACCOUNTS]: {
-    label: 'User Apps',
-    description: 'Manage own app preferences and accounts',
-    icon: 'IconApps',
-  },
-  [PermissionFlagType.PROFILE_INFORMATION]: {
-    label: 'Edit Profile',
-    description: 'Edit own profile information',
-    icon: 'IconUser',
-  },
-  [PermissionFlagType.READ_PRIVATE_CHANNELS]: {
-    label: 'Read Private Channel Info',
-    description:
-      "Read the address, owner and account status of every member's channels, not their messages or events",
-    icon: 'IconAt',
-  },
+export type StandardPermissionFlagDefinition = Pick<
+  PermissionFlagEntity,
+  'universalIdentifier' | 'label' | 'description' | 'icon' | 'permissionType'
+> &
+  PermissionFlagRelevance & {
+    key: PermissionFlagType;
+    position: number;
+  };
+
+const RELEVANT_FOR_EVERYONE: PermissionFlagRelevance = {
+  isRelevantForUsers: true,
+  isRelevantForAgents: true,
+  isRelevantForApiKeys: true,
 };
 
+const RELEVANT_FOR_USERS_ONLY: PermissionFlagRelevance = {
+  isRelevantForUsers: true,
+  isRelevantForAgents: false,
+  isRelevantForApiKeys: false,
+};
+
+const RELEVANT_FOR_USERS_AND_API_KEYS: PermissionFlagRelevance = {
+  isRelevantForUsers: true,
+  isRelevantForAgents: false,
+  isRelevantForApiKeys: true,
+};
+
+// In display order
+const STANDARD_PERMISSION_FLAGS: (Pick<
+  StandardPermissionFlagDefinition,
+  'key' | 'label' | 'description' | 'icon'
+> &
+  PermissionFlagRelevance)[] = [
+  {
+    key: PermissionFlagType.API_KEYS_AND_WEBHOOKS,
+    label: i18nLabel(
+      msg({ message: 'Developers', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Manage API keys, webhooks, and apps',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconCode',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.WORKSPACE,
+    label: i18nLabel(
+      msg({ message: 'Workspace', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Set global workspace preferences',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconSettings',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.WORKSPACE_MEMBERS,
+    label: i18nLabel(
+      msg({ message: 'Users', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Add or remove users',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconUsers',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.ROLES,
+    label: i18nLabel(
+      msg({ message: 'Roles', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Define user roles and access levels',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconLock',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.DATA_MODEL,
+    label: i18nLabel(
+      msg({ message: 'Data Model', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Edit data structure and fields',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconHierarchy',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.SECURITY,
+    label: i18nLabel(
+      msg({ message: 'Security', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Manage security policies',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconKey',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.WORKFLOWS,
+    label: i18nLabel(
+      msg({ message: 'Workflows', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Manage workflows',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconSettingsAutomation',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.SSO_BYPASS,
+    label: i18nLabel(
+      msg({ message: 'SSO Bypass', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Enable bypass options',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconShield',
+    ...RELEVANT_FOR_USERS_ONLY,
+  },
+  {
+    key: PermissionFlagType.IMPERSONATE,
+    label: i18nLabel(
+      msg({ message: 'Impersonate', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Impersonate workspace users',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconSpy',
+    ...RELEVANT_FOR_USERS_ONLY,
+  },
+  {
+    key: PermissionFlagType.APPLICATIONS,
+    label: i18nLabel(
+      msg({ message: 'Workspace Apps', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Install and manage workspace apps',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconApps',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.MARKETPLACE_APPS,
+    label: i18nLabel(
+      msg({ message: 'Marketplace Apps', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Browse and install marketplace apps',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconShoppingBag',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.LAYOUTS,
+    label: i18nLabel(
+      msg({ message: 'Layouts', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Customize page layouts and UI structure',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconAppWindow',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.BILLING,
+    label: i18nLabel(
+      msg({ message: 'Billing', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Manage billing and subscriptions',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconCreditCard',
+    ...RELEVANT_FOR_USERS_ONLY,
+  },
+  {
+    key: PermissionFlagType.AI_SETTINGS,
+    label: i18nLabel(msg({ message: 'AI', context: 'permissionFlag.label' })),
+    description: i18nLabel(
+      msg({
+        message: 'Create and configure AI agents',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconSparkles',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.READ_PRIVATE_CHANNELS,
+    label: i18nLabel(
+      msg({
+        message: 'Read Private Channel Info',
+        context: 'permissionFlag.label',
+      }),
+    ),
+    description: i18nLabel(
+      msg({
+        message:
+          "Read the address, owner and account status of every member's channels, not their messages or events",
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconAt',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.AI,
+    label: i18nLabel(
+      msg({ message: 'Ask AI', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Chat with AI agents and use AI features',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconSparkles',
+    ...RELEVANT_FOR_USERS_AND_API_KEYS,
+  },
+  {
+    key: PermissionFlagType.UPLOAD_FILE,
+    label: i18nLabel(
+      msg({ message: 'Upload Files', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Allow uploading files and attachments',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconFileUpload',
+    ...RELEVANT_FOR_USERS_AND_API_KEYS,
+  },
+  {
+    key: PermissionFlagType.DOWNLOAD_FILE,
+    label: i18nLabel(
+      msg({ message: 'Download Files', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Allow downloading files and attachments',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconDownload',
+    ...RELEVANT_FOR_USERS_AND_API_KEYS,
+  },
+  {
+    key: PermissionFlagType.SEND_EMAIL_TOOL,
+    label: i18nLabel(
+      msg({ message: 'Send Email', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Send emails via connected accounts',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconMail',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.CREATE_CALENDAR_EVENT_TOOL,
+    label: i18nLabel(
+      msg({
+        message: 'Create Calendar Event',
+        context: 'permissionFlag.label',
+      }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Create calendar events via connected accounts',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconCalendarEvent',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+  {
+    key: PermissionFlagType.HTTP_REQUEST_TOOL,
+    label: i18nLabel(
+      msg({ message: 'HTTP Request', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Make HTTP requests to external APIs',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconApi',
+    isRelevantForUsers: false,
+    isRelevantForAgents: true,
+    isRelevantForApiKeys: false,
+  },
+  {
+    key: PermissionFlagType.CODE_INTERPRETER_TOOL,
+    label: i18nLabel(
+      msg({ message: 'Code Interpreter', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Run code to analyze files and data',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconCode',
+    isRelevantForUsers: true,
+    isRelevantForAgents: true,
+    isRelevantForApiKeys: false,
+  },
+  {
+    key: PermissionFlagType.IMPORT_CSV,
+    label: i18nLabel(
+      msg({ message: 'Import CSV', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Allow importing data from CSV files',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconFileImport',
+    ...RELEVANT_FOR_USERS_AND_API_KEYS,
+  },
+  {
+    key: PermissionFlagType.EXPORT_CSV,
+    label: i18nLabel(
+      msg({ message: 'Export CSV', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Allow exporting data to CSV files',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconFileExport',
+    ...RELEVANT_FOR_USERS_AND_API_KEYS,
+  },
+  {
+    key: PermissionFlagType.CONNECTED_ACCOUNTS,
+    label: i18nLabel(
+      msg({ message: 'User Apps', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Manage own app preferences and accounts',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconApps',
+    ...RELEVANT_FOR_USERS_ONLY,
+  },
+  {
+    key: PermissionFlagType.PROFILE_INFORMATION,
+    label: i18nLabel(
+      msg({ message: 'Edit Profile', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Edit own profile information',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconUser',
+    ...RELEVANT_FOR_USERS_ONLY,
+  },
+  {
+    key: PermissionFlagType.VIEWS,
+    label: i18nLabel(
+      msg({ message: 'Manage Views', context: 'permissionFlag.label' }),
+    ),
+    description: i18nLabel(
+      msg({
+        message: 'Create, edit, and delete workspace views',
+        context: 'permissionFlag.description',
+      }),
+    ),
+    icon: 'IconTable',
+    ...RELEVANT_FOR_EVERYONE,
+  },
+];
+
 export const STANDARD_PERMISSION_FLAG_DEFINITIONS: StandardPermissionFlagDefinition[] =
-  Object.values(PermissionFlagType).map((key) => ({
-    key,
-    universalIdentifier: SystemPermissionFlag[key],
-    ...STANDARD_PERMISSION_FLAG_METADATA[key],
-    permissionType: TOOL_PERMISSION_FLAGS.includes(key) ? 'tool' : 'settings',
+  STANDARD_PERMISSION_FLAGS.map((standardPermissionFlag, position) => ({
+    ...standardPermissionFlag,
+    universalIdentifier: SystemPermissionFlag[standardPermissionFlag.key],
+    permissionType: TOOL_PERMISSION_FLAGS.includes(standardPermissionFlag.key)
+      ? 'tool'
+      : 'settings',
+    position,
   }));

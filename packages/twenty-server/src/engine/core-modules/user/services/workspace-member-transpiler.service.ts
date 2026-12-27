@@ -8,8 +8,7 @@ import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/u
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { type DeletedWorkspaceMemberDTO } from 'src/engine/core-modules/user/dtos/deleted-workspace-member.dto';
 import { type WorkspaceMemberDTO } from 'src/engine/core-modules/user/dtos/workspace-member.dto';
-import { type RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
-import { fromRoleEntitiesToRoleDtos } from 'src/engine/metadata-modules/role/utils/fromRoleEntityToRoleDto.util';
+import { type RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import {
   type WorkspaceMemberDateFormatEnum,
   type WorkspaceMemberNumberFormatEnum,
@@ -20,7 +19,7 @@ import { FileFolder, OpenRecordIn } from 'twenty-shared/types';
 
 export type ToWorkspaceMemberDtoArgs = {
   workspaceMemberEntity: WorkspaceMemberWorkspaceEntity;
-  userWorkspaceRoles: RoleEntity[];
+  userWorkspaceRoles: RoleDTO[];
   userWorkspace: UserWorkspaceEntity;
 };
 
@@ -88,8 +87,6 @@ export class WorkspaceMemberTranspiler {
       },
     });
 
-    const roles = fromRoleEntitiesToRoleDtos(userWorkspaceRoles);
-
     if (!isDefined(userEmail)) {
       throw new Error(`Workspace member ${id} has no userEmail`);
     }
@@ -108,7 +105,7 @@ export class WorkspaceMemberTranspiler {
       locale,
       timeFormat: timeFormat as WorkspaceMemberTimeFormatEnum,
       timeZone,
-      roles,
+      roles: userWorkspaceRoles,
       calendarStartDay,
       numberFormat: numberFormat as WorkspaceMemberNumberFormatEnum,
     } satisfies WorkspaceMemberDTO;

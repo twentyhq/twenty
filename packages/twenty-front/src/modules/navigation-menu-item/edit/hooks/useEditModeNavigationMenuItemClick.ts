@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useNavigate } from 'react-router-dom';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import { FeatureFlagKey, NavigationMenuItemType } from 'twenty-shared/types';
 
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { type NavigationMenuItemClickParams } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemSectionItems';
@@ -10,10 +10,14 @@ import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/l
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 export const useEditModeNavigationMenuItemClick = () => {
   const navigate = useNavigate();
   const store = useStore();
+  const isAllViewsEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_ALL_VIEWS_ENABLED,
+  );
   const setSelectedNavigationMenuItemIdInEditMode = useSetAtomState(
     selectedNavigationMenuItemIdInEditModeState,
   );
@@ -32,6 +36,7 @@ export const useEditModeNavigationMenuItemClick = () => {
       item,
       objectMetadataItems: store.get(objectMetadataItemsSelector.atom),
       views: store.get(viewsSelector.atom),
+      isAllViewsEnabled,
       lastVisitedViewPerObjectMetadataItem: store.get(
         lastVisitedViewPerObjectMetadataItemState.atom,
       ),

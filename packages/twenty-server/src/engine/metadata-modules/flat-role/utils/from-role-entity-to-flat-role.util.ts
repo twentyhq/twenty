@@ -78,5 +78,9 @@ export const fromRoleEntityToFlatRole = (
       roleEntity.agentChatChannelRoles.map(
         ({ universalIdentifier }) => universalIdentifier,
       ),
+    roleApplicationIds: roleEntity.roleApplications.map(({ id }) => id),
+    roleApplicationUniversalIdentifiers: roleEntity.roleApplications.map(
+      ({ universalIdentifier }) => universalIdentifier,
+    ),
   };
 };

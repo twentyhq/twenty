@@ -1,19 +1,23 @@
-import { TOOL_PERMISSION_FLAGS } from 'twenty-shared/constants';
+import { type RoleManifest } from 'twenty-shared/application';
 
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
-
-export const getCoreAgentEnabledToolFlags = (
+export const getCoreAgentEnabledToolFlags = ({
+  role,
+  toolFlagUniversalIdentifiers,
+}: {
   role:
-    | Pick<RoleWithPartialMembers, 'canAccessAllTools' | 'permissionFlags'>
-    | undefined,
-): string[] => {
-  const toolFlags: string[] = [...TOOL_PERMISSION_FLAGS];
-
-  if (role?.canAccessAllTools) {
-    return toolFlags;
+    | Pick<
+        RoleManifest,
+        'canAccessAllTools' | 'permissionFlagUniversalIdentifiers'
+      >
+    | undefined;
+  toolFlagUniversalIdentifiers: string[];
+}): string[] => {
+  if (role?.canAccessAllTools === true) {
+    return toolFlagUniversalIdentifiers;
   }
 
-  return (role?.permissionFlags ?? [])
-    .map(({ flag }) => flag)
-    .filter((flag) => toolFlags.includes(flag));
+  return (role?.permissionFlagUniversalIdentifiers ?? []).filter(
+    (universalIdentifier) =>
+      toolFlagUniversalIdentifiers.includes(universalIdentifier),
+  );
 };

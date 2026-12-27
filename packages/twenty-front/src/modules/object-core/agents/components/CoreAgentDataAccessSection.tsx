@@ -52,17 +52,17 @@ export const CoreAgentDataAccessSection = ({
 
   const formatObjectRules = ({
     levels,
-    objectMetadataId,
+    objectUniversalIdentifier,
   }: {
     levels: CoreAgentRecordAccessLevel[];
-    objectMetadataId: string;
+    objectUniversalIdentifier: string;
   }) => {
     if (levels.length === 0) {
       return [];
     }
 
     const { hasRule, unreadableFieldCount, readOnlyFieldCount } =
-      getCoreAgentObjectRules({ role, objectMetadataId });
+      getCoreAgentObjectRules({ role, objectUniversalIdentifier });
 
     return [
       hasRule ? t`Record-level permission` : undefined,
@@ -81,13 +81,13 @@ export const CoreAgentDataAccessSection = ({
     ].filter(isDefined);
   };
 
-  const removeAccess = (objectMetadataId?: string) =>
+  const removeAccess = (objectUniversalIdentifier?: string) =>
     updateRole((currentRole) =>
       getRoleWithCoreAgentRecordAccessLevel({
         role: currentRole,
         level: 'see',
         isEnabled: false,
-        objectMetadataId,
+        objectUniversalIdentifier,
       }),
     );
 
@@ -110,13 +110,13 @@ export const CoreAgentDataAccessSection = ({
     objectMetadataItemsThatCanHavePermission.flatMap((objectMetadataItem) => {
       const levels = getCoreAgentRecordAccessLevels({
         role,
-        objectMetadataId: objectMetadataItem.id,
+        objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
         disabledOperations: getObjectDisabledOperations(objectMetadataItem),
       });
 
       const objectRules = formatObjectRules({
         levels,
-        objectMetadataId: objectMetadataItem.id,
+        objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
       });
 
       if (isDeeplyEqual(levels, allRecordsLevels) && objectRules.length === 0) {
@@ -135,7 +135,8 @@ export const CoreAgentDataAccessSection = ({
             canRemoveAccess && levels.length > 0
               ? {
                   label: t`Remove access to ${objectLabel}`,
-                  onClick: () => removeAccess(objectMetadataItem.id),
+                  onClick: () =>
+                    removeAccess(objectMetadataItem.universalIdentifier),
                 }
               : undefined,
         },

@@ -11,12 +11,14 @@ type TestSummaryOptions = Partial<PermissionSummaryRole> &
 
 const buildPermissionSummaryFromRoleManifest = ({
   objectLabelsByUniversalIdentifier,
+  applicationNamesByUniversalIdentifier,
   appObjectUniversalIdentifiers,
   ...role
 }: TestSummaryOptions) =>
   buildPermissionSummaryFromSummaryRole({
     defaultRole: { recordsPermissions: {}, ...role },
     objectLabelsByUniversalIdentifier,
+    applicationNamesByUniversalIdentifier,
     appObjectUniversalIdentifiers,
   });
 
@@ -42,6 +44,42 @@ const getDetails = (options: TestSummaryOptions) =>
   );
 
 describe('buildPermissionSummaryFromRoleManifest', () => {
+  it('shows create access to an object the role cannot update', () => {
+    expect(
+      getLabels({
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
+              canCreateAllRecords: true,
+              canUpdateAllRecords: false,
+            },
+          ],
+        },
+      }),
+    ).toEqual(['Write 1 object']);
+  });
+
+  it('shows what a record-level rule grants on an object', () => {
+    expect(
+      getLabels({
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
+              rowLevelRecordsPermissions: [
+                {
+                  universalIdentifier: 'a1b2c3d4-0000-4000-8000-0000000000b1',
+                  canReadRecords: true,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    ).toEqual(['Read 1 object']);
+  });
+
   it('returns nothing for a role without permissions', () => {
     expect(buildPermissionSummaryFromRoleManifest({})).toEqual([]);
   });
@@ -444,6 +482,43 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         'Use all tools',
         'Read and reply in all channels',
         'Manage workflows',
+      ]);
+    });
+
+    it('lists app access after the role-wide grants', () => {
+      const linearApplicationUniversalIdentifier =
+        'b1c2d3e4-0000-4000-8000-0000000000b1';
+      const unknownApplicationUniversalIdentifier =
+        'b1c2d3e4-0000-4000-8000-0000000000b2';
+
+      expect(
+        getLabels({
+          canAccessAllApplications: true,
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier:
+                linearApplicationUniversalIdentifier,
+              canAccessApplication: true,
+            },
+            {
+              applicationUniversalIdentifier:
+                unknownApplicationUniversalIdentifier,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: true,
+            },
+            {
+              applicationUniversalIdentifier:
+                linearApplicationUniversalIdentifier,
+            },
+          ],
+          applicationNamesByUniversalIdentifier: {
+            [linearApplicationUniversalIdentifier]: 'Linear',
+          },
+        }),
+      ).toEqual([
+        'Use all apps with all their permissions',
+        'Use Linear',
+        `Use ${unknownApplicationUniversalIdentifier} with all its permissions`,
       ]);
     });
 

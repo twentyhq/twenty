@@ -22,6 +22,8 @@ import { type FlatFieldPermission } from 'src/engine/metadata-modules/flat-field
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
+import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
+import { type FlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application.type';
 import { type FlatPermissionFlag } from 'src/engine/metadata-modules/flat-permission-flag/types/flat-permission-flag.type';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -46,6 +48,7 @@ const ADMIN_ROLE_UID = '40000000-0000-4000-8000-000000000002';
 const NON_EDITABLE_ROLE_UID = '40000000-0000-4000-8000-000000000003';
 const EXPORT_PETS_FLAG_UID = '50000000-0000-4000-8000-000000000001';
 const WORKSPACE_FLAG_UID = '50000000-0000-4000-8000-000000000002';
+const AUTHORIZED_APP_UID = '10000000-0000-4000-8000-000000000002';
 const PERSON_OBJECT_PERMISSION_UID = '60000000-0000-4000-8000-000000000001';
 const PET_OBJECT_PERMISSION_UID = '60000000-0000-4000-8000-000000000002';
 const TOY_OBJECT_PERMISSION_UID = '60000000-0000-4000-8000-000000000003';
@@ -213,6 +216,20 @@ const buildFlatRolePermissionFlag = (
     universalIdentifier,
   }) as FlatRolePermissionFlag;
 
+const buildFlatRoleApplication = (): FlatRoleApplication =>
+  withIds(
+    fromApplicationPermissionGrantToUniversalFlatRoleApplication({
+      applicationPermissionGrant: {
+        applicationUniversalIdentifier: AUTHORIZED_APP_UID,
+        canAccessApplication: true,
+        canAccessAllPermissionFlags: false,
+      },
+      roleUniversalIdentifier: SUPPORT_ROLE_UID,
+      applicationUniversalIdentifier: APP_UID,
+      now: NOW,
+    }),
+  ) as FlatRoleApplication;
+
 const buildFlatPredicateGroup = ({
   universalIdentifier,
   objectUniversalIdentifier = PET_UID,
@@ -284,6 +301,7 @@ const buildMaps = ({
   objectPermissions = [],
   fieldPermissions = [],
   rolePermissionFlags = [],
+  roleApplications = [],
   predicateGroups = [],
   predicates = [],
 }: {
@@ -294,6 +312,7 @@ const buildMaps = ({
   objectPermissions?: FlatObjectPermission[];
   fieldPermissions?: FlatFieldPermission[];
   rolePermissionFlags?: FlatRolePermissionFlag[];
+  roleApplications?: FlatRoleApplication[];
   predicateGroups?: FlatRowLevelPermissionPredicateGroup[];
   predicates?: FlatRowLevelPermissionPredicate[];
 }): AllFlatEntityMaps => {
@@ -328,6 +347,10 @@ const buildMaps = ({
     flatRolePermissionFlagMaps: addAllFlatEntitiesToFlatEntityMaps({
       flatEntities: rolePermissionFlags,
       flatEntityMaps: maps.flatRolePermissionFlagMaps,
+    }),
+    flatRoleApplicationMaps: addAllFlatEntitiesToFlatEntityMaps({
+      flatEntities: roleApplications,
+      flatEntityMaps: maps.flatRoleApplicationMaps,
     }),
     flatRowLevelPermissionPredicateGroupMaps:
       addAllFlatEntitiesToFlatEntityMaps({
@@ -406,6 +429,7 @@ const applicationRolePermissionFlags = [
   ),
   buildFlatRolePermissionFlag(MISSING_ROLE_PERMISSION_FLAG_UID, MISSING_UID),
 ];
+const applicationRoleApplications = [buildFlatRoleApplication()];
 const applicationPredicateGroups = [
   buildFlatPredicateGroup({ universalIdentifier: ROOT_PREDICATE_GROUP_UID }),
   buildFlatPredicateGroup({
@@ -488,6 +512,7 @@ const applicationAllFlatEntityMaps = buildMaps({
   objectPermissions: applicationObjectPermissions,
   fieldPermissions: applicationFieldPermissions,
   rolePermissionFlags: applicationRolePermissionFlags,
+  roleApplications: applicationRoleApplications,
   predicateGroups: applicationPredicateGroups,
   predicates: applicationPredicates,
 });
@@ -509,6 +534,7 @@ const allFlatEntityMaps = buildMaps({
   objectPermissions: applicationObjectPermissions,
   fieldPermissions: applicationFieldPermissions,
   rolePermissionFlags: applicationRolePermissionFlags,
+  roleApplications: applicationRoleApplications,
   predicateGroups: applicationPredicateGroups,
   predicates: applicationPredicates,
 });
@@ -565,6 +591,13 @@ describe('reconstructRolesManifest', () => {
         permissionFlagUniversalIdentifiers: [
           EXPORT_PETS_FLAG_UID,
           WORKSPACE_FLAG_UID,
+        ],
+        applicationPermissions: [
+          {
+            applicationUniversalIdentifier: AUTHORIZED_APP_UID,
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: false,
+          },
         ],
       }),
     ]);
@@ -769,6 +802,9 @@ describe('reconstructRolesManifest', () => {
         ...applicationRolePermissionFlags.map(
           ({ universalIdentifier }) =>
             `rolePermissionFlag:${universalIdentifier}`,
+        ),
+        ...applicationRoleApplications.map(
+          ({ universalIdentifier }) => `roleApplication:${universalIdentifier}`,
         ),
         ...applicationPredicateGroups
           .filter((flatPredicateGroup) => !isSoftDeleted(flatPredicateGroup))

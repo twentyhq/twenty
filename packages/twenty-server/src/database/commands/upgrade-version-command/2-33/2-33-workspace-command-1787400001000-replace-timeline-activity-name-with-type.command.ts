@@ -18,6 +18,10 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 import { buildTimelineActivityTypeBackfillQuery } from 'src/database/commands/upgrade-version-command/2-33/utils/build-timeline-activity-type-backfill-query.util';
 
 const TIMELINE_ACTIVITY = STANDARD_OBJECTS.timelineActivity;
+// Their objects arrive later: callLinked needs the 2.72 call object and is added by 2.75
+const TIMELINE_ACTIVITY_TYPE_UNIVERSAL_IDENTIFIERS_ADDED_AFTER_2_33 = [
+  '20202020-0d1a-4f0e-8a55-1c0a2f0a2c13',
+];
 const BACKFILL_BATCH_SIZE = 5000;
 const LINKED_RECORD_CACHED_NAME_FIELD_UNIVERSAL_IDENTIFIER =
   TIMELINE_ACTIVITY.fields.linkedRecordCachedName.universalIdentifier;
@@ -138,6 +142,12 @@ export class ReplaceTimelineActivityNameWithTypeCommand extends ProvisionedWorks
             flatTimelineActivityTypeMaps.byUniversalIdentifier[
               flatTimelineActivityType.universalIdentifier
             ],
+          ),
+      )
+      .filter(
+        ({ universalIdentifier }) =>
+          !TIMELINE_ACTIVITY_TYPE_UNIVERSAL_IDENTIFIERS_ADDED_AFTER_2_33.includes(
+            universalIdentifier,
           ),
       );
 

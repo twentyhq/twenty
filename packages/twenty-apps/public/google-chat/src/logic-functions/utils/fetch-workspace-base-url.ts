@@ -6,7 +6,7 @@ import { toErrorMessage } from 'src/logic-functions/utils/to-error-message';
 
 const LOOKUP_TIMEOUT_MS = 5000;
 
-const readWorkspaceBaseUrl = async (): Promise<string | undefined> => {
+const readWorkspaceBaseUrls = async (): Promise<string[]> => {
   const { currentWorkspace } = await new MetadataApiClient().query({
     currentWorkspace: {
       workspaceUrls: { customUrl: true, subdomainUrl: true },
@@ -17,30 +17,34 @@ const readWorkspaceBaseUrl = async (): Promise<string | undefined> => {
     currentWorkspace?.workspaceUrls?.customUrl,
     currentWorkspace?.workspaceUrls?.subdomainUrl,
   ]
-    .find(isNonEmptyString)
-    ?.replace(/\/+$/, '');
+    .filter(isNonEmptyString)
+    .map((url) => url.replace(/\/+$/, ''));
 };
 
-export const fetchWorkspaceBaseUrl = async (): Promise<string | undefined> => {
+// The custom domain first: a workspace that has one still serves its subdomain
+export const fetchWorkspaceBaseUrls = async (): Promise<string[]> => {
   try {
-    const baseUrl = await raceAgainstTimeoutOrThrow({
-      promise: readWorkspaceBaseUrl(),
+    const baseUrls = await raceAgainstTimeoutOrThrow({
+      promise: readWorkspaceBaseUrls(),
       timeoutMs: LOOKUP_TIMEOUT_MS,
       timeoutError: new Error(`lookup took over ${LOOKUP_TIMEOUT_MS}ms`),
     });
 
-    if (!isNonEmptyString(baseUrl)) {
+    if (baseUrls.length === 0) {
       console.warn(
         '[google-chat] workspace URL is missing, record links are disabled',
       );
     }
 
-    return baseUrl;
+    return baseUrls;
   } catch (error) {
     console.warn(
       `[google-chat] failed to read the workspace URL, record links are disabled: ${toErrorMessage(error)}`,
     );
 
-    return undefined;
+    return [];
   }
 };
+
+export const fetchWorkspaceBaseUrl = async (): Promise<string | undefined> =>
+  (await fetchWorkspaceBaseUrls())[0];

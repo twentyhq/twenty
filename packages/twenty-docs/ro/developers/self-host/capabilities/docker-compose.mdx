@@ -226,6 +226,14 @@ Recomandăm cu tărie configurarea Twenty din spatele unui proxy revers cu termi
 
   Dacă se utilizează un mediu fără stare (de ex., anumite servicii de cloud), configurați stocarea externă pentru a persista datele.
 
+### ClickHouse pentru jurnale de audit și analiză {#clickhouse-for-audit-logs-and-analytics}
+
+Jurnalele de audit, analiza utilizării și monitorizarea aplicației necesită ClickHouse, pe care `docker-compose.yml` implicit nu îl include. Rulați-l separat, setați `CLICKHOUSE_URL` pentru server și worker (ultimul segment al căii este numele bazei de date, de exemplu `http://default:password@clickhouse-host:8123/twenty`), apoi rulați migrările ClickHouse și repetați după fiecare actualizare:
+
+```bash
+docker compose exec server yarn clickhouse:migrate:prod
+```
+
 ## Copiere de rezervă și restaurare {#backup-and-restore}
 
 Copiile de rezervă regulate vă protejează datele CRM împotriva pierderii.

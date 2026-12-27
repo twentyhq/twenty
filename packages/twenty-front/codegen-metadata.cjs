@@ -67,6 +67,7 @@ module.exports = {
     scalars: {
       DateTime: 'string',
       UUID: 'string',
+      RoleManifest: 'twenty-shared/application#RoleManifest',
     },
     namingConvention: { enumValues: 'keep' },
     enumType: 'native',

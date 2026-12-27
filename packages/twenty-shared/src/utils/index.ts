@@ -193,6 +193,7 @@ export {
   getNextPeriodStart,
 } from './filter/dates/utils/getNextPeriodStart';
 export { getPeriodStart } from './filter/dates/utils/getPeriodStart';
+export { getRelativeDateFilterStringified } from './filter/dates/utils/getRelativeDateFilterStringified';
 export { isSubDayRelativeDateFilterUnit } from './filter/dates/utils/isSubDayRelativeDateFilterUnit';
 export { parseDateRangeFilterValueOrThrow } from './filter/dates/utils/parseDateRangeFilterValueOrThrow';
 export { relativeDateFilterAmountSchema } from './filter/dates/utils/relativeDateFilterAmountSchema';

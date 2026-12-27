@@ -82,11 +82,21 @@ describe('getDashboardFilterOverridesFromSearchParams', () => {
     expect(
       getOverrides(
         toSearch({
-          'pageLayoutFilter[period][IS_RELATIVE]': 'PAST_7_DAY',
+          'pageLayoutFilter[amount][IS_NOT]': '100',
           'pageLayoutFilter[name][IS]': 'ipad',
         }),
       ),
     ).toEqual({});
+  });
+
+  it('should read a relative date', () => {
+    expect(
+      getOverrides(
+        toSearch({ 'pageLayoutFilter[period][IS_RELATIVE]': 'PAST_7_DAY' }),
+      ),
+    ).toEqual({
+      period: { operand: ViewFilterOperand.IS_RELATIVE, value: 'PAST_7_DAY' },
+    });
   });
 
   it('should ignore a value the operand does not accept', () => {

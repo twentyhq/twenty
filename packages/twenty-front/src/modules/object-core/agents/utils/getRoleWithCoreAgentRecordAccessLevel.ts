@@ -1,49 +1,45 @@
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CORE_AGENT_RECORD_ACCESS_LEVELS } from '@/object-core/agents/constants/CoreAgentRecordAccessLevels';
 import { type CoreAgentRecordAccessLevel } from '@/object-core/agents/types/CoreAgentRecordAccessLevel';
-import { getRoleWithUpsertedObjectPermission } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithUpsertedObjectPermission';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
-import { type ObjectPermission } from '~/generated-metadata/graphql';
+import { getRecordsGrantWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantWithOperations';
+import { getRoleWithObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithObjectOperations';
 
 export const getRoleWithCoreAgentRecordAccessLevel = ({
   role,
   level,
   isEnabled,
-  objectMetadataId,
+  objectUniversalIdentifier,
 }: {
-  role: RoleWithPartialMembers;
+  role: RoleManifest;
   level: CoreAgentRecordAccessLevel;
   isEnabled: boolean;
-  objectMetadataId?: string;
-}): RoleWithPartialMembers => {
-  const changedLevels = CORE_AGENT_RECORD_ACCESS_LEVELS.filter(
+  objectUniversalIdentifier?: string;
+}): RoleManifest => {
+  const changedOperations = CORE_AGENT_RECORD_ACCESS_LEVELS.filter(
     (levelConfig) =>
       levelConfig.level === level ||
       (isEnabled && levelConfig.level === 'see') ||
       (!isEnabled && level === 'see'),
-  );
+  ).map(({ objectKey }) => objectKey);
+  const operations = isEnabled ? changedOperations : [];
 
-  if (!isDefined(objectMetadataId)) {
-    const nextRole = { ...role };
-
-    for (const { allRecordsKey } of changedLevels) {
-      nextRole[allRecordsKey] = isEnabled;
-    }
-
-    return nextRole;
+  if (isDefined(objectUniversalIdentifier)) {
+    return getRoleWithObjectOperations({
+      role,
+      objectUniversalIdentifier,
+      operations,
+      changedOperations,
+    });
   }
 
-  const nextObjectPermission: ObjectPermission = {
-    ...role.objectPermissions?.find(
-      (permission) => permission.objectMetadataId === objectMetadataId,
-    ),
-    objectMetadataId,
+  return {
+    ...role,
+    recordsPermissions: getRecordsGrantWithOperations({
+      recordsGrant: role.recordsPermissions,
+      operations,
+      changedOperations,
+    }),
   };
-
-  for (const { objectKey } of changedLevels) {
-    nextObjectPermission[objectKey] = isEnabled;
-  }
-
-  return getRoleWithUpsertedObjectPermission(role, nextObjectPermission);
 };

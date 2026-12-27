@@ -53,6 +53,7 @@ import { WorkspaceMigrationPageLayoutTabActionsBuilderService } from 'src/engine
 import { WorkspaceMigrationPageLayoutWidgetActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-widget/workspace-migration-page-layout-widget-actions-builder.service';
 import { WorkspaceMigrationPageLayoutActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/workspace-migration-page-layout-actions-builder.service';
 import { WorkspaceMigrationPermissionFlagActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/permission-flag/workspace-migration-permission-flag-actions-builder.service';
+import { WorkspaceMigrationRoleApplicationActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role-application/workspace-migration-role-application-actions-builder.service';
 import { WorkspaceMigrationRolePermissionFlagActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role-permission-flag/workspace-migration-role-permission-flag-actions-builder.service';
 import { WorkspaceMigrationRoleTargetActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role-target/workspace-migration-role-target-actions-builder.service';
 import { WorkspaceMigrationRoleActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role/workspace-migration-role-actions-builder.service';
@@ -151,6 +152,7 @@ export class WorkspaceMigrationBuildOrchestratorService {
     workspaceMigrationFieldPermissionActionsBuilderService: WorkspaceMigrationFieldPermissionActionsBuilderService,
     workspaceMigrationObjectPermissionActionsBuilderService: WorkspaceMigrationObjectPermissionActionsBuilderService,
     workspaceMigrationRolePermissionFlagActionsBuilderService: WorkspaceMigrationRolePermissionFlagActionsBuilderService,
+    workspaceMigrationRoleApplicationActionsBuilderService: WorkspaceMigrationRoleApplicationActionsBuilderService,
     workspaceMigrationPermissionFlagActionsBuilderService: WorkspaceMigrationPermissionFlagActionsBuilderService,
     workspaceMigrationLogicFunctionActionsBuilderService: WorkspaceMigrationLogicFunctionActionsBuilderService,
     workspaceMigrationRoleTargetActionsBuilderService: WorkspaceMigrationRoleTargetActionsBuilderService,
@@ -237,6 +239,11 @@ export class WorkspaceMigrationBuildOrchestratorService {
         ALL_METADATA_NAME.searchFieldMetadata,
         workspaceMigrationSearchFieldMetadataActionsBuilderService,
       ),
+      // logic functions validate the permission flags they require
+      createEntityActionsBuilderTask(
+        ALL_METADATA_NAME.permissionFlag,
+        workspaceMigrationPermissionFlagActionsBuilderService,
+      ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.logicFunction,
         workspaceMigrationLogicFunctionActionsBuilderService,
@@ -266,12 +273,12 @@ export class WorkspaceMigrationBuildOrchestratorService {
         workspaceMigrationFieldPermissionActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
-        ALL_METADATA_NAME.permissionFlag,
-        workspaceMigrationPermissionFlagActionsBuilderService,
-      ),
-      createEntityActionsBuilderTask(
         ALL_METADATA_NAME.rolePermissionFlag,
         workspaceMigrationRolePermissionFlagActionsBuilderService,
+      ),
+      createEntityActionsBuilderTask(
+        ALL_METADATA_NAME.roleApplication,
+        workspaceMigrationRoleApplicationActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.agent,

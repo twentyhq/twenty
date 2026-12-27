@@ -2,12 +2,15 @@ import { richTextValueSchema } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import {
   getClosestCandidates,
+  isStandaloneVariableString,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
 
+import { isRelationNestedOperation } from 'src/engine/api/common/common-args-processors/data-arg-processor/utils/is-relation-nested-operation.util';
 import { type WorkflowSettingRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-setting-rule.type';
 import { getWorkflowObjectFieldKeys } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-object-field-keys.util';
 import { findRichTextFieldNames } from 'src/modules/workflow/workflow-executor/utils/find-rich-text-field-names.util';
+import { formatWorkflowRecordRelationFields } from 'src/modules/workflow/workflow-executor/utils/format-workflow-record-relation-fields.util';
 
 export const getRecordDataIssues: WorkflowSettingRule = ({
   step,
@@ -21,7 +24,13 @@ export const getRecordDataIssues: WorkflowSettingRule = ({
     return [];
   }
 
-  const { writableKeys } = getWorkflowObjectFieldKeys({
+  const { writableKeys, joinColumnNameByRelationName } =
+    getWorkflowObjectFieldKeys({
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    });
+  const { formattedRecord } = formatWorkflowRecordRelationFields(value, {
     flatObjectMetadata,
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
@@ -45,6 +54,26 @@ export const getRecordDataIssues: WorkflowSettingRule = ({
             path: keyPath,
             hint: `Use a field name of ${flatObjectMetadata.nameSingular}, or the join column of a relation (such as companyId).`,
             suggestions: getClosestCandidates(key, [...writableKeys]),
+          },
+        ];
+      }
+
+      const joinColumnName = joinColumnNameByRelationName.get(key);
+
+      if (
+        isDefined(joinColumnName) &&
+        key in formattedRecord &&
+        !isRelationNestedOperation(keyValue) &&
+        !isStandaloneVariableString(keyValue)
+      ) {
+        return [
+          {
+            severity: 'error',
+            code: 'INVALID_SETTING_VALUE',
+            message: `Step "${stepLabel}" sets the relation "${key}" to a value that is not a link to a record, so the run fails.`,
+            stepId: step.id,
+            path: keyPath,
+            hint: `Replace "${key}" with "${joinColumnName}" set to the id of the related record.`,
           },
         ];
       }

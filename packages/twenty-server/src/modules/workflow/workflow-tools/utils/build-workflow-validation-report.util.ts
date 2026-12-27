@@ -3,7 +3,10 @@ import {
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
 
-type WorkflowValidationReportEntry = Omit<WorkflowValidationIssue, 'severity'>;
+type WorkflowValidationReportEntry = Omit<
+  WorkflowValidationIssue,
+  'severity' | 'userFriendlyMessage'
+>;
 
 export type WorkflowValidationReport = {
   issues: WorkflowValidationReportEntry[];
@@ -12,6 +15,7 @@ export type WorkflowValidationReport = {
 
 const toReportEntry = ({
   severity: _severity,
+  userFriendlyMessage: _userFriendlyMessage,
   ...entry
 }: WorkflowValidationIssue): WorkflowValidationReportEntry => entry;
 

@@ -65,6 +65,29 @@ export const buildInboxThreadStandardFlatFieldMetadatas = (
     }),
     isAuditLogged: false,
   },
+  avatar: {
+    ...createStandardFieldFlatMetadata({
+      ...args,
+      context: {
+        fieldName: 'avatar',
+        type: FieldMetadataType.AVATAR,
+        label: i18nLabel(
+          msg({ message: 'Avatar', context: 'fieldMetadata.label' }),
+        ),
+        description: i18nLabel(
+          msg({
+            message: 'Icon, emoji or image of the chat',
+            context: 'fieldMetadata.description',
+          }),
+        ),
+        icon: 'IconUserCircle',
+        isSystem: true,
+        isUIEditable: true,
+        isNullable: true,
+      },
+    }),
+    isAuditLogged: false,
+  },
   conversationType: {
     ...createStandardFieldFlatMetadata({
       ...args,

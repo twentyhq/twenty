@@ -78,7 +78,7 @@ export class MarketplaceResolver {
     @Args('universalIdentifier') universalIdentifier: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<MarketplaceAppDetailDTO> {
-    return this.marketplaceQueryService.findMarketplaceAppDetail({
+    const detail = await this.marketplaceQueryService.findMarketplaceAppDetail({
       universalIdentifier,
       shouldIncludeConnectListings: true,
       shouldIncludeMcpServerApplications: await this.isMcpServersEnabled(
@@ -87,6 +87,25 @@ export class MarketplaceResolver {
       shouldIncludeBillingPrices:
         this.applicationBillingPriceService.shouldShowApplicationPrices(),
     });
+
+    const billingPrices =
+      (await this.applicationBillingPriceService.findInstalledApplicationPrices(
+        {
+          workspaceId: workspace.id,
+          applicationUniversalIdentifier: detail.universalIdentifier,
+        },
+      )) ?? detail.billingPrices;
+
+    return {
+      ...detail,
+      billingPrices,
+      planPriceInclusions:
+        await this.applicationBillingPriceService.findPlanPriceInclusions({
+          workspaceId: workspace.id,
+          applicationUniversalIdentifier: detail.universalIdentifier,
+          billingPrices,
+        }),
+    };
   }
 
   private isMcpServersEnabled(workspaceId: string): Promise<boolean> {

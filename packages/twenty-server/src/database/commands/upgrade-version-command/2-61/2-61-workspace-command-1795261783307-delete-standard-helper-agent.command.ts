@@ -7,6 +7,7 @@ import { WorkspaceIteratorService } from 'src/database/commands/command-runners/
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -35,11 +36,11 @@ export class DeleteStandardHelperAgentCommand extends ProvisionedWorkspaceComman
   }: RunOnWorkspaceArgs): Promise<void> {
     const {
       flatAgentMaps,
-      flatRoleTargetByAgentIdMaps,
+      flatRoleTargetMaps,
       flatNavigationMenuItemMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatAgentMaps',
-      'flatRoleTargetByAgentIdMaps',
+      'flatRoleTargetMaps',
       'flatNavigationMenuItemMaps',
     ]);
 
@@ -55,7 +56,11 @@ export class DeleteStandardHelperAgentCommand extends ProvisionedWorkspaceComman
     }
 
     const roleTargetsToDelete = [
-      flatRoleTargetByAgentIdMaps[helperAgent.id],
+      findFlatRoleTargetFromForeignKey({
+        flatRoleTargetMaps,
+        targetMetadataForeignKey: 'agentId',
+        targetId: helperAgent.id,
+      }),
     ].filter(isDefined);
 
     const navigationMenuItemsToDelete = findManyFlatEntityByIdInFlatEntityMaps({

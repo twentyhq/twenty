@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
 
@@ -11,7 +12,6 @@ import { getCoreAgentRecordAccessLevels } from '@/object-core/agents/utils/getCo
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectDisabledOperations';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
@@ -19,7 +19,7 @@ type SidePanelCoreAgentRecordAccessSectionProps = {
   heading: string;
   Icon?: IconComponent;
   objectMetadataItem?: EnrichedObjectMetadataItem;
-  role: RoleWithPartialMembers | undefined;
+  role: RoleManifest | undefined;
   isReadOnly: boolean;
   onLevelChange: ({
     level,
@@ -46,7 +46,7 @@ export const SidePanelCoreAgentRecordAccessSection = ({
 
   const enabledLevels = getCoreAgentRecordAccessLevels({
     role,
-    objectMetadataId,
+    objectUniversalIdentifier: objectMetadataItem?.universalIdentifier,
     disabledOperations,
   });
 

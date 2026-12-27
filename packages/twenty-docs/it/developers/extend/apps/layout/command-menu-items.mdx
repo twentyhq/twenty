@@ -89,6 +89,10 @@ Rappresentano lo stato corrente della pagina:
 | `numberOfSelectedRecords`      | `number`         | Numero di record attualmente selezionati                                                                                         |
 | `isSelectAll`                  | `boolean`        | Indica se "seleziona tutto" è attivo                                                                                             |
 | `selectedRecords`              | `array`          | Gli oggetti dei record selezionati                                                                                               |
+| `currentRecord`                | `object \| null` | Il record quando ne viene selezionato o mostrato esattamente uno, altrimenti `null`                                              |
+| `currentRole`                  | `object`         | Il ruolo del membro, come `{ universalIdentifier, readableObjectUniversalIdentifiers, updatableObjectUniversalIdentifiers }`     |
+| `currentWorkspaceMember`       | `object`         | Il membro corrente dello spazio di lavoro, come `{ id }`                                                                         |
+| `device`                       | `string`         | `'MOBILE'` su uno schermo mobile, altrimenti `'DESKTOP'`                                                                         |
 | `favoriteRecordIds`            | `array`          | ID dei record aggiunti ai preferiti                                                                                              |
 | `objectPermissions`            | `object`         | Autorizzazioni per il tipo di oggetto corrente                                                                                   |
 | `targetObjectReadPermissions`  | `object`         | Autorizzazioni di lettura per l'oggetto di destinazione                                                                          |

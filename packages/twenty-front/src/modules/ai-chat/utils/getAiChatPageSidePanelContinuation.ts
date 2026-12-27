@@ -28,7 +28,10 @@ export const getAiChatPageSidePanelContinuation = ({
     isMobile ||
     !isAiModePath(previousPathname) ||
     isAiModePath(location.pathname) ||
-    isAiChatHandoffSkipped(location.state)
+    isAiChatHandoffSkipped(location.state) ||
+    isDefined(
+      getAiChatPageThreadId({ pathname: location.pathname, newAiChatThreadId }),
+    )
   ) {
     return { type: 'none' };
   }

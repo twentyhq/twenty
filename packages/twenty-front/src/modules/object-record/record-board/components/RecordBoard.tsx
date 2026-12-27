@@ -3,6 +3,7 @@ import { styled } from '@linaria/react';
 import { useContext, useRef } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { RecordIndexScrollRestoration } from '@/object-record/record-index/components/RecordIndexScrollRestoration';
 import { RecordBoardColumnWidthEffect } from '@/object-record/record-board/components/RecordBoardColumnWidthEffect';
 import { RecordBoardColumns } from '@/object-record/record-board/components/RecordBoardColumns';
 import { RecordBoardDragSelect } from '@/object-record/record-board/components/RecordBoardDragSelect';
@@ -67,6 +68,7 @@ export const RecordBoard = () => {
             </StyledContainer>
           </StyledBoardContentContainer>
         </StyledContainerContainer>
+        <RecordIndexScrollRestoration />
       </ScrollWrapper>
     </>
   );

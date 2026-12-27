@@ -849,10 +849,12 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
       {
         "builtHandlerChecksum": "[default-checksum]",
         "builtHandlerPath": "src/logic-functions/on-post-card-created.function.mjs",
-        "databaseEventTriggerSettings": {
-          "eventName": "postCard.created",
-        },
         "description": "Triggered when a new post card is created",
+        "eventTriggerSettings": {
+          "action": "created",
+          "objectUniversalIdentifier": "54b589ca-eeed-4950-a176-358418b85c05",
+          "on": "recordEvent",
+        },
         "handlerName": "default.config.handler",
         "name": "on-post-card-created",
         "sourceHandlerPath": "src/logic-functions/on-post-card-created.function.ts",

@@ -45,6 +45,10 @@ const FLAT_ROLE_ROWS_REQUIREMENT = {
     columns: ['id', 'universalIdentifier'],
     groupBy: ['roleId'],
   },
+  roleApplication: {
+    columns: ['id', 'universalIdentifier'],
+    groupBy: ['roleId'],
+  },
 } as const;
 
 @Injectable()
@@ -68,6 +72,7 @@ export class WorkspaceFlatRoleMapCacheService extends MetadataFlatEntityMapsCach
       rowLevelPermissionPredicateGroup: rowLevelPermissionPredicateGroups,
       agentChatChannelRole: inboxChannelRoles,
       rowLevelPermissionRule: rowLevelPermissionRules,
+      roleApplication: roleApplications,
     } = rows;
 
     const applicationIdToUniversalIdentifierMap =
@@ -93,6 +98,7 @@ export class WorkspaceFlatRoleMapCacheService extends MetadataFlatEntityMapsCach
             inboxChannelRoles.byRoleId.get(roleEntity.id) || [],
           rowLevelPermissionRules:
             rowLevelPermissionRules.byRoleId.get(roleEntity.id) || [],
+          roleApplications: roleApplications.byRoleId.get(roleEntity.id) || [],
         },
         applicationIdToUniversalIdentifierMap,
       });

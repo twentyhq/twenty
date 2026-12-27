@@ -62,6 +62,8 @@ import { type FlatPageLayoutMaps } from 'src/engine/metadata-modules/flat-page-l
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 import { type FlatPermissionFlagMaps } from 'src/engine/metadata-modules/flat-permission-flag/types/flat-permission-flag-maps.type';
 import { type FlatPermissionFlag } from 'src/engine/metadata-modules/flat-permission-flag/types/flat-permission-flag.type';
+import { type FlatRoleApplicationMaps } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application-maps.type';
+import { type FlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application.type';
 import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRoleTargetMaps } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target-maps.type';
@@ -136,6 +138,7 @@ import { type UniversalFlatPageLayoutFilterBinding } from 'src/engine/workspace-
 import { type UniversalFlatPageLayoutWidget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-widget.type';
 import { type UniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout.type';
 import { type UniversalFlatPermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-permission-flag.type';
+import { type UniversalFlatRoleApplication } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-application.type';
 import { type UniversalFlatRolePermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-permission-flag.type';
 import { type UniversalFlatRoleTarget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-target.type';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
@@ -337,6 +340,14 @@ import {
   type UniversalDeletePermissionFlagAction,
   type UniversalUpdatePermissionFlagAction,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/permission-flag/types/workspace-migration-permission-flag-action.type';
+import {
+  type FlatCreateRoleApplicationAction,
+  type FlatDeleteRoleApplicationAction,
+  type FlatUpdateRoleApplicationAction,
+  type UniversalCreateRoleApplicationAction,
+  type UniversalDeleteRoleApplicationAction,
+  type UniversalUpdateRoleApplicationAction,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/role-application/types/workspace-migration-role-application-action.type';
 import {
   type FlatCreateRolePermissionFlagAction,
   type FlatDeleteRolePermissionFlagAction,
@@ -843,6 +854,22 @@ export type AllFlatEntityTypesByMetadataName = {
     flatEntity: FlatRolePermissionFlag;
     universalFlatEntity: UniversalFlatRolePermissionFlag;
     entity: MetadataEntity<'rolePermissionFlag'>;
+  };
+  roleApplication: {
+    flatEntityMaps: FlatRoleApplicationMaps;
+    universalActions: {
+      create: UniversalCreateRoleApplicationAction;
+      update: UniversalUpdateRoleApplicationAction;
+      delete: UniversalDeleteRoleApplicationAction;
+    };
+    flatActions: {
+      create: FlatCreateRoleApplicationAction;
+      update: FlatUpdateRoleApplicationAction;
+      delete: FlatDeleteRoleApplicationAction;
+    };
+    flatEntity: FlatRoleApplication;
+    universalFlatEntity: UniversalFlatRoleApplication;
+    entity: MetadataEntity<'roleApplication'>;
   };
   permissionFlag: {
     flatEntityMaps: FlatPermissionFlagMaps;

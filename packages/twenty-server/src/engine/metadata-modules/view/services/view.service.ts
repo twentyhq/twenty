@@ -10,6 +10,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
+import { resolveActiveFlatEntities } from 'src/engine/metadata-modules/overrides/utils/resolve-active-flat-entities.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { fromCreateViewInputToFlatViewToCreate } from 'src/engine/metadata-modules/flat-view/utils/from-create-view-input-to-flat-view-to-create.util';
@@ -38,10 +39,10 @@ import {
   ViewExceptionMessageKey,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { fromFlatViewToViewDto } from 'src/engine/metadata-modules/view/utils/from-flat-view-to-view-dto.util';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { dispatchIsActiveUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-is-active-update-to-authored-override.util';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class ViewService {
@@ -49,6 +50,7 @@ export class ViewService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async createOne({
@@ -173,18 +175,22 @@ export class ViewService {
       },
     );
 
-    const { flatViewToUpdate, flatViewGroupsToDelete, flatViewGroupsToCreate } =
-      fromUpdateViewInputToFlatViewToUpdateOrThrow({
-        updateViewInput,
-        flatViewMaps: existingFlatViewMaps,
-        flatViewGroupMaps: existingFlatViewGroupMaps,
-        flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
-        flatFieldMetadataOptionMaps: existingFlatFieldMetadataOptionMaps,
-        callerApplicationUniversalIdentifier:
-          workspaceCustomFlatApplication.universalIdentifier,
-        workspaceCustomApplicationUniversalIdentifier:
-          workspaceCustomFlatApplication.universalIdentifier,
-      });
+    const {
+      flatViewToUpdate,
+      flatViewGroupsToDelete,
+      flatViewGroupsToCreate,
+      flatViewGroupsToUpdate,
+    } = fromUpdateViewInputToFlatViewToUpdateOrThrow({
+      updateViewInput,
+      flatViewMaps: existingFlatViewMaps,
+      flatViewGroupMaps: existingFlatViewGroupMaps,
+      flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps: existingFlatFieldMetadataOptionMaps,
+      callerApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+    });
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -198,7 +204,7 @@ export class ViewService {
             viewGroup: {
               flatEntityToCreate: flatViewGroupsToCreate,
               flatEntityToDelete: flatViewGroupsToDelete,
-              flatEntityToUpdate: [],
+              flatEntityToUpdate: flatViewGroupsToUpdate,
             },
           },
           workspaceId,
@@ -349,17 +355,10 @@ export class ViewService {
     objectMetadataId?: string;
     viewTypes?: ViewType[];
   }): Promise<FlatView[]> {
-    const { flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatViewMaps'],
-        },
-      );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
 
-    return Object.values(flatViewMaps.byUniversalIdentifier)
-      .filter(isDefined)
-      .filter((flatView) => flatView.workspaceId === workspaceId)
+    return [...visibleFlatViewById.values()]
       .filter(
         (flatView) =>
           !objectMetadataId || flatView.objectMetadataId === objectMetadataId,
@@ -369,9 +368,6 @@ export class ViewService {
           !viewTypes ||
           viewTypes.length === 0 ||
           viewTypes.includes(flatView.type),
-      )
-      .filter((flatView) =>
-        isPrivatableEntityVisibleToCaller({ privatableEntity: flatView }),
       )
       .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
   }
@@ -452,34 +448,52 @@ export class ViewService {
     return flatViews.map((flatView) => {
       const viewDto = fromFlatViewToViewDto(flatView);
 
-      viewDto.viewFields = findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: flatView.viewFieldIds,
-        flatEntityMaps: flatViewFieldMaps,
+      viewDto.viewFields = resolveActiveFlatEntities({
+        metadataName: 'viewField',
+        flatEntities: findManyFlatEntityByIdInFlatEntityMaps({
+          flatEntityIds: flatView.viewFieldIds,
+          flatEntityMaps: flatViewFieldMaps,
+        }),
       }).map(fromFlatViewFieldToViewFieldDto);
 
-      viewDto.viewFieldGroups = findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: flatView.viewFieldGroupIds,
-        flatEntityMaps: flatViewFieldGroupMaps,
+      viewDto.viewFieldGroups = resolveActiveFlatEntities({
+        metadataName: 'viewFieldGroup',
+        flatEntities: findManyFlatEntityByIdInFlatEntityMaps({
+          flatEntityIds: flatView.viewFieldGroupIds,
+          flatEntityMaps: flatViewFieldGroupMaps,
+        }),
       }).map(fromFlatViewFieldGroupToViewFieldGroupDto);
 
-      viewDto.viewFilters = findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: flatView.viewFilterIds,
-        flatEntityMaps: flatViewFilterMaps,
+      viewDto.viewFilters = resolveActiveFlatEntities({
+        metadataName: 'viewFilter',
+        flatEntities: findManyFlatEntityByIdInFlatEntityMaps({
+          flatEntityIds: flatView.viewFilterIds,
+          flatEntityMaps: flatViewFilterMaps,
+        }),
       }).map(fromFlatViewFilterToViewFilterDto);
 
-      viewDto.viewFilterGroups = findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: flatView.viewFilterGroupIds,
-        flatEntityMaps: flatViewFilterGroupMaps,
+      viewDto.viewFilterGroups = resolveActiveFlatEntities({
+        metadataName: 'viewFilterGroup',
+        flatEntities: findManyFlatEntityByIdInFlatEntityMaps({
+          flatEntityIds: flatView.viewFilterGroupIds,
+          flatEntityMaps: flatViewFilterGroupMaps,
+        }),
       }).map(fromFlatViewFilterGroupToViewFilterGroupDto);
 
-      viewDto.viewSorts = findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: flatView.viewSortIds,
-        flatEntityMaps: flatViewSortMaps,
+      viewDto.viewSorts = resolveActiveFlatEntities({
+        metadataName: 'viewSort',
+        flatEntities: findManyFlatEntityByIdInFlatEntityMaps({
+          flatEntityIds: flatView.viewSortIds,
+          flatEntityMaps: flatViewSortMaps,
+        }),
       }).map(fromFlatViewSortToViewSortDto);
 
-      viewDto.viewGroups = findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds: flatView.viewGroupIds,
-        flatEntityMaps: flatViewGroupMaps,
+      viewDto.viewGroups = resolveActiveFlatEntities({
+        metadataName: 'viewGroup',
+        flatEntities: findManyFlatEntityByIdInFlatEntityMaps({
+          flatEntityIds: flatView.viewGroupIds,
+          flatEntityMaps: flatViewGroupMaps,
+        }),
       }).map(fromFlatViewGroupToViewGroupDto);
 
       return viewDto;
@@ -576,6 +590,7 @@ export class ViewService {
     return this.getViewVisibleToCallerOrThrow({
       view: await this.findById(id, workspaceId),
       viewId: id,
+      workspaceId,
     });
   }
 
@@ -589,20 +604,26 @@ export class ViewService {
     return this.getViewVisibleToCallerOrThrow({
       view: await this.findByIdWithRelations(id, workspaceId),
       viewId: id,
+      workspaceId,
     });
   }
 
-  private getViewVisibleToCallerOrThrow({
+  private async getViewVisibleToCallerOrThrow({
     view,
     viewId,
+    workspaceId,
   }: {
     view: ViewDTO | null;
     viewId: string;
-  }): ViewDTO {
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({ privatableEntity: view })
-    ) {
+    workspaceId: string;
+  }): Promise<ViewDTO> {
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'view',
+      });
+
+    if (!isDefined(view) || !isVisibleToCaller(view)) {
       throw new ViewException(
         generateViewExceptionMessage(
           ViewExceptionMessageKey.VIEW_NOT_FOUND,

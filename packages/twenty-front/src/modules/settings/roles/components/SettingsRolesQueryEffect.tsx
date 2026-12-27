@@ -1,4 +1,3 @@
-import { settingsPermissionFlagDefinitionsState } from '@/settings/roles/states/settingsPermissionFlagDefinitionsState';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { settingsRoleIdsState } from '@/settings/roles/states/settingsRoleIdsState';
 import { settingsRolesIsLoadingState } from '@/settings/roles/states/settingsRolesIsLoadingState';
@@ -18,10 +17,6 @@ export const SettingsRolesQueryEffect = () => {
 
   const setSettingsRolesIsLoading = useSetAtomState(
     settingsRolesIsLoadingState,
-  );
-
-  const setSettingsPermissionFlagDefinitions = useSetAtomState(
-    settingsPermissionFlagDefinitionsState,
   );
 
   const store = useStore();
@@ -52,16 +47,9 @@ export const SettingsRolesQueryEffect = () => {
         return;
       }
 
-      setSettingsPermissionFlagDefinitions(data.getPermissionFlags);
       populateRoles(data.getRoles);
     }
-  }, [
-    data,
-    loading,
-    populateRoles,
-    setSettingsPermissionFlagDefinitions,
-    setSettingsRolesIsLoading,
-  ]);
+  }, [data, loading, populateRoles, setSettingsRolesIsLoading]);
 
   return null;
 };

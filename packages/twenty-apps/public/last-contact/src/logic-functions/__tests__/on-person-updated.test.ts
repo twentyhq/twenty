@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { queryMock, mutationMock } = vi.hoisted(() => ({
@@ -66,9 +67,15 @@ const updatedCompanyIds = () =>
 describe('on-person-updated definition', () => {
   it('should batch companyId updates', () => {
     expect(onPersonUpdated.success).toBe(true);
-    expect(onPersonUpdated.config.databaseEventTriggerSettings).toEqual({
-      eventName: 'person.updated',
-      updatedFields: ['companyId'],
+    expect(onPersonUpdated.config.eventTriggerSettings).toEqual({
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
+      action: 'updated',
+      watchedFieldUniversalIdentifiers: [
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.company
+          .universalIdentifier,
+      ],
       batchMode: true,
     });
   });

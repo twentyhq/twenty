@@ -11,7 +11,7 @@ import { isMatchingPathname } from '~/utils/isMatchingPathname';
 type PreviousRecordEntry = {
   recordId: string;
   href: string;
-  historyDelta: number;
+  historyOffsetFromCurrentEntry: number;
 };
 
 export const getPreviousSecondPaneRecordEntries = (
@@ -62,7 +62,7 @@ export const getPreviousSecondPaneRecordEntries = (
       previousRecordEntries.push({
         recordId,
         href: createPath(entry),
-        historyDelta: entryIndex - currentEntryIndex,
+        historyOffsetFromCurrentEntry: entryIndex - currentEntryIndex,
       });
     }
   }

@@ -98,7 +98,7 @@ export const getRecordFilterFieldIssue = ({
     return {
       code: 'FIELD_NOT_FOUND',
       message: isDefined(fieldIdOfSameName)
-        ? `"${fieldMetadataId}" is a field name, but fieldMetadataId takes the id of a ${flatObjectMetadata.nameSingular} field.`
+        ? `"${fieldMetadataId}" is a field name of ${flatObjectMetadata.nameSingular}, but fieldMetadataId takes the field's id.`
         : `field "${fieldMetadataId}" is not a field of ${flatObjectMetadata.nameSingular}.`,
       settingKey: 'fieldMetadataId',
       suggestions: isDefined(fieldIdOfSameName)

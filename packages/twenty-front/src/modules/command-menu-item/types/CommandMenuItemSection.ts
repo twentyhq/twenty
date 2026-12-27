@@ -7,6 +7,7 @@ export type CommandMenuItemSection =
   | 'SETTINGS'
   | 'CREATE_RECORD'
   | 'DEVELOPER'
+  | 'INBOX'
   | 'ASK_AI'
   | 'SEARCH'
   | 'FALLBACK';

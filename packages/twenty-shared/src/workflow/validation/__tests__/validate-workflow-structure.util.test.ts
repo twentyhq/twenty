@@ -1,6 +1,7 @@
 import { StepLogicalOperator } from '@/types/StepFilters';
 import { WorkflowActionType } from '@/workflow/types/WorkflowActionType';
 import { isWorkflowValidationIssueBlockingActivation } from '@/workflow/validation/utils/is-workflow-validation-issue-blocking-activation.util';
+import { isWorkflowValidationIssueBlockingSave } from '@/workflow/validation/utils/is-workflow-validation-issue-blocking-save.util';
 import {
   type ValidatableWorkflow,
   type ValidatableWorkflowStep,
@@ -265,6 +266,64 @@ describe('validateWorkflowStructure', () => {
           stepId: INNER_ID,
         }),
       ]);
+    });
+  });
+
+  it('should report every issue that blocks a save, and nothing else, at the save level', () => {
+    const workflow = buildManualWorkflow([
+      {
+        id: FILTER_ID,
+        name: 'Filter',
+        type: WorkflowActionType.FILTER,
+        nextStepIds: [HTTP_ID],
+        settings: {
+          input: {
+            values: [
+              '{{.}}',
+              '{{unknown.name}}',
+              `{{${HTTP_ID}.name}}`,
+              `{{${FILTER_ID}.naem}}`,
+            ],
+            stepFilters: [
+              { stepOutputKey: 'name' },
+              {
+                stepOutputKey: '{{trigger.amount}}',
+                compositeFieldSubFieldName: 'amountMicros',
+              },
+              {
+                type: 'TEXT',
+                operand: 'IS_AFTER',
+                stepOutputKey: '{{trigger.name}}',
+              },
+            ],
+          },
+          outputSchema: {
+            name: { isLeaf: true, type: 'string', label: 'name', value: '' },
+          },
+        },
+      },
+      buildStep({ id: HTTP_ID, name: 'Next', nextStepIds: ['missing'] }),
+    ]);
+    const { errors } = validateWorkflowStructure(workflow);
+
+    expect(errors.map(({ code }) => code)).toEqual(
+      expect.arrayContaining([
+        'DANGLING_REFERENCE',
+        'STEP_FILTER_NOT_A_VARIABLE',
+        'STEP_FILTER_OPERAND_NOT_SUPPORTED',
+        'STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE',
+        'VARIABLE_INVALID_PATH',
+        'VARIABLE_NOT_UPSTREAM',
+        'VARIABLE_PATH_NOT_FOUND',
+        'VARIABLE_UNKNOWN_STEP',
+      ]),
+    );
+    expect(
+      validateWorkflowStructure(workflow, { blockingLevel: 'SAVE' }),
+    ).toEqual({
+      valid: false,
+      errors: errors.filter(isWorkflowValidationIssueBlockingSave),
+      warnings: [],
     });
   });
 });

@@ -1,4 +1,7 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  PermissionFlagType,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 
 import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -48,7 +51,8 @@ export const validateRoleUpdateDoesNotLockOutActorOrThrow = ({
 
   const hasExplicitRolesPermissionFlag = flatRoleHasPermissionFlag({
     flatRole,
-    permissionFlag: PermissionFlagType.ROLES,
+    permissionFlagUniversalIdentifier:
+      SystemPermissionFlag[PermissionFlagType.ROLES],
     flatRolePermissionFlagMaps,
   });
 

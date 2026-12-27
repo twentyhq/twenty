@@ -15,9 +15,9 @@ import {
 import { Avatar, Tag } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { useApplicationNamesByUniversalIdentifier } from '@/applications/hooks/useApplicationNamesByUniversalIdentifier';
 import { AiChatApprovalInlinePreviousValue } from '@/ai-chat/tool-calls/components/AiChatApprovalInlinePreviousValue';
-import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
-import { getCurrencyPrefix } from '@/localization/utils/getCurrencyPrefix';
+import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
@@ -120,7 +120,8 @@ export const AiChatToolCallApprovalApplicationDetails = ({
 }: AiChatToolCallApprovalApplicationDetailsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { formatNumber } = useNumberFormat();
+  const { formatApplicationBillingPriceAmount } =
+    useFormatApplicationBillingPriceAmount();
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const {
@@ -143,8 +144,11 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     variable,
   } = application;
 
+  const applicationNamesByUniversalIdentifier =
+    useApplicationNamesByUniversalIdentifier();
+
   const permissionItems = useMemo(() => {
-    if (action !== 'install') {
+    if (action !== 'install' && action !== 'approvePermissions') {
       return [];
     }
 
@@ -159,25 +163,28 @@ export const AiChatToolCallApprovalApplicationDetails = ({
       ]),
     ]);
 
+    const rolePermissionItems = isDefined(role)
+      ? buildPermissionSummaryFromRoleManifest({
+          defaultRole: role,
+          objectLabelsByUniversalIdentifier,
+          applicationNamesByUniversalIdentifier,
+          appObjectUniversalIdentifiers: new Set(
+            objects.map(({ universalIdentifier }) => universalIdentifier),
+          ),
+        })
+      : [];
+
+    if (action === 'approvePermissions') {
+      return rolePermissionItems;
+    }
+
     return [
       ...buildApplicationBillingSummary({
         billsCredits,
         billingPrices,
-        formatAmount: ({ amountCents, currency }) =>
-          `${getCurrencyPrefix(currency)}${formatNumber(amountCents / 100, {
-            decimals: 2,
-            minimumDecimals: 2,
-          })}`,
+        formatAmount: formatApplicationBillingPriceAmount,
       }),
-      ...(isDefined(role)
-        ? buildPermissionSummaryFromRoleManifest({
-            defaultRole: role,
-            objectLabelsByUniversalIdentifier,
-            appObjectUniversalIdentifiers: new Set(
-              objects.map(({ universalIdentifier }) => universalIdentifier),
-            ),
-          })
-        : []),
+      ...rolePermissionItems,
       ...buildApplicationCapabilitySummary(requestedCapabilities),
       ...buildApplicationIframeMediaPermissionSummary(
         requestedIframeMediaPermissions,
@@ -188,11 +195,12 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     role,
     objects,
     objectMetadataItems,
+    applicationNamesByUniversalIdentifier,
     requestedCapabilities,
     requestedIframeMediaPermissions,
     billsCredits,
     billingPrices,
-    formatNumber,
+    formatApplicationBillingPriceAmount,
   ]);
 
   const getVariableHint = ({
@@ -247,15 +255,21 @@ export const AiChatToolCallApprovalApplicationDetails = ({
         </StyledHeaderText>
       </StyledHeader>
 
-      {action === 'install' && isNonEmptyArray(permissionItems) && (
+      {isNonEmptyArray(permissionItems) && (
         <StyledSection>
-          <StyledSectionTitle>{t`${name} will be able to`}</StyledSectionTitle>
+          <StyledSectionTitle>
+            {action === 'approvePermissions'
+              ? t`${name} also asks to`
+              : t`${name} will be able to`}
+          </StyledSectionTitle>
           {permissionItems.map((item) => (
             <StyledRow key={item.label}>
               <StyledRowIcon>
                 <item.Icon size={theme.icon.size.md} aria-hidden />
               </StyledRowIcon>
-              {item.label}
+              {isDefined(item.details)
+                ? `${item.label} · ${item.details.items.join(', ')}`
+                : item.label}
             </StyledRow>
           ))}
         </StyledSection>

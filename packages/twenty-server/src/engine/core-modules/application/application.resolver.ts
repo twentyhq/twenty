@@ -21,7 +21,7 @@ import { type ApplicationEntity } from 'src/engine/core-modules/application/appl
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { buildApplicationLogoUrl } from 'src/engine/core-modules/application/utils/build-application-logo-url.util';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { ForbiddenError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
@@ -40,7 +40,6 @@ import { SettingsMenuItemDTO } from 'src/engine/metadata-modules/settings-menu-i
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
@@ -264,7 +263,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -274,14 +273,10 @@ export class ApplicationResolver {
       return [];
     }
 
-    const agents = await context.loaders.agentsByApplicationIdLoader.load({
+    return context.loaders.agentsByApplicationIdLoader.load({
       workspaceId,
       applicationId: application.id,
     });
-
-    return agents.filter((agent) =>
-      isPrivatableEntityVisibleToCaller({ privatableEntity: agent }),
-    );
   }
 
   @ResolveField(() => [FrontComponentDTO])
@@ -295,7 +290,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -322,7 +317,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -349,7 +344,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -376,7 +371,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -403,7 +398,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -433,7 +428,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ): Promise<ApplicationContentDTO | null> {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',
@@ -460,7 +455,7 @@ export class ApplicationResolver {
     callingApplication: FlatApplication | undefined,
   ) {
     if (
-      !canCallerReachApplication({
+      !isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'manage',

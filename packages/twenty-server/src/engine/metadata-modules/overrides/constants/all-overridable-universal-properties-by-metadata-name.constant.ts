@@ -87,6 +87,9 @@ export const ALL_OVERRIDABLE_UNIVERSAL_PROPERTIES_BY_METADATA_NAME: Record<
   rolePermissionFlag: getOverridableUniversalProperties(
     ALL_METADATA_NAME.rolePermissionFlag,
   ),
+  roleApplication: getOverridableUniversalProperties(
+    ALL_METADATA_NAME.roleApplication,
+  ),
   permissionFlag: getOverridableUniversalProperties(
     ALL_METADATA_NAME.permissionFlag,
   ),

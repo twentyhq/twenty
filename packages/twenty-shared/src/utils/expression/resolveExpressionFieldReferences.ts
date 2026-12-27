@@ -70,15 +70,33 @@ const toFieldNode = ({
 export const resolveExpressionFieldReferences = ({
   node,
   fields,
+  recordVariableName,
 }: {
   node: ExpressionNode;
   fields: ExpressionFieldDescriptor[];
+  recordVariableName?: string;
 }): ExpressionNode => {
   const resolve = (childNode: ExpressionNode) =>
-    resolveExpressionFieldReferences({ node: childNode, fields });
+    resolveExpressionFieldReferences({
+      node: childNode,
+      fields,
+      recordVariableName,
+    });
 
   switch (node.type) {
     case 'VARIABLE':
+      if (isDefined(recordVariableName)) {
+        const [variableName, ...fieldPath] = node.path.split('.');
+        const fieldNode =
+          variableName === recordVariableName
+            ? toFieldNode({ path: fieldPath.join('.'), fields })
+            : undefined;
+
+        return isDefined(fieldNode)
+          ? { ...fieldNode, record: recordVariableName }
+          : node;
+      }
+
       return node.path === EXPRESSION_NOW_VARIABLE_NAME
         ? node
         : (toFieldNode({ path: node.path, fields }) ?? node);

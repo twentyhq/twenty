@@ -6,16 +6,14 @@ import {
 } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
-
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
-import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { BillingGraphqlApiExceptionFilter } from 'src/engine/core-modules/billing/filters/billing-graphql-api-exception.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { UsageLimitGraphqlApiExceptionFilter } from 'src/engine/core-modules/usage-limit/filters/usage-limit-graphql-api-exception.filter';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
-import { AuthApiKey } from 'src/engine/decorators/auth/auth-api-key.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
@@ -25,6 +23,7 @@ import { GenerateResultDTO } from 'src/engine/metadata-modules/ai/ai-agent-execu
 import { RunAgentInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/run-agent.input';
 import { RunAgentResultDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/run-agent-result.dto';
 import { StopGenerateInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/stop-generate.input';
+import { AGENT_RUN_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-run-access-policy.constant';
 import { AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import { AiGenerateService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/ai-generate.service';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
@@ -32,22 +31,7 @@ import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
-@UseGuards(
-  AccessPolicyGuard({
-    authPrincipals: {
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: true,
-    },
-    requiredPermissionFlags: [PermissionFlagType.AI],
-  }),
-)
+@UseGuards(AccessPolicyGuard(AGENT_RUN_ACCESS_POLICY))
 @UseInterceptors(AiGraphqlApiExceptionInterceptor)
 @UseFilters(
   UsageLimitGraphqlApiExceptionFilter,
@@ -71,7 +55,7 @@ export class AgentRunResolver {
     userWorkspaceId: string | undefined,
     @AuthApplication({ allowUndefined: true })
     callerApplication: FlatApplication | undefined,
-    @AuthApiKey() callerApiKey: FlatApiKey | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthWorkspaceMemberId()
     workspaceMemberId: string | undefined,
   ): Promise<RunAgentResultDTO> {
@@ -80,7 +64,7 @@ export class AgentRunResolver {
       requestUserWorkspaceId: userWorkspaceId ?? null,
       requestWorkspaceMemberId: workspaceMemberId ?? null,
       callerApplication,
-      callerApiKey,
+      authContext,
       input,
     });
   }
@@ -93,7 +77,7 @@ export class AgentRunResolver {
     userWorkspaceId: string | undefined,
     @AuthApplication({ allowUndefined: true })
     callerApplication: FlatApplication | undefined,
-    @AuthApiKey() callerApiKey: FlatApiKey | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthWorkspaceMemberId()
     workspaceMemberId: string | undefined,
   ): Promise<GenerateResultDTO> {
@@ -102,7 +86,7 @@ export class AgentRunResolver {
       requestUserWorkspaceId: userWorkspaceId ?? null,
       requestWorkspaceMemberId: workspaceMemberId ?? null,
       callerApplication,
-      callerApiKey,
+      authContext,
       input,
     });
   }

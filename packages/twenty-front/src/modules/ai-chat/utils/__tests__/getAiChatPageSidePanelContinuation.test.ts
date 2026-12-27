@@ -13,3 +13,15 @@ it('keeps the chat closed when returning to the Inbox list from a split view', (
     }),
   ).toEqual({ type: 'none' });
 });
+
+it('keeps the draft out of the side panel when opening the created thread', () => {
+  expect(
+    getAiChatPageSidePanelContinuation({
+      previousPathname: '/inbox/new',
+      location: { pathname: `/object/inboxThread/${threadId}`, state: null },
+      isMobile: false,
+      newAiChatThreadId: 'draft',
+      isNewAiChatThreadReplySending: true,
+    }),
+  ).toEqual({ type: 'none' });
+});

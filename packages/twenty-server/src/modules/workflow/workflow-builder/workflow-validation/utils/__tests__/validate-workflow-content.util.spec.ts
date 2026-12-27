@@ -150,16 +150,39 @@ describe('validateWorkflowContent', () => {
       { eventName: 'company.renamed' },
       ['INVALID_SETTING_VALUE'],
     ],
-    [WorkflowActionType.WAIT_FOR_EVENT, { eventName: 'company.updated' }, []],
+    [WorkflowActionType.WAIT_FOR_EVENT, { eventName: 'note.updated' }, []],
   ])('runs the rules of a %s step: %j', async (type, input, expectedCodes) => {
     expect(await getCodes({ steps: [buildStep(type, input)] })).toEqual(
       expectedCodes,
     );
   });
 
+  it('reports only the issues that block a save at the save level', async () => {
+    const issues = await validateWorkflowContent({
+      trigger: manualTrigger,
+      steps: [
+        buildStep(WorkflowActionType.UPDATE_RECORD, {
+          objectName: 'note',
+          objectRecordId: '{{trigger.id}}',
+          objectRecord: { body: 'plain text' },
+          fieldsToUpdate: [],
+        }),
+      ],
+      context,
+      blockingLevel: 'SAVE',
+    });
+
+    expect(issues.map(({ code }) => code)).toEqual(['INVALID_RICH_TEXT_FIELD']);
+  });
+
   it('reports only the schema problem of a step whose configuration does not parse', async () => {
     const codes = await getCodes({
-      steps: [buildStep(WorkflowActionType.CREATE_RECORD, { objectName: 1 })],
+      steps: [
+        buildStep(WorkflowActionType.CREATE_RECORD, {
+          objectName: 'ghost',
+          objectRecord: 'not a record',
+        }),
+      ],
     });
 
     expect([...new Set(codes)]).toEqual(['INVALID_STEP_PARAMS']);

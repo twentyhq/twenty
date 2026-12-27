@@ -1,4 +1,5 @@
 import type DataLoader from 'dataloader';
+import { type ApplicationBilling } from 'twenty-shared/application';
 
 import { type FieldMetadataConnectionLoaderPayload } from 'src/engine/dataloaders/factories/field-metadata-connection-loader.factory';
 import { type IndexMetadataConnectionLoaderPayload } from 'src/engine/dataloaders/factories/index-metadata-connection-loader.factory';
@@ -6,6 +7,7 @@ import {
   type AgentsByRoleIdLoaderPayload,
   type FlatEntitiesByApplicationIdLoaderPayload,
   type ApiKeysByRoleIdLoaderPayload,
+  type ApplicationRegistrationBillingLoaderPayload,
   type ApplicationRegistrationConfigurationIssuesLoaderPayload,
   type ApplicationRegistrationInstallCountLoaderPayload,
   type ApplicationTranslationCatalogLoaderPayload,
@@ -175,6 +177,16 @@ export interface IDataloaders {
   applicationRegistrationInstallCountLoader: DataLoader<
     ApplicationRegistrationInstallCountLoaderPayload,
     number
+  >;
+
+  applicationRegistrationBillingLoader: DataLoader<
+    ApplicationRegistrationBillingLoaderPayload,
+    ApplicationBilling | null
+  >;
+
+  applicationRegistrationInstalledBillingOperationNamesLoader: DataLoader<
+    ApplicationRegistrationBillingLoaderPayload,
+    string[]
   >;
 
   applicationAuthorIdentifiersLoader: DataLoader<

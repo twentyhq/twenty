@@ -1,0 +1,2 @@
+export const CONDITIONAL_EVALUATION_CURRENT_RECORD_VARIABLE_NAME =
+  'currentRecord';

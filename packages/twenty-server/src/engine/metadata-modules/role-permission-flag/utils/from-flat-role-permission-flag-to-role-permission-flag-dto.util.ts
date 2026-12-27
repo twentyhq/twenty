@@ -27,6 +27,7 @@ export const fromFlatRolePermissionFlagToRolePermissionFlagDto = (
   return {
     id: flatRolePermissionFlag.id,
     roleId: flatRolePermissionFlag.roleId,
+    permissionFlagUniversalIdentifier: permissionFlag.universalIdentifier,
     flag: permissionFlag.key,
   };
 };

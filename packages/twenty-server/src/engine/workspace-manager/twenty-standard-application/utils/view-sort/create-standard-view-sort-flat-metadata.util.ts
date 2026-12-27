@@ -81,5 +81,8 @@ export const createStandardViewSortFlatMetadata = <
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
+    isActive: true,
+    overrides: null,
+    universalOverrides: null,
   };
 };

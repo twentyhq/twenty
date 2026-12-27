@@ -27,18 +27,18 @@ export const SidePanelCoreAgentDataAccessPage = () => {
   const handleLevelChange = ({
     level,
     isEnabled,
-    objectMetadataId,
+    objectUniversalIdentifier,
   }: {
     level: CoreAgentRecordAccessLevel;
     isEnabled: boolean;
-    objectMetadataId?: string;
+    objectUniversalIdentifier?: string;
   }) =>
     updateRole((currentRole) =>
       getRoleWithCoreAgentRecordAccessLevel({
         role: currentRole,
         level,
         isEnabled,
-        objectMetadataId,
+        objectUniversalIdentifier,
       }),
     );
 
@@ -103,7 +103,8 @@ export const SidePanelCoreAgentDataAccessPage = () => {
               handleLevelChange({
                 level,
                 isEnabled,
-                objectMetadataId: objectMetadataItem.id,
+                objectUniversalIdentifier:
+                  objectMetadataItem.universalIdentifier,
               })
             }
           />

@@ -29,6 +29,7 @@ import { GoogleApiScopesService } from 'src/engine/core-modules/auth/services/go
 import { GoogleApisServiceAvailabilityService } from 'src/engine/core-modules/auth/services/google-apis-service-availability.service';
 import { GoogleAPIsService } from 'src/engine/core-modules/auth/services/google-apis.service';
 import { MicrosoftAPIsService } from 'src/engine/core-modules/auth/services/microsoft-apis.service';
+import { PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
 import { ResetPasswordService } from 'src/engine/core-modules/auth/services/reset-password.service';
 import { SignInUpService } from 'src/engine/core-modules/auth/services/sign-in-up.service';
 import { UpdateConnectedAccountOnReconnectService } from 'src/engine/core-modules/auth/services/update-connected-account-on-reconnect.service';
@@ -154,6 +155,7 @@ import { AuthService } from './services/auth.service';
     GoogleApisServiceAvailabilityService,
     MicrosoftAPIsService,
     ResetPasswordService,
+    PasswordSignInThrottlerService,
     // TODO: move these calendar, message and connected account services to business modules once they can hold controllers
     CreateMessageChannelService,
     CreateCalendarChannelService,

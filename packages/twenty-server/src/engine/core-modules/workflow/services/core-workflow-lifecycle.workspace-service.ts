@@ -604,6 +604,8 @@ export class CoreWorkflowLifecycleWorkspaceService {
           isPinned: trigger.settings.isPinned,
           availabilityType,
           availabilityObjectMetadataId,
+          conditionalAvailability:
+            trigger.settings.conditionalAvailability ?? null,
         },
         workspaceId,
       );

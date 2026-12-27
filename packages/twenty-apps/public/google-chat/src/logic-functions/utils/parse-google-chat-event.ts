@@ -1,15 +1,15 @@
-import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_DIRECT_MESSAGE_SPACE_TYPE } from 'src/logic-functions/constants/google-chat-direct-message-space-type';
 import { GOOGLE_CHAT_HUMAN_USER_TYPE } from 'src/logic-functions/constants/google-chat-human-user-type';
 import { type GoogleChatEvent } from 'src/logic-functions/types/google-chat-event.type';
+import { type GoogleChatMessage } from 'src/logic-functions/types/google-chat-message.type';
 import { type GoogleChatInboundEvent } from 'src/logic-functions/types/google-chat-inbound-event.type';
 import { type GoogleChatSender } from 'src/logic-functions/types/google-chat-sender.type';
 import { type GoogleChatSpace } from 'src/logic-functions/types/google-chat-space.type';
-
-const toOptionalString = (value: string | undefined) =>
-  isNonEmptyString(value) ? value : undefined;
+import { parseGoogleChatAttachments } from 'src/logic-functions/utils/parse-google-chat-attachments';
+import { toOptionalString } from 'src/logic-functions/utils/to-optional-string';
 
 const parseSender = (
   event: GoogleChatEvent | undefined,
@@ -33,6 +33,17 @@ const parseSender = (
 
 const isDirectMessageSpace = (space: GoogleChatSpace | undefined) =>
   space?.spaceType === GOOGLE_CHAT_DIRECT_MESSAGE_SPACE_TYPE;
+
+const mentionsApp = (
+  message: Pick<GoogleChatMessage, 'annotations' | 'argumentText' | 'text'>,
+) =>
+  (message.annotations ?? []).some(
+    (annotation) =>
+      annotation.type === 'USER_MENTION' &&
+      annotation.userMention?.user?.type === 'BOT',
+  ) ||
+  (isDefined(message.argumentText) &&
+    message.argumentText.trim() !== (message.text ?? '').trim());
 
 export const parseGoogleChatEvent = (
   event: GoogleChatEvent | undefined,
@@ -69,7 +80,11 @@ export const parseGoogleChatEvent = (
       messageName: message.name,
       text: (message.argumentText ?? message.text ?? '').trim(),
       isDirectMessage,
-      hasAttachment: isNonEmptyArray(message.attachment),
+      attachments: parseGoogleChatAttachments(message.attachment),
+      linkPreviewUrl:
+        isDirectMessage || mentionsApp(message)
+          ? undefined
+          : toOptionalString(message.matchedUrl?.url),
     };
   }
 
@@ -82,6 +97,28 @@ export const parseGoogleChatEvent = (
       replyTarget: { spaceName: addedToSpace.name, threadName: undefined },
       spaceDisplayName: toOptionalString(addedToSpace.displayName),
       isDirectMessage: isDirectMessageSpace(addedToSpace),
+    };
+  }
+
+  const removedFromSpace = event?.chat?.removedFromSpacePayload?.space;
+
+  if (isNonEmptyString(removedFromSpace?.name)) {
+    return {
+      kind: 'REMOVED_FROM_SPACE',
+      sender,
+      spaceName: removedFromSpace.name,
+    };
+  }
+
+  const stoppedStreamMessageName =
+    event?.chat?.systemCommandPayload?.systemCommandMetadata?.cancelStream
+      ?.streamMessage;
+
+  if (isNonEmptyString(stoppedStreamMessageName)) {
+    return {
+      kind: 'STREAM_STOPPED',
+      sender,
+      streamMessageName: stoppedStreamMessageName,
     };
   }
 

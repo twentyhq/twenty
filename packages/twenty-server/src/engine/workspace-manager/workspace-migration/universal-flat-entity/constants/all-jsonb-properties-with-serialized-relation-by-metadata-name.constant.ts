@@ -18,9 +18,15 @@ export const ALL_JSONB_PROPERTIES_WITH_SERIALIZED_RELATION_BY_METADATA_NAME = {
   },
   viewGroup: {},
   viewFieldGroup: {},
-  viewFilter: {},
-  viewFilterGroup: {},
-  viewSort: {},
+  viewFilter: {
+    overrides: 'overrides',
+  },
+  viewFilterGroup: {
+    overrides: 'overrides',
+  },
+  viewSort: {
+    overrides: 'overrides',
+  },
   index: {},
   role: {},
   roleTarget: {},
@@ -45,6 +51,7 @@ export const ALL_JSONB_PROPERTIES_WITH_SERIALIZED_RELATION_BY_METADATA_NAME = {
   },
   navigationMenuItem: {},
   rolePermissionFlag: {},
+  roleApplication: {},
   permissionFlag: {},
   objectPermission: {},
   fieldPermission: {},

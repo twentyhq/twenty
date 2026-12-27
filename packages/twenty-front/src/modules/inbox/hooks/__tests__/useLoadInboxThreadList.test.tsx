@@ -4,9 +4,7 @@ import { type ReactNode } from 'react';
 
 import { useLoadAiChatThread } from '@/ai-chat/threads/hooks/useLoadAiChatThread';
 import { useLoadInboxThreadList } from '@/inbox/hooks/useLoadInboxThreadList';
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
-import { inboxThreadListFamilyState } from '@/inbox/states/inboxThreadListFamilyState';
-import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
+import { inboxRecentThreadIdsState } from '@/inbox/states/inboxRecentThreadIdsState';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { inboxRecentThreadsSelector } from '@/inbox/states/selectors/inboxRecentThreadsSelector';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
@@ -17,11 +15,6 @@ import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 const queryMock = jest.fn();
 const mockApolloCoreClient = { query: queryMock };
-
-jest.mock('@apollo/client/react', () => ({
-  ...jest.requireActual('@apollo/client/react'),
-  useApolloClient: () => mockApolloCoreClient,
-}));
 
 jest.mock('@/object-metadata/hooks/useApolloCoreClient', () => ({
   useApolloCoreClient: () => mockApolloCoreClient,
@@ -66,27 +59,20 @@ const buildThread = (id: string, title: string): AiChatThreadRecord => ({
   updatedAt: '2026-09-07T00:00:00.000Z',
 });
 
-const buildPage = (
-  threads: AiChatThreadRecord[],
-  { hasNextPage = false, endCursor = 'end' } = {},
-) => ({
+const buildPage = (threads: AiChatThreadRecord[]) => ({
   data: {
     inboxThreads: {
       edges: threads.map((thread) => ({ node: thread, cursor: thread.id })),
       pageInfo: {
-        hasNextPage,
+        hasNextPage: false,
         hasPreviousPage: false,
         startCursor: 'start',
-        endCursor,
+        endCursor: 'end',
       },
       totalCount: threads.length,
     },
   },
 });
-
-const RECENT_THREAD_LIST_ATOM = inboxThreadListFamilyState.atomFamily(
-  getInboxThreadListSourceKey(INBOX_RECENT_THREAD_LIST_SOURCE),
-);
 
 const buildStore = () => {
   const store = createStore();
@@ -103,28 +89,14 @@ const getWrapper = (store: ReturnType<typeof createStore>) =>
     return <JotaiProvider store={store}>{children}</JotaiProvider>;
   };
 
-const useInboxThreadListLoading = () => {
-  const { loadInboxThreadList } = useLoadInboxThreadList();
-
-  return {
-    refreshInboxThreads: () =>
-      loadInboxThreadList({
-        source: INBOX_RECENT_THREAD_LIST_SOURCE,
-        mode: 'refresh',
-      }),
-    fetchMoreInboxThreads: () =>
-      loadInboxThreadList({
-        source: INBOX_RECENT_THREAD_LIST_SOURCE,
-        mode: 'fetch-more',
-      }),
-    ...useLoadAiChatThread(),
-  };
-};
-
 const renderRefresh = (store: ReturnType<typeof createStore>) =>
-  renderHook(() => useInboxThreadListLoading(), {
-    wrapper: getWrapper(store),
-  }).result;
+  renderHook(
+    () => ({
+      ...useLoadInboxThreadList(),
+      ...useLoadAiChatThread(),
+    }),
+    { wrapper: getWrapper(store) },
+  ).result;
 
 describe('useLoadInboxThreadList', () => {
   beforeEach(() => {
@@ -135,11 +107,11 @@ describe('useLoadInboxThreadList', () => {
   it('loads the most recently active chats and the member read state', async () => {
     const store = buildStore();
     const thread = buildThread('thread-1', 'Loaded thread');
-    queryMock.mockResolvedValue(buildPage([thread], { hasNextPage: true }));
+    queryMock.mockResolvedValue(buildPage([thread]));
     const result = renderRefresh(store);
 
     await act(async () => {
-      await result.current.refreshInboxThreads();
+      await result.current.loadInboxThreadList();
     });
 
     expect(queryMock).toHaveBeenCalledWith(
@@ -151,12 +123,6 @@ describe('useLoadInboxThreadList', () => {
         fetchPolicy: 'network-only',
       }),
     );
-    expect(store.get(RECENT_THREAD_LIST_ATOM)).toEqual({
-      threadIds: ['thread-1'],
-      hasNextPage: true,
-      endCursor: 'end',
-      lastLoadedActivityAt: null,
-    });
     expect(store.get(inboxRecentThreadsSelector.atom)).toMatchObject([
       { id: 'thread-1', title: 'Loaded thread' },
     ]);
@@ -242,7 +208,7 @@ describe('useLoadInboxThreadList', () => {
     const result = renderRefresh(store);
 
     await act(async () => {
-      await result.current.refreshInboxThreads();
+      await result.current.loadInboxThreadList();
     });
 
     expect(
@@ -267,61 +233,39 @@ describe('useLoadInboxThreadList', () => {
     );
   });
 
-  it('appends the next page after the loaded chats', async () => {
+  it('ignores a stale response when a newer refresh has started', async () => {
     const store = buildStore();
     queryMock
-      .mockResolvedValueOnce(
-        buildPage([buildThread('thread-1', 'First')], {
-          hasNextPage: true,
-          endCursor: 'page-1',
-        }),
-      )
-      .mockResolvedValueOnce(
-        buildPage([buildThread('thread-2', 'Second')], { endCursor: 'page-2' }),
-      );
+      .mockResolvedValueOnce(buildPage([buildThread('old', 'Old chat')]))
+      .mockResolvedValueOnce(buildPage([buildThread('new', 'New chat')]));
     const result = renderRefresh(store);
 
     await act(async () => {
-      await result.current.refreshInboxThreads();
-      await result.current.fetchMoreInboxThreads();
+      const firstRefresh = result.current.loadInboxThreadList();
+      const secondRefresh = result.current.loadInboxThreadList();
+
+      await Promise.all([firstRefresh, secondRefresh]);
     });
 
-    expect(queryMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        variables: expect.objectContaining({ lastCursor: 'page-1' }),
-      }),
-    );
-    expect(store.get(RECENT_THREAD_LIST_ATOM)).toEqual({
-      threadIds: ['thread-1', 'thread-2'],
-      hasNextPage: false,
-      endCursor: 'page-2',
-      lastLoadedActivityAt: null,
-    });
-
-    await act(async () => {
-      expect(await result.current.fetchMoreInboxThreads()).toBeUndefined();
-    });
-    expect(queryMock).toHaveBeenCalledTimes(2);
+    expect(store.get(inboxRecentThreadIdsState.atom)).toEqual(['new']);
+    expect(
+      store.get(aiChatThreadRecordFamilySelector.selectorFamily('old')),
+    ).toBeNull();
   });
 
   it('drops chats the server no longer lists', async () => {
     const store = buildStore();
-    store.set(RECENT_THREAD_LIST_ATOM, {
-      threadIds: ['thread-1', 'thread-2'],
-      hasNextPage: false,
-      endCursor: null,
-      lastLoadedActivityAt: null,
-    });
+    store.set(inboxRecentThreadIdsState.atom, ['thread-1', 'thread-2']);
     queryMock.mockResolvedValue(
       buildPage([buildThread('thread-1', 'Refreshed title')]),
     );
     const result = renderRefresh(store);
 
     await act(async () => {
-      await result.current.refreshInboxThreads();
+      await result.current.loadInboxThreadList();
     });
 
-    expect(store.get(RECENT_THREAD_LIST_ATOM)?.threadIds).toEqual(['thread-1']);
+    expect(store.get(inboxRecentThreadIdsState.atom)).toEqual(['thread-1']);
   });
 
   it('leaves the list unloaded so initialization can retry a failed request', async () => {
@@ -330,20 +274,15 @@ describe('useLoadInboxThreadList', () => {
     const result = renderRefresh(store);
 
     await act(async () => {
-      await result.current.refreshInboxThreads();
+      await result.current.loadInboxThreadList();
     });
 
-    expect(store.get(RECENT_THREAD_LIST_ATOM)).toBeNull();
+    expect(store.get(inboxRecentThreadIdsState.atom)).toBeNull();
   });
 
   it('stores a chat opened past the loaded pages, and tells a missing chat from a failed lookup', async () => {
     const store = buildStore();
-    store.set(RECENT_THREAD_LIST_ATOM, {
-      threadIds: ['thread-1'],
-      hasNextPage: true,
-      endCursor: 'page-1',
-      lastLoadedActivityAt: null,
-    });
+    store.set(inboxRecentThreadIdsState.atom, ['thread-1']);
     const result = renderRefresh(store);
 
     queryMock.mockResolvedValueOnce(

@@ -5,6 +5,10 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import {
+  WorkflowCommonException,
+  WorkflowCommonExceptionCode,
+} from 'src/modules/workflow/common/exceptions/workflow-common.exception';
+import {
   type Leaf,
   type Node,
 } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
@@ -35,8 +39,9 @@ export const generateFakeFormResponse = ({
         objectIdByNameSingular[formFieldMetadata?.settings?.objectName];
 
       if (!isDefined(objectId)) {
-        throw new Error(
+        throw new WorkflowCommonException(
           `Object metadata not found for object name ${formFieldMetadata?.settings?.objectName}`,
+          WorkflowCommonExceptionCode.OBJECT_METADATA_NOT_FOUND,
         );
       }
 
@@ -46,8 +51,9 @@ export const generateFakeFormResponse = ({
       });
 
       if (!isDefined(flatObjectMetadata)) {
-        throw new Error(
+        throw new WorkflowCommonException(
           `Object metadata not found for object name ${formFieldMetadata?.settings?.objectName}`,
+          WorkflowCommonExceptionCode.OBJECT_METADATA_NOT_FOUND,
         );
       }
 

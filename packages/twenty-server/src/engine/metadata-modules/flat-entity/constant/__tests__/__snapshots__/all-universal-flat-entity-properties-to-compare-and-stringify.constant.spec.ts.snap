@@ -213,6 +213,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "timeoutSeconds",
       "jobFailureHandlerName",
       "retryLimit",
+      "requiredPermissionFlagUniversalIdentifiers",
       "checksum",
       "sourceHandlerPath",
       "handlerName",
@@ -229,6 +230,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "builtHandlerPath",
     ],
     "propertiesToStringify": [
+      "requiredPermissionFlagUniversalIdentifiers",
       "cronTriggerSettings",
       "databaseEventTriggerSettings",
       "httpRouteTriggerSettings",
@@ -414,6 +416,10 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "description",
       "icon",
       "permissionType",
+      "isRelevantForUsers",
+      "isRelevantForAgents",
+      "isRelevantForApiKeys",
+      "position",
     ],
     "propertiesToStringify": [],
   },
@@ -438,7 +444,8 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "icon",
       "canUpdateAllSettings",
       "canAccessAllTools",
-      "canAccessAllAgentChatChannels",
+      "canAccessAllInboxChannels",
+      "canAccessAllApplications",
       "canReadAllObjectRecords",
       "canCreateAllObjectRecords",
       "canUpdateAllObjectRecords",
@@ -447,6 +454,14 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "canBeAssignedToUsers",
       "canBeAssignedToAgents",
       "canBeAssignedToApiKeys",
+    ],
+    "propertiesToStringify": [],
+  },
+  "roleApplication": {
+    "propertiesToCompare": [
+      "roleUniversalIdentifier",
+      "canAccessApplication",
+      "canAccessAllPermissionFlags",
     ],
     "propertiesToStringify": [],
   },
@@ -464,6 +479,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "userWorkspaceId",
       "apiKeyId",
       "webhookUniversalIdentifier",
+      "workflowUniversalIdentifier",
       "agentUniversalIdentifier",
     ],
     "propertiesToStringify": [],
@@ -654,9 +670,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "positionInViewFilterGroup",
       "subFieldName",
       "relationTargetFieldMetadataUniversalIdentifier",
+      "isActive",
+      "universalOverrides",
     ],
     "propertiesToStringify": [
       "value",
+      "universalOverrides",
     ],
   },
   "viewFilterGroup": {
@@ -665,8 +684,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "parentViewFilterGroupUniversalIdentifier",
       "logicalOperator",
       "positionInViewFilterGroup",
+      "isActive",
+      "universalOverrides",
     ],
-    "propertiesToStringify": [],
+    "propertiesToStringify": [
+      "universalOverrides",
+    ],
   },
   "viewGroup": {
     "propertiesToCompare": [
@@ -674,8 +697,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "fieldValue",
       "position",
       "viewUniversalIdentifier",
+      "isActive",
+      "overrides",
     ],
-    "propertiesToStringify": [],
+    "propertiesToStringify": [
+      "overrides",
+    ],
   },
   "viewSort": {
     "propertiesToCompare": [
@@ -684,8 +711,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "fieldMetadataUniversalIdentifier",
       "relationTargetFieldMetadataUniversalIdentifier",
       "viewUniversalIdentifier",
+      "isActive",
+      "universalOverrides",
     ],
-    "propertiesToStringify": [],
+    "propertiesToStringify": [
+      "universalOverrides",
+    ],
   },
   "webhook": {
     "propertiesToCompare": [
@@ -704,9 +735,12 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "name",
       "isSystem",
       "isPrivate",
+      "runAs",
       "lastPublishedCoreWorkflowVersionId",
     ],
-    "propertiesToStringify": [],
+    "propertiesToStringify": [
+      "runAs",
+    ],
   },
   "workflowVersion": {
     "propertiesToCompare": [

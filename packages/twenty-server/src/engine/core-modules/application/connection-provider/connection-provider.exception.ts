@@ -67,15 +67,24 @@ const getConnectionProviderExceptionUserFriendlyMessage = (
 };
 
 export class ConnectionProviderException extends CustomException<ConnectionProviderExceptionCode> {
+  readonly appErrorMessage?: string;
+
   constructor(
     message: string,
     code: ConnectionProviderExceptionCode,
-    { userFriendlyMessage }: { userFriendlyMessage?: MessageDescriptor } = {},
+    {
+      userFriendlyMessage,
+      appErrorMessage,
+    }: {
+      userFriendlyMessage?: MessageDescriptor;
+      appErrorMessage?: string;
+    } = {},
   ) {
     super(message, code, {
       userFriendlyMessage:
         userFriendlyMessage ??
         getConnectionProviderExceptionUserFriendlyMessage(code),
     });
+    this.appErrorMessage = appErrorMessage;
   }
 }

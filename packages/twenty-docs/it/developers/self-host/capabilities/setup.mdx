@@ -136,6 +136,18 @@ Se abilitato, solo gli utenti con `canAccessFullAdminPanel` possono creare ulter
 
 Senza una chiave enterprise valida (`ENTERPRISE_KEY`), un'istanza può contenere al massimo 5 workspace.
 
+### Limitare gli amministratori del server a un solo spazio di lavoro {#limiting-server-admins-to-one-workspace}
+
+Per impedire agli amministratori del server di unirsi a spazi di lavoro creati da altre persone, impostare:
+
+```bash
+IS_SERVER_ADMIN_LIMITED_TO_ONE_WORKSPACE=true  # default: false
+```
+
+Quando è abilitata, un account con accesso al pannello di amministrazione o all'impersonificazione che appartiene già a uno spazio di lavoro non può unirsi a un altro, ad esempio tramite un invito. Twenty rifiuta l'adesione con "Gli account con accesso al pannello di amministrazione o all'impersonificazione non possono unirsi a un altro spazio di lavoro su questo server." L'account può comunque creare spazi di lavoro e accedere agli spazi di lavoro a cui appartiene già. Le appartenenze esistenti vengono mantenute.
+
+Questa variabile è solo per l'ambiente: impostala nel file `.env` e riavvia. Non può essere modificata tramite il pannello di amministrazione.
+
 ## Integrazione Gmail & Google Calendar
 
 ### Crea Progetto nel Google Cloud {#create-google-cloud-project}

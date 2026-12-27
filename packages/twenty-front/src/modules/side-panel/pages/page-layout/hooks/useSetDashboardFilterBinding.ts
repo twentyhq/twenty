@@ -3,12 +3,12 @@ import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDr
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { type NewDashboardFilter } from '@/side-panel/pages/page-layout/types/NewDashboardFilter';
 import { getPageLayoutFiltersWithWidgetBinding } from '@/side-panel/pages/page-layout/utils/getPageLayoutFiltersWithWidgetBinding';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
-import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const useSetDashboardFilterBinding = () => {
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
@@ -33,10 +33,7 @@ export const useSetDashboardFilterBinding = () => {
   }: {
     filterId: string;
     bindingField: DashboardFilterBindingField | null;
-    newFilter?: Pick<
-      PageLayoutFilter,
-      'label' | 'type' | 'targetObjectMetadataId'
-    >;
+    newFilter?: NewDashboardFilter;
   }) => {
     const widgetId = store.get(pageLayoutEditingWidgetIdState);
 

@@ -797,6 +797,7 @@ export const buildManifest = async (
   ) {
     errors.push(
       ...validateAgentRolesWithinApplicationRole({
+        applicationUniversalIdentifier: applicationConfig.universalIdentifier,
         agents,
         roles,
         objects,

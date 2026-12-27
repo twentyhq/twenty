@@ -136,6 +136,7 @@ export const RecordFormFieldInput = ({
         }
         maxNumberOfValues={field.metadata.settings?.maxNumberOfValues}
         placeholder={subFieldPlaceholders?.primaryPhoneNumber}
+        categories={field.metadata.settings?.categories ?? []}
         onChange={onChange}
       />
     );
@@ -213,6 +214,7 @@ export const RecordFormFieldInput = ({
         }
         maxNumberOfValues={field.metadata.settings?.maxNumberOfValues}
         placeholder={subFieldPlaceholders?.primaryEmail}
+        categories={field.metadata.settings?.categories ?? []}
         onChange={onChange}
       />
     );

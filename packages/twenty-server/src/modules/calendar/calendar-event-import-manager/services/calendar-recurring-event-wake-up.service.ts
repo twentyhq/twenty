@@ -100,7 +100,7 @@ export class CalendarRecurringEventWakeUpService
     if (
       !calendarChannel.isSyncEnabled ||
       calendarChannel.syncStage === CalendarChannelSyncStage.FAILED ||
-      calendarChannel.workspace.activationStatus !==
+      calendarChannel.workspace?.activationStatus !==
         WorkspaceActivationStatus.ACTIVE
     ) {
       await this.postponeWakeUpForRecurringEvent({

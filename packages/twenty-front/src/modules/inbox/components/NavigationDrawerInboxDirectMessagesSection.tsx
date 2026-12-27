@@ -15,7 +15,8 @@ import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation
 import { useLingui } from '@lingui/react/macro';
 import { getLoudestInboxAttentionLevel } from 'twenty-shared/ai';
 import { type ReactNode, useState } from 'react';
-import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
+import { useTheme } from 'twenty-ui/theme';
 
 type NavigationDrawerInboxDirectMessagesSectionProps = {
   directMessages: readonly InboxDirectMessageSidebarItem[];
@@ -35,6 +36,7 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
   headerAction,
 }: NavigationDrawerInboxDirectMessagesSectionProps) => {
   const { t } = useLingui();
+  const theme = useTheme();
   const {
     directMessages: directMessageAttentions,
     getDirectMessageAttentionLevel,
@@ -97,7 +99,13 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
       {hasMoreDirectMessages && isNavigationDrawerContentExpanded && (
         <NavigationDrawerItem
           label={isShowingMore ? t`Show less` : t`Show more`}
-          Icon={isShowingMore ? IconChevronUp : IconChevronDown}
+          Icon={
+            <ExpansionChevron
+              isExpanded={isShowingMore}
+              size={theme.icon.size.md}
+              stroke={theme.icon.stroke.md}
+            />
+          }
           variant="tertiary"
           aria-expanded={isShowingMore}
           onClick={() => setIsShowingMore(!isShowingMore)}
