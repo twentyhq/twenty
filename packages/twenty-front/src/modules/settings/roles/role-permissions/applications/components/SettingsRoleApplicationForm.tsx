@@ -10,6 +10,7 @@ import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/
 import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
 import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
+import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -43,6 +44,7 @@ export const SettingsRoleApplicationForm = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
+  const { isRoleEditable: isEditable } = useSettingsRoleEditability(roleId);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const application = getPermissionApplications(currentWorkspace).find(
@@ -61,7 +63,6 @@ export const SettingsRoleApplicationForm = ({
   }
 
   const applicationName = application.name;
-  const isEditable = settingsDraftRole.isEditable;
   const hasPermissions = isNonEmptyArray(
     getRolePermissionFlags({
       permissionFlags,

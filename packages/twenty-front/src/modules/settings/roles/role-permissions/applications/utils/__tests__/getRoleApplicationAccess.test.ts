@@ -6,9 +6,7 @@ const EXA = {
 };
 
 const EXA_ENTRY = {
-  id: 'exa-entry-id',
-  roleId: 'role-id',
-  authorizedApplicationUniversalIdentifier: 'exa',
+  applicationUniversalIdentifier: 'exa',
   canAccessApplication: true,
   canAccessAllPermissionFlags: false,
 };
@@ -19,7 +17,7 @@ describe('getRoleApplicationAccess', () => {
       getRoleApplicationAccess({
         role: {
           canAccessAllApplications: false,
-          roleApplications: [EXA_ENTRY],
+          applicationPermissions: [EXA_ENTRY],
         },
         application: EXA,
       }),
@@ -32,7 +30,7 @@ describe('getRoleApplicationAccess', () => {
   it('follows the all apps default for an app without an entry', () => {
     expect(
       getRoleApplicationAccess({
-        role: { canAccessAllApplications: true, roleApplications: [] },
+        role: { canAccessAllApplications: true, applicationPermissions: [] },
         application: EXA,
       }),
     ).toEqual({
@@ -41,7 +39,7 @@ describe('getRoleApplicationAccess', () => {
     });
     expect(
       getRoleApplicationAccess({
-        role: { canAccessAllApplications: false, roleApplications: [] },
+        role: { canAccessAllApplications: false, applicationPermissions: [] },
         application: EXA,
       }),
     ).toEqual({

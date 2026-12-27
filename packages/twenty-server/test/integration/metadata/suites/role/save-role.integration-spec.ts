@@ -194,6 +194,89 @@ describe('saveRole', () => {
     expect(await findRowLevelPermissionRows()).toEqual([]);
   });
 
+  it('reads back the whole document it saved, and saving that again changes nothing', async () => {
+    const recordsPermissions: RoleManifest['recordsPermissions'] = {
+      canReadAllRecords: true,
+      canCreateAllRecords: true,
+      canUpdateAllRecords: false,
+      canSoftDeleteAllRecords: false,
+      canDestroyAllRecords: false,
+      objects: [
+        {
+          objectUniversalIdentifier:
+            STANDARD_OBJECTS.company.universalIdentifier,
+          canReadAllRecords: false,
+          uneditableFields: [
+            STANDARD_OBJECTS.company.fields.name.universalIdentifier,
+          ],
+          rowLevelRecordsPermissions: [
+            {
+              universalIdentifier: v4(),
+              canReadRecords: true,
+              canCreateRecords: false,
+              canUpdateRecords: false,
+              canSoftDeleteRecords: false,
+              canDestroyRecords: false,
+              predicateGroups: [
+                {
+                  universalIdentifier: v4(),
+                  logicalOperator:
+                    RowLevelPermissionPredicateGroupLogicalOperator.OR,
+                  predicates: [
+                    {
+                      universalIdentifier: v4(),
+                      fieldUniversalIdentifier:
+                        STANDARD_OBJECTS.company.fields.accountOwner
+                          .universalIdentifier,
+                      operand: RowLevelPermissionPredicateOperand.IS,
+                      workspaceMemberFieldUniversalIdentifier:
+                        STANDARD_OBJECTS.workspaceMember.fields.id
+                          .universalIdentifier,
+                      position: 0,
+                    },
+                  ],
+                },
+              ],
+              unreadableFields: [
+                STANDARD_OBJECTS.company.fields.linkedinLink
+                  .universalIdentifier,
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const { data: firstSave } = await saveRole({
+      expectToFail: false,
+      input: {
+        ...buildRoleDocument(roleUniversalIdentifier),
+        recordsPermissions,
+      },
+      gqlFields: 'manifest',
+    });
+
+    const { manifest } = firstSave.saveRole;
+
+    expect(manifest).toMatchObject({
+      universalIdentifier: roleUniversalIdentifier,
+      label: `Saved role ${roleUniversalIdentifier}`,
+      canUpdateAllSettings: false,
+      permissionFlagUniversalIdentifiers: [
+        SystemPermissionFlag[PermissionFlagType.WORKFLOWS],
+      ],
+      recordsPermissions,
+    });
+
+    const { data: secondSave } = await saveRole({
+      expectToFail: false,
+      input: manifest,
+      gqlFields: 'manifest',
+    });
+
+    expect(secondSave.saveRole).toEqual({ manifest });
+  });
+
   it('writes nothing when one part of the document is invalid', async () => {
     await saveRole({
       expectToFail: false,

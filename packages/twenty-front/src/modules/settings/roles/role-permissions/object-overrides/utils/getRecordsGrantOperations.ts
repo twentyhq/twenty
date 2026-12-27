@@ -1,13 +1,13 @@
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
-import { type RowLevelPermissionRule } from '~/generated-metadata/graphql';
+import { type RowLevelRecordsPermissionsManifest } from 'twenty-shared/application';
 
 export const getRecordsGrantOperations = ({
   recordsGrant,
   disabledOperations = [],
 }: {
   recordsGrant: Pick<
-    RowLevelPermissionRule,
+    RowLevelRecordsPermissionsManifest,
     | 'canReadRecords'
     | 'canUpdateRecords'
     | 'canSoftDeleteRecords'
@@ -15,7 +15,10 @@ export const getRecordsGrantOperations = ({
   >;
   disabledOperations?: SettingsRoleObjectPermissionKey[];
 }): SettingsRoleObjectPermissionKey[] => {
-  const isOperationAllowed: Record<SettingsRoleObjectPermissionKey, boolean> = {
+  const isOperationAllowed: Record<
+    SettingsRoleObjectPermissionKey,
+    boolean | undefined
+  > = {
     canReadObjectRecords: recordsGrant.canReadRecords,
     canUpdateObjectRecords: recordsGrant.canUpdateRecords,
     canSoftDeleteObjectRecords: recordsGrant.canSoftDeleteRecords,
@@ -24,6 +27,7 @@ export const getRecordsGrantOperations = ({
 
   return SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
     (operation) =>
-      isOperationAllowed[operation] && !disabledOperations.includes(operation),
+      isOperationAllowed[operation] === true &&
+      !disabledOperations.includes(operation),
   );
 };

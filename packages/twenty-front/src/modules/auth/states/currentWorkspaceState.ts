@@ -61,6 +61,7 @@ export type CurrentWorkspace = Pick<
     | 'apiKeys'
     | 'canAccessAllAgentChatChannels'
     | 'roleApplications'
+    | 'manifest'
   > | null;
   workspaceCustomApplication: Pick<Application, 'id'> | null;
   installedApplications: Pick<

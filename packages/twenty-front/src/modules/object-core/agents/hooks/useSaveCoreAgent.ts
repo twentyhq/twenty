@@ -48,6 +48,7 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
     roleId,
     isCreateMode: isNewRole,
     draftRole: coreAgentDraftRole,
+    newRoleTargets: { agents: [agent] },
   });
 
   const coreAgentInitialDraftRole = useAtomFamilyStateValue(
@@ -90,10 +91,10 @@ export const useSaveCoreAgent = (agent: CoreAgent) => {
       if (isRoleDirty) {
         const savedRole = await saveDraftRoleToDB();
 
-        setCoreAgentInitialDraftRole(savedRole);
+        setCoreAgentInitialDraftRole(savedRole.manifest);
         setCoreAgentDraftRole((currentDraftRole) =>
           isDeeplyEqual(currentDraftRole, coreAgentDraftRole)
-            ? savedRole
+            ? savedRole.manifest
             : currentDraftRole,
         );
       }

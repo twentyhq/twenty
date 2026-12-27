@@ -5203,6 +5203,9 @@ type Role {
   id: UUID!
   isEditable: Boolean!
   label: String!
+
+  """The whole role, as saveRole takes it"""
+  manifest: RoleManifest!
   objectPermissions: [ObjectPermission!]
   permissionFlags: [RolePermissionFlag!]
   roleApplications: [RoleApplication!]!

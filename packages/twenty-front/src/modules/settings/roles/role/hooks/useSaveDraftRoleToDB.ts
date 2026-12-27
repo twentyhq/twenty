@@ -1,12 +1,12 @@
-import { useRoleDocumentMetadata } from '@/settings/roles/role/hooks/useRoleDocumentMetadata';
-import { getRoleDocument } from '@/settings/roles/role/utils/getRoleDocument';
+import { getRoleManifestToSave } from '@/settings/roles/role/utils/getRoleManifestToSave';
 import { useUpdateAgentRole } from '@/settings/roles/hooks/useUpdateAgentRole';
 import { useUpdateApiKeyRole } from '@/settings/roles/hooks/useUpdateApiKeyRole';
 import { useUpdateWorkspaceMemberRole } from '@/settings/roles/hooks/useUpdateWorkspaceMemberRole';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleTargets } from '@/settings/roles/types/RoleWithPartialMembers';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useApolloClient, useMutation } from '@apollo/client/react';
+import { type RoleManifest } from 'twenty-shared/application';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
@@ -18,18 +18,19 @@ export const useSaveDraftRoleToDB = ({
   roleId,
   isCreateMode,
   draftRole,
+  newRoleTargets,
   onSuccess,
 }: {
   roleId: string;
   isCreateMode: boolean;
-  draftRole: RoleWithPartialMembers;
+  draftRole: RoleManifest;
+  newRoleTargets: Partial<RoleTargets>;
   onSuccess?: (savedRoleId: string) => void | Promise<void>;
 }) => {
   const [saveRole] = useMutation(SaveRoleDocument);
   const { addWorkspaceMembersToRole } = useUpdateWorkspaceMemberRole(roleId);
   const { addAgentsToRole } = useUpdateAgentRole(roleId);
   const { addApiKeysToRole } = useUpdateApiKeyRole(roleId);
-  const roleDocumentMetadata = useRoleDocumentMetadata();
 
   const setSettingsPersistedRole = useSetAtomFamilyState(
     settingsPersistedRoleFamilyState,
@@ -55,30 +56,26 @@ export const useSaveDraftRoleToDB = ({
   };
 
   const assignEntitiesToRole = async (savedRoleId: string) => {
-    if (
-      draftRole.canBeAssignedToUsers &&
-      isNonEmptyArray(draftRole.workspaceMembers)
-    ) {
+    const { workspaceMembers, agents, apiKeys } = newRoleTargets;
+
+    if (draftRole.canBeAssignedToUsers && isNonEmptyArray(workspaceMembers)) {
       await addWorkspaceMembersToRole({
         roleId: savedRoleId,
-        workspaceMemberIds: draftRole.workspaceMembers.map(({ id }) => id),
+        workspaceMemberIds: workspaceMembers.map(({ id }) => id),
       });
     }
 
-    if (draftRole.canBeAssignedToAgents && isNonEmptyArray(draftRole.agents)) {
+    if (draftRole.canBeAssignedToAgents && isNonEmptyArray(agents)) {
       await addAgentsToRole({
         roleId: savedRoleId,
-        agentIds: draftRole.agents.map(({ id }) => id),
+        agentIds: agents.map(({ id }) => id),
       });
     }
 
-    if (
-      draftRole.canBeAssignedToApiKeys &&
-      isNonEmptyArray(draftRole.apiKeys)
-    ) {
+    if (draftRole.canBeAssignedToApiKeys && isNonEmptyArray(apiKeys)) {
       await addApiKeysToRole({
         roleId: savedRoleId,
-        apiKeyIds: draftRole.apiKeys.map(({ id }) => id),
+        apiKeyIds: apiKeys.map(({ id }) => id),
       });
     }
   };
@@ -86,10 +83,7 @@ export const useSaveDraftRoleToDB = ({
   const saveDraftRoleToDB = async () => {
     const { data } = await saveRole({
       variables: {
-        role: getRoleDocument({
-          role: isCreateMode ? { ...draftRole, id: roleId } : draftRole,
-          metadata: roleDocumentMetadata,
-        }),
+        role: getRoleManifestToSave(draftRole),
       },
     });
 

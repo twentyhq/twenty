@@ -7,6 +7,7 @@ import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permis
 import { getPermissionApplications } from '@/applications/utils/getPermissionApplications';
 import { buildRoleSettingsFormAiIntegration } from '@/settings/roles/role/utils/buildRoleSettingsFormAiIntegration';
 import { getNewRoleWithUpdate } from '@/settings/roles/role/utils/getNewRoleWithUpdate';
+import { useSettingsRoleTargets } from '@/settings/roles/hooks/useSettingsRoleTargets';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -35,6 +36,7 @@ export const SettingsRoleFormAi = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
+  const roleTargets = useSettingsRoleTargets(roleId);
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
@@ -62,6 +64,7 @@ export const SettingsRoleFormAi = ({
     <SettingsFormAi
       integration={buildRoleSettingsFormAiIntegration({
         role: settingsDraftRole,
+        roleTargets,
         isNewRole: isCreateMode,
         settingsPagePermissionFlags: getTwentyPermissionFlags('settings'),
         actionPermissionFlags: getTwentyPermissionFlags('tool'),

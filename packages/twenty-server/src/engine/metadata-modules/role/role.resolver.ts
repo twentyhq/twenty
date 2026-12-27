@@ -416,6 +416,20 @@ export class RoleResolver {
     );
   }
 
+  @ResolveField('manifest', () => RoleManifestScalarType, {
+    description: 'The whole role, as saveRole takes it',
+  })
+  @UseGuards(NoPermissionGuard)
+  async getManifest(
+    @Parent() role: RoleDTO,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<RoleManifest> {
+    return this.roleService.getRoleManifest({
+      roleId: role.id,
+      workspaceId: workspace.id,
+    });
+  }
+
   // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
   @ResolveField('areRecordPermissionsEditable', () => Boolean)
   @UseGuards(NoPermissionGuard)
