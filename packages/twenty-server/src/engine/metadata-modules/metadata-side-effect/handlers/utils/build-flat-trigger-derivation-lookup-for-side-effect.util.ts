@@ -22,19 +22,22 @@ const applyPendingOperations = <TMetadataName extends LookupMetadataName>({
     Record<string, MetadataUniversalFlatEntity<TMetadataName>>
   >;
 } => {
-  const byUniversalIdentifier = {
-    ...existingByUniversalIdentifier,
-    ...pendingOperations?.flatEntityToCreate,
-    ...pendingOperations?.flatEntityToUpdate,
+  const deletedUniversalIdentifiers = new Set(
+    Object.keys(pendingOperations?.flatEntityToDelete ?? {}),
+  );
+
+  return {
+    byUniversalIdentifier: Object.fromEntries(
+      Object.entries({
+        ...existingByUniversalIdentifier,
+        ...pendingOperations?.flatEntityToCreate,
+        ...pendingOperations?.flatEntityToUpdate,
+      }).filter(
+        ([universalIdentifier]) =>
+          !deletedUniversalIdentifiers.has(universalIdentifier),
+      ),
+    ),
   };
-
-  for (const deletedUniversalIdentifier of Object.keys(
-    pendingOperations?.flatEntityToDelete ?? {},
-  )) {
-    delete byUniversalIdentifier[deletedUniversalIdentifier];
-  }
-
-  return { byUniversalIdentifier };
 };
 
 export const buildFlatTriggerDerivationLookupForSideEffect = ({

@@ -1,13 +1,13 @@
 import { getLogicFunctionTriggerUniversalIdentifier } from '@/application/deterministic-identifier/get-logic-function-trigger-universal-identifier.util';
 
-const APP = '11111111-1111-4111-8111-111111111111';
+const APPLICATION_UNIVERSAL_IDENTIFIER = '11111111-1111-4111-8111-111111111111';
 const LOGIC_FUNCTION = '22222222-2222-4222-8222-222222222222';
 
 describe('getLogicFunctionTriggerUniversalIdentifier', () => {
   it('derives a deterministic id from the logic function and trigger type within its application', () => {
     expect(
       getLogicFunctionTriggerUniversalIdentifier({
-        applicationUniversalIdentifier: APP,
+        applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
         logicFunctionUniversalIdentifier: LOGIC_FUNCTION,
         triggerType: 'CRON',
       }),
@@ -17,7 +17,7 @@ describe('getLogicFunctionTriggerUniversalIdentifier', () => {
   it('gives each trigger type of a logic function its own identifier', () => {
     expect(
       getLogicFunctionTriggerUniversalIdentifier({
-        applicationUniversalIdentifier: APP,
+        applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
         logicFunctionUniversalIdentifier: LOGIC_FUNCTION,
         triggerType: 'DATABASE_EVENT',
       }),
