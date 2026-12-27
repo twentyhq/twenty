@@ -38,6 +38,7 @@ import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/a
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { mapErrorToStreamError } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
+import { markTurnCreatorAsBuiltInAssistant } from 'src/engine/metadata-modules/ai/ai-history/utils/mark-turn-creator-as-built-in-assistant.util';
 
 const CONTINUATION_INPUT_REJECTED = Symbol('continuation-input-rejected');
 
@@ -641,7 +642,12 @@ export class AgentRunContinuationService {
       queuedMessageIds,
       requiresQueuedMessages,
       agentId: execution.persona.agentId,
-      createdBy: execution.executionContext.turnCreatedBy,
+      createdBy:
+        execution.persona.type === 'assistant'
+          ? markTurnCreatorAsBuiltInAssistant(
+              execution.executionContext.turnCreatedBy,
+            )
+          : execution.executionContext.turnCreatedBy,
       senderWorkspaceMemberId: null,
       senderApplicationId: null,
       messages: [],

@@ -207,6 +207,7 @@ describe('the assistant waiting in a chat (integration)', () => {
     });
     await expectEventually(async () => {
       expect(await findSuspensions(threadId)).toEqual([]);
+      expect((await findTurns(threadId)).at(-1)?.status).toBe('completed');
     });
 
     const [waitingTurn, continuedTurn] = await findTurns(threadId);
@@ -241,10 +242,13 @@ describe('the assistant waiting in a chat (integration)', () => {
 
     expect(await findSuspensions(threadId)).toEqual([]);
     expect(await findWaitCallStatus(threadId)).toBe('cancelled');
-    expect(
-      (await findTurns(threadId)).map(
-        ({ status }: { status: string }) => status,
-      ),
-    ).toEqual(['cancelled', 'completed']);
+    // the reply is saved before its turn is closed
+    await expectEventually(async () => {
+      expect(
+        (await findTurns(threadId)).map(
+          ({ status }: { status: string }) => status,
+        ),
+      ).toEqual(['cancelled', 'completed']);
+    });
   });
 });

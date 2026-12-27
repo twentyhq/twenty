@@ -51,10 +51,7 @@ describe('InboxMemberConversationCallerService', () => {
     });
     expect(executionContext).toMatchObject({
       authContext: { workspaceMemberId: 'workspace-member-id' },
-      turnCreatedBy: {
-        workspaceMemberId: 'workspace-member-id',
-        context: { isBuiltInAssistant: true },
-      },
+      turnCreatedBy: { workspaceMemberId: 'workspace-member-id' },
       userWorkspaceId: 'user-workspace-id',
       conversationViewer: { workspaceMemberId: 'workspace-member-id' },
     });

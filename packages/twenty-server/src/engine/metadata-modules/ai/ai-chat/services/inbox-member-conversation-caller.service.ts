@@ -12,7 +12,6 @@ import { type AgentRunCallerInput } from 'src/engine/metadata-modules/ai/ai-agen
 import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
-import { markTurnCreatorAsBuiltInAssistant } from 'src/engine/metadata-modules/ai/ai-history/utils/mark-turn-creator-as-built-in-assistant.util';
 import { AiException } from 'src/engine/metadata-modules/ai/ai.exception';
 
 const INBOX_MEMBER_CONVERSATION_CALLER_TYPE = 'INBOX_MEMBER_CONVERSATION';
@@ -86,9 +85,7 @@ export class InboxMemberConversationCallerService
 
     return {
       authContext,
-      turnCreatedBy: markTurnCreatorAsBuiltInAssistant(
-        buildActorMetadataFromAuthContext(authContext),
-      ),
+      turnCreatedBy: buildActorMetadataFromAuthContext(authContext),
       userWorkspaceId: sender.userWorkspaceId,
       conversationViewer: {
         workspaceMemberId: authContext.workspaceMemberId,
