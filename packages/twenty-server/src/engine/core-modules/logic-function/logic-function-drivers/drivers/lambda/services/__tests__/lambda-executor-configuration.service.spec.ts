@@ -4,18 +4,18 @@ import {
 } from '@aws-sdk/client-lambda';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { EXECUTOR_LAMBDA_MEMORY_MB } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaExecutorConfigurationService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-configuration.service';
 import { type LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
+const MEMORY_MB = 512;
 const VPC_CONFIG = { subnetIds: ['subnet-0a1'], securityGroupIds: ['sg-0c3'] };
 
 const buildLambdaExecutor = ({
   isInVpc,
   lastUpdateStatus,
-  memorySize = EXECUTOR_LAMBDA_MEMORY_MB,
+  memorySize = MEMORY_MB,
 }: {
   isInVpc: boolean;
   lastUpdateStatus: LastUpdateStatus;
@@ -42,6 +42,7 @@ describe('LambdaExecutorConfigurationService.isConfigured', () => {
     {
       hasExpectedLayers: async () => true,
     } as unknown as LambdaLayerManagerService,
+    MEMORY_MB,
     VPC_CONFIG,
   );
 
@@ -74,7 +75,7 @@ describe('LambdaExecutorConfigurationService.isConfigured', () => {
         lambdaExecutor: buildLambdaExecutor({
           isInVpc: false,
           lastUpdateStatus: 'Successful',
-          memorySize: EXECUTOR_LAMBDA_MEMORY_MB / 2,
+          memorySize: MEMORY_MB / 2,
         }),
         isEgressProxied: false,
       }),

@@ -147,7 +147,6 @@
     "lodash.snakecase": "4.1.1",
     "lodash.uniq": "^4.5.0",
     "lodash.uniqby": "^4.7.0",
-    "lru-cache": "^10.4.3",
     "marked": "^17.0.6",
     "microdiff": "1.4.0",
     "mrmime": "^2.0.1",

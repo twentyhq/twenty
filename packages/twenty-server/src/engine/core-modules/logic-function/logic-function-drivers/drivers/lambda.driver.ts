@@ -107,6 +107,7 @@ export class LambdaDriver implements LogicFunctionDriver {
       new LambdaExecutorConfigurationService(
         this.awsClient,
         this.layerManager,
+        options.executorMemoryMb,
         options.lambdaNetworkService.getVpcConfig(),
       ),
       new LambdaExecutorCodeService(
@@ -294,7 +295,6 @@ export class LambdaDriver implements LogicFunctionDriver {
             workspaceId: flatLogicFunction.workspaceId,
             applicationUniversalIdentifier: flatApplication.universalIdentifier,
             builtHandlerPath: flatLogicFunction.builtHandlerPath,
-            checksum: flatLogicFunction.checksum,
           });
         getBuiltCodeMs = Date.now() - fetchStart;
       }

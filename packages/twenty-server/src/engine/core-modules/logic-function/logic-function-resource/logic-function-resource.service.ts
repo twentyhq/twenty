@@ -3,8 +3,6 @@ import { Injectable } from '@nestjs/common';
 import crypto from 'crypto';
 import { promises as fs } from 'fs';
 import { dirname, join } from 'path';
-
-import { LRUCache } from 'lru-cache';
 import { EMPTY_YARN_LOCK_CONTENT } from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -62,14 +60,8 @@ type CopySourceParams = Identifier & {
   toBuiltHandlerPath: string;
 };
 
-const BUILT_CODE_CACHE_MAX_BYTES = 100 * 1024 * 1024;
-
 @Injectable()
 export class LogicFunctionResourceService {
-  private readonly builtCodeCache = new LRUCache<string, string>({
-    maxSize: BUILT_CODE_CACHE_MAX_BYTES,
-  });
-
   constructor(private readonly fileStorageService: FileStorageService) {}
 
   async seedSourceFiles({
@@ -344,32 +336,17 @@ export class LogicFunctionResourceService {
     builtHandlerPath,
     workspaceId,
     applicationUniversalIdentifier,
-    checksum,
-  }: GetBuiltCodeParams & { checksum?: string | null }): Promise<string> {
-    const cacheKey = `${workspaceId}:${checksum}`;
-    const cachedBuiltCode = this.builtCodeCache.get(cacheKey);
-
-    if (isDefined(cachedBuiltCode)) {
-      return cachedBuiltCode;
-    }
-
-    const builtFile = await streamToBuffer(
-      await this.fileStorageService.readFile({
-        workspaceId,
-        applicationUniversalIdentifier,
-        fileFolder: FileFolder.BuiltLogicFunction,
-        resourcePath: builtHandlerPath,
-      }),
-    );
-    const builtCode = builtFile.toString('utf-8');
-
-    if (crypto.createHash('md5').update(builtFile).digest('hex') === checksum) {
-      this.builtCodeCache.set(cacheKey, builtCode, {
-        size: Math.max(builtFile.byteLength, 1),
-      });
-    }
-
-    return builtCode;
+  }: GetBuiltCodeParams): Promise<string> {
+    return (
+      await streamToBuffer(
+        await this.fileStorageService.readFile({
+          workspaceId: workspaceId,
+          applicationUniversalIdentifier,
+          fileFolder: FileFolder.BuiltLogicFunction,
+          resourcePath: builtHandlerPath,
+        }),
+      )
+    ).toString('utf-8');
   }
 
   async copyBuiltCodeInMemory({
