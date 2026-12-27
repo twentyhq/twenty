@@ -62,7 +62,10 @@ const getSettingsIssueMessage = ({
   }
 };
 
-const getIssueMessage = ({ path, code }: z.core.$ZodIssue): string => {
+const getIssueMessage = ({
+  path,
+  code,
+}: Pick<z.core.$ZodIssue, 'path' | 'code'>): string => {
   const [, triggerKey, settingsKey] = path;
 
   if (path.length === 0) {
@@ -104,7 +107,6 @@ const getIssueMessage = ({ path, code }: z.core.$ZodIssue): string => {
   }
 };
 
-// Shape rules live in agentTriggersSchema; this only turns its issues into translated errors
 export const validateAgentTriggers = ({
   triggers,
 }: {
