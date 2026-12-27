@@ -354,6 +354,7 @@ export class AgentRunContinuationService {
           caller: suspension.caller,
           spec: suspension.runSpec,
         },
+        turnId: completion.turnId,
         execution: completion.execution,
         wait: isDefined(completion.waitCondition)
           ? { condition: completion.waitCondition }
@@ -504,6 +505,7 @@ export class AgentRunContinuationService {
         threadId,
         caller,
         runSpec,
+        runId: suspension.runId,
         continuation,
       });
 
@@ -637,13 +639,14 @@ export class AgentRunContinuationService {
     threadId,
     caller,
     runSpec,
+    runId,
     continuation: {
       turnId,
       wakeUpId,
       queuedMessageIds,
       requiresQueuedMessages,
     },
-  }: Pick<AgentRunSuspension, 'caller' | 'runSpec'> & {
+  }: Pick<AgentRunSuspension, 'caller' | 'runSpec' | 'runId'> & {
     workspaceId: string;
     threadId: string;
     continuation: RunContinuation;
@@ -660,6 +663,7 @@ export class AgentRunContinuationService {
       queuedMessageIds,
       requiresQueuedMessages,
       agentId: execution.persona.agentId,
+      runId,
       createdBy:
         execution.persona.type === 'assistant'
           ? markTurnCreatorAsBuiltInAssistant(

@@ -8,6 +8,9 @@ import { type AgentRunSpec } from 'src/engine/metadata-modules/ai/ai-agent-execu
 export type AgentRunSuspension = {
   caller: AgentRunCaller;
   runSpec: AgentRunSpec;
+  // the run's first turn, which every turn that continues it points to; absent on a question
+  // held in chat, which no turn paused on, and on runs suspended before turns kept their run
+  runId?: string;
   // summed across the run's segments, so the caller gets one total
   summary: AgentRunSummary | null;
   // how many times the run went on, so one that keeps pausing is stopped

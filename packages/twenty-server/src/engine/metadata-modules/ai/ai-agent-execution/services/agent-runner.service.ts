@@ -496,6 +496,7 @@ export class AgentRunnerService {
 
     const outcome = await this.settleTurn({
       input,
+      turnId,
       execution,
       wait,
       isAwaitingAnswer: finish?.isAwaitingAnswer ?? false,
@@ -692,6 +693,7 @@ export class AgentRunnerService {
 
   async settleTurn({
     input: { workspaceId, caller, spec },
+    turnId,
     execution,
     wait,
     isAwaitingAnswer,
@@ -700,6 +702,7 @@ export class AgentRunnerService {
     stream,
   }: {
     input: Pick<AgentRunnerRunInput, 'workspaceId' | 'caller' | 'spec'>;
+    turnId: string;
     execution: Pick<AgentExecutionResult, 'result' | 'stopReason' | 'isPaused'>;
     wait:
       | Pick<NonNullable<ReturnType<typeof findAgentRunWait>>, 'condition'>
@@ -741,7 +744,14 @@ export class AgentRunnerService {
             workspaceId,
             threadId,
             condition,
-            suspension: { caller, runSpec: spec, summary, continuationCount },
+            suspension: {
+              caller,
+              runSpec: spec,
+              // a run that pauses again keeps its first turn
+              runId: suspension?.runId ?? turnId,
+              summary,
+              continuationCount,
+            },
           });
 
           // a caller that stopped waiting while a continued run went on found no wake-up to release,

@@ -35,8 +35,32 @@ type DailyRunCountRow = {
   internalCredits: string | number;
 };
 
-const buildInternalCreditsSql = (alias: string) =>
-  `COALESCE(SUM(COALESCE("${alias}"."inputCredits", 0) + COALESCE("${alias}"."outputCredits", 0)), 0)`;
+const LATEST_TURN_ORDER = `"turn"."createdAt" DESC, "turn"."id" DESC`;
+
+// One row per run of the agent ($1) started in the window ($windowInDays): a turn that continues
+// a run after a pause carries its first turn as runId, and the run ends as its latest turn did.
+// Usage is counted with the run, so a run started before the window is left out with its turns
+const buildRunsSource = ({
+  turnsTable,
+  windowInDays,
+}: {
+  turnsTable: string;
+  windowInDays: string;
+}) => `(
+  SELECT
+    COALESCE("turn"."runId", "turn"."id") AS "id",
+    MIN("turn"."createdAt") AS "createdAt",
+    MIN("turn"."startedAt") AS "startedAt",
+    (ARRAY_AGG("turn"."endedAt" ORDER BY ${LATEST_TURN_ORDER}))[1] AS "endedAt",
+    (ARRAY_AGG("turn"."status" ORDER BY ${LATEST_TURN_ORDER}))[1] AS "status",
+    SUM(COALESCE("turn"."inputTokens", 0) + COALESCE("turn"."outputTokens", 0)) AS "tokenCount",
+    SUM(COALESCE("turn"."inputCredits", 0) + COALESCE("turn"."outputCredits", 0)) AS "internalCredits"
+  FROM ${turnsTable} AS "turn"
+  WHERE "turn"."agentId" = $1
+    AND "turn"."createdAt" >= NOW() - MAKE_INTERVAL(days => ${windowInDays}::int)
+  GROUP BY COALESCE("turn"."runId", "turn"."id")
+  HAVING BOOL_OR("turn"."runId" IS NULL)
+)`;
 
 @Injectable()
 export class AgentRunStatisticsService {
@@ -70,6 +94,7 @@ export class AgentRunStatisticsService {
             SELECT COUNT(*) AS "runCount"
             FROM ${table('agentTurn')} AS "agentTurn"
             WHERE "agentTurn"."agentId" = "requestedAgent"."id"
+              AND "agentTurn"."runId" IS NULL
               AND "agentTurn"."createdAt" >= NOW() - MAKE_INTERVAL(days => $2::int)
           ) AS "runCount"
           CROSS JOIN LATERAL (
@@ -77,7 +102,7 @@ export class AgentRunStatisticsService {
               JSONB_AGG(
                 JSONB_BUILD_OBJECT(
                   'id', "recentRun"."id",
-                  'status', "recentRun"."status",
+                  'status', COALESCE("latestTurn"."status", "recentRun"."status"),
                   'createdAt', "recentRun"."createdAt"
                 )
                 ORDER BY "recentRun"."createdAt" DESC, "recentRun"."id" DESC
@@ -88,9 +113,19 @@ export class AgentRunStatisticsService {
               SELECT "agentTurn"."id", "agentTurn"."status", "agentTurn"."createdAt"
               FROM ${table('agentTurn')} AS "agentTurn"
               WHERE "agentTurn"."agentId" = "requestedAgent"."id"
+                AND "agentTurn"."runId" IS NULL
               ORDER BY "agentTurn"."createdAt" DESC, "agentTurn"."id" DESC
               LIMIT $3::int
             ) AS "recentRun"
+            LEFT JOIN LATERAL (
+              SELECT "turn"."status"
+              FROM ${table('agentTurn')} AS "turn"
+              WHERE "turn"."agentId" = "requestedAgent"."id"
+                AND "turn"."runId" = "recentRun"."id"
+                AND "turn"."createdAt" >= "recentRun"."createdAt"
+              ORDER BY ${LATEST_TURN_ORDER}
+              LIMIT 1
+            ) AS "latestTurn" ON TRUE
           ) AS "recentRuns"`,
           [agentIds, RUN_INSIGHTS_WINDOW_IN_DAYS, RECENT_RUNS_LIMIT],
         ),
@@ -121,7 +156,7 @@ export class AgentRunStatisticsService {
     agentId: string;
     timeZone: string;
   }): Promise<AgentRunInsightsDTO> {
-    // Totals share the list's rolling window; the bars need local calendar days
+    // Totals share the list's rolling window; the bars need local calendar days, which start within it
 
     const [[totals], dailyRunCounts] = await this.turnRepository.query(
       workspaceId,
@@ -131,21 +166,21 @@ export class AgentRunStatisticsService {
             `
             SELECT
               COUNT(*) AS "runCount",
-              COALESCE(SUM(COALESCE("agentTurn"."inputTokens", 0) + COALESCE("agentTurn"."outputTokens", 0)), 0) AS "tokenCount",
-              ${buildInternalCreditsSql('agentTurn')} AS "internalCredits",
-              AVG(EXTRACT(EPOCH FROM ("agentTurn"."endedAt" - "agentTurn"."startedAt")) * 1000)
-                FILTER (WHERE "agentTurn"."status" = $3) AS "averageDurationInMs"
-            FROM ${table('agentTurn')} AS "agentTurn"
-            WHERE "agentTurn"."agentId" = $1
-              AND "agentTurn"."createdAt" >= NOW() - MAKE_INTERVAL(days => $2::int)`,
+              COALESCE(SUM("run"."tokenCount"), 0) AS "tokenCount",
+              COALESCE(SUM("run"."internalCredits"), 0) AS "internalCredits",
+              AVG(EXTRACT(EPOCH FROM ("run"."endedAt" - "run"."startedAt")) * 1000)
+                FILTER (WHERE "run"."status" = $3) AS "averageDurationInMs"
+            FROM ${buildRunsSource({ turnsTable: table('agentTurn'), windowInDays: '$2' })} AS "run"`,
             [agentId, RUN_INSIGHTS_WINDOW_IN_DAYS, AgentTurnStatus.COMPLETED],
           ),
           manager.query<DailyRunCountRow[]>(
             buildRunInsightsDailySeriesQuery({
-              runsSource: table('agentTurn'),
-              runsSourceCondition: '"run"."agentId" = $1',
+              runsSource: buildRunsSource({
+                turnsTable: table('agentTurn'),
+                windowInDays: '$6',
+              }),
               additionalSelects: [
-                `${buildInternalCreditsSql('run')} AS "internalCredits"`,
+                `COALESCE(SUM("run"."internalCredits"), 0) AS "internalCredits"`,
               ],
               placeholders: {
                 timeZone: '$2',
@@ -160,6 +195,7 @@ export class AgentRunStatisticsService {
               RUN_INSIGHTS_WINDOW_IN_DAYS - 1,
               AgentTurnStatus.COMPLETED,
               AgentTurnStatus.FAILED,
+              RUN_INSIGHTS_WINDOW_IN_DAYS,
             ],
           ),
         ]),

@@ -1,6 +1,6 @@
 import { FieldActorSource } from 'twenty-shared/types';
 
-import { mapAgentTurnToAgentRun } from 'src/engine/metadata-modules/ai/ai-agent-runs/utils/map-agent-turn-to-agent-run.util';
+import { mapAgentTurnsToAgentRun } from 'src/engine/metadata-modules/ai/ai-agent-runs/utils/map-agent-turns-to-agent-run.util';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 
 const baseTurn = {
@@ -25,9 +25,9 @@ const baseTurn = {
   thread: { title: 'Lead qualification' },
 };
 
-describe('mapAgentTurnToAgentRun', () => {
+describe('mapAgentTurnsToAgentRun', () => {
   it('reads the input, the last reply and the tools the agent used', () => {
-    const run = mapAgentTurnToAgentRun({
+    const run = mapAgentTurnsToAgentRun([{
       ...baseTurn,
       messages: [
         {
@@ -76,7 +76,7 @@ describe('mapAgentTurnToAgentRun', () => {
           ],
         },
       ],
-    });
+    }]);
 
     expect(run).toMatchObject({
       threadTitle: 'Lead qualification',
@@ -94,7 +94,7 @@ describe('mapAgentTurnToAgentRun', () => {
   });
 
   it('reads dates the ORM returns as Date objects and leaves a blank model empty', () => {
-    const run = mapAgentTurnToAgentRun({
+    const run = mapAgentTurnsToAgentRun([{
       ...baseTurn,
       modelId: '',
       messages: [
@@ -120,13 +120,13 @@ describe('mapAgentTurnToAgentRun', () => {
           ],
         },
       ],
-    });
+    }]);
 
     expect(run).toMatchObject({ input: 'Go.', reply: 'Done.', modelId: null });
   });
 
   it('treats replies a caller handed over as input, not as the agent output', () => {
-    const run = mapAgentTurnToAgentRun({
+    const run = mapAgentTurnsToAgentRun([{
       ...baseTurn,
       status: AgentTurnStatus.FAILED,
       messages: [
@@ -157,20 +157,20 @@ describe('mapAgentTurnToAgentRun', () => {
           ],
         },
       ],
-    });
+    }]);
 
     expect(run).toMatchObject({ input: 'Who?\n\nAcme.', reply: null });
   });
 
   it('leaves usage empty on a turn recorded before usage was counted', () => {
-    const run = mapAgentTurnToAgentRun({
+    const run = mapAgentTurnsToAgentRun([{
       ...baseTurn,
       inputTokens: null,
       outputTokens: null,
       inputCredits: null,
       outputCredits: null,
       messages: [],
-    });
+    }]);
 
     expect(run).toMatchObject({
       inputTokens: null,
@@ -182,7 +182,7 @@ describe('mapAgentTurnToAgentRun', () => {
   });
 
   it('exposes the error of a failed turn', () => {
-    const run = mapAgentTurnToAgentRun({
+    const run = mapAgentTurnsToAgentRun([{
       ...baseTurn,
       status: AgentTurnStatus.FAILED,
       error: {
@@ -190,8 +190,92 @@ describe('mapAgentTurnToAgentRun', () => {
         message: 'The response was interrupted.',
       },
       messages: [],
-    });
+    }]);
 
     expect(run.errorMessage).toBe('The response was interrupted.');
+  });
+
+  it('folds the turns of a run that paused into one run', () => {
+    const run = mapAgentTurnsToAgentRun([
+      {
+        ...baseTurn,
+        messages: [
+          {
+            role: 'user',
+            agentId: null,
+            createdAt: '2026-10-05T10:00:00.000Z',
+            parts: [
+              {
+                orderIndex: 0,
+                type: 'text',
+                textContent: 'Follow up in two days',
+                toolName: null,
+              },
+            ],
+          },
+          {
+            role: 'assistant',
+            agentId: 'agent-id',
+            createdAt: '2026-10-05T10:00:05.000Z',
+            parts: [
+              {
+                orderIndex: 0,
+                type: 'tool-wait_for_duration',
+                textContent: null,
+                toolName: 'wait_for_duration',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        ...baseTurn,
+        id: 'continuation-turn-id',
+        status: AgentTurnStatus.FAILED,
+        error: { code: 'STREAM_INTERRUPTED', message: 'Interrupted.' },
+        createdAt: '2026-10-07T10:00:06.000Z',
+        startedAt: '2026-10-07T10:00:06.000Z',
+        endedAt: '2026-10-07T10:00:09.000Z',
+        inputTokens: 300,
+        outputTokens: 20,
+        inputCredits: '1000000',
+        outputCredits: null,
+        messages: [
+          {
+            role: 'assistant',
+            agentId: 'agent-id',
+            createdAt: '2026-10-07T10:00:08.000Z',
+            parts: [
+              {
+                orderIndex: 0,
+                type: 'text',
+                textContent: 'Followed up.',
+                toolName: null,
+              },
+              {
+                orderIndex: 1,
+                type: 'tool-send_email',
+                textContent: null,
+                toolName: 'send_email',
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+
+    expect(run).toMatchObject({
+      id: 'turn-id',
+      status: AgentTurnStatus.FAILED,
+      errorMessage: 'Interrupted.',
+      startedAt: new Date('2026-10-05T10:00:00.000Z'),
+      endedAt: new Date('2026-10-07T10:00:09.000Z'),
+      inputTokens: 1_500,
+      outputTokens: 100,
+      credits: 3,
+      input: 'Follow up in two days',
+      reply: 'Followed up.',
+      toolNames: ['wait_for_duration', 'send_email'],
+    });
   });
 });

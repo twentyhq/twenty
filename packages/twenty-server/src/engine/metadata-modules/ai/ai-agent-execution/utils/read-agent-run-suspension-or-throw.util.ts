@@ -77,6 +77,7 @@ const SUSPENSION_SCHEMA: z.ZodType<AgentRunSuspension> = z.object({
     ref: z.record(z.string(), z.unknown()),
   }),
   runSpec: RUN_SPEC_SCHEMA,
+  runId: z.string().optional(),
   summary: agentRunSummarySchema.nullable(),
   continuationCount: z.number().int().nonnegative(),
   continuationCompletion: CONTINUATION_COMPLETION_SCHEMA.optional(),

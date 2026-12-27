@@ -20,7 +20,7 @@ type AgentRunMessage = {
   parts?: AgentRunMessagePart[] | null;
 };
 
-type AgentRunSourceTurn = Pick<
+export type AgentRunSourceTurn = Pick<
   AgentTurnWorkspaceEntity,
   | 'id'
   | 'threadId'
@@ -60,22 +60,28 @@ const toDate = (value: string | null): Date | null =>
   isDefined(value) ? new Date(value) : null;
 
 // usage is empty on turns recorded before it was counted
-const toCredits = (
-  inputCredits: string | null,
-  outputCredits: string | null,
-): number | null =>
-  isDefined(inputCredits) || isDefined(outputCredits)
-    ? toDisplayCredits(Number(inputCredits ?? 0) + Number(outputCredits ?? 0))
-    : null;
+const sumCounted = (values: (number | string | null)[]): number | null => {
+  const countedValues = values.filter(isDefined);
 
-export const mapAgentTurnToAgentRun = (
-  turn: AgentRunSourceTurn,
+  return countedValues.length > 0
+    ? countedValues.reduce<number>((sum, value) => sum + Number(value), 0)
+    : null;
+};
+
+// A run that paused has one turn per stretch of work: the first, then one per continuation
+export const mapAgentTurnsToAgentRun = (
+  turns: [AgentRunSourceTurn, ...AgentRunSourceTurn[]],
 ): Omit<AgentRunDTO, 'canReadThread'> => {
+  const [firstTurn] = turns;
+  const lastTurn = turns[turns.length - 1];
   // the ORM returns timestamps as dates although the entity types them as strings
-  const messages = [...(turn.messages ?? [])].sort(
-    (left, right) =>
-      new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime(),
-  );
+  const messages = turns
+    .flatMap((turn) => turn.messages ?? [])
+    .sort(
+      (left, right) =>
+        new Date(left.createdAt).getTime() -
+        new Date(right.createdAt).getTime(),
+    );
   // replies a caller hands over are input too; only messages the agent wrote carry its id
   const inboxMessages = messages.filter(
     (message) =>
@@ -85,22 +91,28 @@ export const mapAgentTurnToAgentRun = (
     (message) => !isDefined(message.agentId),
   );
   const lastInboxMessage = inboxMessages[inboxMessages.length - 1];
+  const modelIds = turns.map((turn) => turn.modelId).filter(isNonEmptyString);
+  const internalCredits = sumCounted(
+    turns.flatMap((turn) => [turn.inputCredits, turn.outputCredits]),
+  );
 
   return {
-    id: turn.id,
-    threadId: turn.threadId,
-    threadTitle: turn.thread?.title ?? null,
-    status: turn.status,
-    errorMessage: turn.error?.message ?? null,
-    createdAt: new Date(turn.createdAt),
-    startedAt: toDate(turn.startedAt),
-    endedAt: toDate(turn.endedAt),
-    modelId: isNonEmptyString(turn.modelId) ? turn.modelId : null,
-    inputTokens: turn.inputTokens,
-    outputTokens: turn.outputTokens,
-    credits: toCredits(turn.inputCredits, turn.outputCredits),
-    creatorSource: turn.createdBy.source,
-    creatorName: turn.createdBy.name,
+    id: firstTurn.id,
+    threadId: firstTurn.threadId,
+    threadTitle: firstTurn.thread?.title ?? null,
+    status: lastTurn.status,
+    errorMessage: lastTurn.error?.message ?? null,
+    createdAt: new Date(firstTurn.createdAt),
+    startedAt: toDate(firstTurn.startedAt),
+    endedAt: toDate(lastTurn.endedAt),
+    modelId: modelIds[modelIds.length - 1] ?? null,
+    inputTokens: sumCounted(turns.map((turn) => turn.inputTokens)),
+    outputTokens: sumCounted(turns.map((turn) => turn.outputTokens)),
+    credits: isDefined(internalCredits)
+      ? toDisplayCredits(internalCredits)
+      : null,
+    creatorSource: firstTurn.createdBy.source,
+    creatorName: firstTurn.createdBy.name,
     input: joinText(inputMessages),
     reply: isDefined(lastInboxMessage) ? joinText([lastInboxMessage]) : null,
     toolNames: [

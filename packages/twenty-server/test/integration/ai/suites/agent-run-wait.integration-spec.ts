@@ -341,6 +341,100 @@ describe('agent runs that wait (integration)', () => {
     );
   });
 
+  it('counts a run that paused and went on as one run', async () => {
+    const readRuns = async () => {
+      const { body } = await makeMetadataApiRequest({
+        query: gql`
+          query AgentRunsOfWaitingAgent($agentId: UUID!) {
+            agentRuns(agentId: $agentId) {
+              id
+              status
+              inputTokens
+            }
+            agentRunInsights(agentId: $agentId, timeZone: "UTC") {
+              runCount
+              dailyRunCounts {
+                completedRunCount
+                otherRunCount
+              }
+            }
+            agentRunSummaries {
+              agentId
+              runCountLast14Days
+            }
+          }
+        `,
+        variables: { agentId },
+      });
+
+      expect(body.errors).toBeUndefined();
+
+      const { agentRuns, agentRunInsights, agentRunSummaries } = body.data;
+      const today = agentRunInsights.dailyRunCounts.at(-1);
+
+      return {
+        runs: agentRuns as {
+          id: string;
+          status: string;
+          inputTokens: number;
+        }[],
+        runCount: agentRunInsights.runCount as number,
+        completedRunCountToday: today.completedRunCount as number,
+        otherRunCountToday: today.otherRunCount as number,
+        summaryRunCount: agentRunSummaries.find(
+          (summary: { agentId: string }) => summary.agentId === agentId,
+        ).runCountLast14Days as number,
+      };
+    };
+
+    const before = await readRuns();
+
+    mockAgent(buildWaitingAgentExecutionResult(), replyingResult);
+
+    await runTrigger();
+
+    const { threadId } = await findSuspensionEventually(
+      'AGENT_TRIGGER',
+      agentId,
+    );
+
+    await expectEventually(async () => {
+      expect(await findTurnStatuses(threadId)).toEqual([
+        'completed',
+        'completed',
+      ]);
+      expect(await findSuspensions('AGENT_TRIGGER', agentId)).toEqual([]);
+    });
+
+    const [firstTurn, continuationTurn] = await global.testDataSource.query(
+      `SELECT id, "runId", "inputTokens" FROM "${schema}"."agentTurn"
+       WHERE "threadId" = $1 ORDER BY "createdAt"`,
+      [threadId],
+    );
+
+    expect(firstTurn.runId).toBeNull();
+    expect(continuationTurn.runId).toBe(firstTurn.id);
+
+    const after = await readRuns();
+    const newRuns = after.runs.filter(
+      ({ id }) => !before.runs.some((run) => run.id === id),
+    );
+
+    expect(newRuns).toEqual([
+      {
+        id: firstTurn.id,
+        status: 'COMPLETED',
+        inputTokens: firstTurn.inputTokens + continuationTurn.inputTokens,
+      },
+    ]);
+    expect(after.runCount - before.runCount).toBe(1);
+    expect(after.summaryRunCount - before.summaryRunCount).toBe(1);
+    expect(after.completedRunCountToday - before.completedRunCountToday).toBe(
+      1,
+    );
+    expect(after.otherRunCountToday).toBe(before.otherRunCountToday);
+  });
+
   it.each([
     { title: 'with its identity', hasIdentity: true },
     { title: 'suspended before identities were recorded', hasIdentity: false },

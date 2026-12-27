@@ -155,6 +155,7 @@ export class AgentRunConversationService {
     workspaceId,
     threadId,
     agentId,
+    runId,
     turnId: requestedTurnId,
     senderWorkspaceMemberId,
     senderApplicationId,
@@ -166,6 +167,8 @@ export class AgentRunConversationService {
     workspaceId: string;
     threadId: string;
     agentId: string | null;
+    // set on a turn that continues a run after a pause
+    runId?: string;
     turnId?: string;
     senderWorkspaceMemberId: string | null;
     senderApplicationId: string | null;
@@ -190,6 +193,7 @@ export class AgentRunConversationService {
           workspaceId,
           threadId,
           agentId,
+          runId,
           id: requestedTurnId,
           status: AgentTurnStatus.RUNNING,
           createdBy,

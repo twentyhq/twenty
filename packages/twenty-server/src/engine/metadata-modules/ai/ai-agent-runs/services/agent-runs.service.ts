@@ -2,11 +2,11 @@ import { Injectable } from '@nestjs/common';
 
 import groupBy from 'lodash.groupby';
 import { isDefined } from 'twenty-shared/utils';
-import { In } from 'typeorm';
+import { In, IsNull, MoreThanOrEqual } from 'typeorm';
 
 import { AGENT_RUNS_MAX_LIMIT } from 'src/engine/metadata-modules/ai/ai-agent-runs/constants/agent-runs-max-limit.constant';
 import { type AgentRunDTO } from 'src/engine/metadata-modules/ai/ai-agent-runs/dtos/agent-run.dto';
-import { mapAgentTurnToAgentRun } from 'src/engine/metadata-modules/ai/ai-agent-runs/utils/map-agent-turn-to-agent-run.util';
+import { mapAgentTurnsToAgentRun } from 'src/engine/metadata-modules/ai/ai-agent-runs/utils/map-agent-turns-to-agent-run.util';
 import {
   AiException,
   AiExceptionCode,
@@ -42,12 +42,26 @@ export class AgentRunsService {
     agentId: string;
     limit: number;
   }): Promise<AgentRunDTO[]> {
-    const turns = await this.turnRepository.find(workspaceId, {
-      where: { agentId },
+    // a run is listed by its first turn, the only one without a run to continue
+    const firstTurns = await this.turnRepository.find(workspaceId, {
+      where: { agentId, runId: IsNull() },
       order: { createdAt: 'DESC', id: 'DESC' },
       take: Math.min(Math.max(limit, 1), AGENT_RUNS_MAX_LIMIT),
       relations: { thread: true },
     });
+    const oldestFirstTurn = firstTurns[firstTurns.length - 1];
+    // bounded by date so the agent's index is read from the oldest listed run on
+    const continuationTurns = isDefined(oldestFirstTurn)
+      ? await this.turnRepository.find(workspaceId, {
+          where: {
+            agentId,
+            runId: In(firstTurns.map((turn) => turn.id)),
+            createdAt: MoreThanOrEqual(oldestFirstTurn.createdAt),
+          },
+          order: { createdAt: 'ASC', id: 'ASC' },
+        })
+      : [];
+    const turns = [...firstTurns, ...continuationTurns];
 
     const messages =
       turns.length > 0
@@ -75,10 +89,21 @@ export class AgentRunsService {
 
     const partsByMessageId = groupBy(parts, (part) => part.messageId);
     const messagesByTurnId = groupBy(messages, (message) => message.turnId);
+    const continuationTurnsByRunId = groupBy(
+      continuationTurns,
+      (turn) => turn.runId,
+    );
+    const withMessages = (turn: AgentTurnWorkspaceEntity) => ({
+      ...turn,
+      messages: (messagesByTurnId[turn.id] ?? []).map((message) => ({
+        ...message,
+        parts: partsByMessageId[message.id] ?? [],
+      })),
+    });
     const readableThreadIds = await this.findReadableThreadIds({
       workspaceId,
       workspaceMemberId,
-      threadIds: turns
+      threadIds: firstTurns
         .filter(
           (turn) => isDefined(turn.thread) && !isDefined(turn.thread.deletedAt),
         )
@@ -86,20 +111,18 @@ export class AgentRunsService {
         .filter(isDefined),
     });
 
-    return turns.map((turn) => ({
-      ...mapAgentTurnToAgentRun({
-        ...turn,
-        messages: (messagesByTurnId[turn.id] ?? []).map((message) => ({
-          ...message,
-          parts: partsByMessageId[message.id] ?? [],
-        })),
-      }),
+    return firstTurns.map((firstTurn) => ({
+      ...mapAgentTurnsToAgentRun([
+        withMessages(firstTurn),
+        ...(continuationTurnsByRunId[firstTurn.id] ?? []).map(withMessages),
+      ]),
       canReadThread:
-        isDefined(turn.threadId) && readableThreadIds.has(turn.threadId),
+        isDefined(firstTurn.threadId) &&
+        readableThreadIds.has(firstTurn.threadId),
     }));
   }
 
-  // Conversations are private, while turns are listed to anyone managing the agent
+  // Conversations are private, while runs are listed to anyone managing the agent
   private async findReadableThreadIds({
     workspaceId,
     workspaceMemberId,

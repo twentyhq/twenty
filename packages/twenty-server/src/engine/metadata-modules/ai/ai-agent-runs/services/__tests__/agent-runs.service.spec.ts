@@ -1,5 +1,5 @@
 import { FieldActorSource } from 'twenty-shared/types';
-import { In } from 'typeorm';
+import { In, IsNull } from 'typeorm';
 
 import { AgentRunsService } from 'src/engine/metadata-modules/ai/ai-agent-runs/services/agent-runs.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -10,14 +10,19 @@ import {
 
 const buildTurn = ({
   id,
+  runId = null,
+  status = AgentTurnStatus.COMPLETED,
   deletedAt = null,
 }: {
   id: string;
+  runId?: string | null;
+  status?: AgentTurnStatus;
   deletedAt?: string | null;
 }) => ({
   id,
-  threadId: `thread-of-${id}`,
-  status: AgentTurnStatus.COMPLETED,
+  runId,
+  threadId: `thread-of-${runId ?? id}`,
+  status,
   error: null,
   createdAt: '2026-10-05T10:00:00.000Z',
   startedAt: null,
@@ -38,16 +43,23 @@ const buildTurn = ({
 
 const buildService = ({
   turns,
+  continuationTurns = [],
   messages,
   parts,
   readableThreadIds = [],
 }: {
   turns: unknown[];
+  continuationTurns?: unknown[];
   messages: unknown[];
   parts: unknown[];
   readableThreadIds?: string[];
 }) => {
-  const turnRepository = { find: jest.fn().mockResolvedValue(turns) };
+  const turnRepository = {
+    find: jest
+      .fn()
+      .mockResolvedValueOnce(turns)
+      .mockResolvedValueOnce(continuationTurns),
+  };
   const messageRepository = { find: jest.fn().mockResolvedValue(messages) };
   const messagePartRepository = { find: jest.fn().mockResolvedValue(parts) };
   const inboxSharingService = {
@@ -130,6 +142,90 @@ describe('AgentRunsService', () => {
     expect(partWorkspaceId).toBe('workspace-id');
     expect(partQuery.select).not.toContain('toolInput');
     expect(partQuery.select).not.toContain('toolOutput');
+  });
+
+  it('lists a run that paused once, with the turns that continued it', async () => {
+    const { service, turnRepository } = buildService({
+      turns: [buildTurn({ id: 'turn-b' }), buildTurn({ id: 'turn-a' })],
+      continuationTurns: [
+        buildTurn({ id: 'turn-a-continued', runId: 'turn-a' }),
+        buildTurn({
+          id: 'turn-a-continued-again',
+          runId: 'turn-a',
+          status: AgentTurnStatus.FAILED,
+        }),
+      ],
+      messages: [
+        {
+          id: 'message-a',
+          turnId: 'turn-a',
+          role: 'user',
+          createdAt: '2026-10-05T10:00:00.000Z',
+        },
+        {
+          id: 'message-a-continued',
+          turnId: 'turn-a-continued',
+          role: 'assistant',
+          agentId: 'agent-id',
+          createdAt: '2026-10-06T10:00:00.000Z',
+        },
+      ],
+      parts: [
+        {
+          id: 'part-a',
+          messageId: 'message-a',
+          orderIndex: 0,
+          type: 'text',
+          textContent: 'Follow up tomorrow',
+          toolName: null,
+        },
+        {
+          id: 'part-a-continued',
+          messageId: 'message-a-continued',
+          orderIndex: 0,
+          type: 'text',
+          textContent: 'Followed up',
+          toolName: null,
+        },
+      ],
+    });
+
+    const runs = await service.findAgentRuns({
+      workspaceId: 'workspace-id',
+      workspaceMemberId: 'member-id',
+      agentId: 'agent-id',
+      limit: 10,
+    });
+
+    expect(
+      runs.map(({ id, status, input, reply }) => ({
+        id,
+        status,
+        input,
+        reply,
+      })),
+    ).toEqual([
+      {
+        id: 'turn-b',
+        status: AgentTurnStatus.COMPLETED,
+        input: null,
+        reply: null,
+      },
+      {
+        id: 'turn-a',
+        status: AgentTurnStatus.FAILED,
+        input: 'Follow up tomorrow',
+        reply: 'Followed up',
+      },
+    ]);
+    expect(turnRepository.find.mock.calls[0][1].where).toEqual({
+      agentId: 'agent-id',
+      runId: IsNull(),
+    });
+    expect(turnRepository.find.mock.calls[1][1].where).toMatchObject({
+      agentId: 'agent-id',
+      runId: In(['turn-b', 'turn-a']),
+    });
   });
 
   it('reads no messages when the agent has no runs', async () => {

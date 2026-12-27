@@ -164,6 +164,7 @@ describe('AgentRunStatisticsService', () => {
         13,
         AgentTurnStatus.COMPLETED,
         AgentTurnStatus.FAILED,
+        14,
       ]);
     });
 

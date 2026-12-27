@@ -309,6 +309,7 @@ export class StreamInboxJob {
             modelId: data.modelId ?? null,
           }),
         },
+        turnId,
         execution: { result: {}, stopReason: null, isPaused: true },
         wait: completion.wait,
         isAwaitingAnswer: finish.isAwaitingAnswer,

@@ -86,6 +86,7 @@ export class AgentConversationWriterService {
     workspaceId,
     threadId,
     agentId,
+    runId,
     status,
     createdBy,
     id,
@@ -94,6 +95,7 @@ export class AgentConversationWriterService {
     workspaceId: string;
     threadId: string | null;
     agentId: string | null;
+    runId?: string;
     status: AgentTurnStatus;
     createdBy?: ActorMetadata;
     id?: string;
@@ -103,6 +105,7 @@ export class AgentConversationWriterService {
     const values = {
       threadId,
       agentId,
+      ...(isDefined(runId) ? { runId } : {}),
       status,
       startedAt: now,
       endedAt: isAgentTurnStatusFinal(status) ? now : null,

@@ -11,22 +11,28 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 
 const schema = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 
-const insertTurn = ({
+const insertTurn = async ({
   agentId,
   status,
   daysAgo,
+  runId = null,
 }: {
   agentId: string;
   status: AgentTurnStatus;
   daysAgo: number;
-}) =>
-  global.testDataSource.query(
+  runId?: string | null;
+}): Promise<string> => {
+  const [{ id }] = await global.testDataSource.query(
     `INSERT INTO ${schema}."agentTurn"
-       ("agentId", "status", "createdAt", "startedAt", "endedAt", "inputTokens", "outputTokens", "inputCredits", "outputCredits")
-     VALUES ($1, $2, NOW() - MAKE_INTERVAL(days => $3), NOW() - MAKE_INTERVAL(days => $3),
-       NOW() - MAKE_INTERVAL(days => $3) + INTERVAL '2 seconds', 100, 20, 0, 0)`,
-    [agentId, status, daysAgo],
+       ("agentId", "status", "runId", "createdAt", "startedAt", "endedAt", "inputTokens", "outputTokens", "inputCredits", "outputCredits")
+     VALUES ($1, $2, $4, NOW() - MAKE_INTERVAL(days => $3), NOW() - MAKE_INTERVAL(days => $3),
+       NOW() - MAKE_INTERVAL(days => $3) + INTERVAL '2 seconds', 100, 20, 0, 0)
+     RETURNING id`,
+    [agentId, status, daysAgo, runId],
   );
+
+  return id;
+};
 
 describe('agent run statistics', () => {
   let agentId: string;
@@ -54,6 +60,40 @@ describe('agent run statistics', () => {
       status: AgentTurnStatus.COMPLETED,
       daysAgo: 30,
     });
+
+    // one run that paused twice: started 3 days ago, went on 2 days ago and failed today
+    const pausedRunId = await insertTurn({
+      agentId,
+      status: AgentTurnStatus.COMPLETED,
+      daysAgo: 3,
+    });
+
+    await insertTurn({
+      agentId,
+      status: AgentTurnStatus.COMPLETED,
+      daysAgo: 2,
+      runId: pausedRunId,
+    });
+    await insertTurn({
+      agentId,
+      status: AgentTurnStatus.FAILED,
+      daysAgo: 0,
+      runId: pausedRunId,
+    });
+
+    // the turn that continues a run started before the window is left with its run
+    const oldRunId = await insertTurn({
+      agentId,
+      status: AgentTurnStatus.COMPLETED,
+      daysAgo: 20,
+    });
+
+    await insertTurn({
+      agentId,
+      status: AgentTurnStatus.COMPLETED,
+      daysAgo: 1,
+      runId: oldRunId,
+    });
   });
 
   afterAll(async () => {
@@ -75,10 +115,10 @@ describe('agent run statistics', () => {
       (runSummary: { agentId: string }) => runSummary.agentId === agentId,
     );
 
-    expect(summary.runCountLast14Days).toBe(2);
+    expect(summary.runCountLast14Days).toBe(3);
     expect(
       summary.recentRuns.map(({ status }: { status: string }) => status),
-    ).toEqual(['COMPLETED', 'FAILED', 'COMPLETED']);
+    ).toEqual(['COMPLETED', 'FAILED', 'FAILED', 'COMPLETED', 'COMPLETED']);
   });
 
   it('aggregates runs, tokens and duration per calendar day', async () => {
@@ -91,8 +131,8 @@ describe('agent run statistics', () => {
     const insights = response.body.data.agentRunInsights;
 
     expect(insights).toMatchObject({
-      runCount: 2,
-      tokenCount: 240,
+      runCount: 3,
+      tokenCount: 600,
       credits: 0,
       averageDurationInMs: 2000,
     });
@@ -103,6 +143,17 @@ describe('agent run statistics', () => {
       otherRunCount: 0,
     });
     expect(insights.dailyRunCounts.at(-2)).toEqual({
+      completedRunCount: 0,
+      failedRunCount: 1,
+      otherRunCount: 0,
+    });
+    expect(insights.dailyRunCounts.at(-3)).toEqual({
+      completedRunCount: 0,
+      failedRunCount: 0,
+      otherRunCount: 0,
+    });
+    // the paused run counts once, on the day it started, with the status it ended on
+    expect(insights.dailyRunCounts.at(-4)).toEqual({
       completedRunCount: 0,
       failedRunCount: 1,
       otherRunCount: 0,
