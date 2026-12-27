@@ -12941,7 +12941,7 @@ msgid "Record ID"
 msgstr "레코드 ID"
 
 #. js-lingui-id: kC4rhG
-#: src/engine/permissions/record-share/services/record-sharing-write.service.ts
+#: src/engine/permissions/private-record/services/private-record-write.service.ts
 msgid "Record not found"
 msgstr "레코드를 찾을 수 없음"
 

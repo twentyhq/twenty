@@ -12941,7 +12941,7 @@ msgid "Record ID"
 msgstr "معرّف السجل"
 
 #. js-lingui-id: kC4rhG
-#: src/engine/permissions/record-share/services/record-sharing-write.service.ts
+#: src/engine/permissions/private-record/services/private-record-write.service.ts
 msgid "Record not found"
 msgstr "السجل غير موجود"
 
