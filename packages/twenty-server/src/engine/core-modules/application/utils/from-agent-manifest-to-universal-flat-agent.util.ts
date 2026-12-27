@@ -15,12 +15,14 @@ const fromAgentTriggerManifestToAgentTrigger = ({
   universalIdentifier,
   isActive,
   instructions,
+  conversation,
   ...trigger
 }: AgentTriggerManifest): AgentTrigger => {
   const triggerBase = {
     id: universalIdentifier,
     isActive: isActive ?? true,
     instructions: isDefined(instructions) ? instructions : null,
+    ...(isDefined(conversation) ? { conversation } : {}),
   };
 
   if (trigger.type === 'CRON') {

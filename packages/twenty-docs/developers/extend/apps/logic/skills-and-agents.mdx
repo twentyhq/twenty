@@ -114,6 +114,8 @@ export default defineAgent({
 
 An `EVENT` trigger takes the same settings as a [logic function's `eventTriggerSettings`](/developers/extend/apps/logic/logic-functions#database-event-trigger-payload), except that it needs one object and one action. With `on: 'appEvent'` and an `eventUniversalIdentifier`, it runs on one of your app's [events](/developers/extend/apps/logic/events#triggering-an-agent) instead, with no object or action, and its run receives the event occurrence rather than a record. The earlier `DATABASE_EVENT` trigger with an `eventName` is still accepted. `instructions` (optional) are added to the agent's prompt for the runs the trigger starts.
 
+`conversation` (optional) sets which conversation a run writes to. With `{ scope: 'RUN' }`, the default, each firing starts a new conversation. With `{ scope: 'TRIGGER' }`, every run the trigger starts continues the same conversation, so the agent sees what it did on earlier firings. A firing that finds that conversation paused on a wait starts a conversation of its own.
+
 By default an agent returns free-form text. To get structured output, set `responseFormat` to `{ type: 'json' }` and provide a `schema`:
 
 ```ts src/agents/structured-agent.ts

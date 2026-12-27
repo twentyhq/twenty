@@ -1,4 +1,5 @@
 import {
+  AGENT_TRIGGER_CONVERSATION_SCOPES,
   AGENT_TRIGGER_EVENT_NAME_PATTERN,
   AGENT_TRIGGER_LIMITS,
 } from 'twenty-shared/application';
@@ -22,6 +23,12 @@ const agentTriggerBaseSchema = z.object({
     .optional()
     .describe(
       "What the agent should do when this trigger fires, on top of its prompt (e.g. 'Post a summary of the new deal in a note on the company').",
+    ),
+  conversation: z
+    .object({ scope: z.enum(AGENT_TRIGGER_CONVERSATION_SCOPES) })
+    .optional()
+    .describe(
+      'Where the runs of this trigger write. RUN (default): a new conversation each time it fires. TRIGGER: every run continues the same conversation, so the agent sees what it did on earlier firings.',
     ),
 });
 

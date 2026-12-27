@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -62,6 +63,7 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
       ? await this.viewAccessService.findModifiableViewOrThrow({
           viewId: input.id,
           authContext,
+          permissionFlag: ItemPermissionFlag.VIEW_UPDATE,
           isLayoutsPermissionEnoughForWidgetView: (view) =>
             this.isEditableWithLayouts({ input, view, workspaceId }),
         })

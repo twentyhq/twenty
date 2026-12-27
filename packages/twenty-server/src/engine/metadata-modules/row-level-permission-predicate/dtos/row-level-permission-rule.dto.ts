@@ -9,6 +9,9 @@ export class RowLevelPermissionRuleDTO {
   @Field(() => UUIDScalarType)
   id: string;
 
+  @Field(() => String)
+  universalIdentifier: string;
+
   @Field(() => UUIDScalarType)
   objectMetadataId: string;
 

@@ -1,4 +1,3 @@
-import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
 import { SettingsRolePermissions } from '@/settings/roles/role-permissions/components/SettingsRolePermissions';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
@@ -20,7 +19,7 @@ const SettingsRolePermissionsWrapper = (
   const role = mockedRoles.find((role) => role.id === args.roleId);
 
   if (isDefined(role)) {
-    setSettingsDraftRole({ ...DEFAULT_SETTINGS_DRAFT_ROLE, ...role });
+    setSettingsDraftRole(role.manifest);
   }
 
   return (

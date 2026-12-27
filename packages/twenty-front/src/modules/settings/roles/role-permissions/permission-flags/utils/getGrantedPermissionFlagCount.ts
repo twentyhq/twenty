@@ -1,19 +1,18 @@
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleManifest } from 'twenty-shared/application';
 
 export const getGrantedPermissionFlagCount = ({
   role,
   permissions,
 }: {
-  role: Pick<RoleWithPartialMembers, 'permissionFlags'>;
+  role: Pick<RoleManifest, 'permissionFlagUniversalIdentifiers'>;
   permissions: Pick<
     SettingsRolePermissionsSettingPermission,
     'universalIdentifier'
   >[];
 }) =>
   permissions.filter((permission) =>
-    (role.permissionFlags ?? []).some(
-      ({ permissionFlagUniversalIdentifier }) =>
-        permissionFlagUniversalIdentifier === permission.universalIdentifier,
+    role.permissionFlagUniversalIdentifiers?.includes(
+      permission.universalIdentifier,
     ),
   ).length;

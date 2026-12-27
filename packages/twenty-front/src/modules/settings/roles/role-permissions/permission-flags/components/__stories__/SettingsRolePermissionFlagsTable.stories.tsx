@@ -49,14 +49,7 @@ const meta: Meta<typeof SettingsRolePermissionFlagsTable> = {
     const roleAtom = settingsDraftRoleFamilyState.atomFamily(ROLE_ID);
     jotaiStore.set(roleAtom, {
       ...jotaiStore.get(roleAtom),
-      id: ROLE_ID,
-      permissionFlags: [
-        {
-          id: 'send-grant',
-          roleId: ROLE_ID,
-          permissionFlagUniversalIdentifier: 'send-notification-flag',
-        },
-      ],
+      permissionFlagUniversalIdentifiers: ['send-notification-flag'],
     });
   },
 };

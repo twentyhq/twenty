@@ -34,7 +34,7 @@ import { PrivateRecordRepository } from 'src/engine/permissions/internal/record-
 import { buildRecordShareTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-record-share-table-expression.util';
 import {
   type PermissionsMetadataMaps,
-  type PermissionsObjectAccessRequest,
+  type PermissionsAccessRequest,
   type RowAccessEvaluationContext,
   type RowAccessRecord,
 } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
@@ -472,7 +472,7 @@ export class RecordPermissionsReadService {
   }
 
   private async findPrincipalsAccessGroupCompactIds(
-    objectAccessRequest: PermissionsObjectAccessRequest,
+    objectAccessRequest: PermissionsAccessRequest,
   ): Promise<number[] | undefined> {
     if (
       resolveRecordsAccessSQLConditionStrategy(objectAccessRequest) !==
@@ -519,7 +519,7 @@ export class RecordPermissionsReadService {
     principalsAccessGroupCompactIds,
     principalsRelatedRecordPathAccessGroupCompactIds,
   }: {
-    objectAccessRequest: PermissionsObjectAccessRequest;
+    objectAccessRequest: PermissionsAccessRequest;
     tableAlias: string;
     principalsAccessGroupCompactIds?: number[];
     principalsRelatedRecordPathAccessGroupCompactIds?: number[];
@@ -635,6 +635,16 @@ export class RecordPermissionsReadService {
       }),
     });
 
+    if (
+      canRelatedRecordPathExtendAccess({
+        metadataMaps,
+        flatObjectMetadata,
+        operationType: 'update',
+      })
+    ) {
+      return;
+    }
+
     const context = this.buildWriteRowAccessEvaluationContext({
       workspaceId: principals.workspaceId,
       flatObjectMetadata,
@@ -676,11 +686,52 @@ export class RecordPermissionsReadService {
         (id) => !updatableRecordIdsAfter.has(id),
       )
     ) {
-      throw new PermissionsException(
-        'Updated record does not satisfy row-level security constraints of your current role',
-        PermissionsExceptionCode.RLS_VALIDATION_FAILED,
-      );
+      throw this.buildUpdatedRecordAccessLostException();
     }
+  }
+
+  async assertWrittenRecordsUpdatableOrThrow({
+    principals,
+    objectMetadataId,
+    recordIds,
+    transactionScope,
+  }: {
+    principals: PermissionsPrincipalsWithRolesContext;
+    objectMetadataId: string;
+    recordIds: string[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<void> {
+    const objectAccessRequest = await this.findObjectAccessRequestOrThrow({
+      principals,
+      objectMetadataId,
+      operationType: 'update',
+    });
+
+    if (
+      !arePrincipalsRestrictedByRlsRule(objectAccessRequest) ||
+      !canRelatedRecordPathExtendAccess(objectAccessRequest)
+    ) {
+      return;
+    }
+
+    const updatableRecordIds = await this.findAccessibleRecordIds({
+      principals,
+      objectMetadataId,
+      operationType: 'update',
+      recordIds,
+      transactionScope,
+    });
+
+    if (recordIds.some((recordId) => !updatableRecordIds.has(recordId))) {
+      throw this.buildUpdatedRecordAccessLostException();
+    }
+  }
+
+  private buildUpdatedRecordAccessLostException(): PermissionsException {
+    return new PermissionsException(
+      'Updated record does not satisfy row-level security constraints of your current role',
+      PermissionsExceptionCode.RLS_VALIDATION_FAILED,
+    );
   }
 
   private async assertRelationTargetRecordsReadableOrThrow({
@@ -691,7 +742,7 @@ export class RecordPermissionsReadService {
     writtenColumns,
     transactionScope,
   }: Pick<
-    PermissionsObjectAccessRequest,
+    PermissionsAccessRequest,
     | 'principals'
     | 'metadataMaps'
     | 'computedRecordPermissions'
@@ -879,7 +930,7 @@ export class RecordPermissionsReadService {
     flatObjectMetadata,
     operationType,
     tableAlias = flatObjectMetadata.nameSingular,
-  }: PermissionsObjectAccessRequest & {
+  }: PermissionsAccessRequest & {
     tableAlias?: string;
   }): SQLCondition | boolean {
     if (operationType === 'create') {
@@ -918,7 +969,7 @@ export class RecordPermissionsReadService {
     tableAlias,
     buildEntrySQLCondition,
     isUncorrelated,
-  }: PermissionsObjectAccessRequest & {
+  }: PermissionsAccessRequest & {
     tableAlias: string;
     buildEntrySQLCondition: BuildEntrySQLCondition;
     isUncorrelated?: boolean;
@@ -973,7 +1024,7 @@ export class RecordPermissionsReadService {
   private buildRecordShareOrCreatorEntrySQLCondition({
     tableAlias,
     ...request
-  }: PermissionsObjectAccessRequest & {
+  }: PermissionsAccessRequest & {
     tableAlias: string;
   }): SQLCondition | boolean {
     return (
@@ -1032,9 +1083,7 @@ export class RecordPermissionsReadService {
     principals,
     objectMetadataId,
     operationType,
-  }: ObjectOperationQuestion): Promise<
-    PermissionsObjectAccessRequest | undefined
-  > {
+  }: ObjectOperationQuestion): Promise<PermissionsAccessRequest | undefined> {
     if (!isDefined(principals)) {
       return undefined;
     }
@@ -1066,7 +1115,7 @@ export class RecordPermissionsReadService {
 
   private async findObjectAccessRequestOrThrow(
     question: RecordOperationQuestion,
-  ): Promise<PermissionsObjectAccessRequest> {
+  ): Promise<PermissionsAccessRequest> {
     const request = await this.findObjectAccessRequest(question);
 
     if (!isDefined(request)) {

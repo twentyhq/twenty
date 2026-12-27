@@ -252,7 +252,7 @@ describe('A workspace Admin member cannot change the custom application role', (
 
     it.each([
       {
-        toolName: 'update_role',
+        toolName: 'save_role',
         toolArguments: () => ({
           id: roleId(),
           label: 'Renamed application role',
@@ -261,19 +261,6 @@ describe('A workspace Admin member cannot change the custom application role', (
       {
         toolName: 'delete_role',
         toolArguments: () => ({ id: roleId() }),
-      },
-      {
-        toolName: 'set_object_permissions',
-        toolArguments: () => ({
-          roleId: roleId(),
-          objectPermissions: [
-            {
-              objectMetadataId: companyObjectMetadataId,
-              canReadObjectRecords: true,
-              canUpdateObjectRecords: false,
-            },
-          ],
-        }),
       },
       {
         toolName: 'assign_role_to_workspace_member',

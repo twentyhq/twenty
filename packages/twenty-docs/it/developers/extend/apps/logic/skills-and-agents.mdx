@@ -114,6 +114,8 @@ export default defineAgent({
 
 Un attivatore `EVENT` accetta le stesse impostazioni delle [`eventTriggerSettings` di una funzione logica](/it/developers/extend/apps/logic/logic-functions#database-event-trigger-payload), tranne per il fatto che richiede un oggetto e un'azione. Con `on: 'appEvent'` e un `eventUniversalIdentifier`, viene invece eseguito in base a uno degli [eventi](/it/developers/extend/apps/logic/events#triggering-an-agent) della tua app, senza oggetto o azione, e la sua esecuzione riceve l'occorrenza dell'evento anziché un record. Il precedente attivatore `DATABASE_EVENT` con un `eventName` è ancora accettato. `instructions` (facoltativo) viene aggiunto al prompt dell'agente per le esecuzioni avviate dall'attivatore.
 
+`conversation` (facoltativo) imposta in quale conversazione scrive un'esecuzione. Con `{ scope: 'RUN' }`, il valore predefinito, ogni attivazione avvia una nuova conversazione. Con `{ scope: 'TRIGGER' }`, ogni esecuzione avviata dal trigger continua la stessa conversazione, quindi l'agente vede cosa ha fatto nelle attivazioni precedenti. Un'attivazione che trova quella conversazione in pausa su un'attesa avvia una conversazione propria.
+
 Per impostazione predefinita, un agente restituisce testo in formato libero. Per ottenere un output strutturato, imposta `responseFormat` su `{ type: 'json' }` e fornisci uno `schema`:
 
 ```ts src/agents/structured-agent.ts

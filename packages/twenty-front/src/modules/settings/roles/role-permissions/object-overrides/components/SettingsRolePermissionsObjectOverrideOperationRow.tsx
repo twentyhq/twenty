@@ -59,14 +59,14 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
 
   const operations = getObjectOperations({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     disabledOperations,
   });
   const isChecked = operations.includes(operation);
 
   const handleToggle = () => {
     setObjectOperations({
-      objectMetadataId: objectMetadataItem.id,
+      objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
       operations: getObjectOperationsWithReadDependency({
         previousOperations: operations,
         nextOperations: isChecked
@@ -89,7 +89,7 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   const { fieldMetadataItems, lockedReasonByFieldId } =
     getObjectFieldsSelectState({
       objectMetadataItem,
-      fieldPermissions: [],
+      fieldRestrictions: undefined,
       mode: fieldsSelectMode,
     });
   const hasUnlockedField = fieldMetadataItems.some(

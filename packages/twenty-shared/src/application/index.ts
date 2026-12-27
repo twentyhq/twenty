@@ -10,6 +10,8 @@
 export type { AgentManifest } from './agentManifestType';
 export type {
   AgentTriggerType,
+  AgentTriggerConversationScope,
+  AgentTriggerConversation,
   AgentDatabaseEventTrigger,
   AgentCronTrigger,
   AgentAppEventTrigger,
@@ -94,6 +96,7 @@ export type {
 export type { ConnectionProviderManifest } from './connectionProviderManifestType';
 export type { ConnectionProviderScope } from './connectionProviderScopeType';
 export type { ConnectionProviderType } from './connectionProviderType';
+export { AGENT_TRIGGER_CONVERSATION_SCOPES } from './constants/AgentTriggerConversationScopes';
 export { AGENT_TRIGGER_EVENT_NAME_PATTERN } from './constants/AgentTriggerEventNamePattern';
 export { AGENT_TRIGGER_LIMITS } from './constants/AgentTriggerLimits';
 export { AGENT_TRIGGER_TYPES } from './constants/AgentTriggerTypes';
@@ -331,6 +334,7 @@ export type {
   PermissionFlagReference,
 } from './roleAccessType';
 export type { RoleGrant } from './roleGrantType';
+export { roleManifestSchema } from './roleManifestSchema';
 export type {
   LegacyObjectPermissionManifest,
   LegacyFieldPermissionManifest,
@@ -413,6 +417,10 @@ export type {
 } from './timelineActivityTypeManifestType';
 export type { ToolFrontComponentWithoutApprovalCard } from './toolFrontComponentWithoutApprovalCardType';
 export type { ToolTriggerSettings } from './toolTriggerSettingsType';
+export type {
+  ItemPermissionFlagType,
+  TwentyPermissionFlag,
+} from './twentyPermissionFlagType';
 export type { UninstallLogicFunctionApplicationManifest } from './uninstallLogicFunctionApplicationType';
 export type { UsageOperationTypeValue } from './usageOperationTypesType';
 export {
@@ -454,6 +462,7 @@ export { getEventDefinitionErrors } from './utils/getEventDefinitionErrors';
 export { getEventPropertyValuesErrors } from './utils/getEventPropertyValuesErrors';
 export { getEventSchemaConnectionPropertyName } from './utils/getEventSchemaConnectionPropertyName';
 export { getEventSchemaRecordProperties } from './utils/getEventSchemaRecordProperties';
+export { getGrantingPermissionFlagType } from './utils/getGrantingPermissionFlagType';
 export { getRecordsPermissionsFromRoleManifest } from './utils/getRecordsPermissionsFromRoleManifest';
 export { getRowLevelPermissionPredicatesFromRoleManifest } from './utils/getRowLevelPermissionPredicatesFromRoleManifest';
 export { getRowLevelRestrictionSignature } from './utils/getRowLevelRestrictionSignature';

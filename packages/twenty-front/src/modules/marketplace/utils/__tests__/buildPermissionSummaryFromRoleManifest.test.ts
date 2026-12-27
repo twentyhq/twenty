@@ -44,6 +44,42 @@ const getDetails = (options: TestSummaryOptions) =>
   );
 
 describe('buildPermissionSummaryFromRoleManifest', () => {
+  it('shows create access to an object the role cannot update', () => {
+    expect(
+      getLabels({
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
+              canCreateAllRecords: true,
+              canUpdateAllRecords: false,
+            },
+          ],
+        },
+      }),
+    ).toEqual(['Write 1 object']);
+  });
+
+  it('shows what a record-level rule grants on an object', () => {
+    expect(
+      getLabels({
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
+              rowLevelRecordsPermissions: [
+                {
+                  universalIdentifier: 'a1b2c3d4-0000-4000-8000-0000000000b1',
+                  canReadRecords: true,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    ).toEqual(['Read 1 object']);
+  });
+
   it('returns nothing for a role without permissions', () => {
     expect(buildPermissionSummaryFromRoleManifest({})).toEqual([]);
   });

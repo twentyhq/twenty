@@ -29,12 +29,7 @@ import { mockedRoles } from '~/testing/mock-data/generated/metadata/roles/mock-r
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
-const ROLES = mockedRoles.map((role) => ({
-  ...role,
-  universalIdentifier: `${role.id}-universal-identifier`,
-}));
-
-const [ADMIN_ROLE, , , MEMBER_ROLE] = ROLES;
+const [ADMIN_ROLE, , , MEMBER_ROLE] = mockedRoles;
 
 const PERSON_OBJECT = getMockObjectMetadataItemOrThrow('person');
 const OPPORTUNITY_OBJECT = getMockObjectMetadataItemOrThrow('opportunity');
@@ -59,11 +54,11 @@ const roleComparison = ({
 
 const IS_MEMBER = roleComparison({
   operator: 'EQUAL',
-  roleUniversalIdentifier: MEMBER_ROLE.universalIdentifier,
+  roleUniversalIdentifier: MEMBER_ROLE.manifest.universalIdentifier,
 });
 const IS_NOT_MEMBER = roleComparison({
   operator: 'NOT_EQUAL',
-  roleUniversalIdentifier: MEMBER_ROLE.universalIdentifier,
+  roleUniversalIdentifier: MEMBER_ROLE.manifest.universalIdentifier,
 });
 
 const MOCKED_DATE = '2026-01-01T00:00:00.000Z';
@@ -82,10 +77,10 @@ const setMetadataStoreEntities = ({
   });
 
 const initializeVisibilityRules = () => {
-  jotaiStore.set(settingsDraftRoleFamilyState.atomFamily(MEMBER_ROLE.id), {
-    ...DEFAULT_SETTINGS_DRAFT_ROLE,
-    ...MEMBER_ROLE,
-  });
+  jotaiStore.set(
+    settingsDraftRoleFamilyState.atomFamily(MEMBER_ROLE.id),
+    MEMBER_ROLE.manifest,
+  );
 
   setMetadataStoreEntities({
     metadataEntityKey: 'commandMenuItems',
@@ -154,7 +149,7 @@ const initializeVisibilityRules = () => {
             IS_MEMBER,
             roleComparison({
               operator: 'EQUAL',
-              roleUniversalIdentifier: ADMIN_ROLE.universalIdentifier,
+              roleUniversalIdentifier: ADMIN_ROLE.manifest.universalIdentifier,
             }),
           ],
         },
@@ -233,7 +228,7 @@ const meta: Meta<typeof SettingsRolePermissionsVisibilitySection> = {
     msw: {
       handlers: [
         graphql.query('GetRoles', () =>
-          HttpResponse.json({ data: { getRoles: ROLES } }),
+          HttpResponse.json({ data: { getRoles: mockedRoles } }),
         ),
         ...graphqlMocks.handlers,
       ],
@@ -272,7 +267,6 @@ export const NoRuleNamesTheRole: Story = {
       settingsDraftRoleFamilyState.atomFamily('role-without-rules'),
       {
         ...DEFAULT_SETTINGS_DRAFT_ROLE,
-        id: 'role-without-rules',
         universalIdentifier: 'role-without-rules-universal-identifier',
       },
     );
