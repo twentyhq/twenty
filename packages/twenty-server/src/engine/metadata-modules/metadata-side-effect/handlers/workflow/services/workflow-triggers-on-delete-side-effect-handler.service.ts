@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { buildWorkflowTriggerSideEffects } from 'src/engine/metadata-modules/metadata-side-effect/handlers/utils/build-workflow-trigger-side-effects.util';
 import {
@@ -17,10 +17,6 @@ export class WorkflowTriggersOnDeleteSideEffectHandlerService extends MetadataSi
       'Delete the trigger rows of a deleted workflow, so the migration and its events account for them instead of leaving them to the database cascade.',
   },
 ) {
-  private readonly logger = new Logger(
-    WorkflowTriggersOnDeleteSideEffectHandlerService.name,
-  );
-
   buildSideEffects({
     flatEntity: universalFlatWorkflow,
     allFlatEntityOperationRecordByMetadataName,
@@ -30,7 +26,6 @@ export class WorkflowTriggersOnDeleteSideEffectHandlerService extends MetadataSi
       workflowUniversalIdentifier: universalFlatWorkflow.universalIdentifier,
       allFlatEntityOperationRecordByMetadataName,
       relatedFlatEntityMaps,
-      logger: this.logger,
     });
   }
 }

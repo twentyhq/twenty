@@ -107,6 +107,7 @@ export type { ExpressionErrorParams } from './ExpressionErrorParams';
 export type { ExpressionEvaluationResult } from './ExpressionEvaluationResult';
 export type { ExpressionFieldDescriptor } from './ExpressionFieldDescriptor';
 export type { ExpressionFunctionName } from './ExpressionFunctionName';
+export type { ExpressionInternalFunctionName } from './ExpressionInternalFunctionName';
 export type { ExpressionSyntaxError } from './ExpressionSyntaxError';
 export type { ExpressionSyntaxErrorCode } from './ExpressionSyntaxErrorCode';
 export type { ExpressionToken } from './ExpressionToken';

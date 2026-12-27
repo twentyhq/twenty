@@ -4,6 +4,7 @@ import { type ExpressionComparisonOperator } from '@/expression/types/Expression
 import { type ExpressionLogicalOperator } from '@/expression/types/ExpressionLogicalOperator';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { type ExpressionFunctionName } from '@/types/ExpressionFunctionName';
+import { type ExpressionInternalFunctionName } from '@/types/ExpressionInternalFunctionName';
 
 export const toLiteralNode = (
   value: string | number | boolean,
@@ -13,7 +14,7 @@ const isBooleanLiteral = (node: ExpressionNode, value: boolean) =>
   node.type === 'LITERAL' && node.value === value;
 
 export const toFunctionCallNode = (
-  functionName: ExpressionFunctionName,
+  functionName: ExpressionFunctionName | ExpressionInternalFunctionName,
   ...functionArguments: ExpressionNode[]
 ): ExpressionNode => ({
   type: 'FUNCTION_CALL',

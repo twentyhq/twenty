@@ -1,4 +1,4 @@
-import { isString } from '@sniptt/guards';
+import { isBoolean, isNumber, isString } from '@sniptt/guards';
 import { type Temporal } from 'temporal-polyfill';
 
 import { EXPRESSION_NOW_VARIABLE_NAME } from '@/constants/ExpressionNowVariableName';
@@ -98,10 +98,16 @@ const toValueNode = (value: StepFilterValue): ExpressionNode => {
 const toEqualityNode = ({ left, value }: StepFilterCondition) =>
   toComparisonNode(left.node, 'EQUAL', toValueNode(value));
 
-const parseTextList = (text: string): string[] | undefined => {
+const parseList = (text: string): unknown[] | undefined => {
   const items = parseJson<unknown>(text);
 
-  if (!Array.isArray(items)) {
+  return Array.isArray(items) ? items : undefined;
+};
+
+const parseTextList = (text: string): string[] | undefined => {
+  const items = parseList(text);
+
+  if (!isDefined(items)) {
     return undefined;
   }
 
@@ -352,16 +358,44 @@ const buildDateCondition = (condition: StepFilterCondition) => {
   }
 };
 
+const isTextNode = (node: ExpressionNode) =>
+  toFunctionCallNode('isNonEmptyString', node);
+
+// A text is searched for the text of an item, a list for the item itself
+const buildContainsItemCondition = ({
+  left,
+  item,
+}: {
+  left: StepFilterOperand;
+  item: unknown;
+}): ExpressionNode => {
+  if (isString(item)) {
+    return toFunctionCallNode('includes', left.node, toLiteralNode(item));
+  }
+
+  // Only a list that is not a field's can hold an empty item, which no literal writes
+  if (item === null && !isDefined(left.fieldType)) {
+    return throwUnsupportedValue('A list holding an empty value');
+  }
+
+  return toGroupNode('OR', [
+    isNumber(item) || isBoolean(item)
+      ? toFunctionCallNode('includes', left.node, toLiteralNode(item))
+      : NEVER,
+    toGroupNode('AND', [
+      isTextNode(left.node),
+      toFunctionCallNode('includes', left.node, toLiteralNode(String(item))),
+    ]),
+  ]);
+};
+
 const buildContainsCondition = ({ left, value }: StepFilterCondition) => {
-  const items =
-    value.kind === 'LITERAL' ? parseTextList(value.text) : undefined;
+  const items = value.kind === 'LITERAL' ? parseList(value.text) : undefined;
 
   return isDefined(items)
     ? toGroupNode(
         'OR',
-        items.map((item) =>
-          toFunctionCallNode('includes', left.node, toLiteralNode(item)),
-        ),
+        items.map((item) => buildContainsItemCondition({ left, item })),
       )
     : toFunctionCallNode('includes', left.node, toValueNode(value));
 };
