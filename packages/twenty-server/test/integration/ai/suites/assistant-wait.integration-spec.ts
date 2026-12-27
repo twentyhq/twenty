@@ -20,6 +20,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type PendingWakeUpResolverService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up-resolver.service';
 import { type PendingWakeUpService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up.service';
+import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -60,9 +61,11 @@ const ASK_WHICH_PLAN: ScriptedModelResponse = {
 const sendChatMessage = async ({
   threadId,
   text,
+  browsingContext,
 }: {
   threadId: string;
   text: string;
+  browsingContext?: BrowsingContextType;
 }) => {
   const response = await makeMetadataApiRequest({
     query: gql`
@@ -70,17 +73,19 @@ const sendChatMessage = async ({
         $threadId: UUID!
         $text: String!
         $messageId: UUID!
+        $browsingContext: JSON
       ) {
         sendChatMessage(
           threadId: $threadId
           text: $text
           messageId: $messageId
+          browsingContext: $browsingContext
         ) {
           queued
         }
       }
     `,
-    variables: { threadId, text, messageId: randomUUID() },
+    variables: { threadId, text, messageId: randomUUID(), browsingContext },
   });
 
   expect(response.body.errors).toBeUndefined();
@@ -197,6 +202,37 @@ describe('the assistant waiting in a chat (integration)', () => {
     for (const threadId of threadIds.splice(0)) {
       await destroyInboxThread({ threadId });
     }
+  });
+
+  it('shows the turn a message starts what its member has open', async () => {
+    const calls: LanguageModelV4CallOptions[] = [];
+    const threadId = randomUUID();
+
+    threadIds.push(threadId);
+    mockScriptedAiModel(({ options }) => {
+      calls.push(options);
+
+      return answerWith('Noted');
+    });
+    jest
+      .spyOn(
+        getAppProviderByClassName<AiModelRegistryService>(
+          'AiModelRegistryService',
+        ),
+        'getAvailableModels',
+      )
+      .mockReturnValue([{ modelId: TEST_AI_MODEL_ID }] as never);
+
+    await sendChatMessage({
+      threadId,
+      text: 'What can I change here?',
+      browsingContext: { type: 'settingsPage', path: '/settings/roles' },
+    });
+
+    await expectEventually(async () => {
+      expect(await findAssistantTexts(threadId)).toEqual(['Noted']);
+    });
+    expect(JSON.stringify(calls[0].prompt)).toContain('<browsing_context');
   });
 
   it('continues the conversation as its member once the wait is over', async () => {

@@ -491,6 +491,7 @@ export class AgentRunnerService {
         summary,
         outcome: { status: 'FAILED', error: AGENT_RUN_STOPPED_ERROR },
         continuationCompletion,
+        turnOutcome: finish?.outcome,
       };
     }
 
@@ -504,7 +505,12 @@ export class AgentRunnerService {
       stream,
     });
 
-    return { summary, outcome, continuationCompletion };
+    return {
+      summary,
+      outcome,
+      continuationCompletion,
+      turnOutcome: finish?.outcome,
+    };
   }
 
   private async findDelegation({
