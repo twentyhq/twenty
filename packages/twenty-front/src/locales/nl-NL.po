@@ -360,7 +360,7 @@ msgstr "{0, plural, one {Verdien {formattedInviteTeamCreditsRewardPerUser} grati
 #. placeholder {0}: mcpServers.length
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "{0, plural, one {MCP server} other {# MCP servers}}"
-msgstr ""
+msgstr "{0, plural, one {MCP-server} other {# MCP-servers}}"
 
 #. js-lingui-id: ywXd/t
 #. placeholder {0}: end.occurrenceCount
@@ -464,6 +464,13 @@ msgstr "{0} Velden"
 #: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
 msgid "{0} filter"
 msgstr "{0} filter"
+
+#. js-lingui-id: Tk3EWY
+#. placeholder {0}: recordFilter.label
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterValueInput.tsx
+#: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
+msgid "{0} filter value"
+msgstr "{0} filterwaarde"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -1097,7 +1104,7 @@ msgstr "{grantedCreditsDisplay} credits"
 #. js-lingui-id: dFZvoP
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationPermissionsText.ts
 msgid "{grantedPermissionCount} of {permissionCount} permissions"
-msgstr ""
+msgstr "{grantedPermissionCount} van {permissionCount} machtigingen"
 
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
@@ -1219,7 +1226,7 @@ msgstr "{keepModelId} (niet beschikbaar)"
 #. js-lingui-id: g1WTce
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 msgid "{label} · MCP server"
-msgstr ""
+msgstr "{label} · MCP-server"
 
 #. js-lingui-id: Xs84Pv
 #: src/modules/ai/utils/getAiModelModeDescription.ts
@@ -1261,7 +1268,7 @@ msgstr "{limit, plural, one {# item} other {# items}}"
 #. js-lingui-id: ZbrDwe
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "{logicFunctionNames} and {otherLogicFunctionCount} more"
-msgstr ""
+msgstr "{logicFunctionNames} en nog {otherLogicFunctionCount}"
 
 #. js-lingui-id: 1DrH/j
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1770,7 +1777,7 @@ msgstr "{unitCount, plural, one {Jaar} other {Jaren}}"
 #. js-lingui-id: OxTPkn
 #: src/modules/marketplace/utils/buildPermissionFlagSummary.ts
 msgid "{unknownCount, plural, one {Get # other permission} other {Get # other permissions}}"
-msgstr ""
+msgstr "{unknownCount, plural, one {Vraag # andere toestemming} other {Vraag # andere toestemmingen}}"
 
 #. js-lingui-id: ojkfzC
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
@@ -6635,7 +6642,7 @@ msgstr "Planning van campagne geannuleerd en terug in je concepten"
 #. js-lingui-id: XOrfEk
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationAccessText.ts
 msgid "Can use"
-msgstr ""
+msgstr "Kan gebruiken"
 
 #. js-lingui-id: TTWSSc
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
@@ -6677,7 +6684,7 @@ msgstr "Kan niet zien"
 #. js-lingui-id: TttG+V
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Can't use"
-msgstr ""
+msgstr "Kan niet gebruiken"
 
 #. js-lingui-id: RtHGDr
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -9452,6 +9459,7 @@ msgid "Counting recipients..."
 msgstr "Ontvangers tellen..."
 
 #. js-lingui-id: NW9vMU
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/ui/input/components/internal/phone/components/PhoneCountryPickerDropdownButton.tsx
 msgid "Countries"
@@ -9473,7 +9481,7 @@ msgstr "Land"
 #. js-lingui-id: hFxegB
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts."
-msgstr ""
+msgstr "Omvat de logische functies, agents, skills en MCP-servers. De schermen volgen pagina-indelingen."
 
 #. js-lingui-id: gJdfqX
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -10043,6 +10051,11 @@ msgstr "Nieuwsgierig"
 #: src/modules/object-record/object-filter-dropdown/utils/getCurrencyFilterDisplayValue.ts
 msgid "currencies"
 msgstr "valuta's"
+
+#. js-lingui-id: W9narx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
+msgid "Currencies"
+msgstr "Valuta's"
 
 #. js-lingui-id: Q2lUR2
 #: src/modules/object-record/record-field/ui/meta-types/input/components/CurrencyFieldInput.tsx
@@ -17586,12 +17599,12 @@ msgstr "Inclusief acties die Twenty later toevoegt"
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
 msgid "Including apps installed later"
-msgstr ""
+msgstr "Inclusief later geïnstalleerde apps"
 
 #. js-lingui-id: 1SsUuo
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 msgid "Including ones added later"
-msgstr ""
+msgstr "Inclusief later toegevoegde"
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
@@ -19835,7 +19848,7 @@ msgstr "Je voortgang laden"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminVersionDisplay.tsx
@@ -20395,8 +20408,8 @@ msgstr "ik"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
@@ -22805,10 +22818,9 @@ msgstr "Geen reactie van server"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
 #: src/modules/object-record/record-column-lookup/components/RecordTableLookupTargetFieldSelectMenu.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
-#: src/modules/object-record/select/components/MultipleSelectDropdown.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnShowSelect.tsx
@@ -22928,7 +22940,7 @@ msgstr "Geen tekstinhoud"
 #. js-lingui-id: H+ph/B
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "No tools"
-msgstr ""
+msgstr "Geen hulpmiddelen"
 
 #. js-lingui-id: h9Kktq
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
@@ -27077,7 +27089,7 @@ msgstr "{0} navigatiemenu-items verwijderen?"
 #. js-lingui-id: iY5VbP
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Remove {applicationName}"
-msgstr ""
+msgstr "{applicationName} verwijderen"
 
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
@@ -27138,7 +27150,7 @@ msgstr "Toegang tot {objectLabel} verwijderen"
 #. js-lingui-id: 0oGgWX
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Remove access to all apps"
-msgstr ""
+msgstr "Toegang tot alle apps verwijderen"
 
 #. js-lingui-id: EK2N/p
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
@@ -28543,8 +28555,8 @@ msgstr "SDK"
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata.ts
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
@@ -28590,13 +28602,18 @@ msgstr "Zoeken"
 msgid "Search {0} options"
 msgstr "Opties voor {0} zoeken"
 
+#. js-lingui-id: n7PgxJ
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
+msgid "Search {fieldLabel} options"
+msgstr "Zoekopties voor {fieldLabel}"
+
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
 msgid "Search {lowerCaseTypeLabel}..."
 msgstr "Zoek {lowerCaseTypeLabel}..."
 
 #. js-lingui-id: ZBqc3v
-#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/components/RelationFilterValueDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 msgid "Search {targetObjectLabelPlural}"
 msgstr "Zoek {targetObjectLabelPlural}"
@@ -28745,6 +28762,7 @@ msgstr "Agenda's zoeken"
 
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 msgid "Search category"
 msgstr "Zoekcategorie"
 
@@ -28771,10 +28789,12 @@ msgstr "Zoek in config-variabelen"
 
 #. js-lingui-id: WLfEv1
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 msgid "Search country"
 msgstr "Zoek land"
 
 #. js-lingui-id: sSARNY
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 msgid "Search currency"
 msgstr "Valuta zoeken"
@@ -31030,6 +31050,11 @@ msgstr "Broncode"
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 msgid "Source Email Address"
 msgstr "Bron-e-mailadres"
+
+#. js-lingui-id: sBJ5MF
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownSourceSelect.tsx
+msgid "Sources"
+msgstr "Bronnen"
 
 #. js-lingui-id: xqlr9R
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -37529,6 +37554,7 @@ msgid "Workspace Member ID"
 msgstr "Werkruimtelid-ID"
 
 #. js-lingui-id: wtxjAY
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/members/SettingsWorkspaceMembers.tsx
