@@ -5,7 +5,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { useApplyOptimisticAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyOptimisticAiChatThreadUpdate';
-import { useRefreshInboxChannelSummaries } from '@/inbox/hooks/useRefreshInboxChannelSummaries';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { MoveAgentChatThreadToChannelDocument } from '~/generated-metadata/graphql';
@@ -16,7 +15,6 @@ export const useMoveInboxThreadToChannel = () => {
   const { enqueueToast } = useToast();
   const { applyOptimisticAiChatThreadUpdate } =
     useApplyOptimisticAiChatThreadUpdate();
-  const { refreshInboxChannelSummaries } = useRefreshInboxChannelSummaries();
 
   const moveInboxThreadToChannel = useCallback(
     async ({
@@ -46,7 +44,6 @@ export const useMoveInboxThreadToChannel = () => {
           mutation: MoveAgentChatThreadToChannelDocument,
           variables: { threadId, channelId },
         });
-        await refreshInboxChannelSummaries();
       } catch (error) {
         enqueueToast(getToastOptionsFromError({ error }));
         rollback();
@@ -56,7 +53,6 @@ export const useMoveInboxThreadToChannel = () => {
       applyOptimisticAiChatThreadUpdate,
       client,
       enqueueToast,
-      refreshInboxChannelSummaries,
       store,
     ],
   );

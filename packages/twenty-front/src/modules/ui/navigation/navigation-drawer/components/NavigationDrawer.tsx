@@ -11,7 +11,6 @@ import { NAVIGATION_DRAWER_CONSTRAINTS } from '@/ui/navigation/navigation-drawer
 import { NavigationDrawerWidthEffect } from '@/ui/navigation/components/NavigationDrawerWidthEffect';
 import { NAVIGATION_DRAWER_CLICK_OUTSIDE_ID } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerClickOutsideId';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
-import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
 import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import {
   NAVIGATION_DRAWER_WIDTH_VAR,
@@ -106,9 +105,6 @@ export const NavigationDrawer = ({
   const [navigationDrawerWidth, setNavigationDrawerWidth] = useAtomState(
     navigationDrawerWidthState,
   );
-  const setNavigationDrawerActiveTab = useSetAtomState(
-    navigationDrawerActiveTabState,
-  );
   const setIsResizablePanelDragging = useSetAtomState(
     isResizablePanelDraggingState,
   );
@@ -122,7 +118,6 @@ export const NavigationDrawer = ({
     );
     setIsNavigationDrawerExpanded(false);
     setLiveWidth(null);
-    setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
     setIsResizing(false);
     setIsResizablePanelDragging(false);
   };
