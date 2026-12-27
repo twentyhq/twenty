@@ -109,13 +109,13 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
     });
 
     switch (operation) {
-      case 'canReadObjectRecords':
+      case 'canReadAllRecords':
         return t`See some ${objectLabelPlural} · ${throughRules}`;
-      case 'canUpdateObjectRecords':
+      case 'canUpdateAllRecords':
         return t`Edit some ${objectLabelPlural} · ${throughRules}`;
-      case 'canSoftDeleteObjectRecords':
+      case 'canSoftDeleteAllRecords':
         return t`Delete some ${objectLabelPlural} · ${throughRules}`;
-      case 'canDestroyObjectRecords':
+      case 'canDestroyAllRecords':
         return t`Destroy some ${objectLabelPlural} · ${throughRules}`;
     }
   };

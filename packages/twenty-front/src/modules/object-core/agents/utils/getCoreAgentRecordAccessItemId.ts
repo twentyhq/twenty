@@ -1,9 +1,9 @@
-import { type CoreAgentRecordAccessLevel } from '@/object-core/agents/types/CoreAgentRecordAccessLevel';
+import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 
 export const getCoreAgentRecordAccessItemId = ({
   objectMetadataId,
-  level,
+  operation,
 }: {
   objectMetadataId?: string;
-  level: CoreAgentRecordAccessLevel;
-}) => `${objectMetadataId ?? 'all-records'}-${level}`;
+  operation: SettingsRoleObjectPermissionKey;
+}) => `${objectMetadataId ?? 'all-records'}-${operation}`;
