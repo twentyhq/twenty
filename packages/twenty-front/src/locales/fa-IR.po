@@ -246,12 +246,6 @@ msgstr "{0, plural, one {{days} روز} other {{days} روز}}"
 msgid "{0, plural, one {{years} year} other {{years} years}}"
 msgstr "{0, plural, one {{years} سال} other {{years} سال}}"
 
-#. js-lingui-id: jitezQ
-#. placeholder {0}: emails.length
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailConfirmation.tsx
-msgid "{0, plural, one {# email selected · 0 emails skipped} other {# emails selected · 0 emails skipped}}"
-msgstr "{0, plural, one {# ایمیل انتخاب شد · 0 ایمیل رد شد} other {# ایمیل انتخاب شد · 0 ایمیل رد شد}}"
-
 #. js-lingui-id: MJt9SW
 #. placeholder {0}: selectedOptions.length
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
@@ -544,10 +538,7 @@ msgstr "{0} انتخاب شده"
 
 #. js-lingui-id: MhL6rF
 #. placeholder {0}: activeCard.selectedCount
-#. placeholder {0}: card.selectedCount
 #. placeholder {1}: activeCard.skippedCount
-#. placeholder {1}: card.skippedCount
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 msgid "{0} selected · {1} skipped"
 msgstr "{0} انتخاب شد · {1} رد شد"
@@ -798,11 +789,6 @@ msgstr "{callDurationMinutes} دقیقه"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "{callRecordingHours, plural, one {{formattedCallRecordingHours} hour} other {{formattedCallRecordingHours} hours}}"
 msgstr "{callRecordingHours, plural, one {{formattedCallRecordingHours} ساعت} other {{formattedCallRecordingHours} ساعت}}"
-
-#. js-lingui-id: g0wkzt
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
-msgid "{cardCount, plural, one {Approve # action?} other {Approve # actions?}}"
-msgstr "{cardCount, plural, one {# اقدام را تأیید می‌کنید؟} other {# اقدام را تأیید می‌کنید؟}}"
 
 #. js-lingui-id: QzLd18
 #: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
@@ -1503,11 +1489,6 @@ msgstr "{remainingBackupCodeCount, plural, one {# کد پشتیبان باقی �
 msgid "{remainingCount} more"
 msgstr "{remainingCount} مورد دیگر"
 
-#. js-lingui-id: uVxzex
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
-msgstr "{remainingDraftCount, plural, =0 {پس از این مورد، پیش‌نویس دیگری وجود ندارد} one {# پیش‌نویس دیگر پس از این مورد} other {# پیش‌نویس دیگر پس از این مورد}}"
-
 #. js-lingui-id: KhH13M
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{removedChips} removed."
@@ -1618,11 +1599,6 @@ msgstr "{selectedCount, plural, one {حذف {selectedCount} وظیفه} other {�
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "{selectedCount, plural, one {Retry {selectedCount} Job} other {Retry {selectedCount} Jobs}}"
 msgstr "{selectedCount, plural, one {تلاش مجدد برای {selectedCount} وظیفه} other {تلاش مجدد برای {selectedCount} وظیفه}}"
-
-#. js-lingui-id: 1MJWid
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
-msgid "{selectedCount} records selected · {skippedCount} records skipped"
-msgstr "{selectedCount} رکورد انتخاب شد · {skippedCount} رکورد رد شد"
 
 #. js-lingui-id: px4Svg
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
@@ -2482,11 +2458,6 @@ msgstr "نیاز به اقدام"
 msgid "Action on click"
 msgstr "عمل هنگام کلیک"
 
-#. js-lingui-id: pTIviA
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
-msgid "Action progress"
-msgstr "پیشرفت اقدام"
-
 #. js-lingui-id: muKPyT
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Action to approve"
@@ -2688,11 +2659,6 @@ msgstr "افزودن یادداشت به این رکورد: "
 msgid "Add a person with an email to this company first"
 msgstr "ابتدا شخصی با ایمیل به این شرکت اضافه کنید"
 
-#. js-lingui-id: +mN79K
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-msgid "Add a recipient before sending"
-msgstr "پیش از ارسال، یک گیرنده اضافه کنید"
-
 #. js-lingui-id: erAaSc
 #: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
 msgid "Add a recipient or a channel before sending."
@@ -2860,8 +2826,7 @@ msgid "Add credit card"
 msgstr "افزودن کارت اعتباری"
 
 #. js-lingui-id: NKMrde
-#: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/information-banner/components/billing/InformationBannerEndTrialPeriod.tsx
+#: src/modules/settings/billing/hooks/useEndTrialPeriodModal.tsx
 msgid "Add Credit Card"
 msgstr "افزودن کارت اعتباری"
 
@@ -5691,21 +5656,6 @@ msgstr "خودکارسازی‌هایی که با محرک‌ها اجرا می�
 msgid "Availability"
 msgstr "دردسترس‌بودن"
 
-#. js-lingui-id: C2F7IU
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Availability calendars"
-msgstr "تقویم‌های در دسترس بودن"
-
-#. js-lingui-id: caqRwP
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
-msgid "Availability was not checked for {uncheckedAttendeeList}. You can still send an invite."
-msgstr "در دسترس بودن برای {uncheckedAttendeeList} بررسی نشد. همچنان می‌توانید دعوت‌نامه ارسال کنید."
-
-#. js-lingui-id: bUNt5P
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Available times"
-msgstr "زمان‌های در دسترس"
-
 #. js-lingui-id: kfcRb0
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 #: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
@@ -6060,7 +6010,6 @@ msgid "Block style"
 msgstr "سبک بلوک"
 
 #. js-lingui-id: 32TndD
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 msgid "Blocked"
 msgstr "مسدود شد"
@@ -6463,11 +6412,6 @@ msgstr "تقویم"
 msgid "Calendar access needs approval"
 msgstr "دسترسی به تقویم نیازمند تأیید است"
 
-#. js-lingui-id: DZrVwO
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Calendar availability could not be checked."
-msgstr "امکان بررسی در دسترس بودن تقویم وجود نداشت."
-
 #. js-lingui-id: bRk+FR
 #: src/modules/activities/calendar/utils/getTimelineCalendarEventLabel.ts
 msgid "Calendar event"
@@ -6693,7 +6637,6 @@ msgid "Canada"
 msgstr "کانادا"
 
 #. js-lingui-id: dEgA5A
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 #: src/modules/applications/components/AuthorizeActionButtons.tsx
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -7228,11 +7171,6 @@ msgstr "بررسی اجراهای اخیر"
 msgid "Check the event dates"
 msgstr "تاریخ‌های رویداد را بررسی کنید"
 
-#. js-lingui-id: EXMtgb
-#: src/modules/ai-chat/tool-calls/components/__stories__/AiChatApprovalMergeReviewExample.tsx
-msgid "Check the merge result before trying again"
-msgstr "پیش از تلاش دوباره، نتیجه ادغام را بررسی کنید"
-
 #. js-lingui-id: PaKTa7
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Check this workflow's recent runs and tell me whether any failed and why."
@@ -7273,11 +7211,6 @@ msgstr "کادر انتخاب"
 msgid "Checked only when the record this rule belongs to is saved. Editing the related record does not check it again."
 msgstr "فقط زمانی بررسی می‌شود که رکوردی که این قانون به آن تعلق دارد ذخیره شود. ویرایش رکورد مرتبط، آن را دوباره بررسی نمی‌کند."
 
-#. js-lingui-id: DMUK+4
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Checking calendar availability…"
-msgstr "در حال بررسی در دسترس بودن تقویم…"
-
 #. js-lingui-id: SxwQE8
 #: src/modules/settings/billing/hooks/useHandleCheckoutSession.ts
 #: src/modules/settings/billing/hooks/useHandleCheckoutSession.ts
@@ -7305,17 +7238,10 @@ msgid "Choose {intervalAdjective} credits"
 msgstr "اعتبارهای {intervalAdjective} را انتخاب کنید"
 
 #. js-lingui-id: HC7flO
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 #: src/modules/ui/input/components/internal/date/components/DatePickerCalendar.tsx
 msgid "Choose a date"
 msgstr "یک تاریخ انتخاب کنید"
-
-#. js-lingui-id: mXw+D5
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Choose a date to see available times."
-msgstr "برای دیدن زمان‌های در دسترس، یک تاریخ انتخاب کنید."
 
 #. js-lingui-id: n5pcaT
 #: src/modules/ai-chat/components/AiModelTierDropdown.tsx
@@ -7323,25 +7249,10 @@ msgstr "برای دیدن زمان‌های در دسترس، یک تاریخ ا
 msgid "Choose a model mode"
 msgstr "یک حالت مدل انتخاب کنید"
 
-#. js-lingui-id: Vgi70q
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "Choose a source record to keep"
-msgstr "یک رکورد مبدأ را برای نگه‌داشتن انتخاب کنید"
-
 #. js-lingui-id: sHa2Dg
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 msgid "Choose a spender"
 msgstr "یک هزینه‌کننده انتخاب کنید"
-
-#. js-lingui-id: ZLmzD4
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose a time zone"
-msgstr "یک منطقه زمانی انتخاب کنید"
-
-#. js-lingui-id: 2cQMP+
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose a time zone."
-msgstr "یک منطقه زمانی انتخاب کنید."
 
 #. js-lingui-id: RGUZK1
 #: src/modules/settings/billing/components/SettingsBillingLimitUsageSelect.tsx
@@ -7368,20 +7279,10 @@ msgstr "یک فضای کاری انتخاب کنید"
 msgid "Choose an access level available to all selected recipients."
 msgstr "یک سطح دسترسی موجود برای همه گیرندگان انتخاب‌شده انتخاب کنید."
 
-#. js-lingui-id: bTsJ+r
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose an available calendar that can send invitations."
-msgstr "یک تقویم در دسترس که می‌تواند دعوت‌نامه ارسال کند انتخاب کنید."
-
 #. js-lingui-id: aZEi1O
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 msgid "Choose an icon"
 msgstr "یک نماد انتخاب کنید"
-
-#. js-lingui-id: 4yF6C2
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose an organizer calendar"
-msgstr "یک تقویم برگزارکننده انتخاب کنید"
 
 #. js-lingui-id: 9fscAB
 #: src/modules/settings/billing/components/SettingsBillingLimitsEmptyState.tsx
@@ -7489,11 +7390,6 @@ msgstr "انتخاب کنید Twenty برای پشتیبانی از شما و ب
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Choose when {assistantName} participates in conversations across your workspace"
 msgstr "انتخاب کنید که {assistantName} چه زمانی در گفتگوهای سراسر فضای کاری شما مشارکت کند"
-
-#. js-lingui-id: GF9DB4
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose when you are available and which calendar sends invitations."
-msgstr "زمان‌های در دسترس بودن خود و تقویمی که دعوت‌نامه‌ها را ارسال می‌کند انتخاب کنید."
 
 #. js-lingui-id: kTDEu6
 #: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
@@ -8479,11 +8375,6 @@ msgstr "پیکربندی‌شده"
 #: src/modules/ui/layout/dialog/components/ConfirmationDialog.tsx
 msgid "Confirm"
 msgstr "تأیید"
-
-#. js-lingui-id: MrMPwB
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
-msgid "Confirm approval"
-msgstr "تأیید تأییدیه"
 
 #. js-lingui-id: Gdj3Sa
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -13075,11 +12966,6 @@ msgstr "تاریخ پایان"
 msgid "End date must be after start date."
 msgstr "تاریخ پایان باید پس از تاریخ شروع باشد."
 
-#. js-lingui-id: xus58/
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "End time must be after start time."
-msgstr "زمان پایان باید پس از زمان شروع باشد."
-
 #. js-lingui-id: k1i50B
 #: src/modules/information-banner/components/billing/InformationBannerEndTrialPeriod.tsx
 msgid "End Trial Period"
@@ -13217,11 +13103,6 @@ msgstr "یک عدد وارد کنید"
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
 msgid "Enter a number between 1 and {QUERY_MAX_RECORDS_FROM_RELATION}"
 msgstr "عددی بین 1 و {QUERY_MAX_RECORDS_FROM_RELATION} وارد کنید"
-
-#. js-lingui-id: LsUGyx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Enter a start and end time."
-msgstr "یک زمان شروع و پایان وارد کنید."
 
 #. js-lingui-id: 93ebCf
 #: src/modules/object-record/record-field/ui/form-types/components/FormUuidFieldInput.tsx
@@ -14387,7 +14268,6 @@ msgstr "چهره"
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
@@ -15885,11 +15765,6 @@ msgstr "تا {trialEndDate} رایگان، سپس {pricePerUser}. ۷ روز پی
 msgid "French"
 msgstr "فرانسوی"
 
-#. js-lingui-id: 39y5bn
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Friday"
-msgstr "جمعه"
-
 #. js-lingui-id: ejVYRQ
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
@@ -16202,8 +16077,7 @@ msgid "Get help"
 msgstr "دریافت کمک"
 
 #. js-lingui-id: Et23WT
-#: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/information-banner/components/billing/InformationBannerNoMoreCredits.tsx
+#: src/modules/settings/billing/hooks/useCreditUpgradeDialog.tsx
 msgid "Get more credits"
 msgstr "دریافت اعتبار بیشتر"
 
@@ -20526,20 +20400,9 @@ msgid "Menu item actions"
 msgstr "اقدامات مورد منو"
 
 #. js-lingui-id: UODtG8
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
 #: src/modules/object-record/record-merge/components/MergeRecordsFooter.tsx
 msgid "Merge"
 msgstr "ادغام"
-
-#. js-lingui-id: yDKct3
-#: src/modules/ai-chat/tool-calls/components/__stories__/AiChatApprovalMergeReviewExample.tsx
-msgid "Merge {firstSourceName} and {secondSourceName}"
-msgstr "ادغام {firstSourceName} و {secondSourceName}"
-
-#. js-lingui-id: TTHfsp
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "Merge all {pendingPairCount}"
-msgstr "ادغام همه {pendingPairCount}"
 
 #. js-lingui-id: HNtOdD
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorTableHandleMenu.tsx
@@ -20547,7 +20410,6 @@ msgid "Merge cells"
 msgstr "ادغام سلول‌ها"
 
 #. js-lingui-id: d2c8f+
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/object-record/record-merge/hooks/useMergeRecordsContainerTabs.ts
 msgid "Merge preview"
 msgstr "پیش‌نمایش ادغام"
@@ -20557,11 +20419,6 @@ msgstr "پیش‌نمایش ادغام"
 #: src/modules/side-panel/hooks/useOpenMergeRecordsPageInSidePanel.tsx
 msgid "Merge records"
 msgstr "ادغام رکوردها"
-
-#. js-lingui-id: PXTjHO
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
-msgid "Merge review tabs"
-msgstr "برگه‌های بازبینی ادغام"
 
 #. js-lingui-id: B59qMi
 #: src/modules/side-panel/hooks/useOpenMergeWithRecordInSidePanel.ts
@@ -20908,7 +20765,6 @@ msgid "Models for this provider. Toggle to enable or disable."
 msgstr "مدل‌های این ارائه‌دهنده. برای فعال یا غیرفعال کردن، تغییر وضعیت دهید."
 
 #. js-lingui-id: hty0d5
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 msgid "Monday"
@@ -20949,7 +20805,6 @@ msgid "month"
 msgstr "ماه"
 
 #. js-lingui-id: HajiZl
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCalendarViewContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -21899,7 +21754,6 @@ msgid "Next"
 msgstr "بعدی"
 
 #. js-lingui-id: IbfvuD
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Next approval"
 msgstr "تأیید بعدی"
@@ -21930,15 +21784,9 @@ msgid "Next iteration"
 msgstr "تکرار بعدی"
 
 #. js-lingui-id: g8JmSC
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 msgid "Next month"
 msgstr "ماه بعد"
-
-#. js-lingui-id: DnlugB
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "Next pair"
-msgstr "جفت بعدی"
 
 #. js-lingui-id: 8+lM81
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
@@ -22159,11 +22007,6 @@ msgstr "هیچ فیلد قابل انتخابی موجود نیست"
 msgid "No available tabs"
 msgstr "برگه‌ای در دسترس نیست"
 
-#. js-lingui-id: vmUMKh
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "No available times. Choose another date."
-msgstr "زمانی در دسترس نیست. تاریخ دیگری را انتخاب کنید."
-
 #. js-lingui-id: JovN0g
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No background"
@@ -22179,16 +22022,6 @@ msgstr "هیچ داده صورت‌حسابی برای این فضای کاری 
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/BodyInput.tsx
 msgid "No body"
 msgstr "بدون بدنه"
-
-#. js-lingui-id: 15bIDe
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "No calendars available."
-msgstr "تقویمی در دسترس نیست."
-
-#. js-lingui-id: +Rmf7F
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "No calendars match your search."
-msgstr "هیچ تقویمی با جستجوی شما مطابقت ندارد."
 
 #. js-lingui-id: O7I76L
 #: src/modules/page-layout/widgets/call-recording-summary/components/CallRecordingSummaryBody.tsx
@@ -24452,11 +24285,6 @@ msgstr "مجوز سازمان"
 msgid "Organization license activated successfully"
 msgstr "مجوز سازمان با موفقیت فعال شد"
 
-#. js-lingui-id: G5RhpL
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Organizer"
-msgstr "سازمان‌دهنده"
-
 #. js-lingui-id: vryTU3
 #: src/modules/ai-chat/messages/components/AiChatQuotedMessagePreview.tsx
 msgid "Original message unavailable"
@@ -24576,11 +24404,6 @@ msgstr "قطعی"
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 msgid "Outcome"
 msgstr "نتیجه"
-
-#. js-lingui-id: nCQvd7
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
-msgid "Outcome unknown"
-msgstr "نتیجه نامشخص است"
 
 #. js-lingui-id: h32Vje
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
@@ -25665,7 +25488,6 @@ msgid "Previous"
 msgstr "قبلی"
 
 #. js-lingui-id: ap92qV
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous approval"
 msgstr "تأیید قبلی"
@@ -25686,15 +25508,9 @@ msgid "Previous iteration"
 msgstr "تکرار قبلی"
 
 #. js-lingui-id: 1xwZj/
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 msgid "Previous month"
 msgstr "ماه قبل"
-
-#. js-lingui-id: 7BDoFf
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "Previous pair"
-msgstr "جفت قبلی"
 
 #. js-lingui-id: KaMwgJ
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
@@ -26390,11 +26206,6 @@ msgstr "فقط‌خواندنی"
 msgid "Read-only {entityTypeLabel} definition shipped by this app"
 msgstr "تعریف فقط‌خواندنی {entityTypeLabel} که توسط این برنامه ارائه شده است"
 
-#. js-lingui-id: EqZQdT
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Read-only calendar"
-msgstr "تقویم فقط‌خواندنی"
-
 #. js-lingui-id: mqj7ck
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
 msgid "Read, write, and delete {target}"
@@ -26523,7 +26334,6 @@ msgstr "گیرندگان هنگام ارسال دوباره شمرده می‌ش
 
 #. js-lingui-id: WEYdDv
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOptionItem.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 msgid "Recommended"
 msgstr "پیشنهادشده"
@@ -26835,17 +26645,11 @@ msgid "Redirection URI"
 msgstr "URI تغییرمسیر"
 
 #. js-lingui-id: lCF0wC
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
 #: src/modules/log-console/components/LogConsoleResults.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 msgid "Refresh"
 msgstr "تازه‌سازی"
-
-#. js-lingui-id: IevXlZ
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Refresh availability for this date."
-msgstr "دردسترس‌بودن را برای این تاریخ تازه‌سازی کنید."
 
 #. js-lingui-id: pTGa/J
 #: src/pages/settings/admin-panel/SettingsAdminInferredVersion.tsx
@@ -27352,11 +27156,6 @@ msgstr "این ارائه‌دهنده و اتصال همه مدل‌های آن
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Remove this record-level permission from the role."
 msgstr "این مجوز سطح رکورد را از نقش حذف کنید."
-
-#. js-lingui-id: XrlYG5
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Remove unavailable calendars"
-msgstr "حذف تقویم‌های غیرقابل‌دسترسی"
 
 #. js-lingui-id: Kl3J3D
 #: src/modules/advanced-text-editor/extensions/variable-tag/TemplateVariableWithFallbackChip.tsx
@@ -28337,7 +28136,6 @@ msgid "Satisfied"
 msgstr "برآورده شده"
 
 #. js-lingui-id: +5kO8P
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 msgid "Saturday"
@@ -28478,11 +28276,6 @@ msgstr "تغییر زمان‌بندی‌شده"
 #: src/modules/information-banner/components/maintenance/InformationBannerMaintenance.tsx
 msgid "Scheduled maintenance: {startFormatted} — {endFormatted}"
 msgstr "نگهداری برنامه‌ریزی‌شده: {startFormatted} — {endFormatted}"
-
-#. js-lingui-id: SxCO0O
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Scheduling preferences"
-msgstr "تنظیمات زمان‌بندی"
 
 #. js-lingui-id: QJ8HBJ
 #: src/modules/settings/developers/components/PlaygroundSetupForm.tsx
@@ -28707,11 +28500,6 @@ msgstr "جستجو در هر فیلد"
 msgid "Search API keys"
 msgstr "جستجوی کلیدهای API"
 
-#. js-lingui-id: fLbp9m
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Search availability calendars"
-msgstr "جستجوی تقویم‌های دردسترس‌بودن"
-
 #. js-lingui-id: 3mGNuB
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribersList.tsx
 msgid "Search by email address"
@@ -28736,11 +28524,6 @@ msgstr "جست‌وجو بر اساس نام یا نسخه فضای کاری..."
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 msgid "Search by workspace name, subdomain, or ID..."
 msgstr "جستجو بر اساس نام فضای کاری، زیردامنه یا شناسه..."
-
-#. js-lingui-id: R/iIxI
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Search calendars"
-msgstr "جستجوی تقویم‌ها"
 
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
@@ -29522,16 +29305,6 @@ msgstr "یک رویداد انتخاب کنید"
 msgid "Select an option"
 msgstr "یک گزینه انتخاب کنید"
 
-#. js-lingui-id: Wh3uKH
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Select at least one available calendar to check for conflicts."
-msgstr "حداقل یک تقویم دردسترس را برای بررسی تداخل‌ها انتخاب کنید."
-
-#. js-lingui-id: AXQ2Fr
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Select at least one working day."
-msgstr "حداقل یک روز کاری را انتخاب کنید."
-
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
@@ -29719,7 +29492,6 @@ msgstr "انتخاب"
 
 #. js-lingui-id: JlFcis
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
@@ -29727,11 +29499,6 @@ msgstr "انتخاب"
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Send"
 msgstr "ارسال"
-
-#. js-lingui-id: h3fYlJ
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-msgid "Send all {pendingEmailCount}"
-msgstr "ارسال همه {pendingEmailCount}"
 
 #. js-lingui-id: mjK8F3
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -29752,7 +29519,6 @@ msgid "Send Campaign"
 msgstr "ارسال کمپین"
 
 #. js-lingui-id: 65dxv8
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
@@ -29785,11 +29551,6 @@ msgstr "ارسال دستورالعمل ها"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 msgid "Send invitations"
 msgstr "ارسال دعوت‌نامه‌ها"
-
-#. js-lingui-id: Hvnq/n
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
-msgid "Send invite"
-msgstr "ارسال دعوت‌نامه"
 
 #. js-lingui-id: RmmhAh
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignForm.tsx
@@ -30105,7 +29866,6 @@ msgstr "در حال راه‌اندازی <0>پایگاه داده</0> شما...
 
 #. js-lingui-id: Tz0i8g
 #: src/modules/ai-chat/message-content/components/InternalMarkdownLink.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
@@ -30713,13 +30473,10 @@ msgid "Skills"
 msgstr "مهارت‌ها"
 
 #. js-lingui-id: 6Uau97
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
@@ -30743,7 +30500,6 @@ msgid "Skip the junction object (similar to many-to-many relations)"
 msgstr "از شیء اتصال صرف‌نظر کنید (مشابه روابط چندبه‌چند)"
 
 #. js-lingui-id: 9NyAH9
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Skipped"
 msgstr "ردشده"
@@ -30891,11 +30647,6 @@ msgstr "برخی اعضا افزوده نشدند."
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "Some records"
 msgstr "برخی رکوردها"
-
-#. js-lingui-id: b5Z5wY
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Some selected calendars are no longer available."
-msgstr "برخی از تقویم‌های انتخاب‌شده دیگر در دسترس نیستند."
 
 #. js-lingui-id: nwtY4N
 #: src/modules/object-core/components/CoreObjectIndexPageLayout.tsx
@@ -31313,7 +31064,6 @@ msgid "Statistics"
 msgstr "آمار"
 
 #. js-lingui-id: uAQUqI
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -31693,11 +31443,6 @@ msgstr "عنوان بخش فرعی"
 msgid "subtitle"
 msgstr "زیرنویس"
 
-#. js-lingui-id: KAbcm2
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
-msgid "Succeeded"
-msgstr "موفق شد"
-
 #. js-lingui-id: zzDlyQ
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
@@ -31782,7 +31527,6 @@ msgid "Summary Not Available"
 msgstr "خلاصه در دسترس نیست"
 
 #. js-lingui-id: DBC3t5
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 msgid "Sunday"
@@ -32339,11 +32083,6 @@ msgstr "متن در کلیپ‌بورد کپی شد"
 msgid "Text Editor"
 msgstr "ویرایشگر متن"
 
-#. js-lingui-id: kv9l5H
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "That time is no longer available. Choose another time."
-msgstr "این زمان دیگر در دسترس نیست. زمان دیگری را انتخاب کنید."
-
 #. js-lingui-id: Ldukks
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
 msgid "That's about {formattedNewlyEarnedAiActions} AI actions. Credits never expire."
@@ -32695,11 +32434,6 @@ msgstr "صفحه‌ای که به دنبال آن هستید یا حذف شده 
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "The PDF is pre-signed by Twenty and executed with your legal entity and authorized signatory."
 msgstr "PDF از پیش توسط Twenty امضا شده و با نهاد حقوقی و امضاکننده مجاز شما منعقد شده است."
-
-#. js-lingui-id: iz994T
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "The priority record keeps its identity"
-msgstr "رکورد اولویت‌دار هویت خود را حفظ می‌کند"
 
 #. js-lingui-id: cXfCXQ
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -33654,11 +33388,6 @@ msgstr "سه"
 msgid "Three columns side by side"
 msgstr "سه ستون کنار هم"
 
-#. js-lingui-id: kkDQ8m
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Thursday"
-msgstr "پنج‌شنبه"
-
 #. js-lingui-id: Vqn9Z1
 #: src/modules/workflow/workflow-diagram/components/WorkflowDiagramRightClickCommandMenu.tsx
 msgid "Tidy up workflow"
@@ -33686,7 +33415,6 @@ msgstr "قالب زمان"
 
 #. js-lingui-id: Mz2JN2
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsTimeZoneSelect.tsx
@@ -33770,11 +33498,6 @@ msgstr "عنوان"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Title"
 msgstr "عنوان"
-
-#. js-lingui-id: dMtLDE
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "to"
-msgstr "تا"
 
 #. js-lingui-id: /jQctM
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
@@ -34318,7 +34041,6 @@ msgstr "درست/نادرست"
 
 #. js-lingui-id: KDw4GX
 #: src/modules/activities/emails/components/EmailsCardErrorState.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
 #: src/modules/onboarding/components/upgrade-free-trial/ChooseYourPlanErrorState.tsx
 #: src/modules/page-layout/widgets/chat-threads/components/ChatThreadsCardContent.tsx
@@ -34353,11 +34075,6 @@ msgstr "با ایمیل دیگری امتحان کنید"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 msgid "TTL"
 msgstr "TTL"
-
-#. js-lingui-id: G3myU+
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Tuesday"
-msgstr "سه‌شنبه"
 
 #. js-lingui-id: Kz91g/
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -34614,8 +34331,6 @@ msgstr "بی‌پاسخ"
 #. js-lingui-id: jqzUyM
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Unavailable"
@@ -35339,11 +35054,10 @@ msgstr "در حال به‌روزرسانی..."
 
 #. js-lingui-id: kwkhPe
 #: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/information-banner/components/billing/InformationBannerNoMoreCredits.tsx
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
+#: src/modules/settings/billing/hooks/useCreditUpgradeDialog.tsx
 msgid "Upgrade"
 msgstr "ارتقا"
 
@@ -35385,8 +35099,7 @@ msgstr "ارتقا به {0}"
 #. placeholder {0}: nextResourceCreditsAmount ?? ''
 #. placeholder {1}: nextResourceCreditPrice ?? ''
 #. placeholder {2}: nextTierInterval ?? ''
-#: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/information-banner/components/billing/InformationBannerNoMoreCredits.tsx
+#: src/modules/settings/billing/hooks/useCreditUpgradeDialog.tsx
 msgid "Upgrade to {0} credits for ${1}/{2}."
 msgstr "ارتقا به {0} اعتبار با قیمت ${1}/{2}."
 
@@ -36788,11 +36501,6 @@ msgstr "وب‌سایت‌های مجاز برای جاسازی این فضای 
 msgid "Websites whose iframe widgets can ask members for their microphone or camera. Changes apply after a page reload."
 msgstr "وب‌سایت‌هایی که ویجت‌های iframe آن‌ها می‌توانند از اعضا برای استفاده از میکروفون یا دوربینشان درخواست کنند. تغییرات پس از بارگذاری مجدد صفحه اعمال می‌شوند."
 
-#. js-lingui-id: VAcXNz
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Wednesday"
-msgstr "چهارشنبه"
-
 #. js-lingui-id: zx4BuL
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCalendarViewContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -37321,26 +37029,6 @@ msgstr "گردش‌های کار"
 msgid "Workflows, functions, agents and tools that act for your team."
 msgstr "گردش کارها، توابع، عامل ها و ابزارهایی که برای تیم شما عمل می کنند."
 
-#. js-lingui-id: OskBrZ
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Working days"
-msgstr "روزهای کاری"
-
-#. js-lingui-id: zBOlTP
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Working hours"
-msgstr "ساعات کاری"
-
-#. js-lingui-id: Gfrltr
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Working hours end"
-msgstr "پایان ساعات کاری"
-
-#. js-lingui-id: LYfzu/
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Working hours start"
-msgstr "شروع ساعات کاری"
-
 #. js-lingui-id: pmUArF
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
@@ -37709,7 +37397,6 @@ msgid "year"
 msgstr "سال"
 
 #. js-lingui-id: 3PAU4M
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
 #: src/modules/ui/input/components/internal/date/components/DatePickerCalendar.tsx
