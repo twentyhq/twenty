@@ -92,30 +92,6 @@ export class LambdaExecutorManagerService {
     await this.clearLambdaExecutorCache(executorReference);
   }
 
-  async ensureExecutorRunnable(
-    context: LambdaExecutorContext,
-  ): Promise<{ isPrebuiltBundlePending: boolean }> {
-    const executorState = await this.getExecutorState(context);
-
-    if (isExecutorUpToDate(executorState)) {
-      return { isPrebuiltBundlePending: false };
-    }
-
-    const { lambdaExecutor, isConfigured } = executorState;
-
-    if (
-      isDefined(lambdaExecutor) &&
-      isConfigured &&
-      !this.executorCode.isExecutorOutdated(lambdaExecutor)
-    ) {
-      return { isPrebuiltBundlePending: true };
-    }
-
-    await this.ensureExecutorUpToDate(context);
-
-    return { isPrebuiltBundlePending: false };
-  }
-
   async ensureExecutorUpToDate(context: LambdaExecutorContext): Promise<void> {
     if (isExecutorUpToDate(await this.getExecutorState(context))) {
       return;
@@ -276,7 +252,7 @@ export class LambdaExecutorManagerService {
       return;
     }
 
-    const executorCode = isCodeInstalled
+    const codeZip = isCodeInstalled
       ? undefined
       : await this.executorCode.buildZip(context);
     let tags: Record<string, string> = {};
@@ -290,13 +266,10 @@ export class LambdaExecutorManagerService {
       tags = this.executorConfiguration.getTags(flatApplication);
     }
 
-    if (isDefined(executorCode)) {
-      await this.executorCode.upload({
-        flatLogicFunction,
-        codeZip: executorCode.codeZip,
-      });
+    if (isDefined(codeZip)) {
+      await this.executorCode.upload({ flatLogicFunction, codeZip });
 
-      tags = { ...tags, ...executorCode.tags };
+      tags = { ...tags, ...this.executorCode.getTags(flatLogicFunction) };
     }
 
     if (Object.keys(tags).length > 0) {
@@ -313,7 +286,7 @@ export class LambdaExecutorManagerService {
 
   private async createExecutor(context: LambdaExecutorContext): Promise<void> {
     const { flatLogicFunction, flatApplication } = context;
-    const { codeZip, tags } = await this.executorCode.buildZip(context);
+    const codeZip = await this.executorCode.buildZip(context);
     const { depsLayerArn, sdkLayerArn } =
       await this.executorConfiguration.ensureLayers(context);
 
@@ -337,7 +310,7 @@ export class LambdaExecutorManagerService {
           resourceTags: this.options.resourceTags,
           sdkClientCoreChecksum: flatApplication.sdkClientCoreChecksum,
         }),
-        ...tags,
+        ...this.executorCode.getTags(flatLogicFunction),
       },
     };
 

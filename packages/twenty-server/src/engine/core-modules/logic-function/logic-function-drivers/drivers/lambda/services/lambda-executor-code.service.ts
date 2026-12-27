@@ -1,4 +1,3 @@
-import crypto from 'crypto';
 import * as fs from 'fs/promises';
 import { join } from 'path';
 
@@ -53,21 +52,28 @@ export class LambdaExecutorCodeService {
     );
   }
 
+  getTags(
+    flatLogicFunction: ExecutableFlatLogicFunction,
+  ): Record<string, string> {
+    return {
+      [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
+      [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]:
+        flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
+          ? this.getPrebuiltChecksum(flatLogicFunction)
+          : '',
+    };
+  }
+
   async buildZip({
     flatLogicFunction,
     flatApplication,
-  }: LambdaExecutorContext): Promise<{
-    codeZip: Uint8Array;
-    tags: Record<string, string>;
-  }> {
+  }: LambdaExecutorContext): Promise<Uint8Array> {
     const temporaryDirManager = new TemporaryDirManager();
     const { sourceTemporaryDir, lambdaZipPath } =
       await temporaryDirManager.init();
 
     try {
       await copyExecutor(sourceTemporaryDir);
-
-      let installedBundleChecksum = '';
 
       if (
         flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
@@ -90,23 +96,11 @@ export class LambdaExecutorCodeService {
           bundle,
           'utf8',
         );
-
-        // The stored file can be ahead of the function's checksum when a sync fails after its upload.
-        installedBundleChecksum = crypto
-          .createHash('md5')
-          .update(bundle)
-          .digest('hex');
       }
 
       await createZipFile(sourceTemporaryDir, lambdaZipPath);
 
-      return {
-        codeZip: await fs.readFile(lambdaZipPath),
-        tags: {
-          [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
-          [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: installedBundleChecksum,
-        },
-      };
+      return await fs.readFile(lambdaZipPath);
     } finally {
       await temporaryDirManager.clean();
     }
@@ -132,7 +126,7 @@ export class LambdaExecutorCodeService {
   }
 
   // A Lambda on a newer executor, left by a newer pod during a rollout, is used as is.
-  isExecutorOutdated(
+  private isExecutorOutdated(
     lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>,
   ): boolean {
     const deployedVersion = Number(

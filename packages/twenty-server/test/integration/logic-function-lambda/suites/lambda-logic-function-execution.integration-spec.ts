@@ -33,7 +33,6 @@ import {
   LAMBDA_EXECUTOR_VERSION,
   LAMBDA_EXECUTOR_VERSION_TAG,
   LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
-  PREBUILT_BUNDLE_FILE_NAME,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { SDK_CLIENT_GENERATOR_FUNCTION_NAME_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/sdk-client-generation-lambda.constant';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
@@ -85,12 +84,6 @@ const GREETING_CODE_STEP_SOURCE = `export const main = async (params: { name: st
 const NODE_VERSION_SOURCE = `export const main = async (): Promise<object> => ({
   nodeMajorVersion: Number(process.versions.node.split('.')[0]),
 });`;
-
-const BUNDLE_LOCATION_SOURCE = `export const main = async (): Promise<object> => ({
-  bundleLocation: import.meta.url,
-});`;
-
-const LIVE_BUNDLE_LOCATION = expect.stringContaining('/tmp/');
 
 const buildVersionedSource = (version: number) =>
   `export const main = async (): Promise<object> => ({ version: ${version} });`;
@@ -622,55 +615,6 @@ describe('Logic functions on the Lambda driver (integration)', () => {
   );
 
   it(
-    'runs a new bundle LIVE while its install is queued, then serves it from the Lambda',
-    async () => {
-      const { lambdaClient } = flociLambdaDriver;
-      const logicFunctionId = await createLogicFunction({
-        sourceHandlerCode: BUNDLE_LOCATION_SOURCE,
-      });
-      const logicFunctionRepository =
-        getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity);
-      const getInstalledChecksum = async () =>
-        (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
-          .Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG];
-      const setPrebuilt = async () => {
-        await logicFunctionRepository.update(
-          { id: logicFunctionId },
-          { executionMode: LogicFunctionExecutionMode.PREBUILT },
-        );
-        await getAppProviderByClassName<WorkspaceCacheService>(
-          'WorkspaceCacheService',
-        ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
-          'flatLogicFunctionMaps',
-        ]);
-      };
-
-      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
-        bundleLocation: LIVE_BUNDLE_LOCATION,
-      });
-      expect(await getInstalledChecksum()).toBe('');
-
-      await setPrebuilt();
-
-      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
-        bundleLocation: LIVE_BUNDLE_LOCATION,
-      });
-
-      await waitForAllJobsToFinish();
-
-      const { checksum } = await logicFunctionRepository.findOneByOrFail({
-        id: logicFunctionId,
-      });
-
-      expect(await getInstalledChecksum()).toBe(checksum);
-      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
-        bundleLocation: expect.stringContaining(PREBUILT_BUNDLE_FILE_NAME),
-      });
-    },
-    LAMBDA_TEST_TIMEOUT_MS,
-  );
-
-  it(
     'runs a PREBUILT function on demand from its installed bundle',
     async () => {
       const logicFunctionId = await createLogicFunction();
@@ -699,43 +643,6 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       });
 
       expect(lambda.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]).toBe(checksum);
-    },
-    LAMBDA_TEST_TIMEOUT_MS,
-  );
-
-  it(
-    'tags its Lambda with the checksum of the installed bundle, not the one stored on the function',
-    async () => {
-      const logicFunctionId = await createLogicFunction();
-      const logicFunctionRepository =
-        getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity);
-      const { checksum } = await logicFunctionRepository.findOneByOrFail({
-        id: logicFunctionId,
-      });
-      const getInstalledChecksum = async () =>
-        (
-          await flociLambdaDriver.lambdaClient.getFunction({
-            FunctionName: logicFunctionId,
-          })
-        ).Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG];
-
-      await logicFunctionRepository.update(
-        { id: logicFunctionId },
-        {
-          executionMode: LogicFunctionExecutionMode.PREBUILT,
-          checksum: 'checksum-of-another-build',
-        },
-      );
-      await getAppProviderByClassName<WorkspaceCacheService>(
-        'WorkspaceCacheService',
-      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
-        'flatLogicFunctionMaps',
-      ]);
-
-      expect(await runLogicFunction(logicFunctionId)).toMatchObject({
-        status: LogicFunctionExecutionStatus.SUCCESS,
-      });
-      expect(await getInstalledChecksum()).toBe(checksum);
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );
@@ -775,6 +682,32 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         'flatLogicFunctionMaps',
       ]);
     };
+
+    it(
+      'clears the installed bundle checksum when it redeploys a function that went back to LIVE',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await runLogicFunction(logicFunctionId);
+        await flociLambdaDriver.lambdaClient.tagResource({
+          Resource: (await getLambda(logicFunctionId)).Configuration
+            ?.FunctionArn,
+          Tags: { [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: 'previous-bundle' },
+        });
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
+
+        await runLogicFunction(logicFunctionId);
+
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG
+          ],
+        ).toBe('');
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
 
     it(
       'redeploys the executor of a LIVE function on an older version',

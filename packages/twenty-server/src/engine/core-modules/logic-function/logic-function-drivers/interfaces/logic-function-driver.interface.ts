@@ -36,8 +36,6 @@ export type LogicFunctionExecuteParams = {
   env?: Record<string, string>;
   timeoutMs?: number;
   proxiedOutboundHosts?: string[];
-  // Lets the driver run the function LIVE while its caller installs the prebuilt bundle.
-  onPrebuiltBundlePending?: () => Promise<void>;
 };
 
 export type LogicFunctionEnsureExecutorUpToDateParams = {
