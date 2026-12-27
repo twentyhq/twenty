@@ -24968,7 +24968,7 @@ msgstr "Izin disetujui"
 #. js-lingui-id: JFI3iH
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Persian"
-msgstr "Persia"
+msgstr "Bahasa Persia"
 
 #. js-lingui-id: qrGMTi
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
@@ -25103,7 +25103,7 @@ msgstr "Pilih Rekaman"
 #. js-lingui-id: 48B257
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
 msgid "Pick the end date"
-msgstr "Pilih tanggal berakhir"
+msgstr "Pilih tanggal akhir"
 
 #. js-lingui-id: X1kz7Q
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -25126,7 +25126,7 @@ msgstr "Bagan Pai"
 #. js-lingui-id: qoLYkj
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarShapeLabels.ts
 msgid "Pill"
-msgstr "Pil"
+msgstr "Pill"
 
 #. js-lingui-id: qVkGWK
 #: src/modules/command-menu-item/edit/components/SidePanelCommandMenuItemEditPage.tsx
@@ -25317,7 +25317,7 @@ msgstr "poin"
 #. js-lingui-id: trnWaw
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Polish"
-msgstr "Polandia"
+msgstr "Bahasa Polandia"
 
 #. js-lingui-id: iZqrrG
 #: src/modules/settings/accounts/validation-schemas/connectionImapSmtpCalDav.ts
@@ -25374,7 +25374,7 @@ msgstr "pra"
 #. js-lingui-id: iVFTRM
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationGeneralSwitches.tsx
 msgid "Pre-install on new workspaces"
-msgstr "Pra-instal di workspace baru"
+msgstr "Pra-instal di ruang kerja baru"
 
 #. js-lingui-id: q+Xhwx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -25539,7 +25539,7 @@ msgstr "Harga disimpan"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Pricing"
-msgstr "Harga"
+msgstr "Skema harga"
 
 #. js-lingui-id: T/R+Qz
 #: src/modules/settings/domains/components/SettingsPublicDomainsListCard.tsx
@@ -25635,7 +25635,7 @@ msgstr "Privat"
 #. js-lingui-id: MAkP8e
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Private records"
-msgstr "Rekaman privat"
+msgstr "Catatan privat"
 
 #. js-lingui-id: u1df8v
 #: src/modules/views/all-views/components/ViewPill.tsx
@@ -25656,7 +25656,7 @@ msgstr "Probabilitas"
 #. js-lingui-id: a6ypM6
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
 msgid "Probability of true"
-msgstr "Probabilitas benar"
+msgstr "Probabilitas bernilai benar"
 
 #. js-lingui-id: vrnnn9
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -25833,7 +25833,7 @@ msgstr "Ungu"
 #. js-lingui-id: uO9WLl
 #: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push"
-msgstr "Dorong"
+msgstr "Push"
 
 #. js-lingui-id: n6H6v/
 #: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
@@ -25859,12 +25859,12 @@ msgstr "Eksekusi Kode Python"
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleUsageEventColumns.tsx
 msgid "Quantity"
-msgstr "Kuantitas"
+msgstr "Jumlah"
 
 #. js-lingui-id: mL+KVF
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Quantity × unit price of active subscriptions, trials excluded, yearly prices spread over 12 months"
-msgstr "Kuantitas × harga satuan langganan aktif, tidak termasuk uji coba, harga tahunan dibagi selama 12 bulan"
+msgstr "Jumlah × harga satuan langganan aktif, tidak termasuk uji coba, harga tahunan dibagi selama 12 bulan"
 
 #. js-lingui-id: 2vudsu
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
@@ -25965,7 +25965,7 @@ msgstr "Pertanyaan dilewati"
 #. js-lingui-id: /IUt/5
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkerHealthStatus.tsx
 msgid "Queue information is not available because the worker is down"
-msgstr "Informasi antrean tidak tersedia karena pekerja sedang tidak aktif"
+msgstr "Informasi antrean tidak tersedia karena worker sedang tidak aktif"
 
 #. js-lingui-id: e9OqcR
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkerQueueMetricsSection.tsx
@@ -25990,7 +25990,7 @@ msgstr "Pesan dalam antrean"
 #. js-lingui-id: WmhhWd
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 msgid "Quick install"
-msgstr "Instal cepat"
+msgstr "Instalasi cepat"
 
 #. js-lingui-id: h3jEHK
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -26009,12 +26009,12 @@ msgstr "Kutipan"
 #. js-lingui-id: 4JbV5W
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Ran {label}"
-msgstr "Menjalankan {label}"
+msgstr "Telah menjalankan {label}"
 
 #. js-lingui-id: 0y3gMf
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Ran code"
-msgstr "Menjalankan kode"
+msgstr "Telah menjalankan kode"
 
 #. js-lingui-id: ofUcbc
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -26024,7 +26024,7 @@ msgstr "Acak"
 #. js-lingui-id: iZuzSU
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Rate limited"
-msgstr "Dibatasi laju"
+msgstr "Batas laju tercapai"
 
 #. js-lingui-id: 5tEe0s
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApplicationMonitoringWorkspacesTable.tsx
@@ -26035,7 +26035,7 @@ msgstr "Batas laju"
 #. js-lingui-id: z1U/Fh
 #: src/modules/ui/field/input/components/RatingInput.tsx
 msgid "Rating"
-msgstr "Peringkat"
+msgstr "Penilaian"
 
 #. js-lingui-id: Mq2/Tn
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -26064,7 +26064,7 @@ msgstr "HTML mentah yang disematkan dalam dokumen"
 #. js-lingui-id: kdLBDj
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/BodyInput.tsx
 msgid "Raw JSON"
-msgstr "JSON Mentah"
+msgstr "JSON mentah"
 
 #. js-lingui-id: n/YqqB
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -26249,7 +26249,7 @@ msgstr "Obrolan terbaru"
 #. js-lingui-id: ZVr1+K
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkerMetricsGraph.tsx
 msgid "Recent Events (oldest → newest)"
-msgstr "Acara Terkini (terlama → terbaru)"
+msgstr "Acara terbaru (terlama → terbaru)"
 
 #. js-lingui-id: gKFqSG
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
@@ -26266,7 +26266,7 @@ msgstr "Eksekusi terbaru"
 #. js-lingui-id: EoiSFI
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 msgid "Recent Users"
-msgstr "Pengguna Terkini"
+msgstr "Pengguna terbaru"
 
 #. js-lingui-id: I3QpvQ
 #: src/modules/side-panel/pages/send-campaign-test/components/SidePanelSendCampaignTestPage.tsx
@@ -26326,12 +26326,12 @@ msgstr "Sambungkan kembali"
 #. js-lingui-id: i5U7bC
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
 msgid "Reconnect {channelName} to send messages"
-msgstr "Hubungkan kembali {channelName} untuk mengirim pesan"
+msgstr "Sambungkan kembali {channelName} untuk mengirim pesan"
 
 #. js-lingui-id: GENn17
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "Reconnect this account to grant permission to create calendar events."
-msgstr "Sambungkan ulang akun ini untuk memberikan izin membuat acara kalender."
+msgstr "Sambungkan kembali akun ini untuk memberikan izin membuat acara kalender."
 
 #. js-lingui-id: hVS0gK
 #: src/modules/activities/timeline-activities/rows/generic/components/EventRowGenericLinked.tsx
@@ -26367,17 +26367,17 @@ msgstr "Rekaman (ID)"
 #. js-lingui-id: fUbj63
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 msgid "Record (Optional)"
-msgstr "Catatan (Opsional)"
+msgstr "Rekaman (Opsional)"
 
 #. js-lingui-id: OhTdMH
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 msgid "Record {displayedRecordNumber} of {recordCount}"
-msgstr "Catatan {displayedRecordNumber} dari {recordCount}"
+msgstr "Rekaman {displayedRecordNumber} dari {recordCount}"
 
 #. js-lingui-id: v5nqef
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Record change logs"
-msgstr "Catatan perubahan rekaman"
+msgstr "Log perubahan rekaman"
 
 #. js-lingui-id: VW8X7n
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -26413,7 +26413,7 @@ msgstr "Gambar rekaman"
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 msgid "Record is created"
-msgstr "Catatan dibuat"
+msgstr "Rekaman dibuat"
 
 #. js-lingui-id: /zKa2x
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
@@ -26424,7 +26424,7 @@ msgstr "Rekaman dibuat atau diperbarui"
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 msgid "Record is deleted"
-msgstr "Catatan dihapus"
+msgstr "Rekaman dihapus"
 
 #. js-lingui-id: B6/jGB
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
@@ -26440,7 +26440,7 @@ msgstr "Rekaman dipulihkan"
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 msgid "Record is updated"
-msgstr "Catatan diperbarui"
+msgstr "Rekaman diperbarui"
 
 #. js-lingui-id: K6/7kH
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
@@ -26467,12 +26467,12 @@ msgstr "Widget halaman rekaman · Data sampel"
 #. js-lingui-id: pVTJSR
 #: src/modules/command-menu-item/edit/components/CommandMenuItemEditRecordSelectionDropdown.tsx
 msgid "Record selection"
-msgstr "Pemilihan catatan"
+msgstr "Pemilihan rekaman"
 
 #. js-lingui-id: dmU8dH
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Record sharing"
-msgstr "Berbagi catatan"
+msgstr "Berbagi rekaman"
 
 #. js-lingui-id: NxW0+c
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -26511,7 +26511,7 @@ msgstr "Izin tingkat rekaman hanya menambahkan akses, dan peran ini sudah memili
 #. js-lingui-id: jdetKb
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "Record:"
-msgstr "Catatan:"
+msgstr "Rekaman:"
 
 #. js-lingui-id: 3esxl/
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -26522,7 +26522,7 @@ msgstr "Perekam Bergabung"
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "Recording"
-msgstr "Merekam"
+msgstr "Perekaman"
 
 #. js-lingui-id: nHfxK5
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -26538,7 +26538,7 @@ msgstr "Perekaman Dijadwalkan"
 #: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "records"
-msgstr "catatan"
+msgstr "rekaman"
 
 #. js-lingui-id: PWlTvh
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
@@ -26576,7 +26576,7 @@ msgstr "Rekaman yang dapat dilihat dan diubah oleh agen ini"
 #. js-lingui-id: sE6EHz
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Records will no longer be checked against it. Existing records are not changed."
-msgstr "Catatan tidak akan lagi diperiksa terhadapnya. Catatan yang ada tidak diubah."
+msgstr "Rekaman tidak akan lagi diperiksa terhadapnya. Rekaman yang ada tidak diubah."
 
 #. js-lingui-id: FFbqii
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationRecoveryCodeDisplay.tsx
@@ -26675,7 +26675,7 @@ msgstr "Daftarkan sebagai instans pengembangan"
 #. js-lingui-id: SqH8YF
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Register external MCP servers in Developers settings and expose their tools to AI chat."
-msgstr "Daftarkan server MCP eksternal di pengaturan Developers dan tampilkan alatnya ke chat AI."
+msgstr "Daftarkan server MCP eksternal di pengaturan Developers dan sediakan alatnya untuk chat AI."
 
 #. js-lingui-id: ARGZDy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -26805,7 +26805,7 @@ msgstr "Kredit tersisa"
 #: src/modules/settings/data-model/utils/getSettingsObjectFieldType.ts
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
 msgid "Remote"
-msgstr "Jarak jauh"
+msgstr "Remote"
 
 #. js-lingui-id: t/YqKh
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
@@ -26837,13 +26837,13 @@ msgstr "Hapus {0}"
 #. placeholder {0}: favoritesEdit.navigationMenuItemCount
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderDnd.tsx
 msgid "Remove {0} navigation menu item?"
-msgstr "Hapus {0} item menu navigasi?"
+msgstr "Hapus item menu navigasi {0}?"
 
 #. js-lingui-id: XABoh4
 #. placeholder {0}: favoritesEdit.navigationMenuItemCount
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderDnd.tsx
 msgid "Remove {0} navigation menu items?"
-msgstr "Hapus {0} item menu navigasi?"
+msgstr "Hapus item menu navigasi {0}?"
 
 #. js-lingui-id: iY5VbP
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -26929,7 +26929,7 @@ msgstr "Hapus semua"
 #. js-lingui-id: Q2u5E9
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 msgid "Remove as default"
-msgstr "Hapus sebagai default"
+msgstr "Batalkan sebagai default"
 
 #. js-lingui-id: 4Mr2CF
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRemoveConnectionDialog.tsx
@@ -26945,7 +26945,7 @@ msgstr "Hapus filter Dihapus"
 #. js-lingui-id: pOec2Q
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Remove Favorite"
-msgstr "Hapus Favorit"
+msgstr "Hapus dari Favorit"
 
 #. js-lingui-id: /hrkZs
 #: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexFieldsForm.tsx
@@ -27046,7 +27046,7 @@ msgstr "Hapus bidang output"
 #. js-lingui-id: c8Kx/b
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "Remove override"
-msgstr "Hapus penggantian"
+msgstr "Hapus override"
 
 #. js-lingui-id: cp/fZQ
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsGrantRow.tsx
@@ -27117,7 +27117,7 @@ msgstr "Hapus pengurutan?"
 #. js-lingui-id: koiY9C
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Remove the message and calendar access of API keys on roles assignable to users. While off, those API keys read them as a member who doesn't own the channel would, and keep their role's write access to them."
-msgstr "Hapus akses pesan dan kalender dari kunci API pada peran yang dapat ditetapkan kepada pengguna. Saat nonaktif, kunci API tersebut membacanya seperti anggota yang bukan pemilik kanal, dan tetap memiliki akses tulis dari perannya terhadapnya."
+msgstr "Hapus akses pesan dan kalender dari kunci API pada peran yang dapat ditetapkan kepada pengguna. Saat nonaktif, kunci API tersebut membacanya seperti anggota yang bukan pemilik kanal, tetapi tetap memiliki akses tulis perannya ke pesan dan kalender tersebut."
 
 #. js-lingui-id: yBC05U
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -27162,7 +27162,7 @@ msgstr "Ubah nama"
 #. js-lingui-id: 6PsaMr
 #: src/modules/inbox/components/InboxThreadListItem.tsx
 msgid "Rename chat"
-msgstr "Ganti nama chat"
+msgstr "Ubah nama chat"
 
 #. js-lingui-id: 1PqGzu
 #: src/modules/settings/data-model/object-details/components/SettingsUpdateDataModelObjectAboutForm.tsx
@@ -27177,7 +27177,7 @@ msgstr "Ubah nama grup"
 #. js-lingui-id: CdbMM0
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet."
-msgstr "Render komponen front aplikasi dalam iframe tersandbox alih-alih worker. Pengambilan kamera dan mikrofon belum tersedia di sana."
+msgstr "Render komponen front-end aplikasi dalam iframe sandbox, bukan worker. Pengambilan kamera dan mikrofon belum tersedia di sana."
 
 #. js-lingui-id: cwObXL
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -27239,7 +27239,7 @@ msgstr "Ganti widget"
 #. js-lingui-id: JsTqK9
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
 msgid "Replaces the plan's included workspace credits with a fixed amount per month, starting now. Paid and granted credits still add on top."
-msgstr "Mengganti kredit ruang kerja yang disertakan dalam paket dengan jumlah tetap per bulan, mulai sekarang. Kredit berbayar dan yang diberikan tetap ditambahkan di atasnya."
+msgstr "Mengganti kredit ruang kerja yang termasuk dalam paket dengan jumlah tetap per bulan, mulai sekarang. Kredit berbayar dan kredit hibah tetap ditambahkan di atasnya."
 
 #. js-lingui-id: uFEgGd
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -27267,7 +27267,7 @@ msgstr "Balas semua"
 #. js-lingui-id: VKsaTi
 #: src/modules/ai-chat/composer/components/AiChatComposerQuotePreview.tsx
 msgid "Replying to"
-msgstr "Membalas"
+msgstr "Membalas kepada"
 
 #. js-lingui-id: Q3LOVJ
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -27386,7 +27386,7 @@ msgstr "Atur ulang semua"
 #. js-lingui-id: kw0Yv1
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 msgid "Reset all overrides on this layout to return it to the app default"
-msgstr "Setel ulang semua penimpaan pada tata letak ini untuk mengembalikannya ke default aplikasi"
+msgstr "Atur ulang semua penggantian pada tata letak ini untuk mengembalikannya ke bawaan aplikasi"
 
 #. js-lingui-id: /IksN6
 #: src/modules/navigation/components/MainNavigationDrawerHomeTabEditMenuContent.tsx
@@ -27396,7 +27396,7 @@ msgstr "Atur Ulang Beranda"
 #. js-lingui-id: UDYDfH
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
 msgid "Reset Home to default"
-msgstr "Atur ulang Beranda ke default"
+msgstr "Atur ulang Beranda ke bawaan"
 
 #. js-lingui-id: n8HLXo
 #: src/modules/ai-chat/usage/utils/getAiChatUsageLabel.ts
@@ -27431,7 +27431,7 @@ msgstr "Atur ulang ke {AGENT_CHAT_ASSISTANT_NAME}"
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Reset to default"
-msgstr "Atur ulang ke default"
+msgstr "Atur ulang ke bawaan"
 
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
@@ -27561,7 +27561,7 @@ msgstr "{objectLabel} dipulihkan"
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Restored from trash"
-msgstr "Dipulihkan dari sampah"
+msgstr "Dipulihkan dari tong sampah"
 
 #. js-lingui-id: DjXITL
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -27596,7 +27596,7 @@ msgstr "Retensi"
 #. js-lingui-id: /dZHiz
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Retired operation"
-msgstr "Operasi dihentikan"
+msgstr "Operasi yang sudah tidak digunakan"
 
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
@@ -27644,12 +27644,12 @@ msgstr "Coba lagi mengunggah {fileName}"
 #. js-lingui-id: AF7Zfa
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Return metadata directly instead of wrapping it in the legacy response envelope."
-msgstr "Kembalikan metadata secara langsung alih-alih membungkusnya dalam envelope respons lawas."
+msgstr "Kembalikan metadata secara langsung, tanpa membungkusnya dalam envelope respons lama."
 
 #. js-lingui-id: ZbpKL+
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 msgid "Return Value"
-msgstr "Nilai Kembali"
+msgstr "Nilai yang Dikembalikan"
 
 #. js-lingui-id: 0GjYge
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
@@ -27660,7 +27660,7 @@ msgstr "Mengembalikan array rekaman"
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 msgid "reverse alphabetical"
-msgstr "alfabetis terbalik"
+msgstr "urutan abjad terbalik"
 
 #. js-lingui-id: fS4pwl
 #: src/modules/object-record/record-group/constants/RecordGroupSortLabels.ts
@@ -27705,7 +27705,7 @@ msgstr "Cabut akses panel admin"
 #. js-lingui-id: CCR+qC
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
 msgid "Revoke credit grant"
-msgstr "Cabut pemberian kredit"
+msgstr "Cabut hibah kredit"
 
 #. js-lingui-id: rJrWw4
 #: src/modules/settings/admin-panel/signing-keys/components/SettingsAdminRevokeSigningKeyConfirmationModal.tsx
@@ -27729,13 +27729,13 @@ msgstr "Mencabut kunci ini akan membatalkan setiap JWT yang ditandatanganinya. P
 #: src/modules/side-panel/hooks/useOpenRichTextInSidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 msgid "Rich Text"
-msgstr "Teks Kaya"
+msgstr "Teks Berformat"
 
 #. js-lingui-id: RGOjxb
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
 msgctxt "Field type"
 msgid "Rich Text"
-msgstr "Teks Kaya"
+msgstr "Teks Berformat"
 
 #. js-lingui-id: nOPbWJ
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -27817,7 +27817,7 @@ msgstr "Peran"
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
 msgid "Roles in this channel"
-msgstr "Peran di channel ini"
+msgstr "Peran di saluran ini"
 
 #. js-lingui-id: lwoET+
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -27827,7 +27827,7 @@ msgstr "Peran yang tidak dapat melihat {objectLabel} juga tidak dapat melihat re
 #. js-lingui-id: Q6o/eX
 #: src/modules/settings/admin-panel/constants/CreditGrantTypeLabels.ts
 msgid "Rollover"
-msgstr "Sisa saldo"
+msgstr "Sisa yang diteruskan"
 
 #. js-lingui-id: uJc01W
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -27838,18 +27838,18 @@ msgstr "Rumania"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemActions.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemActions.tsx
 msgid "Root level"
-msgstr "Tingkat akar"
+msgstr "Level root"
 
 #. js-lingui-id: vQrTaX
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 msgid "Rotate client secret"
-msgstr "Rotasi rahasia klien"
+msgstr "Rotasikan rahasia klien"
 
 #. js-lingui-id: 2FBgnq
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 msgid "Rotate secret"
-msgstr "Rotasi rahasia"
+msgstr "Rotasikan rahasia"
 
 #. js-lingui-id: 13TAbH
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -27945,7 +27945,7 @@ msgstr "Jalankan pengujian untuk melihat hasil yang dikembalikan alat dan gunaka
 #. js-lingui-id: UX0N2y
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateSubTitle.ts
 msgid "Run a workflow and return here to view its executions"
-msgstr "Jalankan alur kerja dan kembali ke sini untuk melihat eksekusinya"
+msgstr "Jalankan workflow dan kembali ke sini untuk melihat eksekusinya"
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -27960,12 +27960,12 @@ msgstr "Jalankan Fungsi"
 #. js-lingui-id: gdJPPW
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
 msgid "Run test"
-msgstr "Jalankan uji"
+msgstr "Jalankan pengujian"
 
 #. js-lingui-id: scFhaW
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Run this tool for real?"
-msgstr "Jalankan alat ini secara nyata?"
+msgstr "Jalankan alat ini sungguhan?"
 
 #. js-lingui-id: dLtKV9
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -28036,7 +28036,7 @@ msgstr "Eksekusi dan kegagalan per versi"
 #. js-lingui-id: +L9ulP
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
 msgid "Runs appear here once this workflow is triggered"
-msgstr "Eksekusi akan muncul di sini setelah alur kerja ini dipicu"
+msgstr "Eksekusi akan muncul di sini setelah workflow ini dipicu"
 
 #. js-lingui-id: NQVS6K
 #: src/modules/object-core/agents/components/CoreAgentOverviewTab.tsx
@@ -28052,7 +28052,7 @@ msgstr "Eksekusi, kegagalan, dan durasi persentil ke-95"
 #. js-lingui-id: eo1n1s
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Runtime"
-msgstr "Waktu proses"
+msgstr "Waktu eksekusi"
 
 #. js-lingui-id: nji0/X
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -28077,7 +28077,7 @@ msgstr "Salesfarce"
 #. js-lingui-id: L8TxaD
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 msgid "Same as the limit"
-msgstr "Sama seperti batas"
+msgstr "Sama dengan batasnya"
 
 #. js-lingui-id: QeF0zb
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -28100,7 +28100,7 @@ msgstr "Data contoh"
 #. js-lingui-id: 3hNFUc
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerPayloadFormat.tsx
 msgid "Sample input"
-msgstr "Input sampel"
+msgstr "Contoh masukan"
 
 #. js-lingui-id: wlUvzf
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -28205,7 +28205,7 @@ msgstr "Menyimpan pengaturan asisten..."
 #. js-lingui-id: w9O5DJ
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Scaffold an app, register it in this workspace and sync your changes as you code."
-msgstr "Buat kerangka aplikasi, daftarkan di ruang kerja ini, dan sinkronkan perubahan Anda saat membuat kode."
+msgstr "Buat kerangka aplikasi, daftarkan di workspace ini, dan sinkronkan perubahan Anda saat Anda menulis kode."
 
 #. js-lingui-id: bifv6N
 #: src/modules/settings/experience/components/UiScalePicker.tsx
@@ -28225,7 +28225,7 @@ msgstr "Jadwal"
 #. js-lingui-id: Ys/D8h
 #: src/modules/settings/admin-panel/health-status/maintenance-mode/components/SettingsAdminMaintenanceMode.tsx
 msgid "Schedule a maintenance window and notify all users"
-msgstr "Jadwalkan jendela pemeliharaan dan beri tahu semua pengguna"
+msgstr "Jadwalkan periode pemeliharaan dan beri tahu semua pengguna"
 
 #. js-lingui-id: b41Wtr
 #: src/modules/activities/emails/utils/buildCampaignSendButtonTitle.ts
@@ -28495,7 +28495,7 @@ msgstr "Cari berdasarkan nama workspace atau versi..."
 #. js-lingui-id: KI1xjO
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 msgid "Search by workspace name, subdomain, or ID..."
-msgstr "Cari berdasarkan nama ruang kerja, subdomain, atau ID..."
+msgstr "Cari berdasarkan nama workspace, subdomain, atau ID..."
 
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
@@ -28629,7 +28629,7 @@ msgstr "Cari objek..."
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 #: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Search icon"
-msgstr "Ikon pencarian"
+msgstr "Cari ikon"
 
 #. js-lingui-id: AaDUlx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
@@ -28659,7 +28659,7 @@ msgstr "Cari operasi"
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 msgid "Search options"
-msgstr "Opsi pencarian"
+msgstr "Cari opsi"
 
 #. js-lingui-id: WDcoYK
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
@@ -28732,7 +28732,7 @@ msgstr "Cari..."
 #. js-lingui-id: V/CFeK
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Searched {objectLabel}"
-msgstr "Mencari {objectLabel}"
+msgstr "Telah mencari {objectLabel}"
 
 #. js-lingui-id: gtEeyq
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
@@ -28742,12 +28742,12 @@ msgstr "Rekaman yang dicari"
 #. js-lingui-id: 3IpZWa
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
 msgid "Searched records for {query}"
-msgstr "Mencari rekaman untuk {query}"
+msgstr "Telah mencari rekaman untuk {query}"
 
 #. js-lingui-id: w3oYcQ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Searched the help center"
-msgstr "Mencari pusat bantuan"
+msgstr "Telah mencari di pusat bantuan"
 
 #. js-lingui-id: iOkPjn
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
@@ -28800,7 +28800,7 @@ msgstr "Mencari rekaman..."
 #. js-lingui-id: KhCAL1
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Searching the help center"
-msgstr "Sedang mencari pusat bantuan"
+msgstr "Sedang mencari di pusat bantuan"
 
 #. js-lingui-id: AyoeWR
 #: src/modules/ai/utils/tool-display/getToolDisplayMessage.ts
@@ -29038,7 +29038,7 @@ msgstr "Cari posisi"
 #. js-lingui-id: 5iyrla
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptEntryListItem.tsx
 msgid "Seek recording to {formattedStartTimestamp}"
-msgstr "Cari rekaman ke {formattedStartTimestamp}"
+msgstr "Lompat ke {formattedStartTimestamp} pada rekaman"
 
 #. js-lingui-id: rG3WVm
 #: src/modules/object-record/record-field/ui/form-types/components/FormMultiRecordFieldChips.tsx
@@ -29096,7 +29096,7 @@ msgstr "Pilih blok untuk mengedit gayanya."
 #. js-lingui-id: WpDRcN
 #: src/modules/object-record/record-field/ui/form-types/components/FormCallingCodeSelectInput.tsx
 msgid "Select a calling code"
-msgstr "Pilih kode panggilan"
+msgstr "Pilih kode panggil"
 
 #. js-lingui-id: N84DtY
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/constants/FormFieldDefaultTexts.ts
@@ -29159,12 +29159,12 @@ msgstr "Pilih bidang filter"
 #. js-lingui-id: rHNnAT
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Select a known model or add a custom one"
-msgstr "Pilih model yang dikenal atau tambahkan model kustom"
+msgstr "Pilih model yang sudah dikenal atau tambahkan model kustom"
 
 #. js-lingui-id: d/tbM2
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "Select a known provider or create a custom one"
-msgstr "Pilih penyedia yang dikenal atau buat penyedia kustom"
+msgstr "Pilih penyedia yang sudah dikenal atau buat penyedia kustom"
 
 #. js-lingui-id: E5eC82
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
@@ -29428,7 +29428,7 @@ msgstr "Pilih peristiwa yang ingin Anda kirim ke endpoint ini"
 #: src/modules/spreadsheet-import/steps/components/SelectSheetStep/SelectSheetStep.tsx
 #: src/modules/spreadsheet-import/steps/components/SelectSheetStep/SelectSheetStep.tsx
 msgid "Select the sheet to use"
-msgstr "Pilih sheet yang akan digunakan"
+msgstr "Pilih lembar yang akan digunakan"
 
 #. js-lingui-id: tacknv
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsSelect.tsx
