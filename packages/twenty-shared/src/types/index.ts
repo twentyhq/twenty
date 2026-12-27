@@ -371,12 +371,16 @@ export { SettingsPath } from './SettingsPath';
 export { SidePanelPages } from './SidePanelPages';
 export type { Sources } from './SourcesType';
 export { StandardObjectNameSingular } from './StandardObjectNameSingular';
+export type { StepFilterConversionEvent } from './StepFilterConversionEvent';
+export type { StepFilterConversionFailure } from './StepFilterConversionFailure';
+export type { StepFilterConversionFailureReason } from './StepFilterConversionFailureReason';
 export type {
   StepFilterGroup,
   StepFilter,
   StepFilterWithPotentiallyDeprecatedOperand,
 } from './StepFilters';
 export { StepLogicalOperator } from './StepFilters';
+export type { StepFiltersToExpressionNodeConversion } from './StepFiltersToExpressionNodeConversion';
 export type { StoredExpressionTree } from './StoredExpressionTree';
 export type { SupportedViewGroupLoadLimit } from './SupportedViewGroupLoadLimit';
 export type { TagColor } from './TagColor';
