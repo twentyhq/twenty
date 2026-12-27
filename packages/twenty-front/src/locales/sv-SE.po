@@ -356,6 +356,12 @@ msgstr "{0, plural, one {kredit/period} other {krediter/period}}"
 msgid "{0, plural, one {Earn {formattedInviteTeamCreditsRewardPerUser} free credit per teammate who joins} other {Earn {formattedInviteTeamCreditsRewardPerUser} free credits per teammate who joins}}"
 msgstr "{0, plural, one {Få {formattedInviteTeamCreditsRewardPerUser} gratiskredit per teammedlem som ansluter} other {Få {formattedInviteTeamCreditsRewardPerUser} gratiskrediter per teammedlem som ansluter}}"
 
+#. js-lingui-id: euXSMb
+#. placeholder {0}: mcpServers.length
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
+msgid "{0, plural, one {MCP server} other {# MCP servers}}"
+msgstr ""
+
 #. js-lingui-id: ywXd/t
 #. placeholder {0}: end.occurrenceCount
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -1088,6 +1094,11 @@ msgstr "{goalCredits, plural, one {gratiskredit} other {gratiskrediter}}"
 msgid "{grantedCreditsDisplay} credits"
 msgstr "{grantedCreditsDisplay} krediter"
 
+#. js-lingui-id: dFZvoP
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationPermissionsText.ts
+msgid "{grantedPermissionCount} of {permissionCount} permissions"
+msgstr ""
+
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
@@ -1205,6 +1216,11 @@ msgstr "{jobCount, plural, one {Detta kommer att försöka igen det valda arbete
 msgid "{keepModelId} (unavailable)"
 msgstr "{keepModelId} (inte tillgänglig)"
 
+#. js-lingui-id: g1WTce
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+msgid "{label} · MCP server"
+msgstr ""
+
 #. js-lingui-id: Xs84Pv
 #: src/modules/ai/utils/getAiModelModeDescription.ts
 msgid "{label} (Auto)"
@@ -1241,6 +1257,11 @@ msgstr "{label}, {statusLabel}"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuSectionMenuContent.tsx
 msgid "{limit, plural, one {# item} other {# items}}"
 msgstr "{limit, plural, one {# föremål} other {# föremål}}"
+
+#. js-lingui-id: ZbrDwe
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
+msgid "{logicFunctionNames} and {otherLogicFunctionCount} more"
+msgstr ""
 
 #. js-lingui-id: 1DrH/j
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1675,6 +1696,11 @@ msgstr "{tabName}, har uppdateringar"
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel.ts
 msgid "{tabName}, needs your attention"
 msgstr "{tabName}, behöver din uppmärksamhet"
+
+#. js-lingui-id: cXvK1e
+#: src/modules/object-core/agents/utils/getCoreAgentToolCountText.ts
+msgid "{toolCount, plural, =0 {No tools} one {# tool} other {# tools}}"
+msgstr ""
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -2320,6 +2346,7 @@ msgid "Accepted and signed DPAs for this workspace, with their template version 
 msgstr "Accepterade och signerade PUB:er för den här arbetsytan, med deras mallversion och datum."
 
 #. js-lingui-id: LuXP9q
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
@@ -4028,6 +4055,7 @@ msgid "All operations"
 msgstr "Alla åtgärder"
 
 #. js-lingui-id: hiSiTl
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "All permissions"
 msgstr "Alla behörigheter"
@@ -4637,6 +4665,7 @@ msgstr "app"
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
+#: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -4893,6 +4922,7 @@ msgid "apps"
 msgstr "appar"
 
 #. js-lingui-id: VDvaN2
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -6602,7 +6632,13 @@ msgstr "Testutskick av kampanj"
 msgid "Campaign unscheduled and back in your drafts"
 msgstr "Kampanjens schemaläggning har avbrutits och den är tillbaka i dina utkast"
 
+#. js-lingui-id: XOrfEk
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationAccessText.ts
+msgid "Can use"
+msgstr ""
+
 #. js-lingui-id: TTWSSc
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Can use {applicationName}"
 msgstr "Kan använda {applicationName}"
@@ -6637,6 +6673,11 @@ msgstr "Kan inte skanna? Kopiera "
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
 msgid "Can't see"
 msgstr "Kan inte visa"
+
+#. js-lingui-id: TttG+V
+#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+msgid "Can't use"
+msgstr ""
 
 #. js-lingui-id: RtHGDr
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -9433,6 +9474,11 @@ msgstr "Länder"
 #: src/modules/ui/input/components/internal/phone/components/PhoneCountryPickerDropdownButton.tsx
 msgid "Country"
 msgstr "Land"
+
+#. js-lingui-id: hFxegB
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts."
+msgstr ""
 
 #. js-lingui-id: gJdfqX
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -16055,6 +16101,7 @@ msgid "Function step"
 msgstr "Funktionssteg"
 
 #. js-lingui-id: xANKBj
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 msgid "Functions"
 msgstr "Funktioner"
@@ -17574,6 +17621,17 @@ msgstr "Inkluderar"
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including actions Twenty adds later"
 msgstr "Inklusive åtgärder som Twenty lägger till senare"
+
+#. js-lingui-id: qcYtJm
+#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
+msgid "Including apps installed later"
+msgstr ""
+
+#. js-lingui-id: 1SsUuo
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+msgid "Including ones added later"
+msgstr ""
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
@@ -22965,12 +23023,18 @@ msgstr "Inget testresultat ännu"
 msgid "No text content"
 msgstr "Inget textinnehåll"
 
+#. js-lingui-id: H+ph/B
+#: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
+msgid "No tools"
+msgstr ""
+
 #. js-lingui-id: h9Kktq
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
 msgid "No tools match your search"
 msgstr "Inga verktyg matchar din sökning"
 
 #. js-lingui-id: SCvh4h
+#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 msgid "No tools synced yet"
 msgstr "Inga verktyg har synkroniserats ännu"
@@ -23700,11 +23764,6 @@ msgstr "Av"
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "Off"
 msgstr "Av"
-
-#. js-lingui-id: w7Rs/a
-#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
-msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
-msgstr "Av hindrar den här rollen från att köra sina logikfunktioner, agenter och färdigheter. Dess skärmar följer sidlayouter."
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -27123,6 +27182,11 @@ msgstr "Ta bort {0} navigationsmenyalternativ?"
 msgid "Remove {0} navigation menu items?"
 msgstr "Ta bort {0} navigationsmenyalternativ?"
 
+#. js-lingui-id: iY5VbP
+#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+msgid "Remove {applicationName}"
+msgstr ""
+
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 msgid "Remove {assistantName}"
@@ -27178,6 +27242,11 @@ msgstr "Ta bort åtkomst"
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
 msgid "Remove access to {objectLabel}"
 msgstr "Ta bort åtkomst till {objectLabel}"
+
+#. js-lingui-id: 0oGgWX
+#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+msgid "Remove access to all apps"
+msgstr ""
 
 #. js-lingui-id: EK2N/p
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
@@ -30303,6 +30372,7 @@ msgstr "Delad e-post"
 #. js-lingui-id: YpRmvo
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Shared inbox"
 msgstr "Delad inkorg"
 
@@ -33116,7 +33186,7 @@ msgid "This agent comes from an app, so its access can't be changed here."
 msgstr "Den här agenten kommer från en app, så dess åtkomst kan inte ändras här."
 
 #. js-lingui-id: EVX1ND
-#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
+#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsReadOnlyBanner.tsx
 msgid "This agent comes from an app, so its tools can't be changed here."
 msgstr "Den här agenten kommer från en app, så dess verktyg kan inte ändras här."
 
@@ -33146,7 +33216,7 @@ msgid "This agent shares its role with other members or agents. Change its acces
 msgstr "Den här agenten delar sin roll med andra medlemmar eller agenter. Ändra dess åtkomst i Inställningar > Roller."
 
 #. js-lingui-id: YMrA7j
-#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
+#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsReadOnlyBanner.tsx
 msgid "This agent shares its role with other members or agents. Change its tools in Settings > Roles."
 msgstr "Den här agenten delar sin roll med andra medlemmar eller agenter. Ändra dess verktyg i Inställningar > Roller."
 
