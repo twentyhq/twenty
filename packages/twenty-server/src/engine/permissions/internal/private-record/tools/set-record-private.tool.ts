@@ -9,7 +9,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { RECORD_SHARING_TOOL_NAMES } from 'src/engine/permissions/record-share/constants/record-sharing-tool-names.constant';
 import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/internal/record-share/constants/record-sharing-access-policy.constant';
-import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
+import { PrivateRecordWriteService } from 'src/engine/permissions/private-record/services/private-record-write.service';
 import { recordSharingTargetFields } from 'src/engine/permissions/internal/record-share/tools/schemas/record-sharing-tool.schema';
 import { runRecordSharingTool } from 'src/engine/permissions/internal/record-share/tools/utils/run-record-sharing-tool.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -38,7 +38,7 @@ export class SetRecordPrivateTool extends BaseTool<
 
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordSharingWriteService: RecordSharingWriteService,
+    private readonly privateRecordWriteService: PrivateRecordWriteService,
   ) {
     super();
   }
@@ -60,7 +60,7 @@ export class SetRecordPrivateTool extends BaseTool<
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,
         message: `${input.objectName} record is now ${input.isPrivate ? 'private' : 'open'}`,
-        result: await this.recordSharingWriteService.setRecordPrivacy({
+        result: await this.privateRecordWriteService.setRecordPrivacy({
           objectMetadataId,
           recordId: input.recordId,
           isPrivate: input.isPrivate,
