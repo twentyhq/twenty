@@ -9,13 +9,13 @@ export const getObjectDisabledOperationReason = ({
   applicationName: string;
 }) => {
   switch (operation) {
-    case 'canReadObjectRecords':
+    case 'canReadAllRecords':
       return t`Only ${applicationName} can see`;
-    case 'canUpdateObjectRecords':
+    case 'canUpdateAllRecords':
       return t`Only ${applicationName} can edit`;
-    case 'canSoftDeleteObjectRecords':
+    case 'canSoftDeleteAllRecords':
       return t`Only ${applicationName} can delete`;
-    case 'canDestroyObjectRecords':
+    case 'canDestroyAllRecords':
       return t`Only ${applicationName} can destroy`;
   }
 };

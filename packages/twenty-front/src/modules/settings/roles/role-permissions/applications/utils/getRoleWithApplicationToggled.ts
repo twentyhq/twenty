@@ -4,15 +4,20 @@ import { type PermissionApplication } from '@/applications/types/PermissionAppli
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
 
 // Granting an app means everything it does, including permissions it adds later
-export const getRoleWithApplicationToggled = ({
+export const getRoleWithApplicationToggled = <
+  TGrants extends Pick<
+    RoleManifest,
+    'applicationPermissions' | 'canAccessAllApplications'
+  >,
+>({
   role,
   application,
   canAccessApplication,
 }: {
-  role: RoleManifest;
+  role: TGrants;
   application: Pick<PermissionApplication, 'universalIdentifier'>;
   canAccessApplication: boolean;
-}): RoleManifest =>
+}): TGrants =>
   getRoleWithApplicationAccess({
     role,
     application,

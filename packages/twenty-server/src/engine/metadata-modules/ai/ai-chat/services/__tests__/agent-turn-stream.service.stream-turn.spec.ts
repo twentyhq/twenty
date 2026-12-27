@@ -109,11 +109,11 @@ const streamPartsWithoutClaim = ({
             controller.close();
           },
         }),
+        canEndWithToolsOnly,
       },
     }),
     completeTurn: async () => ({ modelId: 'model-id', stopReason: null }),
     isBackgroundRun,
-    canEndWithToolsOnly,
   });
 
 const expectFailureRecordedOnce = (finish: jest.Mock) => {

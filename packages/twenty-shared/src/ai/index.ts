@@ -211,6 +211,7 @@ export { getInboxThreadStatus } from './utils/get-inbox-thread-status.util';
 export { getInboxWebPushNotificationTag } from './utils/get-inbox-web-push-notification-tag.util';
 export { getLoudestInboxAttentionLevel } from './utils/get-loudest-inbox-attention-level.util';
 export { hasAiRunScopeRepeatedEntries } from './utils/has-ai-run-scope-repeated-entries.util';
+export { humanizeToolName } from './utils/humanize-tool-name.util';
 export { inferAiSdkPackage } from './utils/infer-ai-sdk-package.util';
 export { isAgentTurnEndEvent } from './utils/is-agent-turn-end-event.util';
 export { isAiContentRecordingAllowed } from './utils/is-ai-content-recording-allowed.util';
