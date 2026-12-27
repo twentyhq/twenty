@@ -459,8 +459,8 @@ describe('MCP tool catalog (integration)', () => {
       expect(
         Object.fromEntries(tools.map((tool) => [tool.name, tool.title])),
       ).toMatchObject({
-        find_records: 'Find Records',
-        list_objects: 'List Objects',
+        find_records: 'Find records',
+        list_objects: 'List objects',
         search_help_center: 'Search Help Center',
       });
     });
