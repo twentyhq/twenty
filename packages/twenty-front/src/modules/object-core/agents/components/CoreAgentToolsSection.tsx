@@ -1,22 +1,29 @@
 import { useLingui } from '@lingui/react/macro';
 import { SidePanelPages } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
-import { IconEdit, IconSettings, IconTool } from 'twenty-ui/icon';
+import { IconApps, IconEdit, IconSettings, IconTool } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { useTheme } from 'twenty-ui/theme';
 
+import { AppChip } from '@/applications/components/AppChip';
 import { CoreAgentSectionList } from '@/object-core/agents/components/CoreAgentSectionList';
 import { CoreAgentSectionBody } from '@/object-core/agents/components/CoreAgentSectionBody';
+import { useCoreAgentApplications } from '@/object-core/agents/hooks/useCoreAgentApplications';
 import { useCoreAgentRole } from '@/object-core/agents/hooks/useCoreAgentRole';
 import { useOpenCoreAgentSidePanelPage } from '@/object-core/agents/hooks/useOpenCoreAgentSidePanelPage';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { type CoreAgentSectionListItem } from '@/object-core/agents/types/CoreAgentSectionListItem';
+import { getCoreAgentApplicationPermissionsText } from '@/object-core/agents/utils/getCoreAgentApplicationPermissionsText';
+import { getCoreAgentApplicationToolsText } from '@/object-core/agents/utils/getCoreAgentApplicationToolsText';
 import { getCoreAgentEnabledToolFlags } from '@/object-core/agents/utils/getCoreAgentEnabledToolFlags';
 import { getRoleWithCoreAgentToolFlags } from '@/object-core/agents/utils/getRoleWithCoreAgentToolFlags';
+import { getRoleWithApplicationToggled } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationToggled';
 import { useTwentyPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyPermissionFlags';
+import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 
 type CoreAgentToolsSectionProps = {
-  agent: CoreAgent;
+  agent: Pick<CoreAgent, 'id' | 'roleId'>;
   isReadOnly: boolean;
 };
 
@@ -28,6 +35,7 @@ export const CoreAgentToolsSection = ({
   const theme = useTheme();
   const { openCoreAgentSidePanelPage } = useOpenCoreAgentSidePanelPage();
   const { role, updateRole, canEditRole } = useCoreAgentRole(agent);
+  const applications = useCoreAgentApplications(role);
   const toolPermissions = useTwentyPermissionFlags('tool');
   const settingsPermissions = useTwentyPermissionFlags('settings');
   const toolFlagUniversalIdentifiers = toolPermissions.map(
@@ -99,6 +107,67 @@ export const CoreAgentToolsSection = ({
             icon: <settingsPermission.Icon size={theme.icon.size.md} />,
           }));
 
+  const canAccessAllApplications = role?.canAccessAllApplications ?? false;
+
+  const allApplicationsItem: CoreAgentSectionListItem = {
+    id: 'all-applications',
+    label: t(SETTINGS_ROLE_FORM_DEFINITION.canAccessAllApplications.label),
+    description: t`Including apps installed later`,
+    icon: <IconApps size={theme.icon.size.md} />,
+    remove: canRemoveTool
+      ? {
+          label: t`Remove access to all apps`,
+          onClick: () =>
+            updateRole((currentRole) => ({
+              ...currentRole,
+              canAccessAllApplications: false,
+            })),
+        }
+      : undefined,
+  };
+
+  const applicationItems: CoreAgentSectionListItem[] = applications.flatMap(
+    (application) => {
+      const { canAccessApplication } = application.access;
+      const permissionsText =
+        getCoreAgentApplicationPermissionsText(application);
+
+      if (
+        canAccessApplication === canAccessAllApplications &&
+        !isDefined(permissionsText)
+      ) {
+        return [];
+      }
+
+      const applicationName = application.name;
+
+      return [
+        {
+          id: application.id,
+          label: applicationName,
+          description: canAccessApplication
+            ? (permissionsText ?? getCoreAgentApplicationToolsText(application))
+            : t`Can't use`,
+          icon: <AppChip applicationId={application.id} size="md" chipOnly />,
+          remove:
+            canRemoveTool && canAccessApplication
+              ? {
+                  label: t`Remove ${applicationName}`,
+                  onClick: () =>
+                    updateRole((currentRole) =>
+                      getRoleWithApplicationToggled({
+                        role: currentRole,
+                        application,
+                        canAccessApplication: false,
+                      }),
+                    ),
+                }
+              : undefined,
+        },
+      ];
+    },
+  );
+
   return (
     <Section.Root>
       <Section.Header
@@ -107,7 +176,12 @@ export const CoreAgentToolsSection = ({
       />
       <CoreAgentSectionBody>
         <CoreAgentSectionList
-          items={[...toolItems, ...settingsPermissionItems]}
+          items={[
+            ...toolItems,
+            ...(canAccessAllApplications ? [allApplicationsItem] : []),
+            ...applicationItems,
+            ...settingsPermissionItems,
+          ]}
           emptyMessage={t`This agent can't use any tools yet.`}
         />
         {!isReadOnly && (

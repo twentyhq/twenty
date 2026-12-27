@@ -55,6 +55,11 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// jsdom lacks PointerEvent, which @base-ui/react switches build on click.
+if (typeof window !== 'undefined' && window.PointerEvent === undefined) {
+  Object.assign(window, { PointerEvent: MouseEvent });
+}
+
 // jsdom lacks ResizeObserver, which @dnd-kit/dom expects at import time.
 class ResizeObserverMock {
   observe() {}
