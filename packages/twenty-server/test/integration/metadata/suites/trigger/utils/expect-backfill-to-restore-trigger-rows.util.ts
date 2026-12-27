@@ -2,6 +2,14 @@ import { type TriggerRow } from 'test/integration/metadata/suites/trigger/utils/
 
 import { backfillLogicFunctionAndAgentTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-logic-function-and-agent-triggers.util';
 
+type TriggerRowsBackfillResult = {
+  insertedTriggerCountByWorkspaceId: Map<string, number>;
+};
+
+type TriggerRowsBackfill<
+  TBackfillResult extends TriggerRowsBackfillResult = TriggerRowsBackfillResult,
+> = (queryable: typeof globalThis.testDataSource) => Promise<TBackfillResult>;
+
 const toComparableRow = ({
   universalIdentifier,
   type,
@@ -18,12 +26,16 @@ const toComparableRow = ({
 
 // Deletes the rows the engine wrote and lets the upgrade backfill write them again.
 // seedLegacyStores changes what the backfill reads and returns how to undo it
-export const backfillDeletedTriggerRows = async ({
+export const backfillDeletedTriggerRows = async <
+  TBackfillResult extends TriggerRowsBackfillResult,
+>({
   findTriggerRows,
   seedLegacyStores,
+  backfill,
 }: {
   findTriggerRows: () => Promise<TriggerRow[]>;
   seedLegacyStores?: () => Promise<() => Promise<void>>;
+  backfill: TriggerRowsBackfill<TBackfillResult>;
 }) => {
   const engineRows = await findTriggerRows();
 
@@ -35,16 +47,12 @@ export const backfillDeletedTriggerRows = async ({
   );
 
   const restoreLegacyStores = await seedLegacyStores?.();
-  const backfillResult = await backfillLogicFunctionAndAgentTriggers(
-    globalThis.testDataSource,
-  );
+  const backfillResult = await backfill(globalThis.testDataSource);
   const backfilledRows = await findTriggerRows();
 
   await restoreLegacyStores?.();
 
-  const secondBackfillResult = await backfillLogicFunctionAndAgentTriggers(
-    globalThis.testDataSource,
-  );
+  const secondBackfillResult = await backfill(globalThis.testDataSource);
 
   // The cached rows still carry the ids the engine gave them
   for (const { id, universalIdentifier } of engineRows) {
@@ -66,19 +74,23 @@ export const backfillDeletedTriggerRows = async ({
 export const expectBackfillToRestoreTriggerRows = async ({
   findTriggerRows,
   seedLegacyStores,
+  backfill = backfillLogicFunctionAndAgentTriggers,
 }: {
   findTriggerRows: () => Promise<TriggerRow[]>;
   seedLegacyStores?: () => Promise<() => Promise<void>>;
+  backfill?: TriggerRowsBackfill;
 }) => {
   const { engineRows, backfilledRows } = await backfillDeletedTriggerRows({
     findTriggerRows,
     seedLegacyStores,
+    backfill,
   });
 
   expect(backfilledRows).toEqual(engineRows);
 
-  const { insertedTriggerCountByWorkspaceId } =
-    await backfillLogicFunctionAndAgentTriggers(globalThis.testDataSource);
+  const { insertedTriggerCountByWorkspaceId } = await backfill(
+    globalThis.testDataSource,
+  );
 
   expect(insertedTriggerCountByWorkspaceId.size).toBe(0);
 };

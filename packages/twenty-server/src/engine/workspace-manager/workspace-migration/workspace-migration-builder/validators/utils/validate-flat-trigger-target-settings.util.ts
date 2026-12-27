@@ -4,7 +4,7 @@ import {
   AGENT_TRIGGER_CONVERSATION_SCOPES,
   AGENT_TRIGGER_LIMITS,
 } from 'twenty-shared/application';
-import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isPlainObject, isValidUuid } from 'twenty-shared/utils';
 
 import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigger.exception';
 import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
@@ -69,17 +69,42 @@ const validateAgentTargetSettings = (
   return errors;
 };
 
-// Only an agent takes settings: instructions and how its runs share a conversation
+const validateWorkflowTargetSettings = (
+  targetSettings: unknown,
+): TriggerTargetSettingsValidationError[] =>
+  isPlainObject(targetSettings) &&
+  isString(targetSettings.workflowVersionUniversalIdentifier) &&
+  isValidUuid(targetSettings.workflowVersionUniversalIdentifier)
+    ? []
+    : [
+        {
+          code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+          message: t`A trigger that starts a workflow needs the version it was read from`,
+          userFriendlyMessage: msg`A trigger that starts a workflow needs the version it was read from`,
+        },
+      ];
+
+// An agent takes its instructions and conversation, a workflow the version to run, a logic function nothing
 export const validateFlatTriggerTargetSettings = ({
-  flatTrigger: { agentUniversalIdentifier, targetSettings },
+  flatTrigger: {
+    agentUniversalIdentifier,
+    workflowUniversalIdentifier,
+    targetSettings,
+  },
 }: {
   flatTrigger: Pick<
     UniversalFlatTrigger,
-    'agentUniversalIdentifier' | 'targetSettings'
+    | 'agentUniversalIdentifier'
+    | 'workflowUniversalIdentifier'
+    | 'targetSettings'
   >;
 }): TriggerTargetSettingsValidationError[] => {
   if (isDefined(agentUniversalIdentifier)) {
     return validateAgentTargetSettings(targetSettings);
+  }
+
+  if (isDefined(workflowUniversalIdentifier)) {
+    return validateWorkflowTargetSettings(targetSettings);
   }
 
   if (!isDefined(targetSettings)) {
@@ -89,8 +114,8 @@ export const validateFlatTriggerTargetSettings = ({
   return [
     {
       code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-      message: t`Only a trigger that starts an agent takes target settings`,
-      userFriendlyMessage: msg`Only a trigger that starts an agent takes target settings`,
+      message: t`A trigger that starts a logic function takes no target settings`,
+      userFriendlyMessage: msg`A trigger that starts a logic function takes no target settings`,
     },
   ];
 };

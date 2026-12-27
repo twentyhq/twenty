@@ -6,7 +6,9 @@ import { reduceExpressionNumbers } from '@/utils/expression/reduceExpressionNumb
 import { roundExpressionNumber } from '@/utils/expression/roundExpressionNumber';
 import { getExpressionDatePart } from '@/utils/expression-date/getExpressionDatePart';
 import { truncateExpressionDate } from '@/utils/expression-date/truncateExpressionDate';
+import { areExpressionValuesLooselyEqual } from '@/utils/expression/areExpressionValuesLooselyEqual';
 import { isExpressionDateInRelativeRange } from '@/utils/expression/isExpressionDateInRelativeRange';
+import { isExpressionJsonIncludingText } from '@/utils/expression/isExpressionJsonIncludingText';
 import { isExpressionValueDefined } from '@/utils/expression/isExpressionValueDefined';
 import { isExpressionValueEmpty } from '@/utils/expression/isExpressionValueEmpty';
 
@@ -132,8 +134,21 @@ export const EXPRESSION_FUNCTIONS = {
   },
   isInRelativeDateRange: {
     minimumArgumentCount: 4,
-    maximumArgumentCount: 4,
-    signature: 'isInRelativeDateRange(date, direction, amount, unit)',
+    maximumArgumentCount: 5,
+    signature:
+      'isInRelativeDateRange(date, direction, amount, unit, firstDayOfWeek)',
     evaluate: isExpressionDateInRelativeRange,
+  },
+  jsonIncludes: {
+    minimumArgumentCount: 2,
+    maximumArgumentCount: 2,
+    signature: 'jsonIncludes(value, text)',
+    evaluate: isExpressionJsonIncludingText,
+  },
+  looseEquals: {
+    minimumArgumentCount: 2,
+    maximumArgumentCount: 2,
+    signature: 'looseEquals(left, right)',
+    evaluate: areExpressionValuesLooselyEqual,
   },
 } as const;

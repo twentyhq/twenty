@@ -75,4 +75,42 @@ describe('isExpressionDateInRelativeRange', () => {
       isExpressionDateInRelativeRange('2026-09-20', 'NEXT', null, 'DAY'),
     ).toBe(false);
   });
+
+  // 2026-09-23 is a Wednesday
+  it('should start weeks on the given day, Monday when none is given', () => {
+    const isInThisWeek = (date: string, firstDayOfTheWeek?: unknown) =>
+      isExpressionDateInRelativeRange(
+        date,
+        'THIS',
+        1,
+        'WEEK',
+        firstDayOfTheWeek,
+      );
+
+    expect(isInThisWeek('2026-09-20')).toBe(false);
+    expect(isInThisWeek('2026-09-21')).toBe(true);
+    expect(isInThisWeek('2026-09-27')).toBe(true);
+    expect(isInThisWeek('2026-09-20', 'MONDAY')).toBe(false);
+    expect(isInThisWeek('2026-09-20', 'SUNDAY')).toBe(true);
+    expect(isInThisWeek('2026-09-27', 'SUNDAY')).toBe(false);
+    expect(isInThisWeek('2026-09-19', 'SATURDAY')).toBe(true);
+    expect(isInThisWeek('2026-09-26', 'SATURDAY')).toBe(false);
+    expect(isInThisWeek('2026-09-21', null)).toBe(true);
+    expect(isInThisWeek('2026-09-21', 'FRIDAY')).toBe(false);
+  });
+
+  it('should count past weeks from the given first day', () => {
+    expect(
+      isExpressionDateInRelativeRange('2026-09-13', 'PAST', 1, 'WEEK'),
+    ).toBe(false);
+    expect(
+      isExpressionDateInRelativeRange(
+        '2026-09-13',
+        'PAST',
+        1,
+        'WEEK',
+        'SUNDAY',
+      ),
+    ).toBe(true);
+  });
 });

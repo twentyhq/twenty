@@ -25,6 +25,7 @@ import {
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 as uuidv4 } from 'uuid';
 
+import { backfillLogicFunctionAndAgentTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-logic-function-and-agent-triggers.util';
 import { ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798388197578-reconcile-logic-function-and-agent-triggers';
 import { reconcileLogicFunctionAndAgentTriggers } from 'src/database/commands/upgrade-version-command/2-77/utils/reconcile-logic-function-and-agent-triggers.util';
 import { type ApplicationManifestMigrationService } from 'src/engine/core-modules/application/application-manifest/application-manifest-migration.service';
@@ -306,7 +307,10 @@ describe('trigger rows of an application (e2e)', () => {
   });
 
   it('gets from the upgrade backfill the rows the engine writes', async () => {
-    await expectBackfillToRestoreTriggerRows({ findTriggerRows: findRows });
+    await expectBackfillToRestoreTriggerRows({
+      findTriggerRows: findRows,
+      backfill: backfillLogicFunctionAndAgentTriggers,
+    });
   });
 
   it('gets from the upgrade backfill the tree the engine compiles from a text condition', async () => {
@@ -322,6 +326,7 @@ describe('trigger rows of an application (e2e)', () => {
 
     await expectBackfillToRestoreTriggerRows({
       findTriggerRows: findRows,
+      backfill: backfillLogicFunctionAndAgentTriggers,
       seedLegacyStores: () =>
         seedLegacyTriggerColumns({
           logicFunctionColumns: {
@@ -346,6 +351,7 @@ describe('trigger rows of an application (e2e)', () => {
     const { engineRows, backfilledRows, backfillResult, secondBackfillResult } =
       await backfillDeletedTriggerRows({
         findTriggerRows: findRows,
+        backfill: backfillLogicFunctionAndAgentTriggers,
         seedLegacyStores: () =>
           seedLegacyTriggerColumns({
             logicFunctionColumns: {

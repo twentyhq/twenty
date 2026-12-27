@@ -83,7 +83,7 @@ export class TriggerEntity<TTriggerType extends TriggerType = TriggerType>
   @JoinColumn({ name: 'workflowId' })
   workflow: Relation<WorkflowEntity> | null;
 
-  // How the target runs once the trigger fired; only an agent takes any
+  // How the target runs once the trigger fired; a logic function takes none
   @Column({ nullable: true, type: 'jsonb' })
   targetSettings: JsonbProperty<TriggerTargetSettings>;
 

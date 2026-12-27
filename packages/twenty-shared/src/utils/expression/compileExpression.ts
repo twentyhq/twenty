@@ -14,10 +14,14 @@ export const compileExpression = ({
   expression,
   fields,
   shouldAllowAggregates = false,
+  variableRootNames,
+  shouldAllowPreviousRelationId,
 }: {
   expression: string;
   fields: ExpressionFieldDescriptor[];
   shouldAllowAggregates?: boolean;
+  variableRootNames?: string[];
+  shouldAllowPreviousRelationId?: boolean;
 }): ExpressionCompilationResult => {
   if (expression.trim().length === 0) {
     return {
@@ -87,6 +91,8 @@ export const compileExpression = ({
     const resolution = resolveExpressionIdentifierPath({
       path,
       fields,
+      variableRootNames,
+      shouldAllowPreviousRelationId,
     });
 
     if (!resolution.isResolved) {

@@ -20,6 +20,15 @@ export const findTriggerRowsOfAgent = (
     [agentId],
   );
 
+export const findTriggerRowsOfWorkflow = (
+  workflowId: string,
+): Promise<TriggerRow[]> =>
+  globalThis.testDataSource.query(
+    `SELECT ${TRIGGER_ROW_COLUMNS} FROM core."trigger" "trigger"
+     WHERE "trigger"."workflowId" = $1 ORDER BY "trigger".type`,
+    [workflowId],
+  );
+
 export const findTriggerRowsOfApplication = (
   applicationUniversalIdentifier: string,
 ): Promise<(TriggerRow & { targetUniversalIdentifier: string })[]> =>

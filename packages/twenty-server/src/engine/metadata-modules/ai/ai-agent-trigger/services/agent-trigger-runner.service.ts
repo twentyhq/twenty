@@ -250,7 +250,8 @@ export class AgentTriggerRunnerService
       !isDefined(flatTrigger) ||
       !flatTrigger.isActive ||
       flatTrigger.agentId !== agent.id ||
-      !isDefined(flatTrigger.targetSettings)
+      !isDefined(flatTrigger.targetSettings) ||
+      !('instructions' in flatTrigger.targetSettings)
     ) {
       return null;
     }

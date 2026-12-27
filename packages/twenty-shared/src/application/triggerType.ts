@@ -48,11 +48,16 @@ export type AgentTriggerTargetSettings = {
   conversation?: AgentTriggerConversation;
 };
 
+// The version the trigger was read from, so it never starts another one with conditions that were not written for it
+export type WorkflowTriggerTargetSettings = {
+  workflowVersionUniversalIdentifier: string;
+};
+
 // How the target runs once the trigger fired; null for a target that takes no settings
 export type TriggerTargetSettingsByTarget = {
   logicFunction: null;
   agent: AgentTriggerTargetSettings;
-  workflow: null;
+  workflow: WorkflowTriggerTargetSettings;
 };
 
 export type TriggerTargetSettings =
