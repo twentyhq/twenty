@@ -155,6 +155,7 @@ export class WorkflowVersionValidationWorkspaceService {
 
     return {
       applicationId,
+      applicationUniversalIdentifier: flatApplication?.universalIdentifier,
       flatEventMetadataMaps,
       // Builds through the run's cache, so a version that passes is already built for its first run
       ...(isDefined(flatApplication)

@@ -21,9 +21,19 @@ import {
   getWorkflowTriggerUniversalIdentifier,
   type WorkflowManifest,
 } from 'twenty-shared/application';
+import { type ObjectRecordCreateEvent } from 'twenty-shared/database-events';
+import {
+  type StepFilter,
+  StepLogicalOperator,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
+import { isPlainObject } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 import { backfillWorkflowTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-workflow-triggers.util';
+import { buildValidationRuleFieldDescriptors } from 'src/engine/metadata-modules/validation-rule/utils/build-validation-rule-field-descriptors.util';
+import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
+import { evaluateStepFilters } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/evaluate-step-filters.util';
 import { getWorkflowPrefillIds } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflows.util';
 import {
   SEED_APPLE_WORKSPACE_ID,
@@ -34,6 +44,7 @@ const TEST_APP_ID = uuidv4();
 const MESSAGE_ADDED_EVENT_ID = uuidv4();
 const APP_WORKFLOW_ID = uuidv4();
 const APP_WORKFLOW_STEP_ID = uuidv4();
+const APP_ROLE_ID = uuidv4();
 const STEP_FILTER_GROUP_ID = 'b2c3d4e5-1111-4a2b-8c3d-000000000001';
 
 const MESSAGE_ADDED_EVENT: EventManifest = {
@@ -67,12 +78,61 @@ const APP_WORKFLOW: WorkflowManifest = {
   },
 };
 
-const buildFilter = (stepFilter: Record<string, unknown>) => ({
-  stepFilterGroups: [{ id: STEP_FILTER_GROUP_ID, logicalOperator: 'AND' }],
-  stepFilters: [
-    { id: uuidv4(), stepFilterGroupId: STEP_FILTER_GROUP_ID, ...stepFilter },
+type StoredStepFilter = Pick<StepFilter, 'type' | 'stepOutputKey' | 'value'> & {
+  operand: `${ViewFilterOperand}`;
+};
+
+const buildFilterOf = (stepFilters: StoredStepFilter[]) => ({
+  stepFilterGroups: [
+    { id: STEP_FILTER_GROUP_ID, logicalOperator: StepLogicalOperator.AND },
   ],
+  stepFilters: stepFilters.map((stepFilter) => ({
+    id: uuidv4(),
+    stepFilterGroupId: STEP_FILTER_GROUP_ID,
+    ...stepFilter,
+    operand: ViewFilterOperand[stepFilter.operand],
+  })),
 });
+
+const buildFilter = (stepFilter: StoredStepFilter) =>
+  buildFilterOf([stepFilter]);
+
+// What "Add filter" stores before a field is selected
+const EMPTY_STEP_FILTER: StoredStepFilter = {
+  type: 'unknown',
+  stepOutputKey: '',
+  operand: 'IS',
+  value: '',
+};
+
+const MISSING_FIELD_IS_EMPTY_STEP_FILTER: StoredStepFilter = {
+  type: 'TEXT',
+  stepOutputKey: '{{trigger.properties.after.fieldThatDoesNotExist}}',
+  operand: 'IS_EMPTY',
+  value: '',
+};
+
+const MISSING_FIELD_CONTAINS_ACME_STEP_FILTER: StoredStepFilter = {
+  ...MISSING_FIELD_IS_EMPTY_STEP_FILTER,
+  operand: 'CONTAINS',
+  value: 'acme',
+};
+
+const NAME_CONTAINS_ACME_STEP_FILTER: StoredStepFilter = {
+  type: 'TEXT',
+  stepOutputKey: '{{trigger.properties.after.name}}',
+  operand: 'CONTAINS',
+  value: 'Acme',
+};
+
+const COMPANY_CREATED_EVENTS: ObjectRecordCreateEvent<{
+  id: string;
+  name: string;
+}>[] = ['Acme', 'Globex'].map((name, index) => ({
+  eventId: `event-${index}`,
+  recordId: `company-${index}`,
+  properties: { after: { id: `company-${index}`, name } },
+}));
 
 const buildTrigger = (type: string, settings: Record<string, unknown>) => ({
   name: 'Trigger',
@@ -139,6 +199,38 @@ describe('trigger rows of a workflow', () => {
     );
 
     return universalIdentifier;
+  };
+
+  // Stores the filter on a version activated without it, as a version activated before trigger rows holds it
+  const backfillActiveVersionStoredWithFilter = async ({
+    filter,
+  }: {
+    filter: ReturnType<typeof buildFilterOf>;
+  }) => {
+    const { coreWorkflowId, coreWorkflowVersionId } =
+      await createWorkflowWithTrigger(
+        buildTrigger('DATABASE_EVENT', { eventName: 'company.created' }),
+      );
+
+    await activateCoreWorkflowVersion({ coreWorkflowVersionId });
+
+    return backfillDeletedTriggerRows({
+      findTriggerRows: () => findTriggerRowsOfWorkflow(coreWorkflowId),
+      backfill: backfillWorkflowTriggers,
+      seedLegacyStores: async () => {
+        await globalThis.testDataSource.query(
+          `UPDATE core."workflowVersion" SET triggers = jsonb_set(triggers, '{0,settings,filter}', $1::jsonb) WHERE id = $2`,
+          [JSON.stringify(filter), coreWorkflowVersionId],
+        );
+
+        return async () => {
+          await globalThis.testDataSource.query(
+            `UPDATE core."workflowVersion" SET triggers = triggers #- '{0,settings,filter}' WHERE id = $1`,
+            [coreWorkflowVersionId],
+          );
+        };
+      },
+    });
   };
 
   const expectBackfillToRestoreRowsOf = (coreWorkflowId: string) =>
@@ -244,7 +336,7 @@ describe('trigger rows of a workflow', () => {
     await syncApplication({
       manifest: buildBaseManifest({
         appId: TEST_APP_ID,
-        roleId: uuidv4(),
+        roleId: APP_ROLE_ID,
         overrides: {
           events: [MESSAGE_ADDED_EVENT],
           workflows: [APP_WORKFLOW],
@@ -440,44 +532,176 @@ describe('trigger rows of a workflow', () => {
     expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([]);
   });
 
-  it('activates a workflow whose filter cannot be converted, without a row, and the backfill skips it for the same reason', async () => {
-    const { coreWorkflowId, coreWorkflowVersionId } =
-      await createWorkflowWithTrigger(
-        buildTrigger('DATABASE_EVENT', {
-          eventName: 'company.created',
-          filter: buildFilter({
-            type: 'TEXT',
-            operand: 'CONTAINS',
-            value: 'acme',
-            stepOutputKey: '{{trigger.properties.after.fieldThatDoesNotExist}}',
+  describe.each([
+    {
+      case: 'a condition without a field',
+      stepFilter: EMPTY_STEP_FILTER,
+      userFriendlyMessage:
+        'A condition of the trigger filter has no field. Select a field or remove the condition.',
+    },
+    {
+      case: 'a condition on a field the object does not have',
+      stepFilter: MISSING_FIELD_IS_EMPTY_STEP_FILTER,
+      userFriendlyMessage:
+        'The trigger filter uses the field \\"fieldThatDoesNotExist\\", which does not exist or is deactivated. Select another field or remove the condition.',
+    },
+  ])('a trigger filter with $case', ({ stepFilter, userFriendlyMessage }) => {
+    it('is refused at activation and leaves the version a draft without a row', async () => {
+      const { coreWorkflowId, coreWorkflowVersionId } =
+        await createWorkflowWithTrigger(
+          buildTrigger('DATABASE_EVENT', {
+            eventName: 'company.created',
+            filter: buildFilter(stepFilter),
           }),
-        }),
+        );
+
+      await expect(
+        activateCoreWorkflowVersion({ coreWorkflowVersionId }),
+      ).rejects.toThrow(userFriendlyMessage);
+
+      const [{ status }] = await globalThis.testDataSource.query(
+        `SELECT status FROM core."workflowVersion" WHERE id = $1`,
+        [coreWorkflowVersionId],
       );
 
-    await activateCoreWorkflowVersion({ coreWorkflowVersionId });
+      expect(status).toBe('DRAFT');
+      expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([]);
+    });
+  });
 
-    const [{ status }] = await globalThis.testDataSource.query(
-      `SELECT status FROM core."workflowVersion" WHERE id = $1`,
-      [coreWorkflowVersionId],
-    );
+  it.each([
+    {
+      case: 'a condition without a field fires on every record',
+      stepFilters: [EMPTY_STEP_FILTER],
+      expectedFiring: [true, true],
+    },
+    {
+      case: 'a condition without a field next to another one leaves the other to decide',
+      stepFilters: [EMPTY_STEP_FILTER, NAME_CONTAINS_ACME_STEP_FILTER],
+      expectedFiring: [true, false],
+    },
+    {
+      case: 'an emptiness check on a field the object does not have fires on every record',
+      stepFilters: [MISSING_FIELD_IS_EMPTY_STEP_FILTER],
+      expectedFiring: [true, true],
+    },
+    {
+      case: 'a text search on a field the object does not have fires on none',
+      stepFilters: [MISSING_FIELD_CONTAINS_ACME_STEP_FILTER],
+      expectedFiring: [false, false],
+    },
+  ])(
+    'backfills a version that was already active as its filter was read: $case',
+    async ({ stepFilters, expectedFiring }) => {
+      const filter = buildFilterOf(stepFilters);
+      const { backfilledRows } = await backfillActiveVersionStoredWithFilter({
+        filter,
+      });
 
-    expect(status).toBe('ACTIVE');
-    expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([]);
+      expect(backfilledRows).toHaveLength(1);
 
-    const {
-      skippedWorkflowVersionCountByReason,
-      workspaceIdsOfSkippedWorkflowVersions,
-    } = await backfillWorkflowTriggers(globalThis.testDataSource);
+      const storedConditionTree = backfilledRows[0].settings.conditionTree;
 
+      expect(isPlainObject(storedConditionTree)).toBe(true);
+
+      const conditionTree = isPlainObject(storedConditionTree)
+        ? storedConditionTree
+        : undefined;
+      const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+        await global.workflowTestServices.workspaceCache.getOrRecompute(
+          SEED_APPLE_WORKSPACE_ID,
+          ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
+        );
+      const { events: firingEvents } =
+        await filterEventsMatchingDatabaseEventTrigger({
+          events: COMPANY_CREATED_EVENTS,
+          eventName: 'company.created',
+          conditionTree,
+          fields: buildValidationRuleFieldDescriptors({
+            objectMetadataId: companyObjectMetadataId,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+          }),
+        });
+
+      expect(
+        COMPANY_CREATED_EVENTS.map((event) =>
+          evaluateStepFilters({ ...filter, context: { trigger: event } }),
+        ),
+      ).toEqual(expectedFiring);
+      expect(
+        COMPANY_CREATED_EVENTS.map((event) => firingEvents.includes(event)),
+      ).toEqual(expectedFiring);
+    },
+  );
+
+  it('counts the already active version whose filter still cannot be converted, and gives it no row', async () => {
+    const { backfilledRows, backfillResult } =
+      await backfillActiveVersionStoredWithFilter({
+        filter: buildFilter({
+          type: 'DATE',
+          operand: 'IS',
+          value: '',
+          stepOutputKey: 'tomorrow',
+        }),
+      });
+
+    expect(backfilledRows).toEqual([]);
     expect(
-      skippedWorkflowVersionCountByReason.get(
-        'UNCONVERTIBLE_FILTER:UNKNOWN_FIELD',
+      backfillResult.skippedWorkflowVersionCountByReason.get(
+        'UNCONVERTIBLE_FILTER:UNSUPPORTED_LEFT_VALUE',
       ),
     ).toBeGreaterThanOrEqual(1);
-    expect(workspaceIdsOfSkippedWorkflowVersions).toContain(
+    expect(backfillResult.workspaceIdsOfSkippedWorkflowVersions).toContain(
       SEED_APPLE_WORKSPACE_ID,
     );
-    expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([]);
+  });
+
+  it('refuses to sync an application whose workflow has a trigger that cannot be published', async () => {
+    const [{ id: appWorkflowId }] = await globalThis.testDataSource.query(
+      `SELECT id FROM core."workflow" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
+      [APP_WORKFLOW_ID, SEED_APPLE_WORKSPACE_ID],
+    );
+    const rowsBefore = await findTriggerRowsOfWorkflow(appWorkflowId);
+    const [{ universalIdentifier: companyUniversalIdentifier }] =
+      await globalThis.testDataSource.query(
+        `SELECT "universalIdentifier" FROM core."objectMetadata" WHERE id = $1`,
+        [companyObjectMetadataId],
+      );
+
+    const { errors } = await syncApplication({
+      manifest: buildBaseManifest({
+        appId: TEST_APP_ID,
+        roleId: APP_ROLE_ID,
+        overrides: {
+          events: [MESSAGE_ADDED_EVENT],
+          workflows: [
+            {
+              ...APP_WORKFLOW,
+              version: {
+                ...APP_WORKFLOW.version,
+                trigger: {
+                  type: 'DATABASE_EVENT',
+                  settings: {
+                    objectUniversalIdentifier: companyUniversalIdentifier,
+                    action: 'created',
+                    filter: buildFilter(EMPTY_STEP_FILTER),
+                  },
+                  nextStepIds: [APP_WORKFLOW_STEP_ID],
+                },
+              },
+            },
+          ],
+        },
+      }),
+      expectToFail: true,
+    });
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0].extensions.userFriendlyMessage).toBe(
+      'A condition of the trigger filter has no field. Select a field or remove the condition.',
+    );
+    expect(await findTriggerRowsOfWorkflow(appWorkflowId)).toEqual(rowsBefore);
   });
 
   it('publishes the trigger of a prefilled workflow, as the backfill does', async () => {

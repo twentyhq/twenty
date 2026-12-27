@@ -1,6 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 import {
+  isWorkflowValidationIssueBlockingActivation,
   isWorkflowValidationIssueBlockingSave,
+  TRIGGER_STEP_ID,
   validateWorkflowStructure,
   workflowActionSchema,
   workflowTriggerSchema,
@@ -14,6 +16,7 @@ import { type WorkflowSettingDeclaration } from 'src/modules/workflow/workflow-b
 import { type WorkflowStepRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-step-rule.type';
 import { type WorkflowTriggerRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-trigger-rule.type';
 import { type WorkflowValidationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
+import { getTriggerRowIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-trigger-row-issues.util';
 import { getWorkflowStepSettingIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-step-setting-issues.util';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
@@ -44,6 +47,39 @@ const getStepIssues = async (
   ];
 };
 
+const getTriggerIssues = ({
+  trigger,
+  context,
+  structureErrors,
+}: {
+  trigger: WorkflowTrigger | null | undefined;
+  context: WorkflowValidationContext;
+  structureErrors: WorkflowValidationIssue[];
+}): WorkflowValidationIssue[] => {
+  if (!isDefined(trigger)) {
+    return [];
+  }
+
+  const triggerRuleIssues = getTriggerRules(trigger).flatMap((rule) =>
+    rule({ trigger, ...context }),
+  );
+  const isTriggerRefused = [...structureErrors, ...triggerRuleIssues].some(
+    (issue) =>
+      issue.stepId === TRIGGER_STEP_ID &&
+      isWorkflowValidationIssueBlockingActivation(issue),
+  );
+
+  if (isTriggerRefused || !workflowTriggerSchema.safeParse(trigger).success) {
+    return triggerRuleIssues;
+  }
+
+  // Derived last so that a trigger another check refuses is reported once, by that check
+  return [
+    ...triggerRuleIssues,
+    ...getTriggerRowIssues({ trigger, ...context }),
+  ];
+};
+
 export const validateWorkflowContent = async ({
   trigger,
   steps,
@@ -60,9 +96,11 @@ export const validateWorkflowContent = async ({
     { blockingLevel },
   );
 
-  const triggerIssues = isDefined(trigger)
-    ? getTriggerRules(trigger).flatMap((rule) => rule({ trigger, ...context }))
-    : [];
+  const triggerIssues = getTriggerIssues({
+    trigger,
+    context,
+    structureErrors: errors,
+  });
 
   const stepIssues = await Promise.all(
     steps.map((step) => getStepIssues(step, context)),

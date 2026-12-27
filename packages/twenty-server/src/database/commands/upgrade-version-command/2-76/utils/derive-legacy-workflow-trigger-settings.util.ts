@@ -21,6 +21,7 @@ import {
   isPlainObject,
   isValidUuid,
 } from 'twenty-shared/utils';
+// Frozen for this command: the converter must keep reading 2.76 filters as the workflow filter evaluation did
 import {
   convertStepFiltersToExpressionNode,
   type StepFilterConversionEvent,
@@ -59,7 +60,8 @@ export type LegacyWorkflowTriggerSkipReason =
   | 'FILTER_CONVERSION_ERROR'
   | 'UNREADABLE_CONDITION_TREE'
   | 'INVALID_CONNECTED_ACCOUNT'
-  | 'UNRESOLVED_SETTINGS';
+  | 'UNRESOLVED_SETTINGS'
+  | 'APPLICATION_MISMATCH';
 
 export type LegacyWorkflowTriggerSettingsDerivation =
   | { settings: TriggerSettings }
@@ -103,6 +105,7 @@ const convertLegacyFilterToConditionTree = ({
         stepFilterGroups,
         fields,
         event,
+        mode: 'AS_WORKFLOW_FILTERS_READ',
       });
     } catch {
       return undefined;
@@ -120,10 +123,14 @@ const convertLegacyFilterToConditionTree = ({
     };
   }
 
-  return isDefined(conversion.node) &&
+  if (
+    isDefined(conversion.node) &&
     !isDefined(parseStoredExpressionTree({ tree: conversion.node }))
-    ? { skipReason: 'UNREADABLE_CONDITION_TREE' }
-    : { conditionTree: conversion.node };
+  ) {
+    return { skipReason: 'UNREADABLE_CONDITION_TREE' };
+  }
+
+  return { conditionTree: conversion.node };
 };
 
 // Update events list a relation to one record by its join column
@@ -140,10 +147,14 @@ const computeLegacyWatchedFieldName = ({
     return name;
   }
 
-  return relationType === RelationType.MANY_TO_ONE &&
-    isDefined(relationTargetObjectMetadataId)
-    ? computeRelationGqlFieldJoinColumnName({ name })
-    : undefined;
+  if (
+    relationType !== RelationType.MANY_TO_ONE ||
+    !isDefined(relationTargetObjectMetadataId)
+  ) {
+    return undefined;
+  }
+
+  return computeRelationGqlFieldJoinColumnName({ name });
 };
 
 const deriveLegacyDatabaseEventSettings = ({
@@ -229,7 +240,6 @@ const deriveLegacyDatabaseEventSettings = ({
   };
 };
 
-// How the engine turns the automated trigger of an active workflow version into the settings of its trigger row, frozen here
 export const deriveLegacyWorkflowTriggerSettings = ({
   type,
   settings,
@@ -247,10 +257,14 @@ export const deriveLegacyWorkflowTriggerSettings = ({
     case 'CRON': {
       const pattern = computeLegacyWorkflowCronPattern(settings);
 
-      return isDefined(pattern) &&
-        isValidLegacyCronTriggerSettings({ pattern, spreadMs: undefined })
-        ? { settings: { pattern } }
-        : { skipReason: 'INVALID_CRON_SCHEDULE' };
+      if (
+        !isDefined(pattern) ||
+        !isValidLegacyCronTriggerSettings({ pattern, spreadMs: undefined })
+      ) {
+        return { skipReason: 'INVALID_CRON_SCHEDULE' };
+      }
+
+      return { settings: { pattern } };
     }
     case 'DATABASE_EVENT':
       return deriveLegacyDatabaseEventSettings({ settings, findObject });
@@ -274,18 +288,22 @@ export const deriveLegacyWorkflowTriggerSettings = ({
         return conversion;
       }
 
-      return isString(eventUniversalIdentifier) &&
-        isExistingEvent(eventUniversalIdentifier)
-        ? {
-            settings: {
-              eventUniversalIdentifier,
-              ...(isDefined(connectedAccountId) && { connectedAccountId }),
-              ...(isDefined(conversion.conditionTree) && {
-                conditionTree: conversion.conditionTree,
-              }),
-            },
-          }
-        : { skipReason: 'UNRESOLVED_SETTINGS' };
+      if (
+        !isString(eventUniversalIdentifier) ||
+        !isExistingEvent(eventUniversalIdentifier)
+      ) {
+        return { skipReason: 'UNRESOLVED_SETTINGS' };
+      }
+
+      return {
+        settings: {
+          eventUniversalIdentifier,
+          ...(isDefined(connectedAccountId) && { connectedAccountId }),
+          ...(isDefined(conversion.conditionTree) && {
+            conditionTree: conversion.conditionTree,
+          }),
+        },
+      };
     }
   }
 };

@@ -3,7 +3,6 @@ import { type AllMetadataName } from 'twenty-shared/metadata';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 
-// What the migration leaves once applied, so a side effect reads an entity created or changed along with the one it follows
 export const applyPendingFlatEntityOperations = <
   TMetadataName extends AllMetadataName,
 >({
