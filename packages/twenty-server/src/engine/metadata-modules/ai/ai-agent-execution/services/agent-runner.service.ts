@@ -506,7 +506,6 @@ export class AgentRunnerService {
     return { summary, outcome, continuationCompletion };
   }
 
-  // also built for a turn the chat starts itself, so it pauses on what a continued turn is offered
   async createWaitTools(
     run: Parameters<AgentRunnerService['findDelegation']>[0],
   ): Promise<ToolSet> {

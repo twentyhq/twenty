@@ -59,6 +59,19 @@ const ASK_WHICH_PLAN: ScriptedModelResponse = {
   usage: SCRIPTED_MODEL_USAGE,
 };
 
+const runResearcher = (agentId: string): ScriptedModelResponse => ({
+  content: [
+    {
+      type: 'tool-call',
+      toolCallId: 'run-1',
+      toolName: 'run_agent',
+      input: JSON.stringify({ agentId, input: 'Find three leads' }),
+    },
+  ],
+  finishReason: { unified: 'tool-calls', raw: undefined },
+  usage: SCRIPTED_MODEL_USAGE,
+});
+
 const sendChatMessage = async ({
   threadId,
   text,
@@ -322,21 +335,7 @@ describe('the assistant waiting in a chat (integration)', () => {
         assistantCalls.push(options);
 
         return assistantCalls.length === 1
-          ? {
-              content: [
-                {
-                  type: 'tool-call',
-                  toolCallId: 'run-1',
-                  toolName: 'run_agent',
-                  input: JSON.stringify({
-                    agentId: researcherAgentId,
-                    input: 'Find three leads',
-                  }),
-                },
-              ],
-              finishReason: { unified: 'tool-calls', raw: undefined },
-              usage: SCRIPTED_MODEL_USAGE,
-            }
+          ? runResearcher(researcherAgentId)
           : answerWith('The researcher found three leads');
       });
 
