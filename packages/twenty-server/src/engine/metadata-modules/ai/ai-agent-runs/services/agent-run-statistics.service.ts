@@ -37,9 +37,7 @@ type DailyRunCountRow = {
 
 const LATEST_TURN_ORDER = `"turn"."createdAt" DESC, "turn"."id" DESC`;
 
-// One row per run of the agent ($1) started in the window ($windowInDays): a turn that continues
-// a run after a pause carries its first turn as runId, and the run ends as its latest turn did.
-// Usage is counted with the run, so a run started before the window is left out with its turns
+// One row per run of agent $1 started in the window; one started earlier is left out with its turns
 const buildRunsSource = ({
   turnsTable,
   windowInDays,

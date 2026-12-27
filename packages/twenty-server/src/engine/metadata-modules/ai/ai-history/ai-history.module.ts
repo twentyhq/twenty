@@ -4,6 +4,7 @@ import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.mo
 import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-reader.service';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { AgentHistoryTransactionService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-transaction.service';
+import { AgentTurnRunIdFenceService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-run-id-fence.service';
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 import { AgentHistoryWorkspaceStorageService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
@@ -31,6 +32,7 @@ const REPOSITORY_PROVIDERS = AGENT_HISTORY_OBJECT_NAMES.map((objectName) => ({
     AgentConversationReaderService,
     AgentConversationWriterService,
     AgentTurnRecorderService,
+    AgentTurnRunIdFenceService,
     InboxChannelThreadDetachService,
     InboxThreadRecordIdentifierService,
     ...REPOSITORY_PROVIDERS,
@@ -40,6 +42,7 @@ const REPOSITORY_PROVIDERS = AGENT_HISTORY_OBJECT_NAMES.map((objectName) => ({
     AgentConversationReaderService,
     AgentConversationWriterService,
     AgentTurnRecorderService,
+    AgentTurnRunIdFenceService,
     InboxChannelThreadDetachService,
     InboxThreadRecordIdentifierService,
     ...REPOSITORY_PROVIDERS,

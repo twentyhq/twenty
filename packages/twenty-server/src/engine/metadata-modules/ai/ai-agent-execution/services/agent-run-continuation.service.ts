@@ -36,6 +36,7 @@ import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { getAgentHistoryRepositoryToken } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-reader.service';
+import { AgentTurnRunIdFenceService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-run-id-fence.service';
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { mapErrorToStreamError } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
@@ -63,6 +64,9 @@ export class AgentRunContinuationService {
 
   @Inject(InboxReplyContinuationPolicyService)
   private readonly replyContinuationPolicyService: InboxReplyContinuationPolicyService;
+
+  @Inject(AgentTurnRunIdFenceService)
+  private readonly agentTurnRunIdFenceService: AgentTurnRunIdFenceService;
 
   @Inject(getAgentHistoryRepositoryToken('inboxThread'))
   private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>;
@@ -663,7 +667,9 @@ export class AgentRunContinuationService {
       queuedMessageIds,
       requiresQueuedMessages,
       agentId: execution.persona.agentId,
-      runId,
+      runId: (await this.agentTurnRunIdFenceService.hasRunId(workspaceId))
+        ? runId
+        : undefined,
       createdBy:
         execution.persona.type === 'assistant'
           ? markTurnCreatorAsBuiltInAssistant(

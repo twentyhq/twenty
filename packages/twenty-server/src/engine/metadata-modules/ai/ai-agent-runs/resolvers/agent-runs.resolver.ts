@@ -27,6 +27,7 @@ import { AgentRunInsightsArgs } from 'src/engine/metadata-modules/ai/ai-agent-ru
 import { AgentRunSummaryDTO } from 'src/engine/metadata-modules/ai/ai-agent-runs/dtos/agent-run-summary.dto';
 import { AgentRunStatisticsService } from 'src/engine/metadata-modules/ai/ai-agent-runs/services/agent-run-statistics.service';
 import { AgentRunsService } from 'src/engine/metadata-modules/ai/ai-agent-runs/services/agent-runs.service';
+import { AgentTurnRunIdFenceService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-run-id-fence.service';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
@@ -58,6 +59,7 @@ export class AgentRunsResolver {
     private readonly agentRunsService: AgentRunsService,
     private readonly agentRunStatisticsService: AgentRunStatisticsService,
     private readonly applicationAccessService: ApplicationAccessService,
+    private readonly agentTurnRunIdFenceService: AgentTurnRunIdFenceService,
   ) {}
 
   @Query(() => [AgentRunDTO])
@@ -83,6 +85,7 @@ export class AgentRunsResolver {
       id: agentId,
       workspaceId,
     });
+    await this.agentTurnRunIdFenceService.assertHasRunIdOrThrow(workspaceId);
 
     return this.agentRunsService.findAgentRuns({
       workspaceId,
@@ -99,6 +102,8 @@ export class AgentRunsResolver {
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<AgentRunSummaryDTO[]> {
+    await this.agentTurnRunIdFenceService.assertHasRunIdOrThrow(workspaceId);
+
     const flatAgents = await this.applicationAccessService.filterReachable({
       items: await this.agentService.findManyAgents({ workspaceId }),
       authContext,
@@ -134,6 +139,7 @@ export class AgentRunsResolver {
       id: agentId,
       workspaceId,
     });
+    await this.agentTurnRunIdFenceService.assertHasRunIdOrThrow(workspaceId);
 
     return this.agentRunStatisticsService.findRunInsights({
       workspaceId,

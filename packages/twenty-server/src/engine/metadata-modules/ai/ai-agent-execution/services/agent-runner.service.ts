@@ -747,7 +747,6 @@ export class AgentRunnerService {
             suspension: {
               caller,
               runSpec: spec,
-              // a run that pauses again keeps its first turn
               runId: suspension?.runId ?? turnId,
               summary,
               continuationCount,
