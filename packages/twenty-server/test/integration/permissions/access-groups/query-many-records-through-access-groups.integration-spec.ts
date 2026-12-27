@@ -7,6 +7,7 @@ import { createOneRole } from 'test/integration/metadata/suites/role/utils/creat
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
+import { recomputeRecordAccessGroupIdsOfAllObjectRecords } from 'test/integration/permissions/utils/recompute-record-access-group-ids-of-all-object-records.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { restoreWorkspaceAccessGroups } from 'test/integration/permissions/utils/restore-workspace-access-groups.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -17,7 +18,6 @@ import {
 import { v4 } from 'uuid';
 
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
-import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -134,9 +134,7 @@ describe('querying many records through access groups (integration)', () => {
       'AccessGroupSyncService',
     ).syncAccessGroups({ workspaceId: SEED_APPLE_WORKSPACE_ID });
     await waitForAllJobsToFinish();
-    await getAppProviderByClassName<RecordAccessGroupComputationService>(
-      'RecordAccessGroupComputationService',
-    ).recomputeRecordAccessGroupIdsOfAllObjectRecords({
+    await recomputeRecordAccessGroupIdsOfAllObjectRecords({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       objectMetadataId,
     });

@@ -14,6 +14,7 @@ import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ValidationRuleExpressionEditor } from '@/validation-rules/components/ValidationRuleExpressionEditor';
 import { SettingsValidationRuleNameForm } from '@/validation-rules/components/SettingsValidationRuleNameForm';
 import { SettingsValidationRulePreview } from '@/validation-rules/components/SettingsValidationRulePreview';
+import { VALIDATION_RULE_FORM_DEFINITION } from '@/validation-rules/constants/ValidationRuleFormDefinition';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
 import { getValidationRuleErrorFields } from '@/validation-rules/utils/getValidationRuleErrorFields';
@@ -83,12 +84,13 @@ export const SettingsValidationRuleForm = ({
       </Section.Root>
       <Section.Root>
         <Section.Header
-          title={t`Condition`}
+          title={t(VALIDATION_RULE_FORM_DEFINITION.expression.label)}
           description={t`Must be true to save. A write that makes it false is rejected.`}
         />
         <SettingsFormCard>
           <ValidationRuleExpressionEditor
             key={expressionEditorKey}
+            ariaLabel={t(VALIDATION_RULE_FORM_DEFINITION.expression.label)}
             value={values.expression}
             fields={fields}
             editorFields={editorFields}
@@ -104,7 +106,7 @@ export const SettingsValidationRuleForm = ({
         <StyledRow>
           <SettingsTextInput
             instanceId="validation-rule-message"
-            label={t`Message`}
+            label={t(VALIDATION_RULE_FORM_DEFINITION.message.label)}
             placeholder={t`A won opportunity needs an amount`}
             value={values.message}
             onChange={(message) => onChange({ ...values, message })}
@@ -112,7 +114,9 @@ export const SettingsValidationRuleForm = ({
           />
           <Select
             dropdownId="validation-rule-error-field"
-            label={t`Show on`}
+            label={t(
+              VALIDATION_RULE_FORM_DEFINITION.errorFieldMetadataId.label,
+            )}
             fullWidth
             value={values.errorFieldMetadataId ?? RECORD_LEVEL_OPTION_VALUE}
             options={errorFieldOptions}

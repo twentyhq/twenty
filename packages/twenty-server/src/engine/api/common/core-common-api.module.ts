@@ -5,7 +5,6 @@ import { CommonSelectFieldsBuilder } from 'src/engine/api/common/common-select-f
 import { CommonArgsProcessors } from 'src/engine/api/common/common-args-processors/common-args-processors';
 import { FilterArgProcessorService } from 'src/engine/api/common/common-args-processors/filter-arg-processor/filter-arg-processor.service';
 import { GroupByArgProcessorService } from 'src/engine/api/common/common-args-processors/group-by-arg-processor/group-by-arg-processor.service';
-import { CommonRecordReadCustomPermissionsModule } from 'src/engine/api/common/common-record-read-custom-permissions/common-record-read-custom-permissions.module';
 import { ProcessNestedRelationsHelper } from 'src/engine/api/common/common-nested-relations-processor/process-nested-relations.helper';
 import { CommonQueryRunners } from 'src/engine/api/common/common-query-runners/common-query-runners';
 import { CommonResultGettersService } from 'src/engine/api/common/common-result-getters/common-result-getters.service';
@@ -26,11 +25,12 @@ import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    MetadataVisibilityModule,
     WorkspaceQueryHookModule,
-    CommonRecordReadCustomPermissionsModule,
     EventLogEmitterModule,
     FileModule,
     ViewModule,

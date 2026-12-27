@@ -1,11 +1,14 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  PermissionFlagType,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 
 import { ApplicationBillingPriceService } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.service';
 import { ConnectedAccountBillingNotificationService } from 'src/engine/core-modules/application/connected-account-billing-notification/connected-account-billing-notification.service';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WORKSPACE_ID = 'workspace-id';
@@ -19,6 +22,7 @@ const BILLED_CONNECTED_ACCOUNT = {
   userWorkspaceId: 'jane-user-workspace-id',
   connectionProviderDisplayName: 'LinkedIn',
   billedAt: '2026-11-24T10:00:00.000Z',
+  billedPriceUniversalIdentifiers: ['price-id'],
 };
 
 const MONTHLY_CONNECTED_ACCOUNT_PRICE = {
@@ -94,24 +98,28 @@ describe('ConnectedAccountBillingNotificationService', () => {
                   ]),
                 ),
               },
+              roleIdsByTarget: {
+                userWorkspaceId: Object.fromEntries(
+                  Object.keys(PERMISSION_FLAGS_BY_USER_WORKSPACE_ID).map(
+                    (userWorkspaceId) => [userWorkspaceId, [userWorkspaceId]],
+                  ),
+                ),
+              },
+              rolesAccess: Object.fromEntries(
+                Object.entries(PERMISSION_FLAGS_BY_USER_WORKSPACE_ID).map(
+                  ([userWorkspaceId, permissionFlags]) => [
+                    userWorkspaceId,
+                    {
+                      ...MISSING_ROLE_ACCESS,
+                      permissionFlagUniversalIdentifiers: permissionFlags.map(
+                        (permissionFlag) =>
+                          SystemPermissionFlag[permissionFlag],
+                      ),
+                    },
+                  ],
+                ),
+              ),
             }),
-          },
-        },
-        {
-          provide: SettingPermissionsService,
-          useValue: {
-            userWorkspaceHasPermissionFlag: jest.fn(
-              async ({
-                userWorkspaceId,
-                permissionFlag,
-              }: {
-                userWorkspaceId: string;
-                permissionFlag: PermissionFlagType;
-              }) =>
-                (
-                  PERMISSION_FLAGS_BY_USER_WORKSPACE_ID[userWorkspaceId] ?? []
-                ).includes(permissionFlag),
-            ),
           },
         },
         { provide: AgentInboxService, useValue: { sendMessage } },
@@ -132,7 +140,7 @@ describe('ConnectedAccountBillingNotificationService', () => {
         threadKey: 'billed-connected-accounts',
         idempotencyKey: 'connected-account-id:2026-11-24T10:00:00.000Z',
         title: 'LinkedIn connected accounts',
-        text: 'jane Doe connected the LinkedIn account jane@linkedin.com. It adds $7.00 / month per connected account to your workspace subscription.',
+        text: 'jane Doe connected the LinkedIn account jane@linkedin.com. It adds $7.00 / month to your workspace subscription.',
       },
     });
   });

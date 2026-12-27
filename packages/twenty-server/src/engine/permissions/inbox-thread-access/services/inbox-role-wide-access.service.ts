@@ -9,7 +9,7 @@ import { v7 } from 'uuid';
 
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
-import { INBOX_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/inbox-thread-access/constants/inbox-object-universal-identifiers.constant';
+import { INBOX_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/internal/inbox-thread-access/constants/inbox-object-universal-identifiers.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -35,10 +35,14 @@ const REVOKED_RECORDS_PERMISSIONS = {
 };
 
 const isRevoked = (objectPermission: FlatObjectPermission): boolean =>
-  objectPermission.canReadObjectRecords === false &&
-  objectPermission.canUpdateObjectRecords === false &&
-  objectPermission.canSoftDeleteObjectRecords === false &&
-  objectPermission.canDestroyObjectRecords === false;
+  isDefined(objectPermission.canReadObjectRecords) &&
+  !objectPermission.canReadObjectRecords &&
+  isDefined(objectPermission.canUpdateObjectRecords) &&
+  !objectPermission.canUpdateObjectRecords &&
+  isDefined(objectPermission.canSoftDeleteObjectRecords) &&
+  !objectPermission.canSoftDeleteObjectRecords &&
+  isDefined(objectPermission.canDestroyObjectRecords) &&
+  !objectPermission.canDestroyObjectRecords;
 
 @Injectable()
 export class InboxRoleWideAccessService {

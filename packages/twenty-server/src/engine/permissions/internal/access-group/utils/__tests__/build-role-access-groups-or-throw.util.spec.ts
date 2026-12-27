@@ -47,6 +47,7 @@ const buildPredicate = (
   overrides: Pick<RowLevelPermissionPredicate, 'id'> &
     Partial<RowLevelPermissionPredicate>,
 ): RowLevelPermissionPredicate => ({
+  universalIdentifier: overrides.id,
   fieldMetadataId: 'field-id',
   objectMetadataId: OBJECT_METADATA_ID,
   operand: RowLevelPermissionPredicateOperand.IS,
@@ -67,6 +68,7 @@ const buildPredicateGroup = ({
   'id' | 'parentRowLevelPermissionPredicateGroupId'
 >): RowLevelPermissionPredicateGroup => ({
   id,
+  universalIdentifier: id,
   parentRowLevelPermissionPredicateGroupId,
   logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator.AND,
   objectMetadataId: OBJECT_METADATA_ID,

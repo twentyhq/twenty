@@ -7,6 +7,7 @@ import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/app/routing/sp
 import { type SplitViewPaneLocations } from '@/app/routing/split-view/types/SplitViewPaneLocations';
 import { getPaneRoute } from '@/app/routing/split-view/utils/getPaneRoute';
 import { isSplitViewPaneRoute } from '@/app/routing/split-view/utils/isSplitViewPaneRoute';
+import { isSplitViewSecondPaneRoute } from '@/app/routing/split-view/utils/isSplitViewSecondPaneRoute';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 
 const LEADING_HASH = /^#/;
@@ -24,15 +25,15 @@ export const buildSplitViewPathFromPaneLocations = ({
   );
   const secondPanePathname = `/${secondPaneLocation.pathname.replace(LEADING_SLASHES, '')}`;
 
-  const arePaneRoutesSplittable = [firstPanePathname, secondPanePathname].every(
-    (pathname) =>
-      isSplitViewPaneRoute(
-        getPaneRoute({
-          routeObjects,
-          location: { pathname, search: '', hash: '' },
-        }),
-      ),
-  );
+  const getPaneRouteFromPathname = (pathname: string) =>
+    getPaneRoute({
+      routeObjects,
+      location: { pathname, search: '', hash: '' },
+    });
+
+  const arePaneRoutesSplittable =
+    isSplitViewPaneRoute(getPaneRouteFromPathname(firstPanePathname)) &&
+    isSplitViewSecondPaneRoute(getPaneRouteFromPathname(secondPanePathname));
 
   if (!arePaneRoutesSplittable) {
     return null;

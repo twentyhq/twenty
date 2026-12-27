@@ -20,6 +20,7 @@ export const createPhonesFromFieldValue = (
             ? fieldValue.primaryPhoneCallingCode
             : fieldValue.primaryPhoneCountryCode,
           countryCode: fieldValue.primaryPhoneCountryCode,
+          category: fieldValue.primaryPhoneCategory,
         }
       : null,
     ...(fieldValue.additionalPhones ?? []),
@@ -34,6 +35,7 @@ export const createPhonesFromFieldValue = (
         number: phone.number,
         callingCode: phone.callingCode ?? '',
         countryCode: phone.countryCode ?? '',
+        ...(isNonEmptyString(phone.category) && { category: phone.category }),
       };
     })
     .filter(isDefined);

@@ -32,7 +32,7 @@ export const STATIC_WEBSITE_ROUTES: readonly WebsiteRoute[] = [
   },
   {
     changeFrequency: 'monthly',
-    description: msg`Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or upgrade to Organization for SSO and row-level permissions.`,
+    description: msg`Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or choose Organization for advanced permissions or Enterprise for SSO.`,
     id: 'pricing',
     indexed: true,
     path: '/pricing',

@@ -9,9 +9,9 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
-import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
+import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { resolveUnreadableFieldsOnMatchingRecords } from 'src/engine/permissions/internal/field-access/utils/resolve-unreadable-fields-on-matching-records.util';
-import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
+import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/__tests__/utils/with-computed-record-permissions.util';
 import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 const OBJECT_METADATA_ID = 'invoice-object-id';
@@ -64,6 +64,7 @@ const buildRule = ({
   predicates: [
     {
       id: `${ruleId}-predicate`,
+      universalIdentifier: `${ruleId}-predicate`,
       roleId,
       objectMetadataId: OBJECT_METADATA_ID,
       fieldMetadataId: 'name-field-id',
@@ -106,6 +107,7 @@ const resolve = ({
         workspaceId: 'workspace-id',
         mainPrincipal: {
           type: 'workspaceMember',
+          userWorkspaceId: 'user-workspace-id',
           roleIds: [MEMBER_ROLE_ID],
           workspaceMemberId: 'member-id',
         },
@@ -136,7 +138,7 @@ const resolve = ({
             objects: {
               [OBJECT_METADATA_ID]: {
                 ...buildObjectRecordsPermissions(agentRules),
-                canReadAllRecords: true,
+                canReadAllRecords: agentRules.length === 0,
               },
             },
           },
@@ -149,7 +151,7 @@ const resolve = ({
   });
 
 describe('resolveUnreadableFieldsOnMatchingRecords', () => {
-  it('should take the hidden fields and filter of the main role only', async () => {
+  it('should join the hidden fields and filters of the main and limiting roles', async () => {
     expect(
       await resolve({
         memberRules: [
@@ -171,8 +173,13 @@ describe('resolveUnreadableFieldsOnMatchingRecords', () => {
       }),
     ).toEqual([
       {
-        fieldMetadataIds: ['secret-field-id'],
-        recordFilter: { name: { eq: 'member-invoice' } },
+        fieldMetadataIds: ['secret-field-id', 'amount-field-id'],
+        recordFilter: {
+          and: [
+            { name: { eq: 'member-invoice' } },
+            { name: { eq: 'agent-invoice' } },
+          ],
+        },
       },
     ]);
   });

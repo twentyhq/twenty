@@ -4,11 +4,14 @@ const mocks = vi.hoisted(() => ({
   getUnipileAccount: vi.fn(),
   getUnipileUser: vi.fn(),
   kvGet: vi.fn(),
+  kvSet: vi.fn(),
   updateAccount: vi.fn(),
   removeAccount: vi.fn(),
 }));
 
-vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
+vi.mock('twenty-sdk/logic-function', () => ({
+  kv: { get: mocks.kvGet, set: mocks.kvSet },
+}));
 
 vi.mock('@unipile/sdk', () => ({
   UnipileAccounts: class {
@@ -196,6 +199,10 @@ describe('messengerCallbackHandler', () => {
         body: { metadata: { workspaceId: 'workspace-id' } },
       }),
     );
+    expect(mocks.kvSet).toHaveBeenCalledExactlyOnceWith(
+      'messenger-unipile-account-linked-at:acc_1',
+      expect.any(String),
+    );
   });
 
   it('leaves an account another sign-in created untouched', async () => {
@@ -208,6 +215,20 @@ describe('messengerCallbackHandler', () => {
       'was not created by this sign-in',
     );
     expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('reconnects an account this workspace claimed long before this sign-in', async () => {
+    mocks.kvGet.mockResolvedValueOnce('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('ada.lovelace'),
+      created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    });
+
+    await expect(
+      messengerCallbackHandler(payload, context),
+    ).resolves.toMatchObject({
+      externalAccountId: 'acc_1',
+    });
   });
 
   it('keeps a profile name made of emoji only', async () => {
@@ -276,6 +297,18 @@ describe('messengerCallbackHandler', () => {
     expect(mocks.removeAccount).toHaveBeenCalledWith(
       expect.objectContaining({ path: { account_id: 'acc_1' } }),
     );
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('refuses without removing an account this workspace claimed when a repeated sign-in exposes no username', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount(''));
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+
+    await expect(messengerCallbackHandler(payload, context)).rejects.toThrow(
+      'shows no profile username',
+    );
+    expect(mocks.removeAccount).not.toHaveBeenCalled();
     expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 

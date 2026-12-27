@@ -322,6 +322,9 @@ export class MetadataEventPublisher {
             {
               targetRecordId,
               targetObjectMetadataId,
+              userWorkspaceId: isNonEmptyString(after.userWorkspaceId)
+                ? after.userWorkspaceId
+                : undefined,
               workspaceId: metadataEventBatch.workspaceId,
             },
           );

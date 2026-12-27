@@ -1,8 +1,10 @@
+import { computeNpmIntegrity } from 'test/integration/metadata/suites/application/utils/compute-npm-integrity.util';
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 
 type RegistryVersionMetadata = {
   name: string | null;
-  dist: { tarball: string };
+  version: string;
+  dist: { tarball: string; integrity?: string; shasum?: string };
 };
 
 export type StubbedRegistryPackage = {
@@ -11,10 +13,7 @@ export type StubbedRegistryPackage = {
   metadata: RegistryVersionMetadata;
 };
 
-// Builds the registry metadata and tarball a stubbed npm registry serves for
-// one package version. Overrides let a test forge the mismatches the install
-// path must reject: a metadata or package.json name that is not the requested
-// package, or a manifest identifier that is not the registration's.
+// Each override forges a mismatch the install must reject; a null integrity is a registry giving none
 export const buildNpmRegistryPackage = async ({
   registryBaseUrl,
   packageName,
@@ -22,6 +21,10 @@ export const buildNpmRegistryPackage = async ({
   manifestJson,
   packageJsonName = packageName,
   metadataName = packageName,
+  metadataVersion = version,
+  metadataIntegrity,
+  metadataShasum,
+  packageJsonVersion = version,
 }: {
   registryBaseUrl: string;
   packageName: string;
@@ -29,12 +32,23 @@ export const buildNpmRegistryPackage = async ({
   manifestJson: string;
   packageJsonName?: string;
   metadataName?: string | null;
+  metadataVersion?: string;
+  metadataIntegrity?: string | null;
+  metadataShasum?: string;
+  packageJsonVersion?: string;
 }): Promise<StubbedRegistryPackage> => {
   const tarballBuffer = await createAppTarball({
     'manifest.json': manifestJson,
-    'package.json': JSON.stringify({ name: packageJsonName, version }),
+    'package.json': JSON.stringify({
+      name: packageJsonName,
+      version: packageJsonVersion,
+    }),
   });
 
+  const integrity =
+    metadataIntegrity === undefined
+      ? computeNpmIntegrity(tarballBuffer)
+      : metadataIntegrity;
   const unscopedName = packageName.split('/').pop() ?? packageName;
   const tarballUrl = `${registryBaseUrl}/${packageName}/-/${unscopedName}-${version}.tgz`;
 
@@ -43,7 +57,12 @@ export const buildNpmRegistryPackage = async ({
     tarballBuffer,
     metadata: {
       name: metadataName,
-      dist: { tarball: tarballUrl },
+      version: metadataVersion,
+      dist: {
+        tarball: tarballUrl,
+        ...(integrity === null ? {} : { integrity }),
+        ...(metadataShasum === undefined ? {} : { shasum: metadataShasum }),
+      },
     },
   };
 };

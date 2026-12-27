@@ -5,6 +5,8 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsRoleApplicability } from '@/settings/roles/role-settings/components/SettingsRoleApplicability';
 import { SettingsRoleSettingsDeleteRoleConfirmationModal } from '@/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModal';
 import { ROLE_SETTINGS_DELETE_ROLE_CONFIRMATION_MODAL_ID } from '@/settings/roles/role-settings/components/constants/RoleSettingsDeleteRoleConfirmationModalId';
+import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
+import { useSettingsRoleTargets } from '@/settings/roles/hooks/useSettingsRoleTargets';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -51,6 +53,8 @@ export const SettingsRoleSettings = ({
     roleId,
   );
 
+  const roleTargets = useSettingsRoleTargets(roleId);
+
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const { openDialog } = useDialog();
@@ -62,9 +66,9 @@ export const SettingsRoleSettings = ({
   const hasTargetsDefaultRoleCannotTake =
     isEditable &&
     ((defaultRole?.canBeAssignedToApiKeys === false &&
-      settingsDraftRole.apiKeys.length > 0) ||
+      roleTargets.apiKeys.length > 0) ||
       (defaultRole?.canBeAssignedToAgents === false &&
-        settingsDraftRole.agents.length > 0));
+        roleTargets.agents.length > 0));
 
   const getDeleteRoleDescription = () => {
     if (isMemberRole) {
@@ -112,7 +116,7 @@ export const SettingsRoleSettings = ({
                 label: value,
               });
             }}
-            placeholder={t`Role name`}
+            placeholder={t(SETTINGS_ROLE_FORM_DEFINITION.label.label)}
             disabled={!isEditable}
           />
         </StyledInputsContainer>
@@ -133,11 +137,7 @@ export const SettingsRoleSettings = ({
       </Section.Root>
 
       <SettingsRoleApplicability
-        values={{
-          canBeAssignedToUsers: settingsDraftRole.canBeAssignedToUsers,
-          canBeAssignedToAgents: settingsDraftRole.canBeAssignedToAgents,
-          canBeAssignedToApiKeys: settingsDraftRole.canBeAssignedToApiKeys,
-        }}
+        values={settingsDraftRole}
         onApplicabilityChange={(key, value) => {
           setSettingsDraftRole({
             ...settingsDraftRole,

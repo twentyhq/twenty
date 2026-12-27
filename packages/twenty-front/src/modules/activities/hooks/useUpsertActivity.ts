@@ -42,9 +42,11 @@ export const useUpsertActivity = ({
   const upsertActivity = async ({
     activity,
     input,
+    optimisticRecord,
   }: {
     activity: Task | Note;
     input: Partial<Task | Note>;
+    optimisticRecord?: Partial<Task | Note>;
   }) => {
     setIsUpsertingActivityInDB(true);
     if (isActivityInCreateMode) {
@@ -63,6 +65,7 @@ export const useUpsertActivity = ({
         objectNameSingular: activityObjectNameSingular,
         idToUpdate: activity.id,
         updateOneRecordInput: input,
+        optimisticRecord,
       });
     }
 

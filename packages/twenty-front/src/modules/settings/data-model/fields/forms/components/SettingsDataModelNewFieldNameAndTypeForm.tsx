@@ -6,6 +6,7 @@ import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/Field
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelFieldTypeSelect } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect';
 import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
+import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
 import { useLingui } from '@lingui/react/macro';
 import { useIsMobile } from 'twenty-ui/utilities';
 
@@ -24,7 +25,9 @@ export const SettingsDataModelNewFieldNameAndTypeForm = ({
   return (
     <StyledSettingsDataModelFieldFormColumns isMobile={isMobile}>
       <StyledSettingsDataModelFieldFormColumn>
-        <StyledSettingsDataModelFieldFormLabel>{t`Name`}</StyledSettingsDataModelFieldFormLabel>
+        <StyledSettingsDataModelFieldFormLabel>
+          {t(SETTINGS_FIELD_FORM_DEFINITION.label.label)}
+        </StyledSettingsDataModelFieldFormLabel>
         <SettingsDataModelFieldIconLabelForm
           maxLength={FIELD_NAME_MAXIMUM_LENGTH}
           isCreationMode={true}

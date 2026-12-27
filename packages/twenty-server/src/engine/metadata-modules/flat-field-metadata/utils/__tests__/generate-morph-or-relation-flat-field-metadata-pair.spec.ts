@@ -35,6 +35,7 @@ const MOCK_FLAT_APPLICATION: FlatApplication = {
   availablePackages: {},
   billing: {},
   acceptedBillingPrices: null,
+  acceptedBillingOperationAmounts: null,
   grantedCapabilities: [],
   grantedIframeMediaPermissions: [],
   allowedOutboundHosts: null,
@@ -148,7 +149,7 @@ describe('generate Morph Or Relation Flat Field Metadata Pair test suite', () =>
       },
       {
         title:
-          'should generate a regular RELATION with isCustom, isSytem, isUnique not default values',
+          'should generate a regular RELATION with isCustom, isSystem, isUnique not default values',
         context: {
           input: {
             sourceFlatObjectMetadata: COMPANY_FLAT_OBJECT_MOCK,

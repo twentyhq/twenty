@@ -12,6 +12,8 @@ export type LogicFunctionManifest = SyncableEntityOptions & {
   timeoutSeconds?: number;
   retryLimit?: number;
   jobFailureHandlerName?: string;
+  // every flag must be granted to the caller's role; system flags or flags of the same application
+  requiredPermissionFlagUniversalIdentifiers?: string[];
   cronTriggerSettings?: CronTriggerSettings;
   eventTriggerSettings?: EventTriggerManifestSettings;
   /** @deprecated Use `eventTriggerSettings` instead. */

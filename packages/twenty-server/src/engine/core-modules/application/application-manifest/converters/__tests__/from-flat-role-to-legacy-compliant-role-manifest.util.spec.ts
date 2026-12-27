@@ -14,6 +14,11 @@ const ROLE_UID = '22222222-2222-4222-8222-222222222222';
 const OBJECT_UID = '33333333-3333-4333-8333-333333333333';
 const OBJECT_PERMISSION_UID = '44444444-4444-4444-8444-444444444444';
 const PERMISSION_FLAG_UID = '55555555-5555-4555-8555-555555555555';
+const APPLICATION_PERMISSION = {
+  applicationUniversalIdentifier: 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1',
+  canAccessApplication: true,
+  canAccessAllPermissionFlags: false,
+};
 const NOW = '2026-09-14T10:00:00.000Z';
 
 const ALL_RECORDS_PERMISSIONS = {
@@ -31,7 +36,8 @@ const ROLE_MANIFEST: LegacyCompliantRoleManifest = {
   icon: 'IconHeadset',
   canUpdateAllSettings: false,
   canAccessAllTools: true,
-  canAccessAllAgentChatChannels: true,
+  canAccessAllInboxChannels: true,
+  canAccessAllApplications: false,
   canBeAssignedToUsers: true,
   canBeAssignedToAgents: false,
   canBeAssignedToApiKeys: true,
@@ -106,10 +112,12 @@ describe('fromFlatRoleToLegacyCompliantRoleManifest', () => {
           objectsRecordsPermissions: [OBJECT_RECORDS_PERMISSIONS_MANIFEST],
           rowLevelPermissionPredicates: [],
           permissionFlagUniversalIdentifiers: [PERMISSION_FLAG_UID],
+          applicationPermissions: [APPLICATION_PERMISSION],
         },
       }),
     ).toStrictEqual({
       ...ROLE_MANIFEST,
+      applicationPermissions: [APPLICATION_PERMISSION],
       recordsPermissions: {
         ...ALL_RECORDS_PERMISSIONS,
         objects: [OBJECT_RECORDS_PERMISSIONS_MANIFEST],

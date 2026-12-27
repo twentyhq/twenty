@@ -44,10 +44,12 @@ describe('linkedinUninstallHandler', () => {
     expect(mocks.removeLinkedinConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-1',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeLinkedinConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-2',
       unipileAccountId: 'acc_2',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeLinkedinConnectionResources).toHaveBeenCalledTimes(2);
   });

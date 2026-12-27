@@ -266,8 +266,26 @@ export const getRecordNodeFromRecord = <T extends ObjectRecord>({
               },
             ];
           }
+          case FieldMetadataType.ACTOR: {
+            if (!isDefined(value?.context)) {
+              return [gqlField, value];
+            }
+
+            return [
+              gqlField,
+              {
+                ...value,
+                context: {
+                  provider: null,
+                  applicationId: null,
+                  ...value.context,
+                },
+              },
+            ];
+          }
           case FieldMetadataType.ADDRESS:
           case FieldMetadataType.FULL_NAME:
+          case FieldMetadataType.AVATAR:
           case FieldMetadataType.CURRENCY: {
             return [
               gqlField,

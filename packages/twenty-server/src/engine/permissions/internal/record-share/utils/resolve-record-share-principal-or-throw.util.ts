@@ -8,7 +8,7 @@ import {
   RecordShareException,
   RecordShareExceptionCode,
 } from 'src/engine/permissions/record-share/record-share.exception';
-import { type RecordShareInput } from 'src/engine/permissions/record-share/types/record-share-input.type';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 
 export const resolveRecordSharePrincipalOrThrow = ({
   workspaceMemberId,

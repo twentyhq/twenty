@@ -1,6 +1,6 @@
 /* @license Enterprise */
 
-import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { type PermissionsAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { validateOperationIsPermittedOrThrow } from 'src/engine/permissions/internal/role/utils/validate-operation-is-permitted-or-throw.util';
 import {
   PermissionsException,
@@ -12,7 +12,7 @@ export const areRecordIdsReadableByPrincipals = ({
   computedRecordPermissions,
   flatObjectMetadata,
   operationType,
-}: PermissionsObjectAccessRequest): boolean => {
+}: PermissionsAccessRequest): boolean => {
   try {
     validateOperationIsPermittedOrThrow({
       entityName: flatObjectMetadata.nameSingular,

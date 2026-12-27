@@ -11,10 +11,14 @@ import { isAiModePath } from '~/utils/isAiModePath';
 
 type UseSwitchToNewAiChatParams = {
   shouldOpenInFullPage?: boolean;
+  shouldKeepInboxChannelInSidePanel?: boolean;
+  openNewAiChatInSplitView?: () => boolean;
 };
 
 export const useSwitchToNewAiChat = ({
   shouldOpenInFullPage = false,
+  shouldKeepInboxChannelInSidePanel = false,
+  openNewAiChatInSplitView,
 }: UseSwitchToNewAiChatParams = {}) => {
   const store = useStore();
   const { openAiChatThread } = useOpenAiChatThread();
@@ -27,15 +31,17 @@ export const useSwitchToNewAiChat = ({
     directMessageWorkspaceMemberIds?: string[];
   } = {}) => {
     const newAiChatThreadId = store.get(newAiChatThreadIdState.atom);
-    const isShownInPage =
-      shouldOpenInFullPage || isAiModePath(window.location.pathname);
+    const isInboxChannelKept =
+      shouldKeepInboxChannelInSidePanel ||
+      shouldOpenInFullPage ||
+      isAiModePath(window.location.pathname);
     const newThreadRecipients = getSwitchedAiChatNewThreadRecipients({
       recipients: store.get(
         aiChatComposerNewThreadRecipientsFamilyState.atomFamily(
           newAiChatThreadId,
         ),
       ),
-      channelId: isShownInPage ? inboxChannelId : null,
+      channelId: isInboxChannelKept ? inboxChannelId : null,
       directMessageWorkspaceMemberIds,
     });
 
@@ -46,7 +52,12 @@ export const useSwitchToNewAiChat = ({
       newThreadRecipients,
     );
 
-    openAiChatThread({ threadId: newAiChatThreadId, shouldOpenInFullPage });
+    const isOpenedInSplitView =
+      shouldOpenInFullPage && openNewAiChatInSplitView?.() === true;
+
+    if (!isOpenedInSplitView) {
+      openAiChatThread({ threadId: newAiChatThreadId, shouldOpenInFullPage });
+    }
 
     const shouldFocusFamilyState = hasAiChatNewThreadRecipients(
       newThreadRecipients,

@@ -1,8 +1,8 @@
+import { recomputeRecordAccessGroupIdsOfAllObjectRecords } from 'test/integration/permissions/utils/recompute-record-access-group-ids-of-all-object-records.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
-import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 
 // Teardowns resync instead of wiping the groups: records of every object keep
 // the compact ids the sync stamped, and later specs share this workspace
@@ -24,9 +24,7 @@ export const restoreWorkspaceAccessGroups = async ({
     );
 
   for (const { id: objectMetadataId } of recomputedObjectMetadata) {
-    await getAppProviderByClassName<RecordAccessGroupComputationService>(
-      'RecordAccessGroupComputationService',
-    ).recomputeRecordAccessGroupIdsOfAllObjectRecords({
+    await recomputeRecordAccessGroupIdsOfAllObjectRecords({
       workspaceId,
       objectMetadataId,
     });

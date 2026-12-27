@@ -31,6 +31,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
       const result = filterGmailMessagesByFolderPolicy(messages, {
         messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
         messageFolderImportPolicy: MessageFolderImportPolicy.ALL_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(3);
@@ -63,6 +64,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
           createFolder({ externalId: DEALS_LABEL, isSynced: true }),
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
@@ -82,6 +84,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
           createFolder({ externalId: CRM_LABEL, isSynced: true }),
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(5);
@@ -101,6 +104,23 @@ describe('filterGmailMessagesByFolderPolicy', () => {
       const result = filterGmailMessagesByFolderPolicy(messages, {
         messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
+      });
+
+      expect(result.map((m) => m.externalId)).toEqual(['1']);
+    });
+
+    it('keeps forums from INBOX when group emails are included', () => {
+      const messages = [
+        createMessage('1', ['INBOX', 'CATEGORY_FORUMS']),
+        createMessage('2', ['INBOX', 'CATEGORY_PROMOTIONS']),
+        createMessage('3', ['INBOX', 'CATEGORY_FORUMS', 'CATEGORY_UPDATES']),
+      ];
+
+      const result = filterGmailMessagesByFolderPolicy(messages, {
+        messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
+        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: false,
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
@@ -115,6 +135,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
       const result = filterGmailMessagesByFolderPolicy(messages, {
         messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
@@ -129,6 +150,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
       const result = filterGmailMessagesByFolderPolicy(messages, {
         messageFolders: [createFolder({ externalId: 'SENT', isSynced: true })],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
@@ -145,6 +167,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
           createFolder({ externalId: 'IMPORTANT', isSynced: true }),
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
@@ -164,6 +187,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
           createFolder({ externalId: 'STARRED', isSynced: true }),
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(3);
@@ -186,6 +210,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
           createFolder({ externalId: SALES_LABEL, isSynced: true }),
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['2', '3']);
@@ -206,6 +231,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
           createFolder({ externalId: 'SPAM', isSynced: false }),
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['2', '3']);
@@ -223,6 +249,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
       const result = filterGmailMessagesByFolderPolicy(messages, {
         messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(0);
@@ -234,6 +261,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
       const result = filterGmailMessagesByFolderPolicy(messages, {
         messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(0);
@@ -245,6 +273,7 @@ describe('filterGmailMessagesByFolderPolicy', () => {
       const result = filterGmailMessagesByFolderPolicy(messages, {
         messageFolders: [],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(0);

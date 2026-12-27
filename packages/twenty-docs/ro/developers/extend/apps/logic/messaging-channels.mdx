@@ -110,6 +110,8 @@ export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) =>
 
 **Eliminarea duplicatelor.** `externalId` este cheia. Ingerarea aceleiași entități de două ori nu creează și nu modifică nimic, cu excepția [atașamentelor](#attaching-files) unui mesaj care nu avea niciunul, astfel încât un webhook relivrat poate fi redat în siguranță, iar o completare retrospectivă se poate suprapune peste un flux live. `messageId` returnat rămâne stabil între reluări. Apelurile către un singur canal sunt serializate, astfel încât o relivrare care sosește în timp ce originalul său este încă scris așteaptă în loc să intre în concurență cu acesta.
 
+**Editări.** Când furnizorul raportează că un mesaj a fost editat, ingerați-l din nou cu noul său `text` și `isEdited: true`. Twenty înlocuiește textul stocat și afișează mesajul ca editat în conversație. Un mesaj ingerat inițial cu `isEdited: true` este stocat ca editat, astfel încât o reîncărcare păstrează marcajul. Fără indicator, o relivrare ulterioară a originalului păstrează textul editat. Necesită `"engines": { "twenty": ">=2.74.0" }`.
+
 **Gruparea în fire.** Mesajele care partajează un `threadExternalId` ajung într-un singur fir de mesaje, care apare apoi în înregistrările Persoană, Companie și Oportunitate ale participanților săi.
 
 **Direcție.** Derivată, nu declarată: mesajul este de ieșire atunci când identificatorul participantului `FROM` este egal cu identificatorul canalului, altfel este de intrare. Exact un participant trebuie să aibă `FROM` — direcția, coloana expeditorului firului și previzualizarea cronologiei îl folosesc toate, astfel încât un mesaj fără unul este respins în loc să fie redat ca o conversație goală.

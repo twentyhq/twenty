@@ -145,7 +145,7 @@ export const AiModelTierInformationButton = ({
                 {label}
               </MetricRow>
             ))}
-            {model?.isBenchmarkInherited === true && (
+            {model?.isBenchmarkInherited && (
               <StyledNote>{t`Not measured at this effort yet, so these are the base model's readings.`}</StyledNote>
             )}
           </StyledInformationCard>

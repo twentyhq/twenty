@@ -16,7 +16,7 @@ export const fromApplicationGrantRolePendingPermissionsToDto = ({
   flatObjectMetadataMaps: UniversalFlatEntityMaps<FlatObjectMetadata>;
 }): ApplicationPendingPermissionsDTO => ({
   ...otherPermissions,
-  canAccessAllInboxChannels: otherPermissions.canAccessAllAgentChatChannels,
+  canAccessAllAgentChatChannels: otherPermissions.canAccessAllInboxChannels,
   recordsPermissions: {
     ...allRecordsPermissions,
     objects: objects.flatMap((objectRecordsPermissions) => {

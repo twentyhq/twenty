@@ -1,6 +1,7 @@
 import { SettingsFormCard } from '@/settings/components/SettingsFormCard';
 import { SettingsDataModelFieldAddressForm } from '@/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm';
 import { SettingsDataModelFieldBooleanForm } from '@/settings/data-model/fields/forms/boolean/components/SettingsDataModelFieldBooleanForm';
+import { SettingsDataModelFieldCategoriesForm } from '@/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm';
 import { SettingsDataModelFieldIsUniqueForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm';
 import { SettingsDataModelFieldMaxValuesForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldMaxValuesForm';
 import { SettingsDataModelFieldTextSettingsFormCard } from '@/settings/data-model/fields/forms/components/text/SettingsDataModelFieldTextSettingsFormCard';
@@ -169,6 +170,16 @@ export const SettingsDataModelFieldSettingsFormCard = ({
         objectNameSingular={objectNameSingular}
         disabled={disabled}
       />
+      {fieldType === FieldMetadataType.EMAILS && (
+        <>
+          <SettingsCardSeparator />
+          <SettingsDataModelFieldCategoriesForm
+            existingFieldMetadataId={existingFieldMetadataId}
+            fieldType={fieldType}
+            disabled={disabled}
+          />
+        </>
+      )}
     </SettingsFormCard>
   );
 };

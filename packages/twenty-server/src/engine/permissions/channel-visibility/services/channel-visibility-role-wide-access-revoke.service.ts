@@ -201,11 +201,16 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
         }
 
         const isAlreadyRevoked =
-          existingObjectPermission.canReadObjectRecords === false &&
-          existingObjectPermission.canCreateObjectRecords === false &&
-          existingObjectPermission.canUpdateObjectRecords === false &&
-          existingObjectPermission.canSoftDeleteObjectRecords === false &&
-          existingObjectPermission.canDestroyObjectRecords === false;
+          isDefined(existingObjectPermission.canReadObjectRecords) &&
+          !existingObjectPermission.canReadObjectRecords &&
+          isDefined(existingObjectPermission.canCreateObjectRecords) &&
+          !existingObjectPermission.canCreateObjectRecords &&
+          isDefined(existingObjectPermission.canUpdateObjectRecords) &&
+          !existingObjectPermission.canUpdateObjectRecords &&
+          isDefined(existingObjectPermission.canSoftDeleteObjectRecords) &&
+          !existingObjectPermission.canSoftDeleteObjectRecords &&
+          isDefined(existingObjectPermission.canDestroyObjectRecords) &&
+          !existingObjectPermission.canDestroyObjectRecords;
 
         if (!isAlreadyRevoked) {
           operations.flatEntityToUpdate.push({

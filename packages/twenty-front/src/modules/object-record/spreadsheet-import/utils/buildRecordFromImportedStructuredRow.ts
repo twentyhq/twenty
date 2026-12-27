@@ -179,10 +179,35 @@ export const buildRecordFromImportedStructuredRow = ({
           number: z.string(),
           callingCode: z.string(),
           countryCode: z.string(),
+          category: z.string().nullable().optional(),
         }),
       ),
     )
     .catch([]);
+
+  const emailCategoriesJSONSchema = z
+    .preprocess(
+      (value) => {
+        try {
+          if (typeof value !== 'string') {
+            return {};
+          }
+          return JSON.parse(value);
+        } catch {
+          return {};
+        }
+      },
+      z.record(z.string(), z.string()),
+    )
+    .transform((categories) =>
+      Object.fromEntries(
+        Object.entries(categories).map(([email, category]) => [
+          email.toLowerCase(),
+          category,
+        ]),
+      ),
+    )
+    .catch({});
 
   const recordToBuild: Record<string, any> = {};
 
@@ -210,6 +235,7 @@ export const buildRecordFromImportedStructuredRow = ({
       primaryPhoneCountryCode: castToString,
       primaryPhoneNumber: castToString,
       primaryPhoneCallingCode: castToString,
+      primaryPhoneCategory: castToString,
       additionalPhones: phoneArrayJSONSchema.parse,
     },
 
@@ -222,6 +248,7 @@ export const buildRecordFromImportedStructuredRow = ({
     [FieldMetadataType.EMAILS]: {
       primaryEmail: (value: unknown) => castToString(value).toLowerCase(),
       additionalEmails: stringArrayJSONSchema.parse,
+      categories: emailCategoriesJSONSchema.parse,
     },
     [FieldMetadataType.FULL_NAME]: {
       firstName: undefined,
@@ -423,6 +450,7 @@ export const buildRecordFromImportedStructuredRow = ({
       case FieldMetadataType.MORPH_RELATION:
       case FieldMetadataType.POSITION:
       case FieldMetadataType.TS_VECTOR:
+      case FieldMetadataType.AVATAR:
         break;
       default:
         assertUnreachable(field.type);

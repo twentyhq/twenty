@@ -15,6 +15,9 @@ const describeFieldUpdate = ({
     REJECTED_UNKNOWN_ICON: doNotTranslate(
       `${fieldName} rejected, no icon has that name`,
     ),
+    REJECTED_BY_FORM: doNotTranslate(
+      `${fieldName} rejected, the form does not accept that value`,
+    ),
   })[status];
 
 export const describeSettingsFormAiFieldUpdates = (

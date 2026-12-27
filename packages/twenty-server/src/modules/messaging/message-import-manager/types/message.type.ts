@@ -19,8 +19,10 @@ export type Message = Omit<
   | 'messageCampaignId'
   | 'attachments'
   | 'createdBy'
+  | 'isEdited'
 > & {
   createdBy?: ActorMetadata;
+  isEdited?: boolean;
   attachments: MessageAttachmentMetadata[];
   externalId: string;
   messageThreadExternalId: string;

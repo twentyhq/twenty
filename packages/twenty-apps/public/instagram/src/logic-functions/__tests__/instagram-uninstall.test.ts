@@ -45,10 +45,12 @@ describe('instagramUninstallHandler', () => {
     expect(mocks.removeInstagramConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-1',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeInstagramConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-2',
       unipileAccountId: 'acc_2',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeInstagramConnectionResources).toHaveBeenCalledTimes(2);
   });

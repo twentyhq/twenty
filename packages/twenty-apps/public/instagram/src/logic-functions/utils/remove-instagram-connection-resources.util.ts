@@ -15,15 +15,19 @@ import { removeInstagramUnipileAccount } from 'src/logic-functions/utils/remove-
 export const removeInstagramConnectionResources = async ({
   connectedAccountId,
   unipileAccountId,
+  shouldDeleteMessageChannels,
 }: {
   connectedAccountId: string;
   unipileAccountId: string | null;
+  shouldDeleteMessageChannels: boolean;
 }): Promise<void> => {
-  const channels = await listMessageChannels({ connectedAccountId });
+  if (shouldDeleteMessageChannels) {
+    const channels = await listMessageChannels({ connectedAccountId });
 
-  await Promise.all(
-    channels.map((channel) => deleteMessageChannel(channel.id)),
-  );
+    await Promise.all(
+      channels.map((channel) => deleteMessageChannel(channel.id)),
+    );
+  }
 
   const historyImport =
     await getInstagramHistoryImportState(connectedAccountId);
@@ -35,10 +39,13 @@ export const removeInstagramConnectionResources = async ({
     });
   }
 
+  // Settings stay with a kept channel, so a reconnect imports the same chats
   await Promise.all(
-    (['settings', 'history-import'] as const).map((kind) =>
-      kv.delete(getInstagramConnectionKvKey({ kind, connectedAccountId })),
-    ),
+    (['settings', 'history-import'] as const)
+      .filter((kind) => shouldDeleteMessageChannels || kind !== 'settings')
+      .map((kind) =>
+        kv.delete(getInstagramConnectionKvKey({ kind, connectedAccountId })),
+      ),
   );
 
   if (isNonEmptyString(unipileAccountId)) {

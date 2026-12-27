@@ -7,6 +7,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
 import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
+import { buildWorkflowToolFailureOutput } from 'src/modules/workflow/workflow-tools/utils/build-workflow-tool-failure-output.util';
 
 const duplicateWorkflowSchema = z.strictObject({
   coreWorkflowId: z
@@ -62,11 +63,10 @@ export class DuplicateWorkflowTool extends WorkflowBaseTool<
         },
       };
     } catch (error) {
-      return {
-        success: false,
-        error: error.message,
-        message: `Failed to duplicate workflow: ${error.message}`,
-      };
+      return buildWorkflowToolFailureOutput({
+        error,
+        messagePrefix: 'Failed to duplicate workflow',
+      });
     }
   }
 }

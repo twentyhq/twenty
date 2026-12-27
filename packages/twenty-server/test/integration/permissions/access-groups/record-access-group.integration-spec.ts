@@ -6,6 +6,7 @@ import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findRoleAccessGroupCompactIds } from 'test/integration/permissions/utils/find-role-access-group-compact-ids.util';
+import { recomputeRecordAccessGroupIdsOfAllObjectRecords } from 'test/integration/permissions/utils/recompute-record-access-group-ids-of-all-object-records.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { restoreWorkspaceAccessGroups } from 'test/integration/permissions/utils/restore-workspace-access-groups.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -16,7 +17,6 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -38,7 +38,6 @@ type PersonRow = { id: string; jobTitle: string; accessGroupIds: number[] };
 
 describe('access group ids on records (integration)', () => {
   let accessGroupSyncService: AccessGroupSyncService;
-  let recordAccessGroupComputationService: RecordAccessGroupComputationService;
   let objectMetadataId: string;
   let jobTitleFieldMetadataId: string;
   const [parisPersonId, londonPersonId] = [v4(), v4()].sort();
@@ -76,22 +75,16 @@ describe('access group ids on records (integration)', () => {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
     });
     await waitForAllJobsToFinish();
-    await recordAccessGroupComputationService.recomputeRecordAccessGroupIdsOfAllObjectRecords(
-      {
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-        objectMetadataId,
-      },
-    );
+    await recomputeRecordAccessGroupIdsOfAllObjectRecords({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      objectMetadataId,
+    });
   };
 
   beforeAll(async () => {
     accessGroupSyncService = getAppProviderByClassName<AccessGroupSyncService>(
       'AccessGroupSyncService',
     );
-    recordAccessGroupComputationService =
-      getAppProviderByClassName<RecordAccessGroupComputationService>(
-        'RecordAccessGroupComputationService',
-      );
 
     [{ id: objectMetadataId }] = await global.testDataSource.query(
       `SELECT "id" FROM core."objectMetadata" WHERE "workspaceId" = $1 AND "nameSingular" = 'person'`,

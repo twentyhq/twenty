@@ -39,7 +39,7 @@ class UpdateViewFieldInputUpdates {
   @IsOptional()
   @IsEnum(AggregateOperations)
   @Field(() => AggregateOperations, { nullable: true })
-  aggregateOperation?: AggregateOperations;
+  aggregateOperation?: AggregateOperations | null;
 
   @IsOptional()
   @IsUUID()

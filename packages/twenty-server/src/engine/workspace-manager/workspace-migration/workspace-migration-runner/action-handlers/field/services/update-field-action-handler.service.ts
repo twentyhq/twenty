@@ -1,10 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import {
-  FieldMetadataSettingsMapping,
-  FieldMetadataType,
-  RelationType,
-} from 'twenty-shared/types';
+import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import {
   getFieldMetadataFormulaEvaluation,
   isDefined,
@@ -18,7 +14,6 @@ import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-mana
 
 import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
 import { computeCompositeColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-column-name.util';
-import { PROVISIONED_COMPOSITE_PROPERTIES } from 'src/engine/metadata-modules/field-metadata/constants/provisioned-composite-properties.constant';
 import { getCompositePropertiesWithColumns } from 'src/engine/metadata-modules/field-metadata/utils/get-composite-properties-with-columns.util';
 import { getCompositeTypeOrThrow } from 'src/engine/metadata-modules/field-metadata/utils/get-composite-type-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -46,7 +41,8 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 import { serializeDefaultValue } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/utils/serialize-default-value.util';
 import { isFieldMetadataFormulaUnchanged } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-unchanged.util';
-import { computeForeignKeyOnDelete } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/compute-foreign-key-on-delete.util';
+import { type DeferredWorkspaceOperation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
+import { computeForeignKeyRebuild } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/compute-foreign-key-rebuild.util';
 import { getDeferredStoredFormulaFieldsComputation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/get-deferred-stored-formula-fields-computation.util';
 import { fromUniversalSettingsToFlatFieldMetadataSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/from-universal-settings-to-flat-field-metadata-settings.util';
 import {
@@ -82,8 +78,6 @@ type UpdateFieldPropertyHandlerArgs<
 type NameUpdateHandlerArgs<T extends FieldMetadataType = FieldMetadataType> =
   UpdateFieldPropertyHandlerArgs<T> & {
     toName: string;
-    flatObjectMetadata: FlatObjectMetadata;
-    workspaceId: string;
   };
 
 type DefaultValueUpdateHandlerArgs<
@@ -152,11 +146,8 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   override getDeferredOperations({
     flatAction: { entityId, update },
     allFlatEntityMaps: { flatFieldMetadataMaps },
-  }: WorkspaceMigrationActionRunnerContext<FlatUpdateFieldAction>) {
-    if (!isDefined(update.formula)) {
-      return [];
-    }
-
+    shouldDeferActions,
+  }: WorkspaceMigrationActionRunnerContext<FlatUpdateFieldAction>): DeferredWorkspaceOperation[] {
     // The maps still hold the field as it was before this update
     const existingFlatFieldMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow(
       {
@@ -165,15 +156,34 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       },
     );
 
+    const foreignKeyRebuild = computeForeignKeyRebuild({
+      flatFieldMetadata: existingFlatFieldMetadata,
+      updatedSettings: update.settings,
+    });
+
+    const deferredOperations: DeferredWorkspaceOperation[] = [];
+
     if (
-      isFieldMetadataFormulaUnchanged({
+      shouldDeferActions &&
+      isDefined(foreignKeyRebuild) &&
+      !foreignKeyRebuild.isRelationTypeSwitch
+    ) {
+      deferredOperations.push({
+        name: 'validate_foreignKey',
+        payload: { fieldMetadataId: entityId },
+      });
+    }
+
+    if (
+      !isDefined(update.formula) ||
+      (isFieldMetadataFormulaUnchanged({
         formula: update.formula,
         existingFormula: existingFlatFieldMetadata.formula,
       }) &&
-      getFieldMetadataFormulaEvaluation({ formula: update.formula }) ===
-        getFieldMetadataFormulaEvaluation(existingFlatFieldMetadata)
+        getFieldMetadataFormulaEvaluation({ formula: update.formula }) ===
+          getFieldMetadataFormulaEvaluation(existingFlatFieldMetadata))
     ) {
-      return [];
+      return deferredOperations;
     }
 
     const deferredOperation = getDeferredStoredFormulaFieldsComputation({
@@ -183,7 +193,11 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       },
     });
 
-    return isDefined(deferredOperation) ? [deferredOperation] : [];
+    if (isDefined(deferredOperation)) {
+      deferredOperations.push(deferredOperation);
+    }
+
+    return deferredOperations;
   }
 
   async executeForMetadata(
@@ -232,6 +246,7 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       },
       workspaceId,
       getSearchFieldMetadatasByTsVectorFieldId,
+      shouldDeferActions,
     } = context;
     const { entityId, update } = flatAction;
 
@@ -260,6 +275,31 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
 
     let wasDefaultValueHandledByEnumUpdate = false;
 
+    if (
+      isCompositeFlatFieldMetadata(currentFlatFieldMetadata) &&
+      (isDefined(update.name) ||
+        update.defaultValue !== undefined ||
+        update.isNullable !== undefined)
+    ) {
+      // A workspace that a column-adding upgrade command has not reached yet lacks some sub-field columns.
+      await this.workspaceSchemaManagerService.columnManager.addColumns({
+        queryRunner,
+        schemaName,
+        tableName,
+        columnDefinitions: getCompositePropertiesWithColumns(
+          currentFlatFieldMetadata.type,
+        ).map((compositeProperty) =>
+          generateCompositeColumnDefinition({
+            compositeProperty,
+            parentFlatFieldMetadata: currentFlatFieldMetadata,
+            flatObjectMetadata,
+            workspaceId,
+          }),
+        ),
+        shouldSkipExistingColumns: true,
+      });
+    }
+
     if (isDefined(update.name)) {
       await this.handleFieldNameUpdate({
         queryRunner,
@@ -268,8 +308,6 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
         flatFieldMetadata: optimisticFlatFieldMetadata,
         update,
         toName: update.name,
-        flatObjectMetadata,
-        workspaceId,
       });
       optimisticFlatFieldMetadata.name = update.name;
     }
@@ -349,23 +387,12 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     if (isDefined(update.settings)) {
       // Handle onDelete change (for morph/relation fields) order matters
       if (isMorphOrRelationFlatFieldMetadata(optimisticFlatFieldMetadata)) {
-        const fromSettings = optimisticFlatFieldMetadata.settings;
-        const toSettings = update.settings as
-          | FieldMetadataSettingsMapping['MORPH_RELATION']
-          | FieldMetadataSettingsMapping['RELATION'];
-
-        const isManyToOne =
-          optimisticFlatFieldMetadata.settings?.relationType ===
-          RelationType.MANY_TO_ONE;
-
-        const fromForeignKeyOnDelete = computeForeignKeyOnDelete({
-          onDelete: fromSettings?.onDelete,
-        });
-        const toForeignKeyOnDelete = computeForeignKeyOnDelete({
-          onDelete: toSettings?.onDelete,
+        const foreignKeyRebuild = computeForeignKeyRebuild({
+          flatFieldMetadata: currentFlatFieldMetadata,
+          updatedSettings: update.settings,
         });
 
-        if (isManyToOne && toForeignKeyOnDelete !== fromForeignKeyOnDelete) {
+        if (isDefined(foreignKeyRebuild)) {
           const joinColumnName = computeMorphOrRelationFieldJoinColumnName({
             name: optimisticFlatFieldMetadata.name,
           });
@@ -379,46 +406,51 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
               },
             );
 
-          if (!isDefined(foreignKeyName)) {
+          if (
+            !isDefined(foreignKeyName) &&
+            !foreignKeyRebuild.isRelationTypeSwitch
+          ) {
             throw new WorkspaceMigrationActionExecutionException({
               message: 'Foreign key not found',
               code: WorkspaceMigrationActionExecutionExceptionCode.NOT_SUPPORTED,
             });
           }
 
-          await this.workspaceSchemaManagerService.foreignKeyManager.dropForeignKey(
-            {
-              queryRunner,
-              schemaName,
-              tableName,
-              foreignKeyName,
-            },
-          );
-
-          const targetFlatObjectMetadata =
-            findFlatEntityByIdInFlatEntityMapsOrThrow({
-              flatEntityId:
-                optimisticFlatFieldMetadata.relationTargetObjectMetadataId,
-              flatEntityMaps: flatObjectMetadataMaps,
-            });
-
-          const referencedTableName = computeObjectTargetTable(
-            targetFlatObjectMetadata,
-          );
-
-          await this.workspaceSchemaManagerService.foreignKeyManager.createForeignKey(
-            {
-              queryRunner,
-              schemaName,
-              foreignKey: {
+          if (isDefined(foreignKeyName)) {
+            await this.workspaceSchemaManagerService.foreignKeyManager.dropForeignKey(
+              {
+                queryRunner,
+                schemaName,
                 tableName,
-                columnName: joinColumnName,
-                referencedTableName,
-                referencedColumnName: 'id',
-                onDelete: toForeignKeyOnDelete,
+                foreignKeyName,
               },
-            },
-          );
+            );
+
+            const targetFlatObjectMetadata =
+              findFlatEntityByIdInFlatEntityMapsOrThrow({
+                flatEntityId:
+                  optimisticFlatFieldMetadata.relationTargetObjectMetadataId,
+                flatEntityMaps: flatObjectMetadataMaps,
+              });
+
+            await this.workspaceSchemaManagerService.foreignKeyManager.createForeignKey(
+              {
+                queryRunner,
+                schemaName,
+                foreignKey: {
+                  tableName,
+                  columnName: joinColumnName,
+                  referencedTableName: computeObjectTargetTable(
+                    targetFlatObjectMetadata,
+                  ),
+                  referencedColumnName: 'id',
+                  onDelete: foreignKeyRebuild.onDelete,
+                },
+                isNotValid:
+                  shouldDeferActions && !foreignKeyRebuild.isRelationTypeSwitch,
+              },
+            );
+          }
         }
       }
     }
@@ -486,30 +518,10 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     schemaName,
     tableName,
     toName,
-    flatObjectMetadata,
-    workspaceId,
   }: NameUpdateHandlerArgs) {
     const fromName = flatFieldMetadata.name;
 
     if (isCompositeFlatFieldMetadata(flatFieldMetadata)) {
-      // A workspace its provisioning command has not reached lacks these columns, and renaming a missing column fails.
-      await this.workspaceSchemaManagerService.columnManager.addColumns({
-        queryRunner,
-        schemaName,
-        tableName,
-        columnDefinitions: (
-          PROVISIONED_COMPOSITE_PROPERTIES[flatFieldMetadata.type] ?? []
-        ).map((compositeProperty) =>
-          generateCompositeColumnDefinition({
-            compositeProperty,
-            parentFlatFieldMetadata: flatFieldMetadata,
-            flatObjectMetadata,
-            workspaceId,
-          }),
-        ),
-        shouldSkipExistingColumns: true,
-      });
-
       for (const property of getCompositePropertiesWithColumns(
         flatFieldMetadata.type,
       )) {

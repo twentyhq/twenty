@@ -18,6 +18,7 @@ import { type InstagramHistoryImportChatJobResult } from 'src/logic-functions/ty
 import { type InstagramImportChatMessagesJobPayload } from 'src/logic-functions/types/instagram-import-chat-messages-job-payload.type';
 import { finishInstagramHistoryImportChat } from 'src/logic-functions/utils/finish-instagram-history-import-chat.util';
 import { getActiveInstagramHistoryImportState } from 'src/logic-functions/utils/get-active-instagram-history-import-state.util';
+import { getInstagramHistoryAttachmentDownloadBudget } from 'src/logic-functions/utils/get-instagram-history-attachment-download-budget.util';
 import { getNextInstagramChatMessagesPage } from 'src/logic-functions/utils/get-next-instagram-chat-messages-page.util';
 import { handleInstagramHistoryImportChatJobError } from 'src/logic-functions/utils/handle-instagram-history-import-chat-job-error.util';
 import { ingestInstagramChatMessages } from 'src/logic-functions/utils/ingest-instagram-chat-messages.util';
@@ -55,6 +56,8 @@ const importChatMessagesPage = async ({
     await ingestInstagramChatMessages({
       unipileAccountId,
       attachmentDeadlineAtMs,
+      attachmentDownloadBudget:
+        getInstagramHistoryAttachmentDownloadBudget(connectedAccountId),
       channel,
       chat,
       counterparts: payload.counterparts,

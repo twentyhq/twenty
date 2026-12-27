@@ -1,16 +1,20 @@
 import { type ViewFieldManifest } from 'twenty-shared/application';
-
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { normalizeViewFieldLabel } from 'twenty-shared/utils';
+
+import { fromConditionalAvailabilityExpressionToNodeOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-conditional-availability-expression-to-node-or-throw.util';
 import { type UniversalFlatViewField } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-field.type';
 
 export const fromViewFieldManifestToUniversalFlatViewField = ({
   viewFieldManifest,
   viewUniversalIdentifier,
+  conditionalAvailabilityFields,
   applicationUniversalIdentifier,
   now,
 }: {
   viewFieldManifest: ViewFieldManifest;
   viewUniversalIdentifier: string;
+  conditionalAvailabilityFields?: ExpressionFieldDescriptor[];
   applicationUniversalIdentifier: string;
   now: string;
 }): UniversalFlatViewField => {
@@ -33,8 +37,15 @@ export const fromViewFieldManifestToUniversalFlatViewField = ({
       viewFieldManifest.relationTargetFieldMetadataUniversalIdentifier ?? null,
     universalRelationScope: viewFieldManifest.relationScope ?? null,
     label: normalizeViewFieldLabel(viewFieldManifest.label ?? null),
-    // TODO(@neo773): read the rule from the manifest once apps can write field rules
-    conditionalAvailability: null,
+    conditionalAvailability: fromConditionalAvailabilityExpressionToNodeOrThrow(
+      {
+        expression: viewFieldManifest.conditionalAvailability,
+        metadataName: 'viewField',
+        fields: conditionalAvailabilityFields,
+        entityLabel:
+          viewFieldManifest.label ?? viewFieldManifest.universalIdentifier,
+      },
+    ),
     universalOverrides: null,
     createdAt: now,
     updatedAt: now,

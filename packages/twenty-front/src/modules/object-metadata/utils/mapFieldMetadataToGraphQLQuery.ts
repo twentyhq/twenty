@@ -305,6 +305,22 @@ ${mapObjectMetadataToGraphQLQuery({
 }`);
   }
 
+  if (fieldType === FieldMetadataType.AVATAR) {
+    return doNotTranslate(`${gqlField}
+{
+  iconName
+  iconColor
+  emoji
+  backgroundColor
+  files {
+    fileId
+    label
+    extension
+    url
+  }
+}`);
+  }
+
   if (fieldType === FieldMetadataType.ADDRESS) {
     return doNotTranslate(`${gqlField}
 {
@@ -337,6 +353,7 @@ ${mapObjectMetadataToGraphQLQuery({
 {
   primaryEmail
   additionalEmails
+  categories
 }`);
   }
 
@@ -346,10 +363,12 @@ ${mapObjectMetadataToGraphQLQuery({
       primaryPhoneNumber
       primaryPhoneCountryCode
       primaryPhoneCallingCode
+      primaryPhoneCategory
       additionalPhones {
         number
         callingCode
         countryCode
+        category
       }
     }`);
   }

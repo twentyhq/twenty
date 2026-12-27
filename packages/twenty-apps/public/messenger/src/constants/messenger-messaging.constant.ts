@@ -20,3 +20,9 @@ export const MESSENGER_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY = {
   label: 'Send from',
   format: 'connection',
 };
+
+export const MESSENGER_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY = {
+  type: 'string' as const,
+  description:
+    'Handle of the connected Messenger account to use. Only needed when several accounts are available: the tool then fails and lists their handles.',
+};

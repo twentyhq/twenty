@@ -596,6 +596,15 @@ export class UserService {
     return user;
   }
 
+  async clearPasswordAndMarkEmailAsVerified(userId: string): Promise<void> {
+    await this.userRepository.update(userId, {
+      passwordHash: () => 'NULL',
+      isEmailVerified: true,
+    });
+
+    await this.coreEntityCacheService.invalidate('user', userId);
+  }
+
   async markEmailAsVerified(userId: string, queryRunner?: QueryRunner) {
     const user = await this.findUserByIdOrThrow(userId);
 

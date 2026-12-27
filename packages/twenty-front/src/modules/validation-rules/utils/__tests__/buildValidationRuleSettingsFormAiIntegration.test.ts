@@ -12,8 +12,9 @@ const VALUES = {
   errorFieldMetadataId: null,
 };
 
-const buildIntegration = () =>
+const buildIntegration = ({ isNewRule = true } = {}) =>
   buildValidationRuleSettingsFormAiIntegration({
+    isNewRule,
     objectMetadataItem: opportunity,
     values: VALUES,
     validationErrors: [],
@@ -37,7 +38,7 @@ describe('buildValidationRuleSettingsFormAiIntegration', () => {
       description: null,
       icon: 'IconListCheck',
       expression: 'amount.amountMicros >',
-      message: '',
+      message: null,
       errorFieldMetadataId: null,
     });
   });
@@ -55,4 +56,13 @@ describe('buildValidationRuleSettingsFormAiIntegration', () => {
       errorField?.options?.some(({ value }) => systemFieldIds.includes(value)),
     ).toBe(false);
   });
+
+  it.each([true, false])(
+    'should tell the AI whether the rule is new when isNewRule is %s',
+    (isNewRule) => {
+      expect(buildIntegration({ isNewRule }).context).toMatchObject({
+        isNewRule,
+      });
+    },
+  );
 });

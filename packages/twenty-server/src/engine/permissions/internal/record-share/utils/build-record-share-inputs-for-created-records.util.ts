@@ -7,11 +7,12 @@ import {
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { isApiKeyAuthContext } from 'src/engine/core-modules/auth/guards/is-api-key-auth-context.guard';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { type RecordShareInput } from 'src/engine/permissions/record-share/types/record-share-input.type';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
 import { buildApplicationCreatorRecordShare } from 'src/engine/permissions/internal/record-share/utils/build-application-creator-record-share.util';
 import { resolveShareWithPrincipalOrThrow } from 'src/engine/permissions/internal/record-share/utils/resolve-share-with-principal-or-throw.util';
@@ -47,11 +48,11 @@ const resolveShareWithRowOrigin = ({
 
 const resolveCreatorRoleId = ({
   authContext,
-  apiKeyRoleMap,
+  roleIdsByTarget,
   applicationRoleId,
 }: {
   authContext: WorkspaceAuthContext;
-  apiKeyRoleMap: Record<string, string>;
+  roleIdsByTarget: Pick<RoleIdsByTarget, 'apiKeyId'>;
   applicationRoleId: string | undefined;
 }): string | undefined => {
   if (isApplicationAuthContext(authContext)) {
@@ -59,7 +60,7 @@ const resolveCreatorRoleId = ({
   }
 
   if (isApiKeyAuthContext(authContext)) {
-    return apiKeyRoleMap[authContext.apiKey.id];
+    return roleIdsByTarget.apiKeyId[authContext.apiKey.id]?.[0];
   }
 
   return undefined;
@@ -67,13 +68,13 @@ const resolveCreatorRoleId = ({
 
 const buildCreatorRows = ({
   authContext,
-  apiKeyRoleMap,
+  roleIdsByTarget,
   applicationRoleId,
   recordId,
   shareWithPrincipals,
 }: {
   authContext: WorkspaceAuthContext;
-  apiKeyRoleMap: Record<string, string>;
+  roleIdsByTarget: Pick<RoleIdsByTarget, 'apiKeyId'>;
   applicationRoleId: string | undefined;
   recordId: string;
   shareWithPrincipals: Pick<RecordShareInput, 'principalId'>[];
@@ -92,7 +93,7 @@ const buildCreatorRows = ({
 
   const creatorRoleId = resolveCreatorRoleId({
     authContext,
-    apiKeyRoleMap,
+    roleIdsByTarget,
     applicationRoleId,
   });
 
@@ -128,7 +129,7 @@ export const buildRecordShareInputsForCreatedRecords = ({
   recordIds,
   objectMetadataId,
   authContext,
-  apiKeyRoleMap,
+  roleIdsByTarget,
   applicationRoleId,
   shareWith,
   isPrivate,
@@ -136,7 +137,7 @@ export const buildRecordShareInputsForCreatedRecords = ({
   recordIds: string[];
   objectMetadataId: string;
   authContext: WorkspaceAuthContext;
-  apiKeyRoleMap: Record<string, string>;
+  roleIdsByTarget: Pick<RoleIdsByTarget, 'apiKeyId'>;
   applicationRoleId?: string;
   shareWith?: ShareWithInput[] | null;
   isPrivate: boolean;
@@ -144,7 +145,7 @@ export const buildRecordShareInputsForCreatedRecords = ({
   const shareWithEntries = shareWith ?? [];
   const creatorRoleId = resolveCreatorRoleId({
     authContext,
-    apiKeyRoleMap,
+    roleIdsByTarget,
     applicationRoleId,
   });
   const shareWithPrincipals = shareWithEntries
@@ -163,7 +164,7 @@ export const buildRecordShareInputsForCreatedRecords = ({
       ...(shouldWriteCreatorRows
         ? buildCreatorRows({
             authContext,
-            apiKeyRoleMap,
+            roleIdsByTarget,
             applicationRoleId,
             recordId,
             shareWithPrincipals,

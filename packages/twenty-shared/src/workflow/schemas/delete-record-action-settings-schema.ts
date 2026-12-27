@@ -3,7 +3,7 @@ import { baseWorkflowActionSettingsSchema } from './base-workflow-action-setting
 
 export const workflowDeleteRecordActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       objectName: z.string(),
       objectRecordId: z.string(),
     }),

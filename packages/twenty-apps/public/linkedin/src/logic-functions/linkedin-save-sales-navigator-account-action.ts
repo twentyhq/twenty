@@ -3,6 +3,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_COMPANY_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-company-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
+import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SALES_NAVIGATOR_ACCOUNT_LIST_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sales-navigator-account-list-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SAVE_SALES_NAVIGATOR_ACCOUNT_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -14,6 +15,7 @@ import { saveUnipileSalesAccount } from 'src/unipile/utils/save-unipile-sales-ac
 
 type LinkedinSaveSalesNavigatorAccountActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   listId?: unknown;
   companyProfileUrl?: unknown;
 };
@@ -21,6 +23,7 @@ type LinkedinSaveSalesNavigatorAccountActionInput = {
 export const linkedinSaveSalesNavigatorAccountActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     listId,
     companyProfileUrl,
   }: LinkedinSaveSalesNavigatorAccountActionInput,
@@ -31,6 +34,7 @@ export const linkedinSaveSalesNavigatorAccountActionHandler = async (
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -65,6 +69,7 @@ export default defineLogicFunction({
           description: 'Id of the Sales Navigator account list.',
         },
         companyProfileUrl: LINKEDIN_COMPANY_TOOL_INPUT_SCHEMA_PROPERTY,
+        senderAccount: LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['listId', 'companyProfileUrl'],
     },

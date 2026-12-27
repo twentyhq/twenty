@@ -7,8 +7,8 @@ import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/co
 import { type UnreadableFieldsOnMatchingRecords } from 'src/engine/permissions/internal/field-access/types/unreadable-fields-on-matching-records.type';
 import { findUnreadableFieldMetadataIdsOnRecords } from 'src/engine/permissions/internal/field-access/utils/find-unreadable-field-metadata-ids-on-records.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { filterFieldNamesInEventProperties } from 'src/engine/permissions/utils/filter-field-names-in-event-properties.util';
-import { getFieldNamesInEventProperties } from 'src/engine/permissions/utils/get-field-names-in-event-properties.util';
+import { filterFieldNamesInEventProperties } from 'src/engine/permissions/internal/utils/filter-field-names-in-event-properties.util';
+import { getFieldNamesInEventProperties } from 'src/engine/permissions/internal/utils/get-field-names-in-event-properties.util';
 
 const omitFieldNamesFromEvent = <TEvent extends ObjectRecordEvent>({
   event,

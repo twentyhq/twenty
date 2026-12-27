@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   enqueueJobs: vi.fn(),
+  kvDelete: vi.fn(),
   removeTelegramConnectionResources: vi.fn(),
   unlinkTelegramBotUser: vi.fn(),
 }));
@@ -14,6 +15,7 @@ vi.mock('twenty-sdk/define', () => ({
 vi.mock('twenty-sdk/logic-function', () => ({
   listConnections: mocks.listConnections,
   enqueueJobs: mocks.enqueueJobs,
+  kv: { delete: mocks.kvDelete },
 }));
 
 vi.mock(
@@ -57,6 +59,7 @@ describe('telegramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
     expect(mocks.unlinkTelegramBotUser).toHaveBeenCalledExactlyOnceWith({
       connection: { id: 'connection-id', externalAccountId: 'acc_1' },
@@ -78,6 +81,7 @@ describe('telegramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
     expect(mocks.enqueueJobs).not.toHaveBeenCalled();
   });
@@ -98,10 +102,11 @@ describe('telegramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
-  it('still removes the channel once the connection is gone', async () => {
+  it('still clears the sync state once the connection is gone', async () => {
     mocks.listConnections.mockResolvedValue([]);
 
     await telegramOnDisconnectHandler(PAYLOAD);
@@ -111,6 +116,7 @@ describe('telegramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
   });
 
@@ -121,6 +127,22 @@ describe('telegramOnDisconnectHandler', () => {
       'Network error',
     );
     expect(mocks.removeTelegramConnectionResources).not.toHaveBeenCalled();
+  });
+
+  it('forgets when the Unipile account was linked, so only a later sign-in counts as a reconnect', async () => {
+    mocks.listConnections.mockResolvedValue([
+      { id: 'connection-id', externalAccountId: 'acc_1' },
+    ]);
+    mocks.removeTelegramConnectionResources.mockRejectedValue(
+      new Error('Unipile account acc_1 removal failed with 429'),
+    );
+
+    await expect(telegramOnDisconnectHandler(PAYLOAD)).rejects.toThrow(
+      'removal failed with 429',
+    );
+    expect(mocks.kvDelete).toHaveBeenCalledExactlyOnceWith(
+      'telegram-unipile-account-linked-at:acc_1',
+    );
   });
 
   it('retries removing the Unipile account later when the removal fails', async () => {
@@ -138,8 +160,15 @@ describe('telegramOnDisconnectHandler', () => {
       expect.objectContaining({
         jobs: [
           {
-            jobId: 'telegram-remove-unipile-account-acc_1-0',
-            payload: { unipileAccountId: 'acc_1', attempt: 0 },
+            jobId: expect.stringMatching(
+              /^telegram-remove-unipile-account-acc_1-\d+-0$/,
+            ),
+            payload: {
+              unipileAccountId: 'acc_1',
+              connectedAccountId: 'connection-id',
+              disconnectedAt: expect.any(String),
+              attempt: 0,
+            },
           },
         ],
         delayMs: 60 * 1000,

@@ -18,6 +18,7 @@ export const messengerUninstallHandler = async (): Promise<{
       await removeMessengerConnectionResources({
         connectedAccountId: connection.id,
         unipileAccountId: connection.externalAccountId,
+        shouldDeleteMessageChannels: true,
       });
     } catch (error) {
       console.error(

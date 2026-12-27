@@ -1196,6 +1196,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
                 },
                 "type": "array",
               },
+              "categories": {
+                "additionalProperties": {
+                  "type": "string",
+                },
+                "type": "object",
+              },
               "primaryEmail": {
                 "format": "email",
                 "type": "string",
@@ -1209,6 +1215,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
                 "items": {
                   "properties": {
                     "callingCode": {
+                      "type": "string",
+                    },
+                    "category": {
                       "type": "string",
                     },
                     "countryCode": {
@@ -1226,6 +1235,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
                 "type": "array",
               },
               "primaryPhoneCallingCode": {
+                "type": "string",
+              },
+              "primaryPhoneCategory": {
                 "type": "string",
               },
               "primaryPhoneCountryCode": {
@@ -1439,6 +1451,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           },
           "type": "array",
         },
+        "categories": {
+          "additionalProperties": {
+            "type": "string",
+          },
+          "type": "object",
+        },
         "primaryEmail": {
           "format": "email",
           "type": "string",
@@ -1452,6 +1470,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "items": {
             "properties": {
               "callingCode": {
+                "type": "string",
+              },
+              "category": {
                 "type": "string",
               },
               "countryCode": {
@@ -1469,6 +1490,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "array",
         },
         "primaryPhoneCallingCode": {
+          "type": "string",
+        },
+        "primaryPhoneCategory": {
           "type": "string",
         },
         "primaryPhoneCountryCode": {
@@ -1907,6 +1931,15 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
                 ],
                 "type": "string",
               },
+              "categories": {
+                "enum": [
+                  "AscNullsFirst",
+                  "AscNullsLast",
+                  "DescNullsFirst",
+                  "DescNullsLast",
+                ],
+                "type": "string",
+              },
               "primaryEmail": {
                 "enum": [
                   "AscNullsFirst",
@@ -1932,6 +1965,15 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
                 "type": "string",
               },
               "primaryPhoneCallingCode": {
+                "enum": [
+                  "AscNullsFirst",
+                  "AscNullsLast",
+                  "DescNullsFirst",
+                  "DescNullsLast",
+                ],
+                "type": "string",
+              },
+              "primaryPhoneCategory": {
                 "enum": [
                   "AscNullsFirst",
                   "AscNullsLast",
@@ -2039,7 +2081,7 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "description": "Conditions keyed by field name, each holding exactly one operator: { <field>: { eq | neq | in | gt | gte | lt | lte | like | ilike | startsWith | endsWith | is: "NULL" | "NOT_NULL" } }. Composite fields take their sub-field: { name: { firstName: { ilike: "%ada%" } } }, { emails: { primaryEmail: { eq: "a@b.com" } } }, { amount: { amountMicros: { gt: 1000000 } } }. Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. Multi-select and array fields use containsAny, containsIlike or isEmptyArray. Combine with { and: [...] }, { or: [...] }, { not: {...} }. Deleted records are excluded unless the filter includes deletedAt: { deletedAt: { is: "NOT_NULL" } } lists them. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
     },
     "groupBy": {
-      "description": "Fields to group by (max 2). Each entry must be an object with exactly one field key. At most one entry can use unnest. A record with several values is counted in each group, so totals can exceed the record count. Examples: {"status": true}, {"companyId": true}, {"createdAt": {"granularity": "MONTH", "timeZone": "UTC"}}. Available: age, averageCostOfKibblePerMonth.amountMicros, averageCostOfKibblePerMonth.currencyCode, bio, birthday (date), comments, createdAt (date), createdBy.source, createdBy.workspaceMemberId, createdBy.name, interestingFacts (multi-value, {"interestingFacts": {"unnest": true}} counts each value), isGoodWithKids, location.addressStreet1, location.addressStreet2, location.addressCity, location.addressPostcode, location.addressState, location.addressCountry, location.addressLat, location.addressLng, makesOwnerThinkOf.firstName, makesOwnerThinkOf.lastName, name, pictures.primaryLinkLabel, pictures.primaryLinkUrl, polymorphicOwnerRocketId, polymorphicOwnerSurveyResultId, soundSwag, species, traits (multi-value, {"traits": {"unnest": true}} counts each value), updatedAt (date), updatedBy.source, updatedBy.workspaceMemberId, updatedBy.name, vetEmail.primaryEmail, vetPhone.primaryPhoneNumber, vetPhone.primaryPhoneCountryCode, vetPhone.primaryPhoneCallingCode.",
+      "description": "Fields to group by (max 2). Each entry must be an object with exactly one field key. At most one entry can use unnest. A record with several values is counted in each group, so totals can exceed the record count. Examples: {"status": true}, {"companyId": true}, {"createdAt": {"granularity": "MONTH", "timeZone": "UTC"}}. Available: age, averageCostOfKibblePerMonth.amountMicros, averageCostOfKibblePerMonth.currencyCode, bio, birthday (date), comments, createdAt (date), createdBy.source, createdBy.workspaceMemberId, createdBy.name, interestingFacts (multi-value, {"interestingFacts": {"unnest": true}} counts each value), isGoodWithKids, location.addressStreet1, location.addressStreet2, location.addressCity, location.addressPostcode, location.addressState, location.addressCountry, location.addressLat, location.addressLng, makesOwnerThinkOf.firstName, makesOwnerThinkOf.lastName, name, pictures.primaryLinkLabel, pictures.primaryLinkUrl, polymorphicOwnerRocketId, polymorphicOwnerSurveyResultId, soundSwag, species, traits (multi-value, {"traits": {"unnest": true}} counts each value), updatedAt (date), updatedBy.source, updatedBy.workspaceMemberId, updatedBy.name, vetEmail.primaryEmail, vetPhone.primaryPhoneNumber, vetPhone.primaryPhoneCountryCode, vetPhone.primaryPhoneCallingCode, vetPhone.primaryPhoneCategory.",
       "items": {
         "anyOf": [
           {
@@ -2873,6 +2915,28 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
                 },
                 "required": [
                   "primaryPhoneCallingCode",
+                ],
+                "type": "object",
+              },
+            },
+            "required": [
+              "vetPhone",
+            ],
+            "type": "object",
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "vetPhone": {
+                "additionalProperties": false,
+                "properties": {
+                  "primaryPhoneCategory": {
+                    "const": true,
+                    "type": "boolean",
+                  },
+                },
+                "required": [
+                  "primaryPhoneCategory",
                 ],
                 "type": "object",
               },
@@ -4673,6 +4737,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               },
               "type": "array",
             },
+            "categories": {
+              "additionalProperties": {
+                "type": "string",
+              },
+              "type": "object",
+            },
             "primaryEmail": {
               "format": "email",
               "type": "string",
@@ -4686,6 +4756,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "items": {
                 "properties": {
                   "callingCode": {
+                    "type": "string",
+                  },
+                  "category": {
                     "type": "string",
                   },
                   "countryCode": {
@@ -4703,6 +4776,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "array",
             },
             "primaryPhoneCallingCode": {
+              "type": "string",
+            },
+            "primaryPhoneCategory": {
               "type": "string",
             },
             "primaryPhoneCountryCode": {
@@ -4921,6 +4997,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           },
           "type": "array",
         },
+        "categories": {
+          "additionalProperties": {
+            "type": "string",
+          },
+          "type": "object",
+        },
         "primaryEmail": {
           "format": "email",
           "type": "string",
@@ -4934,6 +5016,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "items": {
             "properties": {
               "callingCode": {
+                "type": "string",
+              },
+              "category": {
                 "type": "string",
               },
               "countryCode": {
@@ -4951,6 +5036,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "array",
         },
         "primaryPhoneCallingCode": {
+          "type": "string",
+        },
+        "primaryPhoneCategory": {
           "type": "string",
         },
         "primaryPhoneCountryCode": {
@@ -5161,6 +5249,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
                 },
                 "type": "array",
               },
+              "categories": {
+                "additionalProperties": {
+                  "type": "string",
+                },
+                "type": "object",
+              },
               "primaryEmail": {
                 "format": "email",
                 "type": "string",
@@ -5174,6 +5268,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
                 "items": {
                   "properties": {
                     "callingCode": {
+                      "type": "string",
+                    },
+                    "category": {
                       "type": "string",
                     },
                     "countryCode": {
@@ -5191,6 +5288,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
                 "type": "array",
               },
               "primaryPhoneCallingCode": {
+                "type": "string",
+              },
+              "primaryPhoneCategory": {
                 "type": "string",
               },
               "primaryPhoneCountryCode": {

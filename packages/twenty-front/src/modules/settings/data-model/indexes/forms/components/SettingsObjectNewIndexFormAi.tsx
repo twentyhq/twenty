@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
@@ -5,8 +6,12 @@ import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
-import { buildIndexSettingsFormAiIntegration } from '@/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration';
+import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
+import { SETTINGS_OBJECT_INDEX_FORM_DEFINITION } from '@/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition';
+import { type SettingsObjectIndexForm } from '@/settings/data-model/indexes/forms/types/SettingsObjectIndexForm';
+import { getIndexSettingsFormAiContext } from '@/settings/data-model/indexes/forms/utils/getIndexSettingsFormAiContext';
 import { type SettingsObjectNewIndexFormValues } from '@/settings/data-model/indexes/forms/validation-schemas/settingsObjectNewIndexFormSchema';
+import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
 
 type SettingsObjectNewIndexFormAiProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -19,6 +24,7 @@ export const SettingsObjectNewIndexFormAi = ({
   indexableFields,
   hasReachedCustomIndexLimit,
 }: SettingsObjectNewIndexFormAiProps) => {
+  const { t } = useLingui();
   const { control, getValues, setValue } =
     useFormContext<SettingsObjectNewIndexFormValues>();
   useWatch({ control });
@@ -33,10 +39,11 @@ export const SettingsObjectNewIndexFormAi = ({
 
   return (
     <SettingsFormAi
-      integration={buildIndexSettingsFormAiIntegration({
-        objectMetadataItem,
-        indexableFields,
-        values: getValues(),
+      integration={buildSettingsFormAiIntegration<SettingsObjectIndexForm>({
+        definition: SETTINGS_OBJECT_INDEX_FORM_DEFINITION,
+        form: { values: getValues(), indexableFields },
+        formType: SettingsFormAiFormType.INDEX,
+        examplePrompt: t`Which query should be faster?`,
         validationErrors: hasReachedCustomIndexLimit
           ? [
               {
@@ -47,6 +54,10 @@ export const SettingsObjectNewIndexFormAi = ({
               },
             ]
           : [],
+        context: getIndexSettingsFormAiContext({
+          objectMetadataItem,
+          indexableFields,
+        }),
         onUpdate: handleUpdate,
       })}
     />

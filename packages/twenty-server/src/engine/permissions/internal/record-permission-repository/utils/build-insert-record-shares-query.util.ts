@@ -1,7 +1,7 @@
 /* @license Enterprise */
 
 import { type RecordPermissionQuery } from 'src/engine/permissions/internal/record-permission-repository/types/record-permission-query.type';
-import { type RecordShareInput } from 'src/engine/permissions/record-share/types/record-share-input.type';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 
 export const buildInsertRecordSharesQuery = ({
   recordShareTableExpression,

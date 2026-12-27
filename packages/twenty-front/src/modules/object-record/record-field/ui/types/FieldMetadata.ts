@@ -5,6 +5,8 @@ import { type CurrencyCode } from 'twenty-shared/constants';
 import {
   ConnectedAccountProvider,
   type AllowedAddressSubField,
+  type AvatarMetadata,
+  type FieldMetadataCategoriesSettings,
   type FieldMetadataMultiItemSettings,
   type FileCategory,
 } from 'twenty-shared/types';
@@ -103,13 +105,20 @@ export type FieldFullNameMetadata = BaseFieldMetadata & {
   settings?: null;
 };
 
+export type FieldAvatarMetadata = BaseFieldMetadata & {
+  settings?: FieldMetadataMultiItemSettings | null;
+};
+
 export type FieldEmailMetadata = BaseFieldMetadata & {
   placeHolder: string;
   settings?: null;
 };
 
+export type FieldCategoriesMetadataSettings = FieldMetadataMultiItemSettings &
+  FieldMetadataCategoriesSettings;
+
 export type FieldEmailsMetadata = BaseFieldMetadata & {
-  settings?: FieldMetadataMultiItemSettings | null;
+  settings?: FieldCategoriesMetadataSettings | null;
 };
 
 export type FieldPhoneMetadata = BaseFieldMetadata & {
@@ -198,7 +207,7 @@ export type FieldArrayMetadata = BaseFieldMetadata & {
 };
 
 export type FieldPhonesMetadata = BaseFieldMetadata & {
-  settings?: FieldMetadataMultiItemSettings | null;
+  settings?: FieldCategoriesMetadataSettings | null;
 };
 
 export type FieldTsVectorMetadata = BaseFieldMetadata & {
@@ -210,6 +219,7 @@ export type FieldFilesMetadata = BaseFieldMetadata & {
 };
 
 export type FieldMetadata =
+  | FieldAvatarMetadata
   | FieldBooleanMetadata
   | FieldCurrencyMetadata
   | FieldDateTimeMetadata
@@ -247,6 +257,7 @@ export type FieldBooleanValue = boolean;
 export type FieldEmailsValue = {
   primaryEmail: string;
   additionalEmails: string[] | null;
+  categories?: Record<string, string> | null;
 };
 export type FieldLinksValue = {
   primaryLinkLabel: string | null;
@@ -273,6 +284,7 @@ export type FormFieldCurrencyValue = {
   amountMicros: number | string | null;
 };
 export type FieldFullNameValue = { firstName: string; lastName: string };
+export type FieldAvatarValue = AvatarMetadata;
 export type FieldAddressValue = {
   addressStreet1: string | null;
   addressStreet2: string | null;
@@ -355,18 +367,21 @@ export type PhoneRecord = {
   number: string;
   callingCode: string;
   countryCode: string;
+  category?: string | null;
 };
 
 export type PhoneRecordNullable = {
   number: string | null;
   callingCode: string | null;
   countryCode: string | null;
+  category?: string | null;
 };
 
 export type FieldPhonesValue = {
   primaryPhoneNumber: string | null;
   primaryPhoneCountryCode: string | null;
   primaryPhoneCallingCode?: string | null;
+  primaryPhoneCategory?: string | null;
   additionalPhones?: PhoneRecordNullable[] | null;
 };
 

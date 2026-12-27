@@ -25,7 +25,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { type RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -173,12 +173,14 @@ describe('Relation filters through an object reached only by shares', () => {
       expectToFail: false,
     });
     await setMemberObjectAccess(true);
-    await getAppProviderByClassName<RecordShareStorageService>(
-      'RecordShareStorageService',
-    ).deleteByRecordIds({
+    await getAppProviderByClassName<RecordShareRepository>(
+      'RecordShareRepository',
+    ).deleteRecordShares({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      objectMetadataId,
-      recordIds: [SHARED_PROJECT_ID, UNSHARED_PROJECT_ID],
+      criteria: {
+        objectMetadataId,
+        recordIds: [SHARED_PROJECT_ID, UNSHARED_PROJECT_ID],
+      },
     });
     await makeGraphqlApiRequest(
       destroyManyOperationFactory({

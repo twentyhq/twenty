@@ -1,0 +1,14 @@
+:root {
+  --christmas-preview-background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffe14d' d='M7 0h2v1h-2zM6 1h4v1h-4zM6 7h1v1h-1zM8 11h1v1h-1zM7 13h1v1h-1z'/%3E%3Cpath fill='%233ddc6b' d='M7 2h2v1h-2zM6 3h4v1h-4zM5 4h3v1h-3zM9 4h2v1h-2zM4 5h8v1h-8zM6 6h4v1h-4zM5 7h1v1h-1zM7 7h4v1h-4zM4 8h5v1h-5zM10 8h2v1h-2zM3 9h2v1h-2zM6 9h7v1h-7zM5 10h6v1h-6zM4 11h4v1h-4zM9 11h3v1h-3zM3 12h1v1h-1zM5 12h6v1h-6zM12 12h1v1h-1zM2 13h5v1h-5zM8 13h6v1h-6z'/%3E%3Cpath fill='%23ff4d5e' d='M8 4h1v1h-1zM5 9h1v1h-1zM11 12h1v1h-1z'/%3E%3Cpath fill='%236fe3ff' d='M9 8h1v1h-1zM4 12h1v1h-1z'/%3E%3Cpath fill='%23b8703a' d='M7 14h2v1h-2zM7 15h2v1h-2z'/%3E%3C/svg%3E")
+      4px 100% / 16px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40' width='48' height='40' shape-rendering='crispEdges'%3E%3Cpath fill='%23434a9c' d='M18 3h1v1h-1zM42 9h1v1h-1zM2 16h1v1h-1z'/%3E%3Cpath fill='%238f9bdc' d='M30 4h1v1h-1zM6 7h1v1h-1zM22 9h1v1h-1zM9 22h1v1h-1zM4 31h1v1h-1z'/%3E%3C/svg%3E")
+      0 0 / 96px 80px,
+    #070824;
+  --christmas-preview-border: #2c3180;
+  --christmas-preview-content-background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 6' width='32' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M0 0h32v1h-32zM0 1h32v1h-32zM0 2h2v1h-2zM3 2h4v1h-4zM8 2h8v1h-8zM18 2h5v1h-5zM24 2h6v1h-6zM0 3h1v1h-1zM4 3h2v1h-2zM10 3h5v1h-5zM19 3h3v1h-3zM25 3h4v1h-4zM11 4h2v1h-2zM26 4h2v1h-2z'/%3E%3Cpath fill='%23dfe6ff' d='M2 2h1v1h-1zM7 2h1v1h-1zM16 2h2v1h-2zM23 2h1v1h-1zM30 2h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM29 3h1v1h-1zM0 4h1v1h-1zM4 4h2v1h-2zM10 4h1v1h-1zM13 4h1v1h-1zM19 4h3v1h-3zM25 4h1v1h-1zM28 4h1v1h-1zM11 5h2v1h-2zM26 5h2v1h-2z'/%3E%3C/svg%3E")
+      0 0 / 32px 6px repeat-x,
+    #14174a;
+  --christmas-preview-content-color: #ffe14d;
+}

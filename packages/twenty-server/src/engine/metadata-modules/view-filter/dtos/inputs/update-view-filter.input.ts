@@ -1,4 +1,4 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, Float, InputType } from '@nestjs/graphql';
 
 import { Type } from 'class-transformer';
 import {
@@ -35,12 +35,12 @@ class UpdateViewFilterInputUpdates {
   @IsOptional()
   @IsUUID()
   @Field(() => UUIDScalarType, { nullable: true })
-  viewFilterGroupId?: string;
+  viewFilterGroupId?: string | null;
 
   @IsOptional()
   @IsNumber()
-  @Field({ nullable: true })
-  positionInViewFilterGroup?: number;
+  @Field(() => Float, { nullable: true })
+  positionInViewFilterGroup?: number | null;
 
   @IsOptional()
   @IsString()

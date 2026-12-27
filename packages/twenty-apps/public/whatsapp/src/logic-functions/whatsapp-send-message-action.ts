@@ -4,6 +4,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { WHATSAPP_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/whatsapp-attachment-deadline-margin-milliseconds.constant';
 import { WHATSAPP_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/whatsapp-connected-account-input-schema-property.constant';
+import { WHATSAPP_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/whatsapp-sender-account-tool-input-schema-property.constant';
 import { WHATSAPP_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/whatsapp-send-message-timeout-seconds.constant';
 import { WHATSAPP_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { downloadWhatsappSendAttachmentsOrThrow } from 'src/logic-functions/utils/download-whatsapp-send-attachments-or-throw.util';
@@ -14,6 +15,7 @@ import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
 
 type WhatsappSendMessageActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   recipientPhoneNumber?: unknown;
   messageText?: unknown;
   attachments?: unknown;
@@ -22,6 +24,7 @@ type WhatsappSendMessageActionInput = {
 export const whatsappSendMessageActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     recipientPhoneNumber,
     messageText,
     attachments,
@@ -45,6 +48,7 @@ export const whatsappSendMessageActionHandler = async (
 
   const { unipileAccountId } = await findWhatsappActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -78,6 +82,7 @@ export default defineLogicFunction({
           description: 'Phone number with country code, e.g. +33612345678.',
         },
         messageText: { type: 'string', description: 'Message text.' },
+        senderAccount: WHATSAPP_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['recipientPhoneNumber', 'messageText'],
     },

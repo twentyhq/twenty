@@ -5,9 +5,11 @@ export type TelegramHistoryImportState = {
   runId: string;
   importPolicy: TelegramImportPolicy;
   conversationLimit: number;
-  status: 'IMPORTING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+  status:
+    'IMPORTING' | 'COMPLETED' | 'PARTIALLY_FAILED' | 'FAILED' | 'CANCELLED';
   importedConversationCount: number;
   processedConversationCount: number;
+  failedConversationCount?: number;
   totalConversationCount?: number;
   startedAt: string;
   listingStartedAt?: string;

@@ -21,7 +21,7 @@ export const generateEmptyFieldValue = ({
       return '';
     }
     case FieldMetadataType.EMAILS: {
-      return { primaryEmail: '', additionalEmails: null };
+      return { primaryEmail: '', additionalEmails: null, categories: null };
     }
     case FieldMetadataType.LINKS: {
       return { primaryLinkUrl: '', primaryLinkLabel: '', secondaryLinks: [] };
@@ -107,7 +107,17 @@ export const generateEmptyFieldValue = ({
         primaryPhoneNumber: '',
         primaryPhoneCountryCode: '',
         primaryPhoneCallingCode: '',
+        primaryPhoneCategory: null,
         additionalPhones: null,
+      };
+    }
+    case FieldMetadataType.AVATAR: {
+      return {
+        iconName: null,
+        iconColor: null,
+        emoji: null,
+        backgroundColor: null,
+        files: null,
       };
     }
     case FieldMetadataType.TS_VECTOR: {

@@ -10,7 +10,6 @@ import { recordStoreFamilyState } from '@/object-record/record-store/states/reco
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { RecordTableComponentInstance } from '@/object-record/record-table/components/RecordTableComponentInstance';
 import { RecordTableCellContext } from '@/object-record/record-table/contexts/RecordTableCellContext';
-import { ChipGeneratorsDecorator } from '~/testing/decorators/ChipGeneratorsDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { getProfilingStory } from '~/testing/profiling/utils/getProfilingStory';
 
@@ -96,7 +95,6 @@ const meta: Meta = {
   title: 'Modules/ObjectRecord/RecordTable/RecordTableCell',
   decorators: [
     MemoryRouterDecorator,
-    ChipGeneratorsDecorator,
     (Story) => {
       const currentRecordFields = useAtomComponentStateValue(
         currentRecordFieldsComponentState,

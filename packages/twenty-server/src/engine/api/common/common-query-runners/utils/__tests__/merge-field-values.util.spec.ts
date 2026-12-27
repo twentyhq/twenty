@@ -90,6 +90,37 @@ describe('mergeFieldValues', () => {
       });
     });
 
+    it('should keep the category of the priority record for a shared email', () => {
+      const result = mergeFieldValues(
+        FieldMetadataType.EMAILS,
+        [
+          {
+            value: {
+              primaryEmail: 'shared@example.com',
+              additionalEmails: null,
+              categories: { 'shared@example.com': 'PERSONAL' },
+            },
+            recordId: 'record1',
+          },
+          {
+            value: {
+              primaryEmail: 'shared@example.com',
+              additionalEmails: null,
+              categories: { 'shared@example.com': 'WORK' },
+            },
+            recordId: PRIORITY_RECORD_ID,
+          },
+        ],
+        PRIORITY_RECORD_ID,
+      );
+
+      expect(result).toEqual({
+        primaryEmail: 'shared@example.com',
+        additionalEmails: null,
+        categories: { 'shared@example.com': 'WORK' },
+      });
+    });
+
     it('should merge phones for PHONES field', () => {
       const phoneRecords = [
         {
@@ -134,6 +165,7 @@ describe('mergeFieldValues', () => {
         primaryPhoneNumber: '+14445556666',
         primaryPhoneCountryCode: 'US',
         primaryPhoneCallingCode: '+1',
+        primaryPhoneCategory: null,
         additionalPhones: [
           {
             number: '+11234567890',
@@ -189,6 +221,38 @@ describe('mergeFieldValues', () => {
           { url: 'https://extra2.com', label: 'Extra 2' },
         ],
       });
+    });
+  });
+
+  describe('avatar field type', () => {
+    it('should keep the other record avatar when the priority avatar holds only colors', () => {
+      const otherRecordAvatar = {
+        iconName: null,
+        iconColor: null,
+        emoji: '🚀',
+        backgroundColor: 'red',
+        files: [],
+      };
+
+      const result = mergeFieldValues(
+        FieldMetadataType.AVATAR,
+        [
+          {
+            value: {
+              iconName: null,
+              iconColor: 'blue',
+              emoji: null,
+              backgroundColor: null,
+              files: [],
+            },
+            recordId: PRIORITY_RECORD_ID,
+          },
+          { value: otherRecordAvatar, recordId: 'record1' },
+        ],
+        PRIORITY_RECORD_ID,
+      );
+
+      expect(result).toEqual(otherRecordAvatar);
     });
   });
 

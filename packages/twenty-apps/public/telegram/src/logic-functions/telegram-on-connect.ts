@@ -7,6 +7,7 @@ import {
   getConnection,
   kv,
   listMessageChannels,
+  updateMessageChannel,
   reportConnectionAuthFailure,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
@@ -22,6 +23,7 @@ import {
   TELEGRAM_CONNECTION_FAILED_REASON,
 } from 'src/constants/telegram-bot-texts';
 import { type TelegramConnectionHookPayload } from 'src/logic-functions/types/telegram-connection-hook-payload.type';
+import { getTelegramUnipileAccountLinkedAt } from 'src/logic-functions/utils/telegram-unipile-account-linked-at-kv.util';
 import { ensureTelegramWebhook } from 'src/logic-functions/utils/ensure-telegram-webhook';
 import { getTelegramBotCredentials } from 'src/logic-functions/utils/get-telegram-bot-credentials';
 import { getTelegramChannelIdentityOrThrow } from 'src/logic-functions/utils/get-telegram-channel-identity-or-throw.util';
@@ -102,7 +104,7 @@ const linkTelegramBot = async ({
 export const telegramOnConnectHandler = async (
   { connectedAccountId }: TelegramConnectionHookPayload,
   context: Pick<LogicFunctionExecutionContext, 'workspaceId'>,
-): Promise<TelegramOnConnectResult> => {
+): Promise<TelegramOnConnectResult | { messageChannelId: null }> => {
   const connection = await getConnection(connectedAccountId);
   const unipileAccountId = connection.externalAccountId;
   const { workspaceMemberId } = connection;
@@ -114,6 +116,13 @@ export const telegramOnConnectHandler = async (
     throw new Error(
       `Telegram connection ${connectedAccountId} has no Unipile account or no workspace member`,
     );
+  }
+
+  // A disconnect clears this record, so a retry queued before it does not resume the archived connection
+  const linkedAt = await getTelegramUnipileAccountLinkedAt(unipileAccountId);
+
+  if (!isNonEmptyString(linkedAt)) {
+    return { messageChannelId: null };
   }
 
   const [existingChannel] = await listMessageChannels({ connectedAccountId });
@@ -133,6 +142,11 @@ export const telegramOnConnectHandler = async (
 
   if (!isDefined(existingChannel)) {
     await storeTelegramDefaultImportPolicy(connectedAccountId);
+  }
+
+  // Disconnecting keeps the channel with sync disabled, so connecting the account again turns it back on
+  if (isDefined(existingChannel) && !existingChannel.isSyncEnabled) {
+    await updateMessageChannel({ id: existingChannel.id, isSyncEnabled: true });
   }
 
   await kv.set(getUnipileAccountClaimKey(unipileAccountId), undefined, {

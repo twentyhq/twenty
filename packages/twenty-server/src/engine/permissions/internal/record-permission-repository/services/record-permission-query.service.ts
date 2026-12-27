@@ -46,6 +46,33 @@ export class RecordPermissionQueryService {
     return rows as TRow[];
   }
 
+  async runInTransaction({
+    workspaceId,
+    work,
+  }: {
+    workspaceId: string;
+    work: (transactionScope: RecordPermissionTransactionScope) => Promise<void>;
+  }): Promise<void> {
+    const afterCommitCallbacks: (() => void | Promise<void>)[] = [];
+
+    try {
+      await this.workspaceQueryExecutorService.runInTransaction((executor) =>
+        work({
+          workspaceId,
+          executeRawQuery: (sql, parameters = []) =>
+            executor.execute({ text: sql, values: parameters }),
+          afterCommit: (callback) => afterCommitCallbacks.push(callback),
+        }),
+      );
+    } catch (error) {
+      throw toPermissionsException(error);
+    }
+
+    for (const afterCommitCallback of afterCommitCallbacks) {
+      await afterCommitCallback();
+    }
+  }
+
   private async executeQuery({
     query,
     transactionScope,

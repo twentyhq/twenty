@@ -129,7 +129,7 @@ Aplicația gestionează valoarea și o poate actualiza din alte controale. Refle
 
 `edge="left"`, `"right"`, `"top"` sau `"bottom"` determină atât axa, cât și direcția fizică de creștere. Mișcarea spre stânga mărește o margine stângă, mișcarea în sus mărește o margine superioară, iar opusul se aplică marginilor din dreapta și de jos. Acest comportament rămâne același în conținutul de la dreapta la stânga. Utilizați fie `edge`, fie `axis` și `direction`.
 
-Cu `edge`, poziționarea are implicit valoarea `"edge"`. Plasați mânerul într-un panou cu `position: 'relative'` pentru a-l poziționa de-a lungul acelei margini. `placement="inline"` îl păstrează în fluxul normal. Utilizați `placement="gap"` între panourile surori și setați lățimea sau înălțimea acestuia prin `style` atunci când aspectul necesită un spațiu. Mânerele pentru spații nu au implicit nicio zonă de prindere vizibilă.
+Cu `edge`, poziționarea are implicit valoarea `"edge"`. Plasați mânerul într-un panou cu `position: 'relative'` pentru a-l poziționa de-a lungul acelei margini. `placement="inline"` îl păstrează în fluxul normal. Utilizați `placement="gap"` între panourile surori și setați lățimea sau înălțimea acestuia prin `style` atunci când aspectul necesită un spațiu. Mânerele pentru spații nu au implicit nicio zonă de prindere vizibilă. Setați `hasGripOnHover` pentru a afișa unul la trecerea cursorului, la focalizarea cu tastatura și în timpul redimensionării.
 
 ```tsx
 import { useId, useState } from 'react';
@@ -197,6 +197,8 @@ Setați `direction="normal"` sau `direction="reverse"` atunci când creșterea d
 `onResizeStart` primește primul candidat limitat după ce indicatorul depășește `dragThreshold`. Pragul este implicit `5` cu `edge` și `0` în caz contrar, măsurat în pixeli fizici. `onResizeEnd` primește `{ cancelled, value }` pentru o glisare începută. Escape, anularea indicatorului, pierderea capturii indicatorului și demontarea anulează gestul fără confirmare; dezactivarea mânerului îl anulează la următorul său eveniment al indicatorului. Anularea apelează `onValueChange` cu valoarea inițială, limitată la limitele curente. `onResizeEnd` primește acea valoare restaurată.
 
 Furnizați `onActivate` pentru a gestiona un clic fără glisare, Enter sau Space. Depășirea pragului împiedică activarea prin clicul ulterior al indicatorului, chiar și atunci când indicatorul revine la poziția sa inițială.
+
+Furnizați `onReset` pentru a restabili dimensiunea implicită la un dublu clic, Delete sau Backspace. Un dublu clic care încheie o glisare nu resetează. Un mâner necontrolat revine, de asemenea, la `defaultValue`.
 
 Gestionarele native rulează înaintea interacțiunii mânerului. Apelarea `preventDefault()` în `onPointerDown` sau `onKeyDown` omite acea interacțiune. Prevenirea `onPointerMove` omite doar acea actualizare și menține gestul activ. Prevenirea `onPointerUp` anulează tragerea, restabilește valoarea limitată inițială și omite `onValueCommitted`. Anularea indicatorului și pierderea capturării încheie în continuare gestul.
 

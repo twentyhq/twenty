@@ -7,6 +7,7 @@ export const CHIP_LINK_PROP_DESCRIPTIONS = {
   children:
     'Visible label, also the accessible name. An empty or missing label renders nothing.',
   color: 'Chip text color.',
+  startElement: 'Content before the label, such as an icon.',
   dir: 'Direction of the chip and its label. Use ltr for phone numbers and other values that must not be mirrored.',
   onClick:
     'Called on click after propagation stops, so surrounding rows and cells do not also react. Call preventDefault to handle the destination yourself.',

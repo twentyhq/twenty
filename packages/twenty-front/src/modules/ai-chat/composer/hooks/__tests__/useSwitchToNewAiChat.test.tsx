@@ -34,18 +34,37 @@ const setUpStore = () => {
 const switchWith = ({
   store,
   directMessageWorkspaceMemberIds,
+  inboxChannelId,
+  shouldOpenInFullPage,
+  shouldKeepInboxChannelInSidePanel,
+  openNewAiChatInSplitView,
 }: {
   store: ReturnType<typeof createStore>;
   directMessageWorkspaceMemberIds?: string[];
+  inboxChannelId?: string;
+  shouldOpenInFullPage?: boolean;
+  shouldKeepInboxChannelInSidePanel?: boolean;
+  openNewAiChatInSplitView?: () => boolean;
 }) => {
-  const { result } = renderHook(() => useSwitchToNewAiChat(), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <Provider store={store}>{children}</Provider>
-    ),
-  });
+  const { result } = renderHook(
+    () =>
+      useSwitchToNewAiChat({
+        shouldOpenInFullPage,
+        shouldKeepInboxChannelInSidePanel,
+        openNewAiChatInSplitView,
+      }),
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <Provider store={store}>{children}</Provider>
+      ),
+    },
+  );
 
   act(() => {
-    result.current.switchToNewAiChat({ directMessageWorkspaceMemberIds });
+    result.current.switchToNewAiChat({
+      directMessageWorkspaceMemberIds,
+      inboxChannelId,
+    });
   });
 
   return {
@@ -69,6 +88,45 @@ describe('useSwitchToNewAiChat', () => {
   beforeEach(() => {
     mockOpenAiChatThread.mockClear();
   });
+
+  it('leaves the full page alone once the draft opened in split view', () => {
+    const { isComposerFocused } = switchWith({
+      store: setUpStore(),
+      shouldOpenInFullPage: true,
+      openNewAiChatInSplitView: () => true,
+    });
+
+    expect(mockOpenAiChatThread).not.toHaveBeenCalled();
+    expect(isComposerFocused).toBe(true);
+  });
+
+  it('keeps the side panel draft out of split view', () => {
+    const openNewAiChatInSplitView = jest.fn(() => true);
+
+    switchWith({ store: setUpStore(), openNewAiChatInSplitView });
+
+    expect(openNewAiChatInSplitView).not.toHaveBeenCalled();
+    expect(mockOpenAiChatThread).toHaveBeenCalledWith({
+      threadId: NEW_THREAD_ID,
+      shouldOpenInFullPage: false,
+    });
+  });
+
+  it.each([
+    { shouldKeepInboxChannelInSidePanel: true, channelId: 'viewed-channel' },
+    { shouldKeepInboxChannelInSidePanel: false, channelId: null },
+  ])(
+    'addresses a side panel draft to the viewed channel only when asked to keep it',
+    ({ shouldKeepInboxChannelInSidePanel, channelId }) => {
+      const { recipients } = switchWith({
+        store: setUpStore(),
+        inboxChannelId: 'viewed-channel',
+        shouldKeepInboxChannelInSidePanel,
+      });
+
+      expect(recipients.channelId).toBe(channelId);
+    },
+  );
 
   it('opens an empty direct message draft with the To field focused', () => {
     const { recipients, isRecipientFieldFocused, isComposerFocused } =

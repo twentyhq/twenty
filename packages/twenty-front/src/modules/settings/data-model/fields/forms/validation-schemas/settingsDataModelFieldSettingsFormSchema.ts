@@ -15,6 +15,7 @@ import {
   settingsDataModelFieldSelectFormSchema,
 } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm';
 import { mergeSettingsSchemas } from '@/settings/data-model/fields/forms/utils/mergeSettingsSchema';
+import { settingsDataModelFieldCategoriesSchema } from '@/settings/data-model/fields/forms/utils/settingsDataModelFieldCategoriesSchema';
 import { settingsDataModelFieldLinksVariantSchema } from '@/settings/data-model/fields/forms/utils/settingsDataModelFieldLinksVariantSchema';
 import { settingsDataModelFieldMaxValuesSchema } from '@/settings/data-model/fields/forms/utils/settingsDataModelFieldMaxValuesSchema';
 import { settingsDataModelFieldOnClickActionSchema } from '@/settings/data-model/fields/forms/utils/settingsDataModelFieldOnClickActionSchema';
@@ -87,6 +88,7 @@ const emailsFieldFormSchema = z
     mergeSettingsSchemas(
       settingsDataModelFieldMaxValuesSchema,
       settingsDataModelFieldOnClickActionSchema,
+      settingsDataModelFieldCategoriesSchema,
     ),
   )
   .extend(isUniqueFieldFormSchema.shape);

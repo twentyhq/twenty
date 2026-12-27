@@ -5,6 +5,7 @@ export enum StandardObjectNamePlural {
   Company = 'companies',
   Dashboard = 'dashboards',
   TimelineActivity = 'timelineActivities',
+  InboxThread = 'inboxThreads',
   Message = 'messages',
   MessageParticipant = 'messageParticipants',
   MessageThread = 'messageThreads',

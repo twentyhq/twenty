@@ -14,6 +14,7 @@ export const ChipLink = ({
   href,
   children,
   color = 'primary',
+  startElement,
   dir = 'auto',
   onClick,
   className,
@@ -40,6 +41,7 @@ export const ChipLink = ({
         color={color}
         dir={dir}
         clickable
+        startElement={startElement}
         className={clsx(styles.chipLink, className)}
         style={style}
         render={(chipProps) => (

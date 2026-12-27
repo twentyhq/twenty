@@ -2,7 +2,7 @@ import { ViewFilterOperandDeprecated } from '@/types';
 import { z } from 'zod';
 import { ViewFilterOperand } from '../../types/ViewFilterOperand';
 
-export const stepFilterSchema = z.object({
+export const stepFilterSchema = z.strictObject({
   id: z.string(),
   type: z
     .string()

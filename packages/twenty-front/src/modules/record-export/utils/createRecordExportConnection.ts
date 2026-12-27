@@ -67,9 +67,9 @@ export const createRecordExportConnection = () => {
               }
               onProgress?.(recordExport.progress);
               if (isDefined(recordExport.downloadPath)) {
+                // No download attribute: WebKit then sends no Sec-Fetch-Mode, so the session cookie is refused.
                 const link = document.createElement('a');
                 link.href = `${serverBaseUrl}${recordExport.downloadPath}`;
-                link.download = recordExport.filename;
                 document.body.appendChild(link);
                 link.click();
                 link.remove();

@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   kvSet: vi.fn(),
   getUnipileUser: vi.fn(),
   getUnipileChat: vi.fn(),
+  getUnipileMessageIfExists: vi.fn(),
   downloadUnipileMessageAttachment: vi.fn(),
   query: vi.fn(),
   mutation: vi.fn(),
@@ -55,6 +56,10 @@ vi.mock('src/unipile/utils/get-unipile-chat.util', () => ({
   getUnipileChat: mocks.getUnipileChat,
 }));
 
+vi.mock('src/unipile/utils/get-unipile-message-if-exists.util', () => ({
+  getUnipileMessageIfExists: mocks.getUnipileMessageIfExists,
+}));
+
 vi.mock('src/unipile/utils/download-unipile-message-attachment.util', () => ({
   downloadUnipileMessageAttachment: mocks.downloadUnipileMessageAttachment,
 }));
@@ -76,7 +81,7 @@ const DAPHNE = {
 const buildMessageEvent = (
   payload: Pick<UnipileMessage, 'sender_id' | 'is_sender'> &
     Partial<UnipileMessage>,
-): UnipileWebhookEvent => ({
+): Extract<UnipileWebhookEvent, { type: 'message.new' }> => ({
   id: 'evt_1',
   created_at: '2026-10-29T07:44:08.382Z',
   account_id: 'acc_1',
@@ -93,6 +98,18 @@ const buildMessageEvent = (
     ...payload,
   },
 });
+
+const buildMessageUpdateEvent = (
+  payload: Parameters<typeof buildMessageEvent>[0],
+): UnipileWebhookEvent => ({
+  ...buildMessageEvent(payload),
+  type: 'message.update',
+});
+
+const MESSAGE_DELETE_EVENT: UnipileWebhookEvent = {
+  ...buildMessageEvent({ sender_id: DAPHNE.id, is_sender: false }),
+  type: 'message.delete',
+};
 
 const EVENT_ENVELOPE = {
   id: 'evt_1',
@@ -198,10 +215,188 @@ describe('linkedinHandleWebhookEventHandler', () => {
     });
   });
 
-  it('stores the image of a received message as a message attachment', async () => {
-    mocks.downloadUnipileMessageAttachment.mockResolvedValue(
-      Buffer.from('png'),
+  it('ingests the new text of an edited message, flagged as edited', async () => {
+    mocks.getUnipileMessageIfExists.mockResolvedValue({
+      text: 'Hello, see you at 3pm',
+      is_deleted: false,
+      is_edited: true,
+    });
+
+    await expect(
+      linkedinHandleWebhookEventHandler(
+        buildMessageUpdateEvent({
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+          text: 'Hello, see you at 3pm',
+          is_edited: true,
+        }),
+      ),
+    ).resolves.toEqual({ handled: true });
+
+    expect(mocks.ingestMessages).toHaveBeenCalledExactlyOnceWith({
+      messageChannelId: 'channel-id',
+      messages: [
+        expect.objectContaining({
+          externalId: 'message-1',
+          text: 'Hello, see you at 3pm',
+          isEdited: true,
+        }),
+      ],
+    });
+    expect(mocks.getUnipileMessageIfExists).toHaveBeenCalledExactlyOnceWith({
+      accountId: 'acc_1',
+      chatId: 'chat-1',
+      messageId: 'message-1',
+      deadlineAtMs: expect.any(Number),
+    });
+  });
+
+  it('keeps the latest text when an older edit is handled after a newer one', async () => {
+    const buildEdit = (text: string) =>
+      buildMessageUpdateEvent({
+        sender_id: DAPHNE.id,
+        sender: DAPHNE,
+        is_sender: false,
+        text,
+        is_edited: true,
+      });
+    const currentMessage = (text: string) => ({
+      text,
+      is_deleted: false,
+      is_edited: true,
+    });
+
+    mocks.getUnipileMessageIfExists
+      .mockResolvedValueOnce(currentMessage('Hello, see you at 3pm'))
+      .mockResolvedValueOnce(currentMessage('Hello, see you at 4pm'))
+      .mockResolvedValueOnce(currentMessage('Hello, see you at 4pm'));
+
+    await linkedinHandleWebhookEventHandler(buildEdit('Hello, see you at 3pm'));
+    await linkedinHandleWebhookEventHandler(buildEdit('Hello, see you at 4pm'));
+    await linkedinHandleWebhookEventHandler(buildEdit('Hello, see you at 3pm'));
+
+    expect(mocks.ingestMessages).toHaveBeenLastCalledWith({
+      messageChannelId: 'channel-id',
+      messages: [
+        expect.objectContaining({
+          externalId: 'message-1',
+          text: 'Hello, see you at 4pm',
+          isEdited: true,
+        }),
+      ],
+    });
+  });
+
+  it('soft-deletes a deleted message', async () => {
+    mocks.query.mockResolvedValue({
+      messageChannelMessageAssociations: {
+        edges: [{ node: { messageId: 'message-id' } }],
+      },
+    });
+
+    await expect(
+      linkedinHandleWebhookEventHandler(MESSAGE_DELETE_EVENT),
+    ).resolves.toEqual({ handled: true });
+
+    expect(mocks.query).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        messageChannelMessageAssociations: expect.objectContaining({
+          __args: {
+            filter: {
+              messageChannelId: { eq: 'channel-id' },
+              messageExternalId: { eq: 'message-1' },
+            },
+          },
+        }),
+      }),
     );
+    expect(mocks.mutation).toHaveBeenCalledExactlyOnceWith({
+      deleteMessages: {
+        __args: { filter: { id: { in: ['message-id'] } } },
+        id: true,
+      },
+    });
+    expect(mocks.ingestMessages).not.toHaveBeenCalled();
+  });
+
+  it('skips a deleted message that is not in Twenty', async () => {
+    mocks.query.mockResolvedValue({
+      messageChannelMessageAssociations: { edges: [] },
+    });
+
+    await expect(
+      linkedinHandleWebhookEventHandler(MESSAGE_DELETE_EVENT),
+    ).resolves.toEqual({ handled: false, reason: 'Message is not in Twenty' });
+
+    expect(mocks.mutation).not.toHaveBeenCalled();
+  });
+
+  it('skips an edit of a message that no longer exists', async () => {
+    mocks.getUnipileMessageIfExists.mockResolvedValue(undefined);
+
+    await expect(
+      linkedinHandleWebhookEventHandler(
+        buildMessageUpdateEvent({
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+          is_edited: true,
+        }),
+      ),
+    ).resolves.toEqual({ handled: false, reason: 'Message no longer exists' });
+
+    expect(mocks.ingestMessages).not.toHaveBeenCalled();
+  });
+
+  it('ignores an update that is not an edit, without reading the chat', async () => {
+    await expect(
+      linkedinHandleWebhookEventHandler(
+        buildMessageUpdateEvent({
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+        }),
+      ),
+    ).resolves.toEqual({ handled: false, reason: 'Message was not edited' });
+
+    expect(mocks.getUnipileMessageIfExists).not.toHaveBeenCalled();
+    expect(mocks.getUnipileChat).not.toHaveBeenCalled();
+    expect(mocks.ingestMessages).not.toHaveBeenCalled();
+  });
+
+  it('does not emit Message Received for an edited message', async () => {
+    mocks.getUnipileMessageIfExists.mockResolvedValue({
+      text: 'Hello',
+      is_deleted: false,
+      is_edited: true,
+    });
+    mocks.ingestMessages.mockResolvedValue([
+      {
+        externalId: 'message-1',
+        messageId: 'message-id',
+        messageThreadId: 'thread-id',
+        hasAttachments: false,
+      },
+    ]);
+
+    await linkedinHandleWebhookEventHandler(
+      buildMessageUpdateEvent({
+        sender_id: DAPHNE.id,
+        sender: DAPHNE,
+        is_sender: false,
+        is_edited: true,
+      }),
+    );
+
+    expect(mocks.emitEvent).not.toHaveBeenCalled();
+  });
+
+  it('stores the image of a received message as a message attachment', async () => {
+    mocks.downloadUnipileMessageAttachment.mockResolvedValue({
+      content: Buffer.from('png'),
+      rateLimit: { limit: 100, remaining: 1, resetAtMs: Date.now() + 1_000 },
+    });
     mocks.ingestMessages.mockResolvedValue([
       {
         externalId: 'message-1',

@@ -27,7 +27,7 @@ export const computeDraftValueFromFieldValue = <FieldValue>({
 }: computeDraftValueFromFieldValueParams<FieldValue>): FieldInputDraftValue<FieldValue> => {
   // Todo: implement type guards at runtime here
   // The idea is that fieldValue type is more restricted
-  // than the intputDraftValue type as string can be typed anywhere
+  // than the inputDraftValue type as string can be typed anywhere
 
   if (isFieldCurrency(fieldDefinition)) {
     if (

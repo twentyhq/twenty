@@ -97,6 +97,23 @@
     "twenty/graphql-field-resolvers-should-declare-access": "error",
     "twenty/application-target-guards": "error",
     "twenty/upgrade-command-filename": "error",
+    "twenty/module-import-direction": [
+      "error",
+      {
+        "directions": [
+          {
+            "sourcePath": "/twenty-server/src/",
+            "forbiddenImportPrefixes": ["src/engine/permissions/internal/"],
+            "ignoredSourcePaths": [
+              "/src/engine/permissions/",
+              "/src/database/commands/upgrade-version-command/",
+              "/__tests__/"
+            ],
+            "reason": "it is private to the permissions module. Use one of its public services, or move the file out of internal/ if other modules really need it."
+          }
+        ]
+      }
+    ],
     "twenty/no-runtime-import-from-upgrade-command": "error",
     "twenty/no-data-mutation-in-fast-instance-command": "error",
     "twenty/no-unscoped-catalog-query": "error",

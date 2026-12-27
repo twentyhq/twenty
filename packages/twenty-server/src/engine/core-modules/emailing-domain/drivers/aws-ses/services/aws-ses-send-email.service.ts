@@ -74,6 +74,7 @@ export class AwsSesSendEmailService {
                     RawContent: attachment.content,
                     ContentType: attachment.contentType,
                     ContentDisposition: 'ATTACHMENT',
+                    ContentTransferEncoding: 'BASE64',
                   }))
                 : undefined,
             },

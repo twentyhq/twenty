@@ -4,14 +4,14 @@ import firefliesDailyHealerLogicFunction from 'src/logic-functions/fireflies-dai
 import { LOGIC_FUNCTION_EXECUTION_CONTEXT } from 'src/logic-functions/__tests__/logic-function-execution-context.test-support';
 
 const fetchMock = vi.fn();
-const enqueueJobMock = vi.hoisted(() => vi.fn());
+const enqueueJobsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class {},
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
-  enqueueJob: enqueueJobMock,
+  enqueueJobs: enqueueJobsMock,
 }));
 
 describe('firefliesDailyHealerLogicFunction', () => {
@@ -22,7 +22,7 @@ describe('firefliesDailyHealerLogicFunction', () => {
     fetchMock.mockImplementation(
       async () => new Response('invalid request', { status: 400 }),
     );
-    enqueueJobMock.mockResolvedValue({ enqueued: true });
+    enqueueJobsMock.mockResolvedValue({ enqueued: true });
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
   });
 

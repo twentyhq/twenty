@@ -4,15 +4,15 @@ import { CORE_AGENT_RECORD_ACCESS_LEVELS } from '@/object-core/agents/constants/
 import { type CoreAgentRecordAccessLevel } from '@/object-core/agents/types/CoreAgentRecordAccessLevel';
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleManifest } from 'twenty-shared/application';
 
 export const getCoreAgentRecordAccessLevels = ({
   role,
-  objectMetadataId,
+  objectUniversalIdentifier,
   disabledOperations,
 }: {
-  role: RoleWithPartialMembers | undefined;
-  objectMetadataId?: string;
+  role: RoleManifest | undefined;
+  objectUniversalIdentifier?: string;
   disabledOperations?: SettingsRoleObjectPermissionKey[];
 }): CoreAgentRecordAccessLevel[] => {
   if (!isDefined(role)) {
@@ -21,7 +21,7 @@ export const getCoreAgentRecordAccessLevels = ({
 
   const operations = getObjectOperations({
     role,
-    objectMetadataId,
+    objectUniversalIdentifier,
     disabledOperations,
   });
 

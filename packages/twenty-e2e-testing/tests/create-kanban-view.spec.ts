@@ -17,16 +17,19 @@ test.describe.serial('Create Kanban View', () => {
     await page
       .getByRole('button', { name: 'Option 1' })
       .getByRole('textbox')
+      .first()
       .fill('Food');
     await page.getByRole('button', { name: 'Add option' }).click();
     await page
       .getByRole('button', { name: 'Option 2' })
       .getByRole('textbox')
+      .first()
       .fill('Tech');
     await page.getByRole('button', { name: 'Add option' }).click();
     await page
       .getByRole('button', { name: 'Option 3' })
       .getByRole('textbox')
+      .first()
       .fill('Travel');
     await page.getByRole('button', { name: 'Save' }).click();
     await page.waitForURL('**/objects/opportunities');

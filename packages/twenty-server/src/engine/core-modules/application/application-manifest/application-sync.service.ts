@@ -211,6 +211,7 @@ export class ApplicationSyncService {
       availablePackages: {},
       billing: manifest.application.billing ?? {},
       acceptedBillingPrices: null,
+      acceptedBillingOperationAmounts: null,
       grantedCapabilities: toApplicationCapabilities(
         manifest.application.requestedCapabilities,
       ),

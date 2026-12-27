@@ -6,6 +6,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/ingest-messages-max-batch-size.constant';
+import { type WhatsappAttachmentDownloadBudget } from 'src/logic-functions/types/whatsapp-attachment-download-budget.type';
 import { type WhatsappCounterpart } from 'src/logic-functions/types/whatsapp-counterpart.type';
 import { type WhatsappIngestResult } from 'src/logic-functions/types/whatsapp-ingest-result.type';
 import { type WhatsappIngestedMessage } from 'src/logic-functions/types/whatsapp-ingested-message.type';
@@ -19,6 +20,7 @@ import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 export const ingestWhatsappChatMessages = async ({
   unipileAccountId,
   attachmentDeadlineAtMs,
+  attachmentDownloadBudget,
   channel,
   chat,
   counterparts,
@@ -27,6 +29,7 @@ export const ingestWhatsappChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
+  attachmentDownloadBudget?: WhatsappAttachmentDownloadBudget;
   channel: Pick<AppMessageChannel, 'id' | 'handle'>;
   chat: UnipileChat;
   counterparts: WhatsappCounterpart[];
@@ -87,6 +90,7 @@ export const ingestWhatsappChatMessages = async ({
       .map(({ message }) => message)
       .filter((message) => messageExternalIdsToAttach.has(message.id)),
     deadlineAtMs: attachmentDeadlineAtMs,
+    downloadBudget: attachmentDownloadBudget,
     onMessageAttachments: async ({ messageExternalId, attachments }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,

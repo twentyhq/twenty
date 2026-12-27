@@ -38,13 +38,18 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
-import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
+import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/user/utils/find-workspace-member-ids-with-permission-flags.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+type ThreadReplyFields = Pick<
+  InboxThreadWorkspaceEntity,
+  | 'conversationType'
+  | 'directMessageFirstWorkspaceMemberId'
+  | 'directMessageSecondWorkspaceMemberId'
+>;
 
 @Injectable()
 export class InboxSharingService {
@@ -55,7 +60,6 @@ export class InboxSharingService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
     private readonly settingPermissionsService: SettingPermissionsService,
-    private readonly rolePermissionsService: RolePermissionsService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly threadAccessService: InboxThreadAccessService,
     @InjectWorkspaceScopedRepository(InboxChannelEntity)
@@ -182,7 +186,20 @@ export class InboxSharingService {
     return thread;
   }
 
-  async getCallerWritableThreadsOrThrow({
+  async getCallerWritableThreadsOrThrow(args: {
+    authContext: AgentInboxCallerAuthContext;
+    threadIds: string[];
+  }): Promise<InboxThreadWorkspaceEntity[]> {
+    const threads = await this.findCallerWritableThreads(args);
+
+    if (threads.length !== new Set(args.threadIds).size) {
+      throwInboxThreadNotFound();
+    }
+
+    return threads;
+  }
+
+  async findCallerWritableThreads({
     authContext,
     threadIds,
   }: {
@@ -211,10 +228,6 @@ export class InboxSharingService {
         : new Set<string>(),
     ]);
 
-    if (threads.length !== uniqueThreadIds.length) {
-      throwInboxThreadNotFound();
-    }
-
     const threadIdsToCheck = uniqueThreadIds.filter(
       (threadId) => !applicationParticipantThreadIds.has(threadId),
     );
@@ -233,11 +246,10 @@ export class InboxSharingService {
         authContext,
       );
 
-    if (grantedThreadIds.size !== threadIdsToCheck.length) {
-      throwInboxThreadNotFound();
-    }
-
-    return threads;
+    return threads.filter(
+      ({ id }) =>
+        applicationParticipantThreadIds.has(id) || grantedThreadIds.has(id),
+    );
   }
 
   private async findThreadOrThrow({
@@ -388,6 +400,10 @@ export class InboxSharingService {
       return throwInboxThreadNotFound();
     }
 
+    return this.getDirectMessageMemberIds(thread);
+  }
+
+  private getDirectMessageMemberIds(thread: ThreadReplyFields) {
     if (
       thread.conversationType !== InboxThreadConversationType.DIRECT_MESSAGE
     ) {
@@ -398,6 +414,31 @@ export class InboxSharingService {
       thread.directMessageFirstWorkspaceMemberId,
       thread.directMessageSecondWorkspaceMemberId,
     ];
+  }
+
+  async findThreadsMemberCanReplyTo<TThread extends ThreadReplyFields>({
+    workspaceId,
+    memberId,
+    threads,
+  }: {
+    workspaceId: string;
+    memberId: string;
+    threads: TThread[];
+  }): Promise<TThread[]> {
+    const eligibleMembers = await this.findParticipantIdsWithAiAccess({
+      workspaceId,
+      memberIds: [memberId],
+    });
+
+    if (!eligibleMembers.has(memberId)) {
+      return [];
+    }
+
+    return threads.filter((thread) => {
+      const memberIds = this.getDirectMessageMemberIds(thread);
+
+      return !isDefined(memberIds) || memberIds.includes(memberId);
+    });
   }
 
   async createThread(args: {
@@ -776,20 +817,20 @@ export class InboxSharingService {
     workspaceId: string;
     memberIds: string[];
   }): Promise<Set<string>> {
-    const [
-      roleIdsByMember,
-      { flatWorkspaceMemberMaps, flatRoleMaps, flatRolePermissionFlagMaps },
-    ] = await Promise.all([
-      this.rolePermissionsService.findWorkspaceMemberRoleIds({
-        workspaceId,
-        workspaceMemberIds: memberIds,
-      }),
-      this.workspaceCacheService.getOrRecompute(workspaceId, [
+    const { flatWorkspaceMemberMaps, roleIdsByTarget, rolesAccess } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
-        'flatRoleMaps',
-        'flatRolePermissionFlagMaps',
-      ]),
-    ]);
+        'roleIdsByTarget',
+        'rolesAccess',
+      ]);
+    const memberIdsWithAiAccess = new Set(
+      findWorkspaceMemberIdsWithPermissionFlags({
+        permissionFlags: [PermissionFlagType.AI],
+        flatWorkspaceMemberMaps,
+        roleIdsByTarget,
+        rolesAccess,
+      }),
+    );
     const activeUserIds = await this.findActiveUserIds({
       workspaceId,
       userIds: memberIds.flatMap((memberId) => {
@@ -800,27 +841,13 @@ export class InboxSharingService {
     });
 
     return new Set(
-      memberIds.filter((memberId, index) => {
+      memberIds.filter((memberId) => {
         const userId = flatWorkspaceMemberMaps.byId[memberId]?.userId;
 
         return (
           isDefined(userId) &&
           activeUserIds.has(userId) &&
-          (roleIdsByMember[index] ?? []).some((roleId) => {
-            const flatRole = findFlatEntityByIdInFlatEntityMaps({
-              flatEntityId: roleId,
-              flatEntityMaps: flatRoleMaps,
-            });
-
-            return (
-              isDefined(flatRole) &&
-              isPermissionFlagGrantedToFlatRole({
-                flatRole,
-                permissionFlag: PermissionFlagType.AI,
-                flatRolePermissionFlagMaps,
-              })
-            );
-          })
+          memberIdsWithAiAccess.has(memberId)
         );
       }),
     );

@@ -1,4 +1,6 @@
-export type CallDirection = 'INBOUND' | 'OUTBOUND';
+import { type CALL_DIRECTIONS } from 'src/constants/call-directions.constant';
+
+export type CallDirection = (typeof CALL_DIRECTIONS)[number];
 
 export type CallStatus =
   | 'RINGING'

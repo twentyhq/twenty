@@ -7,7 +7,7 @@ import {
   RecordShareRowCause,
 } from 'twenty-shared/types';
 
-import { type RecordShare } from 'src/engine/permissions/record-share/types/record-share.type';
+import { type RecordShare } from 'src/engine/permissions/internal/record-share/types/record-share.type';
 import { resolveViewerRecordShareAccessLevel } from 'src/engine/permissions/internal/record-share/utils/resolve-viewer-record-share-access-level.util';
 
 const MEMBER_ID = 'member-1';

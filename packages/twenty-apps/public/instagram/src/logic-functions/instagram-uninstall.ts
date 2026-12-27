@@ -18,6 +18,7 @@ export const instagramUninstallHandler = async (): Promise<{
       await removeInstagramConnectionResources({
         connectedAccountId: connection.id,
         unipileAccountId: connection.externalAccountId,
+        shouldDeleteMessageChannels: true,
       });
     } catch (error) {
       console.error(

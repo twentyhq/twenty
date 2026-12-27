@@ -17,6 +17,7 @@ export type EmailThreadMessage = {
   >[];
   messageThread: MessageThread;
   isDraft: boolean;
+  isEdited: boolean;
   attachments?: Pick<Attachment, 'id' | 'file'>[];
   __typename: 'EmailThreadMessage';
 };

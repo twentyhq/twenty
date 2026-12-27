@@ -4,9 +4,14 @@ import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules
 import { MinimalMetadataResolver } from 'src/engine/metadata-modules/minimal-metadata/minimal-metadata.resolver';
 import { MinimalMetadataService } from 'src/engine/metadata-modules/minimal-metadata/minimal-metadata.service';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
-  imports: [WorkspaceCacheModule, ApplicationTranslationCatalogModule],
+  imports: [
+    MetadataVisibilityModule,
+    WorkspaceCacheModule,
+    ApplicationTranslationCatalogModule,
+  ],
   providers: [MinimalMetadataResolver, MinimalMetadataService],
 })
 export class MinimalMetadataModule {}

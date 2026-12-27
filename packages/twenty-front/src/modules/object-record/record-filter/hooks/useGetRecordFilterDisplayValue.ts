@@ -1,3 +1,6 @@
+import { getFieldMetadataItemCategories } from '@/object-metadata/utils/getFieldMetadataItemCategories';
+import { getCategoryFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue';
+import { isCategoryCompositeSubField } from '@/object-metadata/utils/isCategoryCompositeSubField';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Temporal } from 'temporal-polyfill';
@@ -8,6 +11,7 @@ import { useGetDateRangeFilterDisplayValue } from '@/object-record/object-filter
 import { useGetDateTimeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateTimeFilterDisplayValue';
 import { getActorSourceFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue';
 import { getActorSourceMultiSelectOptions } from '@/object-record/object-filter-dropdown/utils/getActorSourceMultiSelectOptions';
+import { getCountryFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue';
 import { getCurrencyFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getCurrencyFilterDisplayValue';
 import { getRelativeDateDisplayValue } from '@/object-record/object-filter-dropdown/utils/getRelativeDateDisplayValue';
 import { isFilterOnActorSourceSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorSourceSubField';
@@ -242,6 +246,51 @@ export const useGetRecordFilterDisplayValue = () => {
             .map((currency) => currency.label),
         );
       }
+    }
+
+    const selectedCategoryValues = isCategoryCompositeSubField({
+      fieldType: filterType,
+      subFieldName: recordFilter.subFieldName,
+    })
+      ? parseJson<string[]>(recordFilter.value)
+      : null;
+
+    if (
+      !operandIsEmptiness &&
+      !recordFilterIsEmpty &&
+      Array.isArray(selectedCategoryValues)
+    ) {
+      return getCategoryFilterDisplayValue({
+        categories: getFieldMetadataItemCategories(
+          getFieldMetadataItemByIdOrThrow(recordFilter.fieldMetadataId)
+            .fieldMetadataItem,
+        ),
+        selectedCategoryValues,
+      });
+    }
+
+    const countryNames = isExpectedSubFieldName(
+      FieldMetadataType.ADDRESS,
+      'addressCountry',
+      recordFilter.subFieldName,
+    )
+      ? parseJson<string[]>(recordFilter.value)
+      : null;
+
+    if (
+      !operandIsEmptiness &&
+      !recordFilterIsEmpty &&
+      Array.isArray(countryNames)
+    ) {
+      return getCountryFilterDisplayValue(countryNames);
+    }
+
+    if (filterType === 'BOOLEAN' && filterValue === 'true') {
+      return t`True`;
+    }
+
+    if (filterType === 'BOOLEAN' && filterValue === 'false') {
+      return t`False`;
     }
 
     if (!operandIsEmptiness && !recordFilterIsEmpty) {

@@ -15,15 +15,19 @@ import { removeTelegramUnipileAccount } from 'src/logic-functions/utils/remove-t
 export const removeTelegramConnectionResources = async ({
   connectedAccountId,
   unipileAccountId,
+  shouldDeleteMessageChannels,
 }: {
   connectedAccountId: string;
   unipileAccountId: string | null;
+  shouldDeleteMessageChannels: boolean;
 }): Promise<void> => {
-  const channels = await listMessageChannels({ connectedAccountId });
+  if (shouldDeleteMessageChannels) {
+    const channels = await listMessageChannels({ connectedAccountId });
 
-  await Promise.all(
-    channels.map((channel) => deleteMessageChannel(channel.id)),
-  );
+    await Promise.all(
+      channels.map((channel) => deleteMessageChannel(channel.id)),
+    );
+  }
 
   const historyImport = await getTelegramHistoryImportState(connectedAccountId);
 
@@ -34,10 +38,13 @@ export const removeTelegramConnectionResources = async ({
     });
   }
 
+  // Settings stay with a kept channel, so a reconnect imports the same chats
   await Promise.all(
-    (['settings', 'history-import', 'bot-user'] as const).map((kind) =>
-      kv.delete(getTelegramConnectionKvKey({ kind, connectedAccountId })),
-    ),
+    (['settings', 'history-import', 'bot-user'] as const)
+      .filter((kind) => shouldDeleteMessageChannels || kind !== 'settings')
+      .map((kind) =>
+        kv.delete(getTelegramConnectionKvKey({ kind, connectedAccountId })),
+      ),
   );
 
   if (isNonEmptyString(unipileAccountId)) {

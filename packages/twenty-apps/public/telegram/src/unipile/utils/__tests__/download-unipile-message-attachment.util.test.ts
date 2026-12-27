@@ -50,9 +50,13 @@ describe('downloadUnipileMessageAttachment', () => {
   it('returns the downloaded file', async () => {
     mocks.getAttachment.mockResolvedValue({
       data: streamOf({ chunks: ['ab', 'cd'] }),
+      response: new Response(),
     });
 
-    await expect(download(10)).resolves.toEqual(Buffer.from('abcd'));
+    await expect(download(10)).resolves.toEqual({
+      content: Buffer.from('abcd'),
+      rateLimit: undefined,
+    });
     expect(mocks.getAttachment).toHaveBeenCalledWith(
       expect.objectContaining({
         parseAs: 'stream',
@@ -67,11 +71,38 @@ describe('downloadUnipileMessageAttachment', () => {
     );
   });
 
+  it('returns the Unipile rate limit of the download', async () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 11, 16, 10) });
+    mocks.getAttachment.mockResolvedValue({
+      data: streamOf({ chunks: ['ab'] }),
+      response: new Response(null, {
+        headers: {
+          'x-ratelimit-limit': '100',
+          'x-ratelimit-remaining': '42',
+          'x-ratelimit-reset': '3600',
+        },
+      }),
+    });
+
+    try {
+      const { rateLimit } = await download(10);
+
+      expect(rateLimit).toEqual({
+        limit: 100,
+        remaining: 42,
+        resetAtMs: Date.UTC(2026, 11, 16, 11),
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('stops a download that goes over the size limit', async () => {
     const onCancel = vi.fn();
 
     mocks.getAttachment.mockResolvedValue({
       data: streamOf({ chunks: ['abc', 'def', 'ghi'], onCancel }),
+      response: new Response(),
     });
 
     await expect(download(4)).rejects.toThrow('larger than 4 bytes');

@@ -15,5 +15,10 @@ export const WORKSPACE_OWNED_PROPERTIES_BY_METADATA_NAME: Partial<{
   pageLayoutFilter: ['defaultValue'],
   role: ['canBeAssignedToApplications'],
   view: ['createdByUserWorkspaceId', 'isPrivate'],
-  workflow: ['createdByUserWorkspaceId', 'workspaceWorkflowId', 'isPrivate'],
+  workflow: [
+    'createdByUserWorkspaceId',
+    'workspaceWorkflowId',
+    'isPrivate',
+    'runAs',
+  ],
 };

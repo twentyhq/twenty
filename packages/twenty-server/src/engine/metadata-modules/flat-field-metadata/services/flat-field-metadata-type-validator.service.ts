@@ -10,6 +10,8 @@ import {
   type FlatFieldMetadataTypeValidator,
 } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-type-validator.type';
 import { FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
+import { validateAvatarFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util';
+import { validateCategoriesFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util';
 import { validateEnumSelectFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util';
 import { validateFilesFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util';
 import { validateLinksFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-links-flat-field-metadata.util';
@@ -58,11 +60,12 @@ export class FlatFieldMetadataTypeValidatorService {
       ACTOR: DEFAULT_NO_VALIDATION,
       ADDRESS: DEFAULT_NO_VALIDATION,
       ARRAY: DEFAULT_NO_VALIDATION,
+      AVATAR: validateAvatarFlatFieldMetadata,
       BOOLEAN: DEFAULT_NO_VALIDATION,
       CURRENCY: DEFAULT_NO_VALIDATION,
       DATE: DEFAULT_NO_VALIDATION,
       DATE_TIME: DEFAULT_NO_VALIDATION,
-      EMAILS: DEFAULT_NO_VALIDATION,
+      EMAILS: validateCategoriesFlatFieldMetadata,
       FILES: validateFilesFlatFieldMetadata,
       FULL_NAME: DEFAULT_NO_VALIDATION,
       LINKS: validateLinksFlatFieldMetadata,
@@ -72,7 +75,7 @@ export class FlatFieldMetadataTypeValidatorService {
         'Field type NUMERIC is not supported for field creation. Use NUMBER instead.',
         msg`Field type NUMERIC is not supported. Use Number instead.`,
       ),
-      PHONES: DEFAULT_NO_VALIDATION,
+      PHONES: validateCategoriesFlatFieldMetadata,
       POSITION: validatePositionFlatFieldMetadata,
       RAW_JSON: DEFAULT_NO_VALIDATION,
       RICH_TEXT: DEFAULT_NO_VALIDATION,

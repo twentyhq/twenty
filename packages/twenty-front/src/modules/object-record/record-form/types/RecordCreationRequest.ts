@@ -5,5 +5,6 @@ export type RecordCreationRequest = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   initialDraftRecord?: Partial<ObjectRecord>;
   canCreateAnother?: boolean;
+  isRequestedFromCreationForm?: boolean;
   createRecord: (draftRecord: Partial<ObjectRecord>) => Promise<ObjectRecord>;
 };

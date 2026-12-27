@@ -8,10 +8,20 @@ export const SETTINGS_BILLING_PERSONAL_AI_USAGE_COMPARISON_ROW: SettingsBillingP
     featureLabel: msg`Personal AI usage`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'excluded' },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        detail: msg`per member`,
+        kind: 'text',
+        text: msg`≈ 500 AI tasks/week`,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
         detail: msg`per member`,
         kind: 'text',
         text: msg`≈ 500 AI tasks/week`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
+        detail: msg`per member`,
+        kind: 'text',
+        text: msg`≈ 200 AI tasks/week`,
       },
       [BillingPlanKey.PRO]: { kind: 'excluded' },
       [BillingPlanKey.PRO_V2]: {

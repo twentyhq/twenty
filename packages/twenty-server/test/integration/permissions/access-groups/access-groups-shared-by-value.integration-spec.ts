@@ -3,6 +3,7 @@ import { addPermissionTestWorkspaceMember } from 'test/integration/permissions/u
 import { createPermissionTestVisibilityTierRole } from 'test/integration/permissions/utils/create-permission-test-visibility-tier-role.util';
 import { describePermissionTestWorkspace } from 'test/integration/permissions/utils/describe-permission-test-workspace.util';
 import { type PermissionTestRecordName } from 'test/integration/permissions/utils/permission-test-workspace.type';
+import { recomputeRecordAccessGroupIdsOfAllObjectRecords } from 'test/integration/permissions/utils/recompute-record-access-group-ids-of-all-object-records.util';
 import { upsertPermissionTestVisibilityTierRule } from 'test/integration/permissions/utils/upsert-permission-test-visibility-tier-rule.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
@@ -11,7 +12,6 @@ import { v4 } from 'uuid';
 
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
 import { type DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
-import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 
@@ -41,9 +41,7 @@ describePermissionTestWorkspace({
     };
 
     const recomputeRecords = () =>
-      getAppProviderByClassName<RecordAccessGroupComputationService>(
-        'RecordAccessGroupComputationService',
-      ).recomputeRecordAccessGroupIdsOfAllObjectRecords({
+      recomputeRecordAccessGroupIdsOfAllObjectRecords({
         workspaceId: findWorkspace().workspaceId,
         objectMetadataId: findWorkspace().objectMetadataId,
       });

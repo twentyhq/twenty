@@ -20,6 +20,7 @@ import {
 
 import { ADD_APP_EVENT_TRIGGER_SETTINGS_TO_LOGIC_FUNCTION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-66/add-app-event-trigger-settings-to-logic-function-upgrade-command-name.constant';
 import { ADD_JOB_CONFIG_TO_WORKFLOW_AND_LOGIC_FUNCTION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-58/add-job-config-to-workflow-and-logic-function-upgrade-command-name.constant';
+import { ADD_LOGIC_FUNCTION_REQUIRED_PERMISSION_FLAGS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-logic-function-required-permission-flags-upgrade-command-name.constant';
 import { ADD_LOGIC_FUNCTION_JOB_FAILURE_HANDLER_NAME_AND_RETRY_LIMIT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-63/add-logic-function-job-failure-handler-name-and-retry-limit-upgrade-command-name.constant';
 import { DROP_JOB_CONFIG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/drop-job-config-upgrade-command-name.constant';
 import { type MessageQueueJobConfig } from 'src/engine/core-modules/message-queue/types/message-queue-job-config.type';
@@ -89,6 +90,13 @@ export class LogicFunctionEntity
   })
   @Column({ nullable: true, type: 'int' })
   retryLimit: number | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_LOGIC_FUNCTION_REQUIRED_PERMISSION_FLAGS_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: false, type: 'jsonb', default: [] })
+  requiredPermissionFlagUniversalIdentifiers: JsonbProperty<string[]>;
 
   @Column({ nullable: true, type: 'text' })
   checksum: string | null;

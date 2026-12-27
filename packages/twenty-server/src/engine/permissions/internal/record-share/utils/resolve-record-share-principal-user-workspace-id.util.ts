@@ -4,7 +4,7 @@ import { RecordSharePrincipalType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
-import { type RecordShare } from 'src/engine/permissions/record-share/types/record-share.type';
+import { type RecordShare } from 'src/engine/permissions/internal/record-share/types/record-share.type';
 
 export const resolveRecordSharePrincipalUserWorkspaceId = ({
   principal,

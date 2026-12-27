@@ -3,6 +3,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-profile-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
+import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_FOLLOW_PERSON_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
@@ -14,17 +15,23 @@ import { getUnipileUserFollowState } from 'src/unipile/utils/get-unipile-user-fo
 
 type LinkedinFollowPersonActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   recipientProfileUrl?: unknown;
 };
 
 export const linkedinFollowPersonActionHandler = async (
-  { connectedAccountId, recipientProfileUrl }: LinkedinFollowPersonActionInput,
+  {
+    connectedAccountId,
+    senderAccount,
+    recipientProfileUrl,
+  }: LinkedinFollowPersonActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<{ status: 'followed' | 'requested' | 'alreadyFollowing' }> => {
   const deadlineAtMs = getLinkedinSendDeadlineAtMs();
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -68,6 +75,7 @@ export default defineLogicFunction({
       type: 'object',
       properties: {
         recipientProfileUrl: LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY,
+        senderAccount: LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['recipientProfileUrl'],
     },

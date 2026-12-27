@@ -7,17 +7,16 @@ import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-fiel
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { getPermissionsPrincipalsActingApplication } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-acting-application.util';
-import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-limiting-role-ids.util';
-import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
+import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
+import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { computePermissionIntersection } from 'src/engine/permissions/internal/role/utils/compute-permission-intersection.util';
 import { computePermissionUnion } from 'src/engine/permissions/internal/role/utils/compute-permission-union.util';
 import { restrictRecordsPermissionsToDisabledActions } from 'src/engine/permissions/internal/role/utils/restrict-records-permissions-to-disabled-actions.util';
-import { toLimitingRoleRecordsPermissions } from 'src/engine/permissions/internal/role/utils/to-limiting-role-records-permissions.util';
 import { restrictRecordsPermissionsToRuntimeLimitingRole } from 'src/engine/permissions/internal/role/utils/restrict-records-permissions-to-runtime-limiting-role.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { type TemporaryChannelWriteAccess } from 'src/engine/permissions/channel-visibility/types/temporary-channel-write-access.type';
-import { findTemporaryChannelWriteAccessRoleIds } from 'src/engine/permissions/channel-visibility/utils/find-temporary-channel-write-access-role-ids.util';
-import { restoreChannelWriteAccess } from 'src/engine/permissions/channel-visibility/utils/restore-channel-write-access.util';
+import { type TemporaryChannelWriteAccess } from 'src/engine/permissions/internal/channel-visibility/types/temporary-channel-write-access.type';
+import { findTemporaryChannelWriteAccessRoleIds } from 'src/engine/permissions/internal/channel-visibility/utils/find-temporary-channel-write-access-role-ids.util';
+import { restoreChannelWriteAccess } from 'src/engine/permissions/internal/channel-visibility/utils/restore-channel-write-access.util';
 
 export const computePrincipalsRecordsPermissions = ({
   principals,
@@ -30,8 +29,9 @@ export const computePrincipalsRecordsPermissions = ({
     PermissionsPrincipalsWithRolesContext,
     | 'mainPrincipal'
     | 'limitingPrincipal'
+    | 'inheritedLimitingRoleIds'
     | 'applicationPrincipal'
-    | 'runtimeLimitingRole'
+    | 'runtimeLimitingRoles'
   >;
   rolesPermissions: Record<string, RoleRecordsPermissions>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
@@ -88,9 +88,7 @@ export const computePrincipalsRecordsPermissions = ({
     }
 
     return restrictRecordsPermissionsToDisabledActions({
-      recordsPermissions: isLimitingRole
-        ? toLimitingRoleRecordsPermissions(roleRecordsPermissions)
-        : roleRecordsPermissions,
+      recordsPermissions: roleRecordsPermissions,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       actingApplicationId: actingApplication?.roleIds.includes(roleId)
@@ -123,10 +121,12 @@ export const computePrincipalsRecordsPermissions = ({
     recordsPermissionsPerRole,
   );
 
-  return isDefined(principals.runtimeLimitingRole)
-    ? restrictRecordsPermissionsToRuntimeLimitingRole({
-        recordsPermissions,
-        runtimeLimitingRole: principals.runtimeLimitingRole,
-      })
-    : recordsPermissions;
+  return (principals.runtimeLimitingRoles ?? []).reduce(
+    (restrictedRecordsPermissions, runtimeLimitingRole) =>
+      restrictRecordsPermissionsToRuntimeLimitingRole({
+        recordsPermissions: restrictedRecordsPermissions,
+        runtimeLimitingRole,
+      }),
+    recordsPermissions,
+  );
 };

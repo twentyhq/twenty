@@ -21,6 +21,14 @@ export const TelegramHistoryImportStatus = ({
     );
   }
 
+  if (historyImport?.status === 'PARTIALLY_FAILED') {
+    return (
+      <Status color="orange" weight="medium">
+        {t('Partially imported')}
+      </Status>
+    );
+  }
+
   if (historyImport?.status !== 'IMPORTING') {
     return null;
   }

@@ -1,5 +1,4 @@
 import { type UpdateViewInput } from 'src/engine/metadata-modules/view/dtos/inputs/update-view.input';
-import { type ViewSettingsFieldMetadataIds } from 'src/engine/metadata-modules/view/tools/types/view-settings-field-metadata-ids.type';
 
 export type CompleteViewSettings = Pick<
   UpdateViewInput,
@@ -7,7 +6,11 @@ export type CompleteViewSettings = Pick<
   | 'icon'
   | 'type'
   | 'isPrivate'
+  | 'mainGroupByFieldMetadataId'
+  | 'shouldHideEmptyGroups'
   | 'kanbanAggregateOperation'
+  | 'kanbanAggregateOperationFieldMetadataId'
   | 'calendarLayout'
-> &
-  ViewSettingsFieldMetadataIds;
+  | 'calendarFieldMetadataId'
+  | 'calendarEndFieldMetadataId'
+>;

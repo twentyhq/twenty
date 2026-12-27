@@ -6,7 +6,7 @@ import {
   StyledSettingsBillingCardTitle,
   StyledSettingsBillingCardTitleLabel,
 } from '@/settings/billing/components/internal/SettingsBillingCard';
-import { type BillingApplicationConnectedAccountOwnerWithName } from '@/settings/billing/types/BillingApplicationConnectedAccountOwnerWithName';
+import { type BillingApplicationRow } from '@/settings/billing/types/BillingApplicationRow';
 import { getMonthlyAmountFromBillingPeriodCents } from '@/settings/billing/utils/getMonthlyAmountFromBillingPeriodCents';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { styled } from '@linaria/react';
@@ -68,29 +68,19 @@ const StyledTooltipOwnerCount = styled.span`
 `;
 
 type SettingsBillingApplicationsSectionProps = {
-  applicationSubscriptionItems: {
-    id: string;
-    quantity?: number | null;
-    unitAmount?: number | null;
-    applicationPricePer?: ApplicationBillingPriceUnit | null;
-    applicationName?: string | null;
-    applicationLogoUrl?: string | null;
-    connectedAccountOwners?: BillingApplicationConnectedAccountOwnerWithName[];
-  }[];
-  applicationsCount: number;
+  applicationRows: BillingApplicationRow[];
   isYearlyPlan: boolean;
 };
 
 export const SettingsBillingApplicationsSection = ({
-  applicationSubscriptionItems,
-  applicationsCount,
+  applicationRows,
   isYearlyPlan,
 }: SettingsBillingApplicationsSectionProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { formatNumber } = useNumberFormat();
 
-  if (applicationSubscriptionItems.length === 0) {
+  if (!isNonEmptyArray(applicationRows)) {
     return null;
   }
 
@@ -123,6 +113,58 @@ export const SettingsBillingApplicationsSection = ({
     }
   };
 
+  const formatUsage = ({
+    applicationPricePer,
+    billedQuantity,
+    freeQuantity,
+    includedInPlanQuantity,
+    unitAmount,
+  }: Pick<
+    BillingApplicationRow,
+    | 'applicationPricePer'
+    | 'billedQuantity'
+    | 'freeQuantity'
+    | 'includedInPlanQuantity'
+    | 'unitAmount'
+  >) => {
+    const totalQuantity =
+      billedQuantity + freeQuantity + includedInPlanQuantity;
+    const totalLabel = formatQuantity({
+      quantity: totalQuantity,
+      applicationPricePer,
+    });
+
+    if (totalQuantity === billedQuantity && unitAmount > 0) {
+      return `${totalLabel} × ${formatMonthlyAmount(unitAmount)}`;
+    }
+
+    if (!isDefined(applicationPricePer)) {
+      return t`Included in your plan`;
+    }
+
+    if (totalQuantity === includedInPlanQuantity) {
+      return t`${totalLabel}, included in your plan`;
+    }
+
+    const usageLabel = [
+      totalLabel,
+      freeQuantity > 0 ? t`${freeQuantity} free` : undefined,
+      includedInPlanQuantity > 0
+        ? t`${includedInPlanQuantity} included in your plan`
+        : undefined,
+    ]
+      .filter(isDefined)
+      .join(', ');
+
+    return billedQuantity > 0
+      ? `${usageLabel} · ${billedQuantity} × ${formatMonthlyAmount(unitAmount)}`
+      : usageLabel;
+  };
+
+  const applicationsCount = new Set(
+    applicationRows.map(({ applicationName }) => applicationName),
+  ).size;
+
   const applicationsCountLabel =
     applicationsCount === 1
       ? t`${applicationsCount} paid app`
@@ -148,65 +190,61 @@ export const SettingsBillingApplicationsSection = ({
           <Text size="md" color="tertiary">{t`Per month`}</Text>
         </StyledSettingsBillingCardHeader>
         <StyledApplicationList>
-          {applicationSubscriptionItems.map((applicationSubscriptionItem) => {
-            const quantity = applicationSubscriptionItem.quantity ?? 0;
-            const unitAmountCents = applicationSubscriptionItem.unitAmount ?? 0;
-
-            return (
-              <StyledApplicationRow key={applicationSubscriptionItem.id}>
-                <ApplicationDisplay
-                  application={{
-                    name: applicationSubscriptionItem.applicationName,
-                    logoUrl: applicationSubscriptionItem.applicationLogoUrl,
-                  }}
-                />
-                <StyledApplicationAmount>
-                  <Tooltip
-                    side="top"
-                    delay={TooltipDelay.shortDelay}
-                    positionMethod="fixed"
-                    disabled={
-                      !isNonEmptyArray(
-                        applicationSubscriptionItem.connectedAccountOwners,
-                      )
-                    }
-                    content={
-                      <StyledTooltipRows>
-                        {applicationSubscriptionItem.connectedAccountOwners?.map(
-                          (connectedAccountOwner) => (
-                            <StyledTooltipRow
-                              key={connectedAccountOwner.userWorkspaceId}
-                            >
-                              <StyledTooltipOwnerName>
-                                <OverflowingTextWithTooltip
-                                  text={connectedAccountOwner.name}
-                                />
-                              </StyledTooltipOwnerName>
-                              <StyledTooltipOwnerCount>
-                                {formatQuantity({
-                                  quantity:
-                                    connectedAccountOwner.connectedAccountCount,
-                                  applicationPricePer:
-                                    ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
-                                })}
-                              </StyledTooltipOwnerCount>
-                            </StyledTooltipRow>
-                          ),
-                        )}
-                      </StyledTooltipRows>
-                    }
-                  >
-                    <Text render={<span />} size="md" color="tertiary">
-                      {`${formatQuantity({ quantity, applicationPricePer: applicationSubscriptionItem.applicationPricePer })} × ${formatMonthlyAmount(unitAmountCents)} · `}
-                    </Text>
-                  </Tooltip>
-                  <Text render={<span />} size="md">
-                    {formatMonthlyAmount(quantity * unitAmountCents)}
+          {applicationRows.map((applicationRow) => (
+            <StyledApplicationRow key={applicationRow.id}>
+              <ApplicationDisplay
+                application={{
+                  id: applicationRow.applicationId,
+                  name: applicationRow.applicationName,
+                  logoUrl: applicationRow.applicationLogoUrl,
+                }}
+              />
+              <StyledApplicationAmount>
+                <Tooltip
+                  side="top"
+                  delay={TooltipDelay.shortDelay}
+                  positionMethod="fixed"
+                  disabled={
+                    !isNonEmptyArray(applicationRow.connectedAccountOwners)
+                  }
+                  content={
+                    <StyledTooltipRows>
+                      {applicationRow.connectedAccountOwners?.map(
+                        (connectedAccountOwner) => (
+                          <StyledTooltipRow
+                            key={connectedAccountOwner.userWorkspaceId}
+                          >
+                            <StyledTooltipOwnerName>
+                              <OverflowingTextWithTooltip
+                                text={connectedAccountOwner.name}
+                              />
+                            </StyledTooltipOwnerName>
+                            <StyledTooltipOwnerCount>
+                              {formatQuantity({
+                                quantity:
+                                  connectedAccountOwner.connectedAccountCount,
+                                applicationPricePer:
+                                  ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+                              })}
+                            </StyledTooltipOwnerCount>
+                          </StyledTooltipRow>
+                        ),
+                      )}
+                    </StyledTooltipRows>
+                  }
+                >
+                  <Text render={<span />} size="md" color="tertiary">
+                    {`${formatUsage(applicationRow)} · `}
                   </Text>
-                </StyledApplicationAmount>
-              </StyledApplicationRow>
-            );
-          })}
+                </Tooltip>
+                <Text render={<span />} size="md">
+                  {formatMonthlyAmount(
+                    applicationRow.billedQuantity * applicationRow.unitAmount,
+                  )}
+                </Text>
+              </StyledApplicationAmount>
+            </StyledApplicationRow>
+          ))}
         </StyledApplicationList>
       </StyledSettingsBillingCard>
     </Section.Root>

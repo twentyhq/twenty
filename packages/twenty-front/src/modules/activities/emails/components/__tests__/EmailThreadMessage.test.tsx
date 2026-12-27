@@ -26,6 +26,7 @@ const buildMessage = (
     headerMessageId: 'header-message-id',
     messageThreadId: 'thread-id',
     isDraft: false,
+    isEdited: false,
     messageParticipants: [SENDER],
     sender: SENDER,
     ...overrides,

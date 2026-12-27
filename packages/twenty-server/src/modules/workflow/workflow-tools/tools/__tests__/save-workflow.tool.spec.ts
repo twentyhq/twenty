@@ -88,11 +88,22 @@ const buildAiAgentStep = (
 
 const edges = [{ source: 'trigger', target: STEP_ID }];
 
-const ISSUE: WorkflowValidationIssue = {
+const BLOCKING_ISSUE: WorkflowValidationIssue = {
   severity: 'error',
   code: 'DANGLING_REFERENCE',
   message: 'Step references an unknown step',
   stepId: STEP_ID,
+};
+
+const NON_BLOCKING_ISSUE: WorkflowValidationIssue = {
+  severity: 'error',
+  code: 'VARIABLE_PATH_NOT_FOUND',
+  message: 'The path "compnyId" was not found in the output of step "trigger"',
+  stepId: STEP_ID,
+  path: 'trigger.compnyId',
+  hint: 'Did you mean "{{trigger.companyId}}"?',
+  suggestions: ['trigger.companyId'],
+  availablePaths: ['trigger.companyId'],
 };
 
 const buildTool = () => {
@@ -107,7 +118,7 @@ const buildTool = () => {
     updateWorkflow: jest.fn().mockResolvedValue(undefined),
   };
   const coreWorkflowLifecycleService = {
-    validateCoreWorkflowVersion: jest.fn().mockResolvedValue(undefined),
+    validateCoreWorkflowVersion: jest.fn().mockResolvedValue([]),
     activateCoreWorkflowVersion: jest.fn().mockResolvedValue(true),
   };
   const coreWorkflowListService = {
@@ -148,15 +159,16 @@ const buildTool = () => {
     assertActionTypeEnabled: jest.fn().mockResolvedValue(undefined),
   };
   const workflowSchemaService = {
-    computeStepOutputSchema: jest.fn().mockResolvedValue({}),
+    computeStepOutputSchemaIfObjectExists: jest.fn().mockResolvedValue({}),
     enrichStepsOutputSchema: jest
       .fn()
       .mockImplementation(async ({ steps }) => steps),
+    fillNonPersistedOutputSchemas: jest
+      .fn()
+      .mockImplementation(async ({ trigger, steps }) => ({ trigger, steps })),
   };
   const workflowVersionValidationService = {
-    assertWorkflowVersionIsActivableOrThrow: jest
-      .fn()
-      .mockResolvedValue(undefined),
+    validate: jest.fn().mockResolvedValue([]),
   };
   const tool = buildWorkflowToolExecutor({
     tool: new SaveWorkflowTool(
@@ -424,12 +436,9 @@ describe('SaveWorkflowTool', () => {
   it('refuses to activate a version with validation issues', async () => {
     const { tool, coreWorkflowLifecycleService } = buildTool();
 
-    coreWorkflowLifecycleService.validateCoreWorkflowVersion.mockRejectedValue(
-      new WorkflowVersionValidationException(
-        WorkflowVersionValidationExceptionCode.NON_ACTIVABLE_WORKFLOW_VERSION,
-        [ISSUE],
-      ),
-    );
+    coreWorkflowLifecycleService.validateCoreWorkflowVersion.mockResolvedValue([
+      BLOCKING_ISSUE,
+    ]);
 
     const result = await tool.execute(buildInput({ activate: true }));
 
@@ -441,9 +450,66 @@ describe('SaveWorkflowTool', () => {
         success: false,
         result: expect.objectContaining({
           issues: [
-            { code: ISSUE.code, message: ISSUE.message, stepId: STEP_ID },
+            expect.objectContaining({
+              code: BLOCKING_ISSUE.code,
+              stepId: STEP_ID,
+            }),
           ],
         }),
+      }),
+    );
+  });
+
+  it('activates a version that only has warnings, returning how to fix them', async () => {
+    const { tool, coreWorkflowLifecycleService } = buildTool();
+    const { severity: _severity, ...expectedWarning } = NON_BLOCKING_ISSUE;
+
+    coreWorkflowLifecycleService.validateCoreWorkflowVersion.mockResolvedValue([
+      NON_BLOCKING_ISSUE,
+    ]);
+
+    const result = await tool.execute(buildInput({ activate: true }));
+
+    expect(
+      coreWorkflowLifecycleService.activateCoreWorkflowVersion,
+    ).toHaveBeenCalledTimes(1);
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: true,
+        result: expect.objectContaining({
+          status: CoreWorkflowVersionStatus.ACTIVE,
+          issues: [],
+          warnings: [expectedWarning],
+        }),
+      }),
+    );
+  });
+
+  it('returns the issues of a refused save', async () => {
+    const { tool, coreWorkflowMutationService } = buildTool();
+
+    coreWorkflowMutationService.createWorkflowWithContent.mockRejectedValue(
+      new WorkflowVersionValidationException(
+        WorkflowVersionValidationExceptionCode.MALFORMED_WORKFLOW_VERSION,
+        [BLOCKING_ISSUE],
+      ),
+    );
+
+    const result = await tool.execute(buildInput());
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: false,
+        message: expect.stringContaining('nothing was saved'),
+        result: {
+          issues: [
+            expect.objectContaining({
+              code: BLOCKING_ISSUE.code,
+              stepId: STEP_ID,
+            }),
+          ],
+          warnings: [],
+        },
       }),
     );
   });
@@ -457,12 +523,8 @@ describe('SaveWorkflowTool', () => {
 
     const result = await tool.execute(buildInput({ dryRun: true }));
 
-    expect(
-      workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow,
-    ).toHaveBeenCalledTimes(1);
-    expect(
-      workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow,
-    ).toHaveBeenCalledWith(
+    expect(workflowVersionValidationService.validate).toHaveBeenCalledTimes(1);
+    expect(workflowVersionValidationService.validate).toHaveBeenCalledWith(
       expect.objectContaining({ applicationId: 'custom-application-id' }),
     );
     expect(
@@ -471,7 +533,7 @@ describe('SaveWorkflowTool', () => {
     expect(result).toEqual(
       expect.objectContaining({
         success: true,
-        result: expect.objectContaining({ issues: [] }),
+        result: expect.objectContaining({ issues: [], warnings: [] }),
       }),
     );
   });
@@ -505,9 +567,7 @@ describe('SaveWorkflowTool', () => {
       }),
     );
 
-    expect(
-      workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow,
-    ).toHaveBeenCalledWith(
+    expect(workflowVersionValidationService.validate).toHaveBeenCalledWith(
       expect.objectContaining({ applicationId: 'app-application-id' }),
     );
   });

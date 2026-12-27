@@ -7,13 +7,13 @@ import { ViewSortDirection } from 'twenty-shared/types';
 
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
-const upsertCompleteViewThroughMcp = async (
+const saveViewThroughMcp = async (
   toolArguments: Record<string, unknown>,
 ): Promise<{ id: string }> => {
   const result = await callMcpTool({
     toolName: 'execute_tool',
     toolArguments: {
-      toolName: 'upsert_complete_view',
+      toolName: 'save_view',
       arguments: toolArguments,
     },
     token: API_KEY_ACCESS_TOKEN,
@@ -28,10 +28,8 @@ const upsertCompleteViewThroughMcp = async (
   return output.result;
 };
 
-// upsert_complete_view replaces sorts wholesale, so re-saving a sort on the
-// same field deletes the old row and creates a new one in a single migration,
-// which must not trip the (fieldMetadataId, viewId) unique index or the
-// duplicate-sort validation.
+// Re-saving a sort on the same field must update it in place, not trip the
+// (fieldMetadataId, viewId) unique index or the duplicate-sort validation
 describe('View Sort replacement should succeed', () => {
   let createdViewId: string | undefined;
 
@@ -42,7 +40,7 @@ describe('View Sort replacement should succeed', () => {
   });
 
   it('should replace a sort with another one on the same field', async () => {
-    const createdView = await upsertCompleteViewThroughMcp({
+    const createdView = await saveViewThroughMcp({
       objectName: 'company',
       name: 'Test View For View Sort Replacement',
       sorts: [{ fieldName: 'name', direction: ViewSortDirection.ASC }],
@@ -51,7 +49,7 @@ describe('View Sort replacement should succeed', () => {
     createdViewId = createdView.id;
     jestExpectToBeDefined(createdViewId);
 
-    await upsertCompleteViewThroughMcp({
+    await saveViewThroughMcp({
       id: createdViewId,
       sorts: [{ fieldName: 'name', direction: ViewSortDirection.DESC }],
     });

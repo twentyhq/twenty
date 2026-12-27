@@ -11,6 +11,10 @@ import { Repository } from 'typeorm';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import {
+  ConnectedAccountRefreshAccessTokenException,
+  ConnectedAccountRefreshAccessTokenExceptionCode,
+} from 'src/engine/metadata-modules/connected-account/exceptions/connected-account-refresh-tokens.exception';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import {
   WebhookSubscriptionDriverException,
@@ -338,6 +342,19 @@ export class MessagingWebhookSubscriptionService {
         error.code === WebhookSubscriptionDriverExceptionCode.NOT_FOUND
       ) {
         return;
+      }
+
+      if (error instanceof ConnectedAccountRefreshAccessTokenException) {
+        switch (error.code) {
+          case ConnectedAccountRefreshAccessTokenExceptionCode.INVALID_REFRESH_TOKEN:
+          case ConnectedAccountRefreshAccessTokenExceptionCode.REFRESH_TOKEN_NOT_FOUND:
+            await this.webhookSubscriptionStatusService.markAsExpired(
+              WebhookSubscriptionChannelType.MESSAGING,
+              messageChannelId,
+            );
+
+            return;
+        }
       }
 
       this.metricsService.incrementCounterBy({

@@ -13,6 +13,7 @@ import {
   type PermissionTestPrincipals,
   type PermissionTestRecordName,
 } from 'test/integration/permissions/utils/permission-test-workspace.type';
+import { recomputeRecordAccessGroupIdsOfAllObjectRecords } from 'test/integration/permissions/utils/recompute-record-access-group-ids-of-all-object-records.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import {
@@ -28,7 +29,6 @@ import {
 } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/inputs/upsert-row-level-permission-rules.input';
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
-import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 
 const SEAT_OBJECT_NAME = 'accessRecordTeamSeat';
@@ -327,9 +327,7 @@ describePermissionTestWorkspace({
       mediumSeatId = await takeSeat('mediumVisibilityTier', 'MEMBER');
 
       await syncAndCompute();
-      await getAppProviderByClassName<RecordAccessGroupComputationService>(
-        'RecordAccessGroupComputationService',
-      ).recomputeRecordAccessGroupIdsOfAllObjectRecords({
+      await recomputeRecordAccessGroupIdsOfAllObjectRecords({
         workspaceId: workspace.workspaceId,
         objectMetadataId: workspace.objectMetadataId,
       });

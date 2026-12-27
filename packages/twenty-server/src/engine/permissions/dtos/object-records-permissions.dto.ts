@@ -3,7 +3,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import GraphQLJSON from 'graphql-type-json';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
-import { RowLevelRecordsPermissionsDTO } from 'src/engine/permissions/dtos/row-level-records-permissions.dto';
+import { RowLevelRecordsPermissionsDTO } from 'src/engine/permissions/internal/dtos/row-level-records-permissions.dto';
 
 @ObjectType('ObjectRecordsPermissions')
 export class ObjectRecordsPermissionsDTO {

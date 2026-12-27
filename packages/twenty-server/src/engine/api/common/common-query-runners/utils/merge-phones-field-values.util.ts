@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { type CountryCode } from 'libphonenumber-js';
 import uniqBy from 'lodash.uniqby';
 import {
@@ -5,6 +6,7 @@ import {
   type PhonesMetadata,
 } from 'twenty-shared/types';
 
+import { sortPriorityRecordFirst } from 'src/engine/api/common/common-query-runners/utils/sort-priority-record-first.util';
 import { hasRecordFieldValue } from 'src/engine/api/common/utils/has-record-field-value.util';
 
 export const mergePhonesFieldValues = (
@@ -23,6 +25,7 @@ export const mergePhonesFieldValues = (
   let primaryPhoneNumber = '';
   let primaryPhoneCountryCode: CountryCode | null = null;
   let primaryPhoneCallingCode = '';
+  let primaryPhoneCategory: string | null = null;
 
   const priorityRecord = recordsWithValues.find(
     (record) => record.recordId === priorityRecordId,
@@ -35,6 +38,7 @@ export const mergePhonesFieldValues = (
     primaryPhoneNumber = priorityRecord.value.primaryPhoneNumber;
     primaryPhoneCountryCode = priorityRecord.value.primaryPhoneCountryCode;
     primaryPhoneCallingCode = priorityRecord.value.primaryPhoneCallingCode;
+    primaryPhoneCategory = priorityRecord.value.primaryPhoneCategory ?? null;
   } else {
     const fallbackRecord = recordsWithValues.find((record) =>
       hasRecordFieldValue(record.value.primaryPhoneNumber),
@@ -44,6 +48,7 @@ export const mergePhonesFieldValues = (
       primaryPhoneNumber = fallbackRecord.value.primaryPhoneNumber;
       primaryPhoneCountryCode = fallbackRecord.value.primaryPhoneCountryCode;
       primaryPhoneCallingCode = fallbackRecord.value.primaryPhoneCallingCode;
+      primaryPhoneCategory = fallbackRecord.value.primaryPhoneCategory ?? null;
     }
   }
 
@@ -67,14 +72,43 @@ export const mergePhonesFieldValues = (
     }
   });
 
-  const uniquePhones = uniqBy(allPhones, 'number').filter(
-    (phone) => phone.number !== primaryPhoneNumber,
-  );
+  const categoryByNumber: Record<string, string> = {};
+
+  sortPriorityRecordFirst({
+    records: recordsWithValues,
+    priorityRecordId,
+  }).forEach((record) => {
+    const phonesOfRecord = [
+      {
+        number: record.value.primaryPhoneNumber,
+        category: record.value.primaryPhoneCategory,
+      },
+      ...(Array.isArray(record.value.additionalPhones)
+        ? record.value.additionalPhones
+        : []),
+    ];
+
+    phonesOfRecord.forEach(({ number, category }) => {
+      if (isNonEmptyString(number) && isNonEmptyString(category)) {
+        categoryByNumber[number] ??= category;
+      }
+    });
+  });
+
+  const uniquePhones = uniqBy(allPhones, 'number')
+    .filter((phone) => phone.number !== primaryPhoneNumber)
+    .map(({ category: _category, ...phone }) => ({
+      ...phone,
+      ...(isNonEmptyString(categoryByNumber[phone.number]) && {
+        category: categoryByNumber[phone.number],
+      }),
+    }));
 
   return {
     primaryPhoneNumber,
     primaryPhoneCountryCode: primaryPhoneCountryCode!,
     primaryPhoneCallingCode,
+    primaryPhoneCategory,
     additionalPhones: uniquePhones.length > 0 ? uniquePhones : null,
   };
 };

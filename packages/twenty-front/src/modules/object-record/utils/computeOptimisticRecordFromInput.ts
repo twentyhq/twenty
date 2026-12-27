@@ -138,10 +138,10 @@ export const computeOptimisticRecordFromInput = ({
 
       const targetNameSingular =
         fieldMetadataItem.relation?.targetObjectMetadata.nameSingular;
-      const targetObjectMetataDataItem = objectMetadataItems.find(
+      const targetObjectMetadataItem = objectMetadataItems.find(
         ({ nameSingular }) => nameSingular === targetNameSingular,
       );
-      if (!isDefined(targetObjectMetataDataItem)) {
+      if (!isDefined(targetObjectMetadataItem)) {
         throw new Error(
           doNotTranslate(
             'Should never occur, encountered invalid relation definition',
@@ -151,7 +151,7 @@ export const computeOptimisticRecordFromInput = ({
 
       const cachedRecord = getRecordFromCache({
         cache,
-        objectMetadataItem: targetObjectMetataDataItem,
+        objectMetadataItem: targetObjectMetadataItem,
         objectMetadataItems,
         recordId: recordInputFieldIdValue as string,
         objectPermissionsByObjectMetadataId,

@@ -13,9 +13,11 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
 import { CreateViewChildEntityPermissionGuard } from 'src/engine/metadata-modules/view/guards/create-view-child-entity-permission.guard';
 import { ViewPermissionGuard } from 'src/engine/metadata-modules/view/guards/view-permission.guard';
 import { CreateViewPermissionGuard } from 'src/engine/metadata-modules/view/guards/create-view-permission.guard';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    MetadataVisibilityModule,
     TypeOrmModule.forFeature([ViewEntity]),
     ApplicationModule,
     PermissionsModule,

@@ -3,10 +3,12 @@ import { allowRequestsToTwentyIconsState } from '@/client-config/states/allowReq
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { formatFieldMetadataItemAsColumnDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsColumnDefinition';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
 import { recordStoreIdentifierFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreIdentifierFamilySelector';
+import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { FieldWidgetShowMoreButton } from '@/page-layout/widgets/field/components/FieldWidgetShowMoreButton';
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
@@ -21,7 +23,6 @@ import { useState } from 'react';
 import { SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 
 const SKELETON_HEIGHT = SKELETON_HEIGHT_SIZES.s;
@@ -209,12 +210,14 @@ export const SidePanelSearchRecordPreviewCard = ({
       <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
       <StyledHeader>
         <HeaderIdentifier
-          avatar={{
-            src: getAbsoluteImageUrl(recordIdentifier?.avatarUrl),
-            name: recordIdentifier?.name ?? label,
-            colorSeed: recordId,
-            shape: recordIdentifier?.avatarShape ?? 'circle',
-          }}
+          icon={
+            <RecordAvatar
+              recordChipData={getRecordAvatarDataFromObjectRecordIdentifier(
+                recordIdentifier ?? { id: recordId, name: label },
+              )}
+              size="md"
+            />
+          }
           title={
             <StyledTitleText>{recordIdentifier?.name ?? label}</StyledTitleText>
           }

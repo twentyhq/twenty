@@ -18,6 +18,7 @@ export const linkedinUninstallHandler = async (): Promise<{
       await removeLinkedinConnectionResources({
         connectedAccountId: connection.id,
         unipileAccountId: connection.externalAccountId,
+        shouldDeleteMessageChannels: true,
       });
     } catch (error) {
       console.error(

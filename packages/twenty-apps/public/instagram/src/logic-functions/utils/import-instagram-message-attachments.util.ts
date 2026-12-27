@@ -9,6 +9,7 @@ import {
   INSTAGRAM_ATTACHMENT_MAX_SIZE_BYTES,
   INSTAGRAM_IMPORTED_ATTACHMENT_TYPES,
 } from 'src/constants/instagram-attachments.constant';
+import { type InstagramAttachmentDownloadBudget } from 'src/logic-functions/types/instagram-attachment-download-budget.type';
 import { type InstagramMessageAttachments } from 'src/logic-functions/types/instagram-message-attachments.type';
 import { buildInstagramAttachmentFilename } from 'src/logic-functions/utils/build-instagram-attachment-filename.util';
 import { isTransientInstagramError } from 'src/logic-functions/utils/is-transient-instagram-error.util';
@@ -30,27 +31,44 @@ type DownloadedAttachment = {
   content: Buffer;
 };
 
-const downloadAttachment = async ({
-  unipileAccountId,
-  message,
-  attachment,
-  deadlineAtMs,
-}: {
+type AttachmentDownloadInput = {
   unipileAccountId: string;
   message: UnipileMessage;
   attachment: UnipileMessageAttachment;
   deadlineAtMs: number;
-}): Promise<Buffer | undefined> => {
+  downloadBudget: InstagramAttachmentDownloadBudget | undefined;
+};
+
+const downloadUnipileAttachmentContent = async ({
+  unipileAccountId,
+  message,
+  attachment,
+  deadlineAtMs,
+  downloadBudget,
+}: AttachmentDownloadInput): Promise<Buffer> => {
+  const { content, rateLimit } = await downloadUnipileMessageAttachment({
+    accountId: unipileAccountId,
+    chatId: message.chat_id,
+    messageId: message.id,
+    attachmentId: attachment.id,
+    maxSizeBytes: INSTAGRAM_ATTACHMENT_MAX_SIZE_BYTES,
+    deadlineAtMs,
+  });
+
+  if (isDefined(rateLimit)) {
+    await downloadBudget?.recordRateLimit(rateLimit);
+  }
+
+  return content;
+};
+
+const downloadAttachment = async (
+  input: AttachmentDownloadInput,
+): Promise<Buffer | undefined> => {
+  const { message, attachment } = input;
   const content = isNonEmptyString(attachment.content)
     ? Buffer.from(attachment.content, 'base64')
-    : await downloadUnipileMessageAttachment({
-        accountId: unipileAccountId,
-        chatId: message.chat_id,
-        messageId: message.id,
-        attachmentId: attachment.id,
-        maxSizeBytes: INSTAGRAM_ATTACHMENT_MAX_SIZE_BYTES,
-        deadlineAtMs,
-      });
+    : await downloadUnipileAttachmentContent(input);
 
   if (content.byteLength > INSTAGRAM_ATTACHMENT_MAX_SIZE_BYTES) {
     console.warn(
@@ -87,11 +105,13 @@ export const importInstagramMessageAttachments = async ({
   unipileAccountId,
   messages,
   deadlineAtMs,
+  downloadBudget,
   onMessageAttachments,
 }: {
   unipileAccountId: string;
   messages: UnipileMessage[];
   deadlineAtMs: number;
+  downloadBudget?: InstagramAttachmentDownloadBudget;
   onMessageAttachments: (
     messageAttachments: InstagramMessageAttachments,
   ) => Promise<void>;
@@ -110,12 +130,25 @@ export const importInstagramMessageAttachments = async ({
         return importedCount;
       }
 
+      if (
+        !isNonEmptyString(attachment.content) &&
+        isDefined(downloadBudget) &&
+        (await downloadBudget.isUsedUp())
+      ) {
+        console.warn(
+          `[instagram] chat ${message.chat_id}: attachment download quota used up, files of message ${message.id} and later ones skipped`,
+        );
+
+        return importedCount;
+      }
+
       try {
         const content = await downloadAttachment({
           unipileAccountId,
           message,
           attachment,
           deadlineAtMs,
+          downloadBudget,
         });
 
         if (isDefined(content)) {

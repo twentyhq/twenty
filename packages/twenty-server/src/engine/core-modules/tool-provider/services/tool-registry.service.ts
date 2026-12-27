@@ -26,10 +26,11 @@ import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provid
 import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
-import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
+import { findSimilarNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-names.util';
 import { ToolOutputSpillService } from 'src/engine/core-modules/tool/services/tool-output-spill.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { resolveToolCallAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-call-alias.util';
+import { RETIRED_TOOL_REPLACEMENTS } from 'src/engine/core-modules/tool-provider/constants/retired-tool-replacements.constant';
 import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 
 @Injectable()
@@ -321,10 +322,10 @@ export class ToolRegistryService {
     const suggestionsByToolName: Record<string, string[]> = {};
 
     for (const toolName of toolNames) {
-      const similarToolNames = findSimilarToolNames(
-        toolName,
-        candidateToolNames,
-      );
+      const similarToolNames = findSimilarNames({
+        name: toolName,
+        candidateNames: candidateToolNames,
+      });
 
       if (similarToolNames.length > 0) {
         suggestionsByToolName[toolName] = similarToolNames;
@@ -370,10 +371,21 @@ export class ToolRegistryService {
             });
           }
 
-          const similarToolNames = findSimilarToolNames(
-            toolName,
-            index.map((indexEntry) => indexEntry.name),
-          );
+          const retiredToolReplacement =
+            RETIRED_TOOL_REPLACEMENTS.get(toolName);
+
+          if (isDefined(retiredToolReplacement)) {
+            return {
+              success: false,
+              message: `Tool "${toolName}" was removed`,
+              error: `Tool "${toolName}" was removed. ${retiredToolReplacement}`,
+            };
+          }
+
+          const similarToolNames = findSimilarNames({
+            name: toolName,
+            candidateNames: index.map((indexEntry) => indexEntry.name),
+          });
           const suggestionHint =
             similarToolNames.length > 0
               ? ` Did you mean: ${similarToolNames.join(', ')}?`

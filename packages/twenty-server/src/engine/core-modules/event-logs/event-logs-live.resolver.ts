@@ -13,7 +13,7 @@ import { ForbiddenExceptionGraphqlFilter } from 'src/engine/core-modules/event-l
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
@@ -144,7 +144,7 @@ export class EventLogsLiveResolver {
           }
 
           const rows = payload.rows.filter((row) =>
-            canCallerReachApplication({
+            isApplicationInCallingApplicationScope({
               callingApplication,
               applicationId: isString(row.applicationId)
                 ? row.applicationId

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
+import { ConnectedAccountMetadataModule } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.module';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { CalDavCreateEventService } from 'src/modules/calendar/calendar-event-creation-manager/drivers/caldav/services/caldav-create-event.service';
 import { CalDavInvitationService } from 'src/modules/calendar/calendar-event-creation-manager/drivers/caldav/services/caldav-invitation.service';
@@ -18,6 +19,7 @@ import { MessagingSmtpDriverModule } from 'src/modules/messaging/message-import-
 @Module({
   imports: [
     TypeOrmModule.forFeature([ConnectedAccountEntity, CalendarChannelEntity]),
+    ConnectedAccountMetadataModule,
     OAuth2ClientManagerModule,
     CalendarEventImportManagerModule,
     CalDavDriverModule,

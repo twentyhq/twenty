@@ -20,6 +20,7 @@ import { mapUnipileMessageToIngestMessage } from 'src/logic-functions/utils/map-
 import { matchLinkedinParticipantPersonId } from 'src/logic-functions/utils/match-linkedin-participant-person-id.util';
 import { setMissingLinkedinPersonAvatars } from 'src/logic-functions/utils/set-missing-linkedin-person-avatars.util';
 import { splitLinkedinUserName } from 'src/logic-functions/utils/split-linkedin-user-name.util';
+import { type LinkedinAttachmentDownloadBudget } from 'src/logic-functions/types/linkedin-attachment-download-budget.type';
 import { type LinkedinCounterpartResolver } from 'src/logic-functions/types/linkedin-counterpart-resolver.type';
 import { type LinkedinIngestResult } from 'src/logic-functions/types/linkedin-ingest-result.type';
 import { type LinkedinSettings } from 'src/types/linkedin-settings.type';
@@ -183,6 +184,7 @@ export const isIngestableLinkedinMessage = (message: UnipileMessage): boolean =>
 export const ingestLinkedinChatMessages = async ({
   unipileAccountId,
   attachmentDeadlineAtMs,
+  attachmentDownloadBudget,
   channel,
   chat,
   counterparts,
@@ -192,6 +194,7 @@ export const ingestLinkedinChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
+  attachmentDownloadBudget?: LinkedinAttachmentDownloadBudget;
   channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
   chat: UnipileChat;
   counterparts: UnipileUser[];
@@ -259,6 +262,7 @@ export const ingestLinkedinChatMessages = async ({
       messageExternalIdsToAttach.has(message.id),
     ),
     deadlineAtMs: attachmentDeadlineAtMs,
+    downloadBudget: attachmentDownloadBudget,
     onMessageAttachments: async ({ messageExternalId, attachments }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,
@@ -307,6 +311,7 @@ export const ingestLinkedinMessages = async ({
   counterparts,
   resolveCounterpart,
   messages,
+  shouldEmitMessageReceivedEvents,
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
@@ -316,6 +321,7 @@ export const ingestLinkedinMessages = async ({
   counterparts: UnipileUser[];
   resolveCounterpart: LinkedinCounterpartResolver;
   messages: UnipileMessage[];
+  shouldEmitMessageReceivedEvents: boolean;
 }): Promise<LinkedinIngestResult> => {
   const emptyResult = {
     ingestedMessageCount: 0,
@@ -355,7 +361,7 @@ export const ingestLinkedinMessages = async ({
     counterparts: chatPersons.counterparts,
     personIdByHandle: chatPersons.personIdByHandle,
     messages: ingestableMessages,
-    shouldEmitMessageReceivedEvents: true,
+    shouldEmitMessageReceivedEvents,
   });
 
   await setLinkedinChatPersonAvatars({

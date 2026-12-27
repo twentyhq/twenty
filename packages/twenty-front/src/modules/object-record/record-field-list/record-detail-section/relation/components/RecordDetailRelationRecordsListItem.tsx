@@ -22,8 +22,7 @@ import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/Gene
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { styled } from '@linaria/react';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { motion } from 'framer-motion';
-import { useCallback, useContext } from 'react';
+import { useContext } from 'react';
 import { createPortal } from 'react-dom';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import {
@@ -35,11 +34,10 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
-  IconChevronDown,
+  ExpansionChevron,
   IconDotsVertical,
   IconTrash,
   IconUnlink,
-  type IconComponent,
 } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { FieldMetadataType, RelationType } from '~/generated-metadata/graphql';
@@ -56,8 +54,6 @@ const StyledClickableZone = styled.div`
 const StyledHoverRevealedAction = styled.div`
   display: flex;
 `;
-
-const MotionIconChevronDown = motion.create(IconChevronDown);
 
 const getDeleteRelationModalId = (recordId: string) =>
   `delete-relation-modal-${recordId}`;
@@ -192,20 +188,6 @@ export const RecordDetailRelationRecordsListItem = ({
 
   const handleClick = () => onClick(relationRecord.id);
 
-  const AnimatedIconChevronDown = useCallback<IconComponent>(
-    (props) => (
-      <MotionIconChevronDown
-        className={props.className}
-        color={props.color}
-        size={props.size}
-        stroke={props.stroke}
-        initial={{ rotate: isExpanded ? 0 : -180 }}
-        animate={{ rotate: isExpanded ? -180 : 0 }}
-      />
-    ),
-    [isExpanded],
-  );
-
   return (
     <>
       <RecordDetailRecordsListItemContainer data-testid="record-detail-records-list-item">
@@ -216,7 +198,7 @@ export const RecordDetailRelationRecordsListItem = ({
         <StyledClickableZone onClick={handleClick} data-testid="expand-button">
           <StyledHoverRevealedAction className="displayOnHover">
             <LightIconButton emphasis="subtle" aria-label={t`Expand relation`}>
-              <AnimatedIconChevronDown />
+              <ExpansionChevron isExpanded={isExpanded} />
             </LightIconButton>
           </StyledHoverRevealedAction>
         </StyledClickableZone>

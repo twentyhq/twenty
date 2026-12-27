@@ -62,6 +62,7 @@ export const buildWorkflowAgentRunSpec = ({
       : null,
     capabilities: {
       canAskHumans,
+      canDelegate: true,
     },
     ...(isDefined(responseFormat) ? { responseFormat } : {}),
   };

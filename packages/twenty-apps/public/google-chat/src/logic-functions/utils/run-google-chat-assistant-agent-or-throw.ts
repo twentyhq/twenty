@@ -6,6 +6,8 @@ import { GOOGLE_CHAT_ASSISTANT_AGENT_UNIVERSAL_IDENTIFIER } from 'src/constants/
 import { GoogleChatAssistantDeadlineError } from 'src/logic-functions/types/google-chat-assistant-deadline-error';
 import { GoogleChatAssistantEmptyResponseError } from 'src/logic-functions/types/google-chat-assistant-empty-response-error';
 import { type GoogleChatAssistantTurn } from 'src/logic-functions/types/google-chat-assistant-turn.type';
+import { type GoogleChatImportedAttachments } from 'src/logic-functions/types/google-chat-imported-attachments.type';
+import { buildGoogleChatAssistantAgentInput } from 'src/logic-functions/utils/build-google-chat-assistant-agent-input';
 import { buildGoogleChatAssistantInstructions } from 'src/logic-functions/utils/build-google-chat-assistant-instructions';
 import { buildGoogleChatAssistantRequestName } from 'src/logic-functions/utils/build-google-chat-assistant-request-name';
 import { raceAgainstTimeoutOrThrow } from 'src/logic-functions/utils/race-against-timeout-or-throw';
@@ -16,6 +18,7 @@ const hasResponseText = (result: object): result is { response: string } =>
 export const runGoogleChatAssistantAgentOrThrow = async ({
   requestId,
   requestText,
+  importedAttachments,
   history,
   workspaceMemberId,
   workspaceBaseUrl,
@@ -23,6 +26,7 @@ export const runGoogleChatAssistantAgentOrThrow = async ({
 }: {
   requestId: string;
   requestText: string;
+  importedAttachments: GoogleChatImportedAttachments;
   history: GoogleChatAssistantTurn[];
   workspaceMemberId: string;
   workspaceBaseUrl: string | undefined;
@@ -43,9 +47,13 @@ export const runGoogleChatAssistantAgentOrThrow = async ({
         key: requestId,
         title: buildGoogleChatAssistantRequestName(requestText),
       },
-      input: requestText,
+      input: buildGoogleChatAssistantAgentInput({
+        requestText,
+        attachments: importedAttachments.attachments,
+      }),
       additionalInstructions: buildGoogleChatAssistantInstructions({
         history,
+        importedAttachments,
         workspaceMemberId,
         workspaceBaseUrl,
         timeoutSeconds: Math.ceil(remainingMs / 1000),

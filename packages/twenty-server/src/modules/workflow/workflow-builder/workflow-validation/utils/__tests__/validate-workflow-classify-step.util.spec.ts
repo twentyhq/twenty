@@ -39,7 +39,9 @@ const buildStep = (
 const codesFor = (
   input: Partial<WorkflowClassifyAction['settings']['input']>,
 ): string[] =>
-  validateWorkflowClassifyStep(buildStep(input)).map((issue) => issue.code);
+  validateWorkflowClassifyStep({ step: buildStep(input) }).map(
+    (issue) => issue.code,
+  );
 
 describe('validateWorkflowClassifyStep', () => {
   it('should pass a fully configured step', () => {
@@ -47,7 +49,7 @@ describe('validateWorkflowClassifyStep', () => {
   });
 
   it('should refuse activation with nothing to classify', () => {
-    expect(codesFor({ state: '' })).toEqual(['CLASSIFY_MISSING_STATE']);
+    expect(codesFor({ state: '' })).toEqual(['MISSING_SETTING']);
   });
 
   it('should refuse activation with no questions', () => {
@@ -71,7 +73,7 @@ describe('validateWorkflowClassifyStep', () => {
           },
         ],
       }),
-    ).toEqual(['CLASSIFY_MISSING_STATE', 'CLASSIFY_INCOMPLETE_QUESTION']);
+    ).toEqual(['MISSING_SETTING', 'CLASSIFY_INCOMPLETE_QUESTION']);
   });
 
   it('should refuse a choice question with no options', () => {
@@ -241,8 +243,8 @@ describe('validateWorkflowClassifyStep', () => {
   });
 
   it('should report a duplicate name even when the first question is also incomplete', () => {
-    const issues = validateWorkflowClassifyStep(
-      buildStep({
+    const issues = validateWorkflowClassifyStep({
+      step: buildStep({
         questions: [
           {
             id: 'q1',
@@ -260,7 +262,7 @@ describe('validateWorkflowClassifyStep', () => {
           },
         ],
       }),
-    );
+    });
 
     expect(issues).toHaveLength(2);
     expect(issues.map(({ message }) => message)).toEqual(

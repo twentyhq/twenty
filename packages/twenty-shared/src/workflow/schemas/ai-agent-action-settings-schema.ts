@@ -7,7 +7,7 @@ import { baseWorkflowActionSettingsSchema } from './base-workflow-action-setting
 
 export const workflowAiAgentActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       // a reusable agent supplies the instructions, model and permissions; without one, the step does
       agentId: z.string().optional(),
       ...workflowAiAgentInlineConfigSchema.shape,

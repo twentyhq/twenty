@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { type TelegramAttachmentDownloadBudget } from 'src/logic-functions/types/telegram-attachment-download-budget.type';
 import { type TelegramMessageAttachments } from 'src/logic-functions/types/telegram-message-attachments.type';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipileMessageAttachment } from 'src/unipile/types/unipile-message-attachment.type';
+import { type UnipileRateLimit } from 'src/unipile/types/unipile-rate-limit.type';
 import {
   UnipileRateLimitError,
   UnipileRequestError,
@@ -26,6 +28,20 @@ const { importTelegramMessageAttachments } =
 
 const MAX_SIZE_BYTES = 25 * 1024 * 1024;
 
+const downloaded = (content: string, rateLimit?: UnipileRateLimit) => ({
+  content: Buffer.from(content),
+  rateLimit,
+});
+
+const buildDownloadBudget = () => ({
+  isUsedUp: vi
+    .fn<TelegramAttachmentDownloadBudget['isUsedUp']>()
+    .mockResolvedValue(false),
+  recordRateLimit: vi
+    .fn<TelegramAttachmentDownloadBudget['recordRateLimit']>()
+    .mockResolvedValue(undefined),
+});
+
 const buildMessage = (
   attachments: UnipileMessageAttachment[],
 ): UnipileMessage => ({
@@ -43,15 +59,18 @@ const buildMessage = (
 const importAttachments = async ({
   attachments,
   deadlineAtMs = Date.now() + 60_000,
+  downloadBudget,
 }: {
   attachments: UnipileMessageAttachment[];
   deadlineAtMs?: number;
+  downloadBudget?: TelegramAttachmentDownloadBudget;
 }) => {
   const importedMessages: TelegramMessageAttachments[] = [];
   const importedCount = await importTelegramMessageAttachments({
     unipileAccountId: 'acc_1',
     messages: [buildMessage(attachments)],
     deadlineAtMs,
+    downloadBudget,
     onMessageAttachments: async (messageAttachments) => {
       importedMessages.push(messageAttachments);
     },
@@ -69,7 +88,7 @@ describe('importTelegramMessageAttachments', () => {
     vi.clearAllMocks();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     mocks.downloadUnipileMessageAttachment.mockResolvedValue(
-      Buffer.from('downloaded'),
+      downloaded('downloaded'),
     );
     mocks.uploadMessageAttachment.mockImplementation(
       async ({ filename }: { filename: string }) => ({
@@ -138,6 +157,65 @@ describe('importTelegramMessageAttachments', () => {
 
     expect(uploadedContents()).toEqual(['inline']);
     expect(mocks.downloadUnipileMessageAttachment).not.toHaveBeenCalled();
+  });
+
+  it('stops downloading once the download budget is used up', async () => {
+    const downloadBudget = buildDownloadBudget();
+
+    downloadBudget.isUsedUp
+      .mockResolvedValueOnce(false)
+      .mockResolvedValue(true);
+
+    const { importedMessages, importedCount } = await importAttachments({
+      attachments: [
+        { id: 'img-1', type: 'img', mimetype: 'image/jpeg' },
+        { id: 'img-2', type: 'img', mimetype: 'image/jpeg' },
+      ],
+      downloadBudget,
+    });
+
+    expect(importedCount).toBe(0);
+    expect(importedMessages).toEqual([]);
+    expect(mocks.downloadUnipileMessageAttachment).toHaveBeenCalledTimes(1);
+    expect(mocks.uploadMessageAttachment).not.toHaveBeenCalled();
+  });
+
+  it('does not check the download budget for inline content', async () => {
+    const downloadBudget = buildDownloadBudget();
+
+    downloadBudget.isUsedUp.mockResolvedValue(true);
+
+    const { importedCount } = await importAttachments({
+      attachments: [
+        {
+          id: 'img-1',
+          type: 'img',
+          mimetype: 'image/png',
+          content: Buffer.from('inline').toString('base64'),
+        },
+      ],
+      downloadBudget,
+    });
+
+    expect(importedCount).toBe(1);
+    expect(downloadBudget.isUsedUp).not.toHaveBeenCalled();
+    expect(downloadBudget.recordRateLimit).not.toHaveBeenCalled();
+  });
+
+  it('gives the download budget the Unipile rate limit of each download', async () => {
+    const downloadBudget = buildDownloadBudget();
+    const rateLimit = { limit: 100, remaining: 42, resetAtMs: 1_000 };
+
+    mocks.downloadUnipileMessageAttachment.mockResolvedValue(
+      downloaded('downloaded', rateLimit),
+    );
+
+    await importAttachments({
+      attachments: [{ id: 'img-1', type: 'img', mimetype: 'image/png' }],
+      downloadBudget,
+    });
+
+    expect(downloadBudget.recordRateLimit).toHaveBeenCalledWith(rateLimit);
   });
 
   it('skips other, unavailable and oversized attachments', async () => {
@@ -263,7 +341,7 @@ describe('importTelegramMessageAttachments', () => {
     mocks.downloadUnipileMessageAttachment.mockImplementation(async () => {
       vi.advanceTimersByTime(2_000);
 
-      return Buffer.from('downloaded');
+      return downloaded('downloaded');
     });
 
     try {
@@ -287,7 +365,7 @@ describe('importTelegramMessageAttachments', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(Date.parse('2026-10-29T08:00:00.000Z'));
     mocks.downloadUnipileMessageAttachment
-      .mockResolvedValueOnce(Buffer.from('downloaded'))
+      .mockResolvedValueOnce(downloaded('downloaded'))
       .mockImplementationOnce(async () => {
         vi.advanceTimersByTime(2_000);
 

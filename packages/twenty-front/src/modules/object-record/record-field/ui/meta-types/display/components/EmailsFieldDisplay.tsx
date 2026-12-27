@@ -44,6 +44,7 @@ export const EmailsFieldDisplay = () => {
   return (
     <EmailsDisplay
       value={fieldValue}
+      categories={fieldDefinition.metadata.settings?.categories}
       isFocused={isFocused}
       onEmailClick={handleEmailClick}
     />

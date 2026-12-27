@@ -14,9 +14,10 @@ const DASHBOARD_RECORD_FILTER = {
 };
 
 describe('getDashboardChartConfiguration', () => {
-  it('should set the time zone and keep the chart filter when there are no dashboard filters', () => {
+  it('should set the time zone and week start and keep the chart filter when there are no dashboard filters', () => {
     const configuration = {
       timezone: 'Europe/Paris',
+      firstDayOfTheWeek: 1,
       filter: { recordFilters: [CHART_RECORD_FILTER] },
     };
 
@@ -24,10 +25,12 @@ describe('getDashboardChartConfiguration', () => {
       getDashboardChartConfiguration({
         configuration,
         timezone: 'Asia/Kolkata',
+        firstDayOfTheWeek: 0,
         dashboardRecordFilters: [],
       }),
     ).toEqual({
       timezone: 'Asia/Kolkata',
+      firstDayOfTheWeek: 0,
       filter: { recordFilters: [CHART_RECORD_FILTER] },
     });
   });
@@ -44,10 +47,12 @@ describe('getDashboardChartConfiguration', () => {
           },
         },
         timezone: 'Asia/Kolkata',
+        firstDayOfTheWeek: 0,
         dashboardRecordFilters: [DASHBOARD_RECORD_FILTER],
       }),
     ).toEqual({
       timezone: 'Asia/Kolkata',
+      firstDayOfTheWeek: 0,
       filter: {
         recordFilters: [CHART_RECORD_FILTER, DASHBOARD_RECORD_FILTER],
         recordFilterGroups,

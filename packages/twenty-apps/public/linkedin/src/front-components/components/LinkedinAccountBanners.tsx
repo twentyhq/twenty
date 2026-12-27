@@ -26,7 +26,9 @@ export const LinkedinAccountBanners = ({
   isImportRetrying,
   onRetryImport,
 }: LinkedinAccountBannersProps) => {
-  const hasImportFailed = historyImport?.status === 'FAILED';
+  const hasImportFailed =
+    historyImport?.status === 'FAILED' ||
+    historyImport?.status === 'PARTIALLY_FAILED';
   const importResumeAt =
     historyImport?.status === 'IMPORTING' ? historyImport.resumeAt : undefined;
 
@@ -45,7 +47,9 @@ export const LinkedinAccountBanners = ({
       )}
       {hasImportFailed && (
         <InlineBanner
-          status="error"
+          status={
+            historyImport.status === 'PARTIALLY_FAILED' ? 'warning' : 'error'
+          }
           role="alert"
           fullWidth
           embedded
@@ -58,7 +62,15 @@ export const LinkedinAccountBanners = ({
             </InlineBanner.Action>
           }
         >
-          {t('The import stopped before finishing.')}{' '}
+          {historyImport.status === 'PARTIALLY_FAILED'
+            ? t(
+                '{failedCount} of {totalCount} past conversations could not be imported.',
+                {
+                  failedCount: historyImport.failedConversationCount ?? 0,
+                  totalCount: historyImport.totalConversationCount ?? 0,
+                },
+              )
+            : t('The import stopped before finishing.')}{' '}
           {getLinkedinHistoryImportErrorReason(historyImport.error)}
         </InlineBanner>
       )}

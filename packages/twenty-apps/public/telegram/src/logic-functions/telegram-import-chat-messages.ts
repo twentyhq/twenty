@@ -18,6 +18,7 @@ import { type TelegramHistoryImportChatJobResult } from 'src/logic-functions/typ
 import { type TelegramImportChatMessagesJobPayload } from 'src/logic-functions/types/telegram-import-chat-messages-job-payload.type';
 import { finishTelegramHistoryImportChat } from 'src/logic-functions/utils/finish-telegram-history-import-chat.util';
 import { getActiveTelegramHistoryImportState } from 'src/logic-functions/utils/get-active-telegram-history-import-state.util';
+import { getTelegramHistoryAttachmentDownloadBudget } from 'src/logic-functions/utils/get-telegram-history-attachment-download-budget.util';
 import { getNextTelegramChatMessagesPage } from 'src/logic-functions/utils/get-next-telegram-chat-messages-page.util';
 import { handleTelegramHistoryImportChatJobError } from 'src/logic-functions/utils/handle-telegram-history-import-chat-job-error.util';
 import { ingestTelegramChatMessages } from 'src/logic-functions/utils/ingest-telegram-chat-messages.util';
@@ -55,6 +56,8 @@ const importChatMessagesPage = async ({
     await ingestTelegramChatMessages({
       unipileAccountId,
       attachmentDeadlineAtMs,
+      attachmentDownloadBudget:
+        getTelegramHistoryAttachmentDownloadBudget(connectedAccountId),
       channel,
       chat,
       counterparts: payload.counterparts,

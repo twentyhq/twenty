@@ -13,7 +13,7 @@ export const getTelegramAccountIdentity = async ({
 }: {
   account: Pick<UnipileAccount, 'id' | 'name' | 'user_id'>;
   deadlineAtMs: number;
-}): Promise<{ handle: string; name: string }> => {
+}): Promise<{ handle: string; name: string } | undefined> => {
   const profileDeadlineAtMs = Math.min(
     deadlineAtMs,
     Date.now() + TELEGRAM_ACCOUNT_PROFILE_REQUEST_TIMEOUT_MILLISECONDS,
@@ -31,8 +31,11 @@ export const getTelegramAccountIdentity = async ({
 
   const handle =
     (isDefined(profile) ? getTelegramHandle(profile) : undefined) ??
-    getTelegramHandle({ id: account.user_id }) ??
-    account.user_id;
+    getTelegramHandle({ id: account.user_id });
+
+  if (!isDefined(handle)) {
+    return undefined;
+  }
 
   return {
     handle,

@@ -11,9 +11,12 @@ import {
 import { getTelegramHistoryImportState } from 'src/logic-functions/utils/get-telegram-history-import-state.util';
 import {
   deleteTelegramHistoryImportData,
+  deleteTelegramHistoryImportFinishedChatProgresses,
   getTelegramHistoryImportChatProgress,
+  getTelegramHistoryImportFinishedChatProgresses,
   getTelegramHistoryImportPlanning,
   saveTelegramHistoryImportChatProgress,
+  saveTelegramHistoryImportFinishedChatProgresses,
 } from 'src/logic-functions/utils/telegram-history-import-kv.util';
 import { saveTelegramHistoryImportState } from 'src/logic-functions/utils/save-telegram-history-import-state.util';
 import { scheduleTelegramHistoryImportChatJob } from 'src/logic-functions/utils/schedule-telegram-history-import-chat-job.util';
@@ -210,7 +213,12 @@ const checkImportingChat = async ({
   return progress;
 };
 
-const getChatProgresses = async ({
+const isChatFinished = ({
+  status,
+}: Pick<TelegramHistoryImportChatProgress, 'status'>) =>
+  status === 'IMPORTED' || status === 'SKIPPED' || status === 'FAILED';
+
+const getUnfinishedChatProgresses = async ({
   run,
   chatIds,
 }: {
@@ -256,6 +264,69 @@ const getChatProgresses = async ({
       return checkImportingChat({ run, chatId, progress, jobStatusById });
     }),
   );
+};
+
+const isImportingRun = async ({
+  connectedAccountId,
+  runId,
+}: TelegramHistoryImportRun): Promise<boolean> => {
+  const latestState = await getTelegramHistoryImportState(connectedAccountId);
+
+  return latestState?.runId === runId && latestState.status === 'IMPORTING';
+};
+
+const getChatProgresses = async ({
+  run,
+  chatIds,
+}: {
+  run: TelegramHistoryImportRun;
+  chatIds: string[];
+}): Promise<TelegramHistoryImportChatProgress[]> => {
+  const finishedChatProgresses =
+    await getTelegramHistoryImportFinishedChatProgresses(run);
+  const unfinishedChatIds = chatIds.filter(
+    (chatId) => !isDefined(finishedChatProgresses[chatId]),
+  );
+  const unfinishedChatProgresses = await getUnfinishedChatProgresses({
+    run,
+    chatIds: unfinishedChatIds,
+  });
+  const newlyFinishedChatProgresses = Object.fromEntries(
+    unfinishedChatIds.flatMap((chatId, index) => {
+      const progress = unfinishedChatProgresses[index];
+
+      return isChatFinished(progress) ? [[chatId, progress]] : [];
+    }),
+  );
+
+  if (Object.keys(newlyFinishedChatProgresses).length > 0) {
+    await saveTelegramHistoryImportFinishedChatProgresses({
+      ...run,
+      finishedChatProgresses: {
+        ...finishedChatProgresses,
+        ...newlyFinishedChatProgresses,
+      },
+    });
+
+    // The run can be cancelled and cleaned up while this poll waits on its jobs
+    if (!(await isImportingRun(run))) {
+      await deleteTelegramHistoryImportFinishedChatProgresses(run);
+    }
+  }
+
+  const unfinishedChatProgressById = new Map(
+    unfinishedChatIds.map((chatId, index) => [
+      chatId,
+      unfinishedChatProgresses[index],
+    ]),
+  );
+
+  return chatIds.flatMap((chatId) => {
+    const progress =
+      finishedChatProgresses[chatId] ?? unfinishedChatProgressById.get(chatId);
+
+    return isDefined(progress) ? [progress] : [];
+  });
 };
 
 const getEarliestResumeAt = (
@@ -365,21 +436,38 @@ export const refreshTelegramHistoryImportState = async (
   const chatError = progresses.find((progress) =>
     isDefined(progress.error),
   )?.error;
+  const failedConversationCount = progresses.filter(
+    (progress) => progress.status === 'FAILED',
+  ).length;
+  const finishedAt = new Date().toISOString();
+
+  if (importedConversationCount === 0 && isDefined(chatError)) {
+    return finishIfStillImporting({
+      connectedAccountId,
+      state: {
+        ...currentState,
+        status: 'FAILED',
+        finishedAt,
+        error: chatError,
+      },
+    });
+  }
+
+  if (failedConversationCount > 0) {
+    return finishIfStillImporting({
+      connectedAccountId,
+      state: {
+        ...currentState,
+        status: 'PARTIALLY_FAILED',
+        finishedAt,
+        failedConversationCount,
+        error: chatError,
+      },
+    });
+  }
 
   return finishIfStillImporting({
     connectedAccountId,
-    state:
-      importedConversationCount === 0 && isDefined(chatError)
-        ? {
-            ...currentState,
-            status: 'FAILED',
-            finishedAt: new Date().toISOString(),
-            error: chatError,
-          }
-        : {
-            ...currentState,
-            status: 'COMPLETED',
-            finishedAt: new Date().toISOString(),
-          },
+    state: { ...currentState, status: 'COMPLETED', finishedAt },
   });
 };

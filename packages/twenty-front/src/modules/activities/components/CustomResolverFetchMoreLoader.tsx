@@ -5,7 +5,7 @@ import { useLingui } from '@lingui/react/macro';
 
 type CustomResolverFetchMoreLoaderProps = {
   loading: boolean;
-  onLastRowVisible: (...args: any[]) => any;
+  onLastRowVisible: () => void;
 };
 
 const StyledContainer = styled.div`

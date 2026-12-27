@@ -16,7 +16,7 @@ import { type RelatedRecordPathFollowingQuery } from 'src/engine/permissions/int
 import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-access-group.repository';
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
-import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
+import { type RelatedRecords } from 'src/engine/permissions/internal/types/related-records.type';
 
 @Injectable()
 export class RecordAccessGroupPropagationService {

@@ -4,7 +4,7 @@ import { expectedOutputSchemaShape } from './expected-output-schema-shape';
 
 export const workflowLogicFunctionActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       logicFunctionId: z.string(),
       logicFunctionInput: z.record(z.string(), z.any()),
     }),

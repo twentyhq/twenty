@@ -5,6 +5,7 @@ import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsO
 import { BOOLEAN_DATA_MODEL_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions';
 import { useBooleanSettingsFormInitialValues } from '@/settings/data-model/fields/forms/boolean/hooks/useBooleanSettingsFormInitialValues';
 import { Select } from '@/ui/input/components/Select';
+import { SETTINGS_BOOLEAN_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition';
 import { useLingui } from '@lingui/react/macro';
 import { IconCheck } from 'twenty-ui/icon';
 
@@ -40,7 +41,7 @@ export const SettingsDataModelFieldBooleanForm = ({
       render={({ field: { onChange, value } }) => (
         <SettingsOptionCardContentSelect
           Icon={IconCheck}
-          title={t`Default Value`}
+          title={t(SETTINGS_BOOLEAN_FIELD_FORM_DEFINITION.defaultValue.label)}
           description={t`Select the default value for this boolean field`}
         >
           <Select<boolean>

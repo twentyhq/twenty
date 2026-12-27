@@ -10,7 +10,7 @@ export const CLASSIFY_ANSWER_NAME_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 // Option names are path segments too; escapePathSegment handles spaces and brackets but not dots.
 export const CLASSIFY_OPTION_NAME_FORBIDDEN_CHARACTER = '.';
 
-export const workflowClassifyCriterionSchema = z.object({
+export const workflowClassifyCriterionSchema = z.strictObject({
   id: z.uuid().describe('Stable identifier for this criterion row.'),
   name: z
     .string()
@@ -23,7 +23,7 @@ export const workflowClassifyCriterionSchema = z.object({
     .describe('What the model should understand this option to mean.'),
 });
 
-export const workflowClassifyQuestionSchema = z.object({
+export const workflowClassifyQuestionSchema = z.strictObject({
   id: z.uuid().describe('Stable identifier for this question row.'),
   name: z
     .string()
@@ -52,7 +52,7 @@ export const workflowClassifyQuestionSchema = z.object({
 
 export const workflowClassifyActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       state: z
         .string()
         .describe(

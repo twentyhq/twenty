@@ -22,6 +22,7 @@ export class MessageWorkspaceEntity extends BaseWorkspaceEntity {
   messageCampaign: EntityRelation<MessageCampaignWorkspaceEntity> | null;
   messageCampaignId: string | null;
   isDraft: boolean;
+  isEdited: boolean;
   createdBy: ActorMetadata;
   attachments: EntityRelation<AttachmentWorkspaceEntity[]>;
 }

@@ -20,7 +20,7 @@ import {
   type ConcurrencyLimiter,
   createConcurrencyLimiter,
 } from 'src/utils/create-concurrency-limiter.util';
-import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.contant';
+import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.constant';
 
 const childProcessResultSchema = z.object({
   ok: z.boolean(),

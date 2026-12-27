@@ -3,8 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { SyncInboxThreadRulesJob } from 'src/engine/permissions/inbox-thread-access/jobs/sync-inbox-thread-rules.job';
-import { InboxThreadRuleSyncListener } from 'src/engine/permissions/inbox-thread-access/listeners/inbox-thread-rule-sync.listener';
+import { SyncInboxThreadRulesJob } from 'src/engine/permissions/internal/inbox-thread-access/jobs/sync-inbox-thread-rules.job';
+import { InboxThreadRuleSyncListener } from 'src/engine/permissions/internal/inbox-thread-access/listeners/inbox-thread-rule-sync.listener';
 import { InboxRoleWideAccessService } from 'src/engine/permissions/inbox-thread-access/services/inbox-role-wide-access.service';
 import { InboxThreadRuleSyncService } from 'src/engine/permissions/inbox-thread-access/services/inbox-thread-rule-sync.service';
 import { PrincipalBaseAccessRoleModule } from 'src/engine/permissions/principal-base-access-role/principal-base-access-role.module';

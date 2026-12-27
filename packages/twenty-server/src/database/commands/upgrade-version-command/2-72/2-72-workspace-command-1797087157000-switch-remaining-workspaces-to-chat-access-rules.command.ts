@@ -59,12 +59,12 @@ export class SwitchRemainingWorkspacesToChatAccessRulesCommand extends Provision
       featureFlagsMap,
       flatObjectMetadataMaps,
       flatApplicationMaps,
-      flatRoleTargetByApplicationIdMaps,
+      roleIdsByTarget,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'featureFlagsMap',
       'flatObjectMetadataMaps',
       'flatApplicationMaps',
-      'flatRoleTargetByApplicationIdMaps',
+      'roleIdsByTarget',
     ]);
     const hasChatAccessObjects = [
       STANDARD_OBJECTS.inboxThread.universalIdentifier,
@@ -81,7 +81,7 @@ export class SwitchRemainingWorkspacesToChatAccessRulesCommand extends Provision
       const hasApplicationPrincipals =
         getApplicationBaseAccessRolePrincipals({
           flatApplicationMaps,
-          flatRoleTargetByApplicationIdMaps,
+          roleIdsByTarget,
         }).length > 0;
 
       if (hasApplicationPrincipals && !isDryRun) {

@@ -1,15 +1,16 @@
-import { isFieldPermissionRestrictive } from '@/settings/roles/role-permissions/field-permissions/utils/isFieldPermissionRestrictive';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleManifest } from 'twenty-shared/application';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
-export const hasObjectFieldRestriction = ({
-  role,
-  objectMetadataId,
-}: {
-  role: Pick<RoleWithPartialMembers, 'fieldPermissions'>;
-  objectMetadataId: string;
-}) =>
-  (role.fieldPermissions ?? []).some(
-    (fieldPermission) =>
-      fieldPermission.objectMetadataId === objectMetadataId &&
-      isFieldPermissionRestrictive(fieldPermission),
+import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
+
+export const hasObjectFieldRestriction = (objectReference: {
+  role: Pick<RoleManifest, 'recordsPermissions'>;
+  objectUniversalIdentifier: string;
+}): boolean => {
+  const object = getObjectRecordsPermissions(objectReference);
+
+  return (
+    isNonEmptyArray(object?.unreadableFields) ||
+    isNonEmptyArray(object?.uneditableFields)
   );
+};

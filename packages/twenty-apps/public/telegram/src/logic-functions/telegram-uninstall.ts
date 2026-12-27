@@ -39,6 +39,7 @@ export const telegramUninstallHandler = async (): Promise<{
         )
           ? null
           : connection.externalAccountId,
+        shouldDeleteMessageChannels: true,
       });
     } catch (error) {
       console.error(

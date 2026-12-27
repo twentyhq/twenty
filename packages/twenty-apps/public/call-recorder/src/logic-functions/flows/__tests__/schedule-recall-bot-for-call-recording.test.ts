@@ -8,6 +8,7 @@ const getCreditAvailabilityMock = vi.hoisted(() => vi.fn());
 const enqueueJobsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('twenty-sdk/billing', () => ({
+  getBillingSubscription: async () => null,
   getCreditAvailability: getCreditAvailabilityMock,
 }));
 

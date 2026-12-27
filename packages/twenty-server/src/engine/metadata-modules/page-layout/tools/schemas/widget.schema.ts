@@ -592,7 +592,7 @@ const recordTableConfigSchema = z.object({
   viewId: z
     .uuid()
     .describe(
-      'UUID of the dedicated view created for this widget. Must be created with create_view before creating the widget. Never reuse a record index view.',
+      'UUID of the dedicated view created for this widget. Must be created with save_view before creating the widget. Never reuse a record index view.',
     ),
   recordLimit: z
     .number()

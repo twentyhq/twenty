@@ -66,7 +66,7 @@ const updateAsWorkspace = (
   fromUpdateAgentInputToFlatAgentToUpdate({
     updateAgentInput,
     flatAgentMaps,
-    flatRoleTargetByAgentIdMaps: {},
+    flatRoleTargetMaps: createEmptyFlatEntityMaps(),
     flatRoleMaps: createEmptyFlatEntityMaps(),
     callerApplicationUniversalIdentifier:
       WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -134,7 +134,7 @@ describe('fromUpdateAgentInputToFlatAgentToUpdate', () => {
         },
         flatEntityMaps: createEmptyFlatEntityMaps(),
       }),
-      flatRoleTargetByAgentIdMaps: {},
+      flatRoleTargetMaps: createEmptyFlatEntityMaps(),
       flatRoleMaps: createEmptyFlatEntityMaps(),
       callerApplicationUniversalIdentifier:
         WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,

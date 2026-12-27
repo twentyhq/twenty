@@ -6,6 +6,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/telegram-sync';
+import { type TelegramAttachmentDownloadBudget } from 'src/logic-functions/types/telegram-attachment-download-budget.type';
 import { type TelegramCounterpart } from 'src/logic-functions/types/telegram-counterpart.type';
 import { type TelegramIngestResult } from 'src/logic-functions/types/telegram-ingest-result.type';
 import { type TelegramIngestedMessage } from 'src/logic-functions/types/telegram-ingested-message.type';
@@ -19,6 +20,7 @@ import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 export const ingestTelegramChatMessages = async ({
   unipileAccountId,
   attachmentDeadlineAtMs,
+  attachmentDownloadBudget,
   channel,
   chat,
   counterparts,
@@ -27,6 +29,7 @@ export const ingestTelegramChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
+  attachmentDownloadBudget?: TelegramAttachmentDownloadBudget;
   channel: Pick<AppMessageChannel, 'id' | 'handle'>;
   chat: UnipileChat;
   counterparts: TelegramCounterpart[];
@@ -87,6 +90,7 @@ export const ingestTelegramChatMessages = async ({
       .map(({ message }) => message)
       .filter((message) => messageExternalIdsToAttach.has(message.id)),
     deadlineAtMs: attachmentDeadlineAtMs,
+    downloadBudget: attachmentDownloadBudget,
     onMessageAttachments: async ({ messageExternalId, attachments }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,

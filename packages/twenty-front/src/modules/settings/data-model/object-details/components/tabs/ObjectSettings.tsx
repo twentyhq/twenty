@@ -8,6 +8,7 @@ import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObje
 import { SettingsObjectRelatedRecordPathsSection } from '@/related-record-paths/components/SettingsObjectRelatedRecordPathsSection';
 import { useHasRelatedRecordPathsEntitlement } from '@/related-record-paths/hooks/useHasRelatedRecordPathsEntitlement';
 import { SettingsAdvancedSections } from '@/settings/advanced-sections/components/SettingsAdvancedSections';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
 import { SettingsCard } from '@/settings/components/SettingsCard';
 import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsTextLink } from '@/settings/components/SettingsTextLink';
@@ -46,6 +47,7 @@ import { Section } from 'twenty-ui/components/layout';
 import { IconArchive, IconBolt, IconSearch, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { BillingEntitlementKey } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 type ObjectSettingsProps = {
@@ -132,6 +134,12 @@ export const ObjectSettings = ({
   const { hasRequiredAccess } = useSettingsRequiredAccess();
   const hasRelatedRecordPathsEntitlement =
     useHasRelatedRecordPathsEntitlement();
+  const relatedRecordsPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.RLS,
+  );
+  const validationRulesPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.VALIDATION_RULES,
+  );
 
   const apiNamesSectionTitle = t`API names`;
   const translationsSectionTitle = t`Translations`;
@@ -225,7 +233,11 @@ export const ObjectSettings = ({
                     </SettingsTextLink>
                   </Trans>
                 }
-                actions={<OrganizationAdornment />}
+                actions={
+                  <OrganizationAdornment
+                    entitlementKey={BillingEntitlementKey.RLS}
+                  />
+                }
               />
               {hasRelatedRecordPathsEntitlement ? (
                 <SettingsObjectRelatedRecordPathsSection
@@ -234,7 +246,8 @@ export const ObjectSettings = ({
                 />
               ) : (
                 <SettingsEnterpriseFeatureGateCard
-                  description={t`Upgrade to Organization to set related records.`}
+                  entitlementKey={BillingEntitlementKey.RLS}
+                  description={t`Upgrade to ${relatedRecordsPlanLabel} to set related records.`}
                 />
               )}
             </Section.Root>
@@ -252,7 +265,11 @@ export const ObjectSettings = ({
                 ].label,
               )}
               description={t`Block records that break your rules, like an opportunity marked Won with no amount. Checked on every save.`}
-              actions={<OrganizationAdornment />}
+              actions={
+                <OrganizationAdornment
+                  entitlementKey={BillingEntitlementKey.VALIDATION_RULES}
+                />
+              }
             />
             {hasValidationRulesEntitlement ? (
               <SettingsObjectValidationRulesSection
@@ -261,7 +278,8 @@ export const ObjectSettings = ({
               />
             ) : (
               <SettingsEnterpriseFeatureGateCard
-                description={t`Upgrade to Organization to set validation rules.`}
+                entitlementKey={BillingEntitlementKey.VALIDATION_RULES}
+                description={t`Upgrade to ${validationRulesPlanLabel} to set validation rules.`}
               />
             )}
           </Section.Root>

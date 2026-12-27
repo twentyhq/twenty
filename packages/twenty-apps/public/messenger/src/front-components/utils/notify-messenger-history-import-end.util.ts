@@ -23,6 +23,20 @@ export const notifyMessengerHistoryImportEnd = ({
     });
   }
 
+  if (next.status === 'PARTIALLY_FAILED') {
+    enqueueSnackbar({
+      message: t(
+        '{count} past conversations imported, {failedCount} could not be. {reason}',
+        {
+          count: next.importedConversationCount,
+          failedCount: next.failedConversationCount ?? 0,
+          reason: getMessengerHistoryImportErrorReason(next.error),
+        },
+      ),
+      variant: 'warning',
+    });
+  }
+
   if (next.status === 'FAILED') {
     enqueueSnackbar({
       message: t('Messenger import failed. {reason}', {

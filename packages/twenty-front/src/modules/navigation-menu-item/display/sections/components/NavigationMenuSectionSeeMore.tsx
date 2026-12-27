@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
-import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
+import { useTheme } from 'twenty-ui/theme';
 
 import { isNavigationMenuSectionShowingAllItemsFamilyState } from '@/navigation-menu-item/common/states/isNavigationMenuSectionShowingAllItemsFamilyState';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
@@ -17,6 +18,7 @@ export const NavigationMenuSectionSeeMore = ({
   hiddenItems,
 }: NavigationMenuSectionSeeMoreProps) => {
   const { t } = useLingui();
+  const theme = useTheme();
   const [isShowingAllItems, setIsShowingAllItems] = useAtomFamilyState(
     isNavigationMenuSectionShowingAllItemsFamilyState,
     sectionId,
@@ -27,7 +29,13 @@ export const NavigationMenuSectionSeeMore = ({
       <Collapsible.Panel dimension="height">{hiddenItems}</Collapsible.Panel>
       <NavigationDrawerItem
         label={isShowingAllItems ? t`See less` : t`See more`}
-        Icon={isShowingAllItems ? IconChevronUp : IconChevronDown}
+        Icon={
+          <ExpansionChevron
+            isExpanded={isShowingAllItems}
+            size={theme.icon.size.md}
+            stroke={theme.icon.stroke.md}
+          />
+        }
         variant="tertiary"
         preventCollapseOnMobile
         triggerEvent="CLICK"

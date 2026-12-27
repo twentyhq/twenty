@@ -9,6 +9,7 @@ import { useDateSettingsFormInitialValues } from '@/settings/data-model/fields/f
 import { getDisplayFormatLabel } from '@/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel';
 import { Select } from '@/ui/input/components/Select';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
+import { SETTINGS_DATE_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/date/constants/SettingsDateFieldFormDefinition';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { IconSlash } from 'twenty-ui/icon';
@@ -83,7 +84,7 @@ export const SettingsDataModelFieldDateForm = ({
         render={({ field: { onChange, value } }) => (
           <SettingsOptionCardContentSelect
             Icon={IconSlash}
-            title={t`Display Format`}
+            title={t(SETTINGS_DATE_FIELD_FORM_DEFINITION.displayFormat.label)}
             description={displayFormatSelectDescription}
           >
             <Select<FieldDateDisplayFormat>

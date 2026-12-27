@@ -1,7 +1,8 @@
+import { type RowLevelRecordsPermissionsManifest } from '@/application/roleManifestType';
 import {
-  type LegacyCompliantRoleManifest,
-  type LegacyRowLevelPermissionPredicateGroupManifest,
-} from '@/application/roleManifestType';
+  type FlattenedRowLevelPermissionPredicateGroupManifest,
+  flattenRowLevelPermissionRuleManifests,
+} from '@/application/utils/flattenRowLevelPermissionRuleManifests';
 import { isPlainObject } from '@/utils/typeguard/isPlainObject';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -22,7 +23,7 @@ const getGroupOperatorPath = ({
 }: {
   groupsByUniversalIdentifier: Map<
     string,
-    LegacyRowLevelPermissionPredicateGroupManifest
+    FlattenedRowLevelPermissionPredicateGroupManifest
   >;
   predicateGroupUniversalIdentifier: string | null | undefined;
 }): string[] => {
@@ -52,25 +53,23 @@ const getGroupOperatorPath = ({
   return operatorPath;
 };
 
+// identifiers differ between roles, so the restriction is compared by what its predicates filter
 export const getRowLevelRestrictionSignature = ({
-  role,
   objectUniversalIdentifier,
+  rules,
 }: {
-  role: LegacyCompliantRoleManifest;
   objectUniversalIdentifier: string;
+  rules: RowLevelRecordsPermissionsManifest[];
 }): string[] => {
+  const { predicateGroups, predicates } =
+    flattenRowLevelPermissionRuleManifests({
+      rules: rules.map((rule) => ({ ...rule, objectUniversalIdentifier })),
+    });
   const groupsByUniversalIdentifier = new Map(
-    (role.rowLevelPermissionPredicateGroups ?? []).map((group) => [
-      group.universalIdentifier,
-      group,
-    ]),
+    predicateGroups.map((group) => [group.universalIdentifier, group]),
   );
 
-  return (role.rowLevelPermissionPredicates ?? [])
-    .filter(
-      (predicate) =>
-        predicate.objectUniversalIdentifier === objectUniversalIdentifier,
-    )
+  return predicates
     .map((predicate) =>
       stringifyWithSortedKeys({
         fieldUniversalIdentifier: predicate.fieldUniversalIdentifier,

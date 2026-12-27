@@ -76,7 +76,6 @@
       "ignoreDependencies": [
         "@babel/preset-typescript",
         "@storybook/addon-coverage",
-        "emojibase-data",
         "rollup-plugin-node-polyfills"
       ]
     },

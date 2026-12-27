@@ -5,6 +5,7 @@ import { fontFamily, FONT_WEIGHT, mediaUp } from '@/tokens';
 import { TAB_LABEL_WIDTH } from './controls-form-constants';
 
 const PanelShell = styled.aside<{ $collapsed?: boolean }>`
+  --switch-track: rgba(255, 255, 255, 0.14);
   background: rgba(18, 18, 22, 0.88);
   /* -webkit- prefix is required for the blur to render on Safari < 18. */
   -webkit-backdrop-filter: blur(24px) saturate(1.4);

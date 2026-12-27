@@ -21,6 +21,7 @@ const buildVoiceNoteMessage = (url: string) =>
     headerMessageId: 'app:application-id:channel-id:external-id',
     messageThreadId: 'thread-id',
     isDraft: false,
+    isEdited: false,
     messageParticipants: [],
     attachments: [
       {
@@ -82,6 +83,38 @@ export const OutgoingText: Story = {
     await expect(
       await canvas.findAllByRole('img', { name: 'Sent' }),
     ).toHaveLength(1);
+  },
+};
+
+export const EditedMessages: Story = {
+  args: {
+    group: {
+      id: 'group-id',
+      isOutgoing: false,
+      isFirstOfDay: false,
+      messages: [
+        {
+          ...buildVoiceNoteMessage(''),
+          id: 'edited-message-id',
+          text: 'Can we move the demo to Thursday at 3pm?',
+          receivedAt: '2026-11-07T10:48:00.000Z',
+          isEdited: true,
+          attachments: [],
+        },
+        {
+          ...buildVoiceNoteMessage(''),
+          id: 'unedited-message-id',
+          text: 'Legal will join too.',
+          attachments: [],
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findAllByText('Edited')).toHaveLength(1);
+    await expect(await canvas.findAllByRole('time')).toHaveLength(2);
   },
 };
 

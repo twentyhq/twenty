@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
@@ -17,7 +17,8 @@ import {
   generateViewUserFriendlyExceptionMessage,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class ViewAccessService {
@@ -25,6 +26,7 @@ export class ViewAccessService {
     private readonly viewService: ViewService,
     private readonly viewEntityLookupService: ViewEntityLookupService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async canUserModifyView({
@@ -47,13 +49,14 @@ export class ViewAccessService {
       authContext.workspace.id,
     );
 
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({
-        privatableEntity: view,
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId: authContext.workspace.id,
+        metadataName: 'view',
         authContext,
-      })
-    ) {
+      });
+
+    if (!isDefined(view) || !isVisibleToCaller(view)) {
       return true;
     }
 
@@ -94,10 +97,15 @@ export class ViewAccessService {
   async findModifiableViewOrThrow({
     viewId,
     authContext,
+    isLayoutsPermissionEnoughForWidgetView,
     nextIsPrivate,
   }: {
     viewId: string;
     authContext: WorkspaceAuthContext | undefined;
+    // A widget view is part of its page layout, as upsertViewWidget treats it
+    isLayoutsPermissionEnoughForWidgetView?: (
+      view: ViewDTO,
+    ) => Promise<boolean>;
     nextIsPrivate?: boolean;
   }): Promise<ViewDTO> {
     if (!isDefined(authContext)) {
@@ -109,17 +117,30 @@ export class ViewAccessService {
       authContext.workspace.id,
     );
 
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({
-        privatableEntity: view,
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId: authContext.workspace.id,
+        metadataName: 'view',
         authContext,
-      })
-    ) {
+      });
+
+    if (!isDefined(view) || !isVisibleToCaller(view)) {
       throw new ViewException(
         `View with id ${viewId} not found`,
         ViewExceptionCode.VIEW_NOT_FOUND,
       );
+    }
+
+    if (
+      isDefined(isLayoutsPermissionEnoughForWidgetView) &&
+      isRecordTableWidgetViewType(view.type) &&
+      (await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.LAYOUTS,
+      })) &&
+      (await isLayoutsPermissionEnoughForWidgetView(view))
+    ) {
+      return view;
     }
 
     await this.assertCanModifyViewOrThrow({
@@ -167,11 +188,9 @@ export class ViewAccessService {
     authContext: WorkspaceAuthContext;
     nextIsPrivate?: boolean;
   }): Promise<void> {
-    const userWorkspaceId = getUserWorkspaceIdFromAuthContext(authContext);
     const isOwnUnlistedView =
       view.isPrivate &&
-      isDefined(userWorkspaceId) &&
-      view.createdByUserWorkspaceId === userWorkspaceId;
+      isPrivatableEntityOwnedByCaller({ privatableEntity: view, authContext });
 
     // Publishing an unlisted view creates a workspace view, so it needs VIEWS
     const isStayingUnlisted = !isDefined(nextIsPrivate) || nextIsPrivate;

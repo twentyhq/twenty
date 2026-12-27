@@ -49,7 +49,7 @@ export const parseICalEvents = (
           'PUBLIC',
         status: event.status || 'CONFIRMED',
         recurringEventExternalId: recurrenceIso,
-        organizerHandle: '',
+        organizerHandle: organizer?.handle ?? '',
         resourceHandles: extractResourceHandlesFromEvent(event),
         conferenceLinkLabel: '',
         conferenceLinkUrl: icalDataExtractPropertyValue(event.url),

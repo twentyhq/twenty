@@ -4,7 +4,7 @@ import chunk from 'lodash.chunk';
 
 import { RECOMPUTE_BATCH_SIZE } from 'src/engine/permissions/internal/access-group/constants/recompute-batch-size.constant';
 import { type RecordAccessGroupPlanRecordStep } from 'src/engine/permissions/internal/access-group/types/record-access-group-plan-record-step.type';
-import { type RelatedRecords } from 'src/engine/permissions/types/related-records.type';
+import { type RelatedRecords } from 'src/engine/permissions/internal/types/related-records.type';
 
 export const buildRecordPlanSteps = (
   relatedRecords: RelatedRecords[],

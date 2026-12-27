@@ -15,9 +15,10 @@ import { useIsMobile } from 'twenty-ui/utilities';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import isEmpty from 'lodash.isempty';
 import { useCallback, useMemo } from 'react';
-import { AppPath, SettingsPath } from 'twenty-shared/types';
+import { AppPath, FeatureFlagKey, SettingsPath } from 'twenty-shared/types';
 import { getAppPath, getSettingsPath, isDefined } from 'twenty-shared/utils';
 
 export const useDefaultHomePagePath = () => {
@@ -86,15 +87,21 @@ export const useDefaultHomePagePath = () => {
     ],
   );
 
+  const isAllViewsEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_ALL_VIEWS_ENABLED,
+  );
+
   const firstNavigationMenuItemLink = useMemo(
     () =>
       getFirstNavigationMenuItemLink({
         navigationMenuItemsInDisplayOrder,
         objectMetadataItems,
         views,
+        isAllViewsEnabled,
         objectPermissionsByObjectMetadataId,
       }),
     [
+      isAllViewsEnabled,
       objectMetadataItems,
       objectPermissionsByObjectMetadataId,
       views,

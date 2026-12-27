@@ -1,0 +1,180 @@
+---
+title: FilterChip
+description: Show one filter as a row of editable segments for its property, condition, and value.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import FilterChipReference from '/snippets/ui/generated/components/input/filter-chip.mdx';
+
+## Overview
+
+`FilterChip` displays a filter as joined segments: what is filtered, how, and with which value. Each segment is its own control, so a person can change one part without rebuilding the filter.
+
+<StoryEmbed
+  storyId="ui-components-input-filterchip--display"
+  title="Filter chip"
+  height={100}
+/>
+
+The chip only covers presentation. Your application owns the filter state, applies the filter to the data, and decides what each segment opens.
+
+## Anatomy
+
+| Part       | Role                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
+| `Root`     | Groups the segments and sets the color. Name it with `aria-label`.           |
+| `Property` | The filtered property, with an optional `startIcon`.                         |
+| `Operator` | The condition, such as "is" or "contains".                                   |
+| `Value`    | A value chosen from a menu or picker. Accepts text or content such as a Tag. |
+| `Input`    | A value typed in place. Use it instead of `Value`.                           |
+| `Action`   | A trailing icon button, usually to remove or reset the filter.               |
+
+Every part except `Root` is optional. Place the parts directly inside `Root`, in reading order.
+
+## Usage
+
+```tsx
+import { FilterChip } from 'twenty-ui/components/input';
+import { IconCurrencyDollar, IconX } from 'twenty-ui/icon';
+
+export const RevenueFilter = ({ onRemove }: { onRemove: () => void }) => (
+  <FilterChip.Root aria-label="Revenue filter">
+    <FilterChip.Property startIcon={<IconCurrencyDollar />}>
+      Revenue
+    </FilterChip.Property>
+    <FilterChip.Operator>≥</FilterChip.Operator>
+    <FilterChip.Value>$1,000,000</FilterChip.Value>
+    <FilterChip.Action aria-label="Remove filter" onClick={onRemove}>
+      <IconX />
+    </FilterChip.Action>
+  </FilterChip.Root>
+);
+```
+
+## Typed values
+
+Use `FilterChip.Input` for text and numbers. It is a controlled text input that hugs its content. Clicking it selects the whole value, and Enter or Escape leaves the field. Escape does not restore the previous value.
+
+```tsx
+import { useState } from 'react';
+import { FilterChip } from 'twenty-ui/components/input';
+import { IconUser } from 'twenty-ui/icon';
+
+export const NameFilter = () => {
+  const [value, setValue] = useState('');
+
+  return (
+    <FilterChip.Root aria-label="Name filter">
+      <FilterChip.Property startIcon={<IconUser />}>Name</FilterChip.Property>
+      <FilterChip.Operator>contains</FilterChip.Operator>
+      <FilterChip.Input
+        aria-label="Name value"
+        placeholder="Value"
+        value={value}
+        onValueChange={setValue}
+      />
+    </FilterChip.Root>
+  );
+};
+```
+
+<StoryEmbed
+  storyId="ui-components-input-filterchip--inline-value"
+  title="Filter chip with a typed value"
+  height={100}
+/>
+
+Set `aria-invalid` to mark a value that cannot be applied.
+
+## Menus
+
+Pass a segment to `Dropdown.Trigger` to open a menu from it. [Dropdown](/ui/components/navigation/dropdown) then owns opening, focus, and keyboard navigation.
+
+```tsx
+import { useState } from 'react';
+import { FilterChip } from 'twenty-ui/components/input';
+import { Dropdown } from 'twenty-ui/components/navigation';
+
+const CONDITIONS = [
+  { value: 'contains', label: 'contains' },
+  { value: 'isEmpty', label: 'is empty' },
+];
+
+export const DomainFilter = () => {
+  const [condition, setCondition] = useState('contains');
+
+  return (
+    <FilterChip.Root aria-label="Domain filter">
+      <FilterChip.Property>Domain</FilterChip.Property>
+      <Dropdown.Root type="picker">
+        <Dropdown.Trigger
+          render={
+            <FilterChip.Operator>
+              {CONDITIONS.find(({ value }) => value === condition)?.label}
+            </FilterChip.Operator>
+          }
+        />
+        <Dropdown.Content aria-label="Domain conditions" width={200}>
+          <Dropdown.Section>
+            <Dropdown.SelectionGroup
+              aria-label="Conditions"
+              value={condition}
+              onValueChange={(value) => setCondition(value ?? condition)}
+            >
+              {CONDITIONS.map(({ value, label }) => (
+                <Dropdown.OptionItem key={value} value={value}>
+                  {label}
+                </Dropdown.OptionItem>
+              ))}
+            </Dropdown.SelectionGroup>
+          </Dropdown.Section>
+        </Dropdown.Content>
+      </Dropdown.Root>
+    </FilterChip.Root>
+  );
+};
+```
+
+<StoryEmbed
+  storyId="ui-components-input-filterchip--operator-menu"
+  title="Filter chip with a condition menu"
+  height={240}
+/>
+
+Leave out the value when the condition does not need one, such as "is empty".
+
+## Fixed segments
+
+Set `disabled` on a segment that cannot be changed. It keeps its full contrast so the filter stays readable, and it no longer reacts to hover or press.
+
+<StoryEmbed
+  storyId="ui-components-input-filterchip--fixed-segments"
+  title="Filter chip with fixed segments"
+  height={100}
+/>
+
+## Color
+
+Use `color="danger"` for a filter that needs attention, such as one that shows deleted records. Other filters keep the neutral default.
+
+<StoryEmbed
+  storyId="ui-components-input-filterchip--danger"
+  title="Danger filter chip"
+  height={100}
+/>
+
+## Layout
+
+The chip is 24px high. Labels longer than 200px are truncated. Chips do not shrink, so let a row of them wrap or scroll.
+
+## Accessibility
+
+`Root` renders a group. Give it a name that identifies the filter, such as "Revenue filter", because several chips often sit side by side. Segments and actions are native buttons in the tab order. Give `FilterChip.Input` and each `FilterChip.Action` their own accessible name.
+
+## Props
+
+<FilterChipReference />
+
+<PageBanner illustration="page-cover-filter-chip" />

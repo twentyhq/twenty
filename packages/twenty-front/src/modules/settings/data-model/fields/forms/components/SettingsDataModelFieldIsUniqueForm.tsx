@@ -6,6 +6,7 @@ import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMeta
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { canBeUnique } from '@/settings/data-model/fields/forms/utils/canBeUnique';
+import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
 import { type FieldMetadataType } from 'twenty-shared/types';
 import { IconKey } from 'twenty-ui/icon';
 import { Switch } from 'twenty-ui/primitives/input';
@@ -73,7 +74,7 @@ export const SettingsDataModelFieldIsUniqueForm = ({
           <>
             <SettingsOptionCardContentSelect
               Icon={IconKey}
-              title={t`Unique`}
+              title={t(SETTINGS_FIELD_FORM_DEFINITION.isUnique.label)}
               description={
                 hasFormula
                   ? t`Formula fields cannot be unique`
@@ -81,7 +82,7 @@ export const SettingsDataModelFieldIsUniqueForm = ({
               }
             >
               <Switch
-                aria-label={t`Unique`}
+                aria-label={t(SETTINGS_FIELD_FORM_DEFINITION.isUnique.label)}
                 size="sm"
                 checked={isUnique}
                 onCheckedChange={(value) => onChange(value)}

@@ -16,6 +16,7 @@ import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
+import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
 import { AI_INSTRUCTIONS_EDITOR_PROFILE } from '@/settings/ai/constants/AiInstructionsEditorProfile';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsEditableTitle } from '@/settings/components/SettingsEditableTitle';
@@ -26,16 +27,16 @@ import { IconPicker } from '@/ui/input/components/IconPicker';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { TextArea } from '@/ui/input/components/TextArea';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
-import { type FindOneSkillQuery } from '~/generated-metadata/graphql';
+import {
+  type FindOneSkillQuery,
+  SettingsFormAiFormType,
+} from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { SettingsSkillDangerZone } from '~/pages/settings/ai/components/SettingsSkillDangerZone';
+import { SETTINGS_SKILL_FORM_DEFINITION } from '~/pages/settings/ai/constants/SettingsSkillFormDefinition';
 import { useSettingsSkillSave } from '~/pages/settings/ai/hooks/useSettingsSkillSave';
 import { type SettingsSkillFormValues } from '~/pages/settings/ai/types/SettingsSkillFormValues';
 import { getSettingsAiBreadcrumbLinks } from '@/settings/ai/utils/getSettingsAiBreadcrumbLinks';
-import {
-  buildSkillSettingsFormAiIntegration,
-  type SkillSettingsFormAiValues,
-} from '~/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration';
 import { getSettingsSkillInitialFormValues } from '~/pages/settings/ai/utils/getSettingsSkillInitialFormValues';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { useLingui } from '@lingui/react/macro';
@@ -126,7 +127,7 @@ export const SettingsSkillFormContent = ({
     }
   };
 
-  const handleAiUpdate = (update: Partial<SkillSettingsFormAiValues>) => {
+  const handleAiUpdate = (update: Partial<SettingsSkillFormValues>) => {
     for (const [fieldName, value] of typedObjectEntries(update)) {
       if (isDefined(value)) {
         handleFieldChange(fieldName, value);
@@ -176,8 +177,15 @@ export const SettingsSkillFormContent = ({
       floatingContent={
         isCreateMode ? (
           <SettingsFormAi
-            integration={buildSkillSettingsFormAiIntegration({
-              values: formValues,
+            integration={buildSettingsFormAiIntegration<{
+              values: SettingsSkillFormValues;
+            }>({
+              definition: SETTINGS_SKILL_FORM_DEFINITION,
+              form: { values: formValues },
+              formType: SettingsFormAiFormType.SKILL,
+              examplePrompt: t`What should this skill teach agents?`,
+              validationErrors: [],
+              context: {},
               onUpdate: handleAiUpdate,
             })}
           />
@@ -222,7 +230,7 @@ export const SettingsSkillFormContent = ({
             />
 
             <FormAdvancedTextFieldInput
-              label={t`Instructions`}
+              label={t(SETTINGS_SKILL_FORM_DEFINITION.content.label)}
               readonly={isReadonlyMode}
               value={formValues.content}
               profile={AI_INSTRUCTIONS_EDITOR_PROFILE}
@@ -247,7 +255,10 @@ export const SettingsSkillFormContent = ({
                 <Card.Root>
                   <SettingsOptionCardContentSwitch
                     Icon={IconRefresh}
-                    title={t`Synchronize Label and API Name`}
+                    title={t(
+                      SETTINGS_SKILL_FORM_DEFINITION.isLabelSyncedWithName
+                        .label,
+                    )}
                     description={t`Should changing the label also change the API name?`}
                     checked={formValues.isLabelSyncedWithName}
                     onChange={(value) =>
@@ -263,7 +274,7 @@ export const SettingsSkillFormContent = ({
                     <StyledApiNameInputContainer>
                       <SettingsTextInput
                         instanceId="skill-api-name"
-                        label={t`API Name`}
+                        label={t(SETTINGS_SKILL_FORM_DEFINITION.name.label)}
                         placeholder={t`my-skill`}
                         value={formValues.name}
                         onChange={(value) => handleFieldChange('name', value)}

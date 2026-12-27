@@ -11,13 +11,16 @@ import {
   CommonQueryRunnerExceptionCode,
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 
+type ValidatedEmailsFieldValue = {
+  primaryEmail?: string | null;
+  additionalEmails?: string[] | null;
+  categories?: Record<string, string> | null;
+};
+
 export const validateEmailsFieldOrThrow = (
   value: unknown,
   fieldName: string,
-): {
-  primaryEmail?: string | null;
-  additionalEmails?: string[] | null;
-} | null => {
+): ValidatedEmailsFieldValue | null => {
   const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
     FieldMetadataType.EMAILS,
   );
@@ -45,6 +48,9 @@ export const validateEmailsFieldOrThrow = (
           `${fieldName}.${subField}`,
         );
         break;
+      case 'categories':
+        validateRawJsonFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
+        break;
       default:
         throw new CommonQueryRunnerException(
           `Invalid subfield ${subField} for emails field "${fieldName}". ${expectedShapeMessage}`,
@@ -54,8 +60,5 @@ export const validateEmailsFieldOrThrow = (
     }
   }
 
-  return value as {
-    primaryEmail?: string | null;
-    additionalEmails?: string[] | null;
-  };
+  return value as ValidatedEmailsFieldValue;
 };

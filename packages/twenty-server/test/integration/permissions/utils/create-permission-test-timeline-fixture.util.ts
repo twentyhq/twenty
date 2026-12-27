@@ -35,6 +35,7 @@ import {
   type PermissionTestRoleGrant,
   type PermissionTestWorkspace,
 } from 'test/integration/permissions/utils/permission-test-workspace.type';
+import { recomputeRecordAccessGroupIdsOfAllObjectRecords } from 'test/integration/permissions/utils/recompute-record-access-group-ids-of-all-object-records.util';
 import { setRecordShareOperationFactory } from 'test/integration/permissions/utils/set-record-share-operation-factory.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -43,7 +44,6 @@ import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
-import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 
 const ITEM_OBJECT_NAME_SINGULAR = 'accessRecordItem';
@@ -354,9 +354,7 @@ const recomputeAccessGroups = async ({
   ).runPendingOperations(workspaceId);
 
   for (const objectMetadataId of objectMetadataIds) {
-    await getAppProviderByClassName<RecordAccessGroupComputationService>(
-      'RecordAccessGroupComputationService',
-    ).recomputeRecordAccessGroupIdsOfAllObjectRecords({
+    await recomputeRecordAccessGroupIdsOfAllObjectRecords({
       workspaceId,
       objectMetadataId,
     });

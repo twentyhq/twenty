@@ -72,6 +72,7 @@ describe('telegramUninstallHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-1',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: true,
     });
   });
 
@@ -91,10 +92,12 @@ describe('telegramUninstallHandler', () => {
     expect(mocks.removeTelegramConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-1',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeTelegramConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-2',
       unipileAccountId: 'acc_2',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeTelegramConnectionResources).toHaveBeenCalledTimes(2);
   });

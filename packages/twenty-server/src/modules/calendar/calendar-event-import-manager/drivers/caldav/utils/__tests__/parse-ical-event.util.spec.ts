@@ -239,7 +239,10 @@ describe('parseICalEvents', () => {
       'ORGANIZER;CN=Alice Org:mailto:alice@example.com',
     ]);
 
-    expect(parseICalEvents(ics, HREF)[0].participants[0]).toMatchObject({
+    const [event] = parseICalEvents(ics, HREF);
+
+    expect(event.organizerHandle).toBe('alice@example.com');
+    expect(event.participants[0]).toMatchObject({
       handle: 'alice@example.com',
       displayName: 'Alice Org',
       isOrganizer: true,

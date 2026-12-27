@@ -11,6 +11,8 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { SettingsObjectIndexFieldsForm } from '@/settings/data-model/indexes/forms/components/SettingsObjectIndexFieldsForm';
 import { SettingsObjectIndexOptionsForm } from '@/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm';
 import { SettingsObjectNewIndexFormAi } from '@/settings/data-model/indexes/forms/components/SettingsObjectNewIndexFormAi';
+import { SETTINGS_OBJECT_INDEX_FORM_DEFINITION } from '@/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition';
+import { useHasCustomIndexesEntitlement } from '@/settings/data-model/indexes/hooks/useHasCustomIndexesEntitlement';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,6 +31,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { IndexType } from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
+import { NotFound } from '~/pages/not-found/NotFound';
 import {
   settingsObjectNewIndexFormSchema,
   type SettingsObjectNewIndexFormValues,
@@ -91,6 +94,7 @@ export const SettingsObjectNewIndex = () => {
 
   const isDDLLocked = useAtomStateValue(isDDLLockedState);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const hasCustomIndexesEntitlement = useHasCustomIndexesEntitlement();
 
   const indexableFields = useMemo(
     () =>
@@ -104,6 +108,10 @@ export const SettingsObjectNewIndex = () => {
     return workspaceSurface.type === 'side-panel' ? (
       <WorkspaceRouteUnavailable />
     ) : null;
+  }
+
+  if (!hasCustomIndexesEntitlement) {
+    return <NotFound />;
   }
 
   const customIndexCount = activeObjectMetadataItem.indexMetadatas.filter(
@@ -200,7 +208,7 @@ export const SettingsObjectNewIndex = () => {
           </Section.Root>
           <Section.Root>
             <Section.Header
-              title={t`Fields`}
+              title={t(SETTINGS_OBJECT_INDEX_FORM_DEFINITION.fields.label)}
               description={t`Pick one or more fields. The order you select them in becomes the column order in the index — important for composite queries. For composite fields like Address, pick the specific sub-column to index.`}
             />
             <SettingsObjectIndexFieldsForm indexableFields={indexableFields} />

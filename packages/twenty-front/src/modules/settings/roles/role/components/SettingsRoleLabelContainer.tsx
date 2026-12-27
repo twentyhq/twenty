@@ -1,3 +1,5 @@
+import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
+import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { SettingsEditableTitle } from '@/settings/components/SettingsEditableTitle';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -21,6 +23,8 @@ export const SettingsRoleLabelContainer = ({
     roleId,
   );
 
+  const { isRoleEditable } = useSettingsRoleEditability(roleId);
+
   const handleChange = (newValue: string) => {
     setSettingsDraftRole({
       ...settingsDraftRole,
@@ -31,10 +35,10 @@ export const SettingsRoleLabelContainer = ({
   return (
     <SettingsEditableTitle
       instanceId="role-label-input"
-      disabled={!settingsDraftRole.isEditable}
+      disabled={!isRoleEditable}
       value={settingsDraftRole.label}
       onChange={handleChange}
-      placeholder={t`Role name`}
+      placeholder={t(SETTINGS_ROLE_FORM_DEFINITION.label.label)}
     />
   );
 };

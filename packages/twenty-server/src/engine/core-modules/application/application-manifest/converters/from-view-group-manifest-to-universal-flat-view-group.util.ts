@@ -23,5 +23,7 @@ export const fromViewGroupManifestToUniversalFlatViewGroup = ({
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
+    isActive: true,
+    overrides: null,
   };
 };

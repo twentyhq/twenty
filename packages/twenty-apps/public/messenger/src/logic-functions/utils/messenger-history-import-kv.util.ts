@@ -15,6 +15,12 @@ const getPlanningKey = ({
 }: MessengerHistoryImportRun): string =>
   `messenger-history-import-planning:${connectedAccountId}:${runId}`;
 
+const getFinishedChatProgressesKey = ({
+  connectedAccountId,
+  runId,
+}: MessengerHistoryImportRun): string =>
+  `messenger-history-import-finished-chats:${connectedAccountId}:${runId}`;
+
 const getChatProgressKey = ({
   connectedAccountId,
   runId,
@@ -46,6 +52,27 @@ export const saveMessengerHistoryImportChatProgress = ({
   progress: MessengerHistoryImportChatProgress;
 }): Promise<void> => kv.set(getChatProgressKey(chat), progress);
 
+export const getMessengerHistoryImportFinishedChatProgresses = async (
+  run: MessengerHistoryImportRun,
+): Promise<Record<string, MessengerHistoryImportChatProgress>> =>
+  (await kv.get<Record<string, MessengerHistoryImportChatProgress>>(
+    getFinishedChatProgressesKey(run),
+  )) ?? {};
+
+export const saveMessengerHistoryImportFinishedChatProgresses = ({
+  finishedChatProgresses,
+  ...run
+}: MessengerHistoryImportRun & {
+  finishedChatProgresses: Record<string, MessengerHistoryImportChatProgress>;
+}): Promise<void> =>
+  kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
+
+export const deleteMessengerHistoryImportFinishedChatProgresses = async (
+  run: MessengerHistoryImportRun,
+): Promise<void> => {
+  await kv.delete(getFinishedChatProgressesKey(run));
+};
+
 export const deleteMessengerHistoryImportData = async (
   run: MessengerHistoryImportRun,
 ): Promise<void> => {
@@ -54,5 +81,6 @@ export const deleteMessengerHistoryImportData = async (
   await Promise.all(
     chatIds.map((chatId) => kv.delete(getChatProgressKey({ ...run, chatId }))),
   );
+  await kv.delete(getFinishedChatProgressesKey(run));
   await kv.delete(getPlanningKey(run));
 };

@@ -36,6 +36,7 @@ export const ALL_METADATA_SERIALIZED_RELATION = {
   role: {},
   roleTarget: {},
   rolePermissionFlag: {},
+  roleApplication: {},
   permissionFlag: {},
   objectPermission: {},
   fieldPermission: {},
