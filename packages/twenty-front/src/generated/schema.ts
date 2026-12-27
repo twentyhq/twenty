@@ -13,18 +13,10 @@ export type Scalars = {
 };
 
 export type AnswerToolCallInput = {
-  /** @deprecated Ignored: an answer continues on the model of the turn that asked. */
-  modelId?: InputMaybe<Scalars['String']['input']>;
   /** The answer, validated against what the tool call asked */
   response: Scalars['JSON']['input'];
   threadId: Scalars['UUID']['input'];
   toolCallId: Scalars['String']['input'];
-};
-
-export type AnswerToolCallResult = {
-  __typename?: 'AnswerToolCallResult';
-  /** @deprecated Always null: the reply that follows an answer is started by the server. */
-  streamId?: Maybe<Scalars['String']['output']>;
 };
 
 export enum CalendarChannelVisibility {
@@ -462,7 +454,7 @@ export enum MessageChannelVisibility {
 export type Mutation = {
   __typename?: 'Mutation';
   activateCoreWorkflowVersion: Scalars['Boolean']['output'];
-  answerToolCall: AnswerToolCallResult;
+  answerToolCall: Scalars['Boolean']['output'];
   computeStepOutputSchema: Scalars['JSON']['output'];
   createCoreWorkflow: CoreWorkflowDto;
   createCoreWorkflowVersionEdge: WorkflowVersionStepChanges;
