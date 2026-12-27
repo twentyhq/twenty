@@ -12,6 +12,7 @@ import {
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
 import { definePausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/define-pausing-tool.util';
 import { readRecordFieldValues } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-record-field-values.util';
@@ -220,13 +221,16 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       success,
       message,
       result,
+      warnings,
     }: {
       success: boolean;
       message: string;
       result: Omit<ProposeToolCallToolResult, 'feedback'>;
+      warnings?: string[];
     }) => ({
       toolResult: {
         success,
+        ...(isDefined(warnings) ? { warnings } : {}),
         message: hasFeedback
           ? `${message} The user added: ${feedback}`
           : message,
@@ -347,27 +351,27 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
         args: approvedProposal.arguments,
       });
 
-      return buildApprovalCompletion(
-        toolOutput.success
-          ? {
-              success: true,
-              message: `The user approved the call. ${toolOutput.message}`,
-              result: {
-                status: 'approved',
-                proposal: approvedProposal,
-                output: toolOutput.result,
-              },
-            }
-          : {
-              success: false,
-              message: `The user approved the call, but it failed: ${toolOutput.error ?? toolOutput.message}`,
-              result: {
-                status: 'failed',
-                proposal: approvedProposal,
-                error: toolOutput.error ?? toolOutput.message,
-              },
-            },
-      );
+      // Only these sequential tools return bounded, confirmed items on failure.
+      const isPartialBatch =
+        ['update_fields', 'create_objects'].includes(
+          resolveToolNameAlias(approvedProposal.toolName),
+        ) && isDefined(toolOutput.result);
+
+      return buildApprovalCompletion({
+        success: toolOutput.success,
+        message: `The user approved the call. ${toolOutput.message}`,
+        warnings: toolOutput.warnings,
+        result: {
+          status: toolOutput.success ? 'approved' : 'failed',
+          proposal: approvedProposal,
+          ...(toolOutput.success || isPartialBatch
+            ? { output: toolOutput.result }
+            : {}),
+          ...(!toolOutput.success
+            ? { error: toolOutput.error ?? toolOutput.message }
+            : {}),
+        },
+      });
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
@@ -391,21 +395,30 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
           message: 'The user approved the call and it is running.',
           result: {
             status: 'running',
-            proposal: readProposal(input, pendingToolOutput).proposal,
+            proposal: buildApprovedProposal(
+              readProposal(input, pendingToolOutput).proposal,
+              output,
+            ),
           } satisfies ProposeToolCallToolResult,
         }
       : undefined,
-  toInterruptedToolResult: (input, runningToolOutput) => ({
-    success: false,
-    message:
-      'The user approved the call, but it was interrupted before its outcome was recorded, so it may or may not have run. Check before proposing it again.',
-    result: {
-      status: 'failed',
-      proposal: readProposal(input, runningToolOutput).proposal,
-      error:
-        'Interrupted before its outcome was recorded. It may or may not have run.',
-    } satisfies ProposeToolCallToolResult,
-  }),
+  toInterruptedToolResult: (input, runningToolOutput) => {
+    const { proposal } = readProposal(input, runningToolOutput);
+
+    return {
+      success: false,
+      message:
+        proposal.template === 'recordUpdate'
+          ? 'The approved update may have taken effect. Read the requested fields on the proposed record to check their current values. Do not resend the update.'
+          : 'The user approved the call, but it was interrupted before its outcome was recorded, so it may or may not have run. Check before proposing it again.',
+      result: {
+        status: 'failed',
+        proposal,
+        error:
+          'Interrupted before its outcome was recorded. It may or may not have run.',
+      } satisfies ProposeToolCallToolResult,
+    };
+  },
   toSkippedToolResult: (input, pendingToolOutput) => ({
     success: true,
     message:

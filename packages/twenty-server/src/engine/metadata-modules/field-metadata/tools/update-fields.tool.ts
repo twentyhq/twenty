@@ -73,8 +73,13 @@ export class UpdateFieldsTool extends BaseTool<typeof updateFieldsInputSchema> {
       } catch (error) {
         throw new ToolPartialResultError({
           partialOutput: {
-            message: `Updated ${updatedFields.length} of ${input.fields.length} field(s); field ${id} failed.`,
-            result: { fields: updatedFields },
+            message: `Confirmed ${updatedFields.length} of ${input.fields.length} field updates. Stopped on field ${id}. Check this field before continuing. Do not repeat confirmed updates.`,
+            result: {
+              fields: updatedFields,
+              unattemptedFieldIds: input.fields
+                .slice(updatedFields.length + 1)
+                .map((field) => field.id),
+            },
           },
           failure: error,
         });

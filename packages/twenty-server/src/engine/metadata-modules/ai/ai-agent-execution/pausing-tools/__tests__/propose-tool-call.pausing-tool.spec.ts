@@ -1,5 +1,7 @@
+import { convertToModelMessages } from 'ai';
 import {
   type ApplicationProposal,
+  mapInboxMessagePartToUIMessagePart,
   PUBLISH_FRONT_COMPONENT_TOOL_NAME,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -194,6 +196,7 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
         success: false,
         message: 'Failed to update',
         error: 'Permission denied',
+        result: { details: 'not a confirmed change' },
       });
 
     const completion = await parseCall().complete({
@@ -204,6 +207,85 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
     expect(completion.toolResult).toMatchObject({
       success: false,
       result: { status: 'failed', error: 'Permission denied' },
+    });
+    expect(completion.toolResult.result).not.toHaveProperty('output');
+  });
+
+  it('preserves the approved batch and its partial outcome when the conversation resumes', async () => {
+    const proposal = {
+      toolName: 'update_fields',
+      toolLabel: 'Update fields',
+      template: 'generic',
+      summary: 'Update field labels',
+      arguments: { fields: [{ id: 'original' }] },
+    };
+    const edited = { fields: ['a', 'b', 'c', 'd'].map((id) => ({ id })) };
+    const partialResult = {
+      fields: [{ id: 'a' }, { id: 'b' }],
+      unattemptedFieldIds: ['d'],
+    };
+    const executeTool = jest.fn().mockResolvedValue({
+      success: false,
+      message: 'Confirmed 2 of 4 field updates. Stopped on field c.',
+      result: partialResult,
+      error: 'Invalid label',
+      warnings: ['Do not repeat confirmed updates.'],
+    });
+    const { toolResult } = await parseCall({
+      result: { status: 'pending', proposal },
+    }).complete({
+      output: { decision: 'approve', arguments: edited, feedback: 'Check c' },
+      context: { executeTool },
+    });
+
+    expect(executeTool).toHaveBeenCalledWith({
+      toolName: 'update_fields',
+      args: edited,
+    });
+    expect(toolResult).toMatchObject({
+      success: false,
+      message: expect.stringContaining('Stopped on field c.'),
+      warnings: ['Do not repeat confirmed updates.'],
+      result: {
+        status: 'failed',
+        proposal: { arguments: edited },
+        feedback: 'Check c',
+        error: 'Invalid label',
+        output: partialResult,
+      },
+    });
+
+    const part = mapInboxMessagePartToUIMessagePart({
+      type: 'tool-propose_tool_call',
+      orderIndex: 0,
+      toolCallId: 'batch',
+      state: 'output-available',
+      toolInput: proposal,
+      toolOutput: toolResult,
+    });
+    const messages = await convertToModelMessages([
+      { role: 'assistant', parts: [part].filter(isDefined) },
+    ]);
+
+    expect(
+      messages.find((message) => message.role === 'tool')?.content,
+    ).toMatchObject([{ output: { value: toolResult } }]);
+  });
+
+  it('keeps the edited target values on an interrupted call without claiming success', () => {
+    const running = parseCall().toRunningToolResult?.({
+      decision: 'approve',
+      arguments: { stage: 'NEGOTIATION' },
+    });
+    const interrupted = parseCall(running).toInterruptedToolResult?.();
+
+    expect(interrupted).toMatchObject({
+      success: false,
+      message: expect.stringContaining('Do not resend the update'),
+      result: {
+        status: 'failed',
+        proposal: { arguments: { id: RECORD_ID, stage: 'NEGOTIATION' } },
+      },
     });
   });
 

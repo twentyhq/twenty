@@ -53,7 +53,7 @@ export class MergeManyRecordsService {
       if (dryRun) {
         return {
           success: true,
-          message: `Preview of merging ${ids.length} records from ${objectName} into ${keptRecordId}. Nothing was changed. Records linked to the other records will be moved to the kept record.`,
+          message: `Preview only. Zero records changed. Merging these ${ids.length} ${objectName} records would keep ${keptRecordId} and move linked records to it.`,
           result: { ...mergedRecord, id: keptRecordId, deletedAt: null },
         };
       }

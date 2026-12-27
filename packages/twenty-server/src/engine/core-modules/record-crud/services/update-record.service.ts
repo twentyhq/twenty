@@ -12,6 +12,7 @@ import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-c
 import { type UpdateRecordParams } from 'src/engine/core-modules/record-crud/types/update-record-params.type';
 import { canFieldsBeUpdatedByAutomation } from 'src/engine/core-modules/record-crud/utils/can-fields-be-updated-by-automation.util';
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
+import { isRecordUpdateInterrupted } from 'src/engine/core-modules/record-crud/utils/is-record-update-interrupted.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
@@ -40,6 +41,8 @@ export class UpdateRecordService {
         error: 'Invalid object record ID',
       };
     }
+
+    let phase: 'preparing' | 'dispatched' | 'applied' = 'preparing';
 
     try {
       const {
@@ -83,13 +86,14 @@ export class UpdateRecordService {
       if (fieldsToUpdateArray.length === 0) {
         return {
           success: true,
-          message: 'No fields to update',
+          message: 'Zero changes. No fields supplied for the update.',
           result: undefined,
         };
       }
 
       const cleanedRecord = removeUndefinedFromRecord(filteredObjectRecord);
 
+      phase = 'dispatched';
       const { results: updatedRecord } =
         await this.commonUpdateOneRunner.execute(
           {
@@ -100,6 +104,7 @@ export class UpdateRecordService {
           queryRunnerContext,
         );
 
+      phase = 'applied';
       this.logger.log(`Record updated successfully in ${objectName}`);
 
       if (
@@ -129,6 +134,16 @@ export class UpdateRecordService {
           : updatedRecord,
       };
     } catch (error) {
+      if (phase === 'applied' && params.slimResponse) {
+        this.logger.error(`Failed to format updated record: ${error}`);
+
+        return {
+          success: true,
+          message: `Record updated in ${objectName}. The display name is unavailable. Do not repeat the update.`,
+          result: { id: objectRecordId },
+        };
+      }
+
       if (error instanceof RecordCrudException) {
         return {
           success: false,
@@ -139,9 +154,24 @@ export class UpdateRecordService {
 
       this.logger.error(`Failed to update record: ${error}`);
 
+      if (
+        params.slimResponse &&
+        phase === 'dispatched' &&
+        isRecordUpdateInterrupted(error)
+      ) {
+        return {
+          success: false,
+          message: `Update outcome unknown. Read the requested fields on ${objectName} ${objectRecordId} to check their current values. Do not resend the update.`,
+          error: 'The update was interrupted and may have taken effect.',
+        };
+      }
+
       return {
         success: false,
-        message: `Failed to update record in ${objectName}`,
+        message:
+          phase === 'preparing'
+            ? `Update did not run in ${objectName}.`
+            : `Failed to update record in ${objectName}`,
         error:
           error instanceof Error ? error.message : 'Failed to update record',
       };

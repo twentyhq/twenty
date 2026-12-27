@@ -66,8 +66,13 @@ export class CreateObjectsTool extends BaseTool<
       } catch (error) {
         throw new ToolPartialResultError({
           partialOutput: {
-            message: `Created ${createdObjects.length} of ${input.objects.length} object(s); "${createObjectInput.nameSingular}" failed.`,
-            result: { objects: createdObjects },
+            message: `Confirmed ${createdObjects.length} of ${input.objects.length} object creations. Stopped on "${createObjectInput.nameSingular}". Check this object before continuing. Do not recreate confirmed objects.`,
+            result: {
+              objects: createdObjects,
+              unattemptedObjectNames: input.objects
+                .slice(createdObjects.length + 1)
+                .map((object) => object.nameSingular),
+            },
           },
           failure: error,
         });

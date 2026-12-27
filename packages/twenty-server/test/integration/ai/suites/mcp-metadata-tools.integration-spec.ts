@@ -824,9 +824,10 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(createObjectsOutput).toMatchObject({
       success: false,
-      message: `Created 1 of 3 object(s); "${CRATE_NAME_SINGULAR}" failed.`,
+      message: expect.stringContaining(`Stopped on "${CRATE_NAME_SINGULAR}"`),
       error: expect.any(String),
       result: {
+        unattemptedObjectNames: [SKIPPED_NAME_SINGULAR],
         objects: [
           expect.objectContaining({ nameSingular: CRATE_NAME_SINGULAR }),
         ],
@@ -861,9 +862,12 @@ describe('MCP metadata tools (integration)', () => {
       }),
     ).toMatchObject({
       success: false,
-      message: `Updated 1 of 3 field(s); field ${unknownFieldId} failed.`,
+      message: expect.stringContaining(`Stopped on field ${unknownFieldId}`),
       error: expect.any(String),
-      result: { fields: [{ id: width.id, label: 'Width (cm)' }] },
+      result: {
+        fields: [{ id: width.id, label: 'Width (cm)' }],
+        unattemptedFieldIds: [height.id],
+      },
     });
     expect(
       await findFieldOrThrow({
