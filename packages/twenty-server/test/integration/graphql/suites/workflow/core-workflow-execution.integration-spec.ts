@@ -186,7 +186,12 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     await reconcileWorkflowTriggers(global.testDataSource);
     await global.workflowTestServices.workspaceCache.invalidateAndRecompute(
       workspaceId,
-      ['flatWorkflowMaps', 'flatWorkflowVersionMaps', 'flatTriggerMaps'],
+      [
+        'flatWorkflowMaps',
+        'flatWorkflowVersionMaps',
+        'flatTriggerMaps',
+        'workflowAutomatedTriggerMaps',
+      ],
     );
 
     return fixture;
@@ -199,7 +204,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     );
     await global.workflowTestServices.workspaceCache.invalidateAndRecompute(
       workspaceId,
-      ['flatWorkflowVersionMaps'],
+      ['flatWorkflowVersionMaps', 'workflowAutomatedTriggerMaps'],
     );
   };
 
@@ -263,7 +268,12 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     }
     await global.workflowTestServices.workspaceCache.invalidateAndRecompute(
       workspaceId,
-      ['flatWorkflowMaps', 'flatWorkflowVersionMaps', 'flatTriggerMaps'],
+      [
+        'flatWorkflowMaps',
+        'flatWorkflowVersionMaps',
+        'flatTriggerMaps',
+        'workflowAutomatedTriggerMaps',
+      ],
     );
   });
 

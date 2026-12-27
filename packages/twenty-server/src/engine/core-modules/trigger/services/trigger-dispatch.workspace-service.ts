@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { In, Repository } from 'typeorm';
 
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
@@ -34,17 +35,20 @@ import {
   type TriggerTargetType,
 } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { computeCronTriggerSpreadOffsetMs } from 'src/engine/core-modules/trigger/utils/compute-cron-trigger-spread-offset-ms.util';
-import { getRecordEventToMatch } from 'src/engine/core-modules/trigger/utils/get-record-event-to-match.util';
+import { isDispatchableTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-dispatchable-trigger-listening-to-record-event.util';
+import { isLegacyDatabaseEventTriggerSettings } from 'src/engine/core-modules/trigger/utils/is-legacy-database-event-trigger-settings.util';
 import { isTriggerListeningToAppEventOccurrence } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-app-event-occurrence.util';
-import { isTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-record-event.util';
 import { matchAppEventOccurrenceCondition } from 'src/engine/core-modules/trigger/utils/match-app-event-occurrence-condition.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { DatabaseEventTriggerConditionService } from 'src/engine/workspace-event-emitter/services/database-event-trigger-condition.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
+import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 import { WorkflowTriggerTargetWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-trigger-target.workspace-service';
+import { isTriggerPayloadMatchingFilter } from 'src/modules/workflow/workflow-trigger/utils/is-trigger-payload-matching-filter.util';
 
 type RunForTargetService = <TTarget extends TriggerTarget>(
   targetService: TriggerTargetService<TTarget>,
@@ -80,7 +84,6 @@ export class TriggerDispatchWorkspaceService {
     dispatchId?: string;
   }): Promise<void> {
     const { workspaceId } = workspaceEventBatch;
-    const recordEvent = getRecordEventToMatch(workspaceEventBatch);
 
     await this.runForEachTargetService({
       workspaceId,
@@ -88,7 +91,10 @@ export class TriggerDispatchWorkspaceService {
       run: async (targetService, triggers) => {
         const listeningTriggers = triggers.flatMap(
           ({ trigger, application }) =>
-            isTriggerListeningToRecordEvent(trigger, recordEvent)
+            isDispatchableTriggerListeningToRecordEvent(
+              trigger,
+              workspaceEventBatch,
+            )
               ? [{ trigger, application }]
               : [],
         );
@@ -146,6 +152,12 @@ export class TriggerDispatchWorkspaceService {
             this.isAppEventOccurrenceMatchingCondition({
               trigger,
               occurrence,
+              workspaceId,
+            }) &&
+            this.isPayloadMatchingFilter({
+              trigger,
+              filter: trigger.settings.filter,
+              payload: occurrence,
               workspaceId,
             })
               ? [{ trigger, application }]
@@ -221,22 +233,33 @@ export class TriggerDispatchWorkspaceService {
   }
 
   private async findActiveWorkspaceIdsHavingCronTriggers(): Promise<string[]> {
-    const workspacesHavingCronTriggers = await this.workspaceRepository.query<
-      { id: string }[]
-    >(
-      `SELECT DISTINCT "trigger"."workspaceId" AS id
-      FROM "core"."trigger" "trigger"
-      WHERE "trigger".type = 'CRON' AND "trigger"."isActive"`,
-    );
+    const [workspacesHavingCronTriggerRows, ...workspaceIdsOutsideTriggerRows] =
+      await Promise.all([
+        this.workspaceRepository.query<{ id: string }[]>(
+          `SELECT DISTINCT "trigger"."workspaceId" AS id
+          FROM "core"."trigger" "trigger"
+          WHERE "trigger".type = 'CRON' AND "trigger"."isActive"`,
+        ),
+        this.logicFunctionTriggerTargetService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+        this.agentTriggerTargetService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+        this.workflowTriggerTargetWorkspaceService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+      ]);
 
-    if (workspacesHavingCronTriggers.length === 0) {
+    const workspaceIds = [
+      ...new Set([
+        ...workspacesHavingCronTriggerRows.map(({ id }) => id),
+        ...workspaceIdsOutsideTriggerRows.flat(),
+      ]),
+    ];
+
+    if (workspaceIds.length === 0) {
       return [];
     }
 
     const activeWorkspaces = await this.workspaceRepository.find({
       select: { id: true },
       where: {
-        id: In(workspacesHavingCronTriggers.map(({ id }) => id)),
+        id: In(workspaceIds),
         activationStatus: WorkspaceActivationStatus.ACTIVE,
       },
     });
@@ -350,16 +373,13 @@ export class TriggerDispatchWorkspaceService {
         );
       }
 
-      const { watchedFieldMetadataIds, conditionTree } = trigger.settings;
-
-      const { events, conditionErrorMessage } =
-        await this.databaseEventTriggerConditionService.filterMatchingEvents({
+      const { events: eventsMatchingCondition, conditionErrorMessage } =
+        await this.filterEventsMatchingSettings({
+          settings: trigger.settings,
           workspaceId,
           objectMetadata,
           events: readableEventsByActor.get(actorKey) ?? [],
           eventName,
-          watchedFieldMetadataIds,
-          conditionTree,
           application,
           agentId,
         });
@@ -370,12 +390,72 @@ export class TriggerDispatchWorkspaceService {
         );
       }
 
+      const events = eventsMatchingCondition.filter((event) =>
+        this.isPayloadMatchingFilter({
+          trigger,
+          filter: trigger.settings.filter,
+          payload: event,
+          workspaceId,
+        }),
+      );
+
       if (events.length > 0) {
         matches.push({ trigger, application, events });
       }
     }
 
     return matches;
+  }
+
+  private async filterEventsMatchingSettings({
+    settings,
+    ...eventsToFilter
+  }: {
+    settings: DispatchableDatabaseEventTrigger['settings'];
+    workspaceId: string;
+    objectMetadata: FlatObjectMetadata;
+    events: ObjectRecordEvent[];
+    eventName: string;
+    application: FlatApplication;
+    agentId: string | undefined;
+  }) {
+    // TODO: remove in 2.78 with the trigger rows fence. Legacy settings are matched as 2.76 matched them
+    if (isLegacyDatabaseEventTriggerSettings(settings)) {
+      return this.databaseEventTriggerConditionService.filterEventsMatchingLegacySettings(
+        { ...eventsToFilter, settings },
+      );
+    }
+
+    return this.databaseEventTriggerConditionService.filterMatchingEvents({
+      ...eventsToFilter,
+      watchedFieldMetadataIds: settings.watchedFieldMetadataIds,
+      conditionTree: settings.conditionTree,
+    });
+  }
+
+  // TODO: remove in 2.78 with the trigger rows fence. Only a workflow trigger read from its legacy store has a step filter
+  private isPayloadMatchingFilter({
+    trigger,
+    filter,
+    payload,
+    workspaceId,
+  }: {
+    trigger: DispatchableTrigger;
+    filter: TriggerFilterSettings | undefined;
+    payload: ObjectRecordEvent | EventOccurrence;
+    workspaceId: string;
+  }): boolean {
+    try {
+      return isTriggerPayloadMatchingFilter({ filter, payload });
+    } catch (error) {
+      this.logger.error(
+        `Failed to evaluate the filter of trigger ${trigger.universalIdentifier} in workspace ${workspaceId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+
+      return false;
+    }
   }
 
   private isAppEventOccurrenceMatchingCondition({

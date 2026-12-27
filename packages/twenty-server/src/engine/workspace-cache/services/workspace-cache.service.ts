@@ -53,7 +53,6 @@ import {
 import { combineCacheHashes } from 'src/engine/workspace-cache/utils/combine-cache-hashes.util';
 import { getKeyNameFromLocalCacheKey } from 'src/engine/workspace-cache/utils/get-key-name-from-local-cache-key.util';
 import { packIdleVersions } from 'src/engine/workspace-cache/utils/pack-idle-versions.util';
-import { isRemovedWorkspaceCacheKeyName } from 'src/engine/workspace-cache/utils/is-removed-workspace-cache-key-name.util';
 import { isWorkspaceDerivedCacheKeyName } from 'src/engine/workspace-cache/utils/is-workspace-derived-cache-key-name.util';
 import {
   deserializeCacheBlob,
@@ -448,16 +447,8 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
 
   public async invalidateAndRecompute(
     workspaceId: string,
-    cacheKeyNamesWithRemoved: (
-      | WorkspaceCacheKeyName
-      | RemovedWorkspaceCacheKeyName
-    )[],
+    cacheKeyNames: WorkspaceCacheKeyName[],
   ): Promise<void> {
-    const cacheKeyNames = cacheKeyNamesWithRemoved.filter(
-      (cacheKeyName): cacheKeyName is WorkspaceCacheKeyName =>
-        !isRemovedWorkspaceCacheKeyName(cacheKeyName),
-    );
-
     return Sentry.startSpan(
       {
         name: 'invalidate and recompute workspace metadata cache',
@@ -546,7 +537,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
   ): Promise<void> {
     const storedCacheKeyNames = cacheKeyNames.filter(
       (cacheKeyName): cacheKeyName is WorkspaceCacheKeyName =>
-        !isRemovedWorkspaceCacheKeyName(cacheKeyName) &&
+        cacheKeyName !== 'ORMEntityMetadatas' &&
         !isWorkspaceDerivedCacheKeyName(cacheKeyName),
     );
 

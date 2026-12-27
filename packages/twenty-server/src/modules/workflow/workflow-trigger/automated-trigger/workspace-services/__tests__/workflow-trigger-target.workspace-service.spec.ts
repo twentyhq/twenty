@@ -1,11 +1,21 @@
+import { type Provider } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+
 import { type EventOccurrence } from 'twenty-shared/application';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 
+import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import {
   MessageQueueException,
   MessageQueueExceptionCode,
 } from 'src/engine/core-modules/message-queue/message-queue.exception';
+import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
+import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
@@ -13,9 +23,15 @@ import {
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type WorkflowTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
+import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
+import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
+import { WorkflowRecordEventRelationEnricherWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-record-event-relation-enricher.workspace-service';
 import { WorkflowTriggerTargetWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-trigger-target.workspace-service';
+import { CoreWorkflowRunnerService } from 'src/modules/workflow/workflow-runner/services/core-workflow-runner.service';
 import { WorkflowTriggerJob } from 'src/modules/workflow/workflow-trigger/jobs/workflow-trigger.job';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
@@ -127,6 +143,8 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
   let findCoreWorkflowByIdOrWorkspaceWorkflowId: jest.Mock;
   let findCoreWorkflowById: jest.Mock;
   let getWorkspace: jest.Mock;
+  let areTriggerRowsReady: jest.Mock;
+  let findWorkspaceIdsHavingActiveCronTrigger: jest.Mock;
   let service: WorkflowTriggerTargetWorkspaceService;
 
   const cacheStorage = {
@@ -144,30 +162,57 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
     }),
   };
 
-  const buildService = (workflowTriggerDispatchWorkspaceService: unknown) =>
-    new WorkflowTriggerTargetWorkspaceService(
-      { getOrRecompute } as never,
-      workflowTriggerDispatchWorkspaceService as never,
-      { enrich } as never,
-      {
-        findCoreWorkflowByIdOrWorkspaceWorkflowId,
-        findCoreWorkflowById,
-      } as never,
-      {
-        findWorkspaceTwentyStandardAndCustomApplicationOrThrow: jest
-          .fn()
-          .mockResolvedValue({
-            twentyStandardFlatApplication: STANDARD_APPLICATION,
-            workspaceCustomFlatApplication: CUSTOM_APPLICATION,
-          }),
-      } as never,
-      { get: getWorkspace } as never,
-      cacheStorage as never,
-    );
+  const buildService = async (
+    workflowTriggerDispatchProviders: Provider[],
+  ): Promise<WorkflowTriggerTargetWorkspaceService> => {
+    const module = await Test.createTestingModule({
+      providers: [
+        WorkflowTriggerTargetWorkspaceService,
+        ...workflowTriggerDispatchProviders,
+        { provide: WorkspaceCacheService, useValue: { getOrRecompute } },
+        {
+          provide: WorkflowRecordEventRelationEnricherWorkspaceService,
+          useValue: { enrich },
+        },
+        {
+          provide: CoreWorkflowTriggerService,
+          useValue: {
+            findCoreWorkflowByIdOrWorkspaceWorkflowId,
+            findCoreWorkflowById,
+            findWorkspaceIdsHavingActiveCronTrigger,
+          },
+        },
+        {
+          provide: ApplicationService,
+          useValue: {
+            findWorkspaceTwentyStandardAndCustomApplicationOrThrow: jest
+              .fn()
+              .mockResolvedValue({
+                twentyStandardFlatApplication: STANDARD_APPLICATION,
+                workspaceCustomFlatApplication: CUSTOM_APPLICATION,
+              }),
+          },
+        },
+        { provide: CoreEntityCacheService, useValue: { get: getWorkspace } },
+        {
+          provide: CacheStorageNamespace.EngineWorkspace,
+          useValue: cacheStorage,
+        },
+        {
+          provide: TriggerRowsReadinessService,
+          useValue: { areTriggerRowsReady },
+        },
+      ],
+    }).compile();
 
-  beforeEach(() => {
+    return module.get(WorkflowTriggerTargetWorkspaceService);
+  };
+
+  beforeEach(async () => {
     claims.clear();
     getOrRecompute = jest.fn();
+    areTriggerRowsReady = jest.fn().mockResolvedValue(true);
+    findWorkspaceIdsHavingActiveCronTrigger = jest.fn();
     enqueueTriggerOrFailRun = jest.fn().mockResolvedValue(true);
     enqueueTriggersOrFailRuns = jest.fn().mockResolvedValue(undefined);
     enrich = jest.fn().mockResolvedValue({
@@ -180,10 +225,12 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
     findCoreWorkflowById = jest.fn();
     getWorkspace = jest.fn().mockResolvedValue({ id: WORKSPACE_ID });
 
-    service = buildService({
-      enqueueTriggerOrFailRun,
-      enqueueTriggersOrFailRuns,
-    });
+    service = await buildService([
+      {
+        provide: WorkflowTriggerDispatchWorkspaceService,
+        useValue: { enqueueTriggerOrFailRun, enqueueTriggersOrFailRuns },
+      },
+    ]);
   });
 
   it('should target workflows', () => {
@@ -254,6 +301,61 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
         'flatWorkflowMaps',
         'flatWorkflowVersionMaps',
       ]);
+      expect(areTriggerRowsReady).toHaveBeenCalledWith('WORKFLOW');
+    });
+
+    it('should read the triggers of the active versions, with their step filter, until the trigger rows are ready', async () => {
+      const filter = { stepFilterGroups: [], stepFilters: [] };
+
+      areTriggerRowsReady.mockResolvedValue(false);
+      getOrRecompute.mockResolvedValue({
+        workflowAutomatedTriggerMaps: {
+          byWorkflowId: {
+            'workflow-id': {
+              workflowId: 'workflow-id',
+              coreWorkflowVersionId: 'workflow-id-version-id',
+              applicationId: STANDARD_APPLICATION_ID,
+              type: AutomatedTriggerType.DATABASE_EVENT,
+              settings: { eventName: '*.created', filter },
+            },
+          },
+        },
+        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+        flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
+      });
+
+      await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
+        {
+          universalIdentifier: 'workflow-id',
+          applicationId: STANDARD_APPLICATION_ID,
+          target: buildTarget(),
+          type: 'DATABASE_EVENT',
+          settings: { action: 'created', filter },
+        },
+      ]);
+      expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
+        'workflowAutomatedTriggerMaps',
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
+      ]);
+    });
+  });
+
+  describe('findWorkspaceIdsHavingCronTriggersOutsideTriggerRows', () => {
+    it('should name no workspace once the trigger rows are ready', async () => {
+      await expect(
+        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+      ).resolves.toEqual([]);
+      expect(findWorkspaceIdsHavingActiveCronTrigger).not.toHaveBeenCalled();
+    });
+
+    it('should name the workspaces having an active version triggered by a cron until the trigger rows are ready', async () => {
+      areTriggerRowsReady.mockResolvedValue(false);
+      findWorkspaceIdsHavingActiveCronTrigger.mockResolvedValue([WORKSPACE_ID]);
+
+      await expect(
+        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+      ).resolves.toEqual([WORKSPACE_ID]);
     });
   });
 
@@ -567,7 +669,7 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
         firedAt: new Date('2026-04-02T15:00:30.000Z'),
       });
 
-    beforeEach(() => {
+    beforeEach(async () => {
       addJob = jest.fn().mockResolvedValue(undefined);
       createFailedRun = jest.fn().mockResolvedValue(undefined);
       captureExceptions = jest.fn();
@@ -578,14 +680,15 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
         }),
       );
 
-      service = buildService(
-        new WorkflowTriggerDispatchWorkspaceService(
-          { add: addJob } as never,
-          { createFailedRun } as never,
-          { findCoreWorkflowById } as never,
-          { captureExceptions } as never,
-        ),
-      );
+      service = await buildService([
+        WorkflowTriggerDispatchWorkspaceService,
+        {
+          provide: getQueueToken(MessageQueue.workflowQueue),
+          useValue: { add: addJob },
+        },
+        { provide: CoreWorkflowRunnerService, useValue: { createFailedRun } },
+        { provide: ExceptionHandlerService, useValue: { captureExceptions } },
+      ]);
     });
 
     it('should record a failed run and keep dispatching', async () => {

@@ -6,7 +6,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 
-// A watched field that is gone is dropped, as when the row is derived; undefined when none is left, and such a trigger matches nothing
+// Undefined when every watched field is gone: such a trigger matches nothing rather than everything
 export const findDatabaseEventWatchedFieldNames = ({
   watchedFieldMetadataIds,
   objectMetadataId,

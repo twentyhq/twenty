@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { getDataSourceToken } from '@nestjs/typeorm';
 
 import { type EventOccurrence } from 'twenty-shared/application';
 
@@ -8,6 +9,7 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
+import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
@@ -107,11 +109,17 @@ describe('AgentTriggerTargetService', () => {
   let messageQueueService: { add: jest.Mock; bulkAdd: jest.Mock };
   let throttler: { consumeAvailableRuns: jest.Mock; refundRuns: jest.Mock };
   let roleIdsByTarget: { agentId: Record<string, string[]> };
+  let getOrRecompute: jest.Mock;
+  let areTriggerRowsReady: jest.Mock;
+  let query: jest.Mock;
   let service: AgentTriggerTargetService;
 
   beforeEach(async () => {
     claims.clear();
     roleIdsByTarget = { agentId: { [AGENT_ID]: ['agent-role-id'] } };
+    getOrRecompute = jest.fn(async () => ({ roleIdsByTarget }));
+    areTriggerRowsReady = jest.fn().mockResolvedValue(true);
+    query = jest.fn();
     messageQueueService = {
       add: jest.fn().mockResolvedValue(undefined),
       bulkAdd: jest.fn().mockResolvedValue(undefined),
@@ -148,15 +156,18 @@ describe('AgentTriggerTargetService', () => {
         },
         {
           provide: WorkspaceCacheService,
-          useValue: {
-            getOrRecompute: jest.fn(async () => ({ roleIdsByTarget })),
-          },
+          useValue: { getOrRecompute },
         },
         { provide: AgentTriggerThrottlerService, useValue: throttler },
         {
           provide: CacheStorageNamespace.EngineWorkspace,
           useValue: cacheStorage,
         },
+        {
+          provide: TriggerRowsReadinessService,
+          useValue: { areTriggerRowsReady },
+        },
+        { provide: getDataSourceToken(), useValue: { query } },
       ],
     }).compile();
 
@@ -165,6 +176,63 @@ describe('AgentTriggerTargetService', () => {
 
   it('should act as the agent of the trigger', () => {
     expect(service.getActingAgentId?.(TRIGGER_BASE.target)).toBe(AGENT_ID);
+  });
+
+  describe('until the trigger rows are ready', () => {
+    beforeEach(() => {
+      areTriggerRowsReady.mockResolvedValue(false);
+    });
+
+    it('should read the triggers stored on the agents', async () => {
+      getOrRecompute.mockResolvedValue({
+        flatAgentMaps: {
+          byUniversalIdentifier: {
+            'agent-universal-identifier': {
+              id: AGENT_ID,
+              universalIdentifier: 'agent-universal-identifier',
+              applicationId: APPLICATION_ID,
+              isActive: true,
+              triggers: [
+                {
+                  id: TRIGGER_ID,
+                  type: 'DATABASE_EVENT',
+                  settings: { eventName: 'person.created' },
+                  isActive: true,
+                  instructions: null,
+                },
+              ],
+            },
+          },
+        },
+      });
+
+      await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
+        {
+          ...TRIGGER_BASE,
+          type: 'DATABASE_EVENT',
+          settings: { eventName: 'person.created' },
+        },
+      ]);
+      expect(areTriggerRowsReady).toHaveBeenCalledWith('AGENT');
+      expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
+        'flatAgentMaps',
+      ]);
+    });
+
+    it('should name the workspaces whose agents store a cron trigger', async () => {
+      query.mockResolvedValue([{ id: 'workspace-1' }]);
+
+      await expect(
+        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+      ).resolves.toEqual(['workspace-1']);
+    });
+  });
+
+  it('should name no workspace having cron triggers outside trigger rows once the rows are ready', async () => {
+    await expect(
+      service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+    ).resolves.toEqual([]);
+    expect(query).not.toHaveBeenCalled();
   });
 
   describe('record events', () => {

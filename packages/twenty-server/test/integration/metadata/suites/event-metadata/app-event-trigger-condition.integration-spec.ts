@@ -17,6 +17,7 @@ import { uploadApplicationFile } from 'test/integration/metadata/suites/applicat
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
 import { emitAppEventQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/emit-app-event-query-factory.util';
 import { findTriggerRowsOfWorkflow } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
+import { setTriggerRowsReconcilesRecorded } from 'test/integration/metadata/suites/trigger/utils/trigger-rows-reconcile-record.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { type MarkerServer } from 'test/integration/types/marker-server.type';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
@@ -68,6 +69,7 @@ const URGENT_TEXT_CONDITION: StoredExpressionTree = {
 };
 
 describe('app event triggers scoped to a connection and a condition (e2e)', () => {
+  let restoreTriggerRowsReconcileRecords: () => Promise<void>;
   let markerServer: MarkerServer;
   let executionsUrl: string;
   let applicationToken: string;
@@ -109,6 +111,12 @@ describe('app event triggers scoped to a connection and a condition (e2e)', () =
     );
 
   beforeAll(async () => {
+    restoreTriggerRowsReconcileRecords = await setTriggerRowsReconcilesRecorded(
+      {
+        reconciles: ['LOGIC_FUNCTION_AND_AGENT', 'WORKFLOW'],
+        isRecorded: true,
+      },
+    );
     markerServer = await startMarkerServer();
     executionsUrl = markerServer.markerUrl('app-event-condition-executions');
 
@@ -269,6 +277,7 @@ describe('app event triggers scoped to a connection and a condition (e2e)', () =
 
   afterAll(async () => {
     await waitForAllJobsToFinish();
+    await restoreTriggerRowsReconcileRecords();
     await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
     await globalThis.testDataSource.query(
       `DELETE FROM core."connectedAccount" WHERE id = ANY($1)`,

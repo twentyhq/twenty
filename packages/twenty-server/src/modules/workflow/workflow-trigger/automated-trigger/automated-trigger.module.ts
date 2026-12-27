@@ -7,6 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-cache.module';
 import { CronModule } from 'src/engine/core-modules/cron/cron.module';
+import { TriggerRowsReadinessModule } from 'src/engine/core-modules/trigger/trigger-rows-readiness.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
@@ -27,6 +28,7 @@ import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/wo
     CronModule,
     PermissionsModule,
     RecordShareModule,
+    TriggerRowsReadinessModule,
     WorkflowCommonModule,
     WorkflowRunnerModule,
     WorkspaceCacheModule,

@@ -1,9 +1,21 @@
+import { Test } from '@nestjs/testing';
+
 import { getAgentTriggerUniversalIdentifier } from 'twenty-shared/application';
 
+import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
+import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
+import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
+import { AgentRunCallerHandlerRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-handler-registry.service';
+import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
+import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
 import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-thread-id.util';
 import { AgentTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-runner.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
+import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
+
+import { getWorkspaceScopedRepositoryToken } from 'src/engine/twenty-orm/workspace-scoped-repository/get-workspace-scoped-repository-token.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WORKSPACE_ID = 'workspace-id';
 const APPLICATION_ID = 'application-id';
@@ -57,39 +69,67 @@ describe('AgentTriggerRunnerService', () => {
   let start: jest.Mock;
   let findConversationWait: jest.Mock;
 
-  const buildService = ({
+  const buildService = async ({
     agent = buildAgent(),
     flatTrigger = buildFlatTrigger(),
+    areTriggerRowsReady = true,
   }: {
     agent?: object | null;
     flatTrigger?: FlatTrigger;
-  }) =>
-    new AgentTriggerRunnerService(
-      { start } as never,
-      { findConversationWait } as never,
-      { register: jest.fn() } as never,
-      {} as never,
-      {} as never,
-      { findOne: jest.fn().mockResolvedValue(agent) } as never,
-      {
-        getOrRecompute: jest.fn().mockResolvedValue({
-          flatTriggerMaps: {
-            byUniversalIdentifier: {
-              [flatTrigger.universalIdentifier]: flatTrigger,
-            },
-          },
-          flatApplicationMaps: {
-            byId: {
-              [APPLICATION_ID]: {
-                universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+    areTriggerRowsReady?: boolean;
+  }) => {
+    const module = await Test.createTestingModule({
+      providers: [
+        AgentTriggerRunnerService,
+        { provide: AgentRunnerService, useValue: { start } },
+        {
+          provide: AgentRunSuspensionService,
+          useValue: { findConversationWait },
+        },
+        {
+          provide: AgentRunCallerHandlerRegistryService,
+          useValue: { register: jest.fn() },
+        },
+        { provide: AgentActorContextService, useValue: {} },
+        { provide: RunIdentityService, useValue: {} },
+        {
+          provide: getWorkspaceScopedRepositoryToken(AgentEntity),
+          useValue: { findOne: jest.fn().mockResolvedValue(agent) },
+        },
+        {
+          provide: WorkspaceCacheService,
+          useValue: {
+            getOrRecompute: jest.fn().mockResolvedValue({
+              flatTriggerMaps: {
+                byUniversalIdentifier: {
+                  [flatTrigger.universalIdentifier]: flatTrigger,
+                },
               },
-            },
+              flatApplicationMaps: {
+                byId: {
+                  [APPLICATION_ID]: {
+                    universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+                  },
+                },
+              },
+              flatObjectMetadataMaps: { byUniversalIdentifier: {} },
+              flatFieldMetadataMaps: { byUniversalIdentifier: {} },
+            }),
           },
-          flatObjectMetadataMaps: { byUniversalIdentifier: {} },
-          flatFieldMetadataMaps: { byUniversalIdentifier: {} },
-        }),
-      } as never,
-    );
+        },
+        {
+          provide: TriggerRowsReadinessService,
+          useValue: {
+            areTriggerRowsReady: jest
+              .fn()
+              .mockResolvedValue(areTriggerRowsReady),
+          },
+        },
+      ],
+    }).compile();
+
+    return module.get(AgentTriggerRunnerService);
+  };
 
   const buildThreadId = (threadKey: string) =>
     buildAgentRunThreadId({
@@ -104,7 +144,7 @@ describe('AgentTriggerRunnerService', () => {
   });
 
   it('should run a job naming the trigger by the id its agent gives it, with the instructions of its row', async () => {
-    await buildService({}).run(JOB_DATA);
+    await (await buildService({})).run(JOB_DATA);
 
     expect(start).toHaveBeenCalledTimes(1);
 
@@ -123,14 +163,16 @@ describe('AgentTriggerRunnerService', () => {
   });
 
   it('should keep the conversation of a trigger, keyed on the id its agent gives it', async () => {
-    await buildService({
+    const service = await buildService({
       flatTrigger: buildFlatTrigger({
         targetSettings: {
           instructions: 'Summarize the week',
           conversation: { scope: 'TRIGGER' },
         },
       }),
-    }).run(JOB_DATA);
+    });
+
+    await service.run(JOB_DATA);
 
     expect(start.mock.calls[0][0].conversation).toEqual({
       threadId: buildThreadId(`trigger:${AGENT_TRIGGER_ID}`),
@@ -162,8 +204,53 @@ describe('AgentTriggerRunnerService', () => {
     ['its agent is inactive', { agent: buildAgent({ isActive: false }) }],
     ['its agent is gone', { agent: null }],
   ])('should not run a trigger when %s', async (_, state) => {
-    await buildService(state).run(JOB_DATA);
+    await (await buildService(state)).run(JOB_DATA);
 
     expect(start).not.toHaveBeenCalled();
+  });
+
+  describe('until the trigger rows are ready', () => {
+    const ACTIVE_AGENT_TRIGGER = {
+      id: AGENT_TRIGGER_ID,
+      type: 'CRON',
+      settings: { pattern: '0 9 * * 1' },
+      isActive: true,
+      instructions: 'Instructions stored on the agent',
+    };
+
+    it('should run a trigger from the list its agent stores, whatever its row says', async () => {
+      const service = await buildService({
+        agent: buildAgent({ triggers: [ACTIVE_AGENT_TRIGGER] }),
+        flatTrigger: buildFlatTrigger({ isActive: false }),
+        areTriggerRowsReady: false,
+      });
+
+      await service.run(JOB_DATA);
+
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(start.mock.calls[0][0].prompt.messages)).toContain(
+        'Instructions stored on the agent',
+      );
+    });
+
+    it.each([
+      [
+        'its agent stores it as paused',
+        buildAgent({
+          triggers: [{ ...ACTIVE_AGENT_TRIGGER, isActive: false }],
+        }),
+      ],
+      ['its agent no longer stores it', buildAgent({ triggers: [] })],
+      [
+        'its agent is inactive',
+        buildAgent({ triggers: [ACTIVE_AGENT_TRIGGER], isActive: false }),
+      ],
+    ])('should not run a trigger when %s', async (_, agent) => {
+      const service = await buildService({ agent, areTriggerRowsReady: false });
+
+      await service.run(JOB_DATA);
+
+      expect(start).not.toHaveBeenCalled();
+    });
   });
 });
