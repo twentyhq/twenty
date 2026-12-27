@@ -187,6 +187,7 @@ describe('agent runs that hand work to another agent (integration)', () => {
           ({ status }: { status: string }) => status,
         ),
       ).toEqual(['completed', 'completed']);
+      expect(await findWaitsOnRuns()).toEqual([]);
     });
 
     const [researcherTurn, ...otherResearcherTurns] =
@@ -196,7 +197,6 @@ describe('agent runs that hand work to another agent (integration)', () => {
     expect(otherResearcherTurns).toEqual([]);
     expect(researcherTurn.status).toBe('completed');
     expect(researcherTurn.threadId).not.toBe(delegatingTurn.threadId);
-    expect(await findWaitsOnRuns()).toEqual([]);
 
     const turnInputs = startTurn.mock.calls.map(([input]) => input);
     const researcherInput = turnInputs.find(
