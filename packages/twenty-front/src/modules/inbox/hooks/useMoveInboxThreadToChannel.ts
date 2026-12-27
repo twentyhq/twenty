@@ -49,12 +49,7 @@ export const useMoveInboxThreadToChannel = () => {
         rollback();
       }
     },
-    [
-      applyOptimisticAiChatThreadUpdate,
-      client,
-      enqueueToast,
-      store,
-    ],
+    [applyOptimisticAiChatThreadUpdate, client, enqueueToast, store],
   );
 
   return { moveInboxThreadToChannel };

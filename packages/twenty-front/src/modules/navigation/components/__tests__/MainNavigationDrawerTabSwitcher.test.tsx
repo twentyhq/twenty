@@ -3,7 +3,7 @@ import { MockedProvider } from '@apollo/client/testing/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { IconHome, IconSettings } from 'twenty-ui/icon';
@@ -208,9 +208,6 @@ const renderTabSwitcher = ({
 
   return { store };
 };
-
-const waitForInboxAttention = () =>
-  act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
 describe('MainNavigationDrawerTabSwitcher', () => {
   beforeEach(() => {
