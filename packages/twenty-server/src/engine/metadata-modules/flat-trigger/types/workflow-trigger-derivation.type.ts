@@ -17,7 +17,7 @@ export type WorkflowTriggerDerivationFailure = {
   stepFilterFailures?: StepFilterConversionFailure[];
 };
 
-// A failure is an automated trigger the trigger entity cannot hold as the workflow states it: it gets no row
+// A failure is a trigger the trigger entity cannot hold as the workflow states it: it gets no row
 export type WorkflowTriggerDerivation = {
   universalFlatTriggers: UniversalFlatTrigger[];
   failure?: WorkflowTriggerDerivationFailure;

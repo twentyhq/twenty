@@ -1,4 +1,7 @@
-import { getWorkflowTriggerUniversalIdentifier } from 'twenty-shared/application';
+import {
+  getWorkflowTriggerUniversalIdentifier,
+  type TriggerType,
+} from 'twenty-shared/application';
 
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import {
@@ -46,7 +49,7 @@ const derive = (
     lookup: buildFlatTriggerDerivationLookup(),
   });
 
-const identifierOf = (triggerType: 'CRON' | 'DATABASE_EVENT' | 'APP_EVENT') =>
+const identifierOf = (triggerType: TriggerType) =>
   getWorkflowTriggerUniversalIdentifier({
     applicationUniversalIdentifier: APPLICATION,
     workflowUniversalIdentifier: WORKFLOW,
@@ -109,13 +112,44 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     ).toEqual({ universalFlatTriggers: [] });
   });
 
+  it.each([undefined, { type: 'MANUAL', settings: {} }])(
+    'derives nothing from a trigger nothing fires: %j',
+    (trigger) => {
+      expect(derive(trigger)).toEqual({ universalFlatTriggers: [] });
+    },
+  );
+
   it.each([
-    undefined,
-    { type: 'MANUAL', settings: {} },
-    { type: 'WEBHOOK', settings: { httpMethod: 'GET' } },
-  ])('derives nothing from a trigger nothing fires: %j', (trigger) => {
-    expect(derive(trigger)).toEqual({ universalFlatTriggers: [] });
-  });
+    { httpMethod: 'GET', authentication: null },
+    { httpMethod: 'POST', authentication: 'API_KEY', expectedBody: {} },
+    {},
+  ])(
+    'derives the route its address serves from the webhook %j, whatever it states',
+    (settings) => {
+      expect(derive({ type: 'WEBHOOK', settings })).toEqual({
+        universalFlatTriggers: [
+          {
+            universalIdentifier: identifierOf('ROUTE'),
+            applicationUniversalIdentifier: APPLICATION,
+            type: 'ROUTE',
+            universalSettings: {
+              httpMethods: ['GET', 'POST'],
+              isAuthRequired: false,
+            },
+            isActive: true,
+            logicFunctionUniversalIdentifier: null,
+            agentUniversalIdentifier: null,
+            workflowUniversalIdentifier: WORKFLOW,
+            targetSettings: {
+              workflowVersionUniversalIdentifier: WORKFLOW_VERSION,
+            },
+            createdAt: CREATED_AT,
+            updatedAt: CREATED_AT,
+          },
+        ],
+      });
+    },
+  );
 
   it.each([
     { type: 'CUSTOM', pattern: 'every monday' },

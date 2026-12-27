@@ -3,12 +3,16 @@ import {
   getWorkflowTriggerUniversalIdentifier,
   TRIGGER_DATABASE_EVENT_ACTIONS,
   type TriggerAppEventSettings,
+  type TriggerRouteSettings,
 } from 'twenty-shared/application';
 import {
   type ExpressionNode,
   parseStoredExpressionTree,
 } from 'twenty-shared/expression';
-import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
+import {
+  type ExpressionFieldDescriptor,
+  HTTPMethod,
+} from 'twenty-shared/types';
 import {
   isDefined,
   isNonEmptyArray,
@@ -195,7 +199,13 @@ const deriveDatabaseEventTriggerSettings = ({
   };
 };
 
-// The row a workflow's active version publishes for its automated trigger; a version that is not active publishes none
+// A webhook is called at the address of its workflow, which serves both methods to anyone, whatever the trigger states
+const WORKFLOW_WEBHOOK_ROUTE_SETTINGS: TriggerRouteSettings = {
+  httpMethods: [HTTPMethod.GET, HTTPMethod.POST],
+  isAuthRequired: false,
+};
+
+// The row a workflow's active version publishes for its trigger; a version that is not active, or started by hand, publishes none
 export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
   universalFlatWorkflow: {
     universalIdentifier: workflowUniversalIdentifier,
@@ -232,8 +242,7 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
   if (
     status !== WorkflowVersionStatus.ACTIVE ||
     !isDefined(trigger) ||
-    trigger.type === WorkflowTriggerType.MANUAL ||
-    trigger.type === WorkflowTriggerType.WEBHOOK
+    trigger.type === WorkflowTriggerType.MANUAL
   ) {
     return NOTHING_TO_DERIVE;
   }
@@ -284,6 +293,13 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
               },
             };
       }
+      case WorkflowTriggerType.WEBHOOK:
+        return {
+          legacyTrigger: {
+            type: 'ROUTE',
+            settings: WORKFLOW_WEBHOOK_ROUTE_SETTINGS,
+          },
+        };
       default:
         return undefined;
     }

@@ -16,7 +16,7 @@ export class WorkflowTriggersOnCreateSideEffectHandlerService extends MetadataSi
     metadataName: 'workflow',
     name: 'workflowTriggersOnCreate',
     description:
-      'Publish the automated trigger of the version an application workflow carries as the trigger row of the workflow.',
+      'Publish the trigger of the version an application workflow carries as the trigger row of the workflow.',
   },
 ) {
   private readonly logger = new Logger(

@@ -17,6 +17,7 @@ export const deriveUniversalFlatTriggersFromLogicFunction = ({
     cronTriggerSettings,
     databaseEventTriggerSettings,
     appEventTriggerSettings,
+    httpRouteTriggerSettings,
     createdAt,
     updatedAt,
   },
@@ -30,6 +31,7 @@ export const deriveUniversalFlatTriggersFromLogicFunction = ({
     | 'cronTriggerSettings'
     | 'databaseEventTriggerSettings'
     | 'appEventTriggerSettings'
+    | 'httpRouteTriggerSettings'
     | 'createdAt'
     | 'updatedAt'
   >;
@@ -53,6 +55,25 @@ export const deriveUniversalFlatTriggersFromLogicFunction = ({
       : []),
     ...(isDefined(appEventTriggerSettings)
       ? [{ type: 'APP_EVENT' as const, settings: appEventTriggerSettings }]
+      : []),
+    ...(isDefined(httpRouteTriggerSettings?.path)
+      ? [
+          {
+            type: 'ROUTE' as const,
+            settings: {
+              path: httpRouteTriggerSettings.path,
+              httpMethods: [httpRouteTriggerSettings.httpMethod],
+              // A function that does not ask for authentication is called without one
+              isAuthRequired: Boolean(httpRouteTriggerSettings.isAuthRequired),
+              ...(isDefined(
+                httpRouteTriggerSettings.forwardedRequestHeaders,
+              ) && {
+                forwardedRequestHeaders:
+                  httpRouteTriggerSettings.forwardedRequestHeaders,
+              }),
+            },
+          },
+        ]
       : []),
   ];
 

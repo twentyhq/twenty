@@ -1,4 +1,5 @@
 import { getLogicFunctionTriggerUniversalIdentifier } from 'twenty-shared/application';
+import { HTTPMethod } from 'twenty-shared/types';
 
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { type FlatEventMetadata } from 'src/engine/metadata-modules/flat-event-metadata/types/flat-event-metadata.type';
@@ -32,12 +33,13 @@ const buildLogicFunction = (overrides: Partial<FlatLogicFunction> = {}) =>
     cronTriggerSettings: null,
     databaseEventTriggerSettings: null,
     appEventTriggerSettings: null,
+    httpRouteTriggerSettings: null,
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,
     ...overrides,
   }) as FlatLogicFunction;
 
-const identifierOf = (triggerType: 'CRON' | 'DATABASE_EVENT' | 'APP_EVENT') =>
+const identifierOf = (triggerType: FlatTrigger['type']) =>
   getLogicFunctionTriggerUniversalIdentifier({
     applicationUniversalIdentifier: APPLICATION,
     logicFunctionUniversalIdentifier: LOGIC_FUNCTION,
@@ -70,6 +72,21 @@ const STORED_DATABASE_EVENT_TRIGGER = buildStoredTrigger({
     objectMetadataUniversalIdentifier: COMPANY,
     action: 'created',
   },
+});
+
+const HTTP_ROUTE_TRIGGER_SETTINGS = {
+  path: '/orders/:id',
+  httpMethod: HTTPMethod.POST,
+  isAuthRequired: true,
+};
+const ROUTE_TRIGGER_SETTINGS = {
+  path: '/orders/:id',
+  httpMethods: [HTTPMethod.POST],
+  isAuthRequired: true,
+};
+const STORED_ROUTE_TRIGGER = buildStoredTrigger({
+  type: 'ROUTE',
+  universalSettings: ROUTE_TRIGGER_SETTINGS,
 });
 
 const buildRelatedFlatEntityMaps = ({
@@ -160,6 +177,7 @@ describe('logic function trigger side effect handlers', () => {
             appEventTriggerSettings: {
               eventUniversalIdentifier: MESSAGE_ADDED,
             },
+            httpRouteTriggerSettings: HTTP_ROUTE_TRIGGER_SETTINGS,
           }),
         ),
       ).toMatchObject({
@@ -179,6 +197,11 @@ describe('logic function trigger side effect handlers', () => {
               },
               [identifierOf('APP_EVENT')]: {
                 universalSettings: { eventUniversalIdentifier: MESSAGE_ADDED },
+              },
+              [identifierOf('ROUTE')]: {
+                logicFunctionUniversalIdentifier: LOGIC_FUNCTION,
+                universalSettings: ROUTE_TRIGGER_SETTINGS,
+                targetSettings: null,
               },
             },
           },
@@ -233,6 +256,45 @@ describe('logic function trigger side effect handlers', () => {
         updated: [identifierOf('CRON')],
         deleted: [identifierOf('DATABASE_EVENT')],
       });
+    });
+
+    it('creates, updates and deletes the route row as the route of the function changes', () => {
+      const withoutRoute = buildLogicFunction();
+      const withRoute = buildLogicFunction({
+        httpRouteTriggerSettings: HTTP_ROUTE_TRIGGER_SETTINGS,
+      });
+
+      expect(
+        operationKeys(
+          update({
+            storedLogicFunction: withoutRoute,
+            logicFunction: withRoute,
+          }),
+        ),
+      ).toEqual({ created: [identifierOf('ROUTE')], updated: [], deleted: [] });
+      expect(
+        operationKeys(
+          update({
+            storedLogicFunction: withRoute,
+            logicFunction: buildLogicFunction({
+              httpRouteTriggerSettings: {
+                ...HTTP_ROUTE_TRIGGER_SETTINGS,
+                path: '/invoices/:id',
+              },
+            }),
+            storedTriggers: [STORED_ROUTE_TRIGGER],
+          }),
+        ),
+      ).toEqual({ created: [], updated: [identifierOf('ROUTE')], deleted: [] });
+      expect(
+        operationKeys(
+          update({
+            storedLogicFunction: withRoute,
+            logicFunction: withoutRoute,
+            storedTriggers: [STORED_ROUTE_TRIGGER],
+          }),
+        ),
+      ).toEqual({ created: [], updated: [], deleted: [identifierOf('ROUTE')] });
     });
 
     it('deletes the rows of a function that gets soft deleted', () => {
