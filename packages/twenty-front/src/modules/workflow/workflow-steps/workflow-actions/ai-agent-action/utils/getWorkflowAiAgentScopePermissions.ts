@@ -1,5 +1,6 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { CRUD_PERMISSIONS } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions';
+import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
+import { getOperationLabel } from '@/settings/roles/role-permissions/object-overrides/utils/getOperationLabel';
 import { type WorkflowAiAgentObjectPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermission';
 import { t } from '@lingui/core/macro';
 import { type AiRunScope } from 'twenty-shared/ai';
@@ -41,10 +42,13 @@ export const getWorkflowAiAgentScopePermissions = ({
 
   const deniedPermissionLabels = objectPermissions.flatMap(
     ({ objectMetadataItem, ...objectPermission }) =>
-      CRUD_PERMISSIONS.filter(
-        ({ key }) => isDefined(objectPermission[key]) && !objectPermission[key],
-      ).map(({ label }) => {
-        const permissionLabel = label(objectMetadataItem.labelPlural);
+      SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+        (operation) => objectPermission[operation] === false,
+      ).map((operation) => {
+        const permissionLabel = getOperationLabel({
+          operation,
+          objectLabel: objectMetadataItem.labelPlural,
+        });
 
         return t`${permissionLabel} (denied)`;
       }),

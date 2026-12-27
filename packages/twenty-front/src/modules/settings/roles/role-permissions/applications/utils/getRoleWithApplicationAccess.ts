@@ -1,14 +1,14 @@
 import {
   type ApplicationAccess,
-  type RolePermissionGrants,
+  type RoleManifest,
 } from 'twenty-shared/application';
 
 import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 
 export const getRoleWithApplicationAccess = <
-  TRole extends Pick<
-    RolePermissionGrants,
+  TGrants extends Pick<
+    RoleManifest,
     'applicationPermissions' | 'canAccessAllApplications'
   >,
 >({
@@ -16,10 +16,10 @@ export const getRoleWithApplicationAccess = <
   application,
   access,
 }: {
-  role: TRole;
+  role: TGrants;
   application: Pick<PermissionApplication, 'universalIdentifier'>;
   access: Partial<ApplicationAccess>;
-}): TRole => ({
+}): TGrants => ({
   ...role,
   applicationPermissions: [
     ...(role.applicationPermissions ?? []).filter(

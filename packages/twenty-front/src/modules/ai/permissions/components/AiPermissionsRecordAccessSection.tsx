@@ -15,7 +15,7 @@ import {
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { useObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectDisabledOperations';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
-import { getObjectOperationsWithReadDependency } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsWithReadDependency';
+import { getOperationLabel } from '@/settings/roles/role-permissions/object-overrides/utils/getOperationLabel';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
 type AiPermissionsRecordAccessSectionProps = {
@@ -24,7 +24,13 @@ type AiPermissionsRecordAccessSectionProps = {
   objectMetadataItem?: EnrichedObjectMetadataItem;
   grants: Pick<RolePermissionGrants, 'recordsPermissions'>;
   isReadOnly: boolean;
-  onOperationsChange: (operations: SettingsRoleObjectPermissionKey[]) => void;
+  onOperationChange: ({
+    operation,
+    isEnabled,
+  }: {
+    operation: SettingsRoleObjectPermissionKey;
+    isEnabled: boolean;
+  }) => void;
 };
 
 export const AiPermissionsRecordAccessSection = ({
@@ -33,7 +39,7 @@ export const AiPermissionsRecordAccessSection = ({
   objectMetadataItem,
   grants,
   isReadOnly,
-  onOperationsChange,
+  onOperationChange,
 }: AiPermissionsRecordAccessSectionProps) => {
   const { t } = useLingui();
   const { disabledOperations, disabledOperationReasons } =
@@ -46,19 +52,6 @@ export const AiPermissionsRecordAccessSection = ({
     objectUniversalIdentifier: objectMetadataItem?.universalIdentifier,
     disabledOperations,
   });
-
-  const toggleOperation = (operation: SettingsRoleObjectPermissionKey) =>
-    onOperationsChange(
-      getObjectOperationsWithReadDependency({
-        previousOperations: operations,
-        nextOperations: operations.includes(operation)
-          ? operations.filter(
-              (grantedOperation) => grantedOperation !== operation,
-            )
-          : [...operations, operation],
-        disabledOperations,
-      }),
-    );
 
   return (
     <CommandMenuItemSectionGroup
@@ -81,6 +74,7 @@ export const AiPermissionsRecordAccessSection = ({
         });
         const { Icon: OperationIcon, label } =
           SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation];
+        const isEnabled = operations.includes(operation);
         const disabledReason = disabledOperationReasons[operation];
         const isDisabled = isReadOnly || isDefined(disabledReason);
 
@@ -90,17 +84,26 @@ export const AiPermissionsRecordAccessSection = ({
             itemId={itemId}
             onEnter={() => {
               if (!isDisabled) {
-                toggleOperation(operation);
+                onOperationChange({ operation, isEnabled: !isEnabled });
               }
             }}
           >
             <CommandMenuItemSwitch
               id={itemId}
               LeftIcon={OperationIcon}
-              text={t(label)}
+              text={
+                isDefined(objectMetadataId)
+                  ? t(label)
+                  : getOperationLabel({
+                      operation,
+                      objectLabel: t`all records`,
+                    })
+              }
               description={disabledReason}
-              checked={operations.includes(operation)}
-              onCheckedChange={() => toggleOperation(operation)}
+              checked={isEnabled}
+              onCheckedChange={(isChecked) =>
+                onOperationChange({ operation, isEnabled: isChecked })
+              }
               disabled={isDisabled}
             />
           </SelectableListItem>

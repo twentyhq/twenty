@@ -1,19 +1,16 @@
-import { type RolePermissionGrants } from 'twenty-shared/application';
+import { type RoleManifest } from 'twenty-shared/application';
 
 export const getRoleWithPermissionFlags = <
-  TRole extends Pick<
-    RolePermissionGrants,
-    'permissionFlagUniversalIdentifiers'
-  >,
+  TGrants extends Pick<RoleManifest, 'permissionFlagUniversalIdentifiers'>,
 >({
   role,
   changeableUniversalIdentifiers,
   grantedUniversalIdentifiers,
 }: {
-  role: TRole;
+  role: TGrants;
   changeableUniversalIdentifiers: string[];
   grantedUniversalIdentifiers: string[];
-}): TRole => ({
+}): TGrants => ({
   ...role,
   permissionFlagUniversalIdentifiers: [
     ...(role.permissionFlagUniversalIdentifiers ?? []).filter(

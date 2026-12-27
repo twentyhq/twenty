@@ -79,17 +79,17 @@ describe('AiPermissionsPanel', () => {
     onChange.mockClear();
   });
 
-  it('grants access to all records on grants that hold none', async () => {
+  it('grants see along with edit on grants that hold nothing', async () => {
     renderPanel();
 
-    await userEvent.click(screen.getAllByRole('switch', { name: 'See' })[0]);
+    await userEvent.click(
+      screen.getByRole('switch', { name: 'Edit all records' }),
+    );
 
     expect(onChange).toHaveBeenLastCalledWith({
       recordsPermissions: {
         canReadAllRecords: true,
-        canUpdateAllRecords: false,
-        canSoftDeleteAllRecords: false,
-        canDestroyAllRecords: false,
+        canUpdateAllRecords: true,
       },
     });
   });
@@ -125,7 +125,9 @@ describe('AiPermissionsPanel', () => {
   it('changes nothing when read-only', async () => {
     renderPanel({ isReadOnly: true });
 
-    await userEvent.click(screen.getAllByRole('switch', { name: 'See' })[0]);
+    await userEvent.click(
+      screen.getByRole('switch', { name: 'See all records' }),
+    );
 
     expect(onChange).not.toHaveBeenCalled();
   });

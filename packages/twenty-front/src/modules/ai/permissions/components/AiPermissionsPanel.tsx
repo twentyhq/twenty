@@ -15,14 +15,13 @@ import { AiPermissionsSearchInput } from '@/ai/permissions/components/AiPermissi
 import { AI_PERMISSIONS_ALL_APPLICATIONS_ITEM_ID } from '@/ai/permissions/constants/AiPermissionsAllApplicationsItemId';
 import { useAiPermissionsApplications } from '@/ai/permissions/hooks/useAiPermissionsApplications';
 import { getAiPermissionsRecordAccessItemId } from '@/ai/permissions/utils/getAiPermissionsRecordAccessItemId';
+import { getGrantsWithRecordOperation } from '@/ai/permissions/utils/getGrantsWithRecordOperation';
 import { getGrantedToolFlags } from '@/ai/permissions/utils/getGrantedToolFlags';
 import { getGrantsWithToolFlags } from '@/ai/permissions/utils/getGrantsWithToolFlags';
 import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
-import { getRecordsGrantWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantWithOperations';
-import { getRoleWithObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithObjectOperations';
 import { useTwentyPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyPermissionFlags';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SidePanelSubPageNavigationHeader } from '@/side-panel/pages/common/components/SidePanelSubPageNavigationHeader';
@@ -258,18 +257,18 @@ export const AiPermissionsPanel = <TGrants extends RolePermissionGrants>({
           )}
           {!isSearching && (
             <AiPermissionsRecordAccessSection
-              heading={t`All records`}
+              heading={t`General`}
               Icon={IconLock}
               grants={grants}
               isReadOnly={isReadOnly}
-              onOperationsChange={(operations) =>
-                onChange({
-                  ...grants,
-                  recordsPermissions: getRecordsGrantWithOperations({
-                    recordsGrant: grants.recordsPermissions ?? {},
-                    operations,
+              onOperationChange={({ operation, isEnabled }) =>
+                onChange(
+                  getGrantsWithRecordOperation({
+                    grants,
+                    operation,
+                    isEnabled,
                   }),
-                })
+                )
               }
             />
           )}
@@ -280,13 +279,14 @@ export const AiPermissionsPanel = <TGrants extends RolePermissionGrants>({
               objectMetadataItem={objectMetadataItem}
               grants={grants}
               isReadOnly={isReadOnly}
-              onOperationsChange={(operations) =>
+              onOperationChange={({ operation, isEnabled }) =>
                 onChange(
-                  getRoleWithObjectOperations({
-                    role: grants,
+                  getGrantsWithRecordOperation({
+                    grants,
+                    operation,
+                    isEnabled,
                     objectUniversalIdentifier:
                       objectMetadataItem.universalIdentifier,
-                    operations,
                   }),
                 )
               }

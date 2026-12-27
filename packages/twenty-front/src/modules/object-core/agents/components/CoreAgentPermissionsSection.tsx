@@ -11,6 +11,7 @@ import { AI_PERMISSIONS_ALL_APPLICATIONS_ITEM_ID } from '@/ai/permissions/consta
 import { useAiPermissionsApplications } from '@/ai/permissions/hooks/useAiPermissionsApplications';
 import { getAiPermissionsApplicationPermissionsText } from '@/ai/permissions/utils/getAiPermissionsApplicationPermissionsText';
 import { getAiPermissionsApplicationToolsText } from '@/ai/permissions/utils/getAiPermissionsApplicationToolsText';
+import { getGrantsWithRecordOperation } from '@/ai/permissions/utils/getGrantsWithRecordOperation';
 import { getGrantedToolFlags } from '@/ai/permissions/utils/getGrantedToolFlags';
 import { getGrantsWithToolFlags } from '@/ai/permissions/utils/getGrantsWithToolFlags';
 import { AppChip } from '@/applications/components/AppChip';
@@ -28,8 +29,6 @@ import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/ro
 import { getObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectDisabledOperations';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getObjectOperationsSummary } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsSummary';
-import { getRecordsGrantWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantWithOperations';
-import { getRoleWithObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithObjectOperations';
 import { useTwentyPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyPermissionFlags';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -82,7 +81,7 @@ export const CoreAgentPermissionsSection = ({
             other: `Can't see # fields`,
           })
         : undefined,
-      readOnlyFieldCount > 0 && operations.includes('canUpdateObjectRecords')
+      readOnlyFieldCount > 0 && operations.includes('canUpdateAllRecords')
         ? plural(readOnlyFieldCount, {
             one: `Can't edit # field`,
             other: `Can't edit # fields`,
@@ -107,13 +106,13 @@ export const CoreAgentPermissionsSection = ({
               ? {
                   label: t`Remove access to all records`,
                   onClick: () =>
-                    updateRole((currentRole) => ({
-                      ...currentRole,
-                      recordsPermissions: getRecordsGrantWithOperations({
-                        recordsGrant: currentRole.recordsPermissions,
-                        operations: [],
+                    updateRole((currentRole) =>
+                      getGrantsWithRecordOperation({
+                        grants: currentRole,
+                        operation: 'canReadAllRecords',
+                        isEnabled: false,
                       }),
-                    })),
+                    ),
                 }
               : undefined,
           },
@@ -159,10 +158,11 @@ export const CoreAgentPermissionsSection = ({
                     label: t`Remove access to ${objectLabel}`,
                     onClick: () =>
                       updateRole((currentRole) =>
-                        getRoleWithObjectOperations({
-                          role: currentRole,
+                        getGrantsWithRecordOperation({
+                          grants: currentRole,
+                          operation: 'canReadAllRecords',
+                          isEnabled: false,
                           objectUniversalIdentifier,
-                          operations: [],
                         }),
                       ),
                   }

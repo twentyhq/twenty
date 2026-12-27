@@ -3,6 +3,8 @@ import { getPermissionApplications } from '@/applications/utils/getPermissionApp
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useTwentyPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyPermissionFlags';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
+import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
+import { getOperationLabel } from '@/settings/roles/role-permissions/object-overrides/utils/getOperationLabel';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelSubPageNavigationHeader } from '@/side-panel/pages/common/components/SidePanelSubPageNavigationHeader';
 import { TextInput } from '@/ui/input/components/TextInput';
@@ -22,7 +24,6 @@ import { isNonTextWritingKey } from '@/ui/utilities/hotkey/utils/isNonTextWritin
 import { useWorkflowAiAgentScopePermissionActions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/hooks/useWorkflowAiAgentScopePermissionActions';
 import { getWorkflowAiAgentScopePermissions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions';
 import { WorkflowAiAgentPermissionList } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionList';
-import { CRUD_PERMISSIONS } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions';
 import { ListItem } from 'twenty-ui/primitives/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { WorkflowAiAgentPermissionsApplicationList } from './WorkflowAiAgentPermissionsApplicationList';
@@ -128,7 +129,9 @@ export const WorkflowAiAgentPermissionsTab = ({
     applicationUniversalIdentifiers.length > 0 ||
     otherPermissionLabels.length > 0 ||
     objectPermissions.some((objectPermission) =>
-      CRUD_PERMISSIONS.some(({ key }) => objectPermission[key]),
+      SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.some(
+        (operation) => objectPermission[operation],
+      ),
     );
   const actionPermissionsConfig = useTwentyPermissionFlags('tool');
   const agentActionPermissionsConfig = actionPermissionsConfig.filter(
@@ -247,18 +250,25 @@ export const WorkflowAiAgentPermissionsTab = ({
       <StyledGroupsContainer>
         {shouldShowCrudList && (
           <WorkflowAiAgentPermissionsCrudList
-            permissions={filterBySearchQuery({
-              items: CRUD_PERMISSIONS.map((permission) => ({
-                ...permission,
-                label: permission.label(selectedObject.labelPlural),
-              })),
+            operations={filterBySearchQuery({
+              items: SETTINGS_ROLE_OBJECT_PERMISSION_KEYS,
               searchQuery,
-              getSearchableValues: (permission) => [permission.label],
+              getSearchableValues: (operation) => [
+                getOperationLabel({
+                  operation,
+                  objectLabel: selectedObject.labelPlural,
+                }),
+              ],
             })}
+            objectLabel={selectedObject.labelPlural}
             objectPermissions={objectPermissionForSelected}
             readonly={readonly}
-            onAddPermission={onAddPermission}
-            objectMetadataId={selectedObject.id}
+            onAddOperation={(operation) =>
+              onAddPermission({
+                objectMetadataId: selectedObject.id,
+                operation,
+              })
+            }
           />
         )}
 
