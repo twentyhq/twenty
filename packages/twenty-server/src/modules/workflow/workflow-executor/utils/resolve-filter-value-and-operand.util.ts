@@ -1,6 +1,6 @@
-import { STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND } from 'twenty-shared/constants';
 import { type ViewFilterOperand } from 'twenty-shared/types';
 import { isVariableReference, resolveInput } from 'twenty-shared/utils';
+import { STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND } from 'twenty-shared/workflow';
 
 export const resolveFilterValueAndOperand = ({
   value,

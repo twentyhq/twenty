@@ -113,7 +113,6 @@ export { RESERVED_SUBDOMAINS } from './ReservedSubdomains';
 export { RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON } from './RichTextBlocknoteDeprecationReason';
 export { SESSION_COOKIE_OPT_IN_HEADER_NAME } from './SessionCookieOptInHeaderName';
 export { SORTABLE_FIELD_METADATA_TYPES } from './SortableFieldMetadataTypes';
-export { STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND } from './StepFilterEmptinessOperandByOperand';
 export { SUBDOMAIN_PATTERN } from './SubdomainPattern';
 export { SystemPermissionFlag } from './SystemPermissionFlag';
 export { TAB_PRESENCE_HEARTBEAT_INTERVAL_MS } from './TabPresenceHeartbeatIntervalMs';

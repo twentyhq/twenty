@@ -1,4 +1,4 @@
-import { type ValidationRuleDatabaseEventAction } from './ValidationRuleDatabaseEventAction';
+import { type ValidationRuleDatabaseEventAction } from '@/types/ValidationRuleDatabaseEventAction';
 
 export type StepFilterConversionEvent =
   | { kind: 'RECORD_EVENT'; action: ValidationRuleDatabaseEventAction }

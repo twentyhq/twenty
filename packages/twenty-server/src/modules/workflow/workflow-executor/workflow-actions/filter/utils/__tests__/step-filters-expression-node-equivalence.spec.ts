@@ -1,26 +1,26 @@
 import { isObject, isString } from '@sniptt/guards';
 import { type EventOccurrence } from 'twenty-shared/application';
-import {
-  EXPRESSION_EVENT_VARIABLE_NAME,
-  STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND,
-} from 'twenty-shared/constants';
+import { EXPRESSION_EVENT_VARIABLE_NAME } from 'twenty-shared/constants';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import {
   type ExpressionFieldDescriptor,
   FieldMetadataType,
   RelationType,
   type StepFilter,
-  type StepFilterConversionEvent,
   type StepFilterGroup,
   StepLogicalOperator,
   ViewFilterOperand,
 } from 'twenty-shared/types';
 import {
   compileValidationRuleExpressionNode,
-  convertStepFiltersToExpressionNode,
   createValidationRuleExpressionNodeEvaluator,
   isDefined,
 } from 'twenty-shared/utils';
+import {
+  convertStepFiltersToExpressionNode,
+  STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND,
+  type StepFilterConversionEvent,
+} from 'twenty-shared/workflow';
 
 import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
 import { evaluateStepFilters } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/evaluate-step-filters.util';

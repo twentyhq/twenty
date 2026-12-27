@@ -1,21 +1,21 @@
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
-import { type StepFilterConversionEvent } from '@/types/StepFilterConversionEvent';
-import { type StepFilterConversionFailure } from '@/types/StepFilterConversionFailure';
+import { type StepFilterConversionEvent } from '@/workflow/types/StepFilterConversionEvent';
+import { type StepFilterConversionFailure } from '@/workflow/types/StepFilterConversionFailure';
 import {
   type StepFilterGroup,
   type StepFilterWithPotentiallyDeprecatedOperand,
 } from '@/types/StepFilters';
-import { type StepFiltersToExpressionNodeConversion } from '@/types/StepFiltersToExpressionNodeConversion';
+import { type StepFiltersToExpressionNodeConversion } from '@/workflow/types/StepFiltersToExpressionNodeConversion';
 import { CustomError } from '@/utils/errors/CustomError';
 import { convertViewFilterOperandToCoreOperand } from '@/utils/filter/utils/convert-view-filter-operand-to-core-operand.util';
-import { buildStepFilterConditionNode } from '@/utils/step-filter-expression/internal/buildStepFilterConditionNode';
-import { parseStepFilterValue } from '@/utils/step-filter-expression/internal/parseStepFilterValue';
+import { buildStepFilterConditionNode } from '@/workflow/step-filter-expression/internal/buildStepFilterConditionNode';
+import { parseStepFilterValue } from '@/workflow/step-filter-expression/internal/parseStepFilterValue';
 import {
   toGroupNode,
   toLiteralNode,
-} from '@/utils/step-filter-expression/internal/stepFilterExpressionNodes';
-import { throwStepFilterConversionError } from '@/utils/step-filter-expression/internal/throwStepFilterConversionError';
+} from '@/workflow/step-filter-expression/internal/stepFilterExpressionNodes';
+import { throwStepFilterConversionError } from '@/workflow/step-filter-expression/internal/throwStepFilterConversionError';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type StepFilterNodeConversion =

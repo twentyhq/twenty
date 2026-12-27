@@ -1,4 +1,4 @@
-import { type StepFilterOperand } from '@/utils/step-filter-expression/internal/StepFilterOperand';
+import { type StepFilterOperand } from '@/workflow/step-filter-expression/internal/StepFilterOperand';
 
 export type StepFilterValue =
   | { kind: 'LITERAL'; text: string }

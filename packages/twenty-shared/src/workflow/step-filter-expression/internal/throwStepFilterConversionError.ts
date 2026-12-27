@@ -1,4 +1,4 @@
-import { type StepFilterConversionFailureReason } from '@/types/StepFilterConversionFailureReason';
+import { type StepFilterConversionFailureReason } from '@/workflow/types/StepFilterConversionFailureReason';
 import { CustomError } from '@/utils/errors/CustomError';
 
 export const throwStepFilterConversionError = (

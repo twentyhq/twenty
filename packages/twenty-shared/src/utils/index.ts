@@ -372,7 +372,6 @@ export { getOrderByForRelationField } from './sort/getOrderByForRelationField';
 export { resolveAddressSortSubField } from './sort/resolveAddressSortSubField';
 export { resolvePrimaryFullNameSortSubField } from './sort/resolvePrimaryFullNameSortSubField';
 export { sortKeysDeeply } from './sortKeysDeeply';
-export { convertStepFiltersToExpressionNode } from './step-filter-expression/convertStepFiltersToExpressionNode';
 export { appendCopySuffix } from './strings/appendCopySuffix';
 export { camelToKebab } from './strings/camelToKebab';
 export { camelToSnakeCase } from './strings/camelToSnakeCase';

@@ -2,7 +2,7 @@ import { printExpressionNode } from '@/expression/utils/printExpressionNode';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
-import { type StepFilterConversionEvent } from '@/types/StepFilterConversionEvent';
+import { type StepFilterConversionEvent } from '@/workflow/types/StepFilterConversionEvent';
 import {
   type StepFilter,
   type StepFilterGroup,
@@ -10,7 +10,7 @@ import {
 } from '@/types/StepFilters';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
-import { convertStepFiltersToExpressionNode } from '@/utils/step-filter-expression/convertStepFiltersToExpressionNode';
+import { convertStepFiltersToExpressionNode } from '@/workflow/step-filter-expression/convertStepFiltersToExpressionNode';
 import { compileValidationRuleExpressionNode } from '@/utils/validation-rule/compileValidationRuleExpressionNode';
 
 const scalarField = (

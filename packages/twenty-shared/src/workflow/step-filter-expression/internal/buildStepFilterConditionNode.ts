@@ -3,7 +3,7 @@ import { type Temporal } from 'temporal-polyfill';
 
 import { EXPRESSION_NOW_VARIABLE_NAME } from '@/constants/ExpressionNowVariableName';
 import { RATING_VALUES } from '@/constants/RatingValues';
-import { STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND } from '@/constants/StepFilterEmptinessOperandByOperand';
+import { STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND } from '@/workflow/constants/StepFilterEmptinessOperandByOperand';
 import { type ExpressionComparisonOperator } from '@/expression/types/ExpressionComparisonOperator';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { compositeTypeDefinitions } from '@/types/composite-types/composite-type-definitions';
@@ -21,10 +21,10 @@ import {
   toInListNode,
   toLiteralNode,
   toNegatedNode,
-} from '@/utils/step-filter-expression/internal/stepFilterExpressionNodes';
-import { type StepFilterOperand } from '@/utils/step-filter-expression/internal/StepFilterOperand';
-import { type StepFilterValue } from '@/utils/step-filter-expression/internal/StepFilterValue';
-import { throwStepFilterConversionError } from '@/utils/step-filter-expression/internal/throwStepFilterConversionError';
+} from '@/workflow/step-filter-expression/internal/stepFilterExpressionNodes';
+import { type StepFilterOperand } from '@/workflow/step-filter-expression/internal/StepFilterOperand';
+import { type StepFilterValue } from '@/workflow/step-filter-expression/internal/StepFilterValue';
+import { throwStepFilterConversionError } from '@/workflow/step-filter-expression/internal/throwStepFilterConversionError';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type StepFilterCondition = {

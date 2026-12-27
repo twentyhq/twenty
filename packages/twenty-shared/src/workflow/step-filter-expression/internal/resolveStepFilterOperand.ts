@@ -7,11 +7,11 @@ import { compositeTypeDefinitions } from '@/types/composite-types/composite-type
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
-import { type StepFilterConversionEvent } from '@/types/StepFilterConversionEvent';
+import { type StepFilterConversionEvent } from '@/workflow/types/StepFilterConversionEvent';
 import { computeRelationGqlFieldJoinColumnName } from '@/utils/fieldMetadata/compute-relation-gql-field-join-column-name';
 import { isExpressionReservedName } from '@/utils/expression/isExpressionReservedName';
-import { type StepFilterOperand } from '@/utils/step-filter-expression/internal/StepFilterOperand';
-import { throwStepFilterConversionError } from '@/utils/step-filter-expression/internal/throwStepFilterConversionError';
+import { type StepFilterOperand } from '@/workflow/step-filter-expression/internal/StepFilterOperand';
+import { throwStepFilterConversionError } from '@/workflow/step-filter-expression/internal/throwStepFilterConversionError';
 import { isDefined } from '@/utils/validation/isDefined';
 import { TRIGGER_STEP_ID } from '@/workflow/constants/TriggerStepId';
 

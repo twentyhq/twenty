@@ -1,9 +1,9 @@
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
-import { type StepFilterConversionEvent } from '@/types/StepFilterConversionEvent';
-import { resolveStepFilterOperand } from '@/utils/step-filter-expression/internal/resolveStepFilterOperand';
-import { toLiteralNode } from '@/utils/step-filter-expression/internal/stepFilterExpressionNodes';
-import { type StepFilterValue } from '@/utils/step-filter-expression/internal/StepFilterValue';
+import { type StepFilterConversionEvent } from '@/workflow/types/StepFilterConversionEvent';
+import { resolveStepFilterOperand } from '@/workflow/step-filter-expression/internal/resolveStepFilterOperand';
+import { toLiteralNode } from '@/workflow/step-filter-expression/internal/stepFilterExpressionNodes';
+import { type StepFilterValue } from '@/workflow/step-filter-expression/internal/StepFilterValue';
 import { CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX } from '@/workflow/constants/CaptureAllVariableTagInnerRegex';
 
 // A lone variable keeps the type of what it reads, a text with variables in it is always a text
