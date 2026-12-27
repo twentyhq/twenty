@@ -8,11 +8,11 @@ import { SidePanelCoreAgentReadOnlyBanner } from '@/object-core/agents/component
 import { SidePanelCoreAgentRoleLayout } from '@/object-core/agents/components/SidePanelCoreAgentRoleLayout';
 import { SidePanelCoreAgentSearchInput } from '@/object-core/agents/components/SidePanelCoreAgentSearchInput';
 import { SidePanelCoreAgentRecordAccessSection } from '@/object-core/agents/components/SidePanelCoreAgentRecordAccessSection';
-import { CORE_AGENT_RECORD_ACCESS_LEVELS } from '@/object-core/agents/constants/CoreAgentRecordAccessLevels';
 import { useCoreAgentSidePanelRole } from '@/object-core/agents/hooks/useCoreAgentSidePanelRole';
-import { type CoreAgentRecordAccessLevel } from '@/object-core/agents/types/CoreAgentRecordAccessLevel';
 import { getCoreAgentRecordAccessItemId } from '@/object-core/agents/utils/getCoreAgentRecordAccessItemId';
-import { getRoleWithCoreAgentRecordAccessLevel } from '@/object-core/agents/utils/getRoleWithCoreAgentRecordAccessLevel';
+import { getRoleWithCoreAgentOperation } from '@/object-core/agents/utils/getRoleWithCoreAgentOperation';
+import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 
@@ -24,19 +24,19 @@ export const SidePanelCoreAgentDataAccessPage = () => {
   const { objectMetadataItemsThatCanHavePermission } =
     useObjectMetadataItemsThatCanHavePermission();
 
-  const handleLevelChange = ({
-    level,
+  const handleOperationChange = ({
+    operation,
     isEnabled,
     objectUniversalIdentifier,
   }: {
-    level: CoreAgentRecordAccessLevel;
+    operation: SettingsRoleObjectPermissionKey;
     isEnabled: boolean;
     objectUniversalIdentifier?: string;
   }) =>
     updateRole((currentRole) =>
-      getRoleWithCoreAgentRecordAccessLevel({
+      getRoleWithCoreAgentOperation({
         role: currentRole,
-        level,
+        operation,
         isEnabled,
         objectUniversalIdentifier,
       }),
@@ -53,8 +53,8 @@ export const SidePanelCoreAgentDataAccessPage = () => {
     ...(isGeneralShown ? [undefined] : []),
     ...matchingObjectMetadataItems.map(({ id }) => id),
   ].flatMap((objectMetadataId) =>
-    CORE_AGENT_RECORD_ACCESS_LEVELS.map(({ level }) =>
-      getCoreAgentRecordAccessItemId({ objectMetadataId, level }),
+    SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.map((operation) =>
+      getCoreAgentRecordAccessItemId({ objectMetadataId, operation }),
     ),
   );
 
@@ -87,8 +87,8 @@ export const SidePanelCoreAgentDataAccessPage = () => {
             Icon={IconLock}
             role={role}
             isReadOnly={isReadOnly}
-            onLevelChange={({ level, isEnabled }) =>
-              handleLevelChange({ level, isEnabled })
+            onOperationChange={({ operation, isEnabled }) =>
+              handleOperationChange({ operation, isEnabled })
             }
           />
         )}
@@ -99,9 +99,9 @@ export const SidePanelCoreAgentDataAccessPage = () => {
             objectMetadataItem={objectMetadataItem}
             role={role}
             isReadOnly={isReadOnly}
-            onLevelChange={({ level, isEnabled }) =>
-              handleLevelChange({
-                level,
+            onOperationChange={({ operation, isEnabled }) =>
+              handleOperationChange({
+                operation,
                 isEnabled,
                 objectUniversalIdentifier:
                   objectMetadataItem.universalIdentifier,

@@ -79,19 +79,19 @@ export const SettingsRoleRuleAllowsSection = ({
     const isAllowedOnAllRecords = allRecordsOperations.includes(operation);
 
     switch (operation) {
-      case 'canReadObjectRecords':
+      case 'canReadAllRecords':
         return isAllowedOnAllRecords
           ? t`${roleLabel} already sees every ${objectLabelSingular}`
           : t`See matching ${objectLabelPlural}`;
-      case 'canUpdateObjectRecords':
+      case 'canUpdateAllRecords':
         return isAllowedOnAllRecords
           ? t`${roleLabel} already edits every ${objectLabelSingular}`
           : t`Edit matching ${objectLabelPlural}`;
-      case 'canSoftDeleteObjectRecords':
+      case 'canSoftDeleteAllRecords':
         return isAllowedOnAllRecords
           ? t`${roleLabel} already deletes every ${objectLabelSingular}`
           : t`Delete matching ${objectLabelPlural}`;
-      case 'canDestroyObjectRecords':
+      case 'canDestroyAllRecords':
         return isAllowedOnAllRecords
           ? t`${roleLabel} already destroys every ${objectLabelSingular}`
           : t`Destroy matching ${objectLabelPlural}`;
@@ -125,10 +125,10 @@ export const SettingsRoleRuleAllowsSection = ({
           const isAllowedOnAllRecords =
             allRecordsOperations.includes(operation);
           const isReadOrUpdateOperation =
-            operation === 'canReadObjectRecords' ||
-            operation === 'canUpdateObjectRecords';
+            operation === 'canReadAllRecords' ||
+            operation === 'canUpdateAllRecords';
           const fieldsSelectMode: SettingsRoleFieldsSelectMode =
-            operation === 'canReadObjectRecords' ? 'read' : 'update';
+            operation === 'canReadAllRecords' ? 'read' : 'update';
           const { fieldMetadataItems, lockedReasonByFieldId } =
             getRecordLevelPermissionFieldsSelectState({
               objectMetadataItem,

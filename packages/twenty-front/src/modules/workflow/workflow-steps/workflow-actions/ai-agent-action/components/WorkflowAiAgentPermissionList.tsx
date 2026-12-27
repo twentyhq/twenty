@@ -1,31 +1,19 @@
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
-import { type RecordsPermissionAction } from 'twenty-shared/application';
+import { PermissionIcon } from '@/settings/roles/role-permissions/object-overrides/components/PermissionIcon';
+import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
+import { getOperationLabel } from '@/settings/roles/role-permissions/object-overrides/utils/getOperationLabel';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
-import { isDefined } from 'twenty-shared/utils';
-import { type WorkflowAiAgentObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermissionChange';
 import { type WorkflowAiAgentObjectPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermission';
-import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
-import {
-  CRUD_PERMISSIONS,
-  type WorkflowAiAgentCrudPermission,
-} from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions';
-import { WorkflowAiAgentPermissionsPermissionRow } from './WorkflowAiAgentPermissionsPermissionRow';
+import { type WorkflowAiAgentObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermissionChange';
 import { useLingui } from '@lingui/react/macro';
-
-const CRUD_PERMISSION_ORDER = CRUD_PERMISSIONS.reduce<
-  Record<RecordsPermissionAction, number>
->(
-  (orderMap, permission, index) => {
-    orderMap[permission.key] = index;
-    return orderMap;
-  },
-  {} as Record<RecordsPermissionAction, number>,
-);
+import { isDefined } from 'twenty-shared/utils';
+import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
+import { WorkflowAiAgentPermissionsGrantRow } from './WorkflowAiAgentPermissionsGrantRow';
 
 type WorkflowAiAgentPermissionListProps = {
   readonly: boolean;
   objectPermissions: WorkflowAiAgentObjectPermission[];
-  onDeletePermission?: (change: WorkflowAiAgentObjectPermissionChange) => void;
+  onDeletePermission: (change: WorkflowAiAgentObjectPermissionChange) => void;
   searchQuery: string;
 };
 
@@ -36,76 +24,39 @@ export const WorkflowAiAgentPermissionList = ({
   searchQuery,
 }: WorkflowAiAgentPermissionListProps) => {
   const { t } = useLingui();
-  const { activeObjectMetadataItems: objectMetadataItems } =
-    useFilteredObjectMetadataItems();
+  const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
 
-  const allObjectsLabel = t`all objects`;
-
-  const sortedExistingPermissions = objectPermissions
-    .reduce<
-      Array<{
-        objectMetadataId: string | null;
-        objectLabel: string;
-        permissionKey: RecordsPermissionAction;
-        iconPermission: WorkflowAiAgentCrudPermission['iconPermission'];
-        permissionLabel: string;
-      }>
-    >((permissions, objectPermission) => {
-      const objectLabel = isDefined(objectPermission.objectMetadataId)
-        ? objectMetadataItems.find(
-            (item) => item.id === objectPermission.objectMetadataId,
+  const permissions = objectPermissions
+    .map((objectPermission) => ({
+      objectPermission,
+      objectLabel: isDefined(objectPermission.objectMetadataId)
+        ? activeObjectMetadataItems.find(
+            ({ id }) => id === objectPermission.objectMetadataId,
           )?.labelPlural
-        : allObjectsLabel;
-
-      if (!isDefined(objectLabel)) {
-        return permissions;
-      }
-
-      CRUD_PERMISSIONS.forEach((crud) => {
-        if (objectPermission[crud.key]) {
-          permissions.push({
+        : t`all objects`,
+    }))
+    .toSorted(
+      (first, second) =>
+        Number(isDefined(first.objectPermission.objectMetadataId)) -
+          Number(isDefined(second.objectPermission.objectMetadataId)) ||
+        (first.objectLabel ?? '').localeCompare(second.objectLabel ?? ''),
+    )
+    .flatMap(({ objectPermission, objectLabel }) =>
+      isDefined(objectLabel)
+        ? SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+            (operation) => objectPermission[operation],
+          ).map((operation) => ({
             objectMetadataId: objectPermission.objectMetadataId,
-            objectLabel,
-            permissionKey: crud.key,
-            iconPermission: crud.iconPermission,
-            permissionLabel: crud.label(objectLabel),
-          });
-        }
-      });
-
-      return permissions;
-    }, [])
-    .sort((permissionA, permissionB) => {
-      if (
-        permissionA.objectMetadataId === permissionB.objectMetadataId &&
-        permissionA.permissionKey !== permissionB.permissionKey
-      ) {
-        return (
-          CRUD_PERMISSION_ORDER[permissionA.permissionKey] -
-          CRUD_PERMISSION_ORDER[permissionB.permissionKey]
-        );
-      }
-
-      const isPermissionAOnAllObjects = !isDefined(
-        permissionA.objectMetadataId,
-      );
-
-      if (
-        isPermissionAOnAllObjects !== !isDefined(permissionB.objectMetadataId)
-      ) {
-        return isPermissionAOnAllObjects ? -1 : 1;
-      }
-
-      return permissionA.objectLabel.localeCompare(permissionB.objectLabel);
-    });
+            operation,
+            label: getOperationLabel({ operation, objectLabel }),
+          }))
+        : [],
+    );
 
   const filteredPermissions = filterBySearchQuery({
-    items: sortedExistingPermissions,
+    items: permissions,
     searchQuery,
-    getSearchableValues: (permission) => [
-      permission.permissionLabel,
-      permission.objectLabel,
-    ],
+    getSearchableValues: ({ label }) => [label],
   });
 
   if (filteredPermissions.length === 0) {
@@ -114,23 +65,15 @@ export const WorkflowAiAgentPermissionList = ({
 
   return (
     <SidePanelGroup heading={t`CRUD`}>
-      {filteredPermissions.map((permission) => (
-        <WorkflowAiAgentPermissionsPermissionRow
-          key={`${permission.objectMetadataId}-${permission.permissionKey}`}
-          permission={{
-            key: permission.permissionKey,
-            iconPermission: permission.iconPermission,
-            label: permission.permissionLabel,
-          }}
-          isEnabled={true}
+      {filteredPermissions.map(({ objectMetadataId, operation, label }) => (
+        <WorkflowAiAgentPermissionsGrantRow
+          key={`${objectMetadataId}-${operation}`}
+          label={label}
+          startIcon={<PermissionIcon operation={operation} />}
+          isEnabled
           readonly={readonly}
-          shouldShowDeleteButton={!readonly && isDefined(onDeletePermission)}
-          onDelete={() =>
-            onDeletePermission?.({
-              objectMetadataId: permission.objectMetadataId,
-              permissionKey: permission.permissionKey,
-            })
-          }
+          shouldShowDeleteButton={!readonly}
+          onDelete={() => onDeletePermission({ objectMetadataId, operation })}
         />
       ))}
     </SidePanelGroup>
