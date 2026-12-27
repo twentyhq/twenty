@@ -15,4 +15,12 @@ export const PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG = {
   [ItemPermissionFlag.LOGIC_FUNCTION_UPDATE]: PermissionFlagType.WORKFLOWS,
   [ItemPermissionFlag.LOGIC_FUNCTION_DELETE]: PermissionFlagType.WORKFLOWS,
   [ItemPermissionFlag.LOGIC_FUNCTION_RUN]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.AGENT_READ]: PermissionFlagType.AI,
+  [ItemPermissionFlag.AGENT_CREATE]: PermissionFlagType.AI_SETTINGS,
+  [ItemPermissionFlag.AGENT_UPDATE]: PermissionFlagType.AI_SETTINGS,
+  [ItemPermissionFlag.AGENT_DELETE]: PermissionFlagType.AI_SETTINGS,
+  [ItemPermissionFlag.AGENT_RUN]: PermissionFlagType.AI,
+  [ItemPermissionFlag.VIEW_CREATE]: PermissionFlagType.VIEWS,
+  [ItemPermissionFlag.VIEW_UPDATE]: PermissionFlagType.VIEWS,
+  [ItemPermissionFlag.VIEW_DELETE]: PermissionFlagType.VIEWS,
 } as const satisfies Record<ItemPermissionFlagType, PermissionFlagType>;
