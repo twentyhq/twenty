@@ -9,4 +9,12 @@ export const ItemPermissionFlag = {
   LOGIC_FUNCTION_UPDATE: 'logicFunction.update',
   LOGIC_FUNCTION_DELETE: 'logicFunction.delete',
   LOGIC_FUNCTION_RUN: 'logicFunction.run',
+  AGENT_READ: 'agent.read',
+  AGENT_CREATE: 'agent.create',
+  AGENT_UPDATE: 'agent.update',
+  AGENT_DELETE: 'agent.delete',
+  AGENT_RUN: 'agent.run',
+  VIEW_CREATE: 'view.create',
+  VIEW_UPDATE: 'view.update',
+  VIEW_DELETE: 'view.delete',
 } as const;
