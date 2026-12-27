@@ -7,6 +7,8 @@ import { InboxMemberMessageWriterService } from 'src/engine/metadata-modules/ai/
 import { InboxMemberMessageReplayService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-message-replay.service';
 import { InboxMemberMessageSenderService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-message-sender.service';
 import { AiFrontComponentModule } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.module';
+import { AssistantTurnService } from 'src/engine/metadata-modules/ai/ai-chat/services/assistant-turn.service';
+import { InboxMemberConversationCallerService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-conversation-caller.service';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
 import { InboxStreamStateModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-stream-state.module';
 import { InboxThreadLifecycleModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-thread-lifecycle.module';
@@ -130,6 +132,8 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     MessagePruningService,
     FlushQueuedInboxMessagesJob,
     StreamInboxJob,
+    AssistantTurnService,
+    InboxMemberConversationCallerService,
     SystemPromptBuilderService,
     provideWorkspaceScopedRepository(FileEntity),
     AgentInboxThreadResolver,
@@ -141,10 +145,7 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
   exports: [
     InboxThreadModule,
     InboxActorService,
-    InboxQueueService,
-    InboxService,
-    InboxStreamingService,
-    InboxTurnPreflightService,
+    InboxMemberConversationCallerService,
   ],
 })
 export class AiChatModule {}

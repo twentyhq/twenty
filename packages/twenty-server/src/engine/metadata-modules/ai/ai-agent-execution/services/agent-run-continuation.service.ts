@@ -22,6 +22,7 @@ import { type AgentRunnerOutcome } from 'src/engine/metadata-modules/ai/ai-agent
 import { type AgentRunnerResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-runner-result.type';
 import { type ContinueAgentRunJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/continue-agent-run-job-data.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
+import { findAgentRunWaker } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/find-agent-run-waker.util';
 import { buildAgentRunContinuationTurnId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-continuation-turn-id.util';
 import { buildAgentRunFailedOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-failed-outcome.util';
 import { canRecoverAgentRunContinuationCompletion } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/can-recover-agent-run-continuation-completion.util';
@@ -38,6 +39,7 @@ import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/a
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { mapErrorToStreamError } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
+import { markTurnCreatorAsBuiltInAssistant } from 'src/engine/metadata-modules/ai/ai-history/utils/mark-turn-creator-as-built-in-assistant.util';
 
 const CONTINUATION_INPUT_REJECTED = Symbol('continuation-input-rejected');
 
@@ -459,12 +461,29 @@ export class AgentRunContinuationService {
       return CONTINUATION_INPUT_REJECTED;
     }
 
-    const { caller, runSpec } = suspension;
-    const handler = this.callerHandlerRegistry.getHandlerOrThrow(caller.type);
+    const { runSpec } = suspension;
+    const handler = this.callerHandlerRegistry.getHandlerOrThrow(
+      suspension.caller.type,
+    );
+    const waker = findAgentRunWaker({
+      outcome,
+      queuedMessageIds: continuation.queuedMessageIds,
+    });
 
+    let caller = suspension.caller;
     let result: AgentRunnerResult;
 
     try {
+      if (isDefined(waker)) {
+        caller =
+          (await handler.onWokenByMember?.({
+            workspaceId,
+            caller,
+            threadId,
+            waker,
+          })) ?? caller;
+      }
+
       if ((await handler.getWaitingState({ workspaceId, caller })) === 'GONE') {
         await this.agentRunSuspensionService.closeAwaitedCalls({
           workspaceId,
@@ -524,7 +543,7 @@ export class AgentRunContinuationService {
               prompt: null,
               executionContext,
             },
-            suspension,
+            suspension: { ...suspension, caller },
             stream,
             continuationWakeUpId: preparedContinuation.wakeUpId,
             openedTurn: {
@@ -641,7 +660,12 @@ export class AgentRunContinuationService {
       queuedMessageIds,
       requiresQueuedMessages,
       agentId: execution.persona.agentId,
-      createdBy: execution.executionContext.turnCreatedBy,
+      createdBy:
+        execution.persona.type === 'assistant'
+          ? markTurnCreatorAsBuiltInAssistant(
+              execution.executionContext.turnCreatedBy,
+            )
+          : execution.executionContext.turnCreatedBy,
       senderWorkspaceMemberId: null,
       senderApplicationId: null,
       messages: [],
