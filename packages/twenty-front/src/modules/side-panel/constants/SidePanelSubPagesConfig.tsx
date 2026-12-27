@@ -1,3 +1,4 @@
+import { SidePanelCoreAgentApplicationSubPage } from '@/object-core/agents/components/SidePanelCoreAgentApplicationSubPage';
 import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
 import { SidePanelFieldVisibilitySubPage } from '@/side-panel/pages/page-layout/components/SidePanelFieldVisibilitySubPage';
 import { SidePanelFieldRelationTableFieldsSubPage } from '@/side-panel/pages/page-layout/components/SidePanelFieldRelationTableFieldsSubPage';
@@ -33,5 +34,9 @@ export const SIDE_PANEL_SUB_PAGES_CONFIG = new Map<
   [
     SidePanelSubPages.PageLayoutFieldVisibility,
     <SidePanelFieldVisibilitySubPage />,
+  ],
+  [
+    SidePanelSubPages.CoreAgentApplication,
+    <SidePanelCoreAgentApplicationSubPage />,
   ],
 ]);

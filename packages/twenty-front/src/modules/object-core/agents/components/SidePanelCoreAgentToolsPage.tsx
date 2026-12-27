@@ -1,35 +1,64 @@
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { IconTool } from 'twenty-ui/icon';
 
 import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
-import { SidePanelCoreAgentReadOnlyBanner } from '@/object-core/agents/components/SidePanelCoreAgentReadOnlyBanner';
+import { SidePanelCoreAgentApplicationsSection } from '@/object-core/agents/components/SidePanelCoreAgentApplicationsSection';
 import { SidePanelCoreAgentRoleLayout } from '@/object-core/agents/components/SidePanelCoreAgentRoleLayout';
 import { SidePanelCoreAgentSearchInput } from '@/object-core/agents/components/SidePanelCoreAgentSearchInput';
+import { SidePanelCoreAgentToolsReadOnlyBanner } from '@/object-core/agents/components/SidePanelCoreAgentToolsReadOnlyBanner';
+import { CORE_AGENT_ALL_APPLICATIONS_ITEM_ID } from '@/object-core/agents/constants/CoreAgentAllApplicationsItemId';
+import { useCoreAgentApplications } from '@/object-core/agents/hooks/useCoreAgentApplications';
 import { useCoreAgentSidePanelRole } from '@/object-core/agents/hooks/useCoreAgentSidePanelRole';
 import { getCoreAgentEnabledToolFlags } from '@/object-core/agents/utils/getCoreAgentEnabledToolFlags';
 import { getRoleWithCoreAgentToolFlags } from '@/object-core/agents/utils/getRoleWithCoreAgentToolFlags';
 import { useTwentyPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyPermissionFlags';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
+import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
 
 export const SidePanelCoreAgentToolsPage = () => {
   const { t } = useLingui();
-  const { agent, role, updateRole, isAgentReadOnly, isReadOnly } =
-    useCoreAgentSidePanelRole();
+  const { agent, role, updateRole, isReadOnly } = useCoreAgentSidePanelRole();
+  const applications = useCoreAgentApplications(role);
   const toolPermissions = useTwentyPermissionFlags('tool');
   const toolFlagUniversalIdentifiers = toolPermissions.map(
     ({ universalIdentifier }) => universalIdentifier,
   );
   const [search, setSearch] = useState('');
 
-  const searchTerm = search.trim().toLowerCase();
-  const matchingToolPermissions = toolPermissions.filter(
-    ({ label, isRelevantForAgents }) =>
-      isRelevantForAgents && label.toLowerCase().includes(searchTerm),
-  );
+  const searchQuery = search.trim();
+  const isAllApplicationsShown =
+    isNonEmptyArray(applications) && !isNonEmptyString(searchQuery);
+  const matchingToolPermissions = filterBySearchQuery({
+    items: toolPermissions.filter(
+      ({ isRelevantForAgents }) => isRelevantForAgents,
+    ),
+    searchQuery,
+    getSearchableValues: ({ label }) => [label],
+  });
+  const matchingApplications = filterBySearchQuery({
+    items: applications,
+    searchQuery,
+    getSearchableValues: ({ name, logicFunctions, mcpServers }) => [
+      name,
+      ...logicFunctions.map(({ label }) => label),
+      ...mcpServers.flatMap(({ label, tools }) => [
+        label,
+        ...tools.map((tool) => tool.label),
+      ]),
+    ],
+  });
+  const selectableItemIds = [
+    ...matchingToolPermissions.map(
+      ({ universalIdentifier }) => universalIdentifier,
+    ),
+    ...(isAllApplicationsShown ? [CORE_AGENT_ALL_APPLICATIONS_ITEM_ID] : []),
+    ...matchingApplications.map(({ id }) => id),
+  ];
 
   const enabledToolFlags = getCoreAgentEnabledToolFlags({
     role,
@@ -60,10 +89,6 @@ export const SidePanelCoreAgentToolsPage = () => {
       });
     });
 
-  const readOnlyMessage = isAgentReadOnly
-    ? t`This agent comes from an app, so its tools can't be changed here.`
-    : t`This agent shares its role with other members or agents. Change its tools in Settings > Roles.`;
-
   return (
     <SidePanelCoreAgentRoleLayout
       roleId={agent?.roleId}
@@ -76,15 +101,11 @@ export const SidePanelCoreAgentToolsPage = () => {
       }
     >
       <SidePanelList
-        selectableItemIds={matchingToolPermissions.map(
-          ({ universalIdentifier }) => universalIdentifier,
-        )}
-        noResults={matchingToolPermissions.length === 0}
+        selectableItemIds={selectableItemIds}
+        noResults={selectableItemIds.length === 0}
         noResultsText={t`No tools match your search`}
       >
-        {isDefined(role) && isReadOnly && (
-          <SidePanelCoreAgentReadOnlyBanner message={readOnlyMessage} />
-        )}
+        <SidePanelCoreAgentToolsReadOnlyBanner />
         {matchingToolPermissions.length > 0 && (
           <CommandMenuItemSectionGroup heading={t`Tools`} Icon={IconTool}>
             {matchingToolPermissions.map((toolPermission) => {
@@ -122,6 +143,12 @@ export const SidePanelCoreAgentToolsPage = () => {
               );
             })}
           </CommandMenuItemSectionGroup>
+        )}
+        {isNonEmptyArray(matchingApplications) && (
+          <SidePanelCoreAgentApplicationsSection
+            applications={matchingApplications}
+            isAllApplicationsShown={isAllApplicationsShown}
+          />
         )}
       </SidePanelList>
     </SidePanelCoreAgentRoleLayout>
