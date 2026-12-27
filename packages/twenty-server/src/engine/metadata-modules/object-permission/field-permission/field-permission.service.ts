@@ -18,6 +18,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type UpsertFieldPermissionsInput } from 'src/engine/metadata-modules/object-permission/dtos/upsert-field-permissions.input';
 import { filterFieldPermissionsOfInput } from 'src/engine/metadata-modules/object-permission/utils/filter-field-permissions-of-input.util';
+import { isFieldRestrictableOnRowLevelPermissionRule } from 'src/engine/metadata-modules/object-permission/utils/is-field-restrictable-on-row-level-permission-rule.util';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -489,11 +490,7 @@ export class FieldPermissionService {
       );
     }
 
-    // An unreadable column reads as null, which a required field cannot return
-    if (
-      flatFieldMetadata.isNullable === false ||
-      flatFieldMetadata.type === FieldMetadataType.MORPH_RELATION
-    ) {
+    if (!isFieldRestrictableOnRowLevelPermissionRule(flatFieldMetadata)) {
       throw new PermissionsException(
         `Field ${flatFieldMetadata.name} cannot be restricted on a row level permission rule`,
         PermissionsExceptionCode.INVALID_ARG,

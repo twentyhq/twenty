@@ -48,7 +48,7 @@ const LINKEDIN_MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarket
     issueReportUrl: null,
     galleryImages: [],
     installCount: 12,
-    defaultRoleUniversalIdentifier: null,
+    defaultRole: null,
     requestedCapabilities: [],
     requestedIframeMediaPermissions: [],
     billsCredits: false,
@@ -75,7 +75,6 @@ const LINKEDIN_MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarket
       },
     ],
     objects: [],
-    roles: [],
   };
 
 const meta: Meta<PageDecoratorArgs> = {

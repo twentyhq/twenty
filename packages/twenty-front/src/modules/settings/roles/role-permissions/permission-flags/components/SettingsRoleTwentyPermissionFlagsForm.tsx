@@ -3,6 +3,7 @@ import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissio
 import { TWENTY_ROLE_PERMISSION_FLAGS_PAGES } from '@/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages';
 import { useTwentyStandardApplicationId } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyStandardApplicationId';
 import { shouldShowAllAccessSwitch } from '@/settings/roles/role-permissions/permission-flags/utils/shouldShowAllAccessSwitch';
+import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
@@ -29,6 +30,7 @@ export const SettingsRoleTwentyPermissionFlagsForm = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
+  const { isRoleEditable } = useSettingsRoleEditability(roleId);
   const twentyStandardApplicationId = useTwentyStandardApplicationId();
 
   const {
@@ -39,7 +41,7 @@ export const SettingsRoleTwentyPermissionFlagsForm = ({
     allAccessLabel,
     allAccessDescription,
   } = TWENTY_ROLE_PERMISSION_FLAGS_PAGES[permissionType];
-  const hasAllAccess = settingsDraftRole[allAccessField];
+  const hasAllAccess = settingsDraftRole[allAccessField] ?? false;
 
   return (
     <SettingsRolePermissionFlagsForm
@@ -54,7 +56,7 @@ export const SettingsRoleTwentyPermissionFlagsForm = ({
             title={t(allAccessLabel)}
             description={t(allAccessDescription)}
             checked={hasAllAccess}
-            disabled={!settingsDraftRole.isEditable}
+            disabled={!isRoleEditable}
             onChange={() =>
               setSettingsDraftRole((currentSettingsDraftRole) => ({
                 ...currentSettingsDraftRole,

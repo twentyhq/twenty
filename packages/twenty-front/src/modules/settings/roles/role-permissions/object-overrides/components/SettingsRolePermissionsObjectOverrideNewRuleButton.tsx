@@ -23,7 +23,10 @@ const StyledContainer = styled.div`
 
 type SettingsRolePermissionsObjectOverrideNewRuleButtonProps = {
   roleId: string;
-  objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'id' | 'labelPlural'>;
+  objectMetadataItem: Pick<
+    EnrichedObjectMetadataItem,
+    'id' | 'universalIdentifier' | 'labelPlural'
+  >;
   hasFullObjectAccess: boolean;
 };
 
@@ -42,7 +45,10 @@ export const SettingsRolePermissionsObjectOverrideNewRuleButton = ({
       BillingEntitlementKey.RLS,
       currentWorkspace,
     );
-  const { createRule } = useRowLevelPermissionRulesInDraftRole(roleId);
+  const { createRule } = useRowLevelPermissionRulesInDraftRole({
+    roleId,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
+  });
   const { openRowLevelPermissionRulePage } = useOpenRowLevelPermissionRulePage({
     roleId,
     objectMetadataId: objectMetadataItem.id,
@@ -51,7 +57,7 @@ export const SettingsRolePermissionsObjectOverrideNewRuleButton = ({
   const objectLabelPlural = objectMetadataItem.labelPlural.toLocaleLowerCase();
 
   const handleClick = () => {
-    openRowLevelPermissionRulePage(createRule(objectMetadataItem.id));
+    openRowLevelPermissionRulePage(createRule());
   };
 
   const isFullAccessTooltipShown =

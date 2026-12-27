@@ -3,7 +3,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { SettingsApplicationInstallPermissionValidationModal } from '@/marketplace/components/SettingsApplicationInstallPermissionValidationModal';
 import { useCopyMarketplaceAppLink } from '@/marketplace/hooks/useCopyMarketplaceAppLink';
 import { useInstallMarketplaceAppWithPermissionValidation } from '@/marketplace/hooks/useInstallMarketplaceAppWithPermissionValidation';
-import { getMarketplaceAppDefaultRoleManifest } from '@/marketplace/utils/getMarketplaceAppDefaultRoleManifest';
 import { formatQueueJobProgressLabel } from '@/queue-job/utils/formatQueueJobProgressLabel';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -62,7 +61,7 @@ export const SettingsApplicationRegistrationShareLinkButtons = ({
   const detail = detailData?.findMarketplaceAppDetail;
   const displayName = detail?.name ?? '';
 
-  const defaultRole = getMarketplaceAppDefaultRoleManifest(detail);
+  const defaultRole = detail?.defaultRole ?? undefined;
 
   const displayedInstallProgress = formatQueueJobProgressLabel(
     installProgress ?? 0,

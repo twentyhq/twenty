@@ -1,4 +1,4 @@
-import { type LegacyRowLevelPermissionPredicateManifest } from 'twenty-shared/application';
+import { type FlattenedRowLevelPermissionPredicateManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type UniversalFlatRowLevelPermissionPredicate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-row-level-permission-predicate.type';
@@ -8,7 +8,10 @@ export const fromFlatRowLevelPermissionPredicateToLegacyRowLevelPermissionPredic
     flatRowLevelPermissionPredicate,
   }: {
     flatRowLevelPermissionPredicate: UniversalFlatRowLevelPermissionPredicate;
-  }): LegacyRowLevelPermissionPredicateManifest => ({
+  }): Omit<
+    FlattenedRowLevelPermissionPredicateManifest,
+    'rowLevelPermissionRuleUniversalIdentifier'
+  > => ({
     universalIdentifier: flatRowLevelPermissionPredicate.universalIdentifier,
     objectUniversalIdentifier:
       flatRowLevelPermissionPredicate.objectMetadataUniversalIdentifier,
@@ -33,6 +36,38 @@ export const fromFlatRowLevelPermissionPredicateToLegacyRowLevelPermissionPredic
       ? {
           workspaceMemberSubFieldName:
             flatRowLevelPermissionPredicate.workspaceMemberSubFieldName,
+        }
+      : {}),
+    ...(isDefined(
+      flatRowLevelPermissionPredicate.relationFieldMetadataUniversalIdentifier,
+    )
+      ? {
+          relationFieldUniversalIdentifier:
+            flatRowLevelPermissionPredicate.relationFieldMetadataUniversalIdentifier,
+        }
+      : {}),
+    ...(isDefined(
+      flatRowLevelPermissionPredicate.workspaceMemberRelationFieldMetadataUniversalIdentifier,
+    )
+      ? {
+          workspaceMemberRelationFieldUniversalIdentifier:
+            flatRowLevelPermissionPredicate.workspaceMemberRelationFieldMetadataUniversalIdentifier,
+        }
+      : {}),
+    ...(isDefined(
+      flatRowLevelPermissionPredicate.workspaceMemberRelationFilterFieldMetadataUniversalIdentifier,
+    )
+      ? {
+          workspaceMemberRelationFilterFieldUniversalIdentifier:
+            flatRowLevelPermissionPredicate.workspaceMemberRelationFilterFieldMetadataUniversalIdentifier,
+        }
+      : {}),
+    ...(isDefined(
+      flatRowLevelPermissionPredicate.workspaceMemberRelationFilterValues,
+    )
+      ? {
+          workspaceMemberRelationFilterValues:
+            flatRowLevelPermissionPredicate.workspaceMemberRelationFilterValues,
         }
       : {}),
     ...(isDefined(

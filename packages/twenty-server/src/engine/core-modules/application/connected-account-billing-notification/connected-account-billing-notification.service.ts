@@ -6,12 +6,11 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ApplicationBillingPriceService } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.service';
 import { formatApplicationBillingPrice } from 'src/engine/core-modules/application/utils/format-application-billing-price.util';
-import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/application/utils/find-workspace-member-ids-with-permission-flags.util';
 import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { type ConnectedAccountBilledEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-billed.type';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/user/utils/find-workspace-member-ids-with-permission-flags.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const BILLED_CONNECTED_ACCOUNTS_THREAD_KEY = 'billed-connected-accounts';
@@ -40,7 +39,6 @@ export class ConnectedAccountBillingNotificationService {
   constructor(
     private readonly applicationBillingPriceService: ApplicationBillingPriceService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly settingPermissionsService: SettingPermissionsService,
     private readonly agentInboxService: AgentInboxService,
   ) {}
 
@@ -79,11 +77,17 @@ export class ConnectedAccountBillingNotificationService {
       return;
     }
 
-    const { flatApplicationMaps, flatWorkspaceMemberMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatApplicationMaps',
-        'flatWorkspaceMemberMaps',
-      ]);
+    const {
+      flatApplicationMaps,
+      flatWorkspaceMemberMaps,
+      roleIdsByTarget,
+      rolesAccess,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatApplicationMaps',
+      'flatWorkspaceMemberMaps',
+      'roleIdsByTarget',
+      'rolesAccess',
+    ]);
 
     const application = flatApplicationMaps.byId[applicationId];
 
@@ -98,20 +102,14 @@ export class ConnectedAccountBillingNotificationService {
       : undefined;
 
     const recipientWorkspaceMemberIds =
-      await findWorkspaceMemberIdsWithPermissionFlags({
-        workspaceMembers: Object.values(flatWorkspaceMemberMaps.byId)
-          .filter(isDefined)
-          .filter((member) => member.id !== connectingMemberId),
-        userWorkspaceIdByUserId:
-          flatWorkspaceMemberMaps.userWorkspaceIdByUserId,
+      findWorkspaceMemberIdsWithPermissionFlags({
         permissionFlags: RECIPIENT_PERMISSION_FLAGS,
-        userWorkspaceHasPermissionFlag: ({ userWorkspaceId, permissionFlag }) =>
-          this.settingPermissionsService.userWorkspaceHasPermissionFlag({
-            workspaceId,
-            userWorkspaceId,
-            permissionFlag,
-          }),
-      });
+        flatWorkspaceMemberMaps,
+        roleIdsByTarget,
+        rolesAccess,
+      }).filter(
+        (workspaceMemberId) => workspaceMemberId !== connectingMemberId,
+      );
 
     if (!isNonEmptyArray(recipientWorkspaceMemberIds)) {
       return;

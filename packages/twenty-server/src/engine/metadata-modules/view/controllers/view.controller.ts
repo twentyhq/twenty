@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   Body,
   Controller,
@@ -139,7 +140,7 @@ export class ViewController {
   @Patch(':id')
   @UseGuards(
     AccessPolicyGuard(VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY),
-    ViewPermissionGuard,
+    ViewPermissionGuard(ItemPermissionFlag.VIEW_UPDATE),
   )
   @UsePipes(new ValidationPipe())
   async update(
@@ -170,7 +171,7 @@ export class ViewController {
   @Delete(':id')
   @UseGuards(
     AccessPolicyGuard(VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY),
-    ViewPermissionGuard,
+    ViewPermissionGuard(ItemPermissionFlag.VIEW_DELETE),
   )
   async delete(
     @Param('id') id: string,

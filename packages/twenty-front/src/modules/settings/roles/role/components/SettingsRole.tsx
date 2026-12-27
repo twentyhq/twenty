@@ -14,6 +14,9 @@ import { SettingsRoleFormAi } from '@/settings/roles/role/components/SettingsRol
 import { SettingsRoleLabelContainer } from '@/settings/roles/role/components/SettingsRoleLabelContainer';
 import { SETTINGS_ROLE_DETAIL_TABS } from '@/settings/roles/role/constants/SettingsRoleDetailTabs';
 import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
+import { isDraftRoleDirty } from '@/settings/roles/role/utils/isDraftRoleDirty';
+import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
+import { useSettingsRoleTargets } from '@/settings/roles/hooks/useSettingsRoleTargets';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { settingsInitialDraftRoleFamilyState } from '@/settings/roles/states/settingsInitialDraftRoleFamilyState';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
@@ -33,7 +36,6 @@ import { IconLock, IconSettings, IconUserPlus } from 'twenty-ui/icon';
 
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
-import { getRoleDirtyFields } from '@/settings/roles/role/utils/getRoleDirtyFields';
 import { useLingui } from '@lingui/react/macro';
 
 type SettingsRoleProps = {
@@ -88,6 +90,7 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
     isCreateMode,
     roleId,
     draftRole: settingsDraftRole,
+    newRoleTargets: useSettingsRoleTargets(roleId),
     onSuccess: async (savedRoleId) => {
       if (isCreateMode) {
         navigateSettings(SettingsPath.RoleDetail, { roleId: savedRoleId });
@@ -95,10 +98,8 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
     },
   });
 
-  const isRoleEditable = settingsDraftRole.isEditable;
-  // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
-  const areRecordPermissionsEditable =
-    settingsDraftRole.areRecordPermissionsEditable;
+  const { isRoleEditable, areRecordPermissionsEditable } =
+    useSettingsRoleEditability(roleId);
 
   const tabs = [
     {
@@ -118,11 +119,12 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
     },
   ];
 
-  const dirtyFields = getRoleDirtyFields(
-    settingsDraftRole,
-    settingsPersistedRole,
-  );
-  const isRoleDirty = Object.keys(dirtyFields).length > 0;
+  const isRoleDirty =
+    isCreateMode ||
+    isDraftRoleDirty({
+      draftRole: settingsDraftRole,
+      savedRole: settingsPersistedRole?.manifest,
+    });
   const isDirty = isRoleDirty || isRoleInboxChannelAccessDirty;
 
   const handleCancel = () => {
@@ -135,12 +137,12 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
     }
 
     if (isDefined(settingsPersistedRole)) {
-      setSettingsDraftRole(settingsPersistedRole);
+      setSettingsDraftRole(settingsPersistedRole.manifest);
     }
   };
 
   const handleSave = async () => {
-    if (isDefined(dirtyFields.label) && dirtyFields.label === '') {
+    if (settingsDraftRole.label === '') {
       enqueueToast({
         status: 'error',
         children: t`Role name cannot be empty`,
@@ -151,23 +153,24 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
     setIsSaving(true);
 
     try {
-      if (isCreateMode || isRoleDirty) {
+      if (isRoleDirty) {
         const savedRole = await saveDraftRoleToDB();
 
-        if (isDefined(savedRole)) {
-          setSettingsInitialDraftRole(savedRole);
-          setSettingsDraftRole((currentDraftRole) =>
-            isDeeplyEqual(currentDraftRole, settingsDraftRole)
-              ? savedRole
-              : currentDraftRole,
-          );
-        }
+        setSettingsInitialDraftRole(savedRole.manifest);
+        setSettingsDraftRole((currentDraftRole) =>
+          isDeeplyEqual(currentDraftRole, settingsDraftRole)
+            ? savedRole.manifest
+            : currentDraftRole,
+        );
 
         await loadCurrentUser();
       }
       if (isRoleInboxChannelAccessDirty) {
         await saveRoleInboxChannelAccess();
-      } else if (isDefined(dirtyFields.canAccessAllInboxChannels)) {
+      } else if (
+        settingsDraftRole.canAccessAllInboxChannels !==
+        settingsPersistedRole?.manifest.canAccessAllInboxChannels
+      ) {
         await refreshInboxChannels();
       }
     } catch (error) {

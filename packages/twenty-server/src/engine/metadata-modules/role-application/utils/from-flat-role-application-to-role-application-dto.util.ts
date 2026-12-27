@@ -5,12 +5,14 @@ export const fromFlatRoleApplicationToRoleApplicationDto = ({
   id,
   roleId,
   authorizedApplicationId,
+  authorizedApplicationUniversalIdentifier,
   canAccessApplication,
   canAccessAllPermissionFlags,
 }: FlatRoleApplication): RoleApplicationDTO => ({
   id,
   roleId,
   authorizedApplicationId,
+  authorizedApplicationUniversalIdentifier,
   canAccessApplication,
   canAccessAllPermissionFlags,
 });

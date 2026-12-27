@@ -9,7 +9,6 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type FlatAgentWithRoleId } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 @Injectable()
 export class ManageableAgentService {
@@ -32,15 +31,12 @@ export class ManageableAgentService {
     });
 
     if (
-      !isApplicationReachable({
-        reachableApplications:
-          await this.applicationAccessService.resolveReachableApplications({
-            authContext: context.authContext,
-            callingApplication: context.application,
-            operation: 'manage',
-          }),
+      !(await this.applicationAccessService.isReachable({
+        authContext: context.authContext,
+        callingApplication: context.application,
+        operation: 'manage',
         applicationId: agent.applicationId,
-      })
+      }))
     ) {
       throw new AiException('Agent not found', AiExceptionCode.AGENT_NOT_FOUND);
     }

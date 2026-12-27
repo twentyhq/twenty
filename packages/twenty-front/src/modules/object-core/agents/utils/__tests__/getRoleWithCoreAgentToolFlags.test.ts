@@ -12,19 +12,7 @@ describe('getRoleWithCoreAgentToolFlags', () => {
   it('keeps the role settings flags and replaces its tool flags', () => {
     const role = {
       ...DEFAULT_SETTINGS_DRAFT_ROLE,
-      id: 'role-id',
-      permissionFlags: [
-        {
-          id: 'flag-1',
-          roleId: 'role-id',
-          permissionFlagUniversalIdentifier: 'workflows',
-        },
-        {
-          id: 'flag-2',
-          roleId: 'role-id',
-          permissionFlagUniversalIdentifier: 'send-email-tool',
-        },
-      ],
+      permissionFlagUniversalIdentifiers: ['workflows', 'send-email-tool'],
     };
 
     const nextRole = getRoleWithCoreAgentToolFlags({
@@ -33,12 +21,10 @@ describe('getRoleWithCoreAgentToolFlags', () => {
       enabledToolFlagUniversalIdentifiers: ['http-request-tool'],
     });
 
-    expect(
-      nextRole.permissionFlags?.map(
-        ({ permissionFlagUniversalIdentifier }) =>
-          permissionFlagUniversalIdentifier,
-      ),
-    ).toEqual(['workflows', 'http-request-tool']);
+    expect(nextRole.permissionFlagUniversalIdentifiers).toEqual([
+      'workflows',
+      'http-request-tool',
+    ]);
   });
 
   it('turns all tools access into one flag per remaining tool when a tool is removed', () => {

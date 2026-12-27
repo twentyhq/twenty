@@ -1,41 +1,30 @@
-import {
-  type FieldPermission,
-  type RowLevelPermissionPredicate,
-} from '~/generated-metadata/graphql';
+import { type RoleManifest } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
-type CoreAgentObjectRulesRole = {
-  fieldPermissions?:
-    | Pick<
-        FieldPermission,
-        'objectMetadataId' | 'canReadFieldValue' | 'canUpdateFieldValue'
-      >[]
-    | null;
-  rowLevelPermissionPredicates?:
-    | Pick<RowLevelPermissionPredicate, 'objectMetadataId'>[]
-    | null;
-};
+import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
+import { getObjectRowLevelPermissionRules } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRowLevelPermissionRules';
 
 export const getCoreAgentObjectRules = ({
   role,
-  objectMetadataId,
+  objectUniversalIdentifier,
 }: {
-  role: CoreAgentObjectRulesRole | undefined;
-  objectMetadataId: string;
+  role: Pick<RoleManifest, 'recordsPermissions'> | undefined;
+  objectUniversalIdentifier: string;
 }) => {
-  const objectFieldPermissions = (role?.fieldPermissions ?? []).filter(
-    (fieldPermission) => fieldPermission.objectMetadataId === objectMetadataId,
-  );
+  if (!isDefined(role)) {
+    return { hasRule: false, unreadableFieldCount: 0, readOnlyFieldCount: 0 };
+  }
+
+  const { unreadableFields = [], uneditableFields = [] } =
+    getObjectRecordsPermissions({ role, objectUniversalIdentifier }) ?? {};
 
   return {
-    hasRule: (role?.rowLevelPermissionPredicates ?? []).some(
-      (predicate) => predicate.objectMetadataId === objectMetadataId,
-    ),
-    unreadableFieldCount: objectFieldPermissions.filter(
-      ({ canReadFieldValue }) => canReadFieldValue === false,
-    ).length,
-    readOnlyFieldCount: objectFieldPermissions.filter(
-      ({ canReadFieldValue, canUpdateFieldValue }) =>
-        canReadFieldValue !== false && canUpdateFieldValue === false,
+    hasRule:
+      getObjectRowLevelPermissionRules({ role, objectUniversalIdentifier })
+        .length > 0,
+    unreadableFieldCount: unreadableFields.length,
+    readOnlyFieldCount: uneditableFields.filter(
+      (field) => !unreadableFields.includes(field),
     ).length,
   };
 };

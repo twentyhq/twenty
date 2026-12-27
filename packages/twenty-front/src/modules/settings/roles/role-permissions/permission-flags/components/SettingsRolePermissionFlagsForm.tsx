@@ -2,6 +2,7 @@ import { SettingsRoleSubPageLayout } from '@/settings/roles/components/SettingsR
 import { SettingsRolePermissionFlagsTable } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTable';
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
 import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
+import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { styled } from '@linaria/react';
@@ -43,6 +44,7 @@ export const SettingsRolePermissionFlagsForm = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
+  const { isRoleEditable } = useSettingsRoleEditability(roleId);
   const permissions = getRolePermissionFlags({
     permissionFlags: useSettingsPermissionFlags(),
     role: settingsDraftRole,
@@ -63,9 +65,7 @@ export const SettingsRolePermissionFlagsForm = ({
           <SettingsRolePermissionFlagsTable
             roleId={roleId}
             permissions={permissions}
-            isEditable={
-              settingsDraftRole.isEditable && access.canAccessApplication
-            }
+            isEditable={isRoleEditable && access.canAccessApplication}
             hasAllAccess={access.canAccessAllPermissionFlags}
           />
         )}

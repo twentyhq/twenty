@@ -148,6 +148,7 @@ const computeForAuthContext = ({
 
 const PREDICATE: RowLevelPermissionPredicate = {
   id: 'predicate-id',
+  universalIdentifier: 'predicate-id',
   roleId: 'role-id',
   objectMetadataId: OBJECT_ID,
   fieldMetadataId: 'field-id',
@@ -913,6 +914,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
 describe('computePrincipalsRecordsPermissions with a scope', () => {
   const USER_PREDICATE: RowLevelPermissionPredicate = {
     id: 'predicate-id',
+    universalIdentifier: 'predicate-id',
     fieldMetadataId: AMOUNT_FIELD_ID,
     objectMetadataId: INVOICE_ID,
     operand: RowLevelPermissionPredicateOperand.IS,
