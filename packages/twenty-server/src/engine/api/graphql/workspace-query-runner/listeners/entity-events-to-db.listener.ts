@@ -28,7 +28,7 @@ import {
 } from 'src/engine/core-modules/trigger/jobs/dispatch-record-event-triggers.job';
 import {
   findTriggerTargetTypesListeningToRecordEvent,
-  QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES,
+  TRIGGER_TARGET_TYPES,
 } from 'src/engine/core-modules/trigger/utils/find-trigger-target-types-listening-to-record-event.util';
 import { getRecordEventToMatch } from 'src/engine/core-modules/trigger/utils/get-record-event-to-match.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -196,7 +196,7 @@ export class EntityEventsToDbListener {
     );
   }
 
-  // Parents are not read here: the job drops a trigger whose function or agent cannot run
+  // Targets are not read here: the job drops a trigger whose function, agent or workflow cannot run
   private async enqueueTriggerDispatchJobIfAnyTriggerListens<
     T extends ObjectRecordEvent,
   >(batchEvent: WorkspaceEventBatch<T>) {
@@ -213,7 +213,7 @@ export class EntityEventsToDbListener {
           `Failed to read the triggers of workspace ${batchEvent.workspaceId}, dispatching to every target: ${error}`,
         );
 
-        return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES;
+        return TRIGGER_TARGET_TYPES;
       });
 
     if (targetTypes.length === 0) {

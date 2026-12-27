@@ -416,6 +416,7 @@ import { AddTriggerTableFastInstanceCommand } from 'src/database/commands/upgrad
 import { BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798383016947-backfill-logic-function-and-agent-triggers';
 import { BackfillWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798393261550-backfill-workflow-triggers';
 import { ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798388197578-reconcile-logic-function-and-agent-triggers';
+import { ReconcileWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798399378478-reconcile-workflow-triggers';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -834,4 +835,5 @@ export const INSTANCE_COMMANDS = [
   BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand,
   BackfillWorkflowTriggersSlowInstanceCommand,
   ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand,
+  ReconcileWorkflowTriggersSlowInstanceCommand,
 ];

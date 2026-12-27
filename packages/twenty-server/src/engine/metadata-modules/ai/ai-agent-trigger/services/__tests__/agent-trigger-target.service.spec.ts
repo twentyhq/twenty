@@ -368,18 +368,6 @@ describe('AgentTriggerTargetService', () => {
         triggers: [{ trigger: APP_EVENT_TRIGGER, application: APPLICATION }],
       });
 
-    it('should only listen to the events the application of the agent emits', () => {
-      const isListening = (emittingApplicationId: string) =>
-        service.isListeningToAppEventEmitter({
-          trigger: APP_EVENT_TRIGGER,
-          emittingApplicationId,
-          connectedAccountId: undefined,
-        });
-
-      expect(isListening(APPLICATION_ID)).toBe(true);
-      expect(isListening('dddddddd-dddd-4ddd-8ddd-dddddddddddd')).toBe(false);
-    });
-
     it('should spend one run and queue the agent once for a retried occurrence', async () => {
       await enqueueAppEventRuns();
       await enqueueAppEventRuns();

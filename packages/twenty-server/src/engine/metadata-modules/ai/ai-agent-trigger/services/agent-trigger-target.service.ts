@@ -26,6 +26,9 @@ type AgentTriggerTargetServiceContract =
 export class AgentTriggerTargetService implements AgentTriggerTargetServiceContract {
   readonly type = 'AGENT';
 
+  // An event never runs another app's agent
+  readonly canListenToOtherApplications = false;
+
   private readonly logger = new Logger(AgentTriggerTargetService.name);
 
   constructor(
@@ -153,11 +156,6 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
       },
     );
   };
-
-  // Only the emitting app's agents, so an event never runs another app's agent
-  isListeningToAppEventEmitter: AgentTriggerTargetServiceContract['isListeningToAppEventEmitter'] =
-    ({ trigger, emittingApplicationId }) =>
-      trigger.applicationId === emittingApplicationId;
 
   enqueueAppEventRuns: AgentTriggerTargetServiceContract['enqueueAppEventRuns'] =
     async ({ workspaceId, occurrence, triggers }) => {

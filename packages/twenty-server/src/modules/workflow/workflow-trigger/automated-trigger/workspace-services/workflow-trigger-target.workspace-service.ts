@@ -13,7 +13,8 @@ import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/ser
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowRecordEventRelationEnricherWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-record-event-relation-enricher.workspace-service';
-import { collectWorkflowTriggers } from 'src/modules/workflow/workflow-trigger/utils/collect-workflow-triggers.util';
+import { buildWorkflowRecordEventJobIds } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-record-event-job-ids.util';
+import { findDispatchableWorkflowTriggers } from 'src/modules/workflow/workflow-trigger/utils/find-dispatchable-workflow-triggers.util';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 type WorkflowTriggerTargetContract =
@@ -24,6 +25,8 @@ const RETRY_LIMIT = 3;
 @Injectable()
 export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTargetContract {
   readonly type = 'WORKFLOW';
+
+  readonly canListenToOtherApplications = true;
 
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -36,11 +39,6 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
     private readonly cacheStorage: CacheStorageService,
   ) {}
 
-  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows = (): Promise<
-    string[]
-  > =>
-    this.coreWorkflowTriggerService.findWorkspaceIdsHavingActiveCronTrigger();
-
   // An application has no version until its install completes
   isApplicationReady: WorkflowTriggerTargetContract['isApplicationReady'] = (
     application,
@@ -49,20 +47,17 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
   findTriggers: WorkflowTriggerTargetContract['findTriggers'] = async (
     workspaceId,
   ) => {
-    const {
-      workflowAutomatedTriggerMaps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'workflowAutomatedTriggerMaps',
-      'flatObjectMetadataMaps',
-      'flatFieldMetadataMaps',
-    ]);
+    const { flatTriggerMaps, flatWorkflowMaps, flatWorkflowVersionMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatTriggerMaps',
+        'flatWorkflowMaps',
+        'flatWorkflowVersionMaps',
+      ]);
 
-    return collectWorkflowTriggers({
-      workflowAutomatedTriggerMaps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
+    return findDispatchableWorkflowTriggers({
+      flatTriggerMaps,
+      flatWorkflowMaps,
+      flatWorkflowVersionMaps,
     });
   };
 
@@ -107,24 +102,40 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
     };
 
   enqueueRecordEventRuns: WorkflowTriggerTargetContract['enqueueRecordEventRuns'] =
-    async ({ workspaceEventBatch: { workspaceId }, matches }) => {
+    async ({ workspaceEventBatch: { workspaceId }, matches, dispatchId }) => {
+      const runs = matches.flatMap(({ trigger, application, events }) =>
+        events.map((event) => ({ trigger, application, event })),
+      );
+      // A dispatch that is retried adds its runs under the ids they already have, so none starts twice
+      const jobIds = isDefined(dispatchId)
+        ? buildWorkflowRecordEventJobIds({
+            dispatchId,
+            runs: runs.map(({ trigger, event }) => ({
+              workflowId: trigger.target.workflowId,
+              recordId: event.recordId,
+            })),
+          })
+        : [];
+
       await this.workflowTriggerDispatchWorkspaceService.enqueueTriggersOrFailRuns(
         {
-          jobs: matches.flatMap(({ trigger, application, events }) =>
-            events.map((event) => ({
-              jobData: {
-                workspaceId,
-                workflowId: trigger.target.workflowId,
-                coreWorkflowVersionId: trigger.target.coreWorkflowVersionId,
-                payload: event,
-              },
-              jobScope: {
-                workspaceId,
-                applicationUniversalIdentifier: application.universalIdentifier,
-              },
-            })),
-          ),
-          jobSettings: { retryLimit: RETRY_LIMIT },
+          jobs: runs.map(({ trigger, application, event }, index) => ({
+            jobData: {
+              workspaceId,
+              workflowId: trigger.target.workflowId,
+              coreWorkflowVersionId: trigger.target.coreWorkflowVersionId,
+              payload: event,
+            },
+            jobScope: {
+              workspaceId,
+              applicationUniversalIdentifier: application.universalIdentifier,
+            },
+            jobId: jobIds[index],
+          })),
+          jobSettings: {
+            retryLimit: RETRY_LIMIT,
+            doNotCheckDuplicatesBasedOnPrefix: true,
+          },
         },
       );
     };
@@ -163,13 +174,6 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
       },
     });
   };
-
-  // An event tied to a connection only reaches another application's workflow that names it
-  isListeningToAppEventEmitter: WorkflowTriggerTargetContract['isListeningToAppEventEmitter'] =
-    ({ trigger, emittingApplicationId, connectedAccountId }) =>
-      !isDefined(connectedAccountId) ||
-      trigger.applicationId === emittingApplicationId ||
-      trigger.settings.connectedAccountId === connectedAccountId;
 
   enqueueAppEventRuns: WorkflowTriggerTargetContract['enqueueAppEventRuns'] =
     async ({ workspaceId, occurrence, triggers }) => {

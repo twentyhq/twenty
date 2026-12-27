@@ -35,6 +35,12 @@ describe('findTriggerTargetTypesListeningToRecordEvent', () => {
     ).toEqual(['LOGIC_FUNCTION', 'AGENT']);
   });
 
+  it('should name workflows from their rows, like any other target', () => {
+    expect(
+      findTargetTypes([buildFlatTrigger({ workflowId: 'workflow-id' })]),
+    ).toEqual(['WORKFLOW']);
+  });
+
   it.each([
     ['paused', buildFlatTrigger({ agentId: 'agent-id', isActive: false })],
     [
@@ -52,7 +58,7 @@ describe('findTriggerTargetTypesListeningToRecordEvent', () => {
         settings: { pattern: '* * * * *' },
       }),
     ],
-    ['of a workflow', buildFlatTrigger({ workflowId: 'workflow-id' })],
+    ['of no target', buildFlatTrigger({})],
   ])('should not name a target for a row that is %s', (_, flatTrigger) => {
     expect(findTargetTypes([flatTrigger])).toEqual([]);
   });

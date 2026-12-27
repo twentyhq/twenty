@@ -6,23 +6,28 @@ import { isTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger
 import { type FlatTriggerMaps } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger-maps.type';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 
-// Workflows are matched in the emitting process, so they are not among these
-export const QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES: TriggerTargetType[] = [
+export const TRIGGER_TARGET_TYPES: TriggerTargetType[] = [
   'LOGIC_FUNCTION',
   'AGENT',
+  'WORKFLOW',
 ];
 
-const findQueueDispatchedTargetType = ({
+const findTargetType = ({
   logicFunctionId,
   agentId,
-}: Pick<FlatTrigger, 'logicFunctionId' | 'agentId'>):
+  workflowId,
+}: Pick<FlatTrigger, 'logicFunctionId' | 'agentId' | 'workflowId'>):
   | TriggerTargetType
   | undefined => {
   if (isDefined(logicFunctionId)) {
     return 'LOGIC_FUNCTION';
   }
 
-  return isDefined(agentId) ? 'AGENT' : undefined;
+  if (isDefined(agentId)) {
+    return 'AGENT';
+  }
+
+  return isDefined(workflowId) ? 'WORKFLOW' : undefined;
 };
 
 // Naming the targets keeps a worker of 2.76, which reads `company.*` as including upserts, off the others
@@ -41,10 +46,10 @@ export const findTriggerTargetTypesListeningToRecordEvent = ({
           flatTrigger.isActive &&
           isTriggerListeningToRecordEvent(flatTrigger, recordEvent),
       )
-      .map(findQueueDispatchedTargetType),
+      .map(findTargetType),
   );
 
-  return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES.filter((targetType) =>
+  return TRIGGER_TARGET_TYPES.filter((targetType) =>
     listeningTargetTypes.has(targetType),
   );
 };

@@ -79,7 +79,11 @@ export class WorkflowTriggerDispatchWorkspaceService {
     try {
       await this.messageQueueService.bulkAdd<WorkflowTriggerJobData>(
         WorkflowTriggerJob.name,
-        jobs.map(({ jobData, jobScope }) => ({ data: jobData, ...jobScope })),
+        jobs.map(({ jobData, jobScope, jobId }) => ({
+          data: jobData,
+          jobId,
+          ...jobScope,
+        })),
         jobSettings,
       );
     } catch (error) {
@@ -88,10 +92,10 @@ export class WorkflowTriggerDispatchWorkspaceService {
       }
 
       // A refused bulk admits no job, so retry one by one to start every trigger that still fits
-      for (const { jobData, jobScope } of jobs) {
+      for (const { jobData, jobScope, jobId } of jobs) {
         await this.enqueueTriggerOrFailRun({
           jobData,
-          jobOptions: { ...jobSettings, ...jobScope },
+          jobOptions: { ...jobSettings, ...jobScope, id: jobId },
         });
       }
     }

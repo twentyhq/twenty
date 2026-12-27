@@ -12,8 +12,7 @@ import {
   type DispatchableDatabaseEventTrigger,
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type WorkflowTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
-import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
-import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { WorkflowTriggerTargetWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-trigger-target.workspace-service';
@@ -25,7 +24,6 @@ const STANDARD_APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const CUSTOM_APPLICATION_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const INSTALLED_APPLICATION_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const EVENT_UNIVERSAL_IDENTIFIER = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
-const CONNECTED_ACCOUNT_ID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 
 const buildApplication = (
   id: string,
@@ -207,30 +205,54 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
   });
 
   describe('findTriggers', () => {
-    it('should return the automated triggers of the workspace workflows', async () => {
+    it('should return the trigger rows of the workflows whose active version they were written for', async () => {
       getOrRecompute.mockResolvedValue({
-        workflowAutomatedTriggerMaps: {
-          byWorkflowId: {
-            'workflow-id': {
-              workflowId: 'workflow-id',
-              coreWorkflowVersionId: 'workflow-id-version-id',
+        flatTriggerMaps: {
+          byUniversalIdentifier: {
+            'trigger-universal-identifier': {
+              universalIdentifier: 'trigger-universal-identifier',
               applicationId: STANDARD_APPLICATION_ID,
-              type: AutomatedTriggerType.CRON,
+              type: 'CRON',
               settings: { pattern: '* * * * *' },
+              isActive: true,
+              workflowId: 'workflow-id',
+              targetSettings: {
+                workflowVersionUniversalIdentifier:
+                  'workflow-version-universal-identifier',
+              },
             },
           },
         },
-        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-        flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
+        flatWorkflowMaps: {
+          byUniversalIdentifier: {
+            'workflow-universal-identifier': { id: 'workflow-id' },
+          },
+          universalIdentifierById: {
+            'workflow-id': 'workflow-universal-identifier',
+          },
+        },
+        flatWorkflowVersionMaps: {
+          byUniversalIdentifier: {
+            'workflow-version-universal-identifier': {
+              id: 'workflow-id-version-id',
+              coreWorkflowId: 'workflow-id',
+              status: WorkflowVersionStatus.ACTIVE,
+            },
+          },
+          universalIdentifierById: {},
+        },
       });
 
       await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
-        buildCronTrigger(),
+        {
+          ...buildCronTrigger(),
+          universalIdentifier: 'trigger-universal-identifier',
+        },
       ]);
       expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
-        'workflowAutomatedTriggerMaps',
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMaps',
+        'flatTriggerMaps',
+        'flatWorkflowMaps',
+        'flatWorkflowVersionMaps',
       ]);
     });
   });
@@ -324,7 +346,7 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
             events: [bobEvent],
           },
         ],
-        dispatchId: undefined,
+        dispatchId: 'dispatch-id',
       });
 
       const standardJobScope = {
@@ -344,10 +366,12 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
           {
             jobData: { ...standardJobData, payload: aliceEvent },
             jobScope: standardJobScope,
+            jobId: 'dispatch-id.workflow-id.alice-id.0',
           },
           {
             jobData: { ...standardJobData, payload: bobEvent },
             jobScope: standardJobScope,
+            jobId: 'dispatch-id.workflow-id.bob-id.0',
           },
           {
             jobData: {
@@ -361,10 +385,31 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
               applicationUniversalIdentifier:
                 INSTALLED_APPLICATION.universalIdentifier,
             },
+            jobId: 'dispatch-id.other-workflow-id.bob-id.0',
           },
         ],
-        jobSettings: { retryLimit: 3 },
+        jobSettings: { retryLimit: 3, doNotCheckDuplicatesBasedOnPrefix: true },
       });
+    });
+
+    it('should let the queue name the runs of a dispatch that has no id', async () => {
+      await service.enqueueRecordEventRuns({
+        workspaceEventBatch: WORKSPACE_EVENT_BATCH,
+        matches: [
+          {
+            trigger: buildDatabaseEventTrigger(),
+            application: STANDARD_APPLICATION,
+            events: [RAW_EVENTS[0]],
+          },
+        ],
+        dispatchId: undefined,
+      });
+
+      expect(enqueueTriggersOrFailRuns).toHaveBeenCalledWith(
+        expect.objectContaining({
+          jobs: [expect.objectContaining({ jobId: undefined })],
+        }),
+      );
     });
   });
 
@@ -431,69 +476,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
             STANDARD_APPLICATION.universalIdentifier,
         },
       });
-    });
-  });
-
-  describe('isListeningToAppEventEmitter', () => {
-    const isListeningToAppEventEmitter = ({
-      trigger,
-      connectedAccountId,
-    }: {
-      trigger: DispatchableAppEventTrigger<WorkflowTriggerTarget>;
-      connectedAccountId?: string;
-    }) =>
-      service.isListeningToAppEventEmitter({
-        trigger,
-        emittingApplicationId: INSTALLED_APPLICATION_ID,
-        connectedAccountId,
-      });
-
-    it('should listen to any application when the event has no connection', () => {
-      expect(
-        isListeningToAppEventEmitter({
-          trigger: buildAppEventTrigger({
-            applicationId: CUSTOM_APPLICATION_ID,
-          }),
-        }),
-      ).toBe(true);
-    });
-
-    it('should listen to any connection of its own application', () => {
-      expect(
-        isListeningToAppEventEmitter({
-          trigger: buildAppEventTrigger(),
-          connectedAccountId: CONNECTED_ACCOUNT_ID,
-        }),
-      ).toBe(true);
-    });
-
-    it('should only listen to another application through the connection it names', () => {
-      expect(
-        isListeningToAppEventEmitter({
-          trigger: buildAppEventTrigger({
-            applicationId: CUSTOM_APPLICATION_ID,
-          }),
-          connectedAccountId: CONNECTED_ACCOUNT_ID,
-        }),
-      ).toBe(false);
-      expect(
-        isListeningToAppEventEmitter({
-          trigger: buildAppEventTrigger({
-            applicationId: CUSTOM_APPLICATION_ID,
-            connectedAccountId: 'other-connected-account-id',
-          }),
-          connectedAccountId: CONNECTED_ACCOUNT_ID,
-        }),
-      ).toBe(false);
-      expect(
-        isListeningToAppEventEmitter({
-          trigger: buildAppEventTrigger({
-            applicationId: CUSTOM_APPLICATION_ID,
-            connectedAccountId: CONNECTED_ACCOUNT_ID,
-          }),
-          connectedAccountId: CONNECTED_ACCOUNT_ID,
-        }),
-      ).toBe(true);
     });
   });
 

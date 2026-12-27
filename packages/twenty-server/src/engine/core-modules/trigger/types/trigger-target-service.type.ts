@@ -29,11 +29,6 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     workspaceId: string,
   ) => Promise<DispatchableTrigger<TTarget>[]>;
 
-  // Only for a target whose cron triggers are not all trigger rows yet
-  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows?: () => Promise<
-    string[]
-  >;
-
   isApplicationReady?: (application: FlatApplication) => boolean;
 
   // Set when runs act as an agent, on top of the application
@@ -77,11 +72,8 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     },
   ) => Promise<void>;
 
-  isListeningToAppEventEmitter: (args: {
-    trigger: DispatchableAppEventTrigger<TTarget>;
-    emittingApplicationId: string;
-    connectedAccountId: string | undefined;
-  }) => boolean;
+  // False keeps an application's events from running what another application owns
+  canListenToOtherApplications: boolean;
 
   // Throws when the occurrence is refused, so the emitter can report it
   enqueueAppEventRuns: (args: {
