@@ -72,7 +72,7 @@ describe('AuthResolver', () => {
   let signInUpService: { signUpOnNewWorkspace: jest.Mock };
   let throttlerService: ThrottlerService;
   let userService: {
-    findUserByEmail: jest.Mock;
+    findUserByEmailWithWorkspaces: jest.Mock;
     findUserByIdOrThrow: jest.Mock;
     markEmailAsVerified: jest.Mock;
   };
@@ -117,7 +117,7 @@ describe('AuthResolver', () => {
         {
           provide: UserService,
           useValue: {
-            findUserByEmail: jest.fn(),
+            findUserByEmailWithWorkspaces: jest.fn(),
             findUserByIdOrThrow: jest.fn(),
             markEmailAsVerified: jest.fn(),
           },
@@ -343,7 +343,7 @@ describe('AuthResolver', () => {
 
     it('uses the password provider when signing up in a workspace', async () => {
       authService.findWorkspaceForSignInUp.mockResolvedValue(workspace);
-      userService.findUserByEmail.mockResolvedValue(null);
+      userService.findUserByEmailWithWorkspaces.mockResolvedValue(null);
       authService.formatUserDataPayload.mockReturnValue({
         userData: { type: 'newUser' },
       });
@@ -371,7 +371,7 @@ describe('AuthResolver', () => {
 
     it('skips the verification email when the invitation already verified the email', async () => {
       authService.findWorkspaceForSignInUp.mockResolvedValue(workspace);
-      userService.findUserByEmail.mockResolvedValue(null);
+      userService.findUserByEmailWithWorkspaces.mockResolvedValue(null);
       authService.formatUserDataPayload.mockReturnValue({
         userData: { type: 'newUser' },
       });
@@ -398,7 +398,7 @@ describe('AuthResolver', () => {
 
     it('signs up without joining the workspace when the address is invited by email only', async () => {
       authService.findWorkspaceForSignInUp.mockResolvedValue(workspace);
-      userService.findUserByEmail.mockResolvedValue(null);
+      userService.findUserByEmailWithWorkspaces.mockResolvedValue(null);
       authService.formatUserDataPayload.mockReturnValue({
         userData: { type: 'newUser' },
       });
@@ -424,7 +424,7 @@ describe('AuthResolver', () => {
 
     it('keeps an existing account invited by email only on the regular sign-up path', async () => {
       authService.findWorkspaceForSignInUp.mockResolvedValue(workspace);
-      userService.findUserByEmail.mockResolvedValue(user);
+      userService.findUserByEmailWithWorkspaces.mockResolvedValue(user);
       authService.formatUserDataPayload.mockReturnValue({
         userData: { type: 'existingUser' },
       });

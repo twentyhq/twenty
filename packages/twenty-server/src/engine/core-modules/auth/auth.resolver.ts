@@ -649,7 +649,7 @@ export class AuthResolver {
       workspaceId: signUpInput.workspaceId,
     });
 
-    const existingUser = await this.userService.findUserByEmail(
+    const existingUser = await this.userService.findUserByEmailWithWorkspaces(
       signUpInput.email,
     );
 
