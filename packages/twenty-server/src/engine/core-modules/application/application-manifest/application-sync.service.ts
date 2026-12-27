@@ -48,7 +48,6 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 import { WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
 import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 import { type ApplicationManifestSyncResult } from 'src/engine/core-modules/application/application-manifest/types/application-manifest-sync-result.type';
-import { type LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 @Injectable()
 export class ApplicationSyncService {
@@ -77,7 +76,6 @@ export class ApplicationSyncService {
     applicationRegistrationId,
     dryRun = false,
     inferDeletionFromMissingEntities = true,
-    logicFunctionExecutionMode,
     persistVersion = true,
     shouldDeferActions,
   }: {
@@ -86,7 +84,6 @@ export class ApplicationSyncService {
     applicationRegistrationId?: string;
     dryRun?: boolean;
     inferDeletionFromMissingEntities?: boolean;
-    logicFunctionExecutionMode?: LogicFunctionExecutionMode;
     persistVersion?: boolean;
     shouldDeferActions?: boolean;
   }): Promise<ApplicationManifestSyncResult> {
@@ -128,7 +125,6 @@ export class ApplicationSyncService {
             ownerFlatApplication,
             dryRun,
             inferDeletionFromMissingEntities,
-            logicFunctionExecutionMode,
             shouldDeferActions,
           },
         );

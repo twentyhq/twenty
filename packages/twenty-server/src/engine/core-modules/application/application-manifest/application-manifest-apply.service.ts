@@ -13,7 +13,6 @@ import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/appli
 import { type ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { SdkClientGenerationService } from 'src/engine/core-modules/sdk-client/sdk-client-generation.service';
 import { type ApplicationManifestSyncResult } from 'src/engine/core-modules/application/application-manifest/types/application-manifest-sync-result.type';
-import { type LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 // Shared by marketplace/tarball installs and CLI dev sync so every source
 // applies a manifest through the same steps with the same guards.
@@ -33,7 +32,6 @@ export class ApplicationManifestApplyService {
     application,
     forceSdkClientGeneration = false,
     inferDeletionFromMissingEntities = true,
-    logicFunctionExecutionMode,
     persistVersion,
     shouldDeferActions,
   }: {
@@ -45,7 +43,6 @@ export class ApplicationManifestApplyService {
       'id' | 'universalIdentifier' | 'version'
     >;
     inferDeletionFromMissingEntities?: boolean;
-    logicFunctionExecutionMode?: LogicFunctionExecutionMode;
     // Installs and upgrades force regeneration so function-only upgrades pick
     // up SDK-level changes; dev sync relies on first-apply/schema-change to
     // avoid regenerating on every save.
@@ -69,7 +66,6 @@ export class ApplicationManifestApplyService {
       manifest,
       applicationRegistrationId,
       inferDeletionFromMissingEntities,
-      logicFunctionExecutionMode,
       persistVersion,
       shouldDeferActions,
     });

@@ -44,13 +44,11 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
   const convert = ({
     logicFunctionManifest = buildLogicFunctionManifest(),
     applicationSourceType,
-    logicFunctionExecutionMode,
     existingFlatLogicFunctionMaps = emptyFlatLogicFunctionMaps,
     connectionFlowLogicFunctionUniversalIdentifiers = new Set<string>(),
   }: {
     logicFunctionManifest?: LogicFunctionManifest;
     applicationSourceType: ApplicationRegistrationSourceType;
-    logicFunctionExecutionMode?: LogicFunctionExecutionMode;
     existingFlatLogicFunctionMaps?: AllFlatEntityMaps['flatLogicFunctionMaps'];
     connectionFlowLogicFunctionUniversalIdentifiers?: Set<string>;
   }) =>
@@ -58,7 +56,6 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
       logicFunctionManifest,
       applicationUniversalIdentifier,
       applicationSourceType,
-      logicFunctionExecutionMode,
       existingFlatLogicFunctionMaps,
       connectionFlowLogicFunctionUniversalIdentifiers,
       now,
@@ -103,6 +100,7 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
   });
 
   it.each([
+    ApplicationRegistrationSourceType.LOCAL,
     ApplicationRegistrationSourceType.TARBALL,
     ApplicationRegistrationSourceType.NPM,
   ])(
@@ -117,7 +115,7 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
   );
 
   it.each([
-    ApplicationRegistrationSourceType.LOCAL,
+    ApplicationRegistrationSourceType.BUNDLED,
     ApplicationRegistrationSourceType.OAUTH_ONLY,
   ])(
     'should keep LIVE execution mode for a new function of a %s application',
@@ -127,36 +125,6 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
       expect(result.executionMode).toBe(LogicFunctionExecutionMode.LIVE);
     },
   );
-
-  it.each([
-    [LogicFunctionExecutionMode.LIVE, LogicFunctionExecutionMode.PREBUILT],
-    [LogicFunctionExecutionMode.PREBUILT, LogicFunctionExecutionMode.LIVE],
-  ])(
-    'should move an existing %s function to the requested %s execution mode',
-    (existingExecutionMode, logicFunctionExecutionMode) => {
-      const result = convert({
-        applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
-        logicFunctionExecutionMode,
-        existingFlatLogicFunctionMaps: buildFlatLogicFunctionMaps(
-          existingExecutionMode,
-        ),
-      });
-
-      expect(result.executionMode).toBe(logicFunctionExecutionMode);
-    },
-  );
-
-  it('should ignore a requested PREBUILT execution mode without a checksum', () => {
-    const result = convert({
-      logicFunctionManifest: buildLogicFunctionManifest({
-        builtHandlerChecksum: undefined,
-      }),
-      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
-      logicFunctionExecutionMode: LogicFunctionExecutionMode.PREBUILT,
-    });
-
-    expect(result.executionMode).toBe(LogicFunctionExecutionMode.LIVE);
-  });
 
   it.each([['empty', ''] as const, ['undefined', undefined] as const])(
     'should fall back to LIVE for a packaged application with an %s checksum',
@@ -171,6 +139,28 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
       expect(result.executionMode).toBe(LogicFunctionExecutionMode.LIVE);
     },
   );
+
+  it('should move an already synced function of a local application to PREBUILT', () => {
+    const result = convert({
+      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
+      existingFlatLogicFunctionMaps: buildFlatLogicFunctionMaps(
+        LogicFunctionExecutionMode.LIVE,
+      ),
+    });
+
+    expect(result.executionMode).toBe(LogicFunctionExecutionMode.PREBUILT);
+  });
+
+  it('should use LIVE for a new function of a local application without a checksum', () => {
+    const result = convert({
+      logicFunctionManifest: buildLogicFunctionManifest({
+        builtHandlerChecksum: undefined,
+      }),
+      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
+    });
+
+    expect(result.executionMode).toBe(LogicFunctionExecutionMode.LIVE);
+  });
 
   it('should keep the execution mode of an already synced function', () => {
     const result = convert({

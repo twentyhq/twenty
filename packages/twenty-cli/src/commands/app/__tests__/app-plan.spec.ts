@@ -198,7 +198,6 @@ describe('app plan', () => {
       });
       expect(readGraphqlRequest(server.requests[0]).arguments).toEqual({
         dryRun: true,
-        logicFunctionExecutionMode: 'PREBUILT',
         manifest: MANIFEST,
         ...(isDefined(inferDeletion) && {
           inferDeletionFromMissingEntities: inferDeletion,

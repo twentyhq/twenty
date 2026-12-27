@@ -4125,7 +4125,7 @@ type Mutation {
   switchBillingPlan(plan: BillingPlanKey): BillingUpdate!
   switchSubscriptionInterval: BillingUpdate!
   syncAppMessageFolders(input: SyncAppMessageFoldersInput!): [MessageFolder!]!
-  syncApplication(dryRun: Boolean, inferDeletionFromMissingEntities: Boolean, logicFunctionExecutionMode: LogicFunctionExecutionMode, manifest: JSON!): WorkspaceMigration!
+  syncApplication(dryRun: Boolean, inferDeletionFromMissingEntities: Boolean, manifest: JSON!): WorkspaceMigration!
   syncMarketplaceCatalog: Boolean!
   syncMcpServerTools(id: UUID!): McpServer!
   trackAnalytics(event: String, name: String, properties: JSON, type: AnalyticsType!): Analytics!

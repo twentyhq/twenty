@@ -38,21 +38,8 @@ const findLogicFunction = (universalIdentifier: string) =>
     workspaceId: SEED_APPLE_WORKSPACE_ID,
   });
 
-describe('Sync application with a logic function execution mode', () => {
+describe('Logic function execution mode of a synced application', () => {
   describe('on an application', () => {
-    const syncWithMode = (logicFunctionExecutionMode?: 'LIVE' | 'PREBUILT') =>
-      syncApplication({
-        manifest: buildBaseManifest({
-          appId: TEST_APP_ID,
-          roleId: TEST_ROLE_ID,
-          overrides: {
-            logicFunctions: [buildLogicFunctionManifest(APP_FUNCTION_ID)],
-          },
-        }),
-        logicFunctionExecutionMode,
-        expectToFail: false,
-      });
-
     beforeAll(async () => {
       await setupApplicationForSync({
         applicationUniversalIdentifier: TEST_APP_ID,
@@ -68,20 +55,21 @@ describe('Sync application with a logic function execution mode', () => {
       });
     });
 
-    it('moves its functions to the requested mode and keeps it otherwise', async () => {
-      const modes: LogicFunctionExecutionMode[] = [];
+    it('makes its functions PREBUILT', async () => {
+      await syncApplication({
+        manifest: buildBaseManifest({
+          appId: TEST_APP_ID,
+          roleId: TEST_ROLE_ID,
+          overrides: {
+            logicFunctions: [buildLogicFunctionManifest(APP_FUNCTION_ID)],
+          },
+        }),
+        expectToFail: false,
+      });
 
-      for (const mode of [undefined, 'PREBUILT', undefined, 'LIVE'] as const) {
-        await syncWithMode(mode);
-        modes.push((await findLogicFunction(APP_FUNCTION_ID)).executionMode);
-      }
-
-      expect(modes).toEqual([
-        LogicFunctionExecutionMode.LIVE,
-        LogicFunctionExecutionMode.PREBUILT,
-        LogicFunctionExecutionMode.PREBUILT,
-        LogicFunctionExecutionMode.LIVE,
-      ]);
+      expect(await findLogicFunction(APP_FUNCTION_ID)).toMatchObject({
+        executionMode: LogicFunctionExecutionMode.PREBUILT,
+      });
     }, 60000);
   });
 
@@ -108,7 +96,7 @@ describe('Sync application with a logic function execution mode', () => {
       }
     });
 
-    it('holds functions in both modes and moves an edited one to LIVE', async () => {
+    it('holds functions in both modes and keeps an edited one LIVE until the next sync', async () => {
       const customApplicationUniversalIdentifier =
         await findWorkspaceCustomApplicationUniversalIdentifier(
           APPLE_JANE_ADMIN_ACCESS_TOKEN,
@@ -119,14 +107,18 @@ describe('Sync application with a logic function execution mode', () => {
       });
       const { manifest } = data.exportApplication;
 
-      await syncApplication({
-        manifest: {
-          ...manifest,
-          logicFunctions: [buildLogicFunctionManifest(CUSTOM_APP_FUNCTION_ID)],
-        },
-        logicFunctionExecutionMode: 'PREBUILT',
-        expectToFail: false,
-      });
+      const syncCustomApplication = () =>
+        syncApplication({
+          manifest: {
+            ...manifest,
+            logicFunctions: [
+              buildLogicFunctionManifest(CUSTOM_APP_FUNCTION_ID),
+            ],
+          },
+          expectToFail: false,
+        });
+
+      await syncCustomApplication();
 
       const appliedLogicFunction = await findLogicFunction(
         CUSTOM_APP_FUNCTION_ID,
@@ -155,6 +147,12 @@ describe('Sync application with a logic function execution mode', () => {
       expect(await findLogicFunction(CUSTOM_APP_FUNCTION_ID)).toMatchObject({
         executionMode: LogicFunctionExecutionMode.LIVE,
         isBuildUpToDate: false,
+      });
+
+      await syncCustomApplication();
+
+      expect(await findLogicFunction(CUSTOM_APP_FUNCTION_ID)).toMatchObject({
+        executionMode: LogicFunctionExecutionMode.PREBUILT,
       });
     }, 60000);
   });

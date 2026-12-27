@@ -72,7 +72,6 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
 import { addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/add-universal-flat-entity-to-universal-flat-entity-maps-through-mutation-or-throw.util';
-import { type LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 const CONNECTION_FLOW_HOOKS = new Set([
   'identifyAccount',
@@ -87,7 +86,6 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     ownerFlatApplication,
     fromAllFlatEntityMaps,
     existingAllFlatEntityMaps,
-    logicFunctionExecutionMode,
     now,
   }: {
     manifest: Manifest;
@@ -95,7 +93,6 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     fromAllFlatEntityMaps: AllFlatEntityMaps;
     // Triggers can listen on any object of the workspace, not only the app's own
     existingAllFlatEntityMaps: AllFlatEntityMaps;
-    logicFunctionExecutionMode?: LogicFunctionExecutionMode;
     now: string;
   }): AllFlatEntityMaps {
     const allUniversalFlatEntityMaps = createEmptyAllFlatEntityMaps();
@@ -306,7 +303,6 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
                 : logicFunctionManifest,
             applicationUniversalIdentifier,
             applicationSourceType,
-            logicFunctionExecutionMode,
             existingFlatLogicFunctionMaps:
               fromAllFlatEntityMaps.flatLogicFunctionMaps,
             connectionFlowLogicFunctionUniversalIdentifiers,

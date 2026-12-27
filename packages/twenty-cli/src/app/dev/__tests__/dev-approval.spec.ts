@@ -75,7 +75,6 @@ describe('dev apply approvals', () => {
       appPath: '/app',
       context,
       inferDeletionFromMissingEntities: true,
-      logicFunctionExecutionMode: 'LIVE',
       isCreationApproved: false,
       isDeletionApproved: false,
       approvalSignal: controller.signal,
@@ -105,7 +104,6 @@ describe('dev apply approvals', () => {
         appPath: '/app',
         context,
         inferDeletionFromMissingEntities: true,
-        logicFunctionExecutionMode: 'LIVE',
         isCreationApproved: true,
         isDeletionApproved: true,
         approvalSignal: controller.signal,
@@ -128,7 +126,6 @@ describe('dev apply approvals', () => {
         appPath: '/app',
         context: cancelledContext,
         inferDeletionFromMissingEntities: true,
-        logicFunctionExecutionMode: 'LIVE',
         isCreationApproved: true,
         isDeletionApproved: true,
         flushProgress: async () => {

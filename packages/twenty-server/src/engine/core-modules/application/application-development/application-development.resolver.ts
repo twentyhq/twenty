@@ -115,12 +115,7 @@ export class ApplicationDevelopmentResolver {
       idKey: 'manifest.application.universalIdentifier',
       requireApplicationRegistrationOwnership: true,
     })
-    {
-      manifest,
-      dryRun,
-      inferDeletionFromMissingEntities,
-      logicFunctionExecutionMode,
-    }: ApplicationInput,
+    { manifest, dryRun, inferDeletionFromMissingEntities }: ApplicationInput,
     @AuthWorkspace()
     { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
   ): Promise<WorkspaceMigrationDTO> {
@@ -128,7 +123,6 @@ export class ApplicationDevelopmentResolver {
       manifest,
       dryRun,
       inferDeletionFromMissingEntities,
-      logicFunctionExecutionMode,
       workspaceId,
       workspaceCustomApplicationId,
     });

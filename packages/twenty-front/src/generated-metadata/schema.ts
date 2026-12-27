@@ -5630,7 +5630,6 @@ export type MutationSyncAppMessageFoldersArgs = {
 export type MutationSyncApplicationArgs = {
   dryRun?: InputMaybe<Scalars['Boolean']['input']>;
   inferDeletionFromMissingEntities?: InputMaybe<Scalars['Boolean']['input']>;
-  logicFunctionExecutionMode?: InputMaybe<LogicFunctionExecutionMode>;
   manifest: Scalars['JSON']['input'];
 };
 

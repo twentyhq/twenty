@@ -21,18 +21,21 @@ import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/wo
 const resolveExecutionMode = ({
   logicFunctionManifest,
   applicationSourceType,
-  logicFunctionExecutionMode,
   existingFlatLogicFunctionMaps,
 }: {
   logicFunctionManifest: LogicFunctionManifest;
   applicationSourceType: ApplicationRegistrationSourceType;
-  logicFunctionExecutionMode?: LogicFunctionExecutionMode;
   existingFlatLogicFunctionMaps: AllFlatEntityMaps['flatLogicFunctionMaps'];
 }): LogicFunctionExecutionMode => {
-  if (isDefined(logicFunctionExecutionMode)) {
-    return isNonEmptyString(logicFunctionManifest.builtHandlerChecksum)
-      ? logicFunctionExecutionMode
-      : LogicFunctionExecutionMode.LIVE;
+  const hasChecksum = isNonEmptyString(
+    logicFunctionManifest.builtHandlerChecksum,
+  );
+
+  if (
+    hasChecksum &&
+    applicationSourceType === ApplicationRegistrationSourceType.LOCAL
+  ) {
+    return LogicFunctionExecutionMode.PREBUILT;
   }
 
   const existingFlatLogicFunction = findFlatEntityByUniversalIdentifier({
@@ -44,10 +47,7 @@ const resolveExecutionMode = ({
     return existingFlatLogicFunction.executionMode;
   }
 
-  if (
-    isPackagedApplicationSource(applicationSourceType) &&
-    isNonEmptyString(logicFunctionManifest.builtHandlerChecksum)
-  ) {
+  if (hasChecksum && isPackagedApplicationSource(applicationSourceType)) {
     return LogicFunctionExecutionMode.PREBUILT;
   }
 
@@ -106,7 +106,6 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
   logicFunctionManifest,
   applicationUniversalIdentifier,
   applicationSourceType,
-  logicFunctionExecutionMode,
   existingFlatLogicFunctionMaps,
   connectionFlowLogicFunctionUniversalIdentifiers,
   now,
@@ -114,7 +113,6 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
   logicFunctionManifest: LogicFunctionManifest;
   applicationUniversalIdentifier: string;
   applicationSourceType: ApplicationRegistrationSourceType;
-  logicFunctionExecutionMode?: LogicFunctionExecutionMode;
   existingFlatLogicFunctionMaps: AllFlatEntityMaps['flatLogicFunctionMaps'];
   connectionFlowLogicFunctionUniversalIdentifiers: Set<string>;
   now: string;
@@ -168,7 +166,6 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     executionMode: resolveExecutionMode({
       logicFunctionManifest,
       applicationSourceType,
-      logicFunctionExecutionMode,
       existingFlatLogicFunctionMaps,
     }),
     createdAt: now,

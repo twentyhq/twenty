@@ -40,7 +40,6 @@ import { FileStorageService } from 'src/engine/core-modules/file-storage/service
 import { validateFilePath } from 'src/engine/core-modules/file-storage/utils/validate-file-path.util';
 import { type FileDTO } from 'src/engine/core-modules/file/dtos/file.dto';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
-import { type LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 const APP_SYNC_LOCK_OPTIONS = { ttl: 60_000, ms: 500, maxRetries: 120 };
 
@@ -142,14 +141,12 @@ export class ApplicationDevelopmentService {
     manifest,
     dryRun,
     inferDeletionFromMissingEntities,
-    logicFunctionExecutionMode,
     workspaceId,
     workspaceCustomApplicationId,
   }: {
     manifest: ApplicationInput['manifest'];
     dryRun?: boolean;
     inferDeletionFromMissingEntities?: boolean | null;
-    logicFunctionExecutionMode?: LogicFunctionExecutionMode;
     workspaceId: string;
     workspaceCustomApplicationId: string;
   }): Promise<WorkspaceMigrationDTO> {
@@ -198,7 +195,6 @@ export class ApplicationDevelopmentService {
           dryRun: true,
           inferDeletionFromMissingEntities:
             shouldInferDeletionFromMissingEntities,
-          logicFunctionExecutionMode,
         });
 
       return {
@@ -219,7 +215,6 @@ export class ApplicationDevelopmentService {
           manifest,
           workspaceId,
           shouldInferDeletionFromMissingEntities,
-          logicFunctionExecutionMode,
         ),
       `app-sync:${workspaceId}`,
       APP_SYNC_LOCK_OPTIONS,
@@ -291,7 +286,6 @@ export class ApplicationDevelopmentService {
     manifest: ApplicationInput['manifest'],
     workspaceId: string,
     inferDeletionFromMissingEntities: boolean,
-    logicFunctionExecutionMode?: LogicFunctionExecutionMode,
   ): Promise<WorkspaceMigrationDTO> {
     const applicationRegistration =
       await this.applicationRegistrationLookupService.findOneOwnedByWorkspaceOrThrow(
@@ -321,7 +315,6 @@ export class ApplicationDevelopmentService {
         applicationRegistrationId: applicationRegistration.id,
         application,
         inferDeletionFromMissingEntities,
-        logicFunctionExecutionMode,
       });
 
     if (application.sourceType === ApplicationRegistrationSourceType.LOCAL) {
