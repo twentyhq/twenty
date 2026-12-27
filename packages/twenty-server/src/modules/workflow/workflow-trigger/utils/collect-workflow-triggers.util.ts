@@ -96,7 +96,7 @@ const resolveDatabaseEventSettings = ({
   };
 };
 
-// TODO: remove in 2.78 with the trigger rows fence
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
 export const collectWorkflowTriggers = ({
   workflowAutomatedTriggerMaps,
   flatObjectMetadataMaps,

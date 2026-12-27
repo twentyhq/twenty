@@ -42,7 +42,7 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
     private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
   ) {}
 
-  // TODO: remove in 2.78 with the trigger rows fence
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
   findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: WorkflowTriggerTargetContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
     async () => {
       if (
@@ -62,7 +62,7 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
   findTriggers: WorkflowTriggerTargetContract['findTriggers'] = async (
     workspaceId,
   ) => {
-    // TODO: remove in 2.78 with the trigger rows fence
+    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
     if (
       !(await this.triggerRowsReadinessService.areTriggerRowsReady('WORKFLOW'))
     ) {

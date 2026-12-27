@@ -103,6 +103,8 @@ const convertLegacyFilterToConditionTree = ({
         stepFilterGroups,
         fields,
         event,
+        // A version activated on a pod older than the activation check holds its filter as the 2.76 backfill found it
+        mode: 'AS_WORKFLOW_FILTERS_READ',
       });
     } catch {
       return undefined;

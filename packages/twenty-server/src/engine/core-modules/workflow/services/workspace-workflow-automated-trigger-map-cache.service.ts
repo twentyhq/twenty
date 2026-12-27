@@ -14,7 +14,7 @@ import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
 import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/types/workspace-cache-provider-context.type';
 
-// TODO: remove in 2.78 with the trigger rows fence. 2.76 pods read this cache, so it is kept fresh in both states
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. 2.76 pods read this cache, so it is kept fresh in both states
 @Injectable()
 @WorkspaceCache('workflowAutomatedTriggerMaps', { packingPonderation: 1 })
 export class WorkspaceWorkflowAutomatedTriggerMapCacheService extends WorkspaceCacheProvider<WorkflowAutomatedTriggerMaps> {

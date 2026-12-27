@@ -31,6 +31,7 @@ import { isPlainObject } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 import { backfillWorkflowTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-workflow-triggers.util';
+import { reconcileWorkflowTriggers } from 'src/database/commands/upgrade-version-command/2-77/utils/reconcile-workflow-triggers.util';
 import { buildValidationRuleFieldDescriptors } from 'src/engine/metadata-modules/validation-rule/utils/build-validation-rule-field-descriptors.util';
 import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
 import { evaluateStepFilters } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/evaluate-step-filters.util';
@@ -202,10 +203,18 @@ describe('trigger rows of a workflow', () => {
   };
 
   // Stores the filter on a version activated without it, as a version activated before trigger rows holds it
-  const backfillActiveVersionStoredWithFilter = async ({
+  const backfillActiveVersionStoredWithFilter = async <
+    TBackfillResult extends {
+      insertedTriggerCountByWorkspaceId: Map<string, number>;
+    },
+  >({
     filter,
+    backfill,
   }: {
     filter: ReturnType<typeof buildFilterOf>;
+    backfill: (
+      queryable: typeof globalThis.testDataSource,
+    ) => Promise<TBackfillResult>;
   }) => {
     const { coreWorkflowId, coreWorkflowVersionId } =
       await createWorkflowWithTrigger(
@@ -216,7 +225,7 @@ describe('trigger rows of a workflow', () => {
 
     return backfillDeletedTriggerRows({
       findTriggerRows: () => findTriggerRowsOfWorkflow(coreWorkflowId),
-      backfill: backfillWorkflowTriggers,
+      backfill,
       seedLegacyStores: async () => {
         await globalThis.testDataSource.query(
           `UPDATE core."workflowVersion" SET triggers = jsonb_set(triggers, '{0,settings,filter}', $1::jsonb) WHERE id = $2`,
@@ -596,6 +605,7 @@ describe('trigger rows of a workflow', () => {
       const filter = buildFilterOf(stepFilters);
       const { backfilledRows } = await backfillActiveVersionStoredWithFilter({
         filter,
+        backfill: backfillWorkflowTriggers,
       });
 
       expect(backfilledRows).toHaveLength(1);
@@ -635,9 +645,29 @@ describe('trigger rows of a workflow', () => {
     },
   );
 
+  it('reconciles a version that was already active into the row the backfill gives it', async () => {
+    const filter = buildFilterOf([
+      EMPTY_STEP_FILTER,
+      NAME_CONTAINS_ACME_STEP_FILTER,
+    ]);
+    const { backfilledRows } = await backfillActiveVersionStoredWithFilter({
+      filter,
+      backfill: backfillWorkflowTriggers,
+    });
+    const { backfilledRows: reconciledRows } =
+      await backfillActiveVersionStoredWithFilter({
+        filter,
+        backfill: reconcileWorkflowTriggers,
+      });
+
+    expect(reconciledRows).toHaveLength(1);
+    expect(reconciledRows[0].settings).toEqual(backfilledRows[0].settings);
+  });
+
   it('counts the already active version whose filter still cannot be converted, and gives it no row', async () => {
     const { backfilledRows, backfillResult } =
       await backfillActiveVersionStoredWithFilter({
+        backfill: backfillWorkflowTriggers,
         filter: buildFilter({
           type: 'DATE',
           operand: 'IS',

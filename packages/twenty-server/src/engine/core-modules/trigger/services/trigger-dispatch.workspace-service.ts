@@ -433,7 +433,7 @@ export class TriggerDispatchWorkspaceService {
     });
   }
 
-  // TODO: remove in 2.78 with the trigger rows fence. Only a workflow trigger read from its legacy store has a step filter
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Only a workflow trigger read from its legacy store has a step filter
   private isPayloadMatchingFilter({
     trigger,
     filter,
