@@ -1,6 +1,7 @@
 import { type AgentRunSummary } from 'twenty-shared/ai';
 
 import { type AgentRunCallerInput } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-input.type';
+import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller.type';
 import { type AgentRunCallerOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-outcome.type';
 import { type OwnerWaitingState } from 'src/engine/core-modules/pending-wake-up/types/owner-waiting-state.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
@@ -11,6 +12,11 @@ export type AgentRunCallerHandler = {
   ): Promise<AgentRunExecutionContext>;
 
   getWaitingState(input: AgentRunCallerInput): Promise<OwnerWaitingState>;
+
+  // absent for a caller a message cannot replace: the run goes on for the caller this returns
+  onWokenByMessage?(
+    input: AgentRunCallerInput & { threadId: string; messageId: string },
+  ): Promise<AgentRunCaller>;
 
   // a run that paused goes on later; its caller can show where it waits meanwhile
   onSuspended?(

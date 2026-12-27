@@ -230,10 +230,13 @@ describe('the assistant waiting in a chat (integration)', () => {
     ]);
   });
 
-  it('ends the wait when a member writes, and answers them with a turn of their own', async () => {
-    const { threadId } = await startWaitingChat(({ callIndex }) =>
-      callIndex === 0 ? WAIT_ONE_HOUR : answerWith('Here is the update'),
-    );
+  it('goes on with the paused turn when a member writes', async () => {
+    const calls: LanguageModelV4CallOptions[] = [];
+    const { threadId } = await startWaitingChat(({ callIndex, options }) => {
+      calls.push(options);
+
+      return callIndex === 0 ? WAIT_ONE_HOUR : answerWith('Here is the update');
+    });
 
     await sendChatMessage({ threadId, text: 'Any update?' });
 
@@ -242,16 +245,22 @@ describe('the assistant waiting in a chat (integration)', () => {
         'Here is the update',
       ]);
     });
-
-    expect(await findSuspensions(threadId)).toEqual([]);
-    expect(await findWaitCallStatus(threadId)).toBe('cancelled');
     await expectEventually(async () => {
-      expect(
-        (await findTurns(threadId)).map(
-          ({ status }: { status: string }) => status,
-        ),
-      ).toEqual(['cancelled', 'completed']);
+      expect(await findSuspensions(threadId)).toEqual([]);
+      expect(await findTurns(threadId)).toMatchObject([
+        { status: 'completed' },
+        { status: 'completed', isBuiltInAssistant: 'true' },
+      ]);
     });
+
+    expect(calls).toHaveLength(2);
+    expect(readToolResults(calls[1])).toMatchObject([
+      {
+        toolCallId: 'wait-1',
+        output: { value: { result: { status: 'cancelled' } } },
+      },
+    ]);
+    expect(await findWaitCallStatus(threadId)).toBe('cancelled');
   });
 
   describe('handing work to an agent', () => {
