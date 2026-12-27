@@ -197,6 +197,7 @@ export const STANDARD_OBJECT_FIELDS = {
       universalIdentifier: '1ca5da82-b797-43a8-a2ee-d1a062a24ca5',
     },
     createdBy: { universalIdentifier: 'c3d5e8a2-fde8-452d-a74d-04436aaf17bc' },
+    runId: { universalIdentifier: '14a75c9b-9221-4446-953c-629e247d1d4b' },
   },
   inboxMessage: {
     ...buildStandardObjectBaseFields(

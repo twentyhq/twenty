@@ -331,6 +331,31 @@ export const buildAgentTurnStandardFlatFieldMetadatas = (
       PLATFORM_WRITTEN_DISABLED_FIELD_PERMISSION_ACTIONS,
     isAuditLogged: false,
   },
+  runId: {
+    ...createStandardFieldFlatMetadata({
+      ...args,
+      context: {
+        fieldName: 'runId',
+        type: FieldMetadataType.UUID,
+        label: i18nLabel(
+          msg({ message: 'Run ID', context: 'fieldMetadata.label' }),
+        ),
+        description: i18nLabel(
+          msg({
+            message: 'First turn of the run this turn continues after a pause',
+            context: 'fieldMetadata.description',
+          }),
+        ),
+        icon: 'IconPlayerPlay',
+        isSystem: true,
+        isUIEditable: false,
+        isNullable: true,
+      },
+    }),
+    disabledFieldPermissionActions:
+      PLATFORM_WRITTEN_DISABLED_FIELD_PERMISSION_ACTIONS,
+    isAuditLogged: false,
+  },
   createdBy: {
     ...createStandardFieldFlatMetadata({
       ...args,

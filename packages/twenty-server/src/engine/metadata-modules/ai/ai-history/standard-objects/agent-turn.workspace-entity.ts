@@ -13,6 +13,8 @@ export class AgentTurnWorkspaceEntity extends BaseWorkspaceEntity {
 
   threadId: string | null;
   agentId: string | null;
+  // the first turn of the run this turn continues; null on a turn that starts a run
+  runId: string | null;
   status: AgentTurnStatus;
   error: StreamErrorPayload | null;
   startedAt: string | null;
