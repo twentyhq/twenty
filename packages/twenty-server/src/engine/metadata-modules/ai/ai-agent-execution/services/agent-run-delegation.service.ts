@@ -21,7 +21,7 @@ import { type AgentRunCallerInput } from 'src/engine/metadata-modules/ai/ai-agen
 import { type AgentRunCallerOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-outcome.type';
 import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
-import { type ResolvedConfiguredAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
+import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { type RunAgentJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-job-data.type';
 import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-thread-id.util';
 import { buildDelegatedRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-delegated-run-auth-context.util';
@@ -55,7 +55,7 @@ type AgentDelegationCallerRef = z.infer<typeof agentDelegationCallerRefSchema>;
 type DelegatingRun = {
   threadId: string;
   caller: AgentRunCaller;
-  persona: ResolvedConfiguredAgentRunPersona;
+  persona: ResolvedAgentRunPersona;
   executionContext: AgentRunExecutionContext;
 };
 
