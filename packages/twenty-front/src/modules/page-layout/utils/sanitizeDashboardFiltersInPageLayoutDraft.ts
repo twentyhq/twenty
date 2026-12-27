@@ -1,5 +1,5 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { getDashboardFilterBindingFilteredField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredField';
+import { getDashboardFilterBindingFilteredFieldOnObject } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredFieldOnObject';
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
@@ -16,7 +16,10 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
   persistedFilters: Pick<PageLayoutFilter, 'id' | 'bindings'>[];
   fieldMetadataItemsByObjectMetadataId: Map<
     string,
-    Pick<FieldMetadataItem, 'id' | 'isActive' | 'relation'>[]
+    Pick<
+      FieldMetadataItem,
+      'id' | 'objectMetadataId' | 'isActive' | 'relation'
+    >[]
   >;
 }): DraftPageLayout => {
   if (!isDefined(pageLayoutDraft.filters)) {
@@ -48,12 +51,10 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
 
     return (
       isDefined(objectMetadataId) &&
-      (fieldMetadataItemsByObjectMetadataId.get(objectMetadataId) ?? []).some(
-        ({ id }) => id === binding.fieldMetadataId,
-      ) &&
       isDefined(
-        getDashboardFilterBindingFilteredField({
+        getDashboardFilterBindingFilteredFieldOnObject({
           bindingField: binding,
+          objectMetadataId,
           fieldMetadataItemByIdMap,
         }),
       )

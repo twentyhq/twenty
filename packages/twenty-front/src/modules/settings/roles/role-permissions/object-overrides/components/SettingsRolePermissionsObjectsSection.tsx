@@ -54,7 +54,7 @@ export const SettingsRolePermissionsObjectsSection = ({
     roleId,
   );
 
-  const { advancedObjectIdsChangedFromDefault, resetAdvancedObjectToDefault } =
+  const { advancedObjectsChangedFromDefault, resetAdvancedObjectToDefault } =
     useAdvancedObjectDefaultPermissions({
       roleId,
       advancedObjectMetadataItems,
@@ -73,7 +73,7 @@ export const SettingsRolePermissionsObjectsSection = ({
     (objectMetadataItem) =>
       hasObjectPermissionOverride({
         role: settingsDraftRole,
-        objectMetadataId: objectMetadataItem.id,
+        objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
       }),
   );
 
@@ -93,7 +93,7 @@ export const SettingsRolePermissionsObjectsSection = ({
     advancedObjectMetadataItems.some((objectMetadataItem) =>
       hasObjectPermissionOverride({
         role: settingsDraftRole,
-        objectMetadataId: objectMetadataItem.id,
+        objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
       }),
     );
 
@@ -161,8 +161,8 @@ export const SettingsRolePermissionsObjectsSection = ({
                 roleId={roleId}
                 objectMetadataItem={objectMetadataItem}
                 isEditable={isEditable}
-                isChangedFromDefault={advancedObjectIdsChangedFromDefault.includes(
-                  objectMetadataItem.id,
+                isChangedFromDefault={advancedObjectsChangedFromDefault.includes(
+                  objectMetadataItem,
                 )}
                 onResetToDefault={() =>
                   resetAdvancedObjectToDefault(objectMetadataItem)

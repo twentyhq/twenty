@@ -1,10 +1,7 @@
 import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
 
 import { type InboxAttentionPreferences } from 'twenty-shared/ai';
-import {
-  PermissionFlagType,
-  PermissionsOnAllObjectRecords,
-} from 'twenty-shared/constants';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import {
   Column,
@@ -35,10 +32,6 @@ import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/works
 
 registerEnumType(PermissionFlagType, {
   name: 'PermissionFlagType',
-});
-
-registerEnumType(PermissionsOnAllObjectRecords, {
-  name: 'PermissionsOnAllObjectRecords',
 });
 
 @Entity({ name: 'userWorkspace', schema: 'core' })

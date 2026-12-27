@@ -19,27 +19,40 @@ For one team:
 - **Admin** and **Member** roles
 - Personal AI usage: about 100 AI tasks per member per week
 - 1 workspace credit per user per month
+- LinkedIn messaging: $7 per account per month
 - Email and chat support
+- API calls: 50 per minute
 
 <Note>
 Premium features (custom roles, row-level permissions, SSO and more) are not included in the Pro plan.
 </Note>
 
 ### Organization (Cloud)
-For several teams that need more AI and control:
+For teams that need to control access and keep data accurate:
 - Everything in Pro
-- 5x more personal AI usage: about 500 AI tasks per member per week
+- Personal AI usage: about 200 AI tasks per member per week
+- 2 workspace credits per user per month
+- Call Recorder: 10 free hours per user per month, shared by the workspace
+- LinkedIn messaging: 1 free account per member
+- **[Premium features](#premium-features)**: custom roles, row-level permissions, validation rules, usage limits and a custom domain
+- Email and chat support
+- API calls: 100 per minute
+
+### Enterprise (Cloud)
+For companies that need more control and priority support:
+- Everything in Organization
+- Personal AI usage: about 500 AI tasks per member per week
 - 4 workspace credits per user per month
-- **Premium features**: custom roles, row-level permissions, SSO and more
+- Call Recorder: 20 free hours per user per month, shared by the workspace
+- SSO (SAML/OIDC), audit logs with custom log retention of up to 3 years, and index management
 - Priority support
 
 See [Credits](/user-guide/billing/capabilities/credits) for how personal AI usage and workspace credits work.
 
 ### Early Cloud Plans
 Subscriptions that started before the current plans keep their price and terms for as long as they stay on them. The Plans page tags these plans **Early**. Once you switch away from one, you can't pick it again.
-- **Pro (Early)**: custom roles with field-level permissions, email and chat support
-- **Organization (Early)**: everything in Pro (Early), plus the Premium features and priority support
-- Both include 5 workspace credits per month (50 per year on yearly billing) and no personal AI usage
+- **Organization (Early)** with personal AI usage (the previous Organization plan): about 500 AI tasks per member per week, 4 workspace credits per user per month, 20 free Call Recorder hours per user per month, the Premium features, SSO, audit logs, index management and priority support. LinkedIn messaging costs $7 per account per month.
+- **Pro (Early)** and **Organization (Early)** without personal AI usage: 5 workspace credits per month (50 per year on yearly billing). Both include index management. Pro (Early) keeps custom roles with field-level permissions. Organization (Early) adds the Premium features, SSO, audit logs and priority support.
 
 ## Self-Hosted Plans
 
@@ -59,27 +72,30 @@ For teams who need premium features while self-hosting:
 
 ## Premium Features
 
-Premium features are only available on the Organization plans (Cloud or Self-Hosted):
+Premium features are available on the Organization and Enterprise plans on Cloud, and on the Organization (Self-Hosted) plan:
 - **Custom roles**: Roles beyond Admin and Member, with object and field permissions (on Cloud, Pro (Early) keeps them too; self-hosted instances include them on every plan)
 - **Row-level permissions**: Fine-grained access control at the record level
-- **SSO integration**: Single Sign-On with your identity provider
-- **Audit logs**: Check what each workspace member has been doing
+- **Validation rules**: Block saves that break a rule you define
 - **Usage limits for members, API keys and apps**: Cap what each of them can spend
 - **Custom domain**: Serve your workspace from your own domain (also available on self-hosted instances)
 - **Unlimited workspaces**: Create as many workspaces as you want (self-hosted only)
 - **Private source code**: No requirement to publish changes to a publicly available repository (self-hosted only)
 
+On Cloud, these features are included in the Enterprise plan and in Organization (Early), but not in the current Pro and Organization plans:
+- **SSO integration**: Single Sign-On with your identity provider (also on Organization (Self-Hosted))
+- **Audit logs**: Check what each workspace member has been doing (also on Organization (Self-Hosted))
+- **Index management**: Create custom indexes to speed up queries (also on Pro (Early); self-hosted instances include it on every plan)
+
 ## Switching Plans
 
-### Upgrade to Organization
+### Switch to Another Plan
 1. Go to **Settings → Billing → Plans**
-2. Click **Upgrade to Organization**
-3. Confirm your upgrade
+2. Click **Upgrade to** a higher plan, or **Switch to** a lower one
+3. Review the summary and confirm
 
-### Downgrade to Pro
-1. Go to **Settings → Billing → Plans**
-2. Click **Switch to Pro**
-3. Confirm your downgrade
+An upgrade applies immediately, with a prorated charge for the rest of your current billing period. A switch to a lower plan applies at the end of your current billing period. During a trial, the switch applies immediately and your trial continues.
+
+Before you confirm, the summary lists the features the new plan doesn't include. When the new plan keeps logs for a shorter time, older logs are deleted.
 
 ### Switch to Yearly Billing
 1. Go to **Settings → Billing**

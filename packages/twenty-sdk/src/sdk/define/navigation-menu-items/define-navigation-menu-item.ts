@@ -1,13 +1,15 @@
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
+import { type WithTextConditionalAvailability } from '@/sdk/define/conditional-availability/with-text-conditional-availability.type';
+import { convertRuleExpressionsToText } from '@/sdk/define/conditional-availability/convert-rule-expressions-to-text';
+import { validateConditionalAvailability } from '@/sdk/define/conditional-availability/validate-conditional-availability';
 import {
   type NavigationMenuItemManifest,
   normalizeNavigationMenuItemManifest,
 } from 'twenty-shared/application';
-import { validateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 
 export const defineNavigationMenuItem: DefineEntity<
-  NavigationMenuItemManifest
+  WithTextConditionalAvailability<NavigationMenuItemManifest>
 > = (config) => {
   const errors: string[] = [];
 
@@ -19,19 +21,18 @@ export const defineNavigationMenuItem: DefineEntity<
     errors.push('NavigationMenuItem must have a position');
   }
 
-  const conditionalAvailabilityValidation = validateConditionalEvaluationNode({
-    metadataName: 'navigationMenuItem',
-    node: config.conditionalAvailability,
-  });
-
-  if (!conditionalAvailabilityValidation.isValid) {
-    errors.push(
-      `NavigationMenuItem "${config.name ?? config.universalIdentifier}" has an invalid visibility rule: ${conditionalAvailabilityValidation.errorMessage}`,
-    );
-  }
+  errors.push(
+    ...validateConditionalAvailability({
+      metadataName: 'navigationMenuItem',
+      title: config.name ?? config.universalIdentifier,
+      conditionalAvailability: config.conditionalAvailability,
+    }),
+  );
 
   return createValidationResult({
-    config: normalizeNavigationMenuItemManifest(config),
+    config: convertRuleExpressionsToText(
+      normalizeNavigationMenuItemManifest(config),
+    ),
     errors,
   });
 };

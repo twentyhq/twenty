@@ -19,6 +19,8 @@ export const TWENTY_STANDARD_ALL_METADATA_NAME = [
   'pageLayout',
   'pageLayoutTab',
   'pageLayoutWidget',
+  'pageLayoutFilter',
+  'pageLayoutFilterBinding',
   'commandMenuItem',
   'timelineActivityType',
   'agentChatChannel',

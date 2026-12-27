@@ -5,6 +5,7 @@ import { type RowLevelPermissionPredicateValue } from '@/types/RowLevelPermissio
 
 export type RowLevelPermissionPredicate = {
   id: string;
+  universalIdentifier: string;
   fieldMetadataId: string;
   relationFieldMetadataId?: string | null;
   objectMetadataId: string;

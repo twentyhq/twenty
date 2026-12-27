@@ -9,7 +9,6 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { PageLayoutRecordPageRenderer } from '@/object-record/record-show/components/PageLayoutRecordPageRenderer';
 import { RecordShowPageResourceEffect } from '@/object-record/record-show/components/RecordShowPageResourceEffect';
-import { SecondPaneCloseButton } from '@/pane-page/components/SecondPaneCloseButton';
 import { RecordShowPageSSESubscribeEffect } from '@/object-record/record-show/components/RecordShowPageSSESubscribeEffect';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
@@ -32,7 +31,6 @@ type RecordShowPageShellProps = {
   error?: ErrorLike;
   headerActions?: ReactNode;
   headerTitle?: ReactNode;
-  headerTitlePrefix?: ReactNode;
   headerTitleAccessory?: ReactNode;
   headerTitleMode?: RecordShowPageHeaderTitleMode;
   isRecordIdentifierBarHidden?: boolean;
@@ -46,7 +44,6 @@ export const RecordShowPageShell = ({
   error,
   headerActions,
   headerTitle,
-  headerTitlePrefix,
   headerTitleAccessory,
   headerTitleMode,
   isRecordIdentifierBarHidden = false,
@@ -101,14 +98,12 @@ export const RecordShowPageShell = ({
               objectRecordId={objectRecordId}
               title={headerTitle}
               titleMode={headerTitleMode}
-              titlePrefix={headerTitlePrefix}
               titleAccessory={headerTitleAccessory}
             >
               {!isInSidePanel && (
                 <>
                   <RecordShowCommandMenu />
                   {headerActions}
-                  <SecondPaneCloseButton />
                   {!isLayoutCustomizationModeEnabled && (
                     <SidePanelToggleButton />
                   )}

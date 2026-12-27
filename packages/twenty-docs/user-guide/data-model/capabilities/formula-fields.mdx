@@ -1,0 +1,122 @@
+---
+title: Formula Fields
+description: Compute a field's value from other fields and related records.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+## What Are Formula Fields?
+
+A formula field computes its value from an expression instead of being filled in by hand. Use one to multiply a price by a quantity, count a company's people, or show the number of days left before a close date.
+
+Formula fields are read-only: people, imports, workflows, and the API cannot write to them. The value follows the fields it reads.
+
+## Create a Formula Field
+
+You need permission to edit the data model.
+
+1. Go to **Settings → Data Model** and select an object.
+2. Click **+ New Field**, enter a name, and pick one of the supported types below under **Name and type**. You can also open an existing custom field of one of these types. Built-in fields and fields you cannot edit have no **Formula** section.
+3. In the **Formula** section, write the expression. Start typing a field name or function and pick from the suggestions.
+4. Under **Computation**, choose when the value is computed. See [Choose When the Value Is Computed](#choose-when-the-value-is-computed).
+5. Save the field.
+
+To go back to entering values by hand, clear the expression and save.
+
+### Supported Field Types
+
+| Type | The formula must return |
+| ---- | ----------------------- |
+| Text | Text |
+| Number | A number |
+| True/False | A condition, such as `amount.amountMicros > 0` |
+| Date, Date and Time | A date |
+| Select | One of the option values, in quotes, such as `"ENTERPRISE"` |
+| Rating | A number from 1 to 5 |
+| Currency | The amount in micros, where 1 unit is `1000000`. Also fill in **Formula currency** with a code in quotes, such as `"USD"`, or the currency of another field, such as `amount.currencyCode` |
+
+## Write an Expression
+
+Use field names, such as `closeDate`, rather than labels, such as **Close date**. Picking a field from the suggestions inserts the right name.
+
+Formulas use the same operators and functions as validation rules, including `if`, `concat`, `coalesce`, `roundTo`, and `dateDiff`. See [Write a Condition](/user-guide/data-model/capabilities/validation-rules#write-a-condition) for the full list.
+
+- **Part of a field:** use a dot, such as `name.firstName` or `amount.amountMicros`.
+- **Field of a related record:** go through a relation to one record, such as `company.name` on a person.
+- **Several related records:** use one of the functions below.
+
+In a calculation, an empty number counts as 0. Dividing by zero gives an empty value.
+
+### Summarize Related Records
+
+These functions read a relation to many records, such as the people of a company. Each accepts an optional condition as its last argument, to keep only some of the records.
+
+| Function | Result |
+| -------- | ------ |
+| `count(relation, condition?)` | Number of related records |
+| `countUnique(relation.field, condition?)` | Number of different values, ignoring empty ones |
+| `sum(relation.field, condition?)` | Total |
+| `avg(relation.field, condition?)` | Average |
+| `min(relation.field, condition?)`, `max(relation.field, condition?)` | Smallest or largest number, earliest or latest date |
+| `join(relation.field, condition?)` | Up to 50 values separated by commas, oldest record first |
+| `first(relation.field, condition?)`, `last(relation.field, condition?)` | Value on the oldest or newest record that has one |
+
+## Choose When the Value Is Computed
+
+| Option | When it updates | Use it for |
+| ------ | --------------- | ---------- |
+| **On read** (default) | Every time the record is read | Values that depend on today's date, or that must always be current |
+| **On save** | When the record is saved | Values that workflows, webhooks, or other formulas need right away |
+| **In background** | A moment after the record, or a related record it reads, changes | Summaries of related records |
+
+Each option has limits:
+
+- **On read** values are not sent to workflow triggers or webhooks, and other formulas cannot read them. Sorting and filtering by them can be slow on large objects.
+- **On save** formulas can only read their own record, not related ones. They cannot read a formula computed in the background.
+- **In background** is the only option for formulas that summarize related records.
+- Only **On read** formulas can use `now` or `updatedAt`.
+
+When you add an **On save** or **In background** formula, existing records are filled in progressively, so values can be empty at first.
+
+## Examples
+
+Adapt the field names and option values to your data model. `price`, `quantity`, and `probability` are examples of custom fields.
+
+| Goal | Field type | Formula | Computation |
+| ---- | ---------- | ------- | ----------- |
+| Line total | Number | `price * quantity` | On save |
+| Full name as text | Text | `concat(name.firstName, " ", name.lastName)` | On save |
+| Company size segment | Select | `if(employees >= 1000, "ENTERPRISE", if(employees >= 100, "MID_MARKET", "SMALL"))` | On save |
+| Weighted amount | Currency | `amount.amountMicros * probability / 100`, with `amount.currencyCode` as **Formula currency** | On save |
+| Days until close | Number | `dateDiff(now, closeDate, "DAY")` | On read |
+| Overdue deal | True/False | `closeDate < now and stage != "CUSTOMER"` | On read |
+| Company of a person | Text | `company.name` | On read |
+| Number of people in a company | Number | `count(people)` | In background |
+| Revenue won from a company, in USD | Currency | `sum(opportunities.amount.amountMicros, opportunities.stage == "CUSTOMER" and opportunities.amount.currencyCode == "USD")`, with `"USD"` as **Formula currency** | In background |
+
+`sum` adds amounts as they are, without converting between currencies. Filter on the currency, as in the last example, so the total matches its **Formula currency**.
+
+## Permissions
+
+An **On read** formula follows the access of the person reading it:
+
+- If their role cannot read a field or an object the formula uses, the result is empty.
+- If only a specific related record is hidden from them, its fields count as empty and the rest of the formula still runs. For example, `coalesce(company.name, "No company")` shows `No company`, so a result doesn't mean they can see the related record.
+
+<Warning>
+**On save** and **In background** values are stored on the record, so everyone who can read the formula field sees them, even if they cannot read the fields used in the expression. If a formula reads sensitive data, restrict access to the formula field too. See [Permissions](/user-guide/permissions-access/capabilities/permissions).
+</Warning>
+
+## Limitations
+
+- A formula field cannot be unique, searchable, or used as the record's label.
+- A formula cannot read its own value, directly or through other formulas.
+- Changes to a formula value don't appear in the record's timeline. Changes to the fields it reads do.
+
+## When a Formula Isn't Enough
+
+To call an external API, write to another record, or run custom code, [calculate the value with a workflow](/user-guide/workflows/how-tos/crm-automations/formula-fields). To show or summarize related records in a table without creating a field, use **Summary columns**.
+
+To define formula fields in an app, see the [developer guide](/developers/extend/apps/data/objects#formula-fields).
+
+<PageBanner illustration="card-page-fields" />

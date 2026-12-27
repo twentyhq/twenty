@@ -1,16 +1,34 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { CONTEXT_STORE_INSTANCE_BY_PANE_POSITION } from '@/pane-page/constants/ContextStoreInstanceByPanePosition';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const getAiChatContextStoreInstanceId = ({
-  isOnAiChatPage,
+  aiChatPagePanePosition,
+  isSplitViewOpen,
   isSidePanelOpened,
   currentSidePanelPageId,
 }: {
-  isOnAiChatPage: boolean;
+  aiChatPagePanePosition: PanePosition | null;
+  isSplitViewOpen: boolean;
   isSidePanelOpened: boolean;
   currentSidePanelPageId: string | undefined;
-}): string =>
-  isOnAiChatPage && isSidePanelOpened && isDefined(currentSidePanelPageId)
-    ? currentSidePanelPageId
-    : MAIN_CONTEXT_STORE_INSTANCE_ID;
+}): string => {
+  if (!isDefined(aiChatPagePanePosition)) {
+    return MAIN_CONTEXT_STORE_INSTANCE_ID;
+  }
+
+  if (isSidePanelOpened && isDefined(currentSidePanelPageId)) {
+    return currentSidePanelPageId;
+  }
+
+  if (!isSplitViewOpen) {
+    return MAIN_CONTEXT_STORE_INSTANCE_ID;
+  }
+
+  const otherPanePosition: PanePosition =
+    aiChatPagePanePosition === 'first' ? 'second' : 'first';
+
+  return CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[otherPanePosition].instanceId;
+};

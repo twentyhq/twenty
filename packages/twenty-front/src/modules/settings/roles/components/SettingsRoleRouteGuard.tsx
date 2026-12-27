@@ -30,7 +30,8 @@ export const SettingsRoleRouteGuard = ({
   );
 
   const isUnsavedRole =
-    settingsDraftRole.id === roleId && !isDefined(settingsPersistedRole);
+    settingsDraftRole.universalIdentifier === roleId &&
+    !isDefined(settingsPersistedRole);
 
   const guardedChildren = settingsRolesIsLoading ? (
     <SettingsSkeletonLoader />

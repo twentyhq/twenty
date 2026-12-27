@@ -36,9 +36,10 @@ export const validateWorkflowAiAgentStep = ({
   ) {
     issues.push({
       severity: 'error',
-      code: 'AI_AGENT_MISSING_PROMPT',
+      code: 'MISSING_SETTING',
       message: `AI step "${stepLabel}" has no prompt.`,
       stepId: step.id,
+      path: 'settings.input.prompt',
     });
   }
 

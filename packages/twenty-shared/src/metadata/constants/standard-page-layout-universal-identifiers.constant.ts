@@ -38,6 +38,54 @@ export const STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS = {
         },
       },
     },
+    filters: {
+      owner: {
+        universalIdentifier: '20202020-d211-4d11-8d11-da5ab0a21001',
+        bindings: {
+          dealsByCompany: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a31001',
+          },
+          pipelineValueByStage: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a31002',
+          },
+          revenueTimeline: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a31003',
+          },
+          opportunitiesByOwner: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a31004',
+          },
+          dealsCreatedThisMonth: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a31005',
+          },
+          dealValueCreatedThisMonth: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a31006',
+          },
+        },
+      },
+      closeDate: {
+        universalIdentifier: '20202020-d211-4d11-8d11-da5ab0a21003',
+        bindings: {
+          dealsByCompany: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a33001',
+          },
+          pipelineValueByStage: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a33002',
+          },
+          revenueTimeline: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a33003',
+          },
+          opportunitiesByOwner: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a33004',
+          },
+          dealsCreatedThisMonth: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a33005',
+          },
+          dealValueCreatedThisMonth: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a33006',
+          },
+        },
+      },
+    },
   },
   workspaceMemberRecordPage: buildStandardObjectRecordPageLayout({
     objectUniversalIdentifier:

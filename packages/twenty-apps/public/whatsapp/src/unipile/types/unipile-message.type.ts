@@ -11,6 +11,7 @@ export type UnipileMessage = {
   timestamp: string;
   is_sender: boolean;
   is_deleted: boolean;
+  is_edited?: boolean;
   is_event: boolean;
   provider: UnipileProvider;
   attachments?: UnipileMessageAttachment[];

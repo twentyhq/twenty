@@ -56,11 +56,6 @@ msgstr ": Empty"
 msgid ": Future"
 msgstr ": Future"
 
-#. js-lingui-id: uhan84
-#: src/modules/views/hooks/useComputeRecordRelationFilterLabelValue.tsx
-msgid ": Loading..."
-msgstr ": Loading..."
-
 #. js-lingui-id: Nk_d-Z
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid ": Not"
@@ -244,18 +239,6 @@ msgstr "{0, plural, one {{days} day} other {{days} days}}"
 msgid "{0, plural, one {{years} year} other {{years} years}}"
 msgstr "{0, plural, one {{years} year} other {{years} years}}"
 
-#. js-lingui-id: rsUtpS
-#. placeholder {0}: selectedThreads.length
-#: src/modules/inbox/components/InboxSelectionPane.tsx
-msgid "{0, plural, one {# chat selected} other {# chats selected}}"
-msgstr "{0, plural, one {# chat selected} other {# chats selected}}"
-
-#. js-lingui-id: iwKytO
-#. placeholder {0}: selectedThreads.length
-#: src/modules/inbox/components/InboxSelectionPane.tsx
-msgid "{0, plural, one {# chat} other {# chats}}"
-msgstr "{0, plural, one {# chat} other {# chats}}"
-
 #. js-lingui-id: jitezQ
 #. placeholder {0}: emails.length
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailConfirmation.tsx
@@ -433,6 +416,12 @@ msgstr "{0} · {1}"
 msgid "{0} bounced or complained"
 msgstr "{0} bounced or complained"
 
+#. js-lingui-id: 6aUEfe
+#. placeholder {0}: filter.label
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
+msgid "{0} conditions"
+msgstr "{0} conditions"
+
 #. js-lingui-id: C-O9y6
 #. placeholder {0}: objectMetadataItem.labelSingular
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
@@ -456,6 +445,12 @@ msgstr "{0} days"
 #: src/modules/page-layout/hooks/useCreatePendingFieldsWidgetViews.ts
 msgid "{0} Fields"
 msgstr "{0} Fields"
+
+#. js-lingui-id: 9-xfjf
+#. placeholder {0}: recordFilter.label
+#: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
+msgid "{0} filter"
+msgstr "{0} filter"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -521,9 +516,7 @@ msgstr "{0} retries"
 
 #. js-lingui-id: fvImQM
 #. placeholder {0}: formatNumber(numberOfSelectedRecords)
-#. placeholder {0}: formatNumber(selectedThreadCount)
 #. placeholder {0}: formatNumber(totalCount ?? 0)
-#: src/modules/inbox/components/InboxViewHeading.tsx
 #: src/modules/object-record/record-index/components/RecordIndexPageHeaderTitle.tsx
 #: src/modules/side-panel/components/SidePanelMultipleRecordsInfo.tsx
 msgid "{0} selected"
@@ -661,8 +654,19 @@ msgstr "{amount} / member"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month"
 msgstr "{amount} / month"
+
+#. js-lingui-id: E-HNmQ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per account"
+msgstr "{amount} / month per account"
+
+#. js-lingui-id: pl-4zf
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per member"
+msgstr "{amount} / month per member"
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -678,6 +682,16 @@ msgstr "{appDisplayName} would like to:"
 #: src/modules/getting-started/components/GettingStartedAppInstallButton.tsx
 msgid "{appLabel} installed"
 msgstr "{appLabel} installed"
+
+#. js-lingui-id: izHcjs
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{applicationName} adds {countList}"
+msgstr "{applicationName} adds {countList}"
+
+#. js-lingui-id: Arn2Al
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{applicationName} adds no logic functions, agents, skills or MCP servers"
+msgstr "{applicationName} adds no logic functions, agents, skills or MCP servers"
 
 #. js-lingui-id: jUUqOu
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMemberActionsCell.tsx
@@ -767,6 +781,11 @@ msgstr "{callRecordingHours, plural, one {{formattedCallRecordingHours} hour} ot
 msgid "{cardCount, plural, one {Approve # action?} other {Approve # actions?}}"
 msgstr "{cardCount, plural, one {Approve # action?} other {Approve # actions?}}"
 
+#. js-lingui-id: QzLd18
+#: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
+msgid "{categoryCount, plural, one {# category} other {# categories}}"
+msgstr "{categoryCount, plural, one {# category} other {# categories}}"
+
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
 msgid "{channelName} is disconnected."
@@ -802,6 +821,26 @@ msgstr "{count, plural, one {{formattedCount} page view} other {{formattedCount}
 msgid "{count, plural, one {{formattedCount} usage event} other {{formattedCount} usage events}}"
 msgstr "{count, plural, one {{formattedCount} usage event} other {{formattedCount} usage events}}"
 
+#. js-lingui-id: UiiVsp
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# agent} other {# agents}}"
+msgstr "{count, plural, one {# agent} other {# agents}}"
+
+#. js-lingui-id: ngRyaD
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# logic function} other {# logic functions}}"
+msgstr "{count, plural, one {# logic function} other {# logic functions}}"
+
+#. js-lingui-id: zhr4CQ
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
+msgstr "{count, plural, one {# MCP server} other {# MCP servers}}"
+
+#. js-lingui-id: m-pG3Q
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, one {# skill} other {# skills}}"
+
 #. js-lingui-id: M9lDqR
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
 msgid "{count, plural, one {E.g. {example} for # decimal} other {E.g. {example} for # decimals}}"
@@ -809,6 +848,7 @@ msgstr "{count, plural, one {E.g. {example} for # decimal} other {E.g. {example}
 
 #. js-lingui-id: pxt1Xf
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "{count} on {objectLabel}"
 msgstr "{count} on {objectLabel}"
 
@@ -821,6 +861,11 @@ msgstr "{count} recipients"
 #: src/modules/settings/data-model/graph-overview/components/SettingsDataModelOverviewObject.tsx
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
 msgstr "{countNonRelation, plural, one {# field} other {# fields}}"
+
+#. js-lingui-id: 3-for0
+#: src/modules/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue.ts
+msgid "{countryCount, plural, one {# country} other {# countries}}"
+msgstr "{countryCount, plural, one {# country} other {# countries}}"
 
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
@@ -956,6 +1001,12 @@ msgstr "{fieldCount} fields on {recordLabel}"
 msgid "{fieldLabel} · Visibility"
 msgstr "{fieldLabel} · Visibility"
 
+#. js-lingui-id: Q6lSje
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+#: src/modules/views/components/ViewPresetFilterChip.tsx
+msgid "{fieldLabel} filter"
+msgstr "{fieldLabel} filter"
+
 #. js-lingui-id: _9_Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "{fileName} upload rejected"
@@ -985,6 +1036,11 @@ msgstr "{formattedFailedRunCount} of {formattedRunCount} runs failed"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 msgid "{formattedPercentage}% used, {formattedConversationSize} of {formattedContextWindow} tokens"
 msgstr "{formattedPercentage}% used, {formattedConversationSize} of {formattedContextWindow} tokens"
+
+#. js-lingui-id: y7P12e
+#: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
+msgid "{freeQuantity} free"
+msgstr "{freeQuantity} free"
 
 #. js-lingui-id: d3NhPx
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -1021,6 +1077,11 @@ msgstr "{goalCredits, plural, one {free credit} other {free credits}}"
 msgid "{grantedCreditsDisplay} credits"
 msgstr "{grantedCreditsDisplay} credits"
 
+#. js-lingui-id: u-xxEO
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
+msgstr "{grantedPermissionFlagCount} of {permissionFlagCount}"
+
 #. js-lingui-id: LB2Hw6
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
 msgid "{headersCount} headers received"
@@ -1055,6 +1116,26 @@ msgstr "{hours}h {minutes}m"
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
 msgid "{importContactsCallRecordingHours, plural, one {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hour of call recording.} other {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hours of call recording.}}"
 msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hour of call recording.} other {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hours of call recording.}}"
+
+#. js-lingui-id: s3BMNJ
+#: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
+msgid "{includedInPlanQuantity} included in your plan"
+msgstr "{includedInPlanQuantity} included in your plan"
+
+#. js-lingui-id: Vbiz5V
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
+msgstr "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
+
+#. js-lingui-id: XGE6Zp
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
+msgstr "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
+
+#. js-lingui-id: 4Skn8g
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
+msgstr "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
 
 #. js-lingui-id: m-qcrh
 #. placeholder {0}: formatNumber(installCount)
@@ -1123,6 +1204,22 @@ msgstr "{label} (Auto)"
 msgid "{label} (deprecated)"
 msgstr "{label} (deprecated)"
 
+#. js-lingui-id: 6cIOfZ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "{label} filter"
+msgstr "{label} filter"
+
+#. js-lingui-id: SJ7pLq
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{label} sort"
+msgstr "{label} sort"
+
+#. js-lingui-id: PhDePs
+#: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
+msgid "{label} value"
+msgstr "{label} value"
+
 #. js-lingui-id: q8vaHD
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionsListItem.tsx
 msgid "{label}, {statusLabel}"
@@ -1179,6 +1276,11 @@ msgstr "{morphRelationCount, plural, one {# Object} other {# Objects}}"
 msgid "{morphRelationCount} Objects"
 msgstr "{morphRelationCount} Objects"
 
+#. js-lingui-id: pwRIXt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "{name} also asks to"
+msgstr "{name} also asks to"
+
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} will be able to"
@@ -1203,6 +1305,16 @@ msgstr "{num, selectordinal, one {{num}st} two {{num}nd} few {{num}rd} other {{n
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 msgid "{numberOfSelectedItems} workspace members"
 msgstr "{numberOfSelectedItems} workspace members"
+
+#. js-lingui-id: yHQk-Z
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "{objectLabel} form"
+msgstr "{objectLabel} form"
+
+#. js-lingui-id: 88E0bb
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "{objectLabel} page"
+msgstr "{objectLabel} page"
 
 #. js-lingui-id: luWGLQ
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
@@ -1278,6 +1390,21 @@ msgstr "{positionLabel} record holds priority"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
 msgstr "{prefilledCount} of {fieldCount} fields prefilled"
+
+#. js-lingui-id: _dqTlP
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, first {freeQuantity} free"
+msgstr "{priceLabel}, first {freeQuantity} free"
+
+#. js-lingui-id: E48Rs1
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, included in your plan"
+msgstr "{priceLabel}, included in your plan"
+
+#. js-lingui-id: NOJJ2Z
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{propertyLabel}, {directionLabel}"
+msgstr "{propertyLabel}, {directionLabel}"
 
 #. js-lingui-id: LA2w8d
 #: src/modules/settings/applications/components/SettingsApplicationConnectionProviderSection.tsx
@@ -1400,6 +1527,11 @@ msgstr "{ruleOperationsLabel} when {ruleLabel}"
 #: src/modules/object-core/agents/components/CoreAgentRunConversation.tsx
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, one {# turn} other {# turns}}"
+
+#. js-lingui-id: 1dBEjB
+#: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
+msgid "{scheduledPlanLabel} (new)"
+msgstr "{scheduledPlanLabel} (new)"
 
 #. js-lingui-id: yHihjH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -1540,6 +1672,11 @@ msgstr "{toolCount, plural, one {# tool} other {# tools}}"
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldsSettings.tsx
 msgid "{totalFieldsCount} visible fields"
 msgstr "{totalFieldsCount} visible fields"
+
+#. js-lingui-id: OW811U
+#: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
+msgid "{totalLabel}, included in your plan"
+msgstr "{totalLabel}, included in your plan"
 
 #. js-lingui-id: sQlMlH
 #: src/utils/format/formatRoundedDuration.ts
@@ -1704,6 +1841,16 @@ msgstr "≈ 10,000 workflow steps"
 msgid "≈ 100 AI tasks/week"
 msgstr "≈ 100 AI tasks/week"
 
+#. js-lingui-id: VIKLFF
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "≈ 20,000 workflow steps"
+msgstr "≈ 20,000 workflow steps"
+
+#. js-lingui-id: 7djVDS
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+msgid "≈ 200 AI tasks/week"
+msgstr "≈ 200 AI tasks/week"
+
 #. js-lingui-id: qjBGD6
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "≈ 40,000 workflow steps"
@@ -1760,6 +1907,11 @@ msgstr "${priceDisplay} per user/year"
 msgid "$1 per credit, from $20/month"
 msgstr "$1 per credit, from $20/month"
 
+#. js-lingui-id: xI1JuW
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "$7/account/month"
+msgstr "$7/account/month"
+
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
@@ -1780,6 +1932,11 @@ msgstr "1 credit is enough for one of these on average"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 credit/user/month"
 msgstr "1 credit/user/month"
+
+#. js-lingui-id: 1u3nEe
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "1 free account/user"
+msgstr "1 free account/user"
 
 #. js-lingui-id: 4pzLrc
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationItemTableRow.tsx
@@ -1816,6 +1973,11 @@ msgstr "1 year"
 msgid "1. Email"
 msgstr "1. Email"
 
+#. js-lingui-id: gk85TS
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "10 free hours/user/month"
+msgstr "10 free hours/user/month"
+
 #. js-lingui-id: 6WQdu8
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "100 per minute"
@@ -1836,8 +1998,13 @@ msgstr "15 days"
 msgid "2 Columns"
 msgstr "2 Columns"
 
-#. js-lingui-id: Ur5nZV
+#. js-lingui-id: zuUNV3
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "2 credits/user/month"
+msgstr "2 credits/user/month"
+
+#. js-lingui-id: Ur5nZV
+#: src/modules/settings/billing/constants/SettingsBillingShortLogRetentionText.ts
 msgid "2 hours"
 msgstr "2 hours"
 
@@ -1845,6 +2012,11 @@ msgstr "2 hours"
 #: src/modules/settings/developers/constants/ExpirationDates.ts
 msgid "2 years"
 msgstr "2 years"
+
+#. js-lingui-id: 59E88f
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "20 free hours/user/month"
+msgstr "20 free hours/user/month"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -1927,6 +2099,11 @@ msgstr "A draft already exists"
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionRestoreButton.tsx
 msgid "A draft already exists for this workflow. Are you sure you want to erase it?"
 msgstr "A draft already exists for this workflow. Are you sure you want to erase it?"
+
+#. js-lingui-id: U3OpEP
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "a field"
+msgstr "a field"
 
 #. js-lingui-id: xk6SkO
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
@@ -2099,7 +2276,9 @@ msgstr "Accepted and signed DPAs for this workspace, with their template version
 
 #. js-lingui-id: LuXP9q
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 msgid "Access"
 msgstr "Access"
@@ -2230,11 +2409,17 @@ msgstr "Action to approve"
 #. js-lingui-id: 7L01XJ
 #: src/modules/command-menu-item/components/CommandMenuDropdownAtCursor.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/create-related-record/components/SidePanelCreateRelatedRecordPage.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Actions"
 msgstr "Actions"
+
+#. js-lingui-id: ZDUQB7
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Actions built into Twenty"
+msgstr "Actions built into Twenty"
 
 #. js-lingui-id: ecdYx-
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -2755,16 +2940,16 @@ msgstr "Add object"
 msgid "Add objects, views or links to this tab."
 msgstr "Add objects, views or links to this tab."
 
+#. js-lingui-id: 2zjlN9
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Add operation"
+msgstr "Add operation"
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
 msgstr "Add option"
-
-#. js-lingui-id: M067Bn
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Add or remove users"
-msgstr "Add or remove users"
 
 #. js-lingui-id: 7YdkgZ
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
@@ -2802,6 +2987,11 @@ msgstr "Add permission"
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
 msgid "Add Phone"
 msgstr "Add Phone"
+
+#. js-lingui-id: LrQp6h
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Add price"
+msgstr "Add price"
 
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -2971,6 +3161,7 @@ msgid "Add URI"
 msgstr "Add URI"
 
 #. js-lingui-id: q9e2Bs
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "Add view"
 msgstr "Add view"
@@ -3361,7 +3552,6 @@ msgstr "Aggregates related records, so it is always updated in the background"
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "AI"
@@ -3442,11 +3632,6 @@ msgstr "AI is paused"
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "AI matches your columns to fields, even renamed ones."
-
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "AI on settings forms"
 
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
@@ -3598,7 +3783,7 @@ msgid "All {objectLabelPlural}"
 msgstr "All {objectLabelPlural}"
 
 #. js-lingui-id: cF7bEt
-#: src/modules/inbox/components/InboxSelectionPane.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All actions"
 msgstr "All actions"
 
@@ -3626,6 +3811,12 @@ msgstr "All application registrations across the platform, including orphaned ma
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All applications"
 msgstr "All applications"
+
+#. js-lingui-id: 01-9hA
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
+msgid "All apps"
+msgstr "All apps"
 
 #. js-lingui-id: QWgUv2
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
@@ -3740,6 +3931,11 @@ msgstr "All Objects"
 msgid "All operations"
 msgstr "All operations"
 
+#. js-lingui-id: hiSiTl
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "All permissions"
+msgstr "All permissions"
+
 #. js-lingui-id: gqXMNe
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "All reasons"
@@ -3766,6 +3962,11 @@ msgstr "All roles"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
 msgid "All settings"
 msgstr "All settings"
+
+#. js-lingui-id: NihFdJ
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "All settings pages"
+msgstr "All settings pages"
 
 #. js-lingui-id: shNsiv
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
@@ -3808,6 +4009,8 @@ msgid "All users"
 msgstr "All users"
 
 #. js-lingui-id: OkVTu6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/views/all-views/components/ViewPillBar.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 msgid "All views"
 msgstr "All views"
@@ -3827,6 +4030,11 @@ msgstr "All workspace members already have this role"
 msgid "All workspaces"
 msgstr "All workspaces"
 
+#. js-lingui-id: y0n8gR
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "All, including later ones"
+msgstr "All, including later ones"
+
 #. js-lingui-id: h7peZQ
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow"
@@ -3842,11 +4050,6 @@ msgstr "Allow {settingsEntryLabel} in macOS settings"
 msgid "Allow {settingsEntryLabel} in Windows settings"
 msgstr "Allow {settingsEntryLabel} in Windows settings"
 
-#. js-lingui-id: 2M5OF-
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow downloading files and attachments"
-msgstr "Allow downloading files and attachments"
-
 #. js-lingui-id: VwwcyO
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -3858,20 +4061,10 @@ msgstr "Allow editing"
 msgid "Allow email & password login for SSO bypass users."
 msgstr "Allow email & password login for SSO bypass users."
 
-#. js-lingui-id: -XmkDf
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow exporting data to CSV files"
-msgstr "Allow exporting data to CSV files"
-
 #. js-lingui-id: q_pgyN
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Allow Google-based login for users with SSO bypass permissions."
 msgstr "Allow Google-based login for users with SSO bypass permissions."
-
-#. js-lingui-id: gCnKdT
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow importing data from CSV files"
-msgstr "Allow importing data from CSV files"
 
 #. js-lingui-id: GMx1K0
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
@@ -3928,11 +4121,6 @@ msgstr "Allow this browser to show push notifications"
 msgid "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
 msgstr "Allow this preview to read workspace metadata, such as field names and options? The component can send that data to external services."
 
-#. js-lingui-id: JBjv4v
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Allow uploading files and attachments"
-msgstr "Allow uploading files and attachments"
-
 #. js-lingui-id: vHeVg5
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
 msgid "Allow users to sign in with an email and password."
@@ -3973,6 +4161,11 @@ msgstr "Already in this section"
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
 msgstr "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
+
+#. js-lingui-id: cr-uNJ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "Also uses credits from your workspace"
+msgstr "Also uses credits from your workspace"
 
 #. js-lingui-id: u_DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -4017,8 +4210,10 @@ msgstr "Amber"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Amount"
 msgstr "Amount"
 
@@ -4172,6 +4367,7 @@ msgstr "Answers"
 
 #. js-lingui-id: lu2qW5
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
 msgid "Any"
 msgstr "Any"
 
@@ -4333,7 +4529,6 @@ msgstr "app"
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -4520,10 +4715,16 @@ msgid "Approval review"
 msgstr "Approval review"
 
 #. js-lingui-id: Z7ZXbT
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Approve"
 msgstr "Approve"
+
+#. js-lingui-id: 2v4EPI
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Approve {name} permissions"
+msgstr "Approve {name} permissions"
 
 #. js-lingui-id: IkcmiN
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
@@ -4591,12 +4792,21 @@ msgstr "apps"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsApplicationList.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
 msgid "Apps"
 msgstr "Apps"
+
+#. js-lingui-id: 0q52gw
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+msgid "Apps installed in this workspace"
+msgstr "Apps installed in this workspace"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -4830,7 +5040,6 @@ msgstr "Ask a workspace admin to add a sender."
 #. js-lingui-id: xWEvuo
 #: src/modules/command-menu-item/display/components/CommandMenuAskAiFallbackItem.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/side-panel/components/SidePanelAskAiInfo.tsx
 #: src/modules/side-panel/hooks/useOpenAskAiPageInSidePanel.ts
 msgid "Ask AI"
@@ -4921,11 +5130,6 @@ msgstr "Assignable to API Keys"
 msgid "Assignable to Workspace Members"
 msgstr "Assignable to Workspace Members"
 
-#. js-lingui-id: lXGdbb
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
-msgid "Assigned"
-msgstr "Assigned"
-
 #. js-lingui-id: 7qh2Hx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "Assigned {roleTargetDisplayName}"
@@ -4935,11 +5139,6 @@ msgstr "Assigned {roleTargetDisplayName}"
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
 msgid "Assigned to"
 msgstr "Assigned to"
-
-#. js-lingui-id: iU3XRS
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
-msgid "Assigned to me"
-msgstr "Assigned to me"
 
 #. js-lingui-id: 7RNUhk
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
@@ -5346,12 +5545,24 @@ msgstr "Available times"
 
 #. js-lingui-id: kfcRb0
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
+#: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon.tsx
 #: src/modules/ui/field/display/utils/getAvatarButtonRender.tsx
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Avatar"
 msgstr "Avatar"
+
+#. js-lingui-id: bfblF5
+#: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
+msgctxt "Field type"
+msgid "Avatar"
+msgstr "Avatar"
+
+#. js-lingui-id: JC0nnT
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "Avatar type"
+msgstr "Avatar type"
 
 #. js-lingui-id: 3uQmjD
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationLabel.ts
@@ -5415,11 +5626,6 @@ msgstr "Back to customization"
 msgid "Back to dashboard filters"
 msgstr "Back to dashboard filters"
 
-#. js-lingui-id: dGEega
-#: src/pages/inbox/InboxPage.tsx
-msgid "Back to inbox"
-msgstr "Back to inbox"
-
 #. js-lingui-id: 5CWqLx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 msgid "Back to operations"
@@ -5442,6 +5648,16 @@ msgstr "background"
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailPageThemeFields.ts
 msgid "Background"
 msgstr "Background"
+
+#. js-lingui-id: MLZyiY
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "Background color"
+msgstr "Background color"
+
+#. js-lingui-id: k1bLf-
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Background Color"
+msgstr "Background Color"
 
 #. js-lingui-id: Hv_jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
@@ -5567,6 +5783,11 @@ msgstr "between the {startOrdinal} and {endOrdinal} of the month"
 msgid "Bill credits to your workspace"
 msgstr "Bill credits to your workspace"
 
+#. js-lingui-id: jDj7ps
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill nothing extra: the {price} price is included in your plan"
+msgstr "Bill nothing extra: the {price} price is included in your plan"
+
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price}"
@@ -5577,21 +5798,36 @@ msgstr "Bill your workspace {price}"
 msgid "Bill your workspace {price} per account"
 msgstr "Bill your workspace {price} per account"
 
+#. js-lingui-id: Fhs3lW
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per account, first {freeQuantity} free"
+msgstr "Bill your workspace {price} per account, first {freeQuantity} free"
+
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member"
 msgstr "Bill your workspace {price} per member"
+
+#. js-lingui-id: 0CJ367
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per member, first {freeQuantity} free"
+msgstr "Bill your workspace {price} per member, first {freeQuantity} free"
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
 msgid "Billed monthly"
 msgstr "Billed monthly"
 
+#. js-lingui-id: LvsN4a
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Billed per"
+msgstr "Billed per"
+
 #. js-lingui-id: R-w_Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/billing/components/SettingsBillingTabBar.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Billing"
 msgstr "Billing"
@@ -5774,8 +6010,10 @@ msgid "Breaches"
 msgstr "Breaches"
 
 #. js-lingui-id: iu7tUI
+#: src/modules/object-record/record-show/components/SecondPaneRecordBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
+#: src/modules/views/single-view/components/SingleViewPageBreadcrumb.tsx
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
@@ -5871,6 +6109,11 @@ msgstr "Built-in models from this provider. Toggle to enable or disable."
 msgid "Built-in providers activated by API key. Click to manage models."
 msgstr "Built-in providers activated by API key. Click to manage models."
 
+#. js-lingui-id: 2Wc3sr
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Built-in settings pages and actions"
+msgstr "Built-in settings pages and actions"
+
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
 msgid "Bulk"
@@ -5913,6 +6156,12 @@ msgstr "Bundled with {applicationName}"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 msgid "Burst"
 msgstr "Burst"
+
+#. js-lingui-id: 9L4esT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Busy"
+msgstr "Busy"
 
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -6118,15 +6367,31 @@ msgstr "Calendar View"
 msgid "Calendar widget"
 msgstr "Calendar widget"
 
+#. js-lingui-id: 6nJheT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Call"
+msgstr "Call"
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
 msgstr "Call ID"
 
+#. js-lingui-id: 1JMm_F
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Call not found"
+msgstr "Call not found"
+
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
 msgid "Call recorder"
 msgstr "Call recorder"
+
+#. js-lingui-id: ZChgvl
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Call Recorder"
+msgstr "Call Recorder"
 
 #. js-lingui-id: wYLT8I
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -6207,6 +6472,11 @@ msgstr "Campaign Test Send"
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts
 msgid "Campaign unscheduled and back in your drafts"
 msgstr "Campaign unscheduled and back in your drafts"
+
+#. js-lingui-id: TTWSSc
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Can use {applicationName}"
+msgstr "Can use {applicationName}"
 
 #. js-lingui-id: AnhtKd
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
@@ -6489,6 +6759,8 @@ msgid "Categories"
 msgstr "Categories"
 
 #. js-lingui-id: K7tIrx
+#: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormPhoneFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
 msgid "Category"
@@ -6527,11 +6799,6 @@ msgstr "Cc/Bcc"
 msgid "Cell controls"
 msgstr "Cell controls"
 
-#. js-lingui-id: o-XJ9D
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-msgid "Change"
-msgstr "Change"
-
 #. js-lingui-id: IkcqlE
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Change {name} setting"
@@ -6539,6 +6806,7 @@ msgstr "Change {name} setting"
 
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
+#: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
 msgid "Change avatar"
 msgstr "Change avatar"
 
@@ -6721,11 +6989,6 @@ msgstr "Chat Sessions"
 #: src/modules/ai-chat/instance/utils/openAiChatThreadStream.ts
 msgid "Chat stopped: no more available credits."
 msgstr "Chat stopped: no more available credits."
-
-#. js-lingui-id: UxeiNP
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Chat with AI agents and use AI features"
-msgstr "Chat with AI agents and use AI features"
 
 #. js-lingui-id: yOaaWk
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -6917,6 +7180,11 @@ msgstr "Choose an access level available to all selected recipients."
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Choose an available calendar that can send invitations."
 msgstr "Choose an available calendar that can send invitations."
+
+#. js-lingui-id: aZEi1O
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
+msgid "Choose an icon"
+msgstr "Choose an icon"
 
 #. js-lingui-id: 4yF6C2
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -7166,7 +7434,6 @@ msgid "Clear search, go back, or close"
 msgstr "Clear search, go back, or close"
 
 #. js-lingui-id: FBIuPX
-#: src/modules/inbox/components/InboxSelectionPane.tsx
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
 msgid "Clear selection"
 msgstr "Clear selection"
@@ -7292,12 +7559,6 @@ msgstr "Clipboard requires a secure connection (HTTPS). Please access this app o
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -7310,7 +7571,6 @@ msgstr "Clipboard requires a secure connection (HTTPS). Please access this app o
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormFieldSettings.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownSteps.tsx
-#: src/pages/inbox/InboxPage.tsx
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Close"
 msgstr "Close"
@@ -7361,7 +7621,7 @@ msgid "Close side panel"
 msgstr "Close side panel"
 
 #. js-lingui-id: DywiB6
-#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 msgid "Close split view"
 msgstr "Close split view"
 
@@ -7428,11 +7688,6 @@ msgstr "Code Editor"
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
 msgid "Code Execution"
 msgstr "Code Execution"
-
-#. js-lingui-id: T9qjpu
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Code Interpreter"
-msgstr "Code Interpreter"
 
 #. js-lingui-id: IxHJmF
 #. placeholder {0}: beautifyExactDateTime(pendingRecoveryCodeExpiresAt)
@@ -7590,6 +7845,11 @@ msgstr "Command Icon"
 #: src/modules/side-panel/hooks/useSidePanelMenu.ts
 msgid "Command Menu"
 msgstr "Command Menu"
+
+#. js-lingui-id: VWvane
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Command menu · {location}"
+msgstr "Command menu · {location}"
 
 #. js-lingui-id: rCuQyC
 #. placeholder {0}: formatShortcut({ shortcut: ['Mod', 'K'] })
@@ -7816,6 +8076,7 @@ msgid "Computed on read, so it has no stored value to index"
 msgstr "Computed on read, so it has no stored value to index"
 
 #. js-lingui-id: wpT1VN
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx
 #: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
@@ -7834,6 +8095,7 @@ msgstr "Conditional availability"
 
 #. js-lingui-id: 0CuAor
 #: src/modules/object-core/filters/components/CoreObjectFiltersBuilder.tsx
+#: src/modules/object-record/record-filter/components/RecordFilterChipOperandMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartFiltersSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFilters.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterBuilder.tsx
@@ -8208,6 +8470,11 @@ msgstr "Connect your own {0} account for this server to use on your behalf."
 msgid "Connected"
 msgstr "Connected"
 
+#. js-lingui-id: o-a0y2
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
+msgid "Connected account"
+msgstr "Connected account"
+
 #. js-lingui-id: YGP_lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
 msgid "Connected apps"
@@ -8294,9 +8561,13 @@ msgstr "Contact your admin to continue using Workflow or AI features."
 msgid "container"
 msgstr "container"
 
+#. js-lingui-id: V3hvHK
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "contains"
+msgstr "contains"
+
 #. js-lingui-id: _5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
-#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 msgid "Contains"
 msgstr "Contains"
 
@@ -8424,7 +8695,6 @@ msgstr "Control which types of entities this role can be assigned to"
 #. js-lingui-id: YyNOE7
 #: src/modules/activities/emails/utils/getTimelineThreadLabel.ts
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
-#: src/modules/inbox/components/InboxConversationPane.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Conversation"
@@ -8440,30 +8710,15 @@ msgstr "Conversation ID"
 msgid "Conversation key"
 msgstr "Conversation key"
 
-#. js-lingui-id: 9xGqrK
-#: src/modules/inbox/components/InboxPageListPane.tsx
-msgid "Conversation list"
-msgstr "Conversation list"
-
 #. js-lingui-id: 5RinAt
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Conversation title"
 msgstr "Conversation title"
 
-#. js-lingui-id: gM204O
-#: src/modules/inbox/components/InboxPageListPane.tsx
-msgid "Conversations in this channel will appear here."
-msgstr "Conversations in this channel will appear here."
-
 #. js-lingui-id: 5dVEtZ
 #: src/modules/page-layout/widgets/chat-threads/components/ChatThreadsCardContent.tsx
 msgid "Conversations linked to this record will appear here."
 msgstr "Conversations linked to this record will appear here."
-
-#. js-lingui-id: LMvWS1
-#: src/modules/inbox/components/InboxPageListPane.tsx
-msgid "Conversations you can open will appear here."
-msgstr "Conversations you can open will appear here."
 
 #. js-lingui-id: HRGl1X
 #: src/modules/settings/members/components/MemberNameFields.tsx
@@ -8477,6 +8732,7 @@ msgid "Cookie"
 msgstr "Cookie"
 
 #. js-lingui-id: XQVCXB
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copied as JSON"
 msgstr "Copied as JSON"
@@ -8506,6 +8762,7 @@ msgid "Copy"
 msgstr "Copy"
 
 #. js-lingui-id: Qv14oC
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "Copy as JSON"
@@ -9117,11 +9374,6 @@ msgstr "Create an all-day event"
 msgid "Create an application"
 msgstr "Create an application"
 
-#. js-lingui-id: 8ZjIgO
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Create and configure AI agents"
-msgstr "Create and configure AI agents"
-
 #. js-lingui-id: vgdzLf
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 msgid "Create another"
@@ -9138,7 +9390,6 @@ msgid "Create calendar event"
 msgstr "Create calendar event"
 
 #. js-lingui-id: fbe2ik
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/CreateCalendarEventAction.ts
 msgid "Create Calendar Event"
 msgstr "Create Calendar Event"
@@ -9147,11 +9398,6 @@ msgstr "Create Calendar Event"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Create calendar events"
 msgstr "Create calendar events"
-
-#. js-lingui-id: fQj_UU
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Create calendar events via connected accounts"
-msgstr "Create calendar events via connected accounts"
 
 #. js-lingui-id: 4-EmHM
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
@@ -9270,11 +9516,6 @@ msgstr "Create Workspace"
 msgid "Create your workspace"
 msgstr "Create your workspace"
 
-#. js-lingui-id: OHF273
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Create, edit, and delete workspace views"
-msgstr "Create, edit, and delete workspace views"
-
 #. js-lingui-id: d-F6q9
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -9286,11 +9527,6 @@ msgstr "Create, edit, and delete workspace views"
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Created"
 msgstr "Created"
-
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr "Created {beautifiedCreatedAt}"
 
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -9429,6 +9665,7 @@ msgstr "credits"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentCreditsPerDayChart.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -9472,6 +9709,11 @@ msgstr "credits available (including {extraCreditsDisplay} on top of your plan)"
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "credits available during the trial period"
 msgstr "credits available during the trial period"
+
+#. js-lingui-id: angJdQ
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
+msgstr "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
 
 #. js-lingui-id: nbyiz_
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
@@ -9607,6 +9849,11 @@ msgstr "Current"
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
 msgid "Current date"
 msgstr "Current date"
+
+#. js-lingui-id: aQm4W7
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Current image"
+msgstr "Current image"
 
 #. js-lingui-id: e-awVn
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
@@ -9818,7 +10065,7 @@ msgid "Custom views"
 msgstr "Custom views"
 
 #. js-lingui-id: T8n_Qf
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 msgid "Custom, up to 3 years"
 msgstr "Custom, up to 3 years"
 
@@ -9875,6 +10122,11 @@ msgstr "Customize field settings"
 msgid "Customize fields"
 msgstr "Customize fields"
 
+#. js-lingui-id: faqkHL
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Customize filter"
+msgstr "Customize filter"
+
 #. js-lingui-id: s60PUr
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 msgid "Customize how your record page looks."
@@ -9894,11 +10146,6 @@ msgstr "Customize layout"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Customize page layouts"
 msgstr "Customize page layouts"
-
-#. js-lingui-id: NSv0tC
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Customize page layouts and UI structure"
-msgstr "Customize page layouts and UI structure"
 
 #. js-lingui-id: LMX-xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -9967,6 +10214,7 @@ msgid "Daily, kept 30 days"
 msgstr "Daily, kept 30 days"
 
 #. js-lingui-id: Zz6Cxn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
@@ -10074,11 +10322,6 @@ msgstr "Data Labels"
 #: src/modules/settings/data-model/constants/SettingsDataModelPage.ts
 msgid "Data model"
 msgstr "Data model"
-
-#. js-lingui-id: 4BuYDo
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Data Model"
-msgstr "Data Model"
 
 #. js-lingui-id: zAfYtx
 #: src/utils/title-utils.ts
@@ -10327,6 +10570,7 @@ msgstr "Decrease value"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 #: src/modules/ai/components/AiModelPinSelect.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
@@ -10344,6 +10588,11 @@ msgstr "Default Country"
 #: src/modules/settings/data-model/fields/forms/phones/constants/SettingsPhonesFieldFormDefinition.ts
 msgid "Default Country Code"
 msgstr "Default Country Code"
+
+#. js-lingui-id: H9MrHy
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+msgid "Default for every app without its own setting, with all its permissions"
+msgstr "Default for every app without its own setting, with all its permissions"
 
 #. js-lingui-id: Zrez13
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -10366,6 +10615,13 @@ msgstr "Default role"
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Default Role"
 msgstr "Default Role"
+
+#. js-lingui-id: TlEEts
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
+msgid "Default value"
+msgstr "Default value"
 
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition.ts
@@ -10397,11 +10653,6 @@ msgstr "Define the name and description of your object"
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "Define the name and instructions for this skill"
 msgstr "Define the name and instructions for this skill"
-
-#. js-lingui-id: Ntu10D
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Define user roles and access levels"
-msgstr "Define user roles and access levels"
 
 #. js-lingui-id: ErLA3E
 #: src/pages/settings/ai/SettingsToolDetail.tsx
@@ -10455,6 +10706,7 @@ msgstr "delete"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminDeleteJobsConfirmationModal.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -10718,6 +10970,11 @@ msgstr "Delete option"
 msgid "Delete or transfer this app registration"
 msgstr "Delete or transfer this app registration"
 
+#. js-lingui-id: SCB5ix
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete price"
+msgstr "Delete price"
+
 #. js-lingui-id: LUsa0_
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
 msgid "Delete Record"
@@ -10787,6 +11044,11 @@ msgstr "Delete this integration"
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 msgid "Delete this limit?"
 msgstr "Delete this limit?"
+
+#. js-lingui-id: yfPdsb
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete this price"
+msgstr "Delete this price"
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -10934,6 +11196,11 @@ msgstr "Deny"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
 msgstr "Deny access"
+
+#. js-lingui-id: 3M3FGt
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Depends on this role and {otherTests}"
+msgstr "Depends on this role and {otherTests}"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -11106,7 +11373,6 @@ msgstr "Developer"
 #. js-lingui-id: n-SX4g
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/developers/playground/SettingsGraphQLPlayground.tsx
 #: src/pages/settings/developers/playground/SettingsRestPlayground.tsx
 msgid "Developers"
@@ -11407,6 +11673,11 @@ msgstr "Documentation"
 msgid "Does not repeat"
 msgstr "Does not repeat"
 
+#. js-lingui-id: 1JWTz1
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "doesn't contain"
+msgstr "doesn't contain"
+
 #. js-lingui-id: U9q4zF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Doesn't contain"
@@ -11467,9 +11738,6 @@ msgstr "Don't import events marked as private"
 
 #. js-lingui-id: DPfwMq
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordChangeFormEditor.tsx
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-#: src/modules/inbox/constants/InboxChannelNavigationItems.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupRenameInput.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -11554,11 +11822,6 @@ msgstr "Download File"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Download files"
 msgstr "Download files"
-
-#. js-lingui-id: IDPv1P
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Download Files"
-msgstr "Download Files"
 
 #. js-lingui-id: BU-6gf
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -11883,11 +12146,6 @@ msgstr "Edit all records"
 msgid "Edit column"
 msgstr "Edit column"
 
-#. js-lingui-id: DMIYL8
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Edit data structure and fields"
-msgstr "Edit data structure and fields"
-
 #. js-lingui-id: ZwR0Vd
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
 msgid "Edit each side"
@@ -11963,11 +12221,6 @@ msgstr "Edit matching {objectLabelPlural}"
 msgid "Edit message"
 msgstr "Edit message"
 
-#. js-lingui-id: IaSCqp
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Edit own profile information"
-msgstr "Edit own profile information"
-
 #. js-lingui-id: h2KoTu
 #: src/modules/settings/billing/components/SettingsBillingContent.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -11979,11 +12232,6 @@ msgstr "Edit payment method, see your invoices and more"
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "Edit pinned tab: {0}"
-
-#. js-lingui-id: QJQd1J
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Edit Profile"
-msgstr "Edit Profile"
 
 #. js-lingui-id: 49lAth
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -12371,6 +12619,12 @@ msgstr "Embedded website media access"
 msgid "Embedding this workspace"
 msgstr "Embedding this workspace"
 
+#. js-lingui-id: tKlWWY
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Emoji"
+msgstr "Emoji"
+
 #. js-lingui-id: eXoH4Q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 msgid "employees"
@@ -12443,11 +12697,6 @@ msgstr "Empty tab"
 #: src/modules/advanced-text-editor/extensions/toggle/createToggleNodeView.ts
 msgid "Empty toggle. Click to add a block."
 msgstr "Empty toggle. Click to add a block."
-
-#. js-lingui-id: q11Dk2
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Enable bypass options"
-msgstr "Enable bypass options"
 
 #. js-lingui-id: -EDob0
 #: src/modules/media-access/components/ManagedIframeSession.tsx
@@ -12692,6 +12941,11 @@ msgstr "Enter a valid URL"
 msgid "Enter a value to store in database"
 msgstr "Enter a value to store in database"
 
+#. js-lingui-id: wdpIHN
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
+msgid "Enter a whole number"
+msgstr "Enter a whole number"
+
 #. js-lingui-id: lU5cVU
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 msgid "Enter amount x 1 000 000 (e.g. $3.21 → 3210000)"
@@ -12738,7 +12992,7 @@ msgid "Enter CC emails, comma-separated"
 msgstr "Enter CC emails, comma-separated"
 
 #. js-lingui-id: FSFabs
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter date"
 msgstr "Enter date"
 
@@ -12805,7 +13059,7 @@ msgid "Enter Message-ID to reply to"
 msgstr "Enter Message-ID to reply to"
 
 #. js-lingui-id: 5L6L8T
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter number"
 msgstr "Enter number"
 
@@ -12909,7 +13163,7 @@ msgstr "Enter valid JSON."
 #. js-lingui-id: pubQie
 #: src/modules/object-core/filters/components/CoreObjectFilterValueInput.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterDropdownTextInput.tsx
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/ArrayFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormArrayFieldInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableDatabaseInput.tsx
@@ -12919,7 +13173,7 @@ msgid "Enter value"
 msgstr "Enter value"
 
 #. js-lingui-id: hY7Lb3
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter value for {fieldLabel}"
 msgstr "Enter value for {fieldLabel}"
 
@@ -12938,6 +13192,16 @@ msgstr "Enter your text"
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationOtpConfirmationDialog.tsx
 msgid "Enter your two-factor authentication code to confirm."
 msgstr "Enter your two-factor authentication code to confirm."
+
+#. js-lingui-id: GpB8YV
+#: src/modules/settings/billing/constants/BillingPlanLabels.ts
+msgid "Enterprise"
+msgstr "Enterprise"
+
+#. js-lingui-id: rmZVdg
+#: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
+msgid "Enterprise feature"
+msgstr "Enterprise feature"
 
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
@@ -13034,6 +13298,11 @@ msgstr "Error deleting app"
 msgid "Error deleting invitation"
 msgstr "Error deleting invitation"
 
+#. js-lingui-id: FsJTZF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error deleting price"
+msgstr "Error deleting price"
+
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error deleting SSO Identity Provider"
@@ -13048,6 +13317,11 @@ msgstr "Error editing SSO Identity Provider"
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
 msgid "Error loading calendar event"
 msgstr "Error loading calendar event"
+
+#. js-lingui-id: 5zcL7M
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Error loading call"
+msgstr "Error loading call"
 
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -13094,6 +13368,11 @@ msgstr "Error resetting variable"
 msgid "Error rotating client secret"
 msgstr "Error rotating client secret"
 
+#. js-lingui-id: wbaWJF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error saving price"
+msgstr "Error saving price"
+
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Error transferring the Organization key"
@@ -13103,6 +13382,11 @@ msgstr "Error transferring the Organization key"
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 msgid "Error uninstalling application."
 msgstr "Error uninstalling application."
+
+#. js-lingui-id: 6NQac3
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Error updating operation credits"
+msgstr "Error updating operation credits"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -13444,6 +13728,11 @@ msgstr "Everything you build directly in this workspace lives here. Every object
 "\n"
 "**Free**: no credits, no metering."
 
+#. js-lingui-id: YkRdXs
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Everywhere"
+msgstr "Everywhere"
+
 #. js-lingui-id: LG6l5T
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UserTableColumn.tsx
 msgid "ex: {firstDefinedValue}"
@@ -13678,11 +13967,6 @@ msgstr "Explain what this workflow does, step by step."
 msgid "Explore your data"
 msgstr "Explore your data"
 
-#. js-lingui-id: 2KAI4N
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Export CSV"
-msgstr "Export CSV"
-
 #. js-lingui-id: e2LsfZ
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Export CSV files"
@@ -13799,6 +14083,11 @@ msgstr "Failed"
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failed · 14d"
 msgstr "Failed · 14d"
+
+#. js-lingui-id: FFlA6N
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Failed call"
+msgstr "Failed call"
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -14401,8 +14690,12 @@ msgstr "Falls back"
 
 #. js-lingui-id: ocUvR-
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
+#: src/modules/object-record/object-filter-dropdown/hooks/useGetInitialFilterValue.ts
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings-form-ai/constants/SettingsFormAiBooleanField.ts
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
@@ -14787,11 +15080,6 @@ msgstr "Filter by object type"
 msgid "Filter by record ID"
 msgstr "Filter by record ID"
 
-#. js-lingui-id: _-U0Y_
-#: src/modules/inbox/components/InboxFilterDropdown.tsx
-msgid "Filter chats"
-msgstr "Filter chats"
-
 #. js-lingui-id: KGtrou
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessagesFilter.tsx
 msgid "Filter conversations"
@@ -14855,6 +15143,7 @@ msgid "Finding {objectLabel}"
 msgstr "Finding {objectLabel}"
 
 #. js-lingui-id: JmZ_-d
+#: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Finish"
 msgstr "Finish"
@@ -15193,6 +15482,11 @@ msgstr "Fourth"
 msgid "France"
 msgstr "France"
 
+#. js-lingui-id: UzfHZ-
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free connected accounts"
+msgstr "Free connected accounts"
+
 #. js-lingui-id: fQrBme
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPill.tsx
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -15209,10 +15503,20 @@ msgstr "Free credits earned"
 msgid "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
 msgstr "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
 
+#. js-lingui-id: 5DzVuv
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free members"
+msgstr "Free members"
+
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
 msgid "Free seats"
 msgstr "Free seats"
+
+#. js-lingui-id: 8MkKcD
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Free units"
+msgstr "Free units"
 
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -15243,6 +15547,11 @@ msgstr "From"
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "From {0}, you will be charged {priceLabel}."
 msgstr "From {0}, you will be charged {priceLabel}."
+
+#. js-lingui-id: w1dDYQ
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "From {applicationName}"
+msgstr "From {applicationName}"
 
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -15304,16 +15613,6 @@ msgstr "Full"
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
 msgid "Full access"
 msgstr "Full access"
-
-#. js-lingui-id: C4RwTo
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
-msgid "Full access to layout permissions"
-msgstr "Full access to layout permissions"
-
-#. js-lingui-id: a8PRjm
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
-msgid "Full access to logic permissions"
-msgstr "Full access to logic permissions"
 
 #. js-lingui-id: aerYcp
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
@@ -15525,6 +15824,11 @@ msgstr "German"
 #: src/modules/ai/constants/DataResidencyConfig.ts
 msgid "Germany"
 msgstr "Germany"
+
+#. js-lingui-id: 9dBggK
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Get all permissions of {applicationName}"
+msgstr "Get all permissions of {applicationName}"
 
 #. js-lingui-id: AWtGgd
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -16096,6 +16400,7 @@ msgstr "Hidden"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "Hidden fields"
 msgstr "Hidden fields"
 
@@ -16111,6 +16416,11 @@ msgstr "Hidden Fields"
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
 msgid "Hidden from email-domain discovery. Members and invitees still see it."
 msgstr "Hidden from email-domain discovery. Members and invitees still see it."
+
+#. js-lingui-id: bf1huJ
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Hidden from this role"
+msgstr "Hidden from this role"
 
 #. js-lingui-id: vLyv1R
 #: src/modules/object-record/record-group/hooks/useRecordGroupActions.ts
@@ -16179,11 +16489,6 @@ msgstr "Hide group {0}"
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableOptionsDropdownContent.tsx
 msgid "Hide hidden groups"
 msgstr "Hide hidden groups"
-
-#. js-lingui-id: L_mb70
-#: src/modules/inbox/components/InboxNewThreadListToggle.tsx
-msgid "Hide inbox"
-msgstr "Hide inbox"
 
 #. js-lingui-id: 2ouyMV
 #: src/modules/command-menu-item/edit/components/CommandMenuItemOptionsDropdown.tsx
@@ -16360,7 +16665,6 @@ msgid "HTTP request"
 msgstr "HTTP request"
 
 #. js-lingui-id: DvpBQM
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/HttpRequestAction.ts
 msgid "HTTP Request"
 msgstr "HTTP Request"
@@ -16442,6 +16746,7 @@ msgid "iCal UID"
 msgstr "iCal UID"
 
 #. js-lingui-id: wwu18a
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
@@ -16462,13 +16767,28 @@ msgstr "Icon and color"
 msgid "Icon and Name"
 msgstr "Icon and Name"
 
+#. js-lingui-id: ELJlha
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "Icon color"
+msgstr "Icon color"
+
+#. js-lingui-id: omcRJl
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Icon Color"
+msgstr "Icon Color"
+
+#. js-lingui-id: 2RilNB
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Icon Name"
+msgstr "Icon Name"
+
 #. js-lingui-id: PHl3wn
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Icon on destination"
 msgstr "Icon on destination"
 
 #. js-lingui-id: mcmuCe
-#: src/modules/ui/input/components/IconPicker.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Icons"
 msgstr "Icons"
 
@@ -16563,7 +16883,9 @@ msgstr "image"
 
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailImageInsertItem.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Image"
@@ -16622,7 +16944,6 @@ msgstr "imap.example.com"
 #. js-lingui-id: tSVr6t
 #: src/modules/settings/admin-panel/components/SettingsAdminUserWorkspaceActions.tsx
 #: src/modules/settings/members/components/MemberInfosTab.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Impersonate"
 msgstr "Impersonate"
@@ -16636,11 +16957,6 @@ msgstr "Impersonate users"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Impersonate workspace members"
 msgstr "Impersonate workspace members"
-
-#. js-lingui-id: n3ohBy
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Impersonate workspace users"
-msgstr "Impersonate workspace users"
 
 #. js-lingui-id: 1ZMDWV
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
@@ -16701,11 +17017,6 @@ msgstr "Import all emails"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Import contacts"
 msgstr "Import contacts"
-
-#. js-lingui-id: 2CeOI3
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Import CSV"
-msgstr "Import CSV"
 
 #. js-lingui-id: mz2YIm
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -16849,6 +17160,8 @@ msgid "Inactive Skill Options"
 msgstr "Inactive Skill Options"
 
 #. js-lingui-id: Gp4Yi6
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
+#: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
@@ -16864,6 +17177,11 @@ msgstr "Include emails where all participants share the same domain."
 msgid "Included"
 msgstr "Included"
 
+#. js-lingui-id: VK4voM
+#: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
+msgid "Included in your plan"
+msgstr "Included in your plan"
+
 #. js-lingui-id: 6FtcQl
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 msgid "Included per seat"
@@ -16872,8 +17190,29 @@ msgstr "Included per seat"
 #. js-lingui-id: 11h9eK
 #: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Includes"
 msgstr "Includes"
+
+#. js-lingui-id: P3i91M
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Including actions Twenty adds later"
+msgstr "Including actions Twenty adds later"
+
+#. js-lingui-id: cbRSoL
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Including pages Twenty adds later"
+msgstr "Including pages Twenty adds later"
+
+#. js-lingui-id: hpARqh
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Including permissions {applicationName} adds later"
+msgstr "Including permissions {applicationName} adds later"
+
+#. js-lingui-id: RLj2uV
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Incoming call"
+msgstr "Incoming call"
 
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -16927,6 +17266,12 @@ msgstr "Index created"
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Index deleted"
 msgstr "Index deleted"
+
+#. js-lingui-id: R8LmVW
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/utils/__tests__/isBillingPlanComparisonRowDisplayed.test.ts
+msgid "Index management"
+msgstr "Index management"
 
 #. js-lingui-id: pZ_USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -17083,7 +17428,6 @@ msgstr "Install {name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Install and manage workspace apps"
 msgstr "Install and manage workspace apps"
 
@@ -17230,6 +17574,12 @@ msgstr "Interval switching has been cancelled."
 msgid "Invalid 2FA information."
 msgstr "Invalid 2FA information."
 
+#. js-lingui-id: 5zbbOn
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
+msgid "Invalid amount"
+msgstr "Invalid amount"
+
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Invalid auth bypass provider"
@@ -17367,6 +17717,11 @@ msgstr "Invalid minute value \"{newMinute}\". Should be integer greater than 1"
 msgid "Invalid number"
 msgstr "Invalid number"
 
+#. js-lingui-id: qIcLQt
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
+msgid "Invalid operation name"
+msgstr "Invalid operation name"
+
 #. js-lingui-id: IPFW7P
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
 msgid "Invalid or expired code."
@@ -17482,11 +17837,21 @@ msgstr "Invoices"
 msgid "Iris"
 msgstr "Iris"
 
+#. js-lingui-id: e0sHua
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is"
+msgstr "is"
+
 #. js-lingui-id: W153SA
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is"
 msgstr "Is"
+
+#. js-lingui-id: EKHLgg
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is after or equal"
+msgstr "is after or equal"
 
 #. js-lingui-id: jI6-Q3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17498,25 +17863,50 @@ msgstr "Is after or equal"
 msgid "Is any of"
 msgstr "Is any of"
 
+#. js-lingui-id: c5G6RY
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is before"
+msgstr "is before"
+
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is before"
 msgstr "Is before"
+
+#. js-lingui-id: w69moh
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is between"
+msgstr "is between"
 
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is between"
 msgstr "Is between"
 
+#. js-lingui-id: 5YQ-ks
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is empty"
+msgstr "is empty"
+
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is empty"
 msgstr "Is empty"
 
+#. js-lingui-id: 8-pwcF
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in future"
+msgstr "is in future"
+
 #. js-lingui-id: glSyvW
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is in future"
 msgstr "Is in future"
+
+#. js-lingui-id: ZP475r
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in past"
+msgstr "is in past"
 
 #. js-lingui-id: F9Vw4E
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17527,6 +17917,11 @@ msgstr "Is in past"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 msgid "Is none of"
 msgstr "Is none of"
+
+#. js-lingui-id: kihN8_
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not"
+msgstr "is not"
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -17584,10 +17979,20 @@ msgstr "is not a valid URL"
 msgid "is not a valid UUID"
 msgstr "is not a valid UUID"
 
+#. js-lingui-id: Y6yeW3
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not empty"
+msgstr "is not empty"
+
 #. js-lingui-id: ldI7NO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is not empty"
 msgstr "Is not empty"
+
+#. js-lingui-id: fcAA4A
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not null"
+msgstr "is not null"
 
 #. js-lingui-id: HQFVAU
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17598,6 +18003,11 @@ msgstr "Is not null"
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is relative"
 msgstr "Is relative"
+
+#. js-lingui-id: 7YHIRC
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is today{timeZoneAbbreviationSuffix}"
+msgstr "is today{timeZoneAbbreviationSuffix}"
 
 #. js-lingui-id: 8vhfz7
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17896,6 +18306,7 @@ msgstr "Lab"
 
 #. js-lingui-id: 87a_t_
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerLabelField.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
@@ -17906,6 +18317,7 @@ msgstr "Lab"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsText.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Label"
@@ -17917,6 +18329,7 @@ msgid "Label is not transliterable"
 msgstr "Label is not transliterable"
 
 #. js-lingui-id: w8Rv8T
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -18273,7 +18686,6 @@ msgstr "layout"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/layout/constants/SettingsLayoutPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -18284,11 +18696,6 @@ msgstr "layout"
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 msgid "Layout"
 msgstr "Layout"
-
-#. js-lingui-id: MZiD3f
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Layout All Access"
-msgstr "Layout All Access"
 
 #. js-lingui-id: W4nIBb
 #: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
@@ -18306,15 +18713,10 @@ msgstr "Layout customization menu"
 msgid "Layout mode: {0}"
 msgstr "Layout mode: {0}"
 
-#. js-lingui-id: Yu6DEI
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Layout permissions"
-msgstr "Layout permissions"
-
-#. js-lingui-id: yU0QVO
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Layouts"
-msgstr "Layouts"
+#. js-lingui-id: cv-qkb
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
+msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
+msgstr "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
 
 #. js-lingui-id: Fy0GYm
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -18617,10 +19019,10 @@ msgstr "Limits"
 msgid "Limits could not be loaded."
 msgstr "Limits could not be loaded."
 
-#. js-lingui-id: iGG0MA
+#. js-lingui-id: ZqqV9c
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
-msgid "Limits on members, API keys and apps require the Organization plan."
-msgstr "Limits on members, API keys and apps require the Organization plan."
+msgid "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
+msgstr "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
 
 #. js-lingui-id: DXCDta
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -18728,6 +19130,11 @@ msgstr "linked a {objectLabel}"
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Linked records"
 msgstr "Linked records"
+
+#. js-lingui-id: ZAl4Is
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "LinkedIn messaging"
+msgstr "LinkedIn messaging"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -18872,6 +19279,16 @@ msgstr "Loading apps..."
 msgid "Loading behavior settings..."
 msgstr "Loading behavior settings..."
 
+#. js-lingui-id: xCmdPb
+#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton.tsx
+msgid "Loading calendar event"
+msgstr "Loading calendar event"
+
+#. js-lingui-id: pnsCfv
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCallSkeleton.tsx
+msgid "Loading call"
+msgstr "Loading call"
+
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
 msgid "Loading chats..."
@@ -18894,6 +19311,11 @@ msgstr "Loading csv ... "
 msgid "Loading document viewer..."
 msgstr "Loading document viewer..."
 
+#. js-lingui-id: t-k-0Q
+#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton.tsx
+msgid "Loading email"
+msgstr "Loading email"
+
 #. js-lingui-id: A6_Vxy
 #: src/modules/activities/emails/components/LinkEmailThreadsDropdown.tsx
 msgid "Loading email threads"
@@ -18906,6 +19328,7 @@ msgstr "Loading emails"
 
 #. js-lingui-id: lwb3JB
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Loading emojis"
 msgstr "Loading emojis"
 
@@ -18933,7 +19356,7 @@ msgstr "Loading more chats..."
 #: src/modules/activities/components/CustomResolverFetchMoreLoader.tsx
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerFetchMoreLoader.tsx
 #: src/modules/settings/event-logs/components/EventLogResultsTable.tsx
-#: src/modules/ui/input/components/IconPicker.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Loading more..."
 msgstr "Loading more..."
 
@@ -18984,14 +19407,12 @@ msgid "Loading your progress"
 msgstr "Loading your progress"
 
 #. js-lingui-id: Z3FXyt
-#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
-#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminVersionDisplay.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentEntityPickerDropdown.tsx
-#: src/modules/views/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/pages/settings/ai/components/SettingsAiBehaviorModeSelect.tsx
 msgid "Loading..."
 msgstr "Loading..."
@@ -19056,11 +19477,16 @@ msgid "Log out all other devices"
 msgstr "Log out all other devices"
 
 #. js-lingui-id: qakNlV
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Log retention"
 msgstr "Log retention"
+
+#. js-lingui-id: -wPzzT
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Log retention drops to {targetLogRetention} and older logs are deleted."
+msgstr "Log retention drops to {targetLogRetention} and older logs are deleted."
 
 #. js-lingui-id: ZQMmpY
 #: src/modules/log-console/components/LogConsole.tsx
@@ -19081,16 +19507,6 @@ msgstr "Logged out"
 #: src/modules/settings/profile/devices/components/SettingsProfileDevicesSection.tsx
 msgid "Logged out all other devices"
 msgstr "Logged out all other devices"
-
-#. js-lingui-id: wuCnq1
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
-msgid "Logic"
-msgstr "Logic"
-
-#. js-lingui-id: j6smJJ
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Logic All Access"
-msgstr "Logic All Access"
 
 #. js-lingui-id: sTlKkx
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -19115,11 +19531,6 @@ msgstr "Logic function runs across every install in this period"
 #: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Logic functions"
 msgstr "Logic functions"
-
-#. js-lingui-id: k2kPUY
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Logic permissions"
-msgstr "Logic permissions"
 
 #. js-lingui-id: z0t9bb
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
@@ -19233,11 +19644,6 @@ msgstr "Maintenance"
 msgid "Maintenance mode"
 msgstr "Maintenance mode"
 
-#. js-lingui-id: MOLprz
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Make HTTP requests to external APIs"
-msgstr "Make HTTP requests to external APIs"
-
 #. js-lingui-id: sOv4bh
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Make HTTP requests to external services"
@@ -19251,11 +19657,6 @@ msgstr "Make HTTP requests to external services"
 msgid "Manage"
 msgstr "Manage"
 
-#. js-lingui-id: oAmlXS
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage API keys, webhooks, and apps"
-msgstr "Manage API keys, webhooks, and apps"
-
 #. js-lingui-id: -nqVyF
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -19263,11 +19664,6 @@ msgstr "Manage API keys, webhooks, and apps"
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Manage billing"
 msgstr "Manage billing"
-
-#. js-lingui-id: IT5nsa
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage billing and subscriptions"
-msgstr "Manage billing and subscriptions"
 
 #. js-lingui-id: nvgUPq
 #: src/modules/settings/billing/constants/SettingsBillingPage.ts
@@ -19324,7 +19720,6 @@ msgstr "Manage objects, fields and relationships"
 
 #. js-lingui-id: hqozOj
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 msgid "Manage own app preferences and accounts"
 msgstr "Manage own app preferences and accounts"
 
@@ -19332,11 +19727,6 @@ msgstr "Manage own app preferences and accounts"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Manage roles and permissions"
 msgstr "Manage roles and permissions"
-
-#. js-lingui-id: eGGH1l
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Manage security policies"
-msgstr "Manage security policies"
 
 #. js-lingui-id: 36pD_j
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -19383,14 +19773,8 @@ msgstr "Manage unsubscribers, opt-out topics, and the page recipients see"
 msgid "Manage views"
 msgstr "Manage views"
 
-#. js-lingui-id: _berfj
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Manage Views"
-msgstr "Manage Views"
-
 #. js-lingui-id: fEqDWx
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Manage workflows"
 msgstr "Manage workflows"
 
@@ -19624,9 +20008,9 @@ msgstr "me"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "Me"
 msgstr "Me"
 
@@ -19676,9 +20060,9 @@ msgid "Medium section heading"
 msgstr "Medium section heading"
 
 #. js-lingui-id: OvoEq7
-#: src/modules/ai-chat/threads/components/AiChatThreadAvatar.tsx
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Member"
 msgstr "Member"
 
@@ -19741,7 +20125,6 @@ msgid "Mentioned you"
 msgstr "Mentioned you"
 
 #. js-lingui-id: _bZzdR
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 #: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgid "Mentions"
@@ -19811,6 +20194,11 @@ msgstr "Merging {objectLabel}"
 #: src/modules/object-record/record-merge/components/MergeRecordsFooter.tsx
 msgid "Merging..."
 msgstr "Merging..."
+
+#. js-lingui-id: 5EQdFP
+#: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
+msgid "Merry CRMas"
+msgstr "Merry CRMas"
 
 #. js-lingui-id: xDAtGP
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -20011,6 +20399,11 @@ msgstr "Minutes"
 msgid "Minutes between triggers"
 msgstr "Minutes between triggers"
 
+#. js-lingui-id: CegUTw
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Missed call"
+msgstr "Missed call"
+
 #. js-lingui-id: 0z4Od_
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Missing authorization URL"
@@ -20193,10 +20586,20 @@ msgstr "monthly"
 msgid "Monthly"
 msgstr "Monthly"
 
+#. js-lingui-id: q501-i
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Monthly amount for new installations, and the units a workspace is not billed for"
+msgstr "Monthly amount for new installations, and the units a workspace is not billed for"
+
 #. js-lingui-id: WHc_gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Monthly on day {startDayOfMonth}"
 msgstr "Monthly on day {startDayOfMonth}"
+
+#. js-lingui-id: x1QJS3
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
+msgstr "Monthly prices for new installations. Existing installations keep the price they accepted."
 
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -20458,6 +20861,11 @@ msgstr "must be an array of valid emails"
 msgid "Must be true to save. A write that makes it false is rejected."
 msgstr "Must be true to save. A write that makes it false is rejected."
 
+#. js-lingui-id: nuzrxD
+#: src/modules/object-record/spreadsheet-import/utils/getSpreadSheetFieldValidationDefinitions.ts
+msgid "must only use categories set up on this field"
+msgstr "must only use categories set up on this field"
+
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
 msgid "my {dynamicValueLabel}"
@@ -20521,8 +20929,11 @@ msgstr "N/A"
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
 #: src/modules/settings/workspace/components/NameField.tsx
@@ -20655,6 +21066,7 @@ msgid "Navigation"
 msgstr "Navigation"
 
 #. js-lingui-id: kBNHN1
+#: src/modules/object-record/record-show/components/SecondPaneRecordHistoryDropdown.tsx
 #: src/modules/side-panel/components/SidePanelBackButton.tsx
 msgid "Navigation history"
 msgstr "Navigation history"
@@ -20691,7 +21103,6 @@ msgstr "Needs a Select field"
 
 #. js-lingui-id: k3_EHQ
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Needs input"
 msgstr "Needs input"
 
@@ -20811,7 +21222,6 @@ msgstr "New channel"
 
 #. js-lingui-id: hIQkLb
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageHeader.tsx
-#: src/modules/inbox/components/InboxListHeader.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxThreadItem.tsx
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerItem.tsx
 msgid "New chat"
@@ -20902,6 +21312,11 @@ msgstr "New inbox messages will show up like this"
 msgid "New Index"
 msgstr "New Index"
 
+#. js-lingui-id: TG_4lL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
+msgstr "New installations will no longer pay this price. Existing installations keep the price they accepted."
+
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 msgid "New key"
@@ -20947,6 +21362,11 @@ msgstr "New Object"
 #: src/pages/auth/PasswordReset.tsx
 msgid "New Password"
 msgstr "New Password"
+
+#. js-lingui-id: E4mcPK
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New price"
+msgstr "New price"
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -21071,11 +21491,6 @@ msgstr "Next available"
 msgid "Next charge {totalRenewDate}. Invoice amount may vary if you add members or credits between periods"
 msgstr "Next charge {totalRenewDate}. Invoice amount may vary if you add members or credits between periods"
 
-#. js-lingui-id: vBiulE
-#: src/modules/inbox/components/InboxThreadPagination.tsx
-msgid "Next chat"
-msgstr "Next chat"
-
 #. js-lingui-id: SKW82h
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
 msgid "Next file"
@@ -21143,14 +21558,17 @@ msgstr "Next Step"
 msgid "Next week"
 msgstr "Next week"
 
+#. js-lingui-id: SSqhV1
+#: src/modules/christmas/components/ChristmasBadge.tsx
+msgid "Nice list only"
+msgstr "Nice list only"
+
 #. js-lingui-id: ulck7h
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
 msgid "Ninth"
 msgstr "Ninth"
 
 #. js-lingui-id: 1UzENP
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
@@ -21259,6 +21677,11 @@ msgstr "No AI provider is configured on this instance."
 msgid "No AI usage data recorded yet."
 msgstr "No AI usage data recorded yet."
 
+#. js-lingui-id: 5P-oLK
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "No answer"
+msgstr "No answer"
+
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "No API keys assigned"
@@ -21316,6 +21739,11 @@ msgstr "No available tabs"
 msgid "No available times. Choose another date."
 msgstr "No available times. Choose another date."
 
+#. js-lingui-id: JovN0g
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "No background"
+msgstr "No background"
+
 #. js-lingui-id: 8whThc
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 msgid "No billing data is available for this workspace."
@@ -21353,6 +21781,8 @@ msgid "No calling code"
 msgstr "No calling code"
 
 #. js-lingui-id: uDbBFI
+#: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormPhoneFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 msgid "No category"
@@ -21415,7 +21845,6 @@ msgid "No conversation uses this channel."
 msgstr "No conversation uses this channel."
 
 #. js-lingui-id: ICXANZ
-#: src/modules/inbox/components/InboxPageListPane.tsx
 #: src/modules/page-layout/widgets/chat-threads/components/ChatThreadsCardContent.tsx
 msgid "No conversations"
 msgstr "No conversations"
@@ -21527,6 +21956,7 @@ msgstr "No email threads found"
 
 #. js-lingui-id: quWMra
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No emoji found"
 msgstr "No emoji found"
 
@@ -21590,6 +22020,7 @@ msgstr "No fields available"
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "No fields found"
 msgstr "No fields found"
 
@@ -21607,6 +22038,11 @@ msgstr "No Files"
 #: src/modules/settings/accounts/components/message-folders/SettingsMessageFoldersEmptyStateCard.tsx
 msgid "No folders found for this account"
 msgstr "No folders found for this account"
+
+#. js-lingui-id: 4PyD3b
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "No free hours"
+msgstr "No free hours"
 
 #. js-lingui-id: _2AEiG
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -21930,6 +22366,7 @@ msgstr "No response from server"
 #: src/modules/activities/emails/recipients/components/EmailRecipientSuggestionsDropdownContent.tsx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
@@ -22179,6 +22616,11 @@ msgstr "No variables to set for this application"
 msgid "No version reported in this period"
 msgstr "No version reported in this period"
 
+#. js-lingui-id: _ujMzp
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+msgid "No view found"
+msgstr "No view found"
+
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
 msgid "No workflow runs yet"
@@ -22272,6 +22714,7 @@ msgstr "Node settings"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
 #: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartGroupByFieldSelectionDropdownContentBase.tsx
@@ -22353,6 +22796,16 @@ msgstr "Not Found"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow.tsx
 msgid "Not included"
 msgstr "Not included"
+
+#. js-lingui-id: dMQ281
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Not included in {planLabel}: {lostFeatures}."
+msgstr "Not included in {planLabel}: {lostFeatures}."
+
+#. js-lingui-id: xIq8qT
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Not included in the new {planLabel} plan: {lostFeatures}."
+msgstr "Not included in the new {planLabel} plan: {lostFeatures}."
 
 #. js-lingui-id: i_2ImT
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -22738,6 +23191,16 @@ msgstr "of"
 msgid "Of"
 msgstr "Of"
 
+#. js-lingui-id: az8lvo
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "Off"
+msgstr "Off"
+
+#. js-lingui-id: w7Rs_a
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
+msgstr "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
+
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
 msgid "Off the beaten path"
@@ -22781,6 +23244,7 @@ msgstr "Omit zero values"
 
 #. js-lingui-id: Z5HWHd
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "On"
 msgstr "On"
 
@@ -22909,6 +23373,11 @@ msgstr "One-time"
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "One-to-one conversations between people"
 msgstr "One-to-one conversations between people"
+
+#. js-lingui-id: FseQqG
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Ongoing call"
+msgstr "Ongoing call"
 
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
@@ -23062,8 +23531,6 @@ msgid "Open"
 msgstr "Open"
 
 #. js-lingui-id: zzFeSa
-#: src/modules/inbox/constants/InboxChannelNavigationItems.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgctxt "Inbox thread status"
 msgid "Open"
@@ -23111,11 +23578,6 @@ msgstr "Open as link"
 msgid "Open chat"
 msgstr "Open chat"
 
-#. js-lingui-id: 4_tvYU
-#: src/modules/inbox/components/InboxLayoutDropdown.tsx
-msgid "Open chats in"
-msgstr "Open chats in"
-
 #. js-lingui-id: n0vVgf
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 msgid "Open Claude with the Twenty connector name and MCP URL prefilled."
@@ -23158,6 +23620,7 @@ msgid "Open in app"
 msgstr "Open in app"
 
 #. js-lingui-id: D_Ckos
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 #: src/modules/side-panel/routing/hooks/useExpandRoutedSidePanelPage.ts
 msgid "Open in full page"
 msgstr "Open in full page"
@@ -23287,11 +23750,6 @@ msgstr "Opens and clicks only"
 
 #. js-lingui-id: Fzfj4N
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
-#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
 msgstr "Operand"
@@ -23300,6 +23758,21 @@ msgstr "Operand"
 #: src/modules/log-console/constants/LogConsoleUsageOperationColumn.tsx
 msgid "Operation"
 msgstr "Operation"
+
+#. js-lingui-id: D-erQt
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
+msgid "Operation already listed"
+msgstr "Operation already listed"
+
+#. js-lingui-id: Mvcz8r
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Operation credits"
+msgstr "Operation credits"
+
+#. js-lingui-id: Lg4fNn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Operation credits updated"
+msgstr "Operation credits updated"
 
 #. js-lingui-id: 8m1COB
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatusRightContainer.tsx
@@ -23482,7 +23955,6 @@ msgstr "Ordered List"
 #. js-lingui-id: ucgZ0o
 #: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
-#: src/modules/settings/enterprise/components/OrganizationAdornment.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Organization"
 msgstr "Organization"
@@ -23554,6 +24026,11 @@ msgstr "Other chats you follow"
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 msgid "Other clients"
 msgstr "Other clients"
+
+#. js-lingui-id: SQnFAc
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "other conditions"
+msgstr "other conditions"
 
 #. js-lingui-id: Pquq4V
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -23631,6 +24108,11 @@ msgstr "Outcome"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 msgid "Outcome unknown"
 msgstr "Outcome unknown"
+
+#. js-lingui-id: h32Vje
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Outgoing call"
+msgstr "Outgoing call"
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -24052,6 +24534,11 @@ msgstr "PDF"
 msgid "Pending"
 msgstr "Pending"
 
+#. js-lingui-id: lok_pL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Pending operation"
+msgstr "Pending operation"
+
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 msgid "People"
@@ -24086,6 +24573,11 @@ msgstr "Per"
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "per member"
 msgstr "per member"
+
+#. js-lingui-id: Ko6I56
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Per member"
+msgstr "Per member"
 
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -24185,6 +24677,7 @@ msgstr "Permission flags"
 #. js-lingui-id: 9cDpsw
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
@@ -24684,21 +25177,11 @@ msgstr "Preview on"
 msgid "Previous"
 msgstr "Previous"
 
-#. js-lingui-id: x97ifc
-#: src/modules/inbox/utils/groupInboxThreadsByDate.ts
-msgid "Previous 7 days"
-msgstr "Previous 7 days"
-
 #. js-lingui-id: ap92qV
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous approval"
 msgstr "Previous approval"
-
-#. js-lingui-id: RCsICd
-#: src/modules/inbox/components/InboxThreadPagination.tsx
-msgid "Previous chat"
-msgstr "Previous chat"
 
 #. js-lingui-id: 2Qa6Fd
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -24763,11 +25246,23 @@ msgstr "Previous value:"
 
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price"
 msgstr "Price"
 
+#. js-lingui-id: CueauF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price deleted"
+msgstr "Price deleted"
+
+#. js-lingui-id: RKNnLI
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price saved"
+msgstr "Price saved"
+
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Pricing"
 msgstr "Pricing"
 
@@ -24852,6 +25347,7 @@ msgstr "Privacy Policy"
 #. js-lingui-id: zwBp5t
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
 msgid "Private"
 msgstr "Private"
@@ -24860,6 +25356,11 @@ msgstr "Private"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Private records"
 msgstr "Private records"
+
+#. js-lingui-id: u1df8v
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "Private view"
+msgstr "Private view"
 
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -25100,6 +25601,11 @@ msgstr "quarters"
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Queries that relied on it will fall back to a sequential scan. You can recreate it later."
 msgstr "Queries that relied on it will fall back to a sequential scan. You can recreate it later."
+
+#. js-lingui-id: q5AVyj
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
+msgstr "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
 
 #. js-lingui-id: bfgr_e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -25668,7 +26174,6 @@ msgid "Record label"
 msgstr "Record label"
 
 #. js-lingui-id: XueM_X
-#: src/modules/inbox/constants/InboxLayoutOptions.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Record page"
 msgstr "Record page"
@@ -25753,8 +26258,8 @@ msgid "Recording Scheduled"
 msgstr "Recording Scheduled"
 
 #. js-lingui-id: ECgtG5
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "records"
 msgstr "records"
 
@@ -26029,6 +26534,7 @@ msgstr "Remote"
 
 #. js-lingui-id: t_YqKh
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRemoveConnectionDialog.tsx
@@ -26067,6 +26573,11 @@ msgstr "Remove {0} navigation menu items?"
 msgid "Remove {assistantName}"
 msgstr "Remove {assistantName}"
 
+#. js-lingui-id: 5IZyR0
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Remove {fieldLabel} filter"
+msgstr "Remove {fieldLabel} filter"
+
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
@@ -26077,6 +26588,16 @@ msgstr "Remove {fileName}"
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "Remove {label}"
+
+#. js-lingui-id: AIL7gQ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "Remove {label} filter"
+msgstr "Remove {label} filter"
+
+#. js-lingui-id: b1C2gA
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "Remove {label} sort"
+msgstr "Remove {label} sort"
 
 #. js-lingui-id: elnmVe
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -26107,6 +26628,11 @@ msgstr "Remove access to {objectLabel}"
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
 msgid "Remove access to all records"
 msgstr "Remove access to all records"
+
+#. js-lingui-id: -NKo8t
+#: src/modules/views/advanced-filter-chip/components/AdvancedFilterChip.tsx
+msgid "Remove advanced filter"
+msgstr "Remove advanced filter"
 
 #. js-lingui-id: VjbCv0
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -26140,6 +26666,7 @@ msgid "Remove field"
 msgstr "Remove field"
 
 #. js-lingui-id: rn2_2V
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Remove filter"
 msgstr "Remove filter"
@@ -26161,6 +26688,11 @@ msgstr "Remove from favorites"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemActions.tsx
 msgid "Remove from sidebar"
 msgstr "Remove from sidebar"
+
+#. js-lingui-id: 5ywtDz
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Remove image"
+msgstr "Remove image"
 
 #. js-lingui-id: np3jVO
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -26208,6 +26740,11 @@ msgstr "Remove model"
 msgid "Remove model \"{0}\""
 msgstr "Remove model \"{0}\""
 
+#. js-lingui-id: udj3CW
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Remove operation"
+msgstr "Remove operation"
+
 #. js-lingui-id: 00Lxnh
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
@@ -26225,7 +26762,7 @@ msgid "Remove override"
 msgstr "Remove override"
 
 #. js-lingui-id: cp_fZQ
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsFlagRow.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsGrantRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsPermissionRow.tsx
 msgid "Remove permission"
 msgstr "Remove permission"
@@ -26376,11 +26913,6 @@ msgstr "Renewal date"
 msgid "Renews on"
 msgstr "Renews on"
 
-#. js-lingui-id: M7SqjM
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-msgid "Reopen"
-msgstr "Reopen"
-
 #. js-lingui-id: co4jwi
 #. placeholder {0}: tab.title
 #: src/modules/page-layout/components/PageLayoutTabMenuItemSelectAvatar.tsx
@@ -26411,6 +26943,11 @@ msgstr "Repeat interval"
 #: src/modules/activities/calendar/components/CalendarEventRecurrenceDaysOfWeekInput.tsx
 msgid "Repeat on"
 msgstr "Repeat on"
+
+#. js-lingui-id: YOzD_a
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Replace image"
+msgstr "Replace image"
 
 #. js-lingui-id: q8Id6J
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
@@ -26534,7 +27071,6 @@ msgstr "Resend invitation"
 #. js-lingui-id: OfhWJH
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -26546,10 +27082,20 @@ msgstr "Resend invitation"
 msgid "Reset"
 msgstr "Reset"
 
+#. js-lingui-id: kNvyyg
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Reset {fieldLabel} filter"
+msgstr "Reset {fieldLabel} filter"
+
 #. js-lingui-id: 1BEcEg
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Reset 2FA"
 msgstr "Reset 2FA"
+
+#. js-lingui-id: 5FOB1h
+#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
+msgid "Reset all"
+msgstr "Reset all"
 
 #. js-lingui-id: kw0Yv1
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -26610,11 +27156,6 @@ msgstr "Resize {label} column"
 msgid "Resize input"
 msgstr "Resize input"
 
-#. js-lingui-id: 16Ic6d
-#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
-msgid "Resize list"
-msgstr "Resize list"
-
 #. js-lingui-id: vGU_RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -26644,6 +27185,11 @@ msgstr "Resize output"
 #: src/modules/side-panel/components/SidePanelForDesktop.tsx
 msgid "Resize side panel"
 msgstr "Resize side panel"
+
+#. js-lingui-id: zFMPO0
+#: src/modules/pane-page/components/PanesLayout.tsx
+msgid "Resize split view"
+msgstr "Resize split view"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -26752,6 +27298,11 @@ msgstr "Resume"
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 msgid "Retention"
 msgstr "Retention"
+
+#. js-lingui-id: _dZHiz
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Retired operation"
+msgstr "Retired operation"
 
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
@@ -26912,6 +27463,11 @@ msgstr "role"
 msgid "Role"
 msgstr "Role"
 
+#. js-lingui-id: 45RHgN
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "role app"
+msgstr "role app"
+
 #. js-lingui-id: l2yKTq
 #: src/modules/object-core/agents/components/CoreAgentNewRoleDraftEffect.tsx
 msgid "Role for {agentLabel} agent"
@@ -26954,8 +27510,7 @@ msgstr "Role updated successfully"
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
+#: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Roles"
 msgstr "Roles"
@@ -27040,6 +27595,11 @@ msgstr "Rows and columns"
 msgid "Ruby"
 msgstr "Ruby"
 
+#. js-lingui-id: oAN4H_
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
+msgid "Rule"
+msgstr "Rule"
+
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Rule activated."
@@ -27095,11 +27655,6 @@ msgstr "Run AI agents and start AI chats"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "Run code"
-
-#. js-lingui-id: rRyKdg
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Run code to analyze files and data"
-msgstr "Run code to analyze files and data"
 
 #. js-lingui-id: UPaWvi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -27263,6 +27818,7 @@ msgstr "Saturday"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 #: src/modules/settings/components/SaveAndCancelButtons/SaveButton.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/profile/components/EmailField.tsx
@@ -27455,6 +28011,7 @@ msgstr "SDK"
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
@@ -27477,6 +28034,12 @@ msgstr "SDK"
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 msgid "Search"
 msgstr "Search"
+
+#. js-lingui-id: -0u6pd
+#. placeholder {0}: selectFilter.label
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+msgid "Search {0} options"
+msgstr "Search {0} options"
 
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
@@ -27631,6 +28194,11 @@ msgstr "Search by workspace name, subdomain, or ID..."
 msgid "Search calendars"
 msgstr "Search calendars"
 
+#. js-lingui-id: 7IVpWV
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
+msgid "Search category"
+msgstr "Search category"
+
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Search channels"
@@ -27668,6 +28236,7 @@ msgstr "Search email threads"
 
 #. js-lingui-id: Sb71rQ
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Search emojis"
 msgstr "Search emojis"
 
@@ -27702,6 +28271,7 @@ msgstr "search field metadata"
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 msgid "Search fields"
@@ -27733,7 +28303,7 @@ msgid "Search for an object..."
 msgstr "Search for an object..."
 
 #. js-lingui-id: lnwW17
-#: src/modules/ui/input/components/IconPicker.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Search icon"
 msgstr "Search icon"
 
@@ -27813,6 +28383,11 @@ msgstr "Search steps and fields"
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
 msgid "Search tools"
 msgstr "Search tools"
+
+#. js-lingui-id: D4Stbw
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+msgid "Search views"
+msgstr "Search views"
 
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -28008,7 +28583,6 @@ msgstr "Sections"
 #. js-lingui-id: a3LDKx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/security/SettingsSecuritySsoIdentifyProvider.tsx
 msgid "Security"
@@ -28157,7 +28731,7 @@ msgid "Select {0}"
 msgstr "Select {0}"
 
 #. js-lingui-id: qR6X1R
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {fieldLabel}"
 msgstr "Select {fieldLabel}"
 
@@ -28167,7 +28741,7 @@ msgid "Select {targetObjectLabelPlural}"
 msgstr "Select {targetObjectLabelPlural}"
 
 #. js-lingui-id: XjisK1
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {targetObjectNameSingular}"
 msgstr "Select {targetObjectNameSingular}"
 
@@ -28291,6 +28865,7 @@ msgstr "Select a valid target"
 #. js-lingui-id: jL3gox
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
 msgid "Select a value"
 msgstr "Select a value"
 
@@ -28307,7 +28882,7 @@ msgid "Select Action"
 msgstr "Select Action"
 
 #. js-lingui-id: MJLc18
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select actor"
 msgstr "Select actor"
 
@@ -28376,10 +28951,10 @@ msgstr "Select at least one available calendar to check for conflicts."
 msgid "Select at least one working day."
 msgstr "Select at least one working day."
 
-#. js-lingui-id: 0yxhOL
-#: src/modules/ai-chat/threads/components/AiChatThreadRow.tsx
-msgid "Select chat"
-msgstr "Select chat"
+#. js-lingui-id: KplOCi
+#: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
+msgid "Select card"
+msgstr "Select card"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -28403,6 +28978,7 @@ msgstr "Select entity"
 
 #. js-lingui-id: vljOfc
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectDropdownButton.tsx
+#: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
 msgid "Select field"
 msgstr "Select field"
 
@@ -28598,7 +29174,6 @@ msgstr "Send email"
 
 #. js-lingui-id: i_TzEU
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendEmailAction.ts
 msgid "Send Email"
 msgstr "Send Email"
@@ -28612,11 +29187,6 @@ msgstr "Send emails"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Send emails from connected accounts"
 msgstr "Send emails from connected accounts"
-
-#. js-lingui-id: CqsED8
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Send emails via connected accounts"
-msgstr "Send emails via connected accounts"
 
 #. js-lingui-id: l_ipRX
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
@@ -28851,11 +29421,6 @@ msgstr "Set as Primary"
 msgid "Set fields created in the future as \"visible\""
 msgstr "Set fields created in the future as \"visible\""
 
-#. js-lingui-id: 6KA8xy
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Set global workspace preferences"
-msgstr "Set global workspace preferences"
-
 #. js-lingui-id: 1VGWc8
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 msgid "Set limit for this workspace"
@@ -28984,6 +29549,16 @@ msgstr "Settings"
 msgid "settings menu item"
 msgstr "settings menu item"
 
+#. js-lingui-id: RTNqgt
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "Settings pages"
+msgstr "Settings pages"
+
+#. js-lingui-id: 7mQ9FM
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Settings pages built into Twenty"
+msgstr "Settings pages built into Twenty"
+
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Settings permission"
@@ -29066,6 +29641,11 @@ msgstr "Shared accounts between apps"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Shared by key, across runs"
 msgstr "Shared by key, across runs"
+
+#. js-lingui-id: a63m8_
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Shared by the workspace"
+msgstr "Shared by the workspace"
 
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -29158,11 +29738,6 @@ msgstr "Show {0}"
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "Show {hiddenOptionalCount} optional arguments"
 
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "Show a floating AI input on settings forms that fills the fields for you to review and save."
-
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
 msgid "Show advanced settings"
@@ -29242,11 +29817,6 @@ msgstr "Show hidden groups"
 msgid "Show hidden objects"
 msgstr "Show hidden objects"
 
-#. js-lingui-id: 5S6Ndm
-#: src/modules/inbox/components/InboxNewThreadListToggle.tsx
-msgid "Show inbox"
-msgstr "Show inbox"
-
 #. js-lingui-id: 6lGV3K
 #: src/modules/ai-chat/composer/components/AiChatQueuedMessageList.tsx
 #: src/modules/ai-chat/messages/components/AiChatUserMessageCollapsibleContent.tsx
@@ -29313,10 +29883,25 @@ msgstr "Show unlisted apps"
 msgid "Show value in center"
 msgstr "Show value in center"
 
+#. js-lingui-id: -6TeAm
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
+msgstr "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
+
 #. js-lingui-id: nMqpRn
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "Shown above the fields, for example what to fill in and why"
 msgstr "Shown above the fields, for example what to fill in and why"
+
+#. js-lingui-id: knizUF
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Shown only to this role"
+msgstr "Shown only to this role"
+
+#. js-lingui-id: IMgAY6
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Shown to this role and {otherRoles}"
+msgstr "Shown to this role and {otherRoles}"
 
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
@@ -29335,6 +29920,16 @@ msgstr "Side panel"
 #: src/modules/keyboard-shortcut-menu/components/KeyboardShortcutMenuOpenContent.tsx
 msgid "Side Panel"
 msgstr "Side Panel"
+
+#. js-lingui-id: uWi2Q-
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Sidebar"
+msgstr "Sidebar"
+
+#. js-lingui-id: iRAMvz
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Sidebar · {folderName}"
+msgstr "Sidebar · {folderName}"
 
 #. js-lingui-id: QWUT9V
 #: src/modules/navigation/components/MainNavigationDrawerContextMenu.tsx
@@ -29632,7 +30227,6 @@ msgstr "snippet"
 
 #. js-lingui-id: 7-i6oV
 #: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
 msgid "Snooze"
 msgstr "Snooze"
@@ -29653,8 +30247,6 @@ msgid "Snooze until {snoozedUntilLabel}"
 msgstr "Snooze until {snoozedUntilLabel}"
 
 #. js-lingui-id: rz6s8e
-#: src/modules/inbox/constants/InboxChannelNavigationItems.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgid "Snoozed"
 msgstr "Snoozed"
@@ -29897,7 +30489,6 @@ msgid "Split multiple values"
 msgstr "Split multiple values"
 
 #. js-lingui-id: _xCSTz
-#: src/modules/inbox/constants/InboxLayoutOptions.ts
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
@@ -29916,7 +30507,6 @@ msgid "SSO (SAML / OIDC)"
 msgstr "SSO (SAML / OIDC)"
 
 #. js-lingui-id: qBpBSc
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "SSO Bypass"
 msgstr "SSO Bypass"
@@ -30447,6 +31037,12 @@ msgstr "Subscription will be switched to {planLabel} Plan the {0}."
 msgid "Subscription will be switched to monthly billing the {0}."
 msgstr "Subscription will be switched to monthly billing the {0}."
 
+#. js-lingui-id: kG7S1O
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useApplyBillingSubscriptionChange.ts
+msgid "Subscription will be switched to the new {planLabel} plan on {0}."
+msgstr "Subscription will be switched to the new {planLabel} plan on {0}."
+
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -30640,6 +31236,11 @@ msgstr "Switch to monthly billing?"
 msgid "Switch to production instance"
 msgstr "Switch to production instance"
 
+#. js-lingui-id: M9WlQj
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Switch to the new {planLabel} plan?"
+msgstr "Switch to the new {planLabel} plan?"
+
 #. js-lingui-id: QfzgpH
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Switched to a production instance."
@@ -30807,6 +31408,11 @@ msgstr "System skills"
 msgid "Tab"
 msgstr "Tab"
 
+#. js-lingui-id: d0-XHS
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Tab · {pageLayoutName}"
+msgstr "Tab · {pageLayoutName}"
+
 #. js-lingui-id: 6kUFOP
 #. placeholder {0}: tabsLength + 1
 #: src/modules/page-layout/hooks/useCreatePageLayoutTab.ts
@@ -30959,6 +31565,11 @@ msgstr "Teammates see who you talk to, not what you write."
 msgid "Temporary Failure"
 msgstr "Temporary Failure"
 
+#. js-lingui-id: 4Y5H-g
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Terms"
+msgstr "Terms"
+
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 msgid "Terms / Privacy"
@@ -31081,6 +31692,11 @@ msgstr "That time is no longer available. Choose another time."
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
 msgid "That's about {formattedNewlyEarnedAiActions} AI actions. Credits never expire."
 msgstr "That's about {formattedNewlyEarnedAiActions} AI actions. Credits never expire."
+
+#. js-lingui-id: AUiPXl
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the {fieldLabel} field"
+msgstr "the {fieldLabel} field"
 
 #. js-lingui-id: XOno1Y
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
@@ -31227,6 +31843,11 @@ msgstr "The default role cannot be deleted. Choose another default role first"
 msgid "The description of this field"
 msgstr "The description of this field"
 
+#. js-lingui-id: q16Rak
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the device"
+msgstr "the device"
+
 #. js-lingui-id: xJSPh6
 #: src/modules/settings/members/components/MemberInfosTab.tsx
 msgid "The email associated to this account"
@@ -31316,6 +31937,11 @@ msgstr "The marketplace could not be loaded. Check your connection and try again
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "The MCP servers could not be loaded, so this step cannot be edited right now."
 msgstr "The MCP servers could not be loaded, so this step cannot be edited right now."
+
+#. js-lingui-id: GTU6lN
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the member"
+msgstr "the member"
 
 #. js-lingui-id: dlvYjD
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -31915,6 +32541,12 @@ msgstr "This cancels the scheduled switch to {upcomingIntervalAdjective} billing
 msgid "This cancels the scheduled switch to {upcomingPlanLabel} on {0}."
 msgstr "This cancels the scheduled switch to {upcomingPlanLabel} on {0}."
 
+#. js-lingui-id: bzDcEC
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "This cancels the scheduled switch to the new {upcomingPlanLabel} plan on {0}."
+msgstr "This cancels the scheduled switch to the new {upcomingPlanLabel} plan on {0}."
+
 #. js-lingui-id: kcwAVF
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
 msgid "This chat could not be opened. Try selecting it again."
@@ -31924,6 +32556,11 @@ msgstr "This chat could not be opened. Try selecting it again."
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
 msgid "This chat is no longer available."
 msgstr "This chat is no longer available."
+
+#. js-lingui-id: BG-jMe
+#: src/pages/settings/applications/utils/getClaimErrorContent.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "This claim must finish in a browser signed in as the user who started it. Please start it again."
 
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
@@ -32098,6 +32735,7 @@ msgid "This page has no content"
 msgstr "This page has no content"
 
 #. js-lingui-id: 45fXTY
+#: src/modules/inbox/hooks/useNavigateToDefaultInboxView.ts
 #: src/modules/ui/layout/page/components/WorkspaceRouteUnavailable.tsx
 msgid "This page isn't available."
 msgstr "This page isn't available."
@@ -32153,8 +32791,8 @@ msgid "This provider is built in. Set its API key from its page."
 msgstr "This provider is built in. Set its API key from its page."
 
 #. js-lingui-id: qfpz3J
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "This record"
 msgstr "This record"
 
@@ -32821,11 +33459,6 @@ msgstr "Translations"
 msgid "Trash"
 msgstr "Trash"
 
-#. js-lingui-id: R3UKip
-#: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
-msgid "Triage"
-msgstr "Triage"
-
 #. js-lingui-id: lhkaAC
 #: src/modules/settings/billing/components/internal/PlansTags.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -32948,7 +33581,10 @@ msgstr "Triggers the function with an HTTP request on the server"
 #. js-lingui-id: c-xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings-form-ai/constants/SettingsFormAiBooleanField.ts
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
@@ -33077,6 +33713,11 @@ msgstr "Turn on notifications"
 msgid "Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages."
 msgstr "Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages."
 
+#. js-lingui-id: z95wg9
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+msgid "Turning access off stops this role from running these. Event and schedule triggers keep running."
+msgstr "Turning access off stops this role from running these. Event and schedule triggers keep running."
+
 #. js-lingui-id: R3c2_s
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 msgid "Turns"
@@ -33097,6 +33738,11 @@ msgstr "Turns true into false and false into true."
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Turquoise"
 msgstr "Turquoise"
+
+#. js-lingui-id: mjtt7m
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Twenty"
+msgstr "Twenty"
 
 #. js-lingui-id: 8pmRvi
 #: src/pages/onboarding/SyncEmails.tsx
@@ -33285,11 +33931,6 @@ msgstr "Unable to Reach Back-end"
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Unanswered"
 msgstr "Unanswered"
-
-#. js-lingui-id: EbMPZJ
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
-msgid "Unassigned"
-msgstr "Unassigned"
 
 #. js-lingui-id: jqzUyM
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
@@ -33511,6 +34152,7 @@ msgstr "Unknown member"
 #. js-lingui-id: num3KD
 #: src/modules/mention/components/MentionRecordChip.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Unknown object"
 msgstr "Unknown object"
 
@@ -33683,8 +34325,7 @@ msgid "Until {snoozedUntilDay}"
 msgstr "Until {snoozedUntilDay}"
 
 #. js-lingui-id: wja8aL
-#: src/modules/ai-chat/threads/components/AiChatThreadTitle.tsx
-#: src/modules/inbox/components/InboxThreadListItem.tsx
+#: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/log-console/components/LogConsoleRecordCell.tsx
 #: src/modules/navigation-menu-item/display/automation/hooks/useAutomationNavigationMenuItemTarget.ts
@@ -33982,6 +34623,22 @@ msgstr "Upgrade to {0}"
 msgid "Upgrade to {0} credits for ${1}/{2}."
 msgstr "Upgrade to {0} credits for ${1}/{2}."
 
+#. js-lingui-id: KV-N7u
+#: src/modules/log-console/components/LogConsole.tsx
+#: src/modules/settings/event-logs/components/SettingsLogs.tsx
+msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
+msgstr "Upgrade to {auditLogsPlanLabel} to see these logs."
+
+#. js-lingui-id: -UaMOS
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
+msgstr "Upgrade to {customIndexesPlanLabel} to create indexes"
+
+#. js-lingui-id: U1YpEh
+#: src/modules/settings/roles/components/SettingsRolesList.tsx
+msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
+msgstr "Upgrade to {customRolesPlanLabel} to create custom roles"
+
 #. js-lingui-id: ifDKU9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to {planLabel}"
@@ -33992,6 +34649,36 @@ msgstr "Upgrade to {planLabel}"
 msgid "Upgrade to {planLabel}?"
 msgstr "Upgrade to {planLabel}?"
 
+#. js-lingui-id: UcSPfo
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {relatedRecordsPlanLabel} to set related records."
+msgstr "Upgrade to {relatedRecordsPlanLabel} to set related records."
+
+#. js-lingui-id: h9BPJk
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
+msgstr "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
+
+#. js-lingui-id: i9jLfj
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
+msgstr "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
+
+#. js-lingui-id: -X4C45
+#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+msgid "Upgrade to {ssoPlanLabel} to configure SSO."
+msgstr "Upgrade to {ssoPlanLabel} to configure SSO."
+
+#. js-lingui-id: kYa8iP
+#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
+msgid "Upgrade to {usageLimitPlanLabel}"
+msgstr "Upgrade to {usageLimitPlanLabel}"
+
+#. js-lingui-id: P_r-sF
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {validationRulesPlanLabel} to set validation rules."
+msgstr "Upgrade to {validationRulesPlanLabel} to set validation rules."
+
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to annual"
@@ -34001,47 +34688,6 @@ msgstr "Upgrade to annual"
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Upgrade to annual billing?"
 msgstr "Upgrade to annual billing?"
-
-#. js-lingui-id: LiRjC-
-#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
-msgid "Upgrade to Organization"
-msgstr "Upgrade to Organization"
-
-#. js-lingui-id: fmKKr1
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
-msgid "Upgrade to Organization to add record-level permissions"
-msgstr "Upgrade to Organization to add record-level permissions"
-
-#. js-lingui-id: SN4fM-
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-msgid "Upgrade to Organization to configure SSO."
-msgstr "Upgrade to Organization to configure SSO."
-
-#. js-lingui-id: LNDff6
-#: src/modules/settings/roles/components/SettingsRolesList.tsx
-msgid "Upgrade to Organization to create custom roles"
-msgstr "Upgrade to Organization to create custom roles"
-
-#. js-lingui-id: 1BvxoG
-#: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/settings/event-logs/components/SettingsLogs.tsx
-msgid "Upgrade to Organization to see these logs."
-msgstr "Upgrade to Organization to see these logs."
-
-#. js-lingui-id: -C-fSY
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Upgrade to Organization to set record-level conditions."
-msgstr "Upgrade to Organization to set record-level conditions."
-
-#. js-lingui-id: fbsbMC
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set related records."
-msgstr "Upgrade to Organization to set related records."
-
-#. js-lingui-id: Pe_uhP
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set validation rules."
-msgstr "Upgrade to Organization to set validation rules."
 
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -34124,10 +34770,10 @@ msgstr "Upload File"
 msgid "Upload files"
 msgstr "Upload files"
 
-#. js-lingui-id: HAKBY9
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "Upload Files"
-msgstr "Upload Files"
+#. js-lingui-id: 6MxxvO
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Upload image"
+msgstr "Upload image"
 
 #. js-lingui-id: QfiWpJ
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
@@ -34161,6 +34807,7 @@ msgid "Uploading {fileName}"
 msgstr "Uploading {fileName}"
 
 #. js-lingui-id: GxkJXS
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 msgid "Uploading..."
@@ -34303,6 +34950,16 @@ msgstr "Usage Events"
 msgid "Usage period"
 msgstr "Usage period"
 
+#. js-lingui-id: RZCroc
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use {applicationName}"
+msgstr "Use {applicationName}"
+
+#. js-lingui-id: zjTNoq
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use {applicationName} with all its permissions"
+msgstr "Use {applicationName} with all its permissions"
+
 #. js-lingui-id: jFGgyP
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesSection.tsx
 msgid "Use a backup code to sign in if you lose access to your authenticator app. Each code works once."
@@ -34312,6 +34969,11 @@ msgstr "Use a backup code to sign in if you lose access to your authenticator ap
 #: src/pages/auth/SignInUp.tsx
 msgid "Use a backup or recovery code"
 msgstr "Use a backup or recovery code"
+
+#. js-lingui-id: go5F-A
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use all apps with all their permissions"
+msgstr "Use all apps with all their permissions"
 
 #. js-lingui-id: SyMU3-
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -34430,6 +35092,11 @@ msgstr "Used across the interface for you"
 msgid "Used by"
 msgstr "Used by"
 
+#. js-lingui-id: ulWX6i
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+msgid "Used on this widget"
+msgstr "Used on this widget"
+
 #. js-lingui-id: AQVj2A
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 msgid "Useful for pivot/junction tables"
@@ -34458,11 +35125,6 @@ msgstr "Useful for pivot/junction tables"
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
 msgid "User"
 msgstr "User"
-
-#. js-lingui-id: QsMj72
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig.ts
-msgid "User Apps"
-msgstr "User Apps"
 
 #. js-lingui-id: zw_lpB
 #: src/pages/settings/ai/SettingsAiPrompts.tsx
@@ -34514,7 +35176,6 @@ msgstr "User workspaces"
 #. js-lingui-id: Sxm8rQ
 #: src/modules/object-record/record-sharing/utils/getRecordSharingRecipientGroups.ts
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Users"
 msgstr "Users"
 
@@ -34584,6 +35245,8 @@ msgid "Validity token refreshed successfully"
 msgstr "Validity token refreshed successfully"
 
 #. js-lingui-id: wMHvYH
+#: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/applications/components/SettingsApplicationDetailVariablesTab.tsx
 #: src/modules/settings/applications/components/SettingsApplicationVariableInput.tsx
@@ -34935,10 +35598,12 @@ msgstr "Violet"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Visibility"
@@ -34959,6 +35624,7 @@ msgstr "Visible"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "Visible fields"
 msgstr "Visible fields"
 
@@ -34981,6 +35647,12 @@ msgstr "Visualize"
 #: src/pages/settings/data-model/SettingsObjects.tsx
 msgid "Visualize data model"
 msgstr "Visualize data model"
+
+#. js-lingui-id: E2V6Vk
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Voicemail"
+msgstr "Voicemail"
 
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
@@ -35039,11 +35711,6 @@ msgstr "Waiting for your answer"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 msgid "Waiting for your approval"
 msgstr "Waiting for your approval"
-
-#. js-lingui-id: rZmwg4
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-msgid "Wake now"
-msgstr "Wake now"
 
 #. js-lingui-id: THYlSm
 #: src/pages/settings/ai/SettingsAI.tsx
@@ -35408,6 +36075,11 @@ msgstr "What {applicationName} adds to your workspace"
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
 msgstr "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
 
+#. js-lingui-id: OWfn_t
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "What a workspace sees and pays for when it installs the application"
+msgstr "What a workspace sees and pays for when it installs the application"
+
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
 msgid "What AI model should your agent run on"
@@ -35432,6 +36104,11 @@ msgstr "What each language displays for this field's labels"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "What each language displays for this object"
 msgstr "What each language displays for this object"
+
+#. js-lingui-id: c1leg2
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+msgid "What it runs"
+msgstr "What it runs"
 
 #. js-lingui-id: R-bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -35598,6 +36275,7 @@ msgstr "When your trial ends, you will be charged {priceLabel}."
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
@@ -35664,6 +36342,11 @@ msgstr "Whole record"
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Widget"
 msgstr "Widget"
+
+#. js-lingui-id: s24z9h
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Widget · {pageLayoutName}"
+msgstr "Widget · {pageLayoutName}"
 
 #. js-lingui-id: v1P7Gm
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -35840,7 +36523,6 @@ msgstr "Workflow versions"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflows"
@@ -35881,6 +36563,8 @@ msgstr "Working hours start"
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/ai/utils/getSettingsAiBreadcrumbLinks.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 #: src/modules/settings/billing/components/SettingsBillingPageLayout.tsx
@@ -35892,8 +36576,8 @@ msgstr "Working hours start"
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
 #: src/modules/settings/domains/components/SettingsSubdomain.tsx
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -35958,11 +36642,6 @@ msgstr "Workspace"
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Workspace access is also managed by an application."
 msgstr "Workspace access is also managed by an application."
-
-#. js-lingui-id: -fMuCU
-#: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-msgid "Workspace Apps"
-msgstr "Workspace Apps"
 
 #. js-lingui-id: rxazlH
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
@@ -36070,6 +36749,11 @@ msgstr "Workspace name"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 msgid "Workspace upgrade health"
 msgstr "Workspace upgrade health"
+
+#. js-lingui-id: Ji0kKk
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "Workspace view"
+msgstr "Workspace view"
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
@@ -36267,8 +36951,6 @@ msgstr "yes"
 
 #. js-lingui-id: l75CjT
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -36288,7 +36970,6 @@ msgstr "Yes, I saw it"
 
 #. js-lingui-id: y_0uwd
 #: src/modules/chat/utils/getChatMessageDayLabel.ts
-#: src/modules/inbox/utils/groupInboxThreadsByDate.ts
 #: src/modules/localization/utils/formatDateISOStringToRelativeDate.ts
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 msgid "Yesterday"
@@ -36381,6 +37062,11 @@ msgstr "You do not have permission to view this widget"
 msgid "You don't have access to anything in this tab."
 msgstr "You don't have access to anything in this tab."
 
+#. js-lingui-id: IO4sZZ
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "You don't have access to this call"
+msgstr "You don't have access to this call"
+
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
 msgid "You don't have access to this object."
@@ -36410,6 +37096,11 @@ msgstr "You keep {currentIntervalAdjective} billing on the {currentPlanLabel} pl
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You stay on the {currentPlanLabel} plan."
 msgstr "You stay on the {currentPlanLabel} plan."
+
+#. js-lingui-id: u5XEeZ
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "You stay on your current {currentPlanLabel} plan."
+msgstr "You stay on your current {currentPlanLabel} plan."
 
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -36642,6 +37333,12 @@ msgstr "Your plan switches to {planLabel} immediately, with a prorated charge fo
 msgid "Your plan switches to {planLabel} on {0}, at the end of your current billing period."
 msgstr "Your plan switches to {planLabel} on {0}, at the end of your current billing period."
 
+#. js-lingui-id: Q-ZrpK
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Your plan switches to the new {planLabel} plan on {0}, at the end of your current billing period."
+msgstr "Your plan switches to the new {planLabel} plan on {0}, at the end of your current billing period."
+
 #. js-lingui-id: iizYt1
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Your premium features are active"
@@ -36678,6 +37375,12 @@ msgstr "Your scheduled switch to {upcomingIntervalAdjective} billing on {0} is k
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your scheduled switch to {upcomingPlanLabel} on {0} is kept."
 msgstr "Your scheduled switch to {upcomingPlanLabel} on {0} is kept."
+
+#. js-lingui-id: pPHON6
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Your scheduled switch to the new {upcomingPlanLabel} plan on {0} is kept."
+msgstr "Your scheduled switch to the new {upcomingPlanLabel} plan on {0} is kept."
 
 #. js-lingui-id: 319YPG
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

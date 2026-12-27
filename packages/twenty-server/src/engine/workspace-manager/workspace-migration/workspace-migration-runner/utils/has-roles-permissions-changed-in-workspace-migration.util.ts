@@ -1,7 +1,7 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { ROLES_PERMISSIONS_ROWS_REQUIREMENT } from 'src/engine/metadata-modules/role/constants/roles-permissions-rows-requirement.constant';
+import { isRolesCacheMetadataName } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/is-roles-cache-metadata-name.util';
 import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 
 export const hasRolesPermissionsChangedInWorkspaceMigration = ({
@@ -15,7 +15,7 @@ export const hasRolesPermissionsChangedInWorkspaceMigration = ({
 }): boolean =>
   actions.some((action) => {
     if (action.metadataName !== 'fieldMetadata') {
-      return action.metadataName in ROLES_PERMISSIONS_ROWS_REQUIREMENT;
+      return isRolesCacheMetadataName(action.metadataName);
     }
 
     switch (action.type) {

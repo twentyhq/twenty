@@ -17,6 +17,9 @@ export type InboxChannelViewCandidateMaps<
           | 'value'
           | 'viewFilterGroupId'
           | 'relationTargetFieldMetadataId'
+          | 'applicationUniversalIdentifier'
+          | 'isActive'
+          | 'overrides'
         >
       >
     >;

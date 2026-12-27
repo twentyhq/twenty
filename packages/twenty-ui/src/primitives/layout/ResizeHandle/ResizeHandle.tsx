@@ -30,12 +30,16 @@ export const ResizeHandle = ({
   onResizeStart,
   onResizeEnd,
   onActivate,
+  onReset,
+  hasGripOnHover = false,
   min = RESIZE_HANDLE_DEFAULTS.min,
   max = RESIZE_HANDLE_DEFAULTS.max,
   step = RESIZE_HANDLE_DEFAULTS.step,
   disabled = false,
   className,
-  children = placement === 'gap' ? null : <div className={styles.bar} />,
+  children = placement === 'gap' && !hasGripOnHover ? null : (
+    <div className={styles.bar} />
+  ),
   render,
   ref,
   ...props
@@ -64,6 +68,14 @@ export const ResizeHandle = ({
     setIsResizing(false);
     onResizeEnd?.(details);
   };
+  const handleReset = () => {
+    setValue(defaultValue);
+    onReset?.();
+  };
+  const keyShortcuts = [
+    isDefined(onActivate) ? doNotTranslate('Enter Space') : undefined,
+    isDefined(onReset) ? doNotTranslate('Delete Backspace') : undefined,
+  ].filter(isDefined);
   const interactionProps = useResizeHandleInteraction({
     axis,
     direction: resolvedDirection,
@@ -73,6 +85,7 @@ export const ResizeHandle = ({
     onResizeStart: handleResizeStart,
     onResizeEnd: handleResizeEnd,
     onActivate,
+    onReset: isDefined(onReset) ? handleReset : undefined,
     value: boundedValue,
     onValueChange: handleValueChange,
     min,
@@ -85,20 +98,25 @@ export const ResizeHandle = ({
     render,
     ref,
     state: { axis, edge, placement, disabled, resizing: isResizing },
-    props: mergeProps<'div'>(interactionProps, props, {
-      role: 'separator',
-      tabIndex: disabled ? -1 : (props.tabIndex ?? 0),
-      'aria-label': props['aria-label'] ?? doNotTranslate('Resize'),
-      'aria-orientation': axis === 'y' ? 'horizontal' : 'vertical',
-      'aria-valuemin': min,
-      'aria-valuemax': max,
-      'aria-valuenow': boundedValue,
-      'aria-disabled': disabled || undefined,
-      'aria-keyshortcuts':
-        props['aria-keyshortcuts'] ??
-        (isDefined(onActivate) && !disabled ? 'Enter Space' : undefined),
-      className: clsx(styles.area, className),
-      children,
-    }),
+    props: {
+      ...mergeProps<'div'>(interactionProps, props, {
+        role: 'separator',
+        tabIndex: disabled ? -1 : (props.tabIndex ?? 0),
+        'aria-label': props['aria-label'] ?? doNotTranslate('Resize'),
+        'aria-orientation': axis === 'y' ? 'horizontal' : 'vertical',
+        'aria-valuemin': min,
+        'aria-valuemax': max,
+        'aria-valuenow': boundedValue,
+        'aria-disabled': disabled || undefined,
+        'aria-keyshortcuts':
+          props['aria-keyshortcuts'] ??
+          (disabled || keyShortcuts.length === 0
+            ? undefined
+            : keyShortcuts.join(' ')),
+        className: clsx(styles.area, className),
+        children,
+      }),
+      'data-grip-on-hover': hasGripOnHover || undefined,
+    },
   });
 };

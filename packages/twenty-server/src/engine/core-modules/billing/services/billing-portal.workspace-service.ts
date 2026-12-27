@@ -32,7 +32,7 @@ import { StripeCustomerService } from 'src/engine/core-modules/billing/stripe/se
 import { type BillingGetPricesPerPlanResult } from 'src/engine/core-modules/billing/types/billing-get-prices-per-plan-result.type';
 import { type BillingPortalCheckoutSessionParameters } from 'src/engine/core-modules/billing/types/billing-portal-checkout-session-parameters.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
-import { buildApplicationItemsForInterval } from 'src/engine/core-modules/billing/utils/build-application-items-for-interval.util';
+import { buildBillableApplicationItems } from 'src/engine/core-modules/billing/utils/build-billable-application-items.util';
 import { buildBillingTrialLimitLockKey } from 'src/engine/core-modules/billing/utils/build-billing-trial-limit-lock-key.util';
 import { computeBilledSeats } from 'src/engine/core-modules/billing/utils/compute-billed-seats.util';
 import { findSellableBaseProductPriceOrThrow } from 'src/engine/core-modules/billing/utils/find-sellable-base-product-price-or-throw.util';
@@ -430,10 +430,12 @@ export class BillingPortalWorkspaceService {
     }
     const successUrl = frontBaseUrl.toString();
 
+    const memberCount = await this.userWorkspaceRepository.countBy({
+      workspaceId: workspace.id,
+    });
+
     const quantity = computeBilledSeats({
-      memberCount: await this.userWorkspaceRepository.countBy({
-        workspaceId: workspace.id,
-      }),
+      memberCount,
       seatArrangements:
         await this.billingSeatService.findActiveSeatArrangements(workspace.id),
     });
@@ -446,13 +448,18 @@ export class BillingPortalWorkspaceService {
       },
     );
 
+    const targetApplicationProducts =
+      await this.billingApplicationProductService.findTargetApplicationProducts(
+        { workspaceId: workspace.id },
+      );
+
     const stripeSubscriptionLineItems = this.getStripeSubscriptionLineItems({
       quantity,
+      workspaceMemberCount: isNonEmptyArray(targetApplicationProducts)
+        ? await this.billingSeatService.countWorkspaceMembers(workspace.id)
+        : 0,
       billingPricesPerPlan,
-      targetApplicationProducts:
-        await this.billingApplicationProductService.findTargetApplicationProducts(
-          { workspaceId: workspace.id },
-        ),
+      targetApplicationProducts,
     });
 
     return {
@@ -577,16 +584,22 @@ export class BillingPortalWorkspaceService {
 
   private getStripeSubscriptionLineItems({
     quantity,
+    workspaceMemberCount,
     billingPricesPerPlan,
     targetApplicationProducts,
   }: {
     quantity: number;
+    workspaceMemberCount: number;
     billingPricesPerPlan: BillingGetPricesPerPlanResult;
     targetApplicationProducts: TargetApplicationProduct[];
   }): Stripe.Checkout.SessionCreateParams.LineItem[] {
     const defaultBaseProductPrice = findSellableBaseProductPriceOrThrow(
       billingPricesPerPlan.baseProductPrices,
     );
+
+    const baseBillingProduct = defaultBaseProductPrice.billingProduct;
+
+    assertIsDefinedOrThrow(baseBillingProduct);
 
     const defaultResourceCreditPrice =
       this.getDefaultResourceCreditPrice(billingPricesPerPlan);
@@ -600,8 +613,10 @@ export class BillingPortalWorkspaceService {
         price: defaultResourceCreditPrice.stripePriceId,
         quantity: 1,
       },
-      ...buildApplicationItemsForInterval({
+      ...buildBillableApplicationItems({
         targetApplicationProducts,
+        workspaceMemberCount,
+        baseBillingProduct,
         interval: defaultBaseProductPrice.interval,
       }).map(({ stripePriceId, quantity }) => ({
         price: stripePriceId,

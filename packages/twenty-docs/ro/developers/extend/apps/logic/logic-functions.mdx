@@ -809,6 +809,45 @@ export default defineLogicFunction({
 });
 ```
 
+##### Limitarea persoanelor care pot apela o funcție
+
+Listați indicatorii de permisiune în `requiredPermissionFlagUniversalIdentifiers` pentru a decide ce roluri pot apela o funcție. Utilizați indicatori de sistem (`SystemPermissionFlag`) sau indicatori pe care aplicația dvs. îi declară cu [`definePermissionFlag()`](/ro/developers/extend/apps/config/roles). Rolul apelantului trebuie să acorde fiecare indicator din listă:
+
+```ts src/permission-flags/use-web-search.permission-flag.ts
+import { definePermissionFlag } from 'twenty-sdk/define';
+
+export const USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER =
+  '6f0b8d2e-3c41-4a7e-9b55-1d2f3a4b5c6d';
+
+export default definePermissionFlag({
+  universalIdentifier: USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  key: 'USE_WEB_SEARCH',
+  label: 'Web Search',
+  description: 'Search the web, as an AI tool or a workflow step',
+  permissionType: 'tool',
+});
+```
+
+```ts src/logic-functions/web-search.function.ts
+import { defineLogicFunction } from 'twenty-sdk/define';
+
+import { USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from 'src/permission-flags/use-web-search.permission-flag';
+
+export default defineLogicFunction({
+  // ...
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
+  toolTriggerSettings: {},
+});
+```
+
+* Verificarea acoperă apelurile din chatul AI, agenți, MCP și rutele serverului care necesită autentificare. Un pas dintr-un flux de lucru care rulează funcția este verificat când rulează, în raport cu identitatea sub care acționează executarea: membrul care a pornit o executare manuală, creatorul fluxului de lucru pentru o executare automată sau aplicația însăși pentru un flux de lucru livrat de aplicația dvs.
+* Executările pe care le pornește un declanșator (cron, evenimente din baza de date, rute publice) și apelurile efectuate cu propriul token al aplicației dvs. nu sunt verificate.
+* O funcție fără indicatori poate fi apelată de orice rol care poate utiliza aplicația dvs.; consultați [aplicațiile autorizate](/ro/developers/extend/apps/config/roles).
+* Un agent AI primește funcția ca instrument numai atunci când rolul său permite aplicația dvs. și acordă indicatorii.
+* Necesită `"engines": { "twenty": ">=2.76.0" }`.
+
 ##### Afișarea unui apel de instrument cu o componentă front.
 
 În mod implicit, un apel de instrument apare în chatul AI ca un rând de pași: numele instrumentului și un indicator de încărcare până când acesta returnează un rezultat. Configurați `toolTriggerSettings.frontComponentUniversalIdentifier` să indice către una dintre [componentele front](/ro/developers/extend/apps/layout/front-components), iar chatul va afișa în schimb acea componentă în linie, pentru fiecare apel al acestui instrument.

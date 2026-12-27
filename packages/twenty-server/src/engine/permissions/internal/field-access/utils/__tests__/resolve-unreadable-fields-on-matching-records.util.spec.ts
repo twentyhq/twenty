@@ -64,6 +64,7 @@ const buildRule = ({
   predicates: [
     {
       id: `${ruleId}-predicate`,
+      universalIdentifier: `${ruleId}-predicate`,
       roleId,
       objectMetadataId: OBJECT_METADATA_ID,
       fieldMetadataId: 'name-field-id',
@@ -106,6 +107,7 @@ const resolve = ({
         workspaceId: 'workspace-id',
         mainPrincipal: {
           type: 'workspaceMember',
+          userWorkspaceId: 'user-workspace-id',
           roleIds: [MEMBER_ROLE_ID],
           workspaceMemberId: 'member-id',
         },
@@ -136,7 +138,7 @@ const resolve = ({
             objects: {
               [OBJECT_METADATA_ID]: {
                 ...buildObjectRecordsPermissions(agentRules),
-                canReadAllRecords: true,
+                canReadAllRecords: agentRules.length === 0,
               },
             },
           },
@@ -149,7 +151,7 @@ const resolve = ({
   });
 
 describe('resolveUnreadableFieldsOnMatchingRecords', () => {
-  it('should take the hidden fields and filter of the main role only', async () => {
+  it('should join the hidden fields and filters of the main and limiting roles', async () => {
     expect(
       await resolve({
         memberRules: [
@@ -171,8 +173,13 @@ describe('resolveUnreadableFieldsOnMatchingRecords', () => {
       }),
     ).toEqual([
       {
-        fieldMetadataIds: ['secret-field-id'],
-        recordFilter: { name: { eq: 'member-invoice' } },
+        fieldMetadataIds: ['secret-field-id', 'amount-field-id'],
+        recordFilter: {
+          and: [
+            { name: { eq: 'member-invoice' } },
+            { name: { eq: 'agent-invoice' } },
+          ],
+        },
       },
     ]);
   });

@@ -17,11 +17,15 @@ export const getPermissionFlagsFieldAi = (
     isNullable: false,
     description: doNotTranslate('Has no effect while its all access is on.'),
     getOptions: (form) =>
-      getPermissionFlags(form).map(({ key, name, description }) => ({
-        value: key,
-        label: [name, description].filter(isNonEmptyString).join(': '),
-      })),
-    toAiValue: (selectedKeys) => selectedKeys,
-    fromAiValue: (selectedKeys) =>
-      Array.isArray(selectedKeys) ? selectedKeys.filter(isString) : undefined,
+      getPermissionFlags(form).map(
+        ({ universalIdentifier, label, description }) => ({
+          value: universalIdentifier,
+          label: [label, description].filter(isNonEmptyString).join(': '),
+        }),
+      ),
+    toAiValue: (selectedUniversalIdentifiers) => selectedUniversalIdentifiers,
+    fromAiValue: (selectedUniversalIdentifiers) =>
+      Array.isArray(selectedUniversalIdentifiers)
+        ? selectedUniversalIdentifiers.filter(isString)
+        : undefined,
   }) as const satisfies SettingsFormFieldAi<string[], SettingsRoleForm>;

@@ -2,6 +2,7 @@ import { getPageLayoutFiltersWithWidgetBinding } from '@/side-panel/pages/page-l
 import {
   type PageLayoutFilter,
   PageLayoutFilterType,
+  ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 
 const makeDateFilter = ({
@@ -87,13 +88,24 @@ describe('getPageLayoutFiltersWithWidgetBinding', () => {
       filterId: 'closing-window',
       widgetId: 'pipeline-chart',
       bindingField: getWholeFieldBinding('close-date'),
-      newFilter: { label: 'Closing window', type: PageLayoutFilterType.DATE },
+      newFilter: {
+        label: 'Closing window',
+        type: PageLayoutFilterType.DATE,
+        defaultValue: {
+          operand: ViewFilterOperand.IS_BEFORE,
+          value: '2026-12-31',
+        },
+      },
     });
 
     expect(result[2]).toMatchObject({
       id: 'closing-window',
       type: PageLayoutFilterType.DATE,
       label: 'Closing window',
+      defaultValue: {
+        operand: ViewFilterOperand.IS_BEFORE,
+        value: '2026-12-31',
+      },
       fieldMetadataId: null,
       targetObjectMetadataId: null,
       position: 4,

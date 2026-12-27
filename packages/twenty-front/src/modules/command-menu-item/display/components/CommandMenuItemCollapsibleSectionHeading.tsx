@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { IconButton } from 'twenty-ui/components/input';
-import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { CommandMenuItemSectionHeading } from '@/command-menu-item/display/components/CommandMenuItemSectionHeading';
@@ -52,7 +52,6 @@ export const CommandMenuItemCollapsibleSectionHeading = ({
   );
 
   const toggleLabel = isOpen ? t`Collapse ${heading}` : t`Expand ${heading}`;
-  const ToggleIcon = isOpen ? IconChevronUp : IconChevronDown;
 
   return (
     <SelectableListItem itemId={headerItemId} onEnter={onToggle}>
@@ -69,8 +68,8 @@ export const CommandMenuItemCollapsibleSectionHeading = ({
             tabIndex={-1}
             onClick={onToggle}
           >
-            <ToggleIcon
-              aria-hidden
+            <ExpansionChevron
+              isExpanded={isOpen}
               size={theme.icon.size.md}
               stroke={theme.icon.stroke.sm}
             />

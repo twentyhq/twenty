@@ -108,11 +108,7 @@ export type { AiChatAssistantAvatarFace } from './types/AiChatAssistantAvatarFac
 export type { AiChatAssistantAvatarShape } from './types/AiChatAssistantAvatarShape';
 export type { AiChatAssistantProfile } from './types/AiChatAssistantProfile';
 export type { AiDataPolicy } from './types/AiDataPolicy';
-export type {
-  AiRunScope,
-  AiRunScopeObjectPermission,
-  AiRunScopeFieldPermission,
-} from './types/AiRunScope';
+export type { AiRunScope } from './types/AiRunScope';
 export type { ApplicationProposal } from './types/ApplicationProposal';
 export type { AskQuestionAnswer } from './types/AskQuestionAnswer';
 export type { AskQuestionItem } from './types/AskQuestionItem';
@@ -158,6 +154,11 @@ export { InboxThreadConversationType } from './types/InboxThreadConversationType
 export type { InboxThreadFacts } from './types/InboxThreadFacts';
 export type { InboxThreadNeed } from './types/InboxThreadNeed';
 export type { InboxThreadStatus } from './types/InboxThreadStatus';
+export type {
+  LegacyAiRunScope,
+  LegacyAiRunScopeObjectPermission,
+  LegacyAiRunScopeFieldPermission,
+} from './types/LegacyAiRunScope';
 export type { ModelConfiguration } from './types/ModelConfiguration';
 export type { PersonalInboxViewPresetFilter } from './types/PersonalInboxViewPresetFilter';
 export type { ProposedToolCall } from './types/ProposedToolCall';
@@ -192,6 +193,7 @@ export { escapeMarkdownForChatReference } from './utils/escape-markdown-for-chat
 export { extractRecordReferenceIds } from './utils/extract-record-reference-ids.util';
 export { formatRecordReference } from './utils/format-record-reference.util';
 export { formatSkillReference } from './utils/format-skill-reference.util';
+export { fromLegacyAiRunScope } from './utils/from-legacy-ai-run-scope.util';
 export { getAiModelTierFromModelId } from './utils/get-ai-model-tier-from-model-id.util';
 export { getChatReferencePlainText } from './utils/get-chat-reference-plain-text.util';
 export { getChatReferenceSegments } from './utils/get-chat-reference-segments.util';

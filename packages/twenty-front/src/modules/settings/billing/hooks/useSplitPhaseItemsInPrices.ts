@@ -7,7 +7,7 @@ export const useSplitPhaseItemsInPrices = () => {
   const { nextBillingPhase } = useNextBillingPhase();
   const { allBillingPrices } = useAllBillingPrices();
 
-  const splitedPhaseItemsInPrices: Partial<
+  const splitPhaseItemsInPrices: Partial<
     ReturnType<typeof splitPhaseItemsInPricesOrThrow>
   > = isDefined(nextBillingPhase)
     ? splitPhaseItemsInPricesOrThrow({
@@ -16,5 +16,5 @@ export const useSplitPhaseItemsInPrices = () => {
       })
     : {};
 
-  return { splitedPhaseItemsInPrices };
+  return { splitPhaseItemsInPrices };
 };

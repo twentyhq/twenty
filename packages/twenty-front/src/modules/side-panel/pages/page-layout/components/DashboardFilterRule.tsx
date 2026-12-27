@@ -1,3 +1,5 @@
+import { getDashboardFilterIcon } from '@/page-layout/dashboard-filters/utils/getDashboardFilterIcon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { AdvancedFilterRuleOptionsDropdown } from '@/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown';
 import { AdvancedFilterSidePanelColumn } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelColumn';
@@ -31,7 +33,7 @@ import { styled } from '@linaria/react';
 import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 const DASHBOARD_FILTER_CHIP_MAX_WIDTH = 220;
 
@@ -62,6 +64,8 @@ export const DashboardFilterRule = ({
   bindingField,
   isFirstCondition,
 }: DashboardFilterRuleProps) => {
+  const theme = useTheme();
+  const { getIcon } = useIcons();
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const { objectMetadataItem } = useContext(AdvancedFilterContext);
@@ -98,6 +102,7 @@ export const DashboardFilterRule = ({
     (field) => isFieldCompatibleWithDashboardFilter({ field, filter }),
   );
   const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filter.type];
+  const FilterIcon = getDashboardFilterIcon({ filter, getIcon });
   const dropdownId = `dashboard-filter-rule-${widgetId}-${filterId}`;
   const subFieldLabel =
     isCompositeFieldType(fieldTypeAndLabel.type) &&
@@ -177,6 +182,12 @@ export const DashboardFilterRule = ({
             <StyledChipContainer>
               <BaseChip
                 label={filterLabel}
+                leftIcon={
+                  <FilterIcon
+                    size={theme.icon.size.sm}
+                    stroke={theme.icon.stroke.sm}
+                  />
+                }
                 maxWidth={DASHBOARD_FILTER_CHIP_MAX_WIDTH}
                 onRemove={() =>
                   disconnectDashboardFilter({

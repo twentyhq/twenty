@@ -101,6 +101,20 @@ describe('validateAgentTriggers', () => {
     expect(errors).toHaveLength(1);
   });
 
+  it('should accept a conversation scope and reject an unknown one', () => {
+    expect(
+      validateAgentTriggers({
+        triggers: [{ ...CRON_TRIGGER, conversation: { scope: 'TRIGGER' } }],
+      }),
+    ).toEqual([]);
+
+    expect(
+      validateAgentTriggers({
+        triggers: [{ ...CRON_TRIGGER, conversation: { scope: 'AGENT' } }],
+      }),
+    ).toHaveLength(1);
+  });
+
   it('should reject an invalid cron pattern', () => {
     const errors = validateAgentTriggers({
       triggers: [

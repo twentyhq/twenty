@@ -14,17 +14,18 @@ import {
   type OutputSchemaV2,
   type StepOutputSchemaV2,
 } from '@/workflow/workflow-variables/types/StepOutputSchemaV2';
-import {
-  computeStepOutputSchema,
-  shouldComputeOutputSchemaOnFrontend,
-} from '@/workflow/workflow-variables/utils/generate/computeStepOutputSchema';
+import { computeStepOutputSchema } from '@/workflow/workflow-variables/utils/generate/computeStepOutputSchema';
 import { resolvePersistedStepOutputSchema } from '@/workflow/workflow-variables/utils/resolvePersistedStepOutputSchema';
 import { translatePersistedOutputSchemaLabels } from '@/workflow/workflow-variables/utils/translatePersistedOutputSchemaLabels';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { isBaseOutputSchemaV2, TRIGGER_STEP_ID } from 'twenty-shared/workflow';
+import {
+  isBaseOutputSchemaV2,
+  isOutputSchemaPersisted,
+  TRIGGER_STEP_ID,
+} from 'twenty-shared/workflow';
 import { useToast } from 'twenty-ui/components/feedback';
 import { ComputeStepOutputSchemaDocument } from '~/generated/graphql';
 
@@ -53,9 +54,7 @@ export const useStepsOutputSchema = () => {
           shouldRecomputeOutputSchemaFamilyState.atomFamily(stepKey),
         );
 
-        const shouldComputeOnFrontend = shouldComputeOutputSchemaOnFrontend(
-          step.type,
-        );
+        const shouldComputeOnFrontend = !isOutputSchemaPersisted(step.type);
 
         if (!shouldRecompute && isComputedInLocale(stepKey)) {
           return;
@@ -140,9 +139,7 @@ export const useStepsOutputSchema = () => {
           shouldRecomputeOutputSchemaFamilyState.atomFamily(triggerKey),
         );
 
-        const shouldComputeOnFrontend = shouldComputeOutputSchemaOnFrontend(
-          trigger.type,
-        );
+        const shouldComputeOnFrontend = !isOutputSchemaPersisted(trigger.type);
 
         if (!shouldRecompute && isComputedInLocale(triggerKey)) {
           return;

@@ -3,7 +3,7 @@ import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NavigationDrawerInboxChannelsSection } from '@/inbox/components/NavigationDrawerInboxChannelsSection';
-import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
+import { NavigationDrawerPersonalInboxLink } from '@/inbox/components/NavigationDrawerPersonalInboxLink';
 import { useInboxThreadSyncStatus } from '@/inbox/hooks/useInboxThreadSyncStatus';
 import { NAVIGATION_MENU_BUILT_IN_SECTIONS } from '@/navigation-menu-item/common/constants/NavigationMenuBuiltInSections';
 import { NavigationMenuAiAgentsSection } from '@/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiAgentsSection';
@@ -53,13 +53,12 @@ export const NavigationMenuBuiltInSection = ({
   switch (section.builtInSectionKey) {
     case 'aiChatInbox':
       return (
-        <NavigationDrawerInboxTriageSection
+        <NavigationDrawerPersonalInboxLink
           label={
             isDefined(inboxBuiltInSection)
               ? t(inboxBuiltInSection.label)
               : undefined
           }
-          visibleItemLimit={section.visibleItemLimit}
           headerAction={headerAction}
         />
       );

@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { queryMock, mutationMock, enqueueJobsMock } = vi.hoisted(() => ({
@@ -64,9 +65,14 @@ beforeEach(() => {
 describe('on-message-participant-created definition', () => {
   it('should be valid and batch created participants', () => {
     expect(onMessageParticipantCreated.success).toBe(true);
-    expect(
-      onMessageParticipantCreated.config.databaseEventTriggerSettings,
-    ).toEqual({ eventName: 'messageParticipant.created', batchMode: true });
+    expect(onMessageParticipantCreated.config.eventTriggerSettings).toEqual({
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageParticipant
+          .universalIdentifier,
+      action: 'created',
+      batchMode: true,
+    });
   });
 });
 

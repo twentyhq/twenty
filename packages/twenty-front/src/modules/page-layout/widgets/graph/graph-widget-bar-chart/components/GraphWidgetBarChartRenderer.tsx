@@ -69,7 +69,7 @@ export const GraphWidgetBarChartRenderer = () => {
 
   const dashboardRecordFilters = useDashboardWidgetRecordFilters({
     widgetId: widget.id,
-    fieldMetadataItems: objectMetadataItem.fields,
+    objectMetadataId: objectMetadataItem.id,
   });
 
   const navigate = useNavigate();

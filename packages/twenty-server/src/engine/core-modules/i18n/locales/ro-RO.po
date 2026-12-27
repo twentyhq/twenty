@@ -105,6 +105,12 @@ msgstr "{action} este dezactivată pe obiectul {0}"
 msgid "{assignerName} assigned you"
 msgstr "{assignerName} ți-a atribuit"
 
+#. js-lingui-id: SXDn9j
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "{callingApplicationName} cannot use the {0} app."
+msgstr "{callingApplicationName} nu poate utiliza aplicația {0}."
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -438,6 +444,16 @@ msgctxt "objectMetadata.description"
 msgid "A link tracked in a campaign"
 msgstr "Un link urmărit într-o campanie"
 
+#. js-lingui-id: AymxYa
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
+msgid "A logic function can only require system permission flags or flags of its own application ({permissionFlagUniversalIdentifier})"
+msgstr "O funcție logică poate necesita doar indicatori de permisiune ai sistemului sau indicatori ai propriei aplicații ({permissionFlagUniversalIdentifier})"
+
+#. js-lingui-id: aQTng5
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
+msgid "A logic function requires a permission flag of another application."
+msgstr "O funcție logică necesită un indicator de permisiune al altei aplicații."
+
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "A marketing email can only be sent to one recipient at a time, so each person gets their own unsubscribe link."
@@ -662,6 +678,11 @@ msgstr "Relația unei înregistrări asociate nu poate fi utilizată pentru filt
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "A relation filter requires an active target object"
 msgstr "Un filtru de relație necesită un obiect țintă activ"
+
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "O relație pe un obiect deținut de o altă aplicație nu poate avea ștergere în cascadă"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -1110,6 +1131,12 @@ msgstr "Adăugați cel puțin un câmp pentru actualizare."
 msgid "Add at least one output field to the JSON response format"
 msgstr "Adăugați cel puțin un câmp de ieșire în formatul de răspuns JSON"
 
+#. js-lingui-id: WpKde-
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Add or remove users"
+msgstr "Adăugați sau eliminați utilizatori"
+
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
 msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
@@ -1172,11 +1199,6 @@ msgstr "Panoul de administrare"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Admin Panel"
 msgstr "Panoul de administrare"
-
-#. js-lingui-id: VmatbA
-#: src/engine/permissions/permissions.exception.ts
-msgid "Admin role not found."
-msgstr "Rolul de administrator nu a fost găsit."
 
 #. js-lingui-id: _KrRC2
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
@@ -1287,6 +1309,11 @@ msgstr "Execuția pasului agentului a eșuat."
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
 msgstr "Agentul care a reacționat, necompletat pentru membri și asistentul de chat"
+
+#. js-lingui-id: -EJ5D1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
+msgstr "Domeniul conversației pentru declanșatorul agentului trebuie să fie \"RUN\" sau \"TRIGGER\""
 
 #. js-lingui-id: FwHD8A
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -1401,6 +1428,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "AI"
 msgstr "AI"
 
+#. js-lingui-id: t9UG-D
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "AI"
+msgstr "AI"
+
 #. js-lingui-id: t_7WbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -1440,6 +1473,30 @@ msgstr "Toate campaniile"
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "All recipients are suppressed for this email domain."
 msgstr "Toți destinatarii sunt suprimați pentru acest domeniu de email."
+
+#. js-lingui-id: L-17mw
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Allow downloading files and attachments"
+msgstr "Permite descărcarea fișierelor și atașamentelor"
+
+#. js-lingui-id: 26phGf
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Allow exporting data to CSV files"
+msgstr "Permite exportarea datelor în fișiere CSV"
+
+#. js-lingui-id: Eo_bwH
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Allow importing data from CSV files"
+msgstr "Permite importul de date din fișiere CSV"
+
+#. js-lingui-id: XFMm43
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Allow uploading files and attachments"
+msgstr "Permite încărcarea fișierelor și atașamentelor"
 
 #. js-lingui-id: rvV1hH
 #: src/engine/core-modules/emailing-domain/services/emailing-domain.service.ts
@@ -1512,6 +1569,11 @@ msgstr "Un emițător de activitate din cronologia unei aplicații trebuie să v
 msgctxt "objectMetadata.description"
 msgid "An attachment"
 msgstr "Un atașament"
+
+#. js-lingui-id: 5uFdX1
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "An avatar holds only one of an icon, an emoji or an image."
+msgstr "Un avatar conține doar una dintre următoarele: o pictogramă, un emoji sau o imagine."
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -1613,6 +1675,11 @@ msgstr "Un server MCP cu acest nume există deja"
 msgid "An MCP server with this name already exists."
 msgstr "Un server MCP cu acest nume există deja."
 
+#. js-lingui-id: -Q4e-b
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
+msgid "An object or an application is listed more than once."
+msgstr "Un obiect sau o aplicație este listat(ă) de mai multe ori."
+
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "An object with this name already exists."
@@ -1653,9 +1720,7 @@ msgstr "A apărut o eroare neașteptată în timpul gestionării rutei de server
 #: src/database/clickhouse/clickhouse.exception.ts
 #: src/engine/core-modules/cache-storage/exceptions/cache-storage.exception.ts
 #: src/engine/core-modules/emailing-domain/exceptions/email-group-access.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/metadata-modules/view-field/filters/view-field-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter-group/filters/view-filter-group-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter/filters/view-filter-rest-api-exception.filter.ts
@@ -1754,11 +1819,6 @@ msgstr "Cheia API nu a fost găsită."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "API key role configuration not found."
 msgstr "Configurația rolului pentru cheia API nu a fost găsită."
-
-#. js-lingui-id: tGfHmi
-#: src/engine/permissions/permissions.exception.ts
-msgid "API key role not found."
-msgstr "Rolul cheii API nu a fost găsit."
 
 #. js-lingui-id: zrOFFt
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -2004,6 +2064,12 @@ msgctxt "commandMenuItem.label"
 msgid "Ask AI"
 msgstr "Întreabă AI"
 
+#. js-lingui-id: Prz1zA
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Ask AI"
+msgstr "Întreabă AI"
+
 #. js-lingui-id: YWpd8A
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -2223,7 +2289,6 @@ msgstr "Autentificarea este necesară pentru a efectua această acțiune"
 
 #. js-lingui-id: cgNV3G
 #: src/engine/core-modules/file/file.exception.ts
-#: src/engine/permissions/permissions.exception.ts
 msgid "Authentication is required."
 msgstr "Autentificarea este necesară."
 
@@ -2237,6 +2302,11 @@ msgstr "Autentificarea este necesară."
 msgctxt "fieldMetadata.label"
 msgid "Authored template URL"
 msgstr "URL-ul șablonului creat"
+
+#. js-lingui-id: 3manyP
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Authorized application not found"
+msgstr "Aplicația autorizată nu a fost găsită"
 
 #. js-lingui-id: wDnUny
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
@@ -2256,6 +2326,7 @@ msgid "availabilityNativePageKey and availabilityCoreObjectName must match. avai
 msgstr "availabilityNativePageKey și availabilityCoreObjectName trebuie să corespundă. availabilityCoreObjectName este depreciat, utilizați availabilityNativePageKey."
 
 #. js-lingui-id: bhFnpx
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Avatar"
@@ -2265,6 +2336,26 @@ msgstr "Avatar"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "Culoarea avatarului trebuie să fie una dintre: {allowedColors}"
+
+#. js-lingui-id: N3rkJS
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown emoji"
+msgstr "Valoarea implicită a avatarului are un emoji necunoscut"
+
+#. js-lingui-id: jcruap
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown icon"
+msgstr "Valoarea implicită a avatarului are o pictogramă necunoscută"
+
+#. js-lingui-id: u_us2L
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unsupported color"
+msgstr "Valoarea implicită a avatarului are o culoare neacceptată"
+
+#. js-lingui-id: JWET1e
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value holds only one of an icon or an emoji"
+msgstr "Valoarea implicită a avatarului conține doar una dintre următoarele: o pictogramă sau un emoji"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -2313,6 +2404,12 @@ msgstr "Facturare"
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
+msgid "Billing"
+msgstr "Facturare"
+
+#. js-lingui-id: mDXeTX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Billing"
 msgstr "Facturare"
 
@@ -2462,6 +2559,12 @@ msgstr "Adu companiile, contactele și oportunitățile din orice export CRM."
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Bring your team into Twenty."
 msgstr "Invită-ți echipa în Twenty."
+
+#. js-lingui-id: crVaxa
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Browse and install marketplace apps"
+msgstr "Răsfoiți și instalați aplicații din marketplace"
 
 #. js-lingui-id: pYD4lD
 #: src/engine/core-modules/web-push/web-push.exception.ts
@@ -3139,7 +3242,7 @@ msgid "Canceled"
 msgstr "Anulat"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Nu se poate activa o versiune care nu este schiță sau ultima publicată"
 
@@ -3227,16 +3330,6 @@ msgstr "Nu se poate modifica predicatul care aparține unui alt obiect."
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Cannot modify predicate belonging to a different role."
 msgstr "Nu se poate modifica predicatul care aparține unui alt rol."
-
-#. js-lingui-id: eiujBX
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different object."
-msgstr "Nu se poate modifica grupul de predicate care aparține unui alt obiect."
-
-#. js-lingui-id: 3niIR5
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different role."
-msgstr "Nu se poate modifica grupul de predicate care aparține unui alt rol."
 
 #. js-lingui-id: Su850d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
@@ -3490,6 +3583,12 @@ msgctxt "fieldMetadata.label"
 msgid "Chat threads"
 msgstr "Fire de conversație"
 
+#. js-lingui-id: 1XOjvD
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Chat with AI agents and use AI features"
+msgstr "Conversați cu agenți AI și utilizați funcții AI"
+
 #. js-lingui-id: 9P-QyJ
 #: src/engine/metadata-modules/object-metadata/constants/standard-relation-field-properties.constant.ts
 msgctxt "fieldMetadata.label"
@@ -3633,14 +3732,10 @@ msgid "Choose records or Me"
 msgstr "Alegeți înregistrări sau Eu"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr "Alege contul ale cărui evenimente pornesc fluxul de lucru"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Alegeți evenimentul aplicației care pornește fluxul de lucru"
+msgstr "Alegeți contul ale cărui evenimente pornesc fluxul de lucru"
 
 #. js-lingui-id: 8-4T-u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3765,6 +3860,12 @@ msgstr "Data închiderii"
 
 #. js-lingui-id: T9qjpu
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "Code Interpreter"
+msgstr "Interpretor de cod"
+
+#. js-lingui-id: D8Fvvn
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Code Interpreter"
 msgstr "Interpretor de cod"
 
@@ -4457,10 +4558,28 @@ msgstr "Creează {objectLabelSingular}"
 msgid "Create a kickoff task"
 msgstr "Creează o sarcină de lansare"
 
+#. js-lingui-id: hcd55G
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Create and configure AI agents"
+msgstr "Creează și configurează agenți AI"
+
 #. js-lingui-id: fbe2ik
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "Create Calendar Event"
 msgstr "Creează eveniment de calendar"
+
+#. js-lingui-id: 5MsXIj
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create Calendar Event"
+msgstr "Creați eveniment în calendar"
+
+#. js-lingui-id: tFchAF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Create calendar events via connected accounts"
+msgstr "Creați evenimente în calendar prin conturile conectate"
 
 #. js-lingui-id: jiBdgw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4490,6 +4609,12 @@ msgstr "Creează vizualizare"
 msgctxt "commandMenuItem.label"
 msgid "Create Workflow"
 msgstr "Creați un flux de lucru"
+
+#. js-lingui-id: xvnKst
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Create, edit, and delete workspace views"
+msgstr "Creează, editează și șterge vizualizările spațiului de lucru"
 
 #. js-lingui-id: 4lG6GV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
@@ -4738,7 +4863,6 @@ msgid "Custom object is missing a label identifier field."
 msgstr "Obiectului personalizat îi lipsește un câmp identificator de etichetă."
 
 #. js-lingui-id: iHlVsm
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Custom roles are part of the Organization plan."
 msgstr "Rolurile personalizate fac parte din planul Organization."
@@ -4758,6 +4882,12 @@ msgstr "Tipul personalizat de activitate din cronologie nu poate fi resetat la v
 msgctxt "fieldMetadata.label"
 msgid "Customer"
 msgstr "Client"
+
+#. js-lingui-id: QjYFi4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Customize page layouts and UI structure"
+msgstr "Personalizează dispunerea paginilor și structura UI"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -4831,6 +4961,12 @@ msgstr "Model de date"
 #. js-lingui-id: zU5mL2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
+msgid "Data Model"
+msgstr "Model de date"
+
+#. js-lingui-id: WhM7U2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Data Model"
 msgstr "Model de date"
 
@@ -5158,6 +5294,12 @@ msgctxt "pageLayout.name"
 msgid "Default Workspace Member Layout"
 msgstr "Aspect implicit pentru membrii spațiului de lucru"
 
+#. js-lingui-id: a-ks0e
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Define user roles and access levels"
+msgstr "Definirea rolurilor utilizatorilor și a nivelurilor de acces"
+
 #. js-lingui-id: cnGeoo
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
@@ -5316,6 +5458,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Developers"
 msgstr "Dezvoltatori"
 
+#. js-lingui-id: mykCP8
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Developers"
+msgstr "Dezvoltatori"
+
 #. js-lingui-id: Kggq11
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -5450,6 +5598,12 @@ msgctxt "fieldMetadata.label"
 msgid "Dots and comma"
 msgstr "Puncte și virgulă"
 
+#. js-lingui-id: CG6s_j
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Download Files"
+msgstr "Descărcați fișiere"
+
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -5545,6 +5699,12 @@ msgctxt "commandMenuItem.label"
 msgid "Edit Dashboard"
 msgstr "Editează tabloul de bord"
 
+#. js-lingui-id: NN0oS_
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Edit data structure and fields"
+msgstr "Editează structura datelor și câmpurilor"
+
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -5556,6 +5716,18 @@ msgstr "Editează dispunerea"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Edit Layout"
 msgstr "Editează dispunerea"
+
+#. js-lingui-id: yOl9UI
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Edit own profile information"
+msgstr "Editați propriile informații de profil"
+
+#. js-lingui-id: YIPW8n
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit Profile"
+msgstr "Editați profilul"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -5776,6 +5948,12 @@ msgstr "Emoji-ul cu care a reacționat membrul"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Empty field permissions are not allowed."
 msgstr "Permisiunile de câmp goale nu sunt permise."
+
+#. js-lingui-id: p5vK6w
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Enable bypass options"
+msgstr "Activează opțiunile de evitare"
 
 #. js-lingui-id: xFJpEE
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
@@ -6129,6 +6307,12 @@ msgctxt "commandMenuItem.label"
 msgid "Export {objectLabel}"
 msgstr "Exportă {objectLabel}"
 
+#. js-lingui-id: _baoDe
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Export CSV"
+msgstr "Export CSV"
+
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "Export not found."
@@ -6261,11 +6445,6 @@ msgstr "Nu s-a putut reîmprospăta tokenul de acces."
 #: src/engine/core-modules/admin-panel/admin-panel-queue.service.ts
 msgid "Failed to retry jobs. Please try again later."
 msgstr "Nu s-a reușit reîncercarea slujbelor. Vă rugăm să încercați din nou mai târziu."
-
-#. js-lingui-id: Cr-NSQ
-#: src/engine/permissions/permissions.exception.ts
-msgid "Failed to update field permission."
-msgstr "Actualizarea permisiunii de câmp a eșuat."
 
 #. js-lingui-id: nrcGtY
 #: src/engine/core-modules/record-crud/exceptions/record-crud.exception.ts
@@ -6907,20 +7086,31 @@ msgstr "Instrucțiuni de revenire"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Proprietăți actualizate interzise pentru metadatele câmpului de relație"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Câmpurile din acțiunea formular trebuie să aibă o etichetă și un tip definite"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "Câmpurile pasului formularului \"{stepLabel}\" trebuie să aibă o etichetă definită, dar \"{name}\" nu are una"
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Câmpurile din acțiunea formular trebuie să aibă nume unice"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Câmpurile etapei formularului \"{stepLabel}\" trebuie să aibă nume unice, dar mai multe se numesc \"{name}\""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "Acțiunea formular trebuie să aibă cel puțin un câmp"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "Etapa formularului \"{stepLabel}\" trebuie să aibă cel puțin un câmp"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "Câmpurile înregistrării din pasul formularului \"{stepLabel}\" trebuie să aibă un obiect, dar \"{name}\" nu are niciunul"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "Câmpurile înregistrării din pasul formularului \"{stepLabel}\" trebuie să utilizeze un obiect existent, dar \"{name}\" utilizează \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -7321,6 +7511,12 @@ msgstr "Acasă"
 msgid "HTTP Request"
 msgstr "Solicitare HTTP"
 
+#. js-lingui-id: xwlYOU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "HTTP Request"
+msgstr "Solicitare HTTP"
+
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -7332,6 +7528,12 @@ msgstr "UID iCal"
 msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "UID iCal"
+
+#. js-lingui-id: 59damQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Icon, emoji or image of the chat"
+msgstr "Pictogramă, emoji sau imagine a conversației"
 
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
@@ -7449,6 +7651,18 @@ msgctxt "fieldMetadata.label"
 msgid "Image"
 msgstr "Imagine"
 
+#. js-lingui-id: HcQP81
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Impersonate"
+msgstr "Impersonați"
+
+#. js-lingui-id: Ot5mvj
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Impersonate workspace users"
+msgstr "Impersonarea utilizatorilor din spațiul de lucru"
+
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -7460,6 +7674,12 @@ msgstr "Importați"
 msgctxt "commandMenuItem.label"
 msgid "Import {objectLabelPlural}"
 msgstr "Importă {objectLabelPlural}"
+
+#. js-lingui-id: 1gxxXU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Import CSV"
+msgstr "Importă CSV"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7500,6 +7720,11 @@ msgstr "inboxChannelId și agentChatChannelId trebuie să corespundă."
 msgctxt "fieldMetadata.label"
 msgid "Incoming"
 msgstr "Intrare"
+
+#. js-lingui-id: XNhinV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
+msgstr "Indexul \"{indexName}\" nu poate fi creat: indexurile personalizate nu sunt incluse în planul spațiului de lucru"
 
 #. js-lingui-id: Kfy_ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -7602,6 +7827,12 @@ msgstr "Inserare"
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Install an app"
 msgstr "Instalează o aplicație"
+
+#. js-lingui-id: Wt5Ay9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Install and manage workspace apps"
+msgstr "Instalați și gestionați aplicațiile spațiului de lucru"
 
 #. js-lingui-id: VUEkq2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -7710,6 +7941,11 @@ msgstr "Față de avatar invalidă"
 msgid "Invalid avatar shape"
 msgstr "Formă de avatar invalidă"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Metadate invalide ale produsului de facturare."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -7744,6 +7980,11 @@ msgstr "Categorii nevalide în setările câmpului"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Invalid classification request."
 msgstr "Solicitare de clasificare invalidă."
+
+#. js-lingui-id: yxYj8A
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
+msgid "Invalid color for avatar."
+msgstr "Culoare invalidă pentru avatar."
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -7846,11 +8087,6 @@ msgstr "Suma de credit este invalidă."
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "Format de date invalid."
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Valoare zi invalidă. Ar trebui să fie un număr întreg mai mare de 1"
 
 #. js-lingui-id: i--4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8057,16 +8293,6 @@ msgstr "Sursă invalidă pentru componenta de interfață."
 msgid "Invalid group by parameter."
 msgstr "Parametru invalid pentru group by."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Valoare oră invalidă. Ar trebui să fie un număr întreg între 0 și 23"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Valoare oră invalidă. Ar trebui să fie un număr întreg mai mare de 1"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8149,18 +8375,9 @@ msgstr "Intrare invalidă pentru folderul de mesaje."
 msgid "Invalid messaging provider input."
 msgstr "Intrare invalidă pentru furnizorul de mesagerie."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Valoare minut invalidă. Ar trebui să fie un număr întreg între 0 și 59"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Valoarea minutului invalidă. Ar trebui să fie un număr întreg mai mare de 1"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "Câmp de relație morfică nevalid"
 
@@ -8188,6 +8405,11 @@ msgstr "newFieldDefaultVisibility invalid pentru widgetul de câmpuri \"{widgetT
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "Intrare invalidă pentru obiect."
+
+#. js-lingui-id: _uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "Acțiune la ștergere invalidă"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8238,16 +8460,6 @@ msgstr "Date invalide pentru widgetul layout-ului paginii."
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Invalid parameters provided."
 msgstr "Au fost furnizați parametri invalizi."
-
-#. js-lingui-id: LI7Gn_
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag key."
-msgstr "Cheia indicatorului de permisiune este invalidă."
-
-#. js-lingui-id: OqxwMi
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag permission type."
-msgstr "Tip de permisiune invalid pentru indicatorul de permisiune."
 
 #. js-lingui-id: Pt2vVA
 #: src/engine/permissions/permissions.exception.ts
@@ -8326,35 +8538,15 @@ msgstr "Cerere invalidă."
 msgid "Invalid response format type"
 msgstr "Tipul formatului de răspuns este invalid"
 
-#. js-lingui-id: hVbdKt
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Invalid role target data."
-msgstr "Date invalide pentru ținta rolului."
-
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Invalid row level permission predicate data."
 msgstr "Date nevalide pentru predicatul de permisiune la nivel de rând."
 
-#. js-lingui-id: nwC2sc
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Invalid row level permission predicate group data."
-msgstr "Date nevalide pentru grupul de predicate de permisiune la nivel de rând."
-
-#. js-lingui-id: SSt1rf
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Invalid row level permission rule data."
-msgstr "Date nevalide pentru regula de permisiune la nivel de rând."
-
 #. js-lingui-id: xzNMzS
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
 msgid "Invalid seed project configuration."
 msgstr "Configurație nevalidă a proiectului de pornire."
-
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Tip de configurare invalid introdus în declanșator cron"
 
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
@@ -8400,11 +8592,6 @@ msgstr "URL de destinație invalid. Vă rugăm să furnizați un URL HTTP sau HT
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "Date de intrare nevalide pentru tipul de activitate din cronologie."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Tip de declanșator invalid pentru activarea declanșatorului fluxului de lucru"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -8462,6 +8649,11 @@ msgstr "Valoare invalidă pentru actor."
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-address-field-or-throw.util.ts
 msgid "Invalid value for address."
 msgstr "Valoare invalidă pentru adresă."
+
+#. js-lingui-id: rYRFrP
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "Invalid value for avatar."
+msgstr "Valoare invalidă pentru avatar."
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -8742,11 +8934,6 @@ msgstr "ianuarie"
 msgctxt "fieldMetadata.label"
 msgid "Job Title"
 msgstr "Funcție"
-
-#. js-lingui-id: cCj4vg
-#: src/engine/permissions/permissions.exception.ts
-msgid "Join column name is required."
-msgstr "Numele coloanei de îmbinare este necesar."
 
 #. js-lingui-id: qKYG4b
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -9047,6 +9234,12 @@ msgstr "Layoutul este obligatoriu pentru diagrama cu bare"
 msgid "Layout is required for bar chart widget \"{widgetTitle}\""
 msgstr "Layoutul este obligatoriu pentru widgetul cu diagramă cu bare \"{widgetTitle}\""
 
+#. js-lingui-id: wOrcV4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Layouts"
+msgstr "Aspecte"
+
 #. js-lingui-id: cI7XDa
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Limits scoped below the workspace require the Organization plan."
@@ -9284,10 +9477,22 @@ msgstr "Funcția logică cu același identificator universal există deja"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Analizează datele pe care le-am importat și sugerează obiectele, câmpurile și vizualizările de care am nevoie pentru a-mi gestiona afacerea. Întreabă-mă ce vreau să urmăresc înainte de a crea ceva."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "a efectuat sau a primit un apel"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
 msgstr "Căsuță poștală conectată"
+
+#. js-lingui-id: d2pXZS
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Make HTTP requests to external APIs"
+msgstr "Efectuați solicitări HTTP către API-uri externe"
 
 #. js-lingui-id: 07Jk6f
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9300,6 +9505,42 @@ msgstr "Faceți-l privat"
 msgctxt "commandMenuItem.label"
 msgid "Make Workflow Private"
 msgstr "Faceți fluxul de lucru privat"
+
+#. js-lingui-id: nr3hV3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage API keys, webhooks, and apps"
+msgstr "Gestionați cheile API, webhook-urile și aplicațiile"
+
+#. js-lingui-id: vmmejG
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage billing and subscriptions"
+msgstr "Gestionează facturarea și abonamentele"
+
+#. js-lingui-id: jgyZBM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage own app preferences and accounts"
+msgstr "Gestionați propriile preferințe și conturi ale aplicației"
+
+#. js-lingui-id: rhwExb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage security policies"
+msgstr "Gestionează politicile de securitate"
+
+#. js-lingui-id: _peAEQ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Manage Views"
+msgstr "Gestionează vizualizările"
+
+#. js-lingui-id: DZLN_R
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage workflows"
+msgstr "Administrează fluxuri de lucru"
 
 #. js-lingui-id: 0NPa8y
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9374,6 +9615,12 @@ msgstr "Funcția logică de marcare a firului ca citit \"{markThreadAsReadLogicF
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "Trimiterea de emailuri de marketing este pusă în așteptare până când domeniul de dezabonare este verificat."
+
+#. js-lingui-id: oMPywf
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Marketplace Apps"
+msgstr "Aplicații Marketplace"
 
 #. js-lingui-id: CK1KXz
 #: src/engine/utils/get-aggregate-operation-label.util.ts
@@ -10042,11 +10289,6 @@ msgstr "Execuția migrării a eșuat."
 msgid "Min"
 msgstr "Minim"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr ""
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10348,10 +10590,10 @@ msgstr "Nu este configurat niciun model de clasificare."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Nu a fost găsit niciun cont conectat pentru id-ul \"{connectedAccountId}\""
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "Niciun nume de eveniment nu a fost furnizat în declanșatorul evenimentului bazei de date"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "Nu aveți niciun cont Google, Microsoft sau CalDAV cu sincronizare a calendarului disponibil în acest spațiu de lucru"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -10362,11 +10604,6 @@ msgstr "Niciun cont Google, Microsoft sau CalDAV cu sincronizarea calendarului n
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "Nu s-a găsit niciun identificator pentru căutare."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "Nu s-a furnizat nicio intrare în pasul formular"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10390,7 +10627,7 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "Nu este configurat niciun domeniu de trimitere pentru {handleDomain}. Verificați-l în Domenii de trimitere pentru a trimite de la {0}."
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
 msgstr "Nu s-a furnizat niciun model în declanșatorul CUSTOM de cron"
 
@@ -10398,11 +10635,6 @@ msgstr "Nu s-a furnizat niciun model în declanșatorul CUSTOM de cron"
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
 msgid "No permissions are set for this role on the selected object. Please set object permissions first."
 msgstr "Nu sunt setate permisiuni pentru acest rol pe obiectul selectat. Vă rugăm să setați mai întâi permisiunile obiectului."
-
-#. js-lingui-id: D2A_H0
-#: src/engine/permissions/permissions.exception.ts
-msgid "No permissions found in datasource."
-msgstr "Nu au fost găsite permisiuni în sursa de date."
 
 #. js-lingui-id: 9iQhTU
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -10419,11 +10651,6 @@ msgstr "Nu au fost specificați destinatari"
 msgid "No records were affected."
 msgstr "Nu a fost afectată nicio înregistrare."
 
-#. js-lingui-id: iHQYLb
-#: src/engine/permissions/permissions.exception.ts
-msgid "No role assigned to the application."
-msgstr "Niciun rol atribuit aplicației."
-
 #. js-lingui-id: 5ZMHXg
 #: src/engine/permissions/permissions.exception.ts
 msgid "No role found for this user in the workspace."
@@ -10433,31 +10660,6 @@ msgstr "Nu a fost găsit niciun rol pentru acest utilizator în spațiul de lucr
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Nu a fost găsit niciun rol pentru utilizator."
-
-#. js-lingui-id: pOu4u_
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "Nu s-a furnizat niciun program în declanșatorul cron"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "Nu s-a furnizat niciun tip de setare în declanșatorul cron"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "Niciun pas nu a fost furnizat în versiunea fluxului de lucru"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "Niciun tip de declanșator nu a fost furnizat"
-
-#. js-lingui-id: _BipSk
-#: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
-msgid "No valid authentication context found."
-msgstr "Nu este găsit un context de autentificare valid."
 
 #. js-lingui-id: y-0jrr
 #: src/engine/core-modules/tool/tools/email-tool/email-composer.service.ts
@@ -10774,9 +10976,7 @@ msgid "Object metadata not found"
 msgstr "Metadatele obiectului nu au fost găsite"
 
 #. js-lingui-id: rHce90
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-action-execution.exception.ts
 #: src/modules/dashboard/chart-data/exceptions/chart-data.exception.ts
@@ -11776,11 +11976,6 @@ msgstr "Indicatorul de permisiune {permissionFlagName} nu este disponibil în ac
 msgid "Permission flag {permissionFlagUniversalIdentifier} not found in this workspace"
 msgstr "Indicatorul de permisiune {permissionFlagUniversalIdentifier} nu a fost găsit în acest spațiu de lucru"
 
-#. js-lingui-id: 3zRddX
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag already exists."
-msgstr "Indicatorul de permisiune există deja."
-
 #. js-lingui-id: vUfYBs
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-permission-flag-creation.util.ts
 msgid "Permission flag definition already exists"
@@ -11840,25 +12035,10 @@ msgstr "Definiția indicatorului de permisiune cu identificatorul universal {0} 
 msgid "Permission flag for this role and setting already exists"
 msgstr "Indicatorul de permisiune pentru acest rol și această setare există deja"
 
-#. js-lingui-id: 7A0rAw
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag is still assigned to a role."
-msgstr "Indicatorul de permisiune este încă atribuit unui rol."
-
-#. js-lingui-id: 09NaoU
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag key cannot be changed."
-msgstr "Cheia indicatorului de permisiune nu poate fi modificată."
-
 #. js-lingui-id: 2mZr45
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 msgid "Permission flag not found"
 msgstr "Indicatorul de permisiune nu a fost găsit"
-
-#. js-lingui-id: 3qYOk2
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag not found."
-msgstr "Indicatorul de permisiune nu a fost găsit."
 
 #. js-lingui-id: dqLRwc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
@@ -12336,11 +12516,6 @@ msgstr "Limita de rată a fost depășită."
 msgid "Rate limit reached. Please try again later."
 msgstr "Limita de rată a fost atinsă. Vă rugăm să încercați mai târziu."
 
-#. js-lingui-id: 8G8dJM
-#: src/engine/permissions/permissions.exception.ts
-msgid "Raw SQL queries are not allowed."
-msgstr "Interogările SQL brute nu sunt permise."
-
 #. js-lingui-id: __S9OG
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "React with an emoji."
@@ -12386,6 +12561,18 @@ msgstr "Citire și scriere"
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "Read File"
 msgstr "Citește fișierul"
+
+#. js-lingui-id: GlP6EN
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Read Private Channel Info"
+msgstr "Citește informațiile canalului privat"
+
+#. js-lingui-id: GyDEXC
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Read the address, owner and account status of every member's channels, not their messages or events"
+msgstr "Citește adresa, proprietarul și starea contului canalelor fiecărui membru, nu mesajele sau evenimentele acestora"
 
 #. js-lingui-id: xrwkkT
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
@@ -12833,6 +13020,11 @@ msgstr "Limita sferei relației trebuie să fie un număr întreg între 1 și {
 msgid "Relation scope sort has an invalid direction"
 msgstr "Sortarea din sfera relației are o direcție nevalidă"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "Setările relației trebuie să includă tipul relației"
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -12963,6 +13155,7 @@ msgstr "Intervalul de fișier solicitat nu poate fi servit."
 
 #. js-lingui-id: ke-MID
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "Required fields and morph relations cannot be restricted on a row level permission rule."
 msgstr "Câmpurile obligatorii și relațiile morph nu pot fi restricționate printr-o regulă de permisiuni la nivel de rând."
 
@@ -13164,10 +13357,31 @@ msgstr "Rolul \"{roleLabel}\" trebuie să fie deținut de aplicație pentru a pu
 msgid "Role \"{roleLabel}\" must be owned by the workspace custom application to be assigned to an application"
 msgstr "Rolul „{roleLabel}” trebuie să aparțină aplicației personalizate a spațiului de lucru pentru a putea fi atribuit unei aplicații"
 
-#. js-lingui-id: ViBevc
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role cannot be assigned to this entity."
-msgstr "Rolul nu poate fi atribuit acestei entități."
+#. js-lingui-id: 1IZ9Xb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application already exists"
+msgstr "Aplicația rolului există deja"
+
+#. js-lingui-id: mzThTg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application not found"
+msgstr "Aplicația rolului nu a fost găsită"
+
+#. js-lingui-id: XHxkmt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application to delete not found"
+msgstr "Aplicația rolului de șters nu a fost găsită"
+
+#. js-lingui-id: JXJfmE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application to update not found"
+msgstr "Aplicația rolului de actualizat nu a fost găsită"
+
+#. js-lingui-id: y5vDza
+#. placeholder {0}: flatRoleApplicationToValidate.universalIdentifier
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application with universal identifier {0} already exists"
+msgstr "Aplicația rolului cu identificatorul universal {0} există deja"
 
 #. js-lingui-id: IJxetQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -13189,6 +13403,7 @@ msgstr "Numele rolului este invalid"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-validator.service.ts
@@ -13200,10 +13415,7 @@ msgstr ""
 
 #. js-lingui-id: _BTyf-
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Role not found."
 msgstr "Rolul nu a fost găsit."
@@ -13224,25 +13436,15 @@ msgstr "Indicatorul de permisiune al rolului cu identificatorul universal {0} ex
 msgid "Role target already exists"
 msgstr "Ținta rolului există deja"
 
-#. js-lingui-id: ctpIGF
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target is missing identifier."
-msgstr "Țintei rolului îi lipsește identificatorul."
-
-#. js-lingui-id: 3km96z
+#. js-lingui-id: UPze8w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
-msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, or targetApplicationUniversalIdentifier"
-msgstr "Ținta rolului trebuie să aibă exact unul dintre următoarele: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier sau targetApplicationUniversalIdentifier"
+msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier, or targetApplicationUniversalIdentifier"
+msgstr "Ținta rolului trebuie să aibă exact unul dintre: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier sau targetApplicationUniversalIdentifier"
 
 #. js-lingui-id: oNYUjk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
 msgid "Role target not found"
 msgstr ""
-
-#. js-lingui-id: gz6uii
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target not found."
-msgstr "Ținta rolului nu a fost găsită."
 
 #. js-lingui-id: -fwgt2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
@@ -13264,6 +13466,12 @@ msgstr "Roluri"
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
+msgid "Roles"
+msgstr "Roluri"
+
+#. js-lingui-id: QT_2GN
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Roles"
 msgstr "Roluri"
 
@@ -13310,7 +13518,6 @@ msgid "Row level permission predicate already exists"
 msgstr "Predicatul de permisiune la nivel de rând există deja"
 
 #. js-lingui-id: RwBHMj
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Row level permission predicate feature is disabled."
 msgstr "Funcționalitatea predicatului de permisiune la nivel de rând este dezactivată."
@@ -13330,11 +13537,6 @@ msgstr "ID-ul grupului de predicate de permisiune la nivel de rând"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Row level permission predicate group not found"
 msgstr "Grupul de predicate de permisiune la nivel de rând nu a fost găsit"
-
-#. js-lingui-id: HBfLro
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Row level permission predicate group not found."
-msgstr "Grupul de predicate de permisiune la nivel de rând nu a fost găsit."
 
 #. js-lingui-id: vMP7nZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
@@ -13376,11 +13578,6 @@ msgstr "Predicatul de permisiune la nivel de rând cu acest identificator univer
 msgid "Row level permission rule already exists"
 msgstr "Regula de permisiune la nivel de rând există deja"
 
-#. js-lingui-id: PrMheT
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Row level permission rule not found."
-msgstr "Regula de permisiune la nivel de rând nu a fost găsită."
-
 #. js-lingui-id: WmZbv-
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
 msgid "Row level permission rule to delete not found"
@@ -13406,6 +13603,12 @@ msgstr "Permisiunile pentru înregistrări la nivel de rând care ascund sau blo
 msgctxt "fieldMetadata.label"
 msgid "Rule"
 msgstr "Regulă"
+
+#. js-lingui-id: BrGrSV
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Run code to analyze files and data"
+msgstr "Rulează cod pentru a analiza fișiere și date"
 
 #. js-lingui-id: F1qT_F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -13617,6 +13820,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Security"
 msgstr "Securitate"
 
+#. js-lingui-id: MfaWa1
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Security"
+msgstr "Securitate"
+
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -13692,6 +13901,18 @@ msgstr "Trimite email"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Send Email"
 msgstr "Trimite email"
+
+#. js-lingui-id: 567NIn
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Send Email"
+msgstr "Trimite email"
+
+#. js-lingui-id: NkxMQU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Send emails via connected accounts"
+msgstr "Trimiteți e-mailuri prin conturile conectate"
 
 #. js-lingui-id: RPQott
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -13824,6 +14045,12 @@ msgstr "Impersonarea la nivel de server nu este activată pentru acest utilizato
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-server-route-application.util.ts
 msgid "serverRouteTriggerSettings can only be set by an installed application"
 msgstr "serverRouteTriggerSettings poate fi setat doar de o aplicație instalată"
+
+#. js-lingui-id: Hq09zg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Set global workspace preferences"
+msgstr "Setează preferințele globale pentru spațiul de lucru"
 
 #. js-lingui-id: aMFlAV
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.resolver.ts
@@ -14280,6 +14507,12 @@ msgctxt "fieldMetadata.label"
 msgid "Spreadsheet"
 msgstr "Foaie de calcul"
 
+#. js-lingui-id: sP5-ZY
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "SSO Bypass"
+msgstr "Evitare SSO"
+
 #. js-lingui-id: IP-RN5
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "SSO configuration error."
@@ -14315,11 +14548,6 @@ msgstr "Obiectele standard nu pot fi șterse"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-permission-flag-not-found-error.util.ts
 msgid "Standard permission flag {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier}) not found in this workspace. Run the workspace upgrade to create it."
 msgstr "Indicatorul standard de permisiune {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier}) nu a fost găsit în acest spațiu de lucru. Rulați actualizarea spațiului de lucru pentru a-l crea."
-
-#. js-lingui-id: Xn_1qY
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Standard permission flags cannot be modified."
-msgstr "Indicatorii de permisiune standard nu pot fi modificați."
 
 #. js-lingui-id: H8j7uw
 #: src/engine/metadata-modules/skill/skill.exception.ts
@@ -15189,6 +15417,12 @@ msgstr "Slotul de instanță de dezvoltare pentru această cheie Organization es
 msgid "The domain does not match your email domain."
 msgstr "Domeniul nu corespunde domeniului dumneavoastră de e-mail."
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "Pachetul de aplicație descărcat nu corespunde sumei sale de control publicate, așa că nu a fost instalat."
+
 #. js-lingui-id: usKG5_
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -15289,6 +15523,11 @@ msgstr "Câmpul trebuie să aparțină obiectului asociat"
 #: src/engine/metadata-modules/flat-object-metadata/validators/utils/validate-flat-object-metadata-identifiers.util.ts
 msgid "The field used as record label cannot be a formula"
 msgstr "Câmpul utilizat ca etichetă de înregistrare nu poate fi o formulă"
+
+#. js-lingui-id: aqUD29
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The field value of a view group owned by an application cannot be changed"
+msgstr "Valoarea câmpului unui grup de vizualizare deținut de o aplicație nu poate fi modificată"
 
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -15668,6 +15907,16 @@ msgstr "Solicitarea este prea complexă pentru a fi procesată. Încercați să 
 msgid "The response was interrupted before it could finish."
 msgstr "Răspunsul a fost întrerupt înainte de a se putea finaliza."
 
+#. js-lingui-id: fFdtxd
+#: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
+msgid "The role could not be saved because it is invalid."
+msgstr "Rolul nu a putut fi salvat deoarece este nevalid."
+
+#. js-lingui-id: V9fv7x
+#: src/engine/metadata-modules/role/tools/utils/apply-save-role-input-or-throw.util.ts
+msgid "The role was not saved because some of the requested changes are not valid."
+msgstr "Rolul nu a fost salvat deoarece unele dintre modificările solicitate nu sunt valide."
+
 #. js-lingui-id: Zi9X-u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
 #: src/engine/metadata-modules/flat-role/utils/from-update-role-input-to-flat-role-to-update-or-throw.util.ts
@@ -15769,10 +16018,10 @@ msgstr "Suprascrierea tipului de activitate din cronologie nu este compatibilă 
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Câmpurile declanșatoare utilizate de acest tip de activitate din cronologie nu sunt disponibile."
 
-#. js-lingui-id: kgwfBL
-#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
-msgid "The two settings for access to all inbox channels must agree."
-msgstr "Cele două setări pentru accesul la toate canalele de primire trebuie să fie compatibile."
+#. js-lingui-id: 0ZOyaF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "The Twenty standard application cannot have a role application entry"
+msgstr "Aplicația standard Twenty nu poate avea o intrare pentru aplicația rolului"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -15790,6 +16039,11 @@ msgstr "Fișierul încărcat nu corespunde dimensiunii declarate. Vă rugăm să
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 msgid "The uploaded file is larger than declared."
 msgstr "Fișierul încărcat este mai mare decât dimensiunea declarată."
+
+#. js-lingui-id: 5F19Ra
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The value of a group that comes from an application cannot be changed"
+msgstr "Valoarea unui grup provenit dintr-o aplicație nu poate fi modificată"
 
 #. js-lingui-id: 9bYo5E
 #: src/modules/connected-account-sync-webhooks/connected-account-sync-webhook.exception.ts
@@ -16059,6 +16313,11 @@ msgstr "Această aplicație este în curs de actualizare. Așteptați finalizare
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Această aplicație este în curs de actualizare. Așteptați finalizarea acesteia înainte de a o dezinstala."
 
+#. js-lingui-id: gFm2kc
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "This application is not installed in the workspace"
+msgstr "Această aplicație nu este instalată în spațiul de lucru"
+
 #. js-lingui-id: -4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
@@ -16068,6 +16327,11 @@ msgstr "Această aplicație nu este instalată în acest spațiu de lucru. Cere 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
 msgstr "Acest domeniu al variabilei aplicației nu este acceptat."
+
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "Această versiune a aplicației a fost modificată în registrul său după ce a fost detectată pentru prima dată, așa că nu a fost instalată."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -16135,11 +16399,6 @@ msgstr "Lista acestei campanii se află în coșul de gunoi. Restaurați-o sau s
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Această modificare ar factura mai mulți membri decât permite limita strictă de locuri."
 
-#. js-lingui-id: --V0t_
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Această modificare ar corupe fluxul de lucru, nu a fost salvată"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This channel access no longer exists."
@@ -16164,6 +16423,11 @@ msgstr "Acest chat nu are proprietar, așa că trebuie să rămână într-un ca
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This chat is not in a channel."
 msgstr "Acest chat nu se află într-un canal."
+
+#. js-lingui-id: BG-jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Această revendicare trebuie finalizată într-un browser în care este autentificat utilizatorul care a inițiat-o. Vă rugăm să o începeți din nou."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -16320,6 +16584,11 @@ msgstr "Acest câmp nu poate fi comparat cu acest câmp de membru al spațiului 
 msgid "This field cannot be modified."
 msgstr "Acest câmp nu poate fi modificat."
 
+#. js-lingui-id: -tqWzT
+#: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
+msgid "This field does not accept this type of file."
+msgstr "Acest câmp nu acceptă acest tip de fișier."
+
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "This field does not belong to the object reached by the relation"
@@ -16466,11 +16735,6 @@ msgstr "Acest tabel de jurnal nu este valid."
 msgid "This mailbox is already connected by another workspace member."
 msgstr "Această căsuță poștală este deja conectată de un alt membru al spațiului de lucru."
 
-#. js-lingui-id: KiQGlB
-#: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
-msgid "This MCP server belongs to another application, so this workflow cannot use it."
-msgstr "Acest server MCP aparține unei alte aplicații, astfel că acest flux de lucru nu îl poate utiliza."
-
 #. js-lingui-id: zNa23j
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server is inactive. Activate it before testing its tools."
@@ -16510,11 +16774,6 @@ msgstr "Acest canal de mesaje nu poate iniția conversații noi."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "This messaging provider's conversation style is not supported."
 msgstr "Stilul de conversație al acestui furnizor de mesagerie nu este acceptat."
-
-#. js-lingui-id: 6Z_zIt
-#: src/engine/permissions/permissions.exception.ts
-msgid "This method is not allowed."
-msgstr "Această metodă nu este permisă."
 
 #. js-lingui-id: qr2BW-
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -16848,6 +17107,11 @@ msgstr "Această versiune nu este superioară versiunii implementate în prezent
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This version of the application is already installed in this workspace."
 msgstr "Această versiune a aplicației este deja instalată în acest spațiu de lucru."
+
+#. js-lingui-id: ZadTwW
+#: src/engine/metadata-modules/flat-view-group/utils/assert-view-group-field-values-are-available-or-throw.util.ts
+msgid "This view already has a group for this value"
+msgstr "Această vizualizare are deja un grup pentru această valoare"
 
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
@@ -17216,11 +17480,6 @@ msgctxt "fieldMetadata.label"
 msgid "To do"
 msgstr "De făcut"
 
-#. js-lingui-id: _ObxXq
-#: src/engine/permissions/permissions.exception.ts
-msgid "Too many admin candidates found."
-msgstr "Au fost găsiți prea mulți candidați administratori."
-
 #. js-lingui-id: wA9Ol8
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "Too many attendees: {attendeeCount}. Maximum allowed is {MAX_EMAIL_RECIPIENTS}."
@@ -17476,6 +17735,11 @@ msgctxt "fieldMetadata.label"
 msgid "Turns"
 msgstr "Tururi"
 
+#. js-lingui-id: gtHXbo
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Twenty's own permissions are set on the role itself"
+msgstr "Permisiunile proprii ale Twenty sunt stabilite pe rolul însuși"
+
 #. js-lingui-id: T-yZIr
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Two-factor authentication is already set up."
@@ -17578,10 +17842,20 @@ msgstr "Acțiune de permisiune necunoscută pentru câmp dezactivat"
 msgid "Unknown disabled object permission action"
 msgstr "Acțiune necunoscută de permisiune pentru obiect dezactivată"
 
+#. js-lingui-id: ewr513
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
+msgid "Unknown emoji for avatar."
+msgstr "Emoji necunoscut pentru avatar."
+
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "Evaluare necunoscută a formulei: utilizați QUERY_TIME, WRITE_TIME sau STORED"
+
+#. js-lingui-id: BWoq5p
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
+msgid "Unknown icon for avatar."
+msgstr "Pictogramă necunoscută pentru avatar."
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -17597,11 +17871,6 @@ msgstr "Tip necunoscut pentru elementul de meniu de navigare {type}"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Unknown operation."
 msgstr "Operațiune necunoscută."
-
-#. js-lingui-id: BIxgma
-#: src/engine/permissions/permissions.exception.ts
-msgid "Unknown permission required."
-msgstr "Este necesară o permisiune necunoscută."
 
 #. js-lingui-id: o_bbIF
 #. placeholder {0}: timelineActivityType.action
@@ -17829,12 +18098,18 @@ msgstr "Actualizat de"
 #. js-lingui-id: P2pWsr
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
 msgid "Updated field is not a morph relation or a relation"
-msgstr ""
+msgstr "Câmpul actualizat nu este o relație morph sau o relație"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Updated field name is not synced with label"
 msgstr "Numele actualizat al câmpului nu este sincronizat cu eticheta"
+
+#. js-lingui-id: VwlfTQ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Upload Files"
+msgstr "Încărcați fișiere"
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -17979,10 +18254,11 @@ msgstr "Utilizați ori de câte ori un document Word este intrarea sau ieșirea,
 msgid "User already exists"
 msgstr "Utilizatorul deja există"
 
-#. js-lingui-id: 9QHVZ2
-#: src/engine/permissions/permissions.exception.ts
-msgid "User already has a role assigned."
-msgstr "Utilizatorului i-a fost deja atribuit un rol."
+#. js-lingui-id: euOYGX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "User Apps"
+msgstr "Aplicații utilizator"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -18078,6 +18354,12 @@ msgstr "Ziua preferată de utilizator pentru începutul săptămânii"
 msgctxt "fieldMetadata.description"
 msgid "User's preferred time format"
 msgstr "Formatul de timp preferat al utilizatorului"
+
+#. js-lingui-id: -Qi0ce
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Users"
+msgstr "Utilizatori"
 
 #. js-lingui-id: lgqX2U
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-validation-rule-validator.service.ts
@@ -18318,6 +18600,11 @@ msgstr "Grupul de filtre al vizualizării nu se poate muta într-o altă vizuali
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "Ierarhia grupurilor de filtrare a vizualizării depășește adâncimea maximă de {VIEW_FILTER_GROUP_MAX_DEPTH}"
 
+#. js-lingui-id: h6fyaS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group logical operator is required"
+msgstr "Operatorul logic al grupului de filtre pentru vizualizare este necesar"
+
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
@@ -18351,6 +18638,11 @@ msgstr "Filtrul de vizualizare de distrus nu a fost găsit"
 #: src/engine/metadata-modules/flat-view-filter/utils/from-update-view-filter-input-to-flat-view-filter-to-update-or-throw.util.ts
 msgid "View filter to update not found"
 msgstr "Filtrul de vizualizare de actualizat nu a fost găsit"
+
+#. js-lingui-id: vcqddI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter value is required"
+msgstr "Valoarea filtrului de vizualizare este necesară"
 
 #. js-lingui-id: bM1MKh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18392,6 +18684,11 @@ msgstr "Grupul de vizualizare pentru actualizare nu a fost găsit"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group to update parent view not found"
 msgstr "Grupul de vizualizare pentru actualizarea vizualizării părinte nu a fost găsit"
+
+#. js-lingui-id: BsnrYT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
+msgid "View group visibility and position are required"
+msgstr "Vizibilitatea și poziția grupului de vizualizări sunt obligatorii"
 
 #. js-lingui-id: M7KWZV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
@@ -18562,10 +18859,15 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Mesagerie vocală"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "Pasul de așteptare a evenimentului trebuie să aibă un eveniment valid"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "Etapa de așteptare a evenimentului \"{stepLabel}\" trebuie să aibă un eveniment valid"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "Pasul de așteptare a evenimentului \"{stepLabel}\" trebuie să utilizeze un obiect existent, dar \"{objectName}\" nu există"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -18636,6 +18938,11 @@ msgstr "Nu am putut trimite mesajul dvs. Vă rugăm să încercați din nou."
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not start the connection. Please try again."
 msgstr "Nu am putut iniția conexiunea. Vă rugăm să încercați din nou."
+
+#. js-lingui-id: PE12ct
+#: src/engine/core-modules/application/connection-provider/connection-provider-api-key-flow.service.ts
+msgid "We could not verify this key: {appErrorMessage}"
+msgstr "Nu am putut verifica această cheie: {appErrorMessage}"
 
 #. js-lingui-id: 3Di-o2
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -19149,11 +19456,6 @@ msgstr "Versiunea fluxului de lucru există deja"
 msgid "Workflow version changed, please reload and retry"
 msgstr "Versiunea fluxului de lucru s-a modificat, reîncărcați și reîncercați"
 
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "Versiunea fluxului de lucru nu conține declanșator"
-
 #. js-lingui-id: my-JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version is not a draft"
@@ -19225,6 +19527,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Workflows"
 msgstr "Fluxuri de lucru"
 
+#. js-lingui-id: duOLaz
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Workflows"
+msgstr "Fluxuri de lucru"
+
 #. js-lingui-id: m34s12
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "workflowVersionId is required when engineComponentKey is TRIGGER_WORKFLOW_VERSION"
@@ -19252,10 +19560,22 @@ msgctxt "navigationMenuItem.name"
 msgid "Workspace"
 msgstr "Spațiu de lucru"
 
+#. js-lingui-id: oAWfBo
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Workspace"
+msgstr "Spațiu de lucru"
+
 #. js-lingui-id: bK8AyJ
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 msgid "Workspace {workspaceId} is not found."
 msgstr "Spațiul de lucru {workspaceId} nu a fost găsit."
+
+#. js-lingui-id: 2sonqy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Workspace Apps"
+msgstr "Aplicații pentru spațiul de lucru"
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -19282,11 +19602,6 @@ msgstr "Spațiul de lucru nu există."
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Workspace fit to your process"
 msgstr "Spațiu de lucru adaptat procesului tău"
-
-#. js-lingui-id: oLh4c-
-#: src/engine/permissions/permissions.exception.ts
-msgid "Workspace ID and role mismatch."
-msgstr "Nepotrivire între ID-ul spațiului de lucru și rol."
 
 #. js-lingui-id: rklt6M
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
@@ -19666,6 +19981,7 @@ msgstr "Nu poți șterge un rol care ți-a fost atribuit. Cere altui administrat
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-read-write-permissions-consistency.util.ts
 msgid "You cannot grant edit permissions without also granting read permissions. Please enable read access first."
 msgstr "Nu puteți acorda permisiuni de editare fără a acorda și permisiuni de citire. Vă rugăm să activați mai întâi accesul la citire."
@@ -19917,6 +20233,11 @@ msgstr "Parola dumneavoastră a fost schimbată cu succes"
 msgid "Your payment method was declined. Please update it and try again."
 msgstr "Metoda dvs. de plată a fost refuzată. Vă rugăm să o actualizați și să încercați din nou."
 
+#. js-lingui-id: Cd7c9g
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Your plan does not include creating indexes."
+msgstr "Planul dvs. nu include crearea de indexuri."
+
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Your purchased credits could not be added. Please contact support."
@@ -19931,6 +20252,27 @@ msgstr "Înregistrările tale sunt aici, organizate în funcție de modul în ca
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Rolul tău nu poate șterge unele dintre aceste înregistrări, deci acestea nu pot fi fuzionate."
+
+#. js-lingui-id: ZOpC54
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "Your role does not give access to the {0} app."
+msgstr "Rolul dumneavoastră nu oferă acces la aplicația {0}."
+
+#. js-lingui-id: 8EKFaG
+#: src/engine/permissions/permissions.exception.ts
+msgid "Your role does not give access to this app."
+msgstr "Rolul dumneavoastră nu oferă acces la această aplicație."
+
+#. js-lingui-id: aDeodc
+#: src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service.ts
+msgid "Your role does not grant the permissions {logicFunctionName} requires: {permissionFlagLabels}"
+msgstr "Rolul dumneavoastră nu acordă permisiunile necesare pentru {logicFunctionName}: {permissionFlagLabels}"
+
+#. js-lingui-id: Bb1AaM
+#: src/engine/permissions/permissions.exception.ts
+msgid "Your role does not grant the permissions this action requires."
+msgstr "Rolul dumneavoastră nu acordă permisiunile necesare pentru această acțiune."
 
 #. js-lingui-id: XxkUFT
 #: src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util.ts

@@ -1,13 +1,21 @@
 import { AppChip } from '@/applications/components/AppChip';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
+import { ApplicationPlanInclusionLine } from '@/marketplace/components/ApplicationPlanInclusionLine';
+import { type ApplicationPricingLine } from '@/marketplace/types/ApplicationPricingLine';
 import { type ApplicationContentLink } from '@/settings/applications/types/ApplicationContentLink';
 import { getInstallCountEstimate } from '@/settings/applications/utils/getInstallCountEstimate';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
+import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { plural } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { emailSchema, isDefined, isSafeUrl } from 'twenty-shared/utils';
+import {
+  emailSchema,
+  isDefined,
+  isNonEmptyArray,
+  isSafeUrl,
+} from 'twenty-shared/utils';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import {
   IconAlertTriangle,
@@ -47,6 +55,7 @@ type SettingsApplicationAboutSidebarProps = {
   installCount?: number;
   category?: string;
   pricingDescription?: string;
+  pricingLines?: ApplicationPricingLine[];
   isPaid?: boolean;
   developerLinks?: DeveloperLinks;
   contentLink?: ApplicationContentLink;
@@ -55,7 +64,7 @@ type SettingsApplicationAboutSidebarProps = {
 type AboutRow = {
   Icon: IconComponent;
   label: string;
-  tooltip?: string;
+  tooltip?: ReactNode;
 };
 
 type ResourceLink = AboutRow & {
@@ -157,6 +166,12 @@ const StyledRowIcon = styled.div`
   flex-shrink: 0;
 `;
 
+const StyledPricingLines = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing['0.5']};
+`;
+
 export const SettingsApplicationAboutSidebar = ({
   applicationId,
   logoUrl,
@@ -168,6 +183,7 @@ export const SettingsApplicationAboutSidebar = ({
   installCount,
   category,
   pricingDescription,
+  pricingLines = [],
   isPaid = false,
   developerLinks,
   contentLink,
@@ -207,6 +223,28 @@ export const SettingsApplicationAboutSidebar = ({
     ];
   };
 
+  const getPaidAppTooltip = (): ReactNode => {
+    if (!isNonEmptyArray(pricingLines)) {
+      return trimmedPricingDescription;
+    }
+
+    return (
+      <StyledPricingLines>
+        {pricingLines.map(({ label, isPlanInclusion }, index) =>
+          isPlanInclusion ? (
+            <ApplicationPlanInclusionLine
+              key={index}
+              label={label}
+              isInTooltip
+            />
+          ) : (
+            <div key={index}>{label}</div>
+          ),
+        )}
+      </StyledPricingLines>
+    );
+  };
+
   const aboutRows: AboutRow[] = [
     ...(isDefined(trimmedAuthor)
       ? [{ Icon: IconUserCircle, label: t`by ${trimmedAuthor}` }]
@@ -223,7 +261,7 @@ export const SettingsApplicationAboutSidebar = ({
           {
             Icon: IconCurrencyDollar,
             label: t`Paid app`,
-            tooltip: trimmedPricingDescription,
+            tooltip: getPaidAppTooltip(),
           },
         ]
       : []),
@@ -306,6 +344,7 @@ export const SettingsApplicationAboutSidebar = ({
               <OverflowingTextWithTooltip
                 text={label}
                 tooltipContent={tooltip}
+                isTooltipMultiline
                 alwaysShowTooltip={isDefined(tooltip)}
               />
             </StyledRow>

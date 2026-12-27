@@ -9,6 +9,7 @@ import { Text } from '@ui/primitives/typography/Text/Text';
 import { isElementOverflowing } from './internal/isElementOverflowing';
 import { OverflowingTextTooltipModeContext } from './internal/OverflowingTextTooltipModeContext';
 import { type OverflowingTextWithTooltipProps } from './types/OverflowingTextWithTooltipProps';
+import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 import { clsx } from 'clsx';
 
@@ -67,7 +68,7 @@ export const OverflowingTextWithTooltip = memo(
       event.preventDefault();
     };
 
-    const tooltipText = isNonEmptyString(tooltipContent)
+    const tooltipBody = isRenderableSlot(tooltipContent)
       ? tooltipContent
       : isNonEmptyString(text)
         ? text
@@ -114,7 +115,7 @@ export const OverflowingTextWithTooltip = memo(
 
     return (
       <Tooltip.Root
-        open={isTooltipOpen && isDefined(tooltipText)}
+        open={isTooltipOpen && isDefined(tooltipBody)}
         onOpenChange={(...openChangeArguments) => {
           const [open, eventDetails] = openChangeArguments;
           const shouldKeepTooltipOpen =
@@ -131,7 +132,7 @@ export const OverflowingTextWithTooltip = memo(
           handleOpenChange(open);
         }}
         disabled={
-          !isDefined(tooltipText) ||
+          !isDefined(tooltipBody) ||
           (tooltipMode === 'measure-on-hover' &&
             !isTitleOverflowing &&
             !alwaysShowTooltip)
@@ -150,7 +151,7 @@ export const OverflowingTextWithTooltip = memo(
               }
               onClick={handleTooltipClick}
             >
-              <TooltipBody>{tooltipText}</TooltipBody>
+              <TooltipBody>{tooltipBody}</TooltipBody>
             </Tooltip.Popup>
           </Tooltip.Positioner>
         </Tooltip.Portal>

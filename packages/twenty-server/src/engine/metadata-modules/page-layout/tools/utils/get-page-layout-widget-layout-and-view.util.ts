@@ -1,8 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { getRecordTableWidgetLayout, isDefined } from 'twenty-shared/utils';
 
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
@@ -11,12 +9,12 @@ import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout
 
 const findActiveView = ({
   viewId,
-  flatViewMaps,
+  visibleFlatViewById,
 }: {
   viewId: string;
-  flatViewMaps: FlatEntityMaps<FlatView>;
+  visibleFlatViewById: Map<string, FlatView>;
 }): FlatView | null => {
-  const storedFlatView = findFlatViewVisibleToCaller({ viewId, flatViewMaps });
+  const storedFlatView = visibleFlatViewById.get(viewId);
 
   if (!isDefined(storedFlatView) || isDefined(storedFlatView.deletedAt)) {
     return null;
@@ -32,10 +30,10 @@ const findActiveView = ({
 
 export const getPageLayoutWidgetLayoutAndView = ({
   configuration,
-  flatViewMaps,
+  visibleFlatViewById,
 }: {
   configuration: FlatPageLayoutWidget['configuration'];
-  flatViewMaps: FlatEntityMaps<FlatView>;
+  visibleFlatViewById: Map<string, FlatView>;
 }): { layout: string | null; view: FlatView | null } => {
   const { configurationType } = configuration;
 
@@ -61,7 +59,7 @@ export const getPageLayoutWidgetLayoutAndView = ({
   }
 
   const view = isNonEmptyString(configuration.viewId)
-    ? findActiveView({ viewId: configuration.viewId, flatViewMaps })
+    ? findActiveView({ viewId: configuration.viewId, visibleFlatViewById })
     : null;
 
   return {

@@ -16,6 +16,16 @@ export const APPLICATION_REGISTRATION_FRAGMENT = gql`
     isListed
     isPreInstalled
     isConfigured
+    billingPrices {
+      universalIdentifier
+      label
+      type
+      billingPeriod
+      amountCents
+      currency
+      per
+      freeQuantity
+    }
     ownerWorkspaceId
     createdAt
     updatedAt

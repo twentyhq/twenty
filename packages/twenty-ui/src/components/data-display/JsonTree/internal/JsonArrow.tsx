@@ -1,5 +1,5 @@
 import { useJsonTreeContextOrThrow } from '@ui/components/data-display/JsonTree/internal/hooks/useJsonTreeContextOrThrow';
-import { IconChevronDown } from '@ui/icon';
+import { ExpansionChevron } from '@ui/icon';
 import { VisuallyHidden } from '@ui/primitives/accessibility/components/VisuallyHidden';
 import { themeCssVariables, useTheme } from '@ui/theme';
 import { clsx } from 'clsx';
@@ -35,9 +35,12 @@ export const JsonArrow = ({
         {isOpen ? arrowButtonExpandedLabel : arrowButtonCollapsedLabel}
       </VisuallyHidden>
 
-      <div className={styles.chevron} data-open={isOpen || undefined}>
-        <IconChevronDown size={theme.icon.size.md} color={iconColor} />
-      </div>
+      <ExpansionChevron
+        isExpanded={isOpen}
+        variant="disclosure"
+        size={theme.icon.size.md}
+        color={iconColor}
+      />
     </button>
   );
 };

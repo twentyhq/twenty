@@ -4,8 +4,8 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type PermissionFlagType } from 'twenty-shared/constants';
 
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { resolveUserWorkspaceIdsWithPermissionFlag } from 'src/engine/permissions/role/utils/resolve-user-workspace-ids-with-permission-flag.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { findUserWorkspaceIdsWithPermissionFlags } from 'src/engine/permissions/role/utils/find-user-workspace-ids-with-permission-flags.util';
 import { EventStreamService } from 'src/engine/subscriptions/event-stream.service';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { type EventStreamData } from 'src/engine/subscriptions/types/event-stream-data.type';
@@ -25,7 +25,7 @@ export class WorkspaceEventBroadcaster {
   constructor(
     private readonly eventStreamService: EventStreamService,
     private readonly subscriptionService: SubscriptionService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   async broadcast({
@@ -149,29 +149,20 @@ export class WorkspaceEventBroadcaster {
       return allowedUserWorkspaceIdsByPermissionFlag;
     }
 
-    const { flatRoleMaps, flatRolePermissionFlagMaps, flatRoleTargetMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: [
-            'flatRoleMaps',
-            'flatRolePermissionFlagMaps',
-            'flatRoleTargetMaps',
-          ],
-        },
-      );
+    const { roleIdsByTarget, rolesAccess } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'roleIdsByTarget',
+        'rolesAccess',
+      ]);
 
     for (const permissionFlag of requiredPermissionFlags) {
       allowedUserWorkspaceIdsByPermissionFlag.set(
         permissionFlag,
-        new Set(
-          resolveUserWorkspaceIdsWithPermissionFlag({
-            permissionFlag,
-            flatRoleMaps,
-            flatRolePermissionFlagMaps,
-            flatRoleTargetMaps,
-          }),
-        ),
+        findUserWorkspaceIdsWithPermissionFlags({
+          permissionFlags: [permissionFlag],
+          roleIdsByTarget,
+          rolesAccess,
+        }),
       );
     }
 

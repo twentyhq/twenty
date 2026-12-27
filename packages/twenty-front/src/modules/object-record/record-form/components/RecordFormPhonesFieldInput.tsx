@@ -1,3 +1,4 @@
+import { MultiItemFieldCategorySlot } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySlot';
 import { MultiItemFieldEditedItem } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldEditedItem';
 import { MultiItemFieldInputRow } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldInputRow';
 import { MultiItemFieldSaveButton } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldSaveButton';
@@ -24,6 +25,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type CountryCode } from 'libphonenumber-js';
 import { useId, useRef, useState } from 'react';
 import { MULTI_ITEM_FIELD_DEFAULT_MAX_VALUES } from 'twenty-shared/constants';
+import { type FieldMetadataCategoryOption } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Field } from 'twenty-ui/primitives/input';
 import { moveArrayItem } from '~/utils/array/moveArrayItem';
@@ -36,6 +38,7 @@ const getPhonesValue = (phones: PhoneRecord[]): FieldPhonesValue => {
     primaryPhoneNumber: primaryPhone?.number ?? '',
     primaryPhoneCountryCode: primaryPhone?.countryCode ?? '',
     primaryPhoneCallingCode: primaryPhone?.callingCode ?? '',
+    primaryPhoneCategory: primaryPhone?.category ?? null,
     additionalPhones,
   };
 };
@@ -46,6 +49,7 @@ type RecordFormPhonesFieldInputProps = {
   defaultCountry?: CountryCode;
   maxNumberOfValues?: number | null;
   placeholder?: string;
+  categories?: FieldMetadataCategoryOption[];
   onChange: (value: FieldPhonesValue) => void;
 };
 
@@ -55,6 +59,7 @@ export const RecordFormPhonesFieldInput = ({
   defaultCountry,
   maxNumberOfValues,
   placeholder,
+  categories = [],
   onChange,
 }: RecordFormPhonesFieldInputProps) => {
   const { t } = useLingui();
@@ -74,13 +79,21 @@ export const RecordFormPhonesFieldInput = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isInvalidInputLeft, setIsInvalidInputLeft] = useState(false);
 
+  const hasCategories = isNonEmptyArray(categories);
+  const [categoryDraft, setCategoryDraft] = useState<string | null>(() =>
+    isSingleItemMode ? (savedPhones[0]?.category ?? null) : null,
+  );
+
+  const findCategory = (categoryValue?: string | null) =>
+    categories.find((category) => category.value === categoryValue);
+
   const {
     isInputOpen,
     editedItemIndex,
     inputValue,
     hasError,
-    startAddingItem,
-    startEditingItem,
+    startAddingItem: startAddingItemInput,
+    startEditingItem: startEditingItemInput,
     closeInput,
     handleInputChange,
     validateInputValue,
@@ -92,6 +105,22 @@ export const RecordFormPhonesFieldInput = ({
       isSingleItemMode && savedPhones.length > 0 ? 0 : null,
     validateInput: validatePhoneInput,
   });
+
+  const startAddingItem = () => {
+    setCategoryDraft(null);
+    startAddingItemInput();
+  };
+
+  const startEditingItem = ({
+    itemIndex,
+    currentItems,
+  }: {
+    itemIndex: number;
+    currentItems: PhoneRecord[];
+  }) => {
+    setCategoryDraft(currentItems[itemIndex]?.category ?? null);
+    startEditingItemInput({ itemIndex, currentItems });
+  };
 
   const openNextInput = (phones: PhoneRecord[]) => {
     if (isSingleItemMode && isNonEmptyArray(phones)) {
@@ -109,14 +138,42 @@ export const RecordFormPhonesFieldInput = ({
 
   const isEditingItemInPlace = isDefined(editedItemIndex) && !isSingleItemMode;
 
-  const getPhonesWithInput = (sanitizedInput: string) =>
+  const getPhonesWithInput = ({
+    sanitizedInput,
+    category = categoryDraft,
+  }: {
+    sanitizedInput: string;
+    category?: string | null;
+  }) =>
     computeUpdatedMultiItemFieldItems({
       sanitizedInput,
       items: savedPhones,
       editingIndex: isSingleItemMode ? 0 : editedItemIndex,
       singleItemMode: isSingleItemMode,
-      formatInput: formatPhoneInput,
+      formatInput: ({ input, itemIndex }): PhoneRecord => {
+        const existingCategory = isDefined(itemIndex)
+          ? savedPhones[itemIndex]?.category
+          : null;
+        const savedCategory = hasCategories ? category : existingCategory;
+
+        return {
+          ...formatPhoneInput({ input }),
+          ...(isDefined(savedCategory) && { category: savedCategory }),
+        };
+      },
     });
+
+  const handleCategoryChange = (category: string | null) => {
+    setCategoryDraft(category);
+
+    const sanitizedInput = inputValue.trim();
+
+    if (isNonEmptyString(sanitizedInput) && isInputValueValid(sanitizedInput)) {
+      onChange(
+        getPhonesValue(getPhonesWithInput({ sanitizedInput, category })),
+      );
+    }
+  };
 
   const savePhones = (phones: PhoneRecord[]) => {
     setSavedPhones(phones);
@@ -142,7 +199,11 @@ export const RecordFormPhonesFieldInput = ({
 
     setRecordFieldInputIsFieldInError(!isValid);
     onChange(
-      getPhonesValue(isValid ? getPhonesWithInput(value.trim()) : savedPhones),
+      getPhonesValue(
+        isValid
+          ? getPhonesWithInput({ sanitizedInput: value.trim() })
+          : savedPhones,
+      ),
     );
   };
 
@@ -153,7 +214,7 @@ export const RecordFormPhonesFieldInput = ({
       return null;
     }
 
-    const updatedPhones = getPhonesWithInput(sanitizedInput);
+    const updatedPhones = getPhonesWithInput({ sanitizedInput });
 
     savePhones(updatedPhones);
 
@@ -273,6 +334,17 @@ export const RecordFormPhonesFieldInput = ({
         onChange={handleTyping}
         onEnter={handleEnter}
         onEscape={handleEscape}
+        categoryPicker={
+          hasCategories
+            ? {
+                dropdownId: `${instanceId}-phone-category`,
+                categories,
+                category: categoryDraft,
+                onCategoryChange: handleCategoryChange,
+                inputRef,
+              }
+            : undefined
+        }
       />
     </MultiItemFieldInputRow>
   );
@@ -300,6 +372,13 @@ export const RecordFormPhonesFieldInput = ({
               showPrimaryIcon={index === 0 && savedPhones.length > 1}
               showSetAsPrimaryButton={index > 0}
               phone={phone}
+              LeftComponent={
+                hasCategories ? (
+                  <MultiItemFieldCategorySlot
+                    category={findCategory(phone.category)}
+                  />
+                ) : undefined
+              }
               onEdit={() => handleEdit(index)}
               onSetAsPrimary={() =>
                 updatePhones({

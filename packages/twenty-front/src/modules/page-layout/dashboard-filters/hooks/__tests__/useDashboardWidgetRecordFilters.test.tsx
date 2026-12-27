@@ -135,7 +135,7 @@ const renderWidgetRecordFilters = ({
     () =>
       useDashboardWidgetRecordFilters({
         widgetId: WIDGET_ID,
-        fieldMetadataItems: opportunityObjectMetadataItem.fields,
+        objectMetadataId: opportunityObjectMetadataItem.id,
       }),
     { wrapper },
   ).result.current;

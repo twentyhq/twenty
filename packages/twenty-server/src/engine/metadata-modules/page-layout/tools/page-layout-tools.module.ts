@@ -15,9 +15,11 @@ import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab
 import { PageLayoutWidgetModule } from 'src/engine/metadata-modules/page-layout-widget/page-layout-widget.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
 import { PageLayoutToolService } from './services/page-layout-tool.service';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    MetadataVisibilityModule,
     WorkspaceCacheModule,
     PageLayoutModule,
     PageLayoutTabModule,

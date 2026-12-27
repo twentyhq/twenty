@@ -130,16 +130,9 @@ msgid "/ seat / month - billed yearly"
 msgstr "/ seat / month - billed yearly"
 
 #. js-lingui-id: XUqxHW
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "/user/month"
 msgstr "/user/month"
-
-#. js-lingui-id: 0XQjhY
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "/year"
-msgstr "/year"
 
 #. js-lingui-id: UEDohT
 #: src/sections/footer/FooterBottom.tsx
@@ -274,6 +267,16 @@ msgstr "≈ 100"
 msgid "≈ 2× less"
 msgstr "≈ 2× less"
 
+#. js-lingui-id: VIKLFF
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "≈ 20,000 workflow steps"
+msgstr "≈ 20,000 workflow steps"
+
+#. js-lingui-id: IJwvyS
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "≈ 200"
+msgstr "≈ 200"
+
 #. js-lingui-id: af5Bta
 #: src/sections/compare/compare-data.ts
 msgid "≈ 3× less"
@@ -306,7 +309,6 @@ msgstr "≈ 7× less"
 
 #. js-lingui-id: be30i9
 #: src/sections/compare/compare-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "$0"
 msgstr "$0"
 
@@ -384,11 +386,6 @@ msgstr "$175/user/mo"
 msgid "$18,960"
 msgstr "$18,960"
 
-#. js-lingui-id: EkIZkY
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$19"
-msgstr "$19"
-
 #. js-lingui-id: buZDJK
 #: src/sections/compare/compare-data.ts
 msgid "$2/conversation"
@@ -423,11 +420,6 @@ msgstr "$32,160/yr"
 #: src/sections/compare/compare-data.ts
 msgid "$36,000/yr"
 msgstr "$36,000/yr"
-
-#. js-lingui-id: QBR8AB
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$39"
-msgstr "$39"
 
 #. js-lingui-id: kNzyu3
 #: src/sections/compare/compare-data.ts
@@ -479,11 +471,6 @@ msgstr "$49/user/mo"
 msgid "$500/user/mo"
 msgstr "$500/user/mo"
 
-#. js-lingui-id: ThYX-l
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$50k"
-msgstr "$50k"
-
 #. js-lingui-id: rJXDlT
 #: src/sections/compare/compare-data.ts
 msgid "$54,600"
@@ -503,11 +490,6 @@ msgstr "$79 per user per month with SSO"
 #: src/sections/compare/compare-data.ts
 msgid "$79/user/mo"
 msgstr "$79/user/mo"
-
-#. js-lingui-id: 8r6DgO
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$9"
-msgstr "$9"
 
 #. js-lingui-id: RbeSoe
 #: src/sections/compare/compare-data.ts
@@ -544,6 +526,11 @@ msgstr "1 click"
 msgid "1‑800‑YES‑SOFTWARE"
 msgstr "1‑800‑YES‑SOFTWARE"
 
+#. js-lingui-id: gk85TS
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "10 free hours/user/month"
+msgstr "10 free hours/user/month"
+
 #. js-lingui-id: 6WQdu8
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "100 per minute"
@@ -576,6 +563,11 @@ msgstr "150"
 #: src/case-studies/case-study-catalog.ts
 msgid "150 hrs"
 msgstr "150 hrs"
+
+#. js-lingui-id: 7tgEva
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "2"
+msgstr "2"
 
 #. js-lingui-id: Ur5nZV
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -621,6 +613,11 @@ msgstr "20 × Sales Enterprise ($105)"
 #: src/sections/compare/compare-data.ts
 msgid "20 × Sales Hub Enterprise ($150)"
 msgstr "20 × Sales Hub Enterprise ($150)"
+
+#. js-lingui-id: y43uX5
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "20 free hours per user per month"
+msgstr "20 free hours per user per month"
 
 #. js-lingui-id: ewzpPG
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -694,11 +691,6 @@ msgstr "5,000"
 msgid "50 per minute"
 msgstr "50 per minute"
 
-#. js-lingui-id: bPBd1a
-#: src/sections/pricing-plans/plans-data.ts
-msgid "5x more personal AI usage"
-msgstr "5x more personal AI usage"
-
 #. js-lingui-id: tZvajW
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "6 workflows"
@@ -728,6 +720,11 @@ msgstr "A business that does not fit a template"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "A command menu in sections"
 msgstr "A command menu in sections"
+
+#. js-lingui-id: e1HWPy
+#: src/pricing-state/plans-data.ts
+msgid "A complete open-source CRM"
+msgstr "A complete open-source CRM"
 
 #. js-lingui-id: SR9TmK
 #: src/sections/product-hero/ProductHero.tsx
@@ -762,11 +759,6 @@ msgstr "A CRM they\n"
 #: src/case-studies/case-study-catalog.ts
 msgid "A CRM they actually own"
 msgstr "A CRM they actually own"
-
-#. js-lingui-id: Wy0ITC
-#: src/sections/pricing-plans/plans-data.ts
-msgid "A custom agentic CRM for one team."
-msgstr "A custom agentic CRM for one team."
 
 #. js-lingui-id: HSyZ9R
 #: src/sections/problem/Problem.tsx
@@ -920,15 +912,10 @@ msgstr "AC&T replaced a shuttered vendor CRM with self-hosted Twenty and cut CRM
 msgid "Access"
 msgstr "Access"
 
-#. js-lingui-id: Ex-PbS
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Access follows your directory"
-msgstr "Access follows your directory"
-
-#. js-lingui-id: SWc_zk
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Access to our implementation partner network"
-msgstr "Access to our implementation partner network"
+#. js-lingui-id: 2kmFfP
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Access through linked records"
+msgstr "Access through linked records"
 
 #. js-lingui-id: pd81Qb
 #: src/sections/product-stepper/LayoutVisual/data/layout-data.ts
@@ -1159,11 +1146,6 @@ msgstr "Agentforce 1 Sales edition"
 msgid "Agentforce list price"
 msgstr "Agentforce list price"
 
-#. js-lingui-id: vFWpqb
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Agentic workflows"
-msgstr "Agentic workflows"
-
 #. js-lingui-id: HrtCcp
 #: src/sections/compare/compare-data.ts
 msgid "Agents and Data Cloud bundled"
@@ -1189,6 +1171,16 @@ msgstr "Aggregate, bar, line, and pie widgets"
 msgid "Aggregates"
 msgstr "Aggregates"
 
+#. js-lingui-id: M0LyhQ
+#: src/pricing-state/plans-data.ts
+msgid "Agree on post-launch support terms with Twenty"
+msgstr "Agree on post-launch support terms with Twenty"
+
+#. js-lingui-id: M3bz3W
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Agree with Twenty on how bugs and incidents are handled after launch."
+msgstr "Agree with Twenty on how bugs and incidents are handled after launch."
+
 #. js-lingui-id: rp2omj
 #: src/case-studies/case-study-catalog.ts
 msgid "Agribusiness"
@@ -1210,6 +1202,7 @@ msgid "AI Agent"
 msgstr "AI Agent"
 
 #. js-lingui-id: HbXHSp
+#: src/pricing-state/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "AI agents"
 msgstr "AI agents"
@@ -1274,12 +1267,6 @@ msgstr "AI tasks/week"
 msgid "AI-assisted"
 msgstr "AI-assisted"
 
-#. js-lingui-id: Vqzy1F
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Air-gapped deployment"
-msgstr "Air-gapped deployment"
-
 #. js-lingui-id: 7xlBwk
 #: src/partner-application/data/partner-country-options.ts
 msgid "Albania 🇦🇱"
@@ -1299,6 +1286,11 @@ msgstr "All apps"
 #: src/sections/partners-directory/PartnerDetail.tsx
 msgid "All partners"
 msgstr "All partners"
+
+#. js-lingui-id: jFReTf
+#: src/pricing-state/plans-data.ts
+msgid "All Pro features, plus"
+msgstr "All Pro features, plus"
 
 #. js-lingui-id: LIGwFL
 #: src/case-studies/case-study-stories.ts
@@ -1346,11 +1338,6 @@ msgstr "An integrator we trust with our own leads, once we have seen their work 
 msgid "An integrator we trust with our own leads."
 msgstr "An integrator we trust with our own leads."
 
-#. js-lingui-id: t4V3jR
-#: src/sections/pricing-plans/plans-data.ts
-msgid "And more apps from our marketplace"
-msgstr "And more apps from our marketplace"
-
 #. js-lingui-id: Sbiivs
 #: src/partner-application/data/partner-country-options.ts
 msgid "Andorra 🇦🇩"
@@ -1360,11 +1347,6 @@ msgstr "Andorra 🇦🇩"
 #: src/partner-application/data/partner-country-options.ts
 msgid "Angola 🇦🇴"
 msgstr "Angola 🇦🇴"
-
-#. js-lingui-id: SOLXKf
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Answers from the team that builds it"
-msgstr "Answers from the team that builds it"
 
 #. js-lingui-id: qKANz3
 #: src/partner-application/data/partner-country-options.ts
@@ -1432,6 +1414,11 @@ msgstr "APIs, SDKs and webhooks to extend Twenty and ship apps on top of your CR
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "App logs"
 msgstr "App logs"
+
+#. js-lingui-id: STLoN6
+#: src/pricing-state/plans-data.ts
+msgid "App marketplace"
+msgstr "App marketplace"
 
 #. js-lingui-id: L_34fX
 #: src/app/[locale]/(site)/apps/[slug]/page.tsx
@@ -1542,6 +1529,11 @@ msgstr "Ask AI to attach files you upload in chat directly to records."
 msgid "Ask AI to build or reconfigure dashboards and views from your workspace data."
 msgstr "Ask AI to build or reconfigure dashboards and views from your workspace data."
 
+#. js-lingui-id: Ds8ukc
+#: src/pricing-state/plans-data.ts
+msgid "Ask questions on Discord"
+msgstr "Ask questions on Discord"
+
 #. js-lingui-id: S-Q-1d
 #: src/sections/product-hero/ProductHero.tsx
 msgid "Ask questions, automate tasks, and get insights with AI that understands your data and helps you move faster every day, end to end across teams."
@@ -1593,6 +1585,7 @@ msgid "Audience size or clients"
 msgstr "Audience size or clients"
 
 #. js-lingui-id: y2W2Hg
+#: src/pricing-state/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Audit logs"
 msgstr "Audit logs"
@@ -1611,11 +1604,6 @@ msgstr "Austria 🇦🇹"
 #: src/sections/compare/compare-data.ts
 msgid "Auto-renewing term contracts"
 msgstr "Auto-renewing term contracts"
-
-#. js-lingui-id: fXf_nR
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Automate the busywork"
-msgstr "Automate the busywork"
 
 #. js-lingui-id: S-GNkS
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
@@ -1894,10 +1882,10 @@ msgstr "Brightline Studio"
 msgid "Bring *your clients*"
 msgstr "Bring *your clients*"
 
-#. js-lingui-id: ISQOxf
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Bring your own AI models"
-msgstr "Bring your own AI models"
+#. js-lingui-id: MbR_7W
+#: src/pricing-state/plans-data.ts
+msgid "Browse and install apps in your workspace"
+msgstr "Browse and install apps in your workspace"
 
 #. js-lingui-id: HuzHnc
 #: src/apps-marketplace/AppsHero.tsx
@@ -2033,6 +2021,16 @@ msgstr "Calendar / booking link"
 msgid "Calendar View for Objects"
 msgstr "Calendar View for Objects"
 
+#. js-lingui-id: ZChgvl
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Call Recorder"
+msgstr "Call Recorder"
+
+#. js-lingui-id: wYLT8I
+#: src/pricing-state/plans-data.ts
+msgid "Call recording"
+msgstr "Call recording"
+
 #. js-lingui-id: XF6oYz
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Call recordings on record pages"
@@ -2042,11 +2040,6 @@ msgstr "Call recordings on record pages"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Call recordings that have no video now come with an audio player, so click-to-seek and transcript highlighting work there too."
 msgstr "Call recordings that have no video now come with an audio player, so click-to-seek and transcript highlighting work there too."
-
-#. js-lingui-id: zV3oiN
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Calls recorded, leads enriched"
-msgstr "Calls recorded, leads enriched"
 
 #. js-lingui-id: 4yFkf9
 #: src/partner-application/data/partner-country-options.ts
@@ -2219,6 +2212,11 @@ msgstr "Choose whether to import private events"
 msgid "Choose which part of a name or address field a view should sort by directly from the sort chip."
 msgstr "Choose which part of a name or address field a view should sort by directly from the sort chip."
 
+#. js-lingui-id: Rv-RQb
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Choose which relationships grant access to a record. For example, let users see an opportunity if they own the linked company."
+msgstr "Choose which relationships grant access to a record. For example, let users see an opportunity if they own the linked company."
+
 #. js-lingui-id: lAAXeW
 #: src/partner-application/partner-application-copy.ts
 msgid "City *"
@@ -2315,10 +2313,10 @@ msgstr "Cloud or self-hosted?"
 msgid "Cloud Pro is $9/user/month and Organization is $39/user/month, billed yearly. Organization adds 5x more AI usage per member, custom roles with field and row-level permissions, and SSO. Self-hosting the open source core is free."
 msgstr "Cloud Pro is $9/user/month and Organization is $39/user/month, billed yearly. Organization adds 5x more AI usage per member, custom roles with field and row-level permissions, and SSO. Self-hosting the open source core is free."
 
-#. js-lingui-id: WYgF8M
+#. js-lingui-id: NrkaW9
 #: src/platform/routing/static-website-routes.ts
-msgid "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or upgrade to Organization for SSO and row-level permissions."
-msgstr "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or upgrade to Organization for SSO and row-level permissions."
+msgid "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or choose Organization for advanced permissions or Enterprise for SSO."
+msgstr "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or choose Organization for advanced permissions or Enterprise for SSO."
 
 #. js-lingui-id: 1YncLF
 #: src/sections/testimonials/testimonials.data.ts
@@ -2394,7 +2392,7 @@ msgid "Community"
 msgstr "Community"
 
 #. js-lingui-id: 8CLnho
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Community support"
 msgstr "Community support"
 
@@ -2486,6 +2484,11 @@ msgstr "Connect Google or Microsoft accounts and see emails and events linked to
 msgid "Connect your Gmail account to automatically associate emails with relevant 'People' and 'Companies'. Contacts you've emailed will be automatically added to 'People', excluding non-personal emails like ﻿support@ and ﻿team@. Control your privacy by selecting the information you share with your team."
 msgstr "Connect your Gmail account to automatically associate emails with relevant 'People' and 'Companies'. Contacts you've emailed will be automatically added to 'People', excluding non-personal emails like ﻿support@ and ﻿team@. Control your privacy by selecting the information you share with your team."
 
+#. js-lingui-id: AZb6Kt
+#: src/pricing-state/plans-data.ts
+msgid "Connect your identity provider via SAML or OIDC"
+msgstr "Connect your identity provider via SAML or OIDC"
+
 #. js-lingui-id: MVrQxI
 #: src/case-studies/case-study-catalog.ts
 msgid "Connected via API"
@@ -2515,6 +2518,13 @@ msgstr "Consultants and agencies"
 #: src/case-studies/case-study-catalog.ts
 msgid "Consulting"
 msgstr "Consulting"
+
+#. js-lingui-id: Bhgd0l
+#: src/contact-cal/PaidAddOnBadge.tsx
+#: src/sections/pricing-plan-table/PlanTableContent.tsx
+#: src/sections/pricing-plans/PlanCard.tsx
+msgid "Contact us"
+msgstr "Contact us"
 
 #. js-lingui-id: Oii3vg
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -2566,15 +2576,15 @@ msgstr "Contributors page"
 msgid "Control"
 msgstr "Control"
 
-#. js-lingui-id: 4XqT0A
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Control who can see what"
-msgstr "Control who can see what"
+#. js-lingui-id: 3ma0U4
+#: src/pricing-state/plans-data.ts
+msgid "Control access and keep data accurate."
+msgstr "Control access and keep data accurate."
 
-#. js-lingui-id: 85Qb5T
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Control who does what"
-msgstr "Control who does what"
+#. js-lingui-id: Jc16Sq
+#: src/pricing-state/plans-data.ts
+msgid "Control who can see and edit each record"
+msgstr "Control who can see and edit each record"
 
 #. js-lingui-id: uiJ97K
 #: src/sections/compare/compare-data.ts
@@ -2746,6 +2756,11 @@ msgstr "Create tasks from records"
 msgid "Create tasks, assign owners, and attach rich notes directly from any record. No tab-switching, no lost context."
 msgstr "Create tasks, assign owners, and attach rich notes directly from any record. No tab-switching, no lost context."
 
+#. js-lingui-id: DDnjDW
+#: src/pricing-state/plans-data.ts
+msgid "Create your own objects, fields and views"
+msgstr "Create your own objects, fields and views"
+
 #. js-lingui-id: egTba_
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Created By"
@@ -2859,14 +2874,8 @@ msgstr "Currency"
 msgid "Currency Field"
 msgstr "Currency Field"
 
-#. js-lingui-id: 8Tg_JR
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Custom"
-msgstr "Custom"
-
 #. js-lingui-id: lh6aPn
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 msgid "Custom AI models"
 msgstr "Custom AI models"
 
@@ -2881,11 +2890,6 @@ msgstr "Custom apps"
 #: src/partners-marketplace/data/partner-scope-options.ts
 msgid "Custom Apps · Scripts · AI/agent integrations"
 msgstr "Custom Apps · Scripts · AI/agent integrations"
-
-#. js-lingui-id: DdD8_a
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Custom data model, apps and automations"
-msgstr "Custom data model, apps and automations"
 
 #. js-lingui-id: onPW5H
 #: src/platform/releases/ReleaseNotes.tsx
@@ -2907,11 +2911,6 @@ msgstr "Custom deal stages, drag-and-drop boards, and real-time tracking so your
 #: src/partners-marketplace/data/partner-scope-options.ts
 msgid "Custom Development"
 msgstr "Custom Development"
-
-#. js-lingui-id: Vz1Vq2
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Custom domain (crm.yourco.com)"
-msgstr "Custom domain (crm.yourco.com)"
 
 #. js-lingui-id: oPwQt4
 #: src/sections/compare/compare-data.ts
@@ -2945,25 +2944,41 @@ msgstr "Custom layouts"
 msgid "Custom objects"
 msgstr "Custom objects"
 
+#. js-lingui-id: qHMLjz
+#: src/pricing-state/plans-data.ts
+msgid "Custom objects, pipelines, automations and apps"
+msgstr "Custom objects, pipelines, automations and apps"
+
 #. js-lingui-id: 14p823
 #: src/sections/partners-directory/PartnersServices.tsx
 msgid "Custom objects, workflows and apps built on the platform."
 msgstr "Custom objects, workflows and apps built on the platform."
+
+#. js-lingui-id: 2M84k3
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Custom permissions"
+msgstr "Custom permissions"
 
 #. js-lingui-id: jspdE3
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom roles"
 msgstr "Custom roles"
 
-#. js-lingui-id: WN2bYG
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Custom roles, permissions and usage limits"
-msgstr "Custom roles, permissions and usage limits"
+#. js-lingui-id: LKbT9u
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Custom roles, field and row-level rules"
+msgstr "Custom roles, field and row-level rules"
 
 #. js-lingui-id: y5pLQH
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Custom sidebar"
 msgstr "Custom sidebar"
+
+#. js-lingui-id: X9dixY
+#: src/pricing-state/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Custom SLA for bugs and incidents"
+msgstr "Custom SLA for bugs and incidents"
 
 #. js-lingui-id: AbyZbl
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3175,41 +3190,37 @@ msgstr "Dear Team, I am pleased to submit our proposal for your consideration. W
 msgid "Decide whether records open in the side panel or as a full page, set per object and as your own preference in Settings > Experience."
 msgstr "Decide whether records open in the side panel or as a full page, set per object and as your own preference in Settings > Experience."
 
-#. js-lingui-id: GOEUlt
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Dedicated compute and custom API rates"
-msgstr "Dedicated compute and custom API rates"
-
-#. js-lingui-id: 7f0JvT
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Dedicated scale for large companies."
-msgstr "Dedicated scale for large companies."
-
-#. js-lingui-id: 4UlR5Y
+#. js-lingui-id: 6eqGBr
+#: src/pricing-state/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Dedicated support & SLA"
-msgstr "Dedicated support & SLA"
+msgid "Dedicated Cloud"
+msgstr "Dedicated Cloud"
 
-#. js-lingui-id: u9GtYn
+#. js-lingui-id: gN2yrA
+#: src/pricing-state/plans-data.ts
+msgid "Dedicated compute and single-tenant isolation"
+msgstr "Dedicated compute and single-tenant isolation"
+
+#. js-lingui-id: YYpsFs
 #: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Dedicated, with SLA"
-msgstr "Dedicated, with SLA"
+msgid "Dedicated compute and single-tenant isolation cost extra and are not included in the Enterprise price."
+msgstr "Dedicated compute and single-tenant isolation cost extra and are not included in the Enterprise price."
+
+#. js-lingui-id: AjF1KC
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Dedicated onboarding contact"
+msgstr "Dedicated onboarding contact"
+
+#. js-lingui-id: jn5f87
+#: src/pricing-state/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Dedicated onboarding contact at Twenty"
+msgstr "Dedicated onboarding contact at Twenty"
 
 #. js-lingui-id: 46Erl4
 #: src/sections/product-stepper/LayoutVisual/LayoutVisual.tsx
 msgid "Default position/visibility for field…"
 msgstr "Default position/visibility for field…"
-
-#. js-lingui-id: s0LyBg
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Delegate 5x more to AI"
-msgstr "Delegate 5x more to AI"
-
-#. js-lingui-id: cL6BYo
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Delegate the CRM chores to AI"
-msgstr "Delegate the CRM chores to AI"
 
 #. js-lingui-id: IOhXZ5
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3384,16 +3395,6 @@ msgstr "Done"
 #: src/sections/product-feature/TasksVisual/TasksVisual.tsx
 msgid "DONE"
 msgstr "DONE"
-
-#. js-lingui-id: SBTQRZ
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "down to fields"
-msgstr "down to fields"
-
-#. js-lingui-id: 6ujaBZ
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "down to fields and rows"
-msgstr "down to fields and rows"
 
 #. js-lingui-id: HDR0en
 #: src/partner-application/data/partner-country-options.ts
@@ -3693,10 +3694,10 @@ msgstr "Emails & Calendar"
 msgid "Emails and events linked to CRM records"
 msgstr "Emails and events linked to CRM records"
 
-#. js-lingui-id: a9uuza
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Emails and meetings log themselves"
-msgstr "Emails and meetings log themselves"
+#. js-lingui-id: 5y7YKT
+#: src/pricing-state/plans-data.ts
+msgid "Emails and meetings"
+msgstr "Emails and meetings"
 
 #. js-lingui-id: s4kwSO
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3796,8 +3797,8 @@ msgid "Enter a valid link, for example yourcompany.com."
 msgstr "Enter a valid link, for example yourcompany.com."
 
 #. js-lingui-id: GpB8YV
+#: src/pricing-state/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 msgid "Enterprise"
 msgstr "Enterprise"
 
@@ -3810,11 +3811,6 @@ msgstr "Enterprise edition"
 #: src/sections/compare/compare-data.ts
 msgid "Enterprise only"
 msgstr "Enterprise only"
-
-#. js-lingui-id: g3FvX-
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Enterprise procurement support"
-msgstr "Enterprise procurement support"
 
 #. js-lingui-id: _BbcE4
 #: src/sections/compare/compare-data.ts
@@ -3866,6 +3862,11 @@ msgstr "Europe"
 msgid "Even the training material is a feature worth celebrating."
 msgstr "Even the training material is a feature worth celebrating."
 
+#. js-lingui-id: xhOdDx
+#: src/pricing-state/plans-data.ts
+msgid "Even when a partner handles your integration"
+msgstr "Even when a partner handles your integration"
+
 #. js-lingui-id: Qd7zsX
 #: src/apps-marketplace/AppsHero.tsx
 msgid "Every app is reviewed by our team for security and quality. Install one in a click, it's live in your workspace."
@@ -3902,12 +3903,12 @@ msgid "Everything in Integrator, plus"
 msgstr "Everything in Integrator, plus"
 
 #. js-lingui-id: Gy9kTe
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Everything in Organization, plus"
 msgstr "Everything in Organization, plus"
 
 #. js-lingui-id: 4Tqp8y
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Everything in Pro, plus"
 msgstr "Everything in Pro, plus"
 
@@ -4017,11 +4018,6 @@ msgstr "Farsi"
 msgid "Fast path to action"
 msgstr "Fast path to action"
 
-#. js-lingui-id: 9MAcr1
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Faster answers from our team"
-msgstr "Faster answers from our team"
-
 #. js-lingui-id: _irOkZ
 #: src/sections/compare/compare-data.ts
 msgid "Faster answers when it matters"
@@ -4096,6 +4092,11 @@ msgstr "Field-level permissions"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Field-Level Permissions"
 msgstr "Field-Level Permissions"
+
+#. js-lingui-id: Q3VY0k
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Field-level rules"
+msgstr "Field-level rules"
 
 #. js-lingui-id: RnX5oc
 #: src/sections/product-stepper/DataModelVisual/DataModelVisual.tsx
@@ -4187,11 +4188,6 @@ msgstr "Find a Twenty Partner — Certified Open Source CRM Experts"
 msgid "Find and install featured apps such as People Data Labs, Last Contact, and Call Recorder directly from the marketplace."
 msgstr "Find and install featured apps such as People Data Labs, Last Contact, and Call Recorder directly from the marketplace."
 
-#. js-lingui-id: o_pt_x
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Find experts to roll it out"
-msgstr "Find experts to roll it out"
-
 #. js-lingui-id: wHyJkT
 #: src/sections/pricing-engagement-band/PricingEngagementBand.tsx
 msgid "Find the right partner to implement, customize, and tailor Twenty to your team."
@@ -4279,25 +4275,20 @@ msgstr "Footer"
 msgid "For a firm that once ran on sticky notes, this is more than an upgrade. It is a complete transformation."
 msgstr "For a firm that once ran on sticky notes, this is more than an upgrade. It is a complete transformation."
 
+#. js-lingui-id: vnoDvs
+#: src/pricing-state/plans-data.ts
+msgid "For company-wide rollouts."
+msgstr "For company-wide rollouts."
+
 #. js-lingui-id: ellUhE
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "For experienced Twenty integrators"
 msgstr "For experienced Twenty integrators"
 
-#. js-lingui-id: Suco2Z
-#: src/sections/pricing-plans/plans-data.ts
-msgid "For one team, on your servers."
-msgstr "For one team, on your servers."
-
-#. js-lingui-id: jCGEo0
-#: src/sections/pricing-plans/plans-data.ts
-msgid "For several teams, in production."
-msgstr "For several teams, in production."
-
-#. js-lingui-id: 761I8E
-#: src/sections/pricing-plans/plans-data.ts
-msgid "For strict compliance, at scale."
-msgstr "For strict compliance, at scale."
+#. js-lingui-id: vr45mO
+#: src/pricing-state/plans-data.ts
+msgid "For one team, hosted by Twenty."
+msgstr "For one team, hosted by Twenty."
 
 #. js-lingui-id: yAJC9c
 #: src/sections/why-twenty-editorial/editorials.data.ts
@@ -4331,10 +4322,20 @@ msgstr "Four kinds of work, delivered by teams that build on Twenty every day."
 msgid "France 🇫🇷"
 msgstr "France 🇫🇷"
 
+#. js-lingui-id: imjReF
+#: src/pricing-state/plans-data.ts
+msgid "Free and open source on your own servers."
+msgstr "Free and open source on your own servers."
+
 #. js-lingui-id: tUgSXd
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "Free for you!"
 msgstr "Free for you!"
+
+#. js-lingui-id: yvakHd
+#: src/pricing-state/plans-data.ts
+msgid "Free hours shared across your workspace"
+msgstr "Free hours shared across your workspace"
 
 #. js-lingui-id: nLC6tu
 #: src/partner-application/data/partner-language-options.ts
@@ -4342,14 +4343,8 @@ msgstr "Free for you!"
 msgid "French"
 msgstr "French"
 
-#. js-lingui-id: GtmO8_
-#: src/sections/pricing-plans/plans-data.ts
-msgid "from"
-msgstr "from"
-
 #. js-lingui-id: ejVYRQ
 #: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
-#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "From"
 msgstr "From"
 
@@ -4410,11 +4405,6 @@ msgstr "Front components"
 msgid "Full communication history in one place"
 msgstr "Full communication history in one place"
 
-#. js-lingui-id: 90Xsa_
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Full customization and custom apps"
-msgstr "Full customization and custom apps"
-
 #. js-lingui-id: bKjaLJ
 #: src/sections/compare/compare-data.ts
 msgid "Full customization included"
@@ -4430,6 +4420,11 @@ msgstr "Full name"
 msgid "Full ownership"
 msgstr "Full ownership"
 
+#. js-lingui-id: z-v3P5
+#: src/pricing-state/plans-data.ts
+msgid "Full permissions"
+msgstr "Full permissions"
+
 #. js-lingui-id: vS1Nnz
 #: src/sections/compare/compare-data.ts
 msgid "Full sandbox"
@@ -4439,6 +4434,11 @@ msgstr "Full sandbox"
 #: src/sections/compare/compare-data.ts
 msgid "Full workflow automation"
 msgstr "Full workflow automation"
+
+#. js-lingui-id: TQyEdC
+#: src/pricing-state/plans-data.ts
+msgid "Fully custom data model"
+msgstr "Fully custom data model"
 
 #. js-lingui-id: hdxwWi
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -4481,6 +4481,11 @@ msgstr "German"
 #: src/partner-application/data/partner-country-options.ts
 msgid "Germany 🇩🇪"
 msgstr "Germany 🇩🇪"
+
+#. js-lingui-id: W85I60
+#: src/sections/pricing-plans/PlanCard.tsx
+msgid "Get a license"
+msgstr "Get a license"
 
 #. js-lingui-id: zn-MlF
 #: src/platform/routing/static-website-routes.ts
@@ -4556,7 +4561,7 @@ msgid "Good choice!"
 msgstr "Good choice!"
 
 #. js-lingui-id: 2Gfu3a
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Google and Microsoft email and calendar sync"
 msgstr "Google and Microsoft email and calendar sync"
 
@@ -4680,11 +4685,6 @@ msgstr "Help center"
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Help from our team and other partners"
 msgstr "Help from our team and other partners"
-
-#. js-lingui-id: WorXzH
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Help from the community"
-msgstr "Help from the community"
 
 #. js-lingui-id: xJnMnj
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
@@ -4990,11 +4990,6 @@ msgstr "Implement Twenty for your clients. Earn 20% on every client you bring, e
 msgid "Implementation"
 msgstr "Implementation"
 
-#. js-lingui-id: yHueLx
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Implementation partners"
-msgstr "Implementation partners"
-
 #. js-lingui-id: t0dRYo
 #: src/sections/compare/compare-data.ts
 msgid "Implementation project (year one, typical)"
@@ -5097,6 +5092,7 @@ msgstr "Inbox"
 
 #. js-lingui-id: C4qYgu
 #: src/sections/compare/compare-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Included"
 msgstr "Included"
 
@@ -5116,10 +5112,16 @@ msgid "Included!"
 msgstr "Included!"
 
 #. js-lingui-id: 11h9eK
+#: src/pricing-state/plans-data.ts
 #: src/sections/partner-programs/partner-levels.data.ts
-#: src/sections/pricing-plans/plans-data.ts
 msgid "Includes"
 msgstr "Includes"
+
+#. js-lingui-id: R8LmVW
+#: src/pricing-state/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Index management"
+msgstr "Index management"
 
 #. js-lingui-id: _c4yUr
 #: src/partner-application/data/partner-country-options.ts
@@ -5581,11 +5583,6 @@ msgstr "Liechtenstein 🇱🇮"
 msgid "Like any regular object, add some custom fields to your tasks and companies or create some custom views to better organize your content."
 msgstr "Like any regular object, add some custom fields to your tasks and companies or create some custom views to better organize your content."
 
-#. js-lingui-id: qfiYod
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Limited personal AI usage"
-msgstr "Limited personal AI usage"
-
 #. js-lingui-id: nlPPL5
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Link emails and meetings to a deal"
@@ -5607,6 +5604,12 @@ msgstr "LinkedIn"
 #: src/sections/menu/data/menu.ts
 msgid "LinkedIn (opens in new tab)"
 msgstr "LinkedIn (opens in new tab)"
+
+#. js-lingui-id: ZAl4Is
+#: src/pricing-state/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "LinkedIn messaging"
+msgstr "LinkedIn messaging"
 
 #. js-lingui-id: Gg69LR
 #: src/partner-application/partner-application-copy.ts
@@ -5726,12 +5729,6 @@ msgstr "Loop in legal before sending."
 msgid "Lower CRM cost"
 msgstr "Lower CRM cost"
 
-#. js-lingui-id: kpIevo
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "LTS releases"
-msgstr "LTS releases"
-
 #. js-lingui-id: J13skq
 #: src/partner-application/data/partner-country-options.ts
 msgid "Luxembourg 🇱🇺"
@@ -5787,6 +5784,11 @@ msgstr "Mali 🇲🇱"
 #: src/partner-application/data/partner-country-options.ts
 msgid "Malta 🇲🇹"
 msgstr "Malta 🇲🇹"
+
+#. js-lingui-id: uuJWlp
+#: src/pricing-state/plans-data.ts
+msgid "Manage access across teams."
+msgstr "Manage access across teams."
 
 #. js-lingui-id: Si4WyF
 #: src/case-studies/case-study-catalog.ts
@@ -5988,10 +5990,10 @@ msgstr "Monthly or yearly, cancel anytime"
 msgid "Monthly, once your balance reaches $50. Each commission is released 30 days after the customer pays, to cover refunds. Once paid, it's yours."
 msgstr "Monthly, once your balance reaches $50. Each commission is released 30 days after the customer pays, to cover refunds. Once paid, it's yours."
 
-#. js-lingui-id: W87SCX
-#: src/sections/pricing-plans/plans-data.ts
-msgid "More AI and control for several teams."
-msgstr "More AI and control for several teams."
+#. js-lingui-id: 3e74in
+#: src/pricing-state/plans-data.ts
+msgid "More control and priority support."
+msgstr "More control and priority support."
 
 #. js-lingui-id: paxFAm
 #: src/platform/releases/ReleaseNotes.tsx
@@ -6271,7 +6273,6 @@ msgid "Nine Dots Ventures"
 msgstr "Nine Dots Ventures"
 
 #. js-lingui-id: 1UzENP
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/PlanTableContent.tsx
 msgid "No"
 msgstr "No"
@@ -6285,6 +6286,11 @@ msgstr "No apps are available right now"
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "No apps match your filters"
 msgstr "No apps match your filters"
+
+#. js-lingui-id: 4PyD3b
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "No free hours"
+msgstr "No free hours"
 
 #. js-lingui-id: 6tRXQ4
 #: src/affiliate-application/affiliate-application-copy.ts
@@ -6439,6 +6445,11 @@ msgstr "On a single CRM"
 msgid "On an opportunity, the Emails and Calendar widgets have a Link action to add any of the company’s email threads and meetings, not only the ones with its point of contact."
 msgstr "On an opportunity, the Emails and Calendar widgets have a Link action to add any of the company’s email threads and meetings, not only the ones with its point of contact."
 
+#. js-lingui-id: 2-Sas3
+#: src/sections/faq/faq.data.ts
+msgid "On Cloud, only Enterprise includes SSO. When you self-host, both Organization and Enterprise include SSO via SAML or OIDC. Both hosting options include SCIM provisioning on Enterprise only."
+msgstr "On Cloud, only Enterprise includes SSO. When you self-host, both Organization and Enterprise include SSO via SAML or OIDC. Both hosting options include SCIM provisioning on Enterprise only."
+
 #. js-lingui-id: vSdM7d
 #: src/sections/compare/compare-data.ts
 msgid "On Dynamics 365"
@@ -6577,8 +6588,8 @@ msgid "Opportunity"
 msgstr "Opportunity"
 
 #. js-lingui-id: ucgZ0o
+#: src/pricing-state/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 msgid "Organization"
 msgstr "Organization"
 
@@ -6671,6 +6682,16 @@ msgstr "Packaged CRMs make every company look the same. Twenty is the open sourc
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "Pagination builds character."
 msgstr "Pagination builds character."
+
+#. js-lingui-id: qLP5Bl
+#: src/contact-cal/PaidAddOnBadge.tsx
+msgid "Paid add-on"
+msgstr "Paid add-on"
+
+#. js-lingui-id: BU4ts-
+#: src/contact-cal/PaidAddOnBadge.tsx
+msgid "Paid add-on — Contact us"
+msgstr "Paid add-on — Contact us"
 
 #. js-lingui-id: 8E8Xoy
 #: src/sections/partner-programs/IntegratorLedger.tsx
@@ -7042,7 +7063,6 @@ msgstr "Priority"
 
 #. js-lingui-id: k62X_2
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 msgid "Priority support"
 msgstr "Priority support"
 
@@ -7068,8 +7088,8 @@ msgid "Private calendar events are imported again by default. Turn on Exclude pr
 msgstr "Private calendar events are imported again by default. Turn on Exclude private events in calendar settings to leave them out; changing it resyncs your calendar."
 
 #. js-lingui-id: 3fPjUY
+#: src/pricing-state/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 msgid "Pro"
 msgstr "Pro"
 
@@ -7226,11 +7246,6 @@ msgstr "Read/Edit/Delete permissions"
 #: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
 msgid "Reader pitches in Twenty"
 msgstr "Reader pitches in Twenty"
-
-#. js-lingui-id: PvsAB9
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Ready for your security review"
-msgstr "Ready for your security review"
 
 #. js-lingui-id: AMRZJT
 #: src/app/[locale]/(site)/partners/creators/page.tsx
@@ -7430,6 +7445,11 @@ msgstr "Reports"
 msgid "Reports & Dashboards"
 msgstr "Reports & Dashboards"
 
+#. js-lingui-id: C1eHzJ
+#: src/pricing-state/plans-data.ts
+msgid "Require a deal amount before marking it won"
+msgstr "Require a deal amount before marking it won"
+
 #. js-lingui-id: 0NRPk-
 #: src/sections/compare/compare-data.ts
 msgid "Required onboarding on paid tiers"
@@ -7465,11 +7485,6 @@ msgstr "Resize navbar and side panel"
 #: src/sections/menu/data/menu.ts
 msgid "Resources"
 msgstr "Resources"
-
-#. js-lingui-id: a5Mb5Q
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Response times you can count on"
-msgstr "Response times you can count on"
 
 #. js-lingui-id: oC2l7f
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -7572,19 +7587,8 @@ msgstr "Romania 🇷🇴"
 msgid "Romanian"
 msgstr "Romanian"
 
-#. js-lingui-id: muOXax
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Room for several teams"
-msgstr "Room for several teams"
-
-#. js-lingui-id: WRJqac
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Room to grow, at any scale"
-msgstr "Room to grow, at any scale"
-
 #. js-lingui-id: Wdh41P
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 msgid "Row-level permissions"
 msgstr "Row-level permissions"
 
@@ -7597,11 +7601,6 @@ msgstr "Run the comparison on your own data"
 #: src/case-studies/case-study-stories.ts
 msgid "Running mock interview programs for hundreds of students sounds straightforward. In practice, universities and training institutes hit the same wall: registrations entered by hand, interview links sent one by one, faculty reviewing every session without scoring or classification. At real scale, it breaks."
 msgstr "Running mock interview programs for hundreds of students sounds straightforward. In practice, universities and training institutes hit the same wall: registrations entered by hand, interview links sent one by one, faculty reviewing every session without scoring or classification. At real scale, it breaks."
-
-#. js-lingui-id: _wDNXh
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Runs fully offline"
-msgstr "Runs fully offline"
 
 #. js-lingui-id: T1ut28
 #: src/partner-application/data/partner-country-options.ts
@@ -7709,6 +7708,11 @@ msgstr "Same output"
 msgid "Same results"
 msgstr "Same results"
 
+#. js-lingui-id: iyFq3w
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "SAML or OIDC"
+msgstr "SAML or OIDC"
+
 #. js-lingui-id: YEOVrT
 #: src/sections/compare/compare-data.ts
 msgid "SAML SSO"
@@ -7719,25 +7723,10 @@ msgstr "SAML SSO"
 msgid "SAML SSO & security rules"
 msgstr "SAML SSO & security rules"
 
-#. js-lingui-id: pPyTOz
+#. js-lingui-id: o6_kiB
 #: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "SAML/OIDC"
-msgstr "SAML/OIDC"
-
-#. js-lingui-id: oL-5Cq
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "SAML/OIDC + SCIM"
-msgstr "SAML/OIDC + SCIM"
-
-#. js-lingui-id: w9QWxz
-#: src/sections/pricing-plans/plans-data.ts
-msgid "SAML/OIDC SSO"
-msgstr "SAML/OIDC SSO"
-
-#. js-lingui-id: 7RCVaA
-#: src/sections/pricing-plans/plans-data.ts
-msgid "SAML/OIDC SSO and audit logs"
-msgstr "SAML/OIDC SSO and audit logs"
+msgid "SAML/OIDC · SCIM"
+msgstr "SAML/OIDC · SCIM"
 
 #. js-lingui-id: R38ZPo
 #: src/partner-application/data/partner-country-options.ts
@@ -7810,10 +7799,15 @@ msgid "Schedule security review"
 msgstr "Schedule security review"
 
 #. js-lingui-id: NFixwq
+#: src/pricing-state/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 msgid "SCIM provisioning"
 msgstr "SCIM provisioning"
+
+#. js-lingui-id: HHoTDi
+#: src/pricing-state/plans-data.ts
+msgid "Score leads and draft follow-up emails"
+msgstr "Score leads and draft follow-up emails"
 
 #. js-lingui-id: cOh-MI
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
@@ -7855,16 +7849,6 @@ msgstr "Security"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Security reviews & custom contracts"
 msgstr "Security reviews & custom contracts"
-
-#. js-lingui-id: hONkro
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Security reviews and custom contracts"
-msgstr "Security reviews and custom contracts"
-
-#. js-lingui-id: yGMbZ5
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Security tailored to your IT"
-msgstr "Security tailored to your IT"
 
 #. js-lingui-id: fi_gek
 #: src/platform/releases/ReleaseNotes.tsx
@@ -7955,6 +7939,11 @@ msgstr "Select your country"
 #: src/sections/pricing-plan-table/plan-table-visible-rows.test.ts
 msgid "self"
 msgstr "self"
+
+#. js-lingui-id: WM4vmc
+#: src/sections/pricing-plans/PlanCard.tsx
+msgid "Self-host for free"
+msgstr "Self-host for free"
 
 #. js-lingui-id: 6JhL-3
 #: src/case-studies/case-study-catalog.ts
@@ -8082,6 +8071,16 @@ msgstr "Serbia 🇷🇸"
 msgid "Services"
 msgstr "Services"
 
+#. js-lingui-id: TDrfJE
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Set usage limits for individual team members, API keys and apps."
+msgstr "Set usage limits for individual team members, API keys and apps."
+
+#. js-lingui-id: h6jO_p
+#: src/pricing-state/plans-data.ts
+msgid "Set usage limits for team members and apps"
+msgstr "Set usage limits for team members and apps"
+
 #. js-lingui-id: y_35JB
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Settings > Profile now lists every device with an active session, marks the one you are on, and lets you sign out any of the others."
@@ -8096,11 +8095,6 @@ msgstr "Seychelles 🇸🇨"
 #: src/sections/compare/compare-data.ts
 msgid "Shape records to your business"
 msgstr "Shape records to your business"
-
-#. js-lingui-id: zqfRXL
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Shaped around how you sell"
-msgstr "Shaped around how you sell"
 
 #. js-lingui-id: hg-l8l
 #: src/sections/partner-programs/creator-stepper-steps.data.ts
@@ -8131,6 +8125,11 @@ msgstr "Share your CRM project brief and our team will match you with a certifie
 #: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Share your project in a few minutes. We pair you with a certified partner who fits."
 msgstr "Share your project in a few minutes. We pair you with a certified partner who fits."
+
+#. js-lingui-id: a63m8_
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Shared by the workspace"
+msgstr "Shared by the workspace"
 
 #. js-lingui-id: NTNL31
 #: src/sections/compare/compare-data.ts
@@ -8194,6 +8193,12 @@ msgstr "Simple\n"
 msgid "Singapore 🇸🇬"
 msgstr "Singapore 🇸🇬"
 
+#. js-lingui-id: 5v3IHX
+#: src/pricing-state/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Single sign-on (SSO)"
+msgstr "Single sign-on (SSO)"
+
 #. js-lingui-id: NezR4F
 #: src/sections/compare/compare-data.ts
 msgid "Single sign-on for your team"
@@ -8203,12 +8208,6 @@ msgstr "Single sign-on for your team"
 #: src/sections/compare/compare-data.ts
 msgid "Single sign-on, access policies"
 msgstr "Single sign-on, access policies"
-
-#. js-lingui-id: -L2uYJ
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Single-tenant isolation"
-msgstr "Single-tenant isolation"
 
 #. js-lingui-id: V9dFwD
 #: src/sections/footer/footer.data.ts
@@ -8357,6 +8356,17 @@ msgstr "Spain 🇪🇸"
 msgid "Spanish"
 msgstr "Spanish"
 
+#. js-lingui-id: xbrT9J
+#: src/pricing-state/plans-data.ts
+msgid "Speed up queries with custom indexes"
+msgstr "Speed up queries with custom indexes"
+
+#. js-lingui-id: qdjCHu
+#: src/pricing-state/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Spending controls"
+msgstr "Spending controls"
+
 #. js-lingui-id: UQ7amu
 #: src/sections/compare/CompareCostTable.tsx
 msgid "Spotted an inaccuracy? Tell us and we will fix it."
@@ -8368,7 +8378,6 @@ msgid "Sri Lanka 🇱🇰"
 msgstr "Sri Lanka 🇱🇰"
 
 #. js-lingui-id: vnS6Rf
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "SSO"
 msgstr "SSO"
@@ -8378,10 +8387,20 @@ msgstr "SSO"
 msgid "SSO & row-level permissions"
 msgstr "SSO & row-level permissions"
 
+#. js-lingui-id: B_OagW
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "SSO & SCIM"
+msgstr "SSO & SCIM"
+
 #. js-lingui-id: YdnFzT
 #: src/sections/compare/compare-data.ts
 msgid "SSO & security rules: move to Ultimate"
 msgstr "SSO & security rules: move to Ultimate"
+
+#. js-lingui-id: TJBHlP
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Standard"
+msgstr "Standard"
 
 #. js-lingui-id: bHl-Jk
 #: src/sections/partner-programs/IntegratorLevelCards.tsx
@@ -8396,7 +8415,7 @@ msgstr "Start automating at huge scale!"
 #. js-lingui-id: XO628f
 #: src/sections/compare/ComparePage.tsx
 #: src/sections/compare/CompareReceipt.tsx
-#: src/sections/pricing-plans/plans-data.ts
+#: src/sections/pricing-plans/PlanCard.tsx
 msgid "Start for free"
 msgstr "Start for free"
 
@@ -8581,6 +8600,16 @@ msgstr "Switch between day, week, and month views to explore your calendar. Day 
 msgid "Switzerland 🇨🇭"
 msgstr "Switzerland 🇨🇭"
 
+#. js-lingui-id: y97e8g
+#: src/pricing-state/plans-data.ts
+msgid "Sync users with your directory"
+msgstr "Sync users with your directory"
+
+#. js-lingui-id: yV8HpF
+#: src/pricing-state/plans-data.ts
+msgid "Sync your LinkedIn conversations with Twenty"
+msgstr "Sync your LinkedIn conversations with Twenty"
+
 #. js-lingui-id: sjuSub
 #: src/partner-application/data/partner-country-options.ts
 msgid "Syria 🇸🇾"
@@ -8615,11 +8644,6 @@ msgstr "Tajikistan 🇹🇯"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Take control of your running workflows with the new Stop Workflow button. When a workflow is in progress, you can now immediately halt its execution, giving you the flexibility to cancel operations that are no longer needed or troubleshoot issues in real-time."
 msgstr "Take control of your running workflows with the new Stop Workflow button. When a workflow is in progress, you can now immediately halt its execution, giving you the flexibility to cancel operations that are no longer needed or troubleshoot issues in real-time."
-
-#. js-lingui-id: MT3V1w
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Talk to sales"
-msgstr "Talk to sales"
 
 #. js-lingui-id: JAKtcG
 #: src/app/[locale]/(site)/partners/creators/page.tsx
@@ -9184,6 +9208,11 @@ msgstr "Total"
 msgid "total per month with fixed cost"
 msgstr "total per month with fixed cost"
 
+#. js-lingui-id: fDSTCZ
+#: src/pricing-state/plans-data.ts
+msgid "Track activity across your workspace"
+msgstr "Track activity across your workspace"
+
 #. js-lingui-id: hmu--i
 #: src/sections/product-feature/data/feature-tiles.ts
 msgid "Track amount and close date"
@@ -9193,6 +9222,11 @@ msgstr "Track amount and close date"
 #: src/sections/menu/data/menu.ts
 msgid "Track every release with changelogs, highlights and demos of the newest features."
 msgstr "Track every release with changelogs, highlights and demos of the newest features."
+
+#. js-lingui-id: J2Q_QL
+#: src/pricing-state/plans-data.ts
+msgid "Track pipeline value by stage and owner"
+msgstr "Track pipeline value by stage and owner"
 
 #. js-lingui-id: 6vHPh9
 #: src/sections/product-hero/ProductHero.tsx
@@ -9404,7 +9438,7 @@ msgid "Twenty Releases — What's New in the Open Source CRM"
 msgstr "Twenty Releases — What's New in the Open Source CRM"
 
 #. js-lingui-id: V1lV7B
-#: src/sections/pricing-plans/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Twenty team support"
 msgstr "Twenty team support"
 
@@ -9548,6 +9582,11 @@ msgstr "Unified timeline (emails, events, tasks, notes, files)"
 msgid "Unlimited"
 msgstr "Unlimited"
 
+#. js-lingui-id: CpG8_T
+#: src/pricing-state/plans-data.ts
+msgid "Unlimited dashboards"
+msgstr "Unlimited dashboards"
+
 #. js-lingui-id: Gq9ISP
 #: src/sections/compare/compare-data.ts
 msgid "Unlimited from Pro"
@@ -9558,10 +9597,20 @@ msgstr "Unlimited from Pro"
 msgid "Unlimited on top tiers only"
 msgstr "Unlimited on top tiers only"
 
+#. js-lingui-id: 1B5tzk
+#: src/pricing-state/plans-data.ts
+msgid "Unlimited users"
+msgstr "Unlimited users"
+
 #. js-lingui-id: voJ-Nz
 #: src/sections/compare/compare-data.ts
 msgid "Unlimited workflows"
 msgstr "Unlimited workflows"
+
+#. js-lingui-id: yCzSJ3
+#: src/pricing-state/plans-data.ts
+msgid "Unlimited workspaces"
+msgstr "Unlimited workspaces"
 
 #. js-lingui-id: q7vKOJ
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9573,10 +9622,25 @@ msgstr "Unlisted Views"
 msgid "Up to 36 months"
 msgstr "Up to 36 months"
 
+#. js-lingui-id: K1NF_G
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Up to 5"
+msgstr "Up to 5"
+
 #. js-lingui-id: aGpTSC
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Up to 5 workspaces"
 msgstr "Up to 5 workspaces"
+
+#. js-lingui-id: l0vXdG
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Up to 50 seats"
+msgstr "Up to 50 seats"
+
+#. js-lingui-id: kIHkwT
+#: src/pricing-state/plans-data.ts
+msgid "Up to 50 users"
+msgstr "Up to 50 users"
 
 #. js-lingui-id: SL88ZR
 #: src/sections/product-stepper/WorkflowVisual/data/workflow-data.ts
@@ -9593,11 +9657,6 @@ msgstr "Updated by"
 #: src/partners-marketplace/data/partner-scope-options.ts
 msgid "Upfront consulting, scoping, strategy."
 msgstr "Upfront consulting, scoping, strategy."
-
-#. js-lingui-id: 5DSuOT
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Upgrade on your schedule"
-msgstr "Upgrade on your schedule"
 
 #. js-lingui-id: WLb3m4
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9667,6 +9726,12 @@ msgstr "User-side rollout & ongoing support."
 msgid "Uzbekistan 🇺🇿"
 msgstr "Uzbekistan 🇺🇿"
 
+#. js-lingui-id: 8Dcl1Z
+#: src/pricing-state/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Validation rules"
+msgstr "Validation rules"
+
 #. js-lingui-id: CRXL2j
 #: src/partner-application/data/partner-country-options.ts
 msgid "Vanuatu 🇻🇺"
@@ -9727,11 +9792,6 @@ msgstr "VP of Engineering at W3villa Technologies"
 #: src/case-studies/case-study-stories.ts
 msgid "VP of Engineering, W3villa Technologies"
 msgstr "VP of Engineering, W3villa Technologies"
-
-#. js-lingui-id: cLpH4u
-#: src/sections/pricing-plans/plans-data.ts
-msgid "VPN, your own AI providers and more"
-msgstr "VPN, your own AI providers and more"
 
 #. js-lingui-id: s0tU5h
 #: src/case-studies/case-study-stories.ts
@@ -10088,6 +10148,11 @@ msgstr "Where the caps and gates are"
 msgid "Which plans count?"
 msgstr "Which plans count?"
 
+#. js-lingui-id: wUFv1b
+#: src/sections/faq/faq.data.ts
+msgid "Which plans include single sign-on (SSO)?"
+msgstr "Which plans include single sign-on (SSO)?"
+
 #. js-lingui-id: bGN8u-
 #: src/case-studies/case-study-stories.ts
 msgid "While NetZero still runs a second CRM in parallel for WhatsApp-heavy operations with farmers in Brazil, they expect to migrate all of it to Twenty as features and the ecosystem grow. Already, their structured, multinational pipeline is powered by Twenty."
@@ -10137,6 +10202,11 @@ msgstr "Win rate"
 #: src/app-preview/stage/TrafficLights.tsx
 msgid "Window controls"
 msgstr "Window controls"
+
+#. js-lingui-id: lRb2S4
+#: src/sections/faq/faq.data.ts
+msgid "With annual billing, Cloud costs $9 for Pro, $19 for Organization and $39 for Enterprise per user per month. Dedicated Cloud is a paid add-on for Cloud Enterprise. For self-hosting, Pro is free and Organization costs $19 per user per month with annual billing and supports up to 50 seats. Contact us for self-hosted Enterprise pricing and support options."
+msgstr "With annual billing, Cloud costs $9 for Pro, $19 for Organization and $39 for Enterprise per user per month. Dedicated Cloud is a paid add-on for Cloud Enterprise. For self-hosting, Pro is free and Organization costs $19 per user per month with annual billing and supports up to 50 seats. Contact us for self-hosted Enterprise pricing and support options."
 
 #. js-lingui-id: V-BOYT
 #: src/platform/releases/ReleaseNotes.tsx
@@ -10252,6 +10322,11 @@ msgstr "Workspace"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Workspace credits"
 msgstr "Workspace credits"
+
+#. js-lingui-id: pmt7u4
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Workspaces"
+msgstr "Workspaces"
 
 #. js-lingui-id: p3ZD6C
 #: src/sections/case-study-detail/CaseStudyArticleNav.tsx
@@ -10416,6 +10491,11 @@ msgstr "You can now visualize your records in a monthly calendar view. This new 
 msgid "You don't buy your deployment pipeline off the shelf. You don't rent your data warehouse from a vendor who decides the schema. You build it, you own it, you iterate on it every week. CRM is going the same way. The teams that treat it as infrastructure they own will compound an advantage every quarter."
 msgstr "You don't buy your deployment pipeline off the shelf. You don't rent your data warehouse from a vendor who decides the schema. You build it, you own it, you iterate on it every week. CRM is going the same way. The teams that treat it as infrastructure they own will compound an advantage every quarter."
 
+#. js-lingui-id: ovf0OY
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "You have a direct contact at Twenty during onboarding, even when a partner handles your integration."
+msgstr "You have a direct contact at Twenty during onboarding, even when a partner handles your integration."
+
 #. js-lingui-id: lcwHh9
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "You implement Twenty for clients you bring yourself."
@@ -10445,11 +10525,6 @@ msgstr "Your checkout is complete. Follow the steps below to copy your license k
 #: src/sections/partner-programs/IntegratorLedger.tsx
 msgid "Your commission"
 msgstr "Your commission"
-
-#. js-lingui-id: rcT2v7
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Your data, fully isolated"
-msgstr "Your data, fully isolated"
 
 #. js-lingui-id: pEQiCY
 #: src/partner-application/partner-application-copy.ts

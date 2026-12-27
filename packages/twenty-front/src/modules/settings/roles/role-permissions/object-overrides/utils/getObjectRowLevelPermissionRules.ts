@@ -1,38 +1,35 @@
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
-import { isDefined } from 'twenty-shared/utils';
 import {
-  type RowLevelPermissionPredicate,
-  type RowLevelPermissionRule,
-} from '~/generated-metadata/graphql';
+  type RoleManifest,
+  type RowLevelPermissionRulePredicateManifest,
+  type RowLevelRecordsPermissionsManifest,
+} from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
+
+import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
+import { getRulePredicates } from '@/settings/roles/role-permissions/object-overrides/utils/getRulePredicates';
 
 type ObjectRowLevelPermissionRule = {
-  rule: RowLevelPermissionRule;
-  predicates: RowLevelPermissionPredicate[];
+  rule: RowLevelRecordsPermissionsManifest;
+  predicates: RowLevelPermissionRulePredicateManifest[];
 };
 
 export const getObjectRowLevelPermissionRules = ({
   role,
-  objectMetadataId,
+  objectUniversalIdentifier,
 }: {
-  role: Pick<
-    RoleWithPartialMembers,
-    'rowLevelPermissionRules' | 'rowLevelPermissionPredicates'
-  >;
-  objectMetadataId: string;
+  role: Pick<RoleManifest, 'recordsPermissions'>;
+  objectUniversalIdentifier: string;
 }): ObjectRowLevelPermissionRule[] =>
-  (role.rowLevelPermissionRules ?? [])
-    .filter(
-      (rule) =>
-        rule.objectMetadataId === objectMetadataId &&
-        (role.rowLevelPermissionPredicates ?? []).some(
-          (predicate) => predicate.rowLevelPermissionRuleId === rule.id,
-        ),
-    )
-    .map((rule) => ({
+  (
+    getObjectRecordsPermissions({ role, objectUniversalIdentifier })
+      ?.rowLevelRecordsPermissions ?? []
+  )
+    .map((rule) => ({ rule, predicates: getRulePredicates(rule) }))
+    .filter(({ predicates }) => predicates.length > 0)
+    .map(({ rule, predicates }) => ({
       rule,
-      predicates: (role.rowLevelPermissionPredicates ?? []).filter(
-        (predicate) =>
-          predicate.rowLevelPermissionRuleId === rule.id &&
-          !isDefined(predicate.relationFieldMetadataId),
+      predicates: predicates.filter(
+        ({ relationFieldUniversalIdentifier }) =>
+          !isDefined(relationFieldUniversalIdentifier),
       ),
     }));

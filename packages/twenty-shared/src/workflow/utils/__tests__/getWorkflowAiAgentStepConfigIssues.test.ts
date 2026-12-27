@@ -58,25 +58,27 @@ describe('getWorkflowAiAgentStepConfigIssues', () => {
     {
       repeated: 'an object',
       scope: {
-        objectPermissions: [
-          { objectUniversalIdentifier: 'person', canReadObjectRecords: true },
-          { objectUniversalIdentifier: 'person', canReadObjectRecords: false },
-        ],
+        recordsPermissions: {
+          objects: [
+            { objectUniversalIdentifier: 'person', canReadAllRecords: true },
+            { objectUniversalIdentifier: 'person', canReadAllRecords: false },
+          ],
+        },
       },
     },
     {
-      repeated: 'a field',
+      repeated: 'an application',
       scope: {
-        fieldPermissions: [
+        applicationPermissions: [
           {
-            objectUniversalIdentifier: 'person',
-            fieldUniversalIdentifier: 'person-email',
-            canReadFieldValue: true,
+            applicationUniversalIdentifier: 'exa',
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
           },
           {
-            objectUniversalIdentifier: 'person',
-            fieldUniversalIdentifier: 'person-email',
-            canReadFieldValue: false,
+            applicationUniversalIdentifier: 'exa',
+            canAccessApplication: false,
+            canAccessAllPermissionFlags: false,
           },
         ],
       },

@@ -62,7 +62,11 @@ export type { SettingsMenuItemScope } from 'twenty-shared/application';
 export {
   canAccessFullAdminPanel,
   canImpersonate,
+  currentRecord,
+  currentRole,
   currentView,
+  currentWorkspaceMember,
+  device,
   every,
   everyDefined,
   everyEquals,

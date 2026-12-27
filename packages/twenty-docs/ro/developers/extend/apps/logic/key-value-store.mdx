@@ -37,6 +37,10 @@ await kv.set('sync-cursor:linear', newCursor);
 await kv.delete('sync-cursor:linear');
 ```
 
+## Cine poate citi și scrie {#who-can-read-and-write}
+
+Doar o funcție logică poate folosi depozitul: `kv.get`, `kv.set` și `kv.delete` au nevoie de tokenul aplicației cu care rulează o funcție logică. Tokenul unui component front este asociat cu membrul autentificat, astfel încât operațiunile sale de citire, scriere și ștergere sunt refuzate. Pentru a afișa sau a modifica o intrare dintr-o componentă front-end, apelați o funcție logică care face acest lucru, de exemplu printr-o [rută HTTP](/ro/developers/extend/apps/logic/logic-functions) cu `isAuthRequired: true`.
+
 ## Domenii de aplicare {#scopes}
 
 Fiecare intrare are un domeniu de aplicare, transmis ca opțiune la fiecare apel. Valoarea implicită este `WORKSPACE`.

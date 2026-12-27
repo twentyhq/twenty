@@ -6,15 +6,20 @@ import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDrop
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useGetRecordIndexTotalCount } from '@/views/hooks/internal/useGetRecordIndexTotalCount';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { useIsAllViewsEnabled } from '@/views/all-views/hooks/useIsAllViewsEnabled';
+import { useIsSingleViewPage } from '@/views/single-view/hooks/useIsSingleViewPage';
+import { AllViewsListContent } from '@/views/all-views/components/AllViewsListContent';
 import { InboxViewPicker } from '@/views/view-picker/components/InboxViewPicker';
 import { ViewPickerContentCreateMode } from '@/views/view-picker/components/ViewPickerContentCreateMode';
 import { ViewPickerContentEditMode } from '@/views/view-picker/components/ViewPickerContentEditMode';
 import { ViewPickerContentEffect } from '@/views/view-picker/components/ViewPickerContentEffect';
 import { ViewPickerListContent } from '@/views/view-picker/components/ViewPickerListContent';
+import { ViewPillBar } from '@/views/all-views/components/ViewPillBar';
 import { useViewPickerClose } from '@/views/view-picker/hooks/useViewPickerClose';
 import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
 import { getViewPickerDropdownId } from '@/views/view-picker/utils/getViewPickerDropdownId';
 import { styled } from '@linaria/react';
+import { useState } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
@@ -50,6 +55,10 @@ const StyledViewName = styled.span`
   }
 `;
 
+const StyledEmptyTrigger = styled.div`
+  height: ${themeCssVariables.spacing[6]};
+`;
+
 const CurrentViewButton = ({ isOpen }: { isOpen: boolean }) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -83,11 +92,17 @@ export const ViewPickerDropdown = () => {
   const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
   const isInbox = objectNameSingular === StandardObjectNameSingular.InboxThread;
   const dropdownId = getViewPickerDropdownId(recordIndexId);
+  const [dropdownAnchor, setDropdownAnchor] =
+    useState<HTMLButtonElement | null>(null);
 
   const isDropdownOpen = useAtomComponentStateValue(
     isDropdownOpenComponentState,
     dropdownId,
   );
+
+  const isAllViewsEnabled = useIsAllViewsEnabled(objectNameSingular);
+  const isSingleViewPage = useIsSingleViewPage();
+  const hasFullWidthTrigger = isInbox || isAllViewsEnabled;
 
   const { viewPickerMode } = useViewPickerMode();
   const { handleClose } = useViewPickerClose();
@@ -97,21 +112,42 @@ export const ViewPickerDropdown = () => {
       dropdownId={dropdownId}
       dropdownOffset={{ x: 0, y: 8 }}
       dropdownPlacement="bottom-start"
+      positionReference={dropdownAnchor}
       onClickOutside={handleClose}
-      clickableComponentWidth={isInbox ? '100%' : 'auto'}
-      clickableComponentRole={isInbox ? 'presentation' : 'button'}
-      disableClickForClickableComponent={isInbox}
-      clickableComponent={
-        isInbox ? (
-          <InboxViewPicker isOpen={isDropdownOpen} />
+      clickableComponentWidth={hasFullWidthTrigger ? '100%' : 'auto'}
+      clickableComponentRole={hasFullWidthTrigger ? 'presentation' : 'button'}
+      disableClickForClickableComponent={hasFullWidthTrigger}
+      clickableComponent={(() => {
+        if (isInbox) {
+          return (
+            <InboxViewPicker
+              dropdownAnchorRef={setDropdownAnchor}
+              isOpen={isDropdownOpen}
+            />
+          );
+        }
+
+        if (isSingleViewPage) {
+          return <StyledEmptyTrigger />;
+        }
+
+        return isAllViewsEnabled ? (
+          <ViewPillBar
+            dropdownAnchorRef={setDropdownAnchor}
+            isOpen={isDropdownOpen}
+          />
         ) : (
           <CurrentViewButton isOpen={isDropdownOpen} />
-        )
-      }
+        );
+      })()}
       dropdownComponents={(() => {
         switch (viewPickerMode) {
           case 'list':
-            return <ViewPickerListContent />;
+            return isAllViewsEnabled ? (
+              <AllViewsListContent />
+            ) : (
+              <ViewPickerListContent />
+            );
           case 'create-empty':
           case 'create-from-current':
             return (

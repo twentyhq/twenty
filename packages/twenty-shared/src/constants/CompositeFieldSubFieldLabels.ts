@@ -53,4 +53,11 @@ export const COMPOSITE_FIELD_SUB_FIELD_LABELS: {
     markdown: 'Markdown',
     tiptap: 'TipTap',
   },
+  [FieldMetadataType.AVATAR]: {
+    iconName: 'Icon Name',
+    iconColor: 'Icon Color',
+    emoji: 'Emoji',
+    backgroundColor: 'Background Color',
+    files: 'Image',
+  },
 };

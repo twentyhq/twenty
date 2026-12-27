@@ -74,7 +74,7 @@ export const SettingsRolePermissionsInboxChannelsSection = ({
               SETTINGS_ROLE_FORM_DEFINITION.canAccessAllInboxChannels.label,
             )}
             description={t`Every channel, including the ones created later`}
-            checked={settingsDraftRole.canAccessAllInboxChannels}
+            checked={settingsDraftRole.canAccessAllInboxChannels ?? false}
             disabled={!isEditable}
             onChange={() =>
               setSettingsDraftRole({

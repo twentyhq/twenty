@@ -4,6 +4,7 @@ export const FIELD_TYPE_DEFAULT_ICONS: Record<FieldMetadataType, string> = {
   [FieldMetadataType.ACTOR]: 'IconSettings',
   [FieldMetadataType.ADDRESS]: 'IconMap',
   [FieldMetadataType.ARRAY]: 'IconBrackets',
+  [FieldMetadataType.AVATAR]: 'IconUserCircle',
   [FieldMetadataType.BOOLEAN]: 'IconToggleLeft',
   [FieldMetadataType.CURRENCY]: 'IconCurrencyDollar',
   [FieldMetadataType.DATE]: 'IconCalendarEvent',

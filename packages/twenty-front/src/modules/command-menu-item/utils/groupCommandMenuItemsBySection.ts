@@ -8,9 +8,13 @@ export const groupCommandMenuItemsBySection = <
     'engineComponentKey' | 'availabilityType' | 'creationTargetObjectMetadataId'
   > &
     Partial<Pick<CommandMenuItemDefinition, 'payload'>>,
->(
-  commandMenuItems: TCommandMenuItem[],
-): Record<CommandMenuItemSection, TCommandMenuItem[]> => {
+>({
+  commandMenuItems,
+  isInboxEnabled,
+}: {
+  commandMenuItems: TCommandMenuItem[];
+  isInboxEnabled: boolean;
+}): Record<CommandMenuItemSection, TCommandMenuItem[]> => {
   const commandMenuItemsBySection: Record<
     CommandMenuItemSection,
     TCommandMenuItem[]
@@ -23,15 +27,18 @@ export const groupCommandMenuItemsBySection = <
     SETTINGS: [],
     CREATE_RECORD: [],
     DEVELOPER: [],
+    INBOX: [],
     ASK_AI: [],
     SEARCH: [],
     FALLBACK: [],
   };
 
   for (const commandMenuItem of commandMenuItems) {
-    commandMenuItemsBySection[
-      resolveCommandMenuItemSection(commandMenuItem)
-    ].push(commandMenuItem);
+    const section = resolveCommandMenuItemSection(commandMenuItem);
+    const displaySection =
+      section === 'INBOX' && !isInboxEnabled ? 'ASK_AI' : section;
+
+    commandMenuItemsBySection[displaySection].push(commandMenuItem);
   }
 
   return commandMenuItemsBySection;

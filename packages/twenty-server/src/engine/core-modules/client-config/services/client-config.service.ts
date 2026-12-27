@@ -8,6 +8,7 @@ import { NodeEnvironment } from 'src/engine/core-modules/twenty-config/interface
 import { SupportDriver } from 'src/engine/core-modules/twenty-config/interfaces/support.interface';
 
 import { MaintenanceModeService } from 'src/engine/core-modules/admin-panel/maintenance-mode.service';
+import { getSellablePlanKeys } from 'src/engine/core-modules/billing/utils/get-sellable-plan-keys.util';
 import {
   type ClientAiEvaluationModelConfig,
   type ClientAiModelConfig,
@@ -203,6 +204,9 @@ export class ClientConfigService {
             isCreditCardRequired: false,
           },
         ],
+        sellablePlanKeys: isBillingEnabled
+          ? getSellablePlanKeys(this.twentyConfigService.get('BILLING_PLANS'))
+          : [],
       },
       aiModels,
       aiEvaluationModels,

@@ -56,6 +56,35 @@ export class BillingEntitlementSyncService {
     );
   }
 
+  async grantEntitlement({
+    workspaceId,
+    stripeCustomerId,
+    key,
+  }: {
+    workspaceId: string;
+    stripeCustomerId: string;
+    key: BillingEntitlementKey;
+  }): Promise<void> {
+    await this.cacheLockService.withLock(
+      async () => {
+        await this.billingEntitlementRepository.upsert(
+          workspaceId,
+          { workspaceId, stripeCustomerId, key, value: true },
+          {
+            conflictPaths: ['workspaceId', 'key'],
+            skipUpdateIfNoValuesChanged: true,
+          },
+        );
+
+        await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+          'billingEntitlements',
+        ]);
+      },
+      buildBillingEntitlementStateLockKey(workspaceId),
+      BILLING_ENTITLEMENT_STATE_LOCK_OPTIONS,
+    );
+  }
+
   private async applyEntitlementTransition({
     workspaceId,
     stripeCustomerId,

@@ -177,7 +177,7 @@ export const reconstructLegacyRowLevelPermissionPredicatesManifest = ({
   >();
   const predicatesByRoleUniversalIdentifier = new Map<
     string,
-    (LegacyRowLevelPermissionPredicateManifest & RowLevelPermissionRuleLink)[]
+    Parameters<typeof nestRowLevelPermissionRuleManifests>[0]['predicates']
   >();
   const exportedRuleUniversalIdentifiers = new Set<string>();
   const addExportedRuleUniversalIdentifier = ({
@@ -255,7 +255,19 @@ export const reconstructLegacyRowLevelPermissionPredicatesManifest = ({
           }) ??
           getUnresolvableFieldReason({
             fieldMetadataUniversalIdentifier:
+              flatRowLevelPermissionPredicate.relationFieldMetadataUniversalIdentifier,
+          }) ??
+          getUnresolvableFieldReason({
+            fieldMetadataUniversalIdentifier:
               flatRowLevelPermissionPredicate.workspaceMemberFieldMetadataUniversalIdentifier,
+          }) ??
+          getUnresolvableFieldReason({
+            fieldMetadataUniversalIdentifier:
+              flatRowLevelPermissionPredicate.workspaceMemberRelationFieldMetadataUniversalIdentifier,
+          }) ??
+          getUnresolvableFieldReason({
+            fieldMetadataUniversalIdentifier:
+              flatRowLevelPermissionPredicate.workspaceMemberRelationFilterFieldMetadataUniversalIdentifier,
           }) ??
           getUnexportedPredicateGroupReason({
             metadataName: 'rowLevelPermissionPredicate',

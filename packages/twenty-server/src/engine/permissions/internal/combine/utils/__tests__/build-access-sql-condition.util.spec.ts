@@ -146,6 +146,7 @@ const readEverything: PermissionsPrincipalsWithRolesContext = {
   workspaceId: 'workspace-id',
   mainPrincipal: {
     type: 'workspaceMember',
+    userWorkspaceId: 'user-workspace-id',
     roleIds: [FULL_ACCESS_ROLE_ID],
     workspaceMemberId: 'member-1',
   },
@@ -156,6 +157,7 @@ const readThroughRlsRule: PermissionsPrincipalsWithRolesContext = {
   ...readEverything,
   mainPrincipal: {
     type: 'workspaceMember',
+    userWorkspaceId: 'user-workspace-id',
     roleIds: [ROLE_WITH_RLS_RULE_ID],
     workspaceMemberId: 'member-1',
   },
@@ -179,6 +181,7 @@ const withoutObjectPermission: PermissionsPrincipalsWithRolesContext = {
   ...readEverything,
   mainPrincipal: {
     type: 'workspaceMember',
+    userWorkspaceId: 'user-workspace-id',
     roleIds: [ROLE_WITHOUT_PERMISSION_ID],
     workspaceMemberId: 'member-1',
   },
@@ -343,6 +346,7 @@ describe('buildAccessSQLCondition', () => {
       },
       mainPrincipal: {
         type: 'workspaceMember',
+        userWorkspaceId: 'user-workspace-id',
         roleIds: ['role-3'],
         workspaceMemberId: 'member-1',
       },
@@ -576,7 +580,7 @@ describe('buildAccessSQLCondition', () => {
         throw new Error('Expected a privacy gate');
       }
       expect(policy.sqlCondition.sql).toMatch(
-        /^\(\("company"."_isPrivate" = FALSE\) OR \("company"."id" = ANY\(ARRAY\(.*\)\)\) OR \(\("company"."_isPrivate" = TRUE\) AND \("company"."createdByWorkspaceMemberId" = :recordCreatedByWorkspaceMemberId_[0-9a-f]{10}\)\)\)$/,
+        /^\(\("company"."_isPrivate" = FALSE\) OR \(\(\("company"."id" = ANY\(ARRAY\(.*\)\)\) OR \(\("company"."_isPrivate" = TRUE\) AND \("company"."createdByWorkspaceMemberId" = :recordCreatedByWorkspaceMemberId_[0-9a-f]{10}\)\)\)\)\)$/,
       );
       expect(Object.values(policy.sqlCondition.parameters)).toContain(
         'member-1',

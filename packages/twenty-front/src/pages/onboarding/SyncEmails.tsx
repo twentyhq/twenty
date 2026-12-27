@@ -4,6 +4,7 @@ import { isGoogleCalendarEnabledState } from '@/client-config/states/isGoogleCal
 import { isGoogleMessagingEnabledState } from '@/client-config/states/isGoogleMessagingEnabledState';
 import { isMicrosoftCalendarEnabledState } from '@/client-config/states/isMicrosoftCalendarEnabledState';
 import { isMicrosoftMessagingEnabledState } from '@/client-config/states/isMicrosoftMessagingEnabledState';
+import { useBuildSearchParamsFromUrlSyncedStates } from '@/domain-manager/hooks/useBuildSearchParamsFromUrlSyncedStates';
 import { OnboardingSkipDialog } from '@/onboarding/components/OnboardingSkipDialog';
 import { OnboardingSkipDialogAvatars } from '@/onboarding/components/OnboardingSkipDialogAvatars';
 import { ONBOARDING_NETWORK_PREVIEW_PEOPLE } from '@/onboarding/constants/OnboardingNetworkPreviewPeople';
@@ -21,6 +22,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useState } from 'react';
 import { AppPath, ConnectedAccountProvider } from 'twenty-shared/types';
+import { getAppPath } from 'twenty-shared/utils';
 import {
   CalendarChannelVisibility,
   MessageChannelVisibility,
@@ -36,6 +38,8 @@ export const SyncEmails = () => {
     onboardingCreditsProgressSelector,
   ).rewardCreditsByStep.importContacts;
   const { triggerApisOAuth } = useTriggerApisOAuth();
+  const { buildSearchParamsFromUrlSyncedStates } =
+    useBuildSearchParamsFromUrlSyncedStates();
   const skipSyncEmailOnboardingStep = useSkipSyncEmailOnboardingStep();
   const setOnboardingStepFreeCredits = useSetOnboardingStepFreeCredits();
   const [hasAutoSkipFailed, setHasAutoSkipFailed] = useState(false);
@@ -74,7 +78,11 @@ export const SyncEmails = () => {
 
     try {
       await triggerApisOAuth(provider, {
-        redirectLocation: AppPath.Index,
+        redirectLocation: getAppPath(
+          AppPath.Index,
+          undefined,
+          await buildSearchParamsFromUrlSyncedStates(),
+        ),
         messageVisibility: MessageChannelVisibility.METADATA,
         calendarVisibility: CalendarChannelVisibility.METADATA,
         skipMessageChannelConfiguration: true,

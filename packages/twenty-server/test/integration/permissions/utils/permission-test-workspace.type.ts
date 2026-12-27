@@ -21,6 +21,7 @@ export type PermissionTestRecordName =
   | 'outsideCategoryFilter'
   | 'outsideRegionFilter'
   | 'sharedWithMemberWithoutAccess'
+  | 'sharedOutsideCategoryFilter'
   | 'lowVisibilityTier'
   | 'mediumVisibilityTier'
   | 'fullVisibilityTier';

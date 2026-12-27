@@ -16,9 +16,11 @@ import { ViewResolver } from 'src/engine/metadata-modules/view/resolvers/view.re
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    MetadataVisibilityModule,
     ApplicationTranslationCatalogModule,
     TypeOrmModule.forFeature([ViewEntity]),
     ViewPermissionsModule,

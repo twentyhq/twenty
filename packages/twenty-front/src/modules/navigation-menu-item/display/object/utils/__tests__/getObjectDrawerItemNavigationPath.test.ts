@@ -42,6 +42,7 @@ describe('getObjectDrawerItemNavigationPath', () => {
         objectMetadataItem,
         objectMetadataItems,
         views: [indexView, initialView],
+        isAllViewsEnabled: false,
         lastVisitedViewPerObjectMetadataItem: null,
       }),
     ).toBe('/objects/companies?viewId=initial-view-id');
@@ -53,6 +54,7 @@ describe('getObjectDrawerItemNavigationPath', () => {
         objectMetadataItem,
         objectMetadataItems,
         views: [indexView, initialView],
+        isAllViewsEnabled: false,
         lastVisitedViewPerObjectMetadataItem: {
           [OBJECT_METADATA_ID]: 'index-view-id',
         },
@@ -66,6 +68,7 @@ describe('getObjectDrawerItemNavigationPath', () => {
         objectMetadataItem,
         objectMetadataItems,
         views: [indexView, initialView, makeView('user-view-id', null, 7)],
+        isAllViewsEnabled: false,
         lastVisitedViewPerObjectMetadataItem: {
           [OBJECT_METADATA_ID]: 'user-view-id',
         },
@@ -80,6 +83,7 @@ describe('getObjectDrawerItemNavigationPath', () => {
         objectMetadataItem,
         objectMetadataItems,
         views: [indexView, initialView],
+        isAllViewsEnabled: false,
         lastVisitedViewPerObjectMetadataItem: null,
       }),
     ).toBe('/objects/companies?viewId=initial-view-id');

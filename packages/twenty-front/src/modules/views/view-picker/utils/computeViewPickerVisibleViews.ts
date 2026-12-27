@@ -1,10 +1,7 @@
-import { isArray, isString } from '@sniptt/guards';
-import {
-  StandardObjectNameSingular,
-  ViewFilterOperand,
-} from 'twenty-shared/types';
-import { isDefined, isValidUuid, parseJson } from 'twenty-shared/utils';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
+import { getSingleUuidFromViewFilters } from '@/views/utils/getSingleUuidFromViewFilters';
 import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
@@ -41,28 +38,8 @@ export const computeViewPickerVisibleViews = <
       return [];
     }
 
-    const getChannelId = (view: TView) => {
-      for (const filter of view.viewFilters) {
-        if (
-          filter.fieldMetadataId !== channelField.id ||
-          filter.operand !== ViewFilterOperand.IS ||
-          isDefined(filter.viewFilterGroupId)
-        ) {
-          continue;
-        }
-
-        const value = parseJson<unknown>(filter.value);
-
-        if (
-          isArray(value) &&
-          value.length === 1 &&
-          isString(value[0]) &&
-          isValidUuid(value[0])
-        ) {
-          return value[0];
-        }
-      }
-    };
+    const getChannelId = (view: TView) =>
+      getSingleUuidFromViewFilters({ view, fieldMetadataId: channelField.id });
 
     const channelId = getChannelId(currentView);
 

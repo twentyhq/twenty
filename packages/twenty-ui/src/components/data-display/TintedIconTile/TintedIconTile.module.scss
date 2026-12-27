@@ -8,6 +8,16 @@
   height: var(--t-spacing-4);
   border-radius: var(--t-border-radius-sm);
 
+  &[data-size='lg'] {
+    width: var(--t-spacing-6);
+    height: var(--t-spacing-6);
+  }
+
+  &[data-shape='circle'] {
+    border-radius: var(--t-border-radius-rounded);
+    corner-shape: round;
+  }
+
   & > span {
     display: flex;
   }

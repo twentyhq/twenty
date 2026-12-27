@@ -6,7 +6,9 @@ import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { createServiceAccountKey } from 'src/__tests__/utils/create-service-account-key';
 import {
   buildDirectMessageEvent,
+  buildLinkPreviewEvent,
   buildMentionEvent,
+  buildRemovedFromSpaceEvent,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
 import {
@@ -190,6 +192,17 @@ describe('Google Chat events', () => {
       expect(sentTexts()).toEqual([GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT]);
     });
 
+    it('stays silent when a link is pasted by a sender it cannot route', async () => {
+      const url = 'https://acme.twenty.example/object/person/1';
+
+      await receive({ event: buildLinkPreviewEvent({ url }) });
+      await receive({
+        event: buildLinkPreviewEvent({ url, user: { domainId: undefined } }),
+      });
+
+      expect(apiCalls).toHaveLength(0);
+    });
+
     it('refuses a connect code no workspace created', async () => {
       await deliver(
         buildDirectMessageEvent({ text: 'connect ABCD-EFGH-JKLM' }),
@@ -216,6 +229,17 @@ describe('Google Chat events', () => {
       ).toMatchObject({
         workspaceId: 'workspace-7',
       });
+    });
+
+    it('routes the removal of the app from a space to that workspace without posting', async () => {
+      await connectDomain('workspace-7');
+      apiCalls.length = 0;
+
+      const { result, outcome } = await deliver(buildRemovedFromSpaceEvent());
+
+      expect(result).toMatchObject({ workspaceId: 'workspace-7' });
+      expect(outcome).toBe('SPACE_FORGOTTEN');
+      expect(apiCalls).toEqual([]);
     });
 
     it('reads a connect code only in a direct message', async () => {

@@ -12,6 +12,11 @@ type UnipileWebhookEventEnvelope = {
 export type UnipileWebhookEvent = UnipileWebhookEventEnvelope &
   (
     | { type: 'message.new'; payload: UnipileMessage }
+    | { type: 'message.update'; payload: UnipileMessage }
+    | {
+        type: 'message.delete';
+        payload: Pick<UnipileMessage, 'id' | 'chat_id'>;
+      }
     | { type: 'message.receipt.read'; payload: UnipileMessageReceipt }
     | {
         type:

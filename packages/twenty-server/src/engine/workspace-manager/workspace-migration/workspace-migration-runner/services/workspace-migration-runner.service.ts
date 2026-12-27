@@ -89,7 +89,9 @@ export class WorkspaceMigrationRunnerService {
     const cacheKeyNamesToInvalidate: WorkspaceCacheKeyName[] = [
       ...new Set([
         ...withDerivedFieldMetadataMaps(allFlatEntityMapsKeys),
-        ...(hasRolesPermissionsChanged ? ['rolesPermissions' as const] : []),
+        ...(hasRolesPermissionsChanged
+          ? (['rolesPermissions', 'rolesAccess'] as const)
+          : []),
         // A field change can rewrite the record values this cache holds
         ...(hasRolesPermissionsChanged ||
         allFlatEntityMapsKeys.includes('flatFieldMetadataMaps')

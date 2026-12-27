@@ -72,9 +72,10 @@ export const COMMAND_MENU_ITEM_SECTION_BY_ENGINE_COMPONENT_KEY = {
   [EngineComponentKey.IMPORT_RECORDS]: 'THIS_OBJECT',
   [EngineComponentKey.EDIT_RECORD_PAGE_LAYOUT]: 'THIS_OBJECT',
 
+  [EngineComponentKey.NEW_AI_CHAT]: 'INBOX',
+  [EngineComponentKey.VIEW_PREVIOUS_AI_CHATS]: 'INBOX',
+
   [EngineComponentKey.ASK_AI]: 'ASK_AI',
-  [EngineComponentKey.VIEW_PREVIOUS_AI_CHATS]: 'ASK_AI',
-  [EngineComponentKey.NEW_AI_CHAT]: 'ASK_AI',
 
   [EngineComponentKey.SEARCH_RECORDS]: 'SEARCH',
 

@@ -2,14 +2,16 @@ import { renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import { FeatureFlagKey, NavigationMenuItemType } from 'twenty-shared/types';
 
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useIdentifyActiveNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useIdentifyActiveNavigationMenuItems';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const PEOPLE_VIEW_ID = 'people-view-id';
 
@@ -71,6 +73,10 @@ const renderUseIdentifyActiveNavigationMenuItems = (pathname: string) => {
 };
 
 describe('useIdentifyActiveNavigationMenuItems', () => {
+  beforeEach(() => {
+    jotaiStore.set(currentWorkspaceState.atom, null);
+  });
+
   it('highlights the native page and links to it, not the view left in the context store', () => {
     expect(renderUseIdentifyActiveNavigationMenuItems('/workflows')).toEqual([
       WORKFLOWS_NATIVE_PAGE_ITEM.id,
@@ -83,4 +89,25 @@ describe('useIdentifyActiveNavigationMenuItems', () => {
       renderUseIdentifyActiveNavigationMenuItems('/objects/people'),
     ).toEqual([PEOPLE_VIEW_ITEM.id]);
   });
+
+  it.each([
+    ['the sidebar', '&singleView=true', [PEOPLE_VIEW_ITEM.id]],
+    ['its object page', '', []],
+  ])(
+    'with All views on, handles a view opened from %s',
+    (_, singleViewParameter, expectedItemIds) => {
+      jotaiStore.set(currentWorkspaceState.atom, {
+        ...mockCurrentWorkspace,
+        featureFlags: [
+          { key: FeatureFlagKey.IS_ALL_VIEWS_ENABLED, value: true },
+        ],
+      });
+
+      expect(
+        renderUseIdentifyActiveNavigationMenuItems(
+          `/objects/people?viewId=${PEOPLE_VIEW_ID}${singleViewParameter}`,
+        ),
+      ).toEqual(expectedItemIds);
+    },
+  );
 });

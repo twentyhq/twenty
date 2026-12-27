@@ -121,8 +121,8 @@ export class BillingCreditOneTimeTopUpService {
         stripePaymentMethodId,
         amountInCents: creditAmount * CREDIT_ONE_TIME_TOP_UP_UNIT_PRICE_CENTS,
         currency,
-        description: 'Credit top-up',
-        lineDescription: `${creditAmount} credits`,
+        description: 'One-time credit purchase',
+        lineDescription: `One-time credit purchase (${creditAmount} credits)`,
         metadata: {
           kind: CREDIT_TOP_UP,
           workspaceId,

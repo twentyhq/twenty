@@ -1,7 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { isNonEmptyString } from '@sniptt/guards';
-import isEmpty from 'lodash.isempty';
 import { ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -15,6 +13,7 @@ import { CommonExtendedQueryRunnerContext } from 'src/engine/api/common/types/co
 import { type CommonQueryRunResult } from 'src/engine/api/common/types/common-query-result.type';
 import { type CommonGroupByOutputItem } from 'src/engine/api/common/types/common-group-by-output-item.type';
 import { CommonSelectedFieldsResult } from 'src/engine/api/common/types/common-selected-fields-result.type';
+import { DEFAULT_ID_ORDER_BY_TIEBREAKER } from 'src/engine/api/common/constants/default-id-order-by-tiebreaker.constant';
 import { type NestedRelationsReadPathOptions } from 'src/engine/api/common/types/nested-relations-read-path-options.type';
 import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
 import { formatResultWithGroupByDimensionValues } from 'src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util';
@@ -255,10 +254,6 @@ export class GroupByWithRecordsService {
       .map((groupByDefinition) => groupByDefinition.expression)
       .join(', ');
 
-    if (isEmpty(orderByForRecords)) {
-      return `ROW_NUMBER() OVER (PARTITION BY ${partitionBy})`;
-    }
-
     const commonQueryParser = new CommonQueryParser({
       flatObjectMetadata,
       flatObjectMetadataMaps,
@@ -267,14 +262,10 @@ export class GroupByWithRecordsService {
 
     const { orderByRawSQL, relationJoins } = commonQueryParser.getOrderByRawSQL(
       {
-        orderBy: orderByForRecords,
+        orderBy: [...orderByForRecords, DEFAULT_ID_ORDER_BY_TIEBREAKER],
         objectNameSingular: flatObjectMetadata.nameSingular,
       },
     );
-
-    if (!isNonEmptyString(orderByRawSQL)) {
-      return `ROW_NUMBER() OVER (PARTITION BY ${partitionBy})`;
-    }
 
     for (const joinInfo of relationJoins) {
       subQueryBuilder.leftJoin(

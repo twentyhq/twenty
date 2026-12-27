@@ -62,8 +62,29 @@ const buildDraft = (filters: PageLayoutFilter[]): DraftPageLayout => {
   };
 };
 
+const OTHER_OBJECT_METADATA_ID = 'other-object-id';
+
 const fieldMetadataItemsByObjectMetadataId = new Map([
-  [TEST_OBJECT_METADATA_ID, [{ id: CLOSE_DATE_FIELD_ID, isActive: true }]],
+  [
+    TEST_OBJECT_METADATA_ID,
+    [
+      {
+        id: CLOSE_DATE_FIELD_ID,
+        objectMetadataId: TEST_OBJECT_METADATA_ID,
+        isActive: true,
+      },
+    ],
+  ],
+  [
+    OTHER_OBJECT_METADATA_ID,
+    [
+      {
+        id: OTHER_OBJECT_FIELD_ID,
+        objectMetadataId: OTHER_OBJECT_METADATA_ID,
+        isActive: true,
+      },
+    ],
+  ],
 ]);
 
 const getBindings = (draft: DraftPageLayout) =>

@@ -2,7 +2,6 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type MouseEvent, useId, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { parseThemeColor } from 'twenty-ui/utilities';
 
@@ -12,11 +11,10 @@ import { NavigationDrawerInboxChannelNavigation } from '@/inbox/components/Navig
 import { useAiChatChannelIcon } from '@/ai-chat/threads/hooks/useAiChatChannelIcon';
 import { getAiChatChannelColor } from '@/ai-chat/threads/utils/getAiChatChannelColor';
 import { useDeleteInboxChannel } from '@/inbox/hooks/useDeleteInboxChannel';
-import { useIsInboxShowingDirectMessage } from '@/inbox/hooks/useIsInboxShowingDirectMessage';
 import { useUpdateInboxChannel } from '@/inbox/hooks/useUpdateInboxChannel';
-import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
 import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
-import { type InboxChannelSummary } from '@/inbox/types/InboxChannelSummary';
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -24,9 +22,7 @@ import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { NavigationDrawerInput } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerInput';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
-import { isInboxPath } from '~/utils/isInboxPath';
 
 const StyledIconPickerTrigger = styled.div`
   align-items: center;
@@ -38,7 +34,6 @@ const stopPropagation = (event: MouseEvent) => event.stopPropagation();
 
 type NavigationDrawerInboxChannelItemProps = {
   channel: AiChatChannel;
-  summary: InboxChannelSummary | undefined;
   attention: InboxAttentionCount | undefined;
   destinationChannels: AiChatChannel[];
   canManage: boolean;
@@ -46,22 +41,17 @@ type NavigationDrawerInboxChannelItemProps = {
 
 export const NavigationDrawerInboxChannelItem = ({
   channel,
-  summary,
   attention,
   destinationChannels,
   canManage,
 }: NavigationDrawerInboxChannelItemProps) => {
   const { t } = useLingui();
-  const location = useLocation();
   const instanceId = useId();
   const dropdownId = `ai-chat-channel-actions-${instanceId}`;
   const iconPickerDropdownId = `ai-chat-channel-icon-${instanceId}`;
   const deleteDialogId = `ai-chat-channel-delete-${instanceId}`;
   const ChannelIcon = useAiChatChannelIcon(channel.icon);
-  const inboxSelectedChannelView = useAtomStateValue(
-    inboxSelectedChannelViewSelector,
-  );
-  const isInboxShowingDirectMessage = useIsInboxShowingDirectMessage();
+  const activeInboxView = useAtomStateValue(activeInboxViewSelector);
   const isDropdownOpen = useAtomComponentStateValue(
     isDropdownOpenComponentState,
     dropdownId,
@@ -145,15 +135,9 @@ export const NavigationDrawerInboxChannelItem = ({
     <>
       <NavigationDrawerInboxChannelNavigation
         channel={channel}
-        summary={summary}
         attention={attention}
         icon={icon}
-        channelView={inboxSelectedChannelView}
-        isActive={
-          isInboxPath(location.pathname) &&
-          !isInboxShowingDirectMessage &&
-          inboxSelectedChannelView?.channelId === channel.id
-        }
+        isActive={activeInboxView?.channelId === channel.id}
         isRightOptionsDropdownOpen={isDropdownOpen}
         rightOptions={
           canManage ? (

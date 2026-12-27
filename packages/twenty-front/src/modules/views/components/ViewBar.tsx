@@ -20,6 +20,7 @@ type ViewBarProps = {
   className?: string;
   optionsDropdownButton: ReactNode;
   isReadOnly?: boolean;
+  shouldShowViewControls: boolean;
 };
 
 export const ViewBar = ({
@@ -27,6 +28,7 @@ export const ViewBar = ({
   className,
   optionsDropdownButton,
   isReadOnly = false,
+  shouldShowViewControls,
 }: ViewBarProps) => {
   const { objectNamePlural, recordIndexId } = useRecordIndexContextOrThrow();
 
@@ -50,23 +52,29 @@ export const ViewBar = ({
         className={className}
         leftComponent={<ViewPickerDropdown />}
         rightComponent={
-          <>
-            <ObjectFilterDropdownComponentInstanceContext.Provider
-              value={{ instanceId: getViewBarFilterDropdownId(recordIndexId) }}
-            >
-              <ViewBarFilterDropdown />
-            </ObjectFilterDropdownComponentInstanceContext.Provider>
-            <ObjectSortDropdownButton />
-            {optionsDropdownButton}
-          </>
+          shouldShowViewControls && (
+            <>
+              <ObjectFilterDropdownComponentInstanceContext.Provider
+                value={{
+                  instanceId: getViewBarFilterDropdownId(recordIndexId),
+                }}
+              >
+                <ViewBarFilterDropdown />
+              </ObjectFilterDropdownComponentInstanceContext.Provider>
+              <ObjectSortDropdownButton />
+              {optionsDropdownButton}
+            </>
+          )
         }
         bottomComponent={
-          <ViewBarDetails
-            hasFilterButton
-            viewBarId={viewBarId}
-            objectNamePlural={objectNamePlural}
-            rightComponent={<UpdateViewButtonGroup />}
-          />
+          shouldShowViewControls && (
+            <ViewBarDetails
+              hasFilterButton
+              viewBarId={viewBarId}
+              objectNamePlural={objectNamePlural}
+              rightComponent={<UpdateViewButtonGroup />}
+            />
+          )
         }
       />
     </ObjectSortDropdownComponentInstanceContext.Provider>

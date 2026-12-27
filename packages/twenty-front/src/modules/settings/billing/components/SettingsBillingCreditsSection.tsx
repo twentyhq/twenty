@@ -151,9 +151,9 @@ export const SettingsBillingCreditsSection = ({
   const { formatNumber } = useNumberFormat();
 
   const { isMonthlyPlan } = useCurrentBillingFlags();
-  const { splitedPhaseItemsInPrices } = useSplitPhaseItemsInPrices();
+  const { splitPhaseItemsInPrices } = useSplitPhaseItemsInPrices();
   const nextResourceCreditPrice =
-    splitedPhaseItemsInPrices.nextResourceCreditPrice;
+    splitPhaseItemsInPrices.nextResourceCreditPrice;
 
   const isCancellationScheduled =
     currentBillingSubscription.status !== SubscriptionStatus.Canceled &&

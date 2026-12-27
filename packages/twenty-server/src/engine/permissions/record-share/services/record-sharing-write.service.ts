@@ -192,9 +192,9 @@ export class RecordSharingWriteService {
       transactionScope,
     });
 
-    const { apiKeyRoleMap, flatObjectMetadataMaps, featureFlagsMap } =
+    const { roleIdsByTarget, flatObjectMetadataMaps, featureFlagsMap } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'apiKeyRoleMap',
+        'roleIdsByTarget',
         'flatObjectMetadataMaps',
         'featureFlagsMap',
       ]);
@@ -217,7 +217,7 @@ export class RecordSharingWriteService {
         recordIds,
         objectMetadataId,
         authContext,
-        apiKeyRoleMap,
+        roleIdsByTarget,
         applicationRoleId: isApplicationAuthContext(authContext)
           ? await this.applicationGrantRoleLookupService.findGrantRoleId({
               workspaceId,

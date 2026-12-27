@@ -4,7 +4,7 @@ Evals for Twenty's AI surfaces, run against a local server with the seeded Apple
 
 | Flow | What runs | Cases |
 |---|---|---|
-| [`ask-ai-chat`](ask-ai-chat/README.md) | The Ask AI chat agent: `sendChatMessage` → worker → model + tools | 44 |
+| [`ask-ai-chat`](ask-ai-chat/README.md) | The Ask AI chat agent: `sendChatMessage` → worker → model + tools | 56 |
 | [`workflow-ai-step`](workflow-ai-step/README.md) | A workflow's AI step (Generate and agent steps), run through `runCoreWorkflowVersion` | 23 |
 | [`custom-agents`](custom-agents/README.md) | Custom agents, called with `runAgent` or started by a database-event trigger | 13 |
 
