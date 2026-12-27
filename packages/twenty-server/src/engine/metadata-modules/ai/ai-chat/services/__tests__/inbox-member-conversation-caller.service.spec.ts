@@ -66,6 +66,23 @@ describe('InboxMemberConversationCallerService', () => {
     });
   });
 
+  it('continues a paused turn within the limits of the token that last spoke', async () => {
+    const { service, resolveAuthorizedConversation } = buildService();
+    const sender = {
+      ...CONVERSATION.sender,
+      limits: [{ type: 'agent' as const, agentId: 'agent-id' }],
+    };
+
+    await service.buildExecutionContext({
+      workspaceId: WORKSPACE_ID,
+      caller: service.buildCaller({ ...CONVERSATION, sender }),
+    });
+
+    expect(resolveAuthorizedConversation).toHaveBeenCalledWith(
+      expect.objectContaining({ sender }),
+    );
+  });
+
   it.each([
     [
       'left the workspace',

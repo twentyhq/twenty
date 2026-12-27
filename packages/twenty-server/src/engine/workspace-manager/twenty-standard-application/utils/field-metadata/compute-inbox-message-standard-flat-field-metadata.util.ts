@@ -125,6 +125,34 @@ export const buildInboxMessageStandardFlatFieldMetadatas = (
       PLATFORM_WRITTEN_DISABLED_FIELD_PERMISSION_ACTIONS,
     isAuditLogged: false,
   },
+  senderLimits: {
+    ...createStandardFieldFlatMetadata({
+      ...args,
+      context: {
+        fieldName: 'senderLimits',
+        type: FieldMetadataType.RAW_JSON,
+        label: i18nLabel(
+          msg({
+            message: 'Sender limits',
+            context: 'fieldMetadata.label',
+          }),
+        ),
+        description: i18nLabel(
+          msg({
+            message: 'What narrowed the access of the sender',
+            context: 'fieldMetadata.description',
+          }),
+        ),
+        icon: 'IconLock',
+        isSystem: true,
+        isUIEditable: false,
+        isNullable: true,
+      },
+    }),
+    disabledFieldPermissionActions:
+      PLATFORM_WRITTEN_DISABLED_FIELD_PERMISSION_ACTIONS,
+    isAuditLogged: false,
+  },
   role: {
     ...createStandardFieldFlatMetadata({
       ...args,

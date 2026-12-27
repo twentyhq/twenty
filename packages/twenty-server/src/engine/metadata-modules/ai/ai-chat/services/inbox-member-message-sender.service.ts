@@ -1,3 +1,4 @@
+import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
 import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { throwInboxThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-thread-not-found.util';
@@ -72,7 +73,8 @@ export class InboxMemberMessageSenderService {
   async sendMemberMessage(
     args: InboxMemberMessageSendArguments,
   ): Promise<InboxMemberMessageResult> {
-    const { actor, callerAuthContext, target } = args;
+    const { callerAuthContext, target } = args;
+    const actor = { ...args.actor, limits: buildRunLimits(callerAuthContext) };
     const application = isUserAuthContext(callerAuthContext)
       ? callerAuthContext.application
       : undefined;
@@ -85,7 +87,7 @@ export class InboxMemberMessageSenderService {
         threadId: target.threadId,
       }))
     ) {
-      return this.sendMessage(args);
+      return this.sendMessage({ ...args, actor });
     }
 
     const memberAuthContext =

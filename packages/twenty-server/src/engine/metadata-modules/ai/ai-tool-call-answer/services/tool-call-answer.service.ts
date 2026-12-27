@@ -1,3 +1,5 @@
+import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
+import { type InboxSender } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-sender.type';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
@@ -135,6 +137,10 @@ export class ToolCallAnswerService {
     }
 
     const requestAuthContext = workspaceAuthContextStorage.getStore();
+    const answererLimits =
+      isDefined(requestAuthContext) && isUserAuthContext(requestAuthContext)
+        ? buildRunLimits(requestAuthContext)
+        : [];
     const toolCallAnswer = buildToolCallAnswer({
       output: validation.output,
       workspaceMemberId: args.workspaceMemberId,
@@ -364,6 +370,7 @@ export class ToolCallAnswerService {
             sender: {
               userWorkspaceId,
               applicationId: toolCallAnswer.applicationId,
+              limits: answererLimits,
             },
           }));
         const proposedAnswer = readProposedToolCallAnswer(toolResult);
@@ -379,6 +386,7 @@ export class ToolCallAnswerService {
             answeredBy: {
               userWorkspaceId,
               applicationId: toolCallAnswer.applicationId,
+              limits: answererLimits,
             },
           },
         });
@@ -405,7 +413,7 @@ export class ToolCallAnswerService {
     workspaceId: string;
     thread: Pick<InboxThreadWorkspaceEntity, 'id' | 'title'>;
     toolCallId: string;
-    sender: { userWorkspaceId: string; applicationId: string | null };
+    sender: InboxSender;
   }): Promise<PendingWakeUpEntity> {
     await this.memberConversationCallerService.holdAnsweredQuestion({
       workspaceId,

@@ -1,3 +1,4 @@
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 
@@ -17,6 +18,7 @@ const buildService = (
   message: {
     senderWorkspaceMemberId: string | null;
     senderApplicationId: string | null;
+    senderLimits?: AccessLimit[];
   } | null,
 ) => {
   const resolveWorkspaceMember = jest.fn(
@@ -71,6 +73,7 @@ describe('InboxActorService resolveMessage', () => {
     await expect(resolveSender(service)).resolves.toEqual({
       userWorkspaceId: 'sender-user-workspace-id',
       applicationId: null,
+      limits: [],
     });
   });
 
@@ -80,6 +83,7 @@ describe('InboxActorService resolveMessage', () => {
     await expect(resolveSender(service)).resolves.toEqual({
       userWorkspaceId: 'owner-user-workspace-id',
       applicationId: null,
+      limits: [],
     });
   });
 
@@ -92,6 +96,21 @@ describe('InboxActorService resolveMessage', () => {
     await expect(resolveSender(service)).resolves.toEqual({
       userWorkspaceId: 'owner-user-workspace-id',
       applicationId: APPLICATION_ID,
+      limits: [],
+    });
+  });
+
+  it('keeps what narrowed the token the message was sent with', async () => {
+    const { service } = buildService({
+      senderWorkspaceMemberId: SENDER_WORKSPACE_MEMBER_ID,
+      senderApplicationId: null,
+      senderLimits: [{ type: 'agent', agentId: 'agent-id' }],
+    });
+
+    await expect(resolveSender(service)).resolves.toEqual({
+      userWorkspaceId: 'sender-user-workspace-id',
+      applicationId: null,
+      limits: [{ type: 'agent', agentId: 'agent-id' }],
     });
   });
 

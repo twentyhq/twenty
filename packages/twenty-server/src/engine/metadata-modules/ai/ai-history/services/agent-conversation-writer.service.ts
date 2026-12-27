@@ -1,10 +1,11 @@
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { Injectable } from '@nestjs/common';
 
 import { randomUUID } from 'node:crypto';
 
 import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
 import { type ActorMetadata } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IsNull } from 'typeorm';
 
 import { mapUIMessagePartsToDBParts } from 'src/engine/metadata-modules/ai/ai-history/utils/map-ui-message-parts-to-db-parts.util';
@@ -187,6 +188,7 @@ export class AgentConversationWriterService {
     agentId,
     senderWorkspaceMemberId,
     senderApplicationId,
+    senderLimits,
     isAwaitingAnswer,
     processedAt,
     parts,
@@ -200,6 +202,7 @@ export class AgentConversationWriterService {
     agentId: string | null;
     senderWorkspaceMemberId: string | null;
     senderApplicationId?: string | null;
+    senderLimits?: AccessLimit[];
     isAwaitingAnswer?: boolean;
     processedAt?: Date;
     parts: ExtendedUIMessagePart[];
@@ -220,6 +223,7 @@ export class AgentConversationWriterService {
             ? { senderWorkspaceMemberId }
             : {}),
           ...(isDefined(senderApplicationId) ? { senderApplicationId } : {}),
+          ...(isNonEmptyArray(senderLimits) ? { senderLimits } : {}),
         },
       });
 

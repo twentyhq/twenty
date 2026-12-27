@@ -209,6 +209,9 @@ export const STANDARD_OBJECT_FIELDS = {
     senderApplicationId: {
       universalIdentifier: 'd204d45a-6ccc-40cb-8281-b6ed635c247b',
     },
+    senderLimits: {
+      universalIdentifier: '7fec9cb3-902e-4cdf-9599-b8dbbb479e01',
+    },
     role: { universalIdentifier: '5dc985f3-edad-4ebf-9844-b34ca686855b' },
     status: { universalIdentifier: '3845ccfa-9394-4cb9-a75c-4ca704414b83' },
     processedAt: {

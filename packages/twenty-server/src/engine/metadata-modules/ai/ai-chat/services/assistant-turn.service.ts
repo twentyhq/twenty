@@ -1,3 +1,4 @@
+import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
@@ -68,7 +69,12 @@ export class AssistantTurnService implements AgentRunTurnStarter, OnModuleInit {
     turnId,
     streamId,
     writer,
-    executionContext: { userWorkspaceId, conversationViewer, browsingContext },
+    executionContext: {
+      authContext: callerAuthContext,
+      userWorkspaceId,
+      conversationViewer,
+      browsingContext,
+    },
     pausingTools = {},
     abortSignal,
   }: AssistantRunTurnInput): Promise<StartedAgentRunTurn> {
@@ -92,6 +98,7 @@ export class AssistantTurnService implements AgentRunTurnStarter, OnModuleInit {
     const sender = {
       userWorkspaceId,
       applicationId: conversationViewer?.applicationId ?? null,
+      limits: getAuthContextLimits(callerAuthContext),
     };
     const authorizedConversation =
       await this.actorService.resolveAuthorizedConversation({

@@ -81,6 +81,30 @@ export class InboxSharingService {
     return hasInboxThreadChannelField({ flatFieldMetadataMaps });
   }
 
+  // TODO(@FelixMalfait): remove once 2.76 leaves the cross-upgrade window. Until then a
+  // narrowed sender is refused where its limits cannot be kept, rather than sent without them
+  async assertHasMessageSenderLimitsOrThrow(
+    workspaceId: string,
+  ): Promise<void> {
+    const { flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldMetadataMaps',
+      ]);
+
+    if (
+      !isDefined(
+        flatFieldMetadataMaps.byUniversalIdentifier[
+          STANDARD_OBJECTS.inboxMessage.fields.senderLimits.universalIdentifier
+        ],
+      )
+    ) {
+      throw new AiException(
+        'Chats are not available until this workspace finishes upgrading',
+        AiExceptionCode.CHAT_UPGRADE_IN_PROGRESS,
+      );
+    }
+  }
+
   // TODO(@bosiraphael): remove once 2.54 leaves the cross-upgrade window
   async assertHasMentionResolutionOrThrow(workspaceId: string): Promise<void> {
     const { flatFieldMetadataMaps } =
