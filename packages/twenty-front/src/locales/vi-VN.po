@@ -1767,6 +1767,11 @@ msgstr "{unitCount, plural, one {Tuần} other {Tuần}}"
 msgid "{unitCount, plural, one {Year} other {Years}}"
 msgstr "{unitCount, plural, one {Năm} other {Năm}}"
 
+#. js-lingui-id: OxTPkn
+#: src/modules/marketplace/utils/buildPermissionFlagSummary.ts
+msgid "{unknownCount, plural, one {Get # other permission} other {Get # other permissions}}"
+msgstr ""
+
 #. js-lingui-id: ojkfzC
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
 msgid "{unlistedCount, plural, one {No listed application matches. # unlisted application is available.} other {No listed application matches. # unlisted applications are available.}}"
@@ -6357,11 +6362,6 @@ msgstr "bởi {trimmedAuthor}"
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
 msgstr "Khi sử dụng Twenty, bạn đồng ý với <0>Điều khoản dịch vụ</0> và <1>Chính sách quyền riêng tư</1>."
 
-#. js-lingui-id: 7l+dLC
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Bypass single sign-on"
-msgstr "Bỏ qua đăng nhập một lần"
-
 #. js-lingui-id: Yx41df
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Bypass SSO"
@@ -8353,11 +8353,6 @@ msgstr "Cấu hình của loại hoạt động dòng thời gian này"
 msgid "Configure"
 msgstr "Cấu hình"
 
-#. js-lingui-id: GBFinX
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Configure AI agents"
-msgstr "Cấu hình tác nhân AI"
-
 #. js-lingui-id: +zUMwJ
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Configure an SSO connection"
@@ -9622,11 +9617,6 @@ msgstr "Tạo sự kiện lịch"
 msgid "Create Calendar Event"
 msgstr "Tạo Sự kiện Lịch"
 
-#. js-lingui-id: IpgfI8
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Create calendar events"
-msgstr "Tạo sự kiện lịch"
-
 #. js-lingui-id: 4+EmHM
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 msgid "Create custom view"
@@ -10394,11 +10384,6 @@ msgstr "Tùy chỉnh giao diện không gian làm việc của bạn."
 #: src/pages/settings/layout/SettingsLayout.tsx
 msgid "Customize layout"
 msgstr "Tùy chỉnh bố cục"
-
-#. js-lingui-id: yZs2C9
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Customize page layouts"
-msgstr "Tùy chỉnh bố cục trang"
 
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -12137,11 +12122,6 @@ msgstr "Tải tập tin về"
 msgid "Download File"
 msgstr "Tải xuống tệp"
 
-#. js-lingui-id: cr4Lz4
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Download files"
-msgstr "Tải về tệp"
-
 #. js-lingui-id: BU+6gf
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "Download sample"
@@ -12558,11 +12538,6 @@ msgstr "Chỉnh sửa phương pháp thanh toán, xem hóa đơn của bạn và
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "Chỉnh sửa tab đã ghim: {0}"
-
-#. js-lingui-id: 49lAth
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Edit profile information"
-msgstr "Chỉnh sửa thông tin hồ sơ"
 
 #. js-lingui-id: 19vPbj
 #: src/modules/side-panel/hooks/useOpenWidgetSettingsInSidePanel.ts
@@ -14329,11 +14304,6 @@ msgstr "Giải thích từng bước quy trình công việc này thực hiện 
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "Khám phá dữ liệu của bạn"
-
-#. js-lingui-id: e2LsfZ
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Export CSV files"
-msgstr "Xuất tệp CSV"
 
 #. js-lingui-id: QJwofm
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
@@ -17376,11 +17346,6 @@ msgstr "Mạo danh"
 msgid "Impersonate users"
 msgstr "Mạo danh người dùng"
 
-#. js-lingui-id: JRtW05
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Impersonate workspace members"
-msgstr "Mạo danh thành viên không gian làm việc"
-
 #. js-lingui-id: 1ZMDWV
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 msgid "impersonation"
@@ -17440,11 +17405,6 @@ msgstr "Nhập tất cả email"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Import contacts"
 msgstr "Nhập danh bạ"
-
-#. js-lingui-id: mz2YIm
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Import CSV files"
-msgstr "Nhập tệp CSV"
 
 #. js-lingui-id: CKnl/+
 #: src/modules/spreadsheet-import/components/SpreadSheetImportModalWrapper.tsx
@@ -17870,11 +17830,6 @@ msgstr "Cài đặt {appLabel}"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Install {name}"
 msgstr "Cài đặt {name}"
-
-#. js-lingui-id: sOOkDn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Install and manage workspace apps"
-msgstr "Cài đặt và quản lý ứng dụng không gian làm việc"
 
 #. js-lingui-id: 0RAaKu
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -20123,11 +20078,6 @@ msgstr "Bảo trì"
 msgid "Maintenance mode"
 msgstr "Chế độ bảo trì"
 
-#. js-lingui-id: sOv4bh
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Make HTTP requests to external services"
-msgstr "Thực hiện yêu cầu HTTP đến các dịch vụ bên ngoài"
-
 #. js-lingui-id: wckWOP
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -20137,7 +20087,6 @@ msgid "Manage"
 msgstr "Quản lý"
 
 #. js-lingui-id: +nqVyF
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCardHeaderActions.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -20185,11 +20134,6 @@ msgstr "Quản lý chỉ mục"
 msgid "Manage limits"
 msgstr "Quản lý giới hạn"
 
-#. js-lingui-id: PxMD2N
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage MCP, API keys, and webhooks"
-msgstr "Quản lý MCP, khóa API và webhooks"
-
 #. js-lingui-id: T6YjCk
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Manage Members"
@@ -20200,21 +20144,6 @@ msgstr "Quản lý Thành viên"
 msgid "Manage objects, fields and relationships"
 msgstr "Quản lý đối tượng, trường và các mối quan hệ"
 
-#. js-lingui-id: hqozOj
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage own app preferences and accounts"
-msgstr "Quản lý tùy chọn ứng dụng và tài khoản của riêng mình"
-
-#. js-lingui-id: ojppNn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage roles and permissions"
-msgstr "Quản lý vai trò và quyền"
-
-#. js-lingui-id: 36pD/j
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage security settings"
-msgstr "Quản lý cài đặt bảo mật"
-
 #. js-lingui-id: 49MfD1
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Manage support access settings"
@@ -20224,11 +20153,6 @@ msgstr "Quản lý cài đặt truy cập hỗ trợ"
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Manage the marketplace application catalog"
 msgstr "Quản lý danh mục ứng dụng marketplace"
-
-#. js-lingui-id: vFOJ6L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage the marketplace catalog"
-msgstr "Quản lý danh mục marketplace"
 
 #. js-lingui-id: N7fMy9
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
@@ -20249,26 +20173,6 @@ msgstr "Quản lý hủy đăng ký"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Manage unsubscribers, opt-out topics, and the page recipients see"
 msgstr "Quản lý người hủy đăng ký, các chủ đề từ chối nhận và trang mà người nhận nhìn thấy"
-
-#. js-lingui-id: uF/yli
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage views"
-msgstr "Quản lý chế độ xem"
-
-#. js-lingui-id: fEqDWx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workflows"
-msgstr "Quản lý các quy trình công việc"
-
-#. js-lingui-id: J+c0BR
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace members"
-msgstr "Quản lý thành viên không gian làm việc"
-
-#. js-lingui-id: zr81mu
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace preferences"
-msgstr "Quản lý tùy chọn không gian làm việc"
 
 #. js-lingui-id: waFx9W
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
@@ -26419,11 +26323,6 @@ msgstr "Đọc và trả lời trong tất cả các kênh"
 msgid "Read and write {target}"
 msgstr "Đọc và ghi {target}"
 
-#. js-lingui-id: uPMXgH
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read and write data model configuration"
-msgstr "Đọc và ghi cấu hình mô hình dữ liệu"
-
 #. js-lingui-id: 549d7o
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Read changelog"
@@ -26447,11 +26346,6 @@ msgstr "Đọc email"
 #: src/pages/settings/ai/components/SettingsAiSystemPromptsSection.tsx
 msgid "Read system prompts"
 msgstr "Đọc các lời nhắc hệ thống"
-
-#. js-lingui-id: /nZe2L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read the address, owner and account status of members' private channels"
-msgstr "Đọc địa chỉ, chủ sở hữu và trạng thái tài khoản của các kênh riêng tư của thành viên"
 
 #. js-lingui-id: xcYQap
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -28288,14 +28182,8 @@ msgstr "Chạy kiểm thử để xem công cụ trả về gì và sử dụng 
 msgid "Run a workflow and return here to view its executions"
 msgstr "Chạy một quy trình làm việc và trở lại đây để xem các thực thi của nó"
 
-#. js-lingui-id: 9XmSB1
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents and start AI chats"
-msgstr "Chạy các tác tử AI và bắt đầu trò chuyện bằng AI"
-
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "Chạy mã"
 
@@ -29885,11 +29773,6 @@ msgstr "Gửi Email"
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
 msgid "Send emails"
 msgstr "Gửi email"
-
-#. js-lingui-id: ZVpOnk
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Send emails from connected accounts"
-msgstr "Gửi email từ các tài khoản đã kết nối"
 
 #. js-lingui-id: l/ipRX
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
@@ -35649,7 +35532,6 @@ msgstr "Tải tập tin lên"
 
 #. js-lingui-id: sCtyHQ
 #: src/modules/activities/files/components/DropZone.tsx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Upload files"
 msgstr "Tải lên tệp"
 

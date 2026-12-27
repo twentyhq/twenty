@@ -1767,6 +1767,11 @@ msgstr "{unitCount, plural, one {Setmana} other {Setmanes}}"
 msgid "{unitCount, plural, one {Year} other {Years}}"
 msgstr "{unitCount, plural, one {Any} other {Anys}}"
 
+#. js-lingui-id: OxTPkn
+#: src/modules/marketplace/utils/buildPermissionFlagSummary.ts
+msgid "{unknownCount, plural, one {Get # other permission} other {Get # other permissions}}"
+msgstr ""
+
 #. js-lingui-id: ojkfzC
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
 msgid "{unlistedCount, plural, one {No listed application matches. # unlisted application is available.} other {No listed application matches. # unlisted applications are available.}}"
@@ -6357,11 +6362,6 @@ msgstr "per {trimmedAuthor}"
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
 msgstr "En utilitzar Twenty, accepteu les <0>Condicions del servei</0> i la <1>Política de privacitat</1>."
 
-#. js-lingui-id: 7l+dLC
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Bypass single sign-on"
-msgstr "Omet l'inici de sessió únic"
-
 #. js-lingui-id: Yx41df
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Bypass SSO"
@@ -8353,11 +8353,6 @@ msgstr "Configuració d'aquest tipus d'activitat de la línia de temps"
 msgid "Configure"
 msgstr "Configura"
 
-#. js-lingui-id: GBFinX
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Configure AI agents"
-msgstr "Configura agents d'IA"
-
 #. js-lingui-id: +zUMwJ
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Configure an SSO connection"
@@ -9622,11 +9617,6 @@ msgstr "Crea un esdeveniment de calendari"
 msgid "Create Calendar Event"
 msgstr "Crea esdeveniment de calendari"
 
-#. js-lingui-id: IpgfI8
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Create calendar events"
-msgstr "Crea esdeveniments de calendari"
-
 #. js-lingui-id: 4+EmHM
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 msgid "Create custom view"
@@ -10394,11 +10384,6 @@ msgstr "Personalitza l'aparença del teu espai de treball."
 #: src/pages/settings/layout/SettingsLayout.tsx
 msgid "Customize layout"
 msgstr "Personalitza el disseny"
-
-#. js-lingui-id: yZs2C9
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Customize page layouts"
-msgstr "Personalitza els dissenys de pàgina"
 
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -12137,11 +12122,6 @@ msgstr "Descarrega fitxer"
 msgid "Download File"
 msgstr "Descarrega el fitxer"
 
-#. js-lingui-id: cr4Lz4
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Download files"
-msgstr "Baixar fitxers"
-
 #. js-lingui-id: BU+6gf
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "Download sample"
@@ -12558,11 +12538,6 @@ msgstr "Edita el mètode de pagament, veure les factures i més"
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "Edita la pestanya fixada: {0}"
-
-#. js-lingui-id: 49lAth
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Edit profile information"
-msgstr "Edita la informació del perfil"
 
 #. js-lingui-id: 19vPbj
 #: src/modules/side-panel/hooks/useOpenWidgetSettingsInSidePanel.ts
@@ -14329,11 +14304,6 @@ msgstr "Explica què fa aquest flux de treball, pas a pas."
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "Explora les teves dades"
-
-#. js-lingui-id: e2LsfZ
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Export CSV files"
-msgstr "Exporta fitxers CSV"
 
 #. js-lingui-id: QJwofm
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
@@ -17376,11 +17346,6 @@ msgstr "Usurpa"
 msgid "Impersonate users"
 msgstr "Suplanta usuaris"
 
-#. js-lingui-id: JRtW05
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Impersonate workspace members"
-msgstr "Suplanta membres de l'espai de treball"
-
 #. js-lingui-id: 1ZMDWV
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 msgid "impersonation"
@@ -17440,11 +17405,6 @@ msgstr "Importa tots els correus electrònics"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Import contacts"
 msgstr "Importa contactes"
-
-#. js-lingui-id: mz2YIm
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Import CSV files"
-msgstr "Importa fitxers CSV"
 
 #. js-lingui-id: CKnl/+
 #: src/modules/spreadsheet-import/components/SpreadSheetImportModalWrapper.tsx
@@ -17870,11 +17830,6 @@ msgstr "Instal·la {appLabel}"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Install {name}"
 msgstr "Instal·la {name}"
-
-#. js-lingui-id: sOOkDn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Install and manage workspace apps"
-msgstr "Instal·la i gestiona aplicacions de l'espai de treball"
 
 #. js-lingui-id: 0RAaKu
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -20123,11 +20078,6 @@ msgstr "Manteniment"
 msgid "Maintenance mode"
 msgstr "Mode de manteniment"
 
-#. js-lingui-id: sOv4bh
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Make HTTP requests to external services"
-msgstr "Fes sol·licituds HTTP a serveis externs"
-
 #. js-lingui-id: wckWOP
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -20137,7 +20087,6 @@ msgid "Manage"
 msgstr "Gestionar"
 
 #. js-lingui-id: +nqVyF
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCardHeaderActions.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -20185,11 +20134,6 @@ msgstr "Gestiona els índexs"
 msgid "Manage limits"
 msgstr "Gestiona els límits"
 
-#. js-lingui-id: PxMD2N
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage MCP, API keys, and webhooks"
-msgstr "Gestiona MCP, claus API i webhooks"
-
 #. js-lingui-id: T6YjCk
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Manage Members"
@@ -20200,21 +20144,6 @@ msgstr "Gestionar Membres"
 msgid "Manage objects, fields and relationships"
 msgstr "Gestiona objectes, camps i relacions"
 
-#. js-lingui-id: hqozOj
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage own app preferences and accounts"
-msgstr "Gestiona les preferències i els comptes de les teves aplicacions"
-
-#. js-lingui-id: ojppNn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage roles and permissions"
-msgstr "Gestiona els rols i els permisos"
-
-#. js-lingui-id: 36pD/j
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage security settings"
-msgstr "Gestiona la configuració de seguretat"
-
 #. js-lingui-id: 49MfD1
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Manage support access settings"
@@ -20224,11 +20153,6 @@ msgstr "Administra els paràmetres d'accés de suport"
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Manage the marketplace application catalog"
 msgstr "Gestiona el catàleg d'aplicacions del marketplace"
-
-#. js-lingui-id: vFOJ6L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage the marketplace catalog"
-msgstr "Gestiona el catàleg del marketplace"
 
 #. js-lingui-id: N7fMy9
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
@@ -20249,26 +20173,6 @@ msgstr "Gestiona les baixes"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Manage unsubscribers, opt-out topics, and the page recipients see"
 msgstr "Gestiona les baixes, els temes de baixa i la pàgina que veuen els destinataris"
-
-#. js-lingui-id: uF/yli
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage views"
-msgstr "Gestiona les vistes"
-
-#. js-lingui-id: fEqDWx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workflows"
-msgstr "Gestiona els fluxos de treball"
-
-#. js-lingui-id: J+c0BR
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace members"
-msgstr "Gestiona els membres de l'espai de treball"
-
-#. js-lingui-id: zr81mu
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace preferences"
-msgstr "Gestiona les preferències de l'espai de treball"
 
 #. js-lingui-id: waFx9W
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
@@ -26419,11 +26323,6 @@ msgstr "Llegeix i respon a tots els canals"
 msgid "Read and write {target}"
 msgstr "Llegeix i escriu {target}"
 
-#. js-lingui-id: uPMXgH
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read and write data model configuration"
-msgstr "Llegeix i escriu la configuració del model de dades"
-
 #. js-lingui-id: 549d7o
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Read changelog"
@@ -26447,11 +26346,6 @@ msgstr "Llegeix els correus electrònics"
 #: src/pages/settings/ai/components/SettingsAiSystemPromptsSection.tsx
 msgid "Read system prompts"
 msgstr "Llegeix les indicacions del sistema"
-
-#. js-lingui-id: /nZe2L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read the address, owner and account status of members' private channels"
-msgstr "Llegiu l'adreça, el propietari i l'estat del compte dels canals privats dels membres"
 
 #. js-lingui-id: xcYQap
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -28288,14 +28182,8 @@ msgstr "Executa una prova per veure què retorna l'eina i utilitza els seus camp
 msgid "Run a workflow and return here to view its executions"
 msgstr "Executa un workflow i torna aquí per veure les seves execucions"
 
-#. js-lingui-id: 9XmSB1
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents and start AI chats"
-msgstr "Executeu agents d'IA i inicieu xats d'IA"
-
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "Executa codi"
 
@@ -29885,11 +29773,6 @@ msgstr "Enviar correu electrònic"
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
 msgid "Send emails"
 msgstr "Envia correus electrònics"
-
-#. js-lingui-id: ZVpOnk
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Send emails from connected accounts"
-msgstr "Envia correus electrònics des de comptes connectats"
 
 #. js-lingui-id: l/ipRX
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
@@ -35649,7 +35532,6 @@ msgstr "Carrega fitxer"
 
 #. js-lingui-id: sCtyHQ
 #: src/modules/activities/files/components/DropZone.tsx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Upload files"
 msgstr "Carrega fitxers"
 
