@@ -360,7 +360,7 @@ msgstr "{0, plural, one {Få {formattedInviteTeamCreditsRewardPerUser} gratiskre
 #. placeholder {0}: mcpServers.length
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "{0, plural, one {MCP server} other {# MCP servers}}"
-msgstr ""
+msgstr "{0, plural, one {MCP-server} other {# MCP-servrar}}"
 
 #. js-lingui-id: ywXd/t
 #. placeholder {0}: end.occurrenceCount
@@ -470,7 +470,7 @@ msgstr "{0}-filter"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterValueInput.tsx
 #: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
 msgid "{0} filter value"
-msgstr ""
+msgstr "{0} filtervärde"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -1104,7 +1104,7 @@ msgstr "{grantedCreditsDisplay} krediter"
 #. js-lingui-id: dFZvoP
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationPermissionsText.ts
 msgid "{grantedPermissionCount} of {permissionCount} permissions"
-msgstr ""
+msgstr "{grantedPermissionCount} av {permissionCount} behörigheter"
 
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
@@ -1226,7 +1226,7 @@ msgstr "{keepModelId} (inte tillgänglig)"
 #. js-lingui-id: g1WTce
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 msgid "{label} · MCP server"
-msgstr ""
+msgstr "{label} · MCP-server"
 
 #. js-lingui-id: Xs84Pv
 #: src/modules/ai/utils/getAiModelModeDescription.ts
@@ -1268,7 +1268,7 @@ msgstr "{limit, plural, one {# föremål} other {# föremål}}"
 #. js-lingui-id: ZbrDwe
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "{logicFunctionNames} and {otherLogicFunctionCount} more"
-msgstr ""
+msgstr "{logicFunctionNames} och {otherLogicFunctionCount} till"
 
 #. js-lingui-id: 1DrH/j
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1707,7 +1707,7 @@ msgstr "{tabName}, behöver din uppmärksamhet"
 #. js-lingui-id: cXvK1e
 #: src/modules/object-core/agents/utils/getCoreAgentToolCountText.ts
 msgid "{toolCount, plural, =0 {No tools} one {# tool} other {# tools}}"
-msgstr ""
+msgstr "{toolCount, plural, =0 {Inga verktyg} one {# verktyg} other {# verktyg}}"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -1777,7 +1777,7 @@ msgstr "{unitCount, plural, one {År} other {År}}"
 #. js-lingui-id: OxTPkn
 #: src/modules/marketplace/utils/buildPermissionFlagSummary.ts
 msgid "{unknownCount, plural, one {Get # other permission} other {Get # other permissions}}"
-msgstr ""
+msgstr "{unknownCount, plural, one {Hämta # annan behörighet} other {Hämta # andra behörigheter}}"
 
 #. js-lingui-id: ojkfzC
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
@@ -6642,7 +6642,7 @@ msgstr "Kampanjens schemaläggning har avbrutits och den är tillbaka i dina utk
 #. js-lingui-id: XOrfEk
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationAccessText.ts
 msgid "Can use"
-msgstr ""
+msgstr "Kan använda"
 
 #. js-lingui-id: TTWSSc
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
@@ -6684,7 +6684,7 @@ msgstr "Kan inte visa"
 #. js-lingui-id: TttG+V
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Can't use"
-msgstr ""
+msgstr "Kan inte använda"
 
 #. js-lingui-id: RtHGDr
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -9481,7 +9481,7 @@ msgstr "Land"
 #. js-lingui-id: hFxegB
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts."
-msgstr ""
+msgstr "Omfattar dess logikfunktioner, agenter, färdigheter och MCP-servrar. Dess skärmar följer sidlayouter."
 
 #. js-lingui-id: gJdfqX
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -10055,7 +10055,7 @@ msgstr "valutor"
 #. js-lingui-id: W9narx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 msgid "Currencies"
-msgstr ""
+msgstr "Valutor"
 
 #. js-lingui-id: Q2lUR2
 #: src/modules/object-record/record-field/ui/meta-types/input/components/CurrencyFieldInput.tsx
@@ -17599,12 +17599,12 @@ msgstr "Inklusive åtgärder som Twenty lägger till senare"
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
 msgid "Including apps installed later"
-msgstr ""
+msgstr "Inklusive appar som installeras senare"
 
 #. js-lingui-id: 1SsUuo
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 msgid "Including ones added later"
-msgstr ""
+msgstr "Inklusive sådana som läggs till senare"
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
@@ -22942,7 +22942,7 @@ msgstr "Inget textinnehåll"
 #. js-lingui-id: H+ph/B
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "No tools"
-msgstr ""
+msgstr "Inga verktyg"
 
 #. js-lingui-id: h9Kktq
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
@@ -27091,7 +27091,7 @@ msgstr "Ta bort {0} navigationsmenyalternativ?"
 #. js-lingui-id: iY5VbP
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Remove {applicationName}"
-msgstr ""
+msgstr "Ta bort {applicationName}"
 
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
@@ -27152,7 +27152,7 @@ msgstr "Ta bort åtkomst till {objectLabel}"
 #. js-lingui-id: 0oGgWX
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Remove access to all apps"
-msgstr ""
+msgstr "Ta bort åtkomst till alla appar"
 
 #. js-lingui-id: EK2N/p
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
@@ -28609,7 +28609,7 @@ msgstr "Sök {0} alternativ"
 #. js-lingui-id: n7PgxJ
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
 msgid "Search {fieldLabel} options"
-msgstr ""
+msgstr "Sök bland alternativen för {fieldLabel}"
 
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
@@ -31058,7 +31058,7 @@ msgstr "Källans e-postadress"
 #. js-lingui-id: sBJ5MF
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownSourceSelect.tsx
 msgid "Sources"
-msgstr ""
+msgstr "Källor"
 
 #. js-lingui-id: xqlr9R
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx

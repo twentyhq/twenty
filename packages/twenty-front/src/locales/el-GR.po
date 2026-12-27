@@ -360,7 +360,7 @@ msgstr "{0, plural, one {Κερδίστε {formattedInviteTeamCreditsRewardPerUs
 #. placeholder {0}: mcpServers.length
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "{0, plural, one {MCP server} other {# MCP servers}}"
-msgstr ""
+msgstr "{0, plural, one {διακομιστής MCP} other {# διακομιστές MCP}}"
 
 #. js-lingui-id: ywXd/t
 #. placeholder {0}: end.occurrenceCount
@@ -470,7 +470,7 @@ msgstr "{0} φίλτρο"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterValueInput.tsx
 #: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
 msgid "{0} filter value"
-msgstr ""
+msgstr "τιμή φίλτρου {0}"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -1104,7 +1104,7 @@ msgstr "{grantedCreditsDisplay} πιστώσεις"
 #. js-lingui-id: dFZvoP
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationPermissionsText.ts
 msgid "{grantedPermissionCount} of {permissionCount} permissions"
-msgstr ""
+msgstr "{grantedPermissionCount} από {permissionCount} δικαιώματα"
 
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
@@ -1226,7 +1226,7 @@ msgstr "{keepModelId} (μη διαθέσιμο)"
 #. js-lingui-id: g1WTce
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 msgid "{label} · MCP server"
-msgstr ""
+msgstr "{label} · διακομιστής MCP"
 
 #. js-lingui-id: Xs84Pv
 #: src/modules/ai/utils/getAiModelModeDescription.ts
@@ -1268,7 +1268,7 @@ msgstr "{limit, plural, one {# στοιχείο} other {# στοιχεία}}"
 #. js-lingui-id: ZbrDwe
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "{logicFunctionNames} and {otherLogicFunctionCount} more"
-msgstr ""
+msgstr "{logicFunctionNames} και {otherLogicFunctionCount} ακόμη"
 
 #. js-lingui-id: 1DrH/j
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1707,7 +1707,7 @@ msgstr "Το {tabName} χρειάζεται την προσοχή σας"
 #. js-lingui-id: cXvK1e
 #: src/modules/object-core/agents/utils/getCoreAgentToolCountText.ts
 msgid "{toolCount, plural, =0 {No tools} one {# tool} other {# tools}}"
-msgstr ""
+msgstr "{toolCount, plural, =0 {Δεν υπάρχουν εργαλεία} one {# εργαλείο} other {# εργαλεία}}"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -1777,7 +1777,7 @@ msgstr "{unitCount, plural, one {Έτος} other {Έτη}}"
 #. js-lingui-id: OxTPkn
 #: src/modules/marketplace/utils/buildPermissionFlagSummary.ts
 msgid "{unknownCount, plural, one {Get # other permission} other {Get # other permissions}}"
-msgstr ""
+msgstr "{unknownCount, plural, one {Λήψη # άλλης άδειας} other {Λήψη # άλλων αδειών}}"
 
 #. js-lingui-id: ojkfzC
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
@@ -6642,7 +6642,7 @@ msgstr "Ο προγραμματισμός της καμπάνιας ακυρώθ
 #. js-lingui-id: XOrfEk
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationAccessText.ts
 msgid "Can use"
-msgstr ""
+msgstr "Μπορεί να χρησιμοποιήσει"
 
 #. js-lingui-id: TTWSSc
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
@@ -6684,7 +6684,7 @@ msgstr "Δεν μπορεί να δει"
 #. js-lingui-id: TttG+V
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Can't use"
-msgstr ""
+msgstr "Δεν μπορεί να χρησιμοποιήσει"
 
 #. js-lingui-id: RtHGDr
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -9481,7 +9481,7 @@ msgstr "Χώρα"
 #. js-lingui-id: hFxegB
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts."
-msgstr ""
+msgstr "Καλύπτει τις λογικές συναρτήσεις, τους πράκτορες, τις δεξιότητες και τους διακομιστές MCP. Οι οθόνες του ακολουθούν διατάξεις σελίδων."
 
 #. js-lingui-id: gJdfqX
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -10055,7 +10055,7 @@ msgstr "νομίσματα"
 #. js-lingui-id: W9narx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 msgid "Currencies"
-msgstr ""
+msgstr "Νομίσματα"
 
 #. js-lingui-id: Q2lUR2
 #: src/modules/object-record/record-field/ui/meta-types/input/components/CurrencyFieldInput.tsx
@@ -17599,12 +17599,12 @@ msgstr "Συμπεριλαμβανομένων των ενεργειών που 
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
 msgid "Including apps installed later"
-msgstr ""
+msgstr "Συμπεριλαμβανομένων εφαρμογών που εγκαταστάθηκαν αργότερα"
 
 #. js-lingui-id: 1SsUuo
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 msgid "Including ones added later"
-msgstr ""
+msgstr "Συμπεριλαμβανομένων όσων προστέθηκαν αργότερα"
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
@@ -22940,7 +22940,7 @@ msgstr "Χωρίς περιεχόμενο"
 #. js-lingui-id: H+ph/B
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "No tools"
-msgstr ""
+msgstr "Δεν υπάρχουν εργαλεία"
 
 #. js-lingui-id: h9Kktq
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
@@ -27089,7 +27089,7 @@ msgstr "Να καταργηθούν {0} στοιχεία μενού πλοήγη
 #. js-lingui-id: iY5VbP
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Remove {applicationName}"
-msgstr ""
+msgstr "Αφαίρεση {applicationName}"
 
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
@@ -27150,7 +27150,7 @@ msgstr "Κατάργηση πρόσβασης στο {objectLabel}"
 #. js-lingui-id: 0oGgWX
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Remove access to all apps"
-msgstr ""
+msgstr "Κατάργηση πρόσβασης σε όλες τις εφαρμογές"
 
 #. js-lingui-id: EK2N/p
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
@@ -28605,7 +28605,7 @@ msgstr "Αναζήτηση επιλογών {0}"
 #. js-lingui-id: n7PgxJ
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
 msgid "Search {fieldLabel} options"
-msgstr ""
+msgstr "Αναζήτηση επιλογών {fieldLabel}"
 
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
@@ -31054,7 +31054,7 @@ msgstr "Διεύθυνση email προέλευσης"
 #. js-lingui-id: sBJ5MF
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownSourceSelect.tsx
 msgid "Sources"
-msgstr ""
+msgstr "Πηγές"
 
 #. js-lingui-id: xqlr9R
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx

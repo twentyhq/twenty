@@ -196,7 +196,7 @@ msgstr "Jika Anda ingin mencoba Twenty lagi, Anda dapat memulai ruang kerja baru
 #. js-lingui-explicit-id
 #: src/emails/server-admin-access-changed.email.tsx
 msgid "Impersonation: {impersonateStatus}"
-msgstr "Impersonasi: {impersonateStatus}"
+msgstr "Peniruan identitas: {impersonateStatus}"
 
 #. js-lingui-explicit-id
 #: src/components/WhatIsTwenty.tsx
@@ -303,7 +303,7 @@ msgstr "Mulai ruang kerja baru"
 #. js-lingui-explicit-id
 #: src/emails/test.email.tsx
 msgid "Test email"
-msgstr "Email uji"
+msgstr "Email pengujian"
 
 #. js-lingui-explicit-id
 #: src/emails/send-email-verification-link.email.tsx
@@ -348,7 +348,7 @@ msgstr "Logo Twenty"
 #. js-lingui-explicit-id
 #: src/components/Footer.tsx
 msgid "Twenty.com, Public Benefit Corporation"
-msgstr "Twenty.com, Perusahaan Manfaat Publik"
+msgstr "Twenty.com, Public Benefit Corporation"
 
 #. js-lingui-explicit-id
 #: src/emails/two-factor-authentication-recovery-code-issued.email.tsx

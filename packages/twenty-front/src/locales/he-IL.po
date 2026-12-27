@@ -360,7 +360,7 @@ msgstr "{0, plural, one {הרוויחו {formattedInviteTeamCreditsRewardPerUser
 #. placeholder {0}: mcpServers.length
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "{0, plural, one {MCP server} other {# MCP servers}}"
-msgstr ""
+msgstr "{0, plural, one {שרת MCP} two {# שרתי MCP} other {# שרתי MCP}}"
 
 #. js-lingui-id: ywXd/t
 #. placeholder {0}: end.occurrenceCount
@@ -470,7 +470,7 @@ msgstr "{0} מסנן"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterValueInput.tsx
 #: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
 msgid "{0} filter value"
-msgstr ""
+msgstr "ערך סינון {0}"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -1104,7 +1104,7 @@ msgstr "{grantedCreditsDisplay} קרדיטים"
 #. js-lingui-id: dFZvoP
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationPermissionsText.ts
 msgid "{grantedPermissionCount} of {permissionCount} permissions"
-msgstr ""
+msgstr "{grantedPermissionCount} מתוך {permissionCount} הרשאות"
 
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
@@ -1226,7 +1226,7 @@ msgstr "{keepModelId} (לא זמין)"
 #. js-lingui-id: g1WTce
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 msgid "{label} · MCP server"
-msgstr ""
+msgstr "{label} · שרת MCP"
 
 #. js-lingui-id: Xs84Pv
 #: src/modules/ai/utils/getAiModelModeDescription.ts
@@ -1268,7 +1268,7 @@ msgstr "{limit, plural, one {# פריט} two {# פריטים} other {# פריט�
 #. js-lingui-id: ZbrDwe
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "{logicFunctionNames} and {otherLogicFunctionCount} more"
-msgstr ""
+msgstr "{logicFunctionNames} ועוד {otherLogicFunctionCount}"
 
 #. js-lingui-id: 1DrH/j
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1707,7 +1707,7 @@ msgstr "{tabName}, נדרשת תשומת לבך"
 #. js-lingui-id: cXvK1e
 #: src/modules/object-core/agents/utils/getCoreAgentToolCountText.ts
 msgid "{toolCount, plural, =0 {No tools} one {# tool} other {# tools}}"
-msgstr ""
+msgstr "{toolCount, plural, =0 {אין כלים} one {# כלי} two {# כלים} other {# כלים}}"
 
 #. js-lingui-id: RIjnws
 #: src/modules/settings/mcp-servers/utils/getMcpServerStatus.ts
@@ -1777,7 +1777,7 @@ msgstr "{unitCount, plural, one {שנה} two {שנים} many {שנים} other {�
 #. js-lingui-id: OxTPkn
 #: src/modules/marketplace/utils/buildPermissionFlagSummary.ts
 msgid "{unknownCount, plural, one {Get # other permission} other {Get # other permissions}}"
-msgstr ""
+msgstr "{unknownCount, plural, one {קבל # הרשאה אחרת} two {קבל # הרשאות אחרות} other {קבל # הרשאות אחרות}}"
 
 #. js-lingui-id: ojkfzC
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
@@ -6642,7 +6642,7 @@ msgstr "תזמון הקמפיין בוטל והוא חזר לטיוטות שלך
 #. js-lingui-id: XOrfEk
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationAccessText.ts
 msgid "Can use"
-msgstr ""
+msgstr "יכול להשתמש"
 
 #. js-lingui-id: TTWSSc
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
@@ -6684,7 +6684,7 @@ msgstr "לא ניתן לצפות"
 #. js-lingui-id: TttG+V
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Can't use"
-msgstr ""
+msgstr "לא יכול להשתמש"
 
 #. js-lingui-id: RtHGDr
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -9481,7 +9481,7 @@ msgstr "מדינה"
 #. js-lingui-id: hFxegB
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts."
-msgstr ""
+msgstr "מכסה את פונקציות הלוגיקה, הסוכנים, המיומנויות ושרתי MCP שלו. המסכים שלו פועלים בהתאם לפריסות דפים."
 
 #. js-lingui-id: gJdfqX
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -10055,7 +10055,7 @@ msgstr "מטבעות"
 #. js-lingui-id: W9narx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 msgid "Currencies"
-msgstr ""
+msgstr "מטבעות"
 
 #. js-lingui-id: Q2lUR2
 #: src/modules/object-record/record-field/ui/meta-types/input/components/CurrencyFieldInput.tsx
@@ -17599,12 +17599,12 @@ msgstr "כולל פעולות ש-Twenty תוסיף בהמשך"
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
 msgid "Including apps installed later"
-msgstr ""
+msgstr "כולל יישומים שיותקנו בהמשך"
 
 #. js-lingui-id: 1SsUuo
 #: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
 msgid "Including ones added later"
-msgstr ""
+msgstr "כולל כאלה שיתווספו בהמשך"
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
@@ -22940,7 +22940,7 @@ msgstr "ללא תוכן"
 #. js-lingui-id: H+ph/B
 #: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
 msgid "No tools"
-msgstr ""
+msgstr "אין כלים"
 
 #. js-lingui-id: h9Kktq
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
@@ -27089,7 +27089,7 @@ msgstr "האם להסיר {0} פריטים מתפריט הניווט?"
 #. js-lingui-id: iY5VbP
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Remove {applicationName}"
-msgstr ""
+msgstr "הסר {applicationName}"
 
 #. js-lingui-id: gFKU0p
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
@@ -27150,7 +27150,7 @@ msgstr "הסר גישה אל {objectLabel}"
 #. js-lingui-id: 0oGgWX
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Remove access to all apps"
-msgstr ""
+msgstr "הסר גישה לכל היישומים"
 
 #. js-lingui-id: EK2N/p
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
@@ -28605,7 +28605,7 @@ msgstr "אפשרויות חיפוש של {0}"
 #. js-lingui-id: n7PgxJ
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
 msgid "Search {fieldLabel} options"
-msgstr ""
+msgstr "חיפוש אפשרויות {fieldLabel}"
 
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
@@ -31054,7 +31054,7 @@ msgstr "כתובת אימייל מקור"
 #. js-lingui-id: sBJ5MF
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownSourceSelect.tsx
 msgid "Sources"
-msgstr ""
+msgstr "מקורות"
 
 #. js-lingui-id: xqlr9R
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
