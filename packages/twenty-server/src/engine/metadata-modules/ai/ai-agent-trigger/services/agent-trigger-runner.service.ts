@@ -1,7 +1,10 @@
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
-import { type AgentTrigger } from 'twenty-shared/application';
+import {
+  type AgentTriggerTargetSettings,
+  getAgentTriggerUniversalIdentifier,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -52,9 +55,12 @@ const agentTriggerCallerRefSchema = z.object({
 
 type AgentTriggerCallerRef = z.infer<typeof agentTriggerCallerRefSchema>;
 
+// The id is the one the agent gives the trigger: run threads are keyed on it
+type RunnableAgentTrigger = AgentTriggerTargetSettings & { id: string };
+
 type TriggeredRun = {
   agent: AgentEntity;
-  trigger: AgentTrigger;
+  trigger: RunnableAgentTrigger;
   executionContext: AgentRunExecutionContext;
 };
 
@@ -90,7 +96,7 @@ export class AgentTriggerRunnerService
   }: {
     workspaceId: string;
     agent: Pick<TriggeredRun['agent'], 'id' | 'applicationId'>;
-    trigger: Pick<AgentTrigger, 'id' | 'conversation'>;
+    trigger: Pick<RunnableAgentTrigger, 'id' | 'conversation'>;
   }): Promise<{ threadId: string; isCreated: boolean }> {
     const buildThreadId = (threadKey: string) =>
       buildAgentRunThreadId({
@@ -221,13 +227,38 @@ export class AgentTriggerRunnerService
     }
 
     const agent = resolveEffectiveAgent(agentRow);
-    const trigger = agent.triggers.find(
-      (agentTrigger) => agentTrigger.id === triggerId,
-    );
+    const { flatTriggerMaps, flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatTriggerMaps',
+        'flatApplicationMaps',
+      ]);
+    const application = flatApplicationMaps.byId[agent.applicationId];
 
-    return agent.isActive && isDefined(trigger) && trigger.isActive
-      ? { agent, trigger }
-      : null;
+    // Jobs and suspended runs name the trigger by the id its agent gives it, which the row's identifier hashes
+    const flatTrigger = isDefined(application)
+      ? flatTriggerMaps.byUniversalIdentifier[
+          getAgentTriggerUniversalIdentifier({
+            applicationUniversalIdentifier: application.universalIdentifier,
+            agentUniversalIdentifier: agent.universalIdentifier,
+            agentTriggerId: triggerId,
+          })
+        ]
+      : undefined;
+
+    if (
+      !agent.isActive ||
+      !isDefined(flatTrigger) ||
+      !flatTrigger.isActive ||
+      flatTrigger.agentId !== agent.id ||
+      !isDefined(flatTrigger.targetSettings)
+    ) {
+      return null;
+    }
+
+    return {
+      agent,
+      trigger: { ...flatTrigger.targetSettings, id: triggerId },
+    };
   }
 
   // The trigger may have been turned off or removed, or the agent's role changed, since the run was queued

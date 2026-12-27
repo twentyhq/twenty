@@ -14,7 +14,7 @@ import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agen
 import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/run-agent-trigger.job';
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
-import { collectAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/collect-agent-triggers.util';
+import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
 import { isDatabaseEventCausedByAgent } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/is-database-event-caused-by-agent.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -44,12 +44,13 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
   findTriggers: AgentTriggerTargetServiceContract['findTriggers'] = async (
     workspaceId,
   ) => {
-    const { flatAgentMaps } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['flatAgentMaps'],
-    );
+    const { flatTriggerMaps, flatAgentMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatTriggerMaps',
+        'flatAgentMaps',
+      ]);
 
-    return collectAgentTriggers(flatAgentMaps);
+    return findDispatchableAgentTriggers({ flatTriggerMaps, flatAgentMaps });
   };
 
   // Masking can drop the actor fields, so the agent's own writes are skipped before permissions apply
@@ -114,6 +115,9 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
         );
       }
     };
+
+  getCronSpreadIdentifier: AgentTriggerTargetServiceContract['getCronSpreadIdentifier'] =
+    (trigger) => trigger.target.agentTriggerId;
 
   resolveCronDeduplicationKey: AgentTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
     async ({ workspaceId, trigger }) =>

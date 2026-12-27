@@ -16,9 +16,8 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { UsageLimitInstanceOverrideExpiryCronCommand } from 'src/engine/core-modules/usage-limit/instance-override/crons/commands/usage-limit-instance-override-expiry.cron.command';
 import { WorkspaceDataExportCleanupCronCommand } from 'src/engine/core-modules/workspace-data-export/crons/commands/workspace-data-export-cleanup.cron.command';
 import { RotateSigningKeysCronCommand } from 'src/engine/core-modules/jwt/crons/commands/rotate-signing-keys.cron.command';
-import { CronTriggerCronCommand } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/cron/cron-trigger.cron.command';
+import { TriggerCronCommand } from 'src/engine/core-modules/trigger/crons/trigger-cron.command';
 import { PendingWakeUpSweepCronCommand } from 'src/engine/core-modules/pending-wake-up/crons/commands/pending-wake-up-sweep.cron.command';
-import { AgentCronTriggerCronCommand } from 'src/engine/metadata-modules/ai/ai-agent-trigger/crons/agent-cron-trigger.cron.command';
 import { CheckPublicDomainsValidRecordsCronCommand } from 'src/engine/core-modules/public-domain/crons/commands/check-public-domains-valid-records.cron.command';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserSessionCleanupCronCommand } from 'src/engine/core-modules/user-session/crons/commands/user-session-cleanup.cron.command';
@@ -40,11 +39,13 @@ import { MessagingOngoingStaleCronCommand } from 'src/modules/messaging/message-
 import { MessagingRelaunchFailedMessageChannelsCronCommand } from 'src/modules/messaging/message-import-manager/crons/commands/messaging-relaunch-failed-message-channels.cron.command';
 import { WorkflowCleanWorkflowRunsCronCommand } from 'src/modules/workflow/workflow-runner/workflow-run-queue/cron/command/workflow-clean-workflow-runs.cron.command';
 import { WorkflowHandleStaledRunsCronCommand } from 'src/modules/workflow/workflow-runner/workflow-run-queue/cron/command/workflow-handle-staled-runs.cron.command';
-import { WorkflowCronTriggerCronCommand } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/commands/workflow-cron-trigger.cron.command';
 
 const LEGACY_CRON_JOB_NAMES = [
   'ApplicationRecurringChargeCronJob',
   'WorkflowRunEnqueueCronJob',
+  'CronTriggerCronJob',
+  'AgentCronTriggerCronJob',
+  'WorkflowCronTriggerCronJob',
 ];
 
 @Command({
@@ -70,7 +71,6 @@ export class CronRegisterAllCommand extends CommandRunner {
     private readonly emailingOngoingStaleCronCommand: EmailingOngoingStaleCronCommand,
     private readonly reconcileCampaignStatsCronCommand: ReconcileCampaignStatsCronCommand,
 
-    private readonly workflowCronTriggerCronCommand: WorkflowCronTriggerCronCommand,
     private readonly workflowHandleStaledRunsCronCommand: WorkflowHandleStaledRunsCronCommand,
     private readonly workflowCleanWorkflowRunsCronCommand: WorkflowCleanWorkflowRunsCronCommand,
     private readonly pendingWakeUpSweepCronCommand: PendingWakeUpSweepCronCommand,
@@ -78,8 +78,7 @@ export class CronRegisterAllCommand extends CommandRunner {
     private readonly checkCustomDomainValidRecordsCronCommand: CheckCustomDomainValidRecordsCronCommand,
     private readonly checkPublicDomainsValidRecordsCronCommand: CheckPublicDomainsValidRecordsCronCommand,
     private readonly checkEmailingDomainVerificationCronCommand: CheckEmailingDomainVerificationCronCommand,
-    private readonly cronTriggerCronCommand: CronTriggerCronCommand,
-    private readonly agentCronTriggerCronCommand: AgentCronTriggerCronCommand,
+    private readonly triggerCronCommand: TriggerCronCommand,
     private readonly cleanSuspendedWorkspacesCronCommand: CleanSuspendedWorkspacesCronCommand,
     private readonly cleanOnboardingWorkspacesCronCommand: CleanOnboardingWorkspacesCronCommand,
     private readonly trashCleanupCronCommand: TrashCleanupCronCommand,
@@ -176,10 +175,6 @@ export class CronRegisterAllCommand extends CommandRunner {
         command: this.checkEmailingDomainVerificationCronCommand,
       },
       {
-        name: 'WorkflowCronTrigger',
-        command: this.workflowCronTriggerCronCommand,
-      },
-      {
         name: 'WorkflowHandleStaledRuns',
         command: this.workflowHandleStaledRunsCronCommand,
       },
@@ -192,12 +187,8 @@ export class CronRegisterAllCommand extends CommandRunner {
         command: this.pendingWakeUpSweepCronCommand,
       },
       {
-        name: 'CronTrigger',
-        command: this.cronTriggerCronCommand,
-      },
-      {
-        name: 'AgentCronTrigger',
-        command: this.agentCronTriggerCronCommand,
+        name: 'Trigger',
+        command: this.triggerCronCommand,
       },
       {
         name: 'CleanSuspendedWorkspaces',

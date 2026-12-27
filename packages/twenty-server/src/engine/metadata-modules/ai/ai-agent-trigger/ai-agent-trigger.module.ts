@@ -8,7 +8,6 @@ import { RunIdentityModule } from 'src/engine/core-modules/run-identity/run-iden
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AiAgentExecutionModule } from 'src/engine/metadata-modules/ai/ai-agent-execution/ai-agent-execution.module';
-import { AgentCronTriggerCronCommand } from 'src/engine/metadata-modules/ai/ai-agent-trigger/crons/agent-cron-trigger.cron.command';
 import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/run-agent-trigger.job';
 import { AgentTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-runner.service';
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
@@ -32,12 +31,11 @@ import { DatabaseEventTriggerConditionModule } from 'src/engine/workspace-event-
   ],
   providers: [
     provideWorkspaceScopedRepository(AgentEntity),
-    AgentCronTriggerCronCommand,
     AgentTriggerRunnerService,
     AgentTriggerTargetService,
     AgentTriggerThrottlerService,
     RunAgentTriggerJob,
   ],
-  exports: [AgentCronTriggerCronCommand, AgentTriggerTargetService],
+  exports: [AgentTriggerTargetService],
 })
 export class AiAgentTriggerModule {}

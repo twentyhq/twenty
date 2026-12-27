@@ -5,7 +5,7 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { TRIGGER_CRON_PATTERN } from 'src/engine/core-modules/trigger/crons/trigger-cron-pattern.constant';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 
-// Nothing schedules it yet: workers must know the job one release before it replaces the per-target ones
+// One tick a minute for every trigger: it only enqueues a job per workspace that has cron triggers
 @Processor(MessageQueue.cronQueue)
 export class TriggerCronJob {
   constructor(
@@ -15,6 +15,6 @@ export class TriggerCronJob {
   @Process(TriggerCronJob.name)
   @SentryCronMonitor(TriggerCronJob.name, TRIGGER_CRON_PATTERN)
   async handle(): Promise<void> {
-    await this.triggerDispatchWorkspaceService.dispatchDueCronTriggers();
+    await this.triggerDispatchWorkspaceService.enqueueDueCronTriggerDispatches();
   }
 }

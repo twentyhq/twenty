@@ -12,7 +12,6 @@ import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkflowCommonModule } from 'src/modules/workflow/common/workflow-common.module';
-import { WorkflowCronTriggerCronCommand } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/commands/workflow-cron-trigger.cron.command';
 import { WorkflowRecordEventRelationEnricherWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-record-event-relation-enricher.workspace-service';
 import { WorkflowTriggerTargetWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-trigger-target.workspace-service';
 import { WorkflowRunnerModule } from 'src/modules/workflow/workflow-runner/workflow-runner.module';
@@ -36,11 +35,7 @@ import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/wo
     WorkflowTriggerDispatchWorkspaceService,
     WorkflowRecordEventRelationEnricherWorkspaceService,
     WorkflowTriggerTargetWorkspaceService,
-    WorkflowCronTriggerCronCommand,
   ],
-  exports: [
-    WorkflowCronTriggerCronCommand,
-    WorkflowTriggerTargetWorkspaceService,
-  ],
+  exports: [WorkflowTriggerTargetWorkspaceService],
 })
 export class AutomatedTriggerModule {}

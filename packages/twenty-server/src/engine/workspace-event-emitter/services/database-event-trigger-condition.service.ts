@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyString } from '@sniptt/guards';
 import {
   compositeTypeDefinitions,
   type StoredExpressionTree,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
@@ -22,6 +21,7 @@ import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type FindDatabaseEventRelatedRecords } from 'src/engine/workspace-event-emitter/types/find-database-event-related-records.type';
+import { findDatabaseEventWatchedFieldNames } from 'src/engine/workspace-event-emitter/utils/find-database-event-watched-field-names.util';
 import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
 
 @Injectable()
@@ -81,8 +81,7 @@ export class DatabaseEventTriggerConditionService {
     objectMetadata,
     events,
     eventName,
-    watchedFields,
-    condition,
+    watchedFieldMetadataIds,
     conditionTree,
     application,
     agentId,
@@ -91,19 +90,16 @@ export class DatabaseEventTriggerConditionService {
     objectMetadata: FlatObjectMetadata;
     events: TEvent[];
     eventName: string;
-    watchedFields?: string[];
-    condition?: string;
+    watchedFieldMetadataIds?: string[];
     conditionTree?: StoredExpressionTree;
     application: FlatApplication;
     agentId?: string;
   }) {
-    if (!isDefined(conditionTree) && !isNonEmptyString(condition)) {
-      return filterEventsMatchingDatabaseEventTrigger({
-        events,
-        eventName,
-        watchedFields,
-        fields: [],
-      });
+    if (
+      !isNonEmptyArray(watchedFieldMetadataIds) &&
+      !isDefined(conditionTree)
+    ) {
+      return { events };
     }
 
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
@@ -111,6 +107,28 @@ export class DatabaseEventTriggerConditionService {
         'flatObjectMetadataMaps',
         'flatFieldMetadataMaps',
       ]);
+
+    // Events list the fields they changed by name, triggers watch them by id
+    const watchedFields = isNonEmptyArray(watchedFieldMetadataIds)
+      ? findDatabaseEventWatchedFieldNames({
+          watchedFieldMetadataIds,
+          objectMetadataId: objectMetadata.id,
+          flatFieldMetadataMaps,
+        })
+      : [];
+
+    if (!isDefined(watchedFields)) {
+      return { events: [] };
+    }
+
+    if (!isDefined(conditionTree)) {
+      return filterEventsMatchingDatabaseEventTrigger({
+        events,
+        eventName,
+        watchedFields,
+        fields: [],
+      });
+    }
 
     // Related records are read as the trigger's owner, so a condition sees no more than its handler could
     const findRelatedRecords: FindDatabaseEventRelatedRecords = async ({
@@ -201,7 +219,6 @@ export class DatabaseEventTriggerConditionService {
       events,
       eventName,
       watchedFields,
-      condition,
       conditionTree,
       fields: buildValidationRuleFieldDescriptors({
         objectMetadataId: objectMetadata.id,

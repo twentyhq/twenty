@@ -55,6 +55,11 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     dispatchId: string | undefined;
   }) => Promise<void>;
 
+  // Hashed into the spread offset, so it never changes for a trigger that already runs
+  getCronSpreadIdentifier: (
+    trigger: DispatchableCronTrigger<TTarget>,
+  ) => string;
+
   resolveCronDeduplicationKey: (args: {
     workspaceId: string;
     trigger: DispatchableCronTrigger<TTarget>;

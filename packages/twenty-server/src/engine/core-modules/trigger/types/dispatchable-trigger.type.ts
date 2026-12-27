@@ -1,41 +1,37 @@
-import {
-  type AppEventTriggerSettings,
-  type CronTriggerSettings,
-  type DatabaseEventTriggerSettings,
-} from 'twenty-shared/application';
+import { type TriggerSettings } from 'twenty-shared/application';
 
 import { type TriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 
+// A trigger row that can fire: active, with every object and field it names resolved
 type DispatchableTriggerBase<TTarget extends TriggerTarget> = {
-  // Stable across edits: cron spread hashes it
   universalIdentifier: string;
   applicationId: string;
   target: TTarget;
 };
 
+// TODO: workflows keep their step filter until it is converted to a condition tree
+type WorkflowStepFilter = { filter?: TriggerFilterSettings };
+
 export type DispatchableCronTrigger<
   TTarget extends TriggerTarget = TriggerTarget,
 > = DispatchableTriggerBase<TTarget> & {
   type: 'CRON';
-  settings: CronTriggerSettings;
+  settings: TriggerSettings<'CRON'>;
 };
 
 export type DispatchableDatabaseEventTrigger<
   TTarget extends TriggerTarget = TriggerTarget,
 > = DispatchableTriggerBase<TTarget> & {
   type: 'DATABASE_EVENT';
-  settings: DatabaseEventTriggerSettings & { filter?: TriggerFilterSettings };
+  settings: TriggerSettings<'DATABASE_EVENT'> & WorkflowStepFilter;
 };
 
 export type DispatchableAppEventTrigger<
   TTarget extends TriggerTarget = TriggerTarget,
 > = DispatchableTriggerBase<TTarget> & {
   type: 'APP_EVENT';
-  settings: AppEventTriggerSettings & {
-    connectedAccountId?: string;
-    filter?: TriggerFilterSettings;
-  };
+  settings: TriggerSettings<'APP_EVENT'> & WorkflowStepFilter;
 };
 
 export type DispatchableTrigger<

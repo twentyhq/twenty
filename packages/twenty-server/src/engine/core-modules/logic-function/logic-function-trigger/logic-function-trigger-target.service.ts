@@ -16,7 +16,7 @@ import { buildLogicFunctionRecordEventJobData } from 'src/engine/core-modules/lo
 import { buildLogicFunctionTriggerJobIds } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/database-event/utils/build-logic-function-trigger-job-ids';
 import { buildApplicationJobMemoryLimitLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-memory-limit-log-entry.util';
 import { buildApplicationJobThrottledLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-throttled-log-entry.util';
-import { collectLogicFunctionTriggers } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/collect-logic-function-triggers.util';
+import { findDispatchableLogicFunctionTriggers } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/find-dispatchable-logic-function-triggers.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type QueueJobToAdd } from 'src/engine/core-modules/message-queue/drivers/interfaces/message-queue-driver.interface';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -63,12 +63,16 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
 
   findTriggers: LogicFunctionTriggerTargetServiceContract['findTriggers'] =
     async (workspaceId) => {
-      const { flatLogicFunctionMaps } =
+      const { flatTriggerMaps, flatLogicFunctionMaps } =
         await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatTriggerMaps',
           'flatLogicFunctionMaps',
         ]);
 
-      return collectLogicFunctionTriggers(flatLogicFunctionMaps);
+      return findDispatchableLogicFunctionTriggers({
+        flatTriggerMaps,
+        flatLogicFunctionMaps,
+      });
     };
 
   enqueueRecordEventRuns: LogicFunctionTriggerTargetServiceContract['enqueueRecordEventRuns'] =
@@ -117,6 +121,9 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
         );
       }
     };
+
+  getCronSpreadIdentifier: LogicFunctionTriggerTargetServiceContract['getCronSpreadIdentifier'] =
+    (trigger) => trigger.target.logicFunctionUniversalIdentifier;
 
   resolveCronDeduplicationKey: LogicFunctionTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
     async ({ workspaceId, trigger }) =>

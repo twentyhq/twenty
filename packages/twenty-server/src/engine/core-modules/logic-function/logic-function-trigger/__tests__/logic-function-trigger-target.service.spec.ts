@@ -74,6 +74,7 @@ const buildTriggerBase = ({
   target: {
     type: 'LOGIC_FUNCTION' as const,
     logicFunctionId,
+    logicFunctionUniversalIdentifier: `${logicFunctionId}-function-universal-identifier`,
     retryLimit,
   },
 });
@@ -103,7 +104,7 @@ const buildMatch = ({
     {
       ...buildTriggerBase({ logicFunctionId, application, retryLimit }),
       type: 'DATABASE_EVENT',
-      settings: { eventName: 'company.updated' },
+      settings: { objectMetadataId: 'company-id', action: 'updated' },
     };
 
   return { trigger, application, events: buildEvents(eventCount) };
@@ -163,6 +164,7 @@ describe('LogicFunctionTriggerTargetService', () => {
   let messageQueueService: { bulkAdd: jest.Mock };
   let throttler: { throttleOrThrow: jest.Mock };
   let recorder: { record: jest.Mock };
+  let getOrRecompute: jest.Mock;
   let service: LogicFunctionTriggerTargetService;
 
   const getEnqueuedJobIds = () =>
@@ -175,6 +177,7 @@ describe('LogicFunctionTriggerTargetService', () => {
     messageQueueService = { bulkAdd: jest.fn().mockResolvedValue(undefined) };
     throttler = { throttleOrThrow: jest.fn().mockResolvedValue(undefined) };
     recorder = { record: jest.fn() };
+    getOrRecompute = jest.fn();
 
     const cacheStorage = {
       setIfAbsent: jest.fn(async (key: string) => {
@@ -200,7 +203,7 @@ describe('LogicFunctionTriggerTargetService', () => {
         },
         {
           provide: WorkspaceCacheService,
-          useValue: { getOrRecompute: jest.fn() },
+          useValue: { getOrRecompute },
         },
         {
           provide: ApplicationJobEnqueueThrottlerService,
@@ -230,6 +233,57 @@ describe('LogicFunctionTriggerTargetService', () => {
           }),
         ),
       ).toBe(false);
+    });
+  });
+
+  describe('findTriggers', () => {
+    it('should read the trigger rows of the logic functions', async () => {
+      getOrRecompute.mockResolvedValue({
+        flatTriggerMaps: {
+          byUniversalIdentifier: {
+            'trigger-universal-identifier': {
+              universalIdentifier: 'trigger-universal-identifier',
+              applicationId: FIRST_APPLICATION.id,
+              type: 'CRON',
+              settings: { pattern: '0 9 * * 1' },
+              isActive: true,
+              logicFunctionId: 'function-1',
+            },
+          },
+        },
+        flatLogicFunctionMaps: {
+          byUniversalIdentifier: {
+            'function-1-universal-identifier': {
+              id: 'function-1',
+              universalIdentifier: 'function-1-universal-identifier',
+              retryLimit: null,
+              deletedAt: null,
+            },
+          },
+          universalIdentifierById: {
+            'function-1': 'function-1-universal-identifier',
+          },
+        },
+      });
+
+      await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
+        {
+          universalIdentifier: 'trigger-universal-identifier',
+          applicationId: FIRST_APPLICATION.id,
+          target: {
+            type: 'LOGIC_FUNCTION',
+            logicFunctionId: 'function-1',
+            logicFunctionUniversalIdentifier: 'function-1-universal-identifier',
+            retryLimit: null,
+          },
+          type: 'CRON',
+          settings: { pattern: '0 9 * * 1' },
+        },
+      ]);
+      expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
+        'flatTriggerMaps',
+        'flatLogicFunctionMaps',
+      ]);
     });
   });
 
@@ -416,6 +470,12 @@ describe('LogicFunctionTriggerTargetService', () => {
         workspaceId: WORKSPACE_ID,
         firedAt: new Date('2026-11-30T09:00:00.000Z'),
       });
+
+    it('should spread ticks on the identifier of the logic function', () => {
+      expect(service.getCronSpreadIdentifier(buildCronTrigger())).toBe(
+        'function-1-function-universal-identifier',
+      );
+    });
 
     it('should deduplicate ticks per logic function', async () => {
       await expect(
