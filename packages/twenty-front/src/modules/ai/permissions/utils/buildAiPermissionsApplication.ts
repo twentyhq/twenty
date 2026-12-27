@@ -1,42 +1,41 @@
-import { type RoleManifest } from 'twenty-shared/application';
+import { type RolePermissionGrants } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { type LogicFunction } from '@/logic-functions/types/LogicFunction';
 import { getLogicFunctionLabel } from '@/logic-functions/utils/getLogicFunctionLabel';
 import { getMcpServerToolLabel } from '@/mcp-servers/utils/getMcpServerToolLabel';
-import { type CoreAgentApplication } from '@/object-core/agents/types/CoreAgentApplication';
+import { type AiPermissionsApplication } from '@/ai/permissions/types/AiPermissionsApplication';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { getGrantedPermissionFlagCount } from '@/settings/roles/role-permissions/permission-flags/utils/getGrantedPermissionFlagCount';
-import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
+import { getApplicationPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getApplicationPermissionFlags';
 import { type FindManyMcpServersQuery } from '~/generated-metadata/graphql';
 
-export const buildCoreAgentApplication = ({
+export const buildAiPermissionsApplication = ({
   application,
-  role,
+  grants,
   permissionFlags,
   logicFunctions,
   mcpServers,
 }: {
   application: PermissionApplication;
-  role: RoleManifest;
+  grants: RolePermissionGrants;
   permissionFlags: SettingsRolePermissionsSettingPermission[];
   logicFunctions: LogicFunction[];
   mcpServers: FindManyMcpServersQuery['mcpServers'];
-}): CoreAgentApplication => {
-  const permissions = getRolePermissionFlags({
+}): AiPermissionsApplication => {
+  const permissions = getApplicationPermissionFlags({
     permissionFlags,
-    role,
     applicationId: application.id,
-  });
+  }).filter(({ isRelevantForAgents }) => isRelevantForAgents);
 
   return {
     ...application,
-    access: getRoleApplicationAccess({ role, application }),
+    access: getRoleApplicationAccess({ role: grants, application }),
     permissions,
     grantedPermissionCount: getGrantedPermissionFlagCount({
-      role,
+      role: grants,
       permissions,
     }),
     logicFunctions: logicFunctions

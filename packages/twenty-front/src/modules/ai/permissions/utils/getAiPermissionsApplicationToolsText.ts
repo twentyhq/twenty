@@ -1,14 +1,14 @@
 import { plural, t } from '@lingui/core/macro';
 
-import { type CoreAgentApplication } from '@/object-core/agents/types/CoreAgentApplication';
-import { getCoreAgentToolCountText } from '@/object-core/agents/utils/getCoreAgentToolCountText';
+import { type AiPermissionsApplication } from '@/ai/permissions/types/AiPermissionsApplication';
+import { getAiPermissionsToolCountText } from '@/ai/permissions/utils/getAiPermissionsToolCountText';
 
 const NAMED_LOGIC_FUNCTION_COUNT = 2;
 
-export const getCoreAgentApplicationToolsText = ({
+export const getAiPermissionsApplicationToolsText = ({
   logicFunctions,
   mcpServers,
-}: Pick<CoreAgentApplication, 'logicFunctions' | 'mcpServers'>): string => {
+}: Pick<AiPermissionsApplication, 'logicFunctions' | 'mcpServers'>): string => {
   const logicFunctionNames = logicFunctions
     .slice(0, NAMED_LOGIC_FUNCTION_COUNT)
     .map(({ label }) => label)
@@ -26,7 +26,7 @@ export const getCoreAgentApplicationToolsText = ({
 
   const mcpServersText = [
     plural(mcpServers.length, { one: 'MCP server', other: '# MCP servers' }),
-    getCoreAgentToolCountText({ logicFunctions: [], mcpServers }),
+    getAiPermissionsToolCountText({ logicFunctions: [], mcpServers }),
   ].join(', ');
 
   return logicFunctions.length === 0

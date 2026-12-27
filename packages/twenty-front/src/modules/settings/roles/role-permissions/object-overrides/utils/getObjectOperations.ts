@@ -1,4 +1,4 @@
-import { type RoleManifest } from 'twenty-shared/application';
+import { type RoleRecordsPermissionsManifest } from 'twenty-shared/application';
 
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
@@ -10,7 +10,7 @@ export const getObjectOperations = ({
   objectUniversalIdentifier,
   disabledOperations = [],
 }: {
-  role: Pick<RoleManifest, 'recordsPermissions'>;
+  role: { recordsPermissions?: RoleRecordsPermissionsManifest };
   objectUniversalIdentifier?: string;
   disabledOperations?: SettingsRoleObjectPermissionKey[];
 }): SettingsRoleObjectPermissionKey[] => {
@@ -24,7 +24,7 @@ export const getObjectOperations = ({
 
     return (
       !disabledOperations.includes(operation) &&
-      (object?.[grantKey] ?? role.recordsPermissions[grantKey] ?? false)
+      (object?.[grantKey] ?? role.recordsPermissions?.[grantKey] ?? false)
     );
   });
 };

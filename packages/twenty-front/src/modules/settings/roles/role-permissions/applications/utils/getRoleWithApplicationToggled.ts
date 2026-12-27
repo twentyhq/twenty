@@ -1,18 +1,23 @@
-import { type RoleManifest } from 'twenty-shared/application';
+import { type RolePermissionGrants } from 'twenty-shared/application';
 
 import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
 
 // Granting an app means everything it does, including permissions it adds later
-export const getRoleWithApplicationToggled = ({
+export const getRoleWithApplicationToggled = <
+  TRole extends Pick<
+    RolePermissionGrants,
+    'applicationPermissions' | 'canAccessAllApplications'
+  >,
+>({
   role,
   application,
   canAccessApplication,
 }: {
-  role: RoleManifest;
+  role: TRole;
   application: Pick<PermissionApplication, 'universalIdentifier'>;
   canAccessApplication: boolean;
-}): RoleManifest =>
+}): TRole =>
   getRoleWithApplicationAccess({
     role,
     application,

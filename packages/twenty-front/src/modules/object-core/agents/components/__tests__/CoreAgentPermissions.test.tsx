@@ -9,13 +9,12 @@ import { IconLock } from 'twenty-ui/icon';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
-import { CoreAgentToolsSection } from '@/object-core/agents/components/CoreAgentToolsSection';
-import { SidePanelCoreAgentToolsPage } from '@/object-core/agents/components/SidePanelCoreAgentToolsPage';
+import { CoreAgentPermissionsSection } from '@/object-core/agents/components/CoreAgentPermissionsSection';
+import { SidePanelCoreAgentPermissionsPage } from '@/object-core/agents/components/SidePanelCoreAgentPermissionsPage';
 import { coreAgentDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentDraftRoleFamilyState';
 import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentInitialDraftRoleFamilyState';
 import { coreAgentNewRoleIdFamilyState } from '@/object-core/agents/states/coreAgentNewRoleIdFamilyState';
 import { buildCoreAgentNewRole } from '@/object-core/agents/utils/buildCoreAgentNewRole';
-import { SidePanelSubPageRouter } from '@/side-panel/components/SidePanelSubPageRouter';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
@@ -153,7 +152,7 @@ const renderWithAgentRole = ({
     <MetadataWrapper>
       <I18nProvider i18n={i18n}>
         <SidePanelPageComponentInstanceContext.Provider
-          value={{ instanceId: 'agent-tools-page' }}
+          value={{ instanceId: 'agent-permissions-page' }}
         >
           <MemoryRouter>{children}</MemoryRouter>
         </SidePanelPageComponentInstanceContext.Provider>
@@ -164,17 +163,13 @@ const renderWithAgentRole = ({
 
 const renderPage = () =>
   renderWithAgentRole({
-    children: (
-      <SidePanelSubPageRouter>
-        <SidePanelCoreAgentToolsPage />
-      </SidePanelSubPageRouter>
-    ),
+    children: <SidePanelCoreAgentPermissionsPage />,
   });
 
 const getDraftRole = () =>
   jotaiStore.get(coreAgentDraftRoleFamilyState.atomFamily(AGENT_ID));
 
-describe('SidePanelCoreAgentToolsPage', () => {
+describe('SidePanelCoreAgentPermissionsPage', () => {
   beforeAll(() => {
     // jsdom has no PointerEvent, which the switch dispatches on click
     window.PointerEvent ??= MouseEvent as typeof PointerEvent;
@@ -246,7 +241,10 @@ describe('SidePanelCoreAgentToolsPage', () => {
   it('finds an app by the name of one of its tools', async () => {
     renderPage();
 
-    await userEvent.type(screen.getByPlaceholderText('Search tools'), 'issues');
+    await userEvent.type(
+      screen.getByPlaceholderText('Search permissions'),
+      'issues',
+    );
 
     expect(screen.getByText('Linear')).toBeVisible();
     expect(screen.queryByText('LinkedIn')).not.toBeInTheDocument();
@@ -262,11 +260,50 @@ describe('SidePanelCoreAgentToolsPage', () => {
     expect(screen.getAllByText(/Can use/)).toHaveLength(2);
   });
 
-  it('cannot change the apps of an agent that comes from an app', () => {
+  it('goes back from an app to the list of permissions', async () => {
+    renderPage();
+
+    await userEvent.click(screen.getByText('LinkedIn'));
+    await userEvent.click(screen.getByRole('button', { name: 'Go back' }));
+
+    expect(screen.getByRole('switch', { name: /All apps/ })).toBeVisible();
+  });
+
+  it('lets the agent see the records it is allowed to edit', async () => {
+    renderPage();
+
+    await userEvent.type(
+      screen.getByPlaceholderText('Search permissions'),
+      'People',
+    );
+    await userEvent.click(screen.getByRole('switch', { name: 'Edit' }));
+
+    expect(getDraftRole().recordsPermissions.objects).toEqual([
+      expect.objectContaining({
+        canReadAllRecords: true,
+        canUpdateAllRecords: true,
+        canSoftDeleteAllRecords: false,
+        canDestroyAllRecords: false,
+      }),
+    ]);
+
+    await userEvent.click(screen.getByRole('switch', { name: 'See' }));
+
+    expect(getDraftRole().recordsPermissions.objects).toEqual([
+      expect.objectContaining({
+        canReadAllRecords: false,
+        canUpdateAllRecords: false,
+      }),
+    ]);
+  });
+
+  it('cannot change the permissions of an agent that comes from an app', () => {
     mockAgentApplicationId = 'linkedin-id';
     renderPage();
 
-    expect(screen.getByText(/its tools can't be changed here/)).toBeVisible();
+    expect(
+      screen.getByText(/its permissions can't be changed here/),
+    ).toBeVisible();
     expect(screen.getByRole('switch', { name: /All apps/ })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -274,11 +311,11 @@ describe('SidePanelCoreAgentToolsPage', () => {
   });
 });
 
-describe('CoreAgentToolsSection', () => {
+describe('CoreAgentPermissionsSection', () => {
   const renderSection = (roleOverrides: Partial<RoleManifest>) =>
     renderWithAgentRole({
       children: (
-        <CoreAgentToolsSection
+        <CoreAgentPermissionsSection
           agent={{ id: AGENT_ID, roleId: null }}
           isReadOnly={false}
         />

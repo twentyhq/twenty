@@ -1,13 +1,13 @@
 import { t } from '@lingui/core/macro';
 
-import { type CoreAgentApplication } from '@/object-core/agents/types/CoreAgentApplication';
+import { type AiPermissionsApplication } from '@/ai/permissions/types/AiPermissionsApplication';
 
-export const getCoreAgentApplicationPermissionsText = ({
+export const getAiPermissionsApplicationPermissionsText = ({
   access,
   permissions,
   grantedPermissionCount,
 }: Pick<
-  CoreAgentApplication,
+  AiPermissionsApplication,
   'access' | 'permissions' | 'grantedPermissionCount'
 >): string | undefined => {
   const permissionCount = permissions.length;

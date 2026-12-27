@@ -1,6 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import { type ApplicationAccess } from 'twenty-shared/application';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  type ApplicationAccess,
+  type RolePermissionGrants,
+} from 'twenty-shared/application';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import {
   IconBrandTypescript,
   IconLock,
@@ -10,44 +13,43 @@ import {
 import { ListItem } from 'twenty-ui/primitives/navigation';
 import { useTheme } from 'twenty-ui/theme';
 
+import { type AiPermissionsApplication } from '@/ai/permissions/types/AiPermissionsApplication';
 import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
 import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
-import { SidePanelCoreAgentRoleLayout } from '@/object-core/agents/components/SidePanelCoreAgentRoleLayout';
-import { SidePanelCoreAgentToolsReadOnlyBanner } from '@/object-core/agents/components/SidePanelCoreAgentToolsReadOnlyBanner';
-import { useCoreAgentApplications } from '@/object-core/agents/hooks/useCoreAgentApplications';
-import { useCoreAgentSidePanelRole } from '@/object-core/agents/hooks/useCoreAgentSidePanelRole';
-import { coreAgentSidePanelApplicationIdComponentState } from '@/object-core/agents/states/coreAgentSidePanelApplicationIdComponentState';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
 import { getRoleWithApplicationToggled } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationToggled';
 import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
-export const SidePanelCoreAgentApplicationSubPage = () => {
+type AiPermissionsApplicationAccessProps<TGrants extends RolePermissionGrants> =
+  {
+    application: AiPermissionsApplication;
+    grants: TGrants;
+    isReadOnly: boolean;
+    onChange: (grants: TGrants) => void;
+  };
+
+export const AiPermissionsApplicationAccess = <
+  TGrants extends RolePermissionGrants,
+>({
+  application,
+  grants,
+  isReadOnly,
+  onChange,
+}: AiPermissionsApplicationAccessProps<TGrants>) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { agent, role, updateRole, isReadOnly } = useCoreAgentSidePanelRole();
-  const coreAgentSidePanelApplicationId = useAtomComponentStateValue(
-    coreAgentSidePanelApplicationIdComponentState,
-  );
-  const application = useCoreAgentApplications(role).find(
-    ({ id }) => id === coreAgentSidePanelApplicationId,
-  );
-
-  if (!isDefined(role) || !isDefined(application)) {
-    return null;
-  }
 
   const { access, permissions, logicFunctions, mcpServers } = application;
   const applicationName = application.name;
 
   const updateAccess = (accessUpdate: Partial<ApplicationAccess>) =>
-    updateRole((currentRole) =>
+    onChange(
       getRoleWithApplicationAccess({
-        role: currentRole,
+        role: grants,
         application,
         access: accessUpdate,
       }),
@@ -61,9 +63,9 @@ export const SidePanelCoreAgentApplicationSubPage = () => {
       checked: access.canAccessApplication,
       disabled: isReadOnly,
       onChange: (canAccessApplication: boolean) =>
-        updateRole((currentRole) =>
+        onChange(
           getRoleWithApplicationToggled({
-            role: currentRole,
+            role: grants,
             application,
             canAccessApplication,
           }),
@@ -89,7 +91,7 @@ export const SidePanelCoreAgentApplicationSubPage = () => {
       LeftIcon: Icon,
       checked:
         access.canAccessAllPermissionFlags ||
-        (role.permissionFlagUniversalIdentifiers?.includes(
+        (grants.permissionFlagUniversalIdentifiers?.includes(
           universalIdentifier,
         ) ??
           false),
@@ -98,9 +100,9 @@ export const SidePanelCoreAgentApplicationSubPage = () => {
         !access.canAccessApplication ||
         access.canAccessAllPermissionFlags,
       onChange: (isGranted: boolean) =>
-        updateRole((currentRole) =>
+        onChange(
           getRoleWithPermissionFlags({
-            role: currentRole,
+            role: grants,
             changeableUniversalIdentifiers: [universalIdentifier],
             grantedUniversalIdentifiers: isGranted ? [universalIdentifier] : [],
           }),
@@ -133,49 +135,46 @@ export const SidePanelCoreAgentApplicationSubPage = () => {
   ];
 
   return (
-    <SidePanelCoreAgentRoleLayout roleId={agent?.roleId}>
-      <SidePanelList selectableItemIds={switches.map(({ id }) => id)}>
-        <SidePanelCoreAgentToolsReadOnlyBanner />
-        <CommandMenuItemSectionGroup heading={t`Access`} Icon={IconLock}>
-          {switches.map(({ onChange, ...switchProps }) => (
-            <SelectableListItem
-              key={switchProps.id}
-              itemId={switchProps.id}
-              onEnter={() => {
-                if (!switchProps.disabled) {
-                  onChange(!switchProps.checked);
-                }
-              }}
-            >
-              <CommandMenuItemSwitch
-                // oxlint-disable-next-line react/jsx-props-no-spreading
-                {...switchProps}
-                onCheckedChange={onChange}
-              />
-            </SelectableListItem>
-          ))}
-        </CommandMenuItemSectionGroup>
-        {toolGroups.map(({ id, heading, Icon, tools }) => (
-          <CommandMenuItemSectionGroup key={id} heading={heading} Icon={Icon}>
-            {isNonEmptyArray(tools) ? (
-              tools.map((tool) => (
-                <ListItem
-                  key={tool.id}
-                  startIcon={
-                    <ListItemIconContainer>
-                      <Icon size={theme.icon.size.md} />
-                    </ListItemIconContainer>
-                  }
-                >
-                  {tool.label}
-                </ListItem>
-              ))
-            ) : (
-              <ListItem disabled>{t`No tools synced yet`}</ListItem>
-            )}
-          </CommandMenuItemSectionGroup>
+    <SidePanelList selectableItemIds={switches.map(({ id }) => id)}>
+      <CommandMenuItemSectionGroup heading={t`Access`} Icon={IconLock}>
+        {switches.map(({ onChange, ...switchProps }) => (
+          <SelectableListItem
+            key={switchProps.id}
+            itemId={switchProps.id}
+            onEnter={() => {
+              if (!switchProps.disabled) {
+                onChange(!switchProps.checked);
+              }
+            }}
+          >
+            <CommandMenuItemSwitch
+              // oxlint-disable-next-line react/jsx-props-no-spreading
+              {...switchProps}
+              onCheckedChange={onChange}
+            />
+          </SelectableListItem>
         ))}
-      </SidePanelList>
-    </SidePanelCoreAgentRoleLayout>
+      </CommandMenuItemSectionGroup>
+      {toolGroups.map(({ id, heading, Icon, tools }) => (
+        <CommandMenuItemSectionGroup key={id} heading={heading} Icon={Icon}>
+          {isNonEmptyArray(tools) ? (
+            tools.map((tool) => (
+              <ListItem
+                key={tool.id}
+                startIcon={
+                  <ListItemIconContainer>
+                    <Icon size={theme.icon.size.md} />
+                  </ListItemIconContainer>
+                }
+              >
+                {tool.label}
+              </ListItem>
+            ))
+          ) : (
+            <ListItem disabled>{t`No tools synced yet`}</ListItem>
+          )}
+        </CommandMenuItemSectionGroup>
+      ))}
+    </SidePanelList>
   );
 };

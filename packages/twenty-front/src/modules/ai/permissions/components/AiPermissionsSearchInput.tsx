@@ -8,17 +8,17 @@ const StyledSearchContainer = styled.div`
   padding: 0 ${themeCssVariables.spacing[2]};
 `;
 
-type SidePanelCoreAgentSearchInputProps = {
+type AiPermissionsSearchInputProps = {
   value: string;
   placeholder: string;
   onChange: (value: string) => void;
 };
 
-export const SidePanelCoreAgentSearchInput = ({
+export const AiPermissionsSearchInput = ({
   value,
   placeholder,
   onChange,
-}: SidePanelCoreAgentSearchInputProps) => (
+}: AiPermissionsSearchInputProps) => (
   <StyledSearchContainer>
     <DropdownMenuSearchInput
       value={value}
