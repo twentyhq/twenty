@@ -175,6 +175,11 @@ const getDraftRole = () =>
   jotaiStore.get(coreAgentDraftRoleFamilyState.atomFamily(AGENT_ID));
 
 describe('SidePanelCoreAgentToolsPage', () => {
+  beforeAll(() => {
+    // jsdom has no PointerEvent, which the switch dispatches on click
+    window.PointerEvent ??= MouseEvent as typeof PointerEvent;
+  });
+
   beforeEach(() => {
     mockAgentApplicationId = null;
   });
