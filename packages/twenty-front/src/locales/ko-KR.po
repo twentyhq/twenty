@@ -30368,6 +30368,7 @@ msgstr "공유 이메일"
 #. js-lingui-id: YpRmvo
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Shared inbox"
 msgstr "공유 받은 편지함"
 
