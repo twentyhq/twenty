@@ -246,9 +246,10 @@ describe('EditableFilterDropdownButton', () => {
 
     expect(await screen.findByText('Calendar')).toBeVisible();
     await waitFor(() =>
-      expect(screen.getByRole('listbox').style.transform).toMatch(
-        /^translate\(200px/,
-      ),
+      expect(
+        screen.getByRole('dialog', { name: 'Close date filter value' })
+          .parentElement?.style.transform,
+      ).toMatch(/^translate\(200px/),
     );
 
     getBoundingClientRect.mockRestore();

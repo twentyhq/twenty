@@ -12,7 +12,7 @@ import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { normalizeSearchText } from 'twenty-ui/utilities';
 import { useLingui } from '@lingui/react/macro';
 
-type FormRelationFilterValueInputDropdownContentProps = {
+type RelationFilterValueDropdownContentProps = {
   objectNameSingular: string;
   targetObjectLabelPlural: string;
   searchFilter: string;
@@ -27,7 +27,7 @@ type FormRelationFilterValueInputDropdownContentProps = {
   }) => void;
 };
 
-export const FormRelationFilterValueInputDropdownContent = ({
+export const RelationFilterValueDropdownContent = ({
   objectNameSingular,
   targetObjectLabelPlural,
   searchFilter,
@@ -37,7 +37,7 @@ export const FormRelationFilterValueInputDropdownContent = ({
   filteredSelectedRecords,
   loading,
   onSelectChange,
-}: FormRelationFilterValueInputDropdownContentProps) => {
+}: RelationFilterValueDropdownContentProps) => {
   const { t } = useLingui();
   const isMeVisible =
     objectNameSingular === StandardObjectNameSingular.WorkspaceMember &&
@@ -61,6 +61,7 @@ export const FormRelationFilterValueInputDropdownContent = ({
             selected={isCurrentWorkspaceMemberSelected}
             disabled={loading}
             indicator="checkbox"
+            closeOnSelect={false}
             startIcon={<SelectOptionIcon Icon={IconUserCircle} />}
             onSelect={() =>
               onSelectChange({
@@ -82,6 +83,7 @@ export const FormRelationFilterValueInputDropdownContent = ({
             key={item.id}
             selected={item.isSelected}
             indicator="checkbox"
+            closeOnSelect={false}
             disabled={loading}
             onSelect={() =>
               onSelectChange({
