@@ -157,7 +157,7 @@ export class TriggerDispatchWorkspaceService {
     });
   }
 
-  async dispatchDueCronTriggers({
+  async dispatchDueCronTriggersOfActiveWorkspaces({
     targetTypes,
   }: {
     targetTypes?: TriggerTargetType[];
@@ -166,28 +166,14 @@ export class TriggerDispatchWorkspaceService {
       where: { activationStatus: WorkspaceActivationStatus.ACTIVE },
       select: ['id'],
     });
-    const now = new Date();
+    const firedAt = new Date();
 
     for (const { id: workspaceId } of activeWorkspaces) {
       try {
-        await this.runForEachTargetService({
+        await this.dispatchDueCronTriggers({
           workspaceId,
+          firedAt,
           targetTypes,
-          run: async (targetService, triggers) => {
-            for (const { trigger, application } of triggers) {
-              if (trigger.type !== 'CRON') {
-                continue;
-              }
-
-              await this.dispatchCronTriggerIfDue({
-                targetService,
-                trigger,
-                application,
-                workspaceId,
-                now,
-              });
-            }
-          },
         });
       } catch (error) {
         this.logger.error(
@@ -198,6 +184,36 @@ export class TriggerDispatchWorkspaceService {
         });
       }
     }
+  }
+
+  async dispatchDueCronTriggers({
+    workspaceId,
+    firedAt,
+    targetTypes,
+  }: {
+    workspaceId: string;
+    firedAt: Date;
+    targetTypes?: TriggerTargetType[];
+  }): Promise<void> {
+    await this.runForEachTargetService({
+      workspaceId,
+      targetTypes,
+      run: async (targetService, triggers) => {
+        for (const { trigger, application } of triggers) {
+          if (trigger.type !== 'CRON') {
+            continue;
+          }
+
+          await this.dispatchCronTriggerIfDue({
+            targetService,
+            trigger,
+            application,
+            workspaceId,
+            now: firedAt,
+          });
+        }
+      },
+    });
   }
 
   private async dispatchCronTriggerIfDue<TTarget extends TriggerTarget>({

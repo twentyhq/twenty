@@ -15,6 +15,6 @@ export class TriggerCronJob {
   @Process(TriggerCronJob.name)
   @SentryCronMonitor(TriggerCronJob.name, TRIGGER_CRON_PATTERN)
   async handle(): Promise<void> {
-    await this.triggerDispatchWorkspaceService.dispatchDueCronTriggers();
+    await this.triggerDispatchWorkspaceService.dispatchDueCronTriggersOfActiveWorkspaces();
   }
 }

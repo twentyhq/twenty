@@ -15,8 +15,10 @@ export class AgentCronTriggerCronJob {
   @Process(AgentCronTriggerCronJob.name)
   @SentryCronMonitor(AgentCronTriggerCronJob.name, TRIGGER_CRON_PATTERN)
   async handle(): Promise<void> {
-    await this.triggerDispatchWorkspaceService.dispatchDueCronTriggers({
-      targetTypes: ['AGENT'],
-    });
+    await this.triggerDispatchWorkspaceService.dispatchDueCronTriggersOfActiveWorkspaces(
+      {
+        targetTypes: ['AGENT'],
+      },
+    );
   }
 }
