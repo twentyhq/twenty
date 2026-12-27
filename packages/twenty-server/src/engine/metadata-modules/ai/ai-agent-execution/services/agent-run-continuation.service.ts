@@ -22,6 +22,7 @@ import { type AgentRunnerOutcome } from 'src/engine/metadata-modules/ai/ai-agent
 import { type AgentRunnerResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-runner-result.type';
 import { type ContinueAgentRunJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/continue-agent-run-job-data.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
+import { findAgentRunWaker } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/find-agent-run-waker.util';
 import { buildAgentRunContinuationTurnId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-continuation-turn-id.util';
 import { buildAgentRunFailedOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-failed-outcome.util';
 import { canRecoverAgentRunContinuationCompletion } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/can-recover-agent-run-continuation-completion.util';
@@ -464,19 +465,22 @@ export class AgentRunContinuationService {
     const handler = this.callerHandlerRegistry.getHandlerOrThrow(
       suspension.caller.type,
     );
-    const [wakingMessageId] = continuation.queuedMessageIds;
+    const waker = findAgentRunWaker({
+      outcome,
+      queuedMessageIds: continuation.queuedMessageIds,
+    });
 
     let caller = suspension.caller;
     let result: AgentRunnerResult;
 
     try {
-      if (outcome.type === 'MESSAGE_RECEIVED' && isDefined(wakingMessageId)) {
+      if (isDefined(waker)) {
         caller =
-          (await handler.onWokenByMessage?.({
+          (await handler.onWokenByMember?.({
             workspaceId,
             caller,
             threadId,
-            messageId: wakingMessageId,
+            waker,
           })) ?? caller;
       }
 
