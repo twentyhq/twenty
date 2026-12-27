@@ -36,6 +36,7 @@ import {
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { SDK_CLIENT_GENERATOR_FUNCTION_NAME_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/sdk-client-generation-lambda.constant';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
+import { type LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
 import { type SdkClientGenerationService } from 'src/engine/core-modules/sdk-client/sdk-client-generation.service';
@@ -610,6 +611,69 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
           .Configuration?.LastModified,
       ).toBe(installedLambda.Configuration?.LastModified);
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'runs a new bundle LIVE while its install is queued, then serves it from the Lambda',
+    async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const logicFunctionId = await createLogicFunction({
+        sourceHandlerCode: buildVersionedSource(1),
+      });
+      const logicFunctionRepository =
+        getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity);
+      const getInstalledChecksum = async () =>
+        (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
+          .Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG];
+      const setPrebuilt = async () => {
+        await logicFunctionRepository.update(
+          { id: logicFunctionId },
+          { executionMode: LogicFunctionExecutionMode.PREBUILT },
+        );
+        await getAppProviderByClassName<WorkspaceCacheService>(
+          'WorkspaceCacheService',
+        ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+          'flatLogicFunctionMaps',
+        ]);
+      };
+
+      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+        version: 1,
+      });
+      expect(await getInstalledChecksum()).toBe('');
+
+      await setPrebuilt();
+
+      const lambdaDriver =
+        getAppProviderByClassName<LogicFunctionDriverFactory>(
+          'LogicFunctionDriverFactory',
+        ).getCurrentDriver();
+      const executeSpy = jest.spyOn(lambdaDriver, 'execute');
+
+      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+        version: 1,
+      });
+      expect(
+        executeSpy.mock.lastCall?.[0].flatLogicFunction.executionMode,
+      ).toBe(LogicFunctionExecutionMode.LIVE);
+
+      await waitForAllJobsToFinish();
+
+      const { checksum } = await logicFunctionRepository.findOneByOrFail({
+        id: logicFunctionId,
+      });
+
+      expect(await getInstalledChecksum()).toBe(checksum);
+      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+        version: 1,
+      });
+      expect(
+        executeSpy.mock.lastCall?.[0].flatLogicFunction.executionMode,
+      ).toBe(LogicFunctionExecutionMode.PREBUILT);
+
+      executeSpy.mockRestore();
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );

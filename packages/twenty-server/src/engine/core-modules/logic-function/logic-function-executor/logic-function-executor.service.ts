@@ -89,6 +89,15 @@ import { getUserFromAuthContext } from 'src/engine/core-modules/auth/utils/get-u
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { cleanServerUrl } from 'src/utils/clean-server-url';
 import { CustomException } from 'src/utils/custom-exception';
+import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import {
+  WARM_UP_LOGIC_FUNCTION_JOB_NAME,
+  WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
+  type WarmUpLogicFunctionJobData,
+} from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-logic-function.job-constants';
+import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 export class LogicFunctionExecutionException extends CustomException<LogicFunctionExecutionExceptionCode> {
   constructor(
@@ -173,6 +182,8 @@ export class LogicFunctionExecutorService {
     private readonly applicationAccessService: ApplicationAccessService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
+    @InjectMessageQueue(MessageQueue.lambdaManagementQueue)
+    private readonly lambdaManagementQueueService: MessageQueueService,
   ) {}
 
   async executeOrThrow({
@@ -320,6 +331,39 @@ export class LogicFunctionExecutorService {
       secretValues,
       proxiedOutboundHosts,
     });
+  }
+
+  private async enqueuePrebuiltBundleInstall({
+    flatLogicFunction,
+    flatApplication,
+  }: Pick<
+    ExecutionArgs,
+    'flatLogicFunction' | 'flatApplication'
+  >): Promise<void> {
+    const { id, universalIdentifier, checksum, workspaceId } =
+      flatLogicFunction;
+
+    try {
+      await this.lambdaManagementQueueService.add<WarmUpLogicFunctionJobData>(
+        WARM_UP_LOGIC_FUNCTION_JOB_NAME,
+        {
+          workspaceId,
+          applicationId: flatApplication.id,
+          logicFunctionUniversalIdentifier: universalIdentifier,
+        },
+        {
+          ...WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
+          deduplication: { id: `prebuilt-bundle-install:${id}:${checksum}` },
+          workspaceId,
+          applicationUniversalIdentifier: flatApplication.universalIdentifier,
+        },
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to enqueue the prebuilt bundle install of function ${id} in workspace ${workspaceId}: ${error instanceof Error ? error.message : String(error)}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
   }
 
   private async getWarmUpParams({
@@ -526,8 +570,26 @@ export class LogicFunctionExecutorService {
     let resultLogicFunction: LogicFunctionExecuteResult;
 
     try {
-      resultLogicFunction = await driver.execute({
+      const isPrebuiltBundlePending = await driver.isPrebuiltBundlePending({
         flatLogicFunction,
+        flatApplication,
+        isEgressProxyEnabled: isDefined(allowedOutboundHosts),
+      });
+
+      if (isPrebuiltBundlePending) {
+        await this.enqueuePrebuiltBundleInstall({
+          flatLogicFunction,
+          flatApplication,
+        });
+      }
+
+      resultLogicFunction = await driver.execute({
+        flatLogicFunction: isPrebuiltBundlePending
+          ? {
+              ...flatLogicFunction,
+              executionMode: LogicFunctionExecutionMode.LIVE,
+            }
+          : flatLogicFunction,
         flatApplication,
         payload,
         context,

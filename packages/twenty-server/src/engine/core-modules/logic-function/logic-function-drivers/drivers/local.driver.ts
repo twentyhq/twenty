@@ -211,6 +211,10 @@ export class LocalDriver implements LogicFunctionDriver {
 
   async deleteApplicationResources(): Promise<void> {}
 
+  async isPrebuiltBundlePending(): Promise<boolean> {
+    return false;
+  }
+
   async warmUp(): Promise<void> {}
 
   async ensureExecutorUpToDate({

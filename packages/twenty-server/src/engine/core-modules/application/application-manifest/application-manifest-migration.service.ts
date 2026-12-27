@@ -37,6 +37,7 @@ import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { type ApplicationManifestSyncResult } from 'src/engine/core-modules/application/application-manifest/types/application-manifest-sync-result.type';
+import { type LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 @Injectable()
 export class ApplicationManifestMigrationService {
@@ -191,6 +192,7 @@ export class ApplicationManifestMigrationService {
     ownerFlatApplication,
     dryRun = false,
     inferDeletionFromMissingEntities = true,
+    logicFunctionExecutionMode,
     shouldDeferActions,
   }: {
     manifest: Manifest;
@@ -198,6 +200,7 @@ export class ApplicationManifestMigrationService {
     ownerFlatApplication: FlatApplication;
     dryRun?: boolean;
     inferDeletionFromMissingEntities?: boolean;
+    logicFunctionExecutionMode?: LogicFunctionExecutionMode;
     shouldDeferActions?: boolean;
   }): Promise<ApplicationManifestSyncResult> {
     const now = new Date().toISOString();
@@ -230,6 +233,7 @@ export class ApplicationManifestMigrationService {
         ownerFlatApplication,
         fromAllFlatEntityMaps,
         existingAllFlatEntityMaps,
+        logicFunctionExecutionMode,
         now,
       });
 

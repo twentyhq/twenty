@@ -1,3 +1,4 @@
+import { type LogicFunctionExecutionMode } from '@/app/deployment/types/logic-function-execution-mode.type';
 import { assertAppRolesAllowedOnTargetOrThrow } from '@/app/deployment/assert-app-roles-allowed';
 import { createApplyFailure } from '@/app/deployment/create-apply-failure';
 import { fetchAppPlan } from '@/app/deployment/fetch-app-plan';
@@ -36,6 +37,7 @@ export const applyAppBuild = async ({
   appPath,
   context: { target, signal, output, outputMode, options },
   inferDeletionFromMissingEntities,
+  logicFunctionExecutionMode,
   isCreationApproved,
   isDeletionApproved,
   approvalSignal,
@@ -47,6 +49,7 @@ export const applyAppBuild = async ({
   appPath: string;
   context: TargetCommandContext;
   inferDeletionFromMissingEntities: boolean | undefined;
+  logicFunctionExecutionMode: LogicFunctionExecutionMode;
   isCreationApproved: boolean;
   isDeletionApproved: boolean;
   approvalSignal?: AbortSignal;
@@ -123,7 +126,13 @@ export const applyAppBuild = async ({
   };
 
   const preview = () =>
-    fetchAppPlan({ build, inferDeletionFromMissingEntities, target, signal });
+    fetchAppPlan({
+      build,
+      inferDeletionFromMissingEntities,
+      logicFunctionExecutionMode,
+      target,
+      signal,
+    });
 
   const previewOrBootstrap = async () => {
     try {
@@ -231,6 +240,7 @@ export const applyAppBuild = async ({
       syncAppManifest({
         build,
         inferDeletionFromMissingEntities,
+        logicFunctionExecutionMode,
         target,
         signal,
       }),

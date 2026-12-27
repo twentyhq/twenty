@@ -57,11 +57,10 @@ export class LambdaExecutorCodeService {
   ): Record<string, string> {
     return {
       [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
-      ...(flatLogicFunction.executionMode ===
-        LogicFunctionExecutionMode.PREBUILT && {
-        [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]:
-          this.getPrebuiltChecksum(flatLogicFunction),
-      }),
+      [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]:
+        flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
+          ? this.getPrebuiltChecksum(flatLogicFunction)
+          : '',
     };
   }
 
@@ -127,7 +126,7 @@ export class LambdaExecutorCodeService {
   }
 
   // A Lambda on a newer executor, left by a newer pod during a rollout, is used as is.
-  private isExecutorOutdated(
+  isExecutorOutdated(
     lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>,
   ): boolean {
     const deployedVersion = Number(

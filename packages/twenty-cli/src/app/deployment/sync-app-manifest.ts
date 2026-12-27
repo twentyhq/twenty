@@ -3,6 +3,8 @@ import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
 import { isSameUniversalIdentifier } from '@/app/is-same-universal-identifier';
+import { type LogicFunctionExecutionMode } from '@/app/deployment/types/logic-function-execution-mode.type';
+import { withLogicFunctionExecutionMode } from '@/app/deployment/with-logic-function-execution-mode';
 import { parseAppPlan } from '@/app/deployment/parse-app-plan';
 import { type ToolingBuild } from '@/app/types/tooling-result.type';
 import { CliError } from '@/output/cli-error';
@@ -46,36 +48,41 @@ const readAppliedActions = ({
 export const syncAppManifest = async ({
   build,
   inferDeletionFromMissingEntities,
+  logicFunctionExecutionMode,
   target,
   signal,
 }: {
   build: ToolingBuild;
   inferDeletionFromMissingEntities: boolean | undefined;
+  logicFunctionExecutionMode: LogicFunctionExecutionMode;
   target: ResolvedTarget;
   signal: AbortSignal;
 }) => {
   const applicationUniversalIdentifier = build.application.universalIdentifier;
-  const data = await createMetadataClient({
-    target,
-    signal,
-    timeoutMilliseconds: APP_APPLY.SYNC_TIMEOUT_MILLISECONDS,
-  })
-    .mutation({
-      __name: 'SyncApplication',
-      syncApplication: {
-        __args: {
-          manifest: build.manifest,
-          ...(isDefined(inferDeletionFromMissingEntities) && {
-            inferDeletionFromMissingEntities,
-          }),
+  const data = await withLogicFunctionExecutionMode({
+    logicFunctionExecutionMode,
+    sync: (executionModeArgs) =>
+      createMetadataClient({
+        target,
+        signal,
+        timeoutMilliseconds: APP_APPLY.SYNC_TIMEOUT_MILLISECONDS,
+      }).mutation({
+        __name: 'SyncApplication',
+        syncApplication: {
+          __args: {
+            manifest: build.manifest,
+            ...(isDefined(inferDeletionFromMissingEntities) && {
+              inferDeletionFromMissingEntities,
+            }),
+            ...executionModeArgs,
+          },
+          applicationUniversalIdentifier: true,
+          actions: true,
         },
-        applicationUniversalIdentifier: true,
-        actions: true,
-      },
-    })
-    .catch((error: unknown) => {
-      throw withoutResponseContent(error);
-    });
+      }),
+  }).catch((error: unknown) => {
+    throw withoutResponseContent(error);
+  });
   const acknowledgement = data?.syncApplication;
 
   if (

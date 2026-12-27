@@ -32,6 +32,7 @@ export const runAppPlanCommand: CommandRun<TargetCommandContext> = async (
   const actions = await fetchAppPlan({
     build,
     inferDeletionFromMissingEntities,
+    logicFunctionExecutionMode: 'PREBUILT',
     target: context.target,
     signal: context.signal,
   });

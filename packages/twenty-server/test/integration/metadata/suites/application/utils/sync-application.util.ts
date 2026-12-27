@@ -20,12 +20,14 @@ export const syncApplication = async ({
   token,
   dryRun,
   inferDeletionFromMissingEntities,
+  logicFunctionExecutionMode,
 }: {
   manifest: SyncApplicationManifestInput;
   expectToFail?: boolean;
   token?: string;
   dryRun?: boolean;
   inferDeletionFromMissingEntities?: boolean;
+  logicFunctionExecutionMode?: 'LIVE' | 'PREBUILT';
 }): CommonResponseBody<{
   syncApplication: WorkspaceMigration;
 }> => {
@@ -33,6 +35,7 @@ export const syncApplication = async ({
     manifest,
     dryRun,
     inferDeletionFromMissingEntities,
+    logicFunctionExecutionMode,
   });
 
   await waitForDeferredWorkspaceOperationsOrThrow();

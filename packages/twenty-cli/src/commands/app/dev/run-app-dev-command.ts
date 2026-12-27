@@ -195,6 +195,7 @@ export const runAppDevCommand: CommandRun<TargetCommandContext> = async (
           appPath: project.path,
           context: currentContext,
           inferDeletionFromMissingEntities,
+          logicFunctionExecutionMode: 'LIVE',
           isCreationApproved: readBooleanOption(context.options, 'create'),
           isDeletionApproved: readBooleanOption(context.options, 'yes'),
           approvalSignal: controls.revisionSignal,

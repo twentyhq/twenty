@@ -145,6 +145,7 @@ type ServerState = {
   heldSchemaResponse?: ServerResponse;
   pendingDeferredOperationCounts: number[];
   isDeferredOperationQueryUnsupported: boolean;
+  isExecutionModeUnsupported: boolean;
   storedFiles: { fileFolder: string; path: string; sha256: string | null }[];
   isApplicationFilesQueryUnsupported: boolean;
   isApplicationFilesQueryFailing: boolean;
@@ -158,6 +159,7 @@ const state: ServerState = {
   snapshotPath: '',
   pendingDeferredOperationCounts: [],
   isDeferredOperationQueryUnsupported: false,
+  isExecutionModeUnsupported: false,
   storedFiles: [],
   isApplicationFilesQueryUnsupported: false,
   isApplicationFilesQueryFailing: false,
@@ -250,6 +252,21 @@ const server = await startTestServer((request, response) => {
   }
 
   const { arguments: variables } = readGraphqlRequest(request);
+
+  if (
+    state.isExecutionModeUnsupported &&
+    isDefined(variables.logicFunctionExecutionMode)
+  ) {
+    return sendJson(response, 400, {
+      errors: [
+        {
+          message:
+            'Unknown argument "logicFunctionExecutionMode" on field "Mutation.syncApplication".',
+          extensions: { code: 'GRAPHQL_VALIDATION_FAILED' },
+        },
+      ],
+    });
+  }
 
   if (operation === 'preview') {
     return sendJson(
@@ -598,6 +615,7 @@ describe('app apply', () => {
       heldSchemaResponse: undefined,
       pendingDeferredOperationCounts: [],
       isDeferredOperationQueryUnsupported: false,
+      isExecutionModeUnsupported: false,
       storedFiles: [],
       isApplicationFilesQueryUnsupported: false,
       isApplicationFilesQueryFailing: false,
@@ -614,6 +632,21 @@ describe('app apply', () => {
   });
 
   afterAll(() => server.close());
+
+  it('syncs without the execution mode on a server that does not support it', async () => {
+    state.isExecutionModeUnsupported = true;
+
+    const { exitCode } = await runJson();
+    const syncModes = server.requests
+      .filter((request) => ['preview', 'sync'].includes(getOperation(request)))
+      .map(
+        (request) =>
+          readGraphqlRequest(request).arguments.logicFunctionExecutionMode,
+      );
+
+    expect(exitCode).toBe(0);
+    expect(syncModes).toEqual(['PREBUILT', undefined, 'PREBUILT', undefined]);
+  });
 
   it.each([
     { flags: [], inferDeletion: undefined },
@@ -671,6 +704,7 @@ describe('app apply', () => {
       expect(readGraphqlRequest(preview).arguments).toEqual({
         manifest: MANIFEST,
         dryRun: true,
+        logicFunctionExecutionMode: 'PREBUILT',
         ...deletionArgument,
       });
       expect(isDefined(sync) && readGraphqlRequest(sync)).toMatchObject({
@@ -678,6 +712,7 @@ describe('app apply', () => {
       });
       expect(isDefined(sync) && readGraphqlRequest(sync).arguments).toEqual({
         manifest: MANIFEST,
+        logicFunctionExecutionMode: 'PREBUILT',
         ...deletionArgument,
       });
       expect(readGraphqlRequest(uploadTargets).arguments).toMatchObject({

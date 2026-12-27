@@ -171,6 +171,23 @@ export class LambdaDriver implements LogicFunctionDriver {
     });
   }
 
+  async isPrebuiltBundlePending({
+    flatLogicFunction,
+    flatApplication,
+    isEgressProxyEnabled,
+  }: LogicFunctionEnsureExecutorUpToDateParams & {
+    isEgressProxyEnabled: boolean;
+  }): Promise<boolean> {
+    return (
+      isLogicFunctionReadyForPrebuiltInstall(flatLogicFunction) &&
+      (await this.executorManager.isPrebuiltBundlePending({
+        flatLogicFunction,
+        flatApplication,
+        isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
+      }))
+    );
+  }
+
   private isEgressProxied(isEgressProxyEnabled: boolean): boolean {
     return (
       isEgressProxyEnabled &&

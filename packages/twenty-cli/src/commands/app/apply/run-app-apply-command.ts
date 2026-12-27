@@ -49,6 +49,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
         appPath: heldBuild.project.path,
         context,
         inferDeletionFromMissingEntities,
+        logicFunctionExecutionMode: 'PREBUILT',
         isCreationApproved: readBooleanOption(context.options, 'create'),
         isDeletionApproved: readBooleanOption(context.options, 'yes'),
         shouldWaitForDeferredOperations: true,
