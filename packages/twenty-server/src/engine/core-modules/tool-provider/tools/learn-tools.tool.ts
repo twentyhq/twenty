@@ -17,7 +17,7 @@ const learnToolsInputSchema = z.object({
   toolNames: z
     .array(z.string())
     .describe(
-      'Tool names to learn. A name you built from the CRUD grammar is fine: unknown names come back under notFound with the closest matching names. Pass every tool you need to learn in this single array — do not make separate learn_tools calls per tool.',
+      'Pass all needed names together, including names built from the CRUD grammar. Unknown names return suggestions when available.',
     ),
   aspects: z
     .array(learnToolsAspectSchema)
@@ -88,7 +88,7 @@ export const createLearnToolsTool = (
   options?: LearnToolsOptions,
 ) => ({
   description:
-    'Get input schemas for tools, and confirm a tool name exists. Pass all the tool names you need in a single call (toolNames accepts an array) rather than calling learn_tools once per tool. A name you built from the CRUD grammar is safe to pass: unknown names come back under notFound with the closest matching names, so you never need a catalog call just to check a name. A tool that exists but that the current role is not permitted to use comes back under permissionDenied with the permission it needs. When the schemas asked for are too large to return together, the ones left out are listed under deferredToolNames: call learn_tools again for those.',
+    'Confirm tool names and get their input schemas in one call. Check corrected names for notFound entries and request deferredToolNames separately. Never retry or work around permissionDenied.',
   inputSchema: learnToolsInputSchema,
   execute: async (parameters: LearnToolsInput): Promise<LearnToolsResult> => {
     const { aspects } = parameters;
@@ -136,11 +136,14 @@ export const createLearnToolsTool = (
     });
 
     if (returnedToolInfos.length > 0) {
-      const learnedNames = returnedToolInfos.map((toolInfo) => toolInfo.name);
-      const toolNoun = learnedNames.length === 1 ? 'tool' : 'tools';
+      const availableNames = returnedToolInfos.map((toolInfo) => toolInfo.name);
 
+      messageParts.push(`Available: ${availableNames.join(', ')}.`);
+    }
+
+    if (deferredToolNames.length > 0) {
       messageParts.push(
-        `Learned ${learnedNames.length} ${toolNoun}: ${learnedNames.join(', ')}`,
+        `Deferred to fit the response limit. Call learn_tools again for: ${deferredToolNames.join(', ')}.`,
       );
     }
 
@@ -150,12 +153,14 @@ export const createLearnToolsTool = (
           const similarToolNames = suggestions[name];
 
           return similarToolNames?.length
-            ? `${name} (did you mean: ${similarToolNames.join(', ')}?)`
+            ? `${name} (similar names: ${similarToolNames.join(', ')})`
             : name;
         })
         .join('; ');
 
-      messageParts.push(`Could not find: ${notFoundDescription}`);
+      messageParts.push(
+        `No match in this catalog: ${notFoundDescription}. Confirm corrected names with learn_tools.`,
+      );
     }
 
     if (permissionDenied.length > 0) {
@@ -166,26 +171,17 @@ export const createLearnToolsTool = (
         .join('; ');
 
       messageParts.push(
-        `Not permitted for the current role: ${permissionDeniedDescription}. Do not look for another tool that does the same thing: tell the user which permission is missing and what you can still do. ${PERMISSION_GRANT_GUIDANCE}`,
-      );
-    }
-
-    if (deferredToolNames.length > 0) {
-      messageParts.push(
-        `Too large to return together, call learn_tools again for: ${deferredToolNames.join(', ')}`,
+        `Denied for this role: ${permissionDeniedDescription}. Do not retry or bypass this restriction. Tell the user which permission is missing and what you can still do. ${PERMISSION_GRANT_GUIDANCE}.`,
       );
     }
 
     return {
+      message: messageParts.join('\n') || 'No matching tools found.',
       tools: returnedToolInfos,
       notFound,
       ...(permissionDenied.length > 0 && { permissionDenied }),
       ...(deferredToolNames.length > 0 && { deferredToolNames }),
       ...(Object.keys(suggestions).length > 0 && { suggestions }),
-      message:
-        messageParts.length > 0
-          ? `${messageParts.join('. ')}.`
-          : 'No matching tools found.',
     };
   },
 });

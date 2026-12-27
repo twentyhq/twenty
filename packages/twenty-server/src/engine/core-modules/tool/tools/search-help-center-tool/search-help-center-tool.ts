@@ -89,8 +89,8 @@ export class SearchHelpCenterTool implements Tool {
 
       return {
         success: true,
-        message: `Found ${results.length} documentation result${results.length === 1 ? '' : 's'} for "${query}". Name only the menus, buttons, options and steps they show, never from memory. If they do not answer, say you could not confirm it and offer to do the task when your tools can.`,
-        result: results,
+        message: `Found ${results.length} documentation passage${results.length === 1 ? '' : 's'}. Use only menu labels, buttons and steps supported by these passages and say which details you could not verify.`,
+        result: results.map((text, index) => `[${index + 1}] ${text}`),
       };
     } catch (error) {
       const errorDetail = isAxiosError(error)

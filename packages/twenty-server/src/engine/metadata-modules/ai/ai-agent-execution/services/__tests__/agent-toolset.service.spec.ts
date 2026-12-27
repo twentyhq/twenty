@@ -141,7 +141,7 @@ describe('AgentToolsetService assistant toolset', () => {
     );
 
     expect(output).toMatchObject({
-      message: expect.stringContaining('Learned 1 tool: update_one_company'),
+      tools: [{ name: 'update_one_company' }],
     });
   });
 

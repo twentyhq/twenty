@@ -9,6 +9,7 @@ import {
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_DEPTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-depth.constant';
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_ITEMS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-items.constant';
+import { EXTRACT_JSON_PATHS_MAX_ERROR_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-error-length.constant';
 import { EXTRACT_JSON_PATHS_MAX_FILE_BYTES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-file-bytes.constant';
 import { ExtractJsonPathsInputZodSchema } from 'src/engine/core-modules/tool/tools/output-navigation-tool/extract-json-paths-tool.schema';
 import { buildUnresolvedJsonPathsError } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/build-unresolved-json-paths-error.util';
@@ -16,6 +17,7 @@ import {
   extractJsonPath,
   JsonPathError,
 } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/extract-json-path.util';
+import { listItemsWithinLength } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/list-items-within-length.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -140,10 +142,21 @@ export class ExtractJsonPathsTool implements Tool {
       };
     }
 
-    return {
-      success: true,
-      message: `Extracted ${resolvedCount}/${paths.length} path(s)`,
-      result: { results },
-    };
+    let message = `Extracted ${resolvedCount}/${paths.length} ${paths.length === 1 ? 'path' : 'paths'}.`;
+
+    if (unresolvedResults.length > 0) {
+      const listedPaths = listItemsWithinLength({
+        items: unresolvedResults.map(({ path }) => path),
+        separator: ', ',
+        maxLength: EXTRACT_JSON_PATHS_MAX_ERROR_LENGTH,
+      });
+      const omittedCount = unresolvedResults.length - listedPaths.length;
+      const remaining =
+        omittedCount > 0 ? ` (+${omittedCount} more in results)` : '';
+
+      message += ` Unresolved: ${listedPaths.join(', ')}${remaining}. Keep the resolved values. If needed, inspect parent paths with extract_json_paths on the same file and retry only the corrected paths.`;
+    }
+
+    return { success: true, message, result: { results } };
   }
 }
