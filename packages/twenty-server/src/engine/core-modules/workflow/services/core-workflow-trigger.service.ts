@@ -29,7 +29,6 @@ export class CoreWorkflowTriggerService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  // The versions the automated trigger maps are built from, in every workspace
   async findWorkspaceIdsHavingActiveCronTrigger(): Promise<string[]> {
     const workspaces = await this.coreWorkflowVersionRepository
       .createQueryBuilder('workflowVersion')

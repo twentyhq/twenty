@@ -1,3 +1,4 @@
+import assert from 'node:assert';
 import { randomUUID } from 'node:crypto';
 
 import { isDefined } from 'twenty-shared/utils';
@@ -96,9 +97,7 @@ describe('Database event trigger conditions on related records', () => {
       }),
     });
 
-    if (!compilation.isValid) {
-      throw new Error(compilation.errorMessage);
-    }
+    assert(compilation.isValid, `"${condition}" does not compile`);
 
     return getAppProviderByClassName<DatabaseEventTriggerConditionService>(
       'DatabaseEventTriggerConditionService',

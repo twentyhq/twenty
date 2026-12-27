@@ -29,10 +29,8 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     workspaceId: string,
   ) => Promise<DispatchableTrigger<TTarget>[]>;
 
-  // Only for a target whose cron triggers are not all trigger rows yet
-  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows?: () => Promise<
-    string[]
-  >;
+  // None once every cron trigger of the target is a trigger row
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: () => Promise<string[]>;
 
   isApplicationReady?: (application: FlatApplication) => boolean;
 

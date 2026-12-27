@@ -30,6 +30,9 @@ import {
   findTriggerTargetTypesListeningToRecordEvent,
   QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES,
 } from 'src/engine/core-modules/trigger/utils/find-trigger-target-types-listening-to-record-event.util';
+import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
+import { type TriggerTargetType } from 'src/engine/core-modules/trigger/types/trigger-target.type';
+import { findLegacyTriggerTargetTypesListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/find-legacy-trigger-target-types-listening-to-record-event.util';
 import { getRecordEventToMatch } from 'src/engine/core-modules/trigger/utils/get-record-event-to-match.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
@@ -54,6 +57,7 @@ export class EntityEventsToDbListener {
     private readonly timelineActivityRoutingPlanService: TimelineActivityRoutingPlanService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceEventSinkService: WorkspaceEventSinkService,
+    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
   ) {}
 
   @OnDatabaseBatchEvent('*', DatabaseEventAction.CREATED)
@@ -200,21 +204,15 @@ export class EntityEventsToDbListener {
   private async enqueueTriggerDispatchJobIfAnyTriggerListens<
     T extends ObjectRecordEvent,
   >(batchEvent: WorkspaceEventBatch<T>) {
-    const targetTypes = await this.workspaceCacheService
-      .getOrRecompute(batchEvent.workspaceId, ['flatTriggerMaps'])
-      .then(({ flatTriggerMaps }) =>
-        findTriggerTargetTypesListeningToRecordEvent({
-          flatTriggerMaps,
-          recordEvent: getRecordEventToMatch(batchEvent),
-        }),
-      )
-      .catch((error) => {
-        this.logger.error(
-          `Failed to read the triggers of workspace ${batchEvent.workspaceId}, dispatching to every target: ${error}`,
-        );
+    const targetTypes = await this.findTriggerTargetTypesListeningTo(
+      batchEvent,
+    ).catch((error) => {
+      this.logger.error(
+        `Failed to read the triggers of workspace ${batchEvent.workspaceId}, dispatching to every target: ${error}`,
+      );
 
-        return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES;
-      });
+      return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES;
+    });
 
     if (targetTypes.length === 0) {
       return;
@@ -229,5 +227,48 @@ export class EntityEventsToDbListener {
         isWorkspaceJob: true,
       },
     );
+  }
+
+  private async findTriggerTargetTypesListeningTo<T extends ObjectRecordEvent>(
+    batchEvent: WorkspaceEventBatch<T>,
+  ): Promise<TriggerTargetType[]> {
+    const { workspaceId } = batchEvent;
+    const { flatTriggerMaps } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['flatTriggerMaps'],
+    );
+    const targetTypesListeningInTriggerRows =
+      findTriggerTargetTypesListeningToRecordEvent({
+        flatTriggerMaps,
+        recordEvent: getRecordEventToMatch(batchEvent),
+      });
+
+    // TODO: remove in 2.78 with the trigger rows fence
+    const targetTypesReadFromLegacyStores =
+      await this.triggerRowsReadinessService.findTargetTypesWithoutReadyTriggerRows();
+
+    if (targetTypesReadFromLegacyStores.length === 0) {
+      return targetTypesListeningInTriggerRows;
+    }
+
+    const { flatLogicFunctionMaps, flatAgentMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatLogicFunctionMaps',
+        'flatAgentMaps',
+      ]);
+    const targetTypesListeningInLegacyStores =
+      findLegacyTriggerTargetTypesListeningToRecordEvent({
+        flatLogicFunctionMaps,
+        flatAgentMaps,
+        workspaceEventBatch: batchEvent,
+      });
+
+    return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES.filter((targetType) => {
+      if (targetTypesReadFromLegacyStores.includes(targetType)) {
+        return targetTypesListeningInLegacyStores.includes(targetType);
+      }
+
+      return targetTypesListeningInTriggerRows.includes(targetType);
+    });
   }
 }

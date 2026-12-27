@@ -1,9 +1,11 @@
-import { type TriggerSettings } from 'twenty-shared/application';
+import {
+  type DatabaseEventTriggerSettings,
+  type TriggerSettings,
+} from 'twenty-shared/application';
 
 import { type TriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 
-// A trigger row that can fire: active, with every object and field it names resolved
 type DispatchableTriggerBase<TTarget extends TriggerTarget> = {
   universalIdentifier: string;
   applicationId: string;
@@ -12,6 +14,9 @@ type DispatchableTriggerBase<TTarget extends TriggerTarget> = {
 
 // TODO: workflows keep their step filter until it is converted to a condition tree
 type WorkflowStepFilter = { filter?: TriggerFilterSettings };
+
+// TODO: remove in 2.78 with the trigger rows fence. A trigger read from a legacy store keeps the settings stored there
+export type LegacyDatabaseEventTriggerSettings = DatabaseEventTriggerSettings;
 
 export type DispatchableCronTrigger<
   TTarget extends TriggerTarget = TriggerTarget,
@@ -24,7 +29,11 @@ export type DispatchableDatabaseEventTrigger<
   TTarget extends TriggerTarget = TriggerTarget,
 > = DispatchableTriggerBase<TTarget> & {
   type: 'DATABASE_EVENT';
-  settings: TriggerSettings<'DATABASE_EVENT'> & WorkflowStepFilter;
+  settings: (
+    | TriggerSettings<'DATABASE_EVENT'>
+    | LegacyDatabaseEventTriggerSettings
+  ) &
+    WorkflowStepFilter;
 };
 
 export type DispatchableAppEventTrigger<

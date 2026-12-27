@@ -14,6 +14,10 @@ import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-m
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
+import {
+  isLogicFunctionAndAgentTriggersReconcileRecorded,
+  setLogicFunctionAndAgentTriggersReconcileRecorded,
+} from 'test/integration/metadata/suites/trigger/utils/trigger-rows-reconcile-record.util';
 import { type MarkerServer } from 'test/integration/types/marker-server.type';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { startMarkerServer } from 'test/integration/utils/start-marker-server.util';
@@ -47,6 +51,7 @@ describe('logic function triggered by a record event, dispatched from its trigge
   let otherWatchedFieldMetadataId: string;
   let recordId: string;
   let objectNameSingular = OBJECT_NAME_SINGULAR;
+  let wasReconcileRecorded: boolean;
 
   const countExecutions = () =>
     markerServer.hasMarker(executionsUrl)
@@ -88,6 +93,9 @@ describe('logic function triggered by a record event, dispatched from its trigge
   };
 
   beforeAll(async () => {
+    wasReconcileRecorded =
+      await isLogicFunctionAndAgentTriggersReconcileRecorded();
+    await setLogicFunctionAndAgentTriggersReconcileRecorded(true);
     markerServer = await startMarkerServer();
     executionsUrl = markerServer.markerUrl('record-event-executions');
 
@@ -212,6 +220,9 @@ describe('logic function triggered by a record event, dispatched from its trigge
   }, 180000);
 
   afterAll(async () => {
+    await setLogicFunctionAndAgentTriggersReconcileRecorded(
+      wasReconcileRecorded,
+    );
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier: TEST_APP_ID,
     });

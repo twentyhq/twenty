@@ -8,7 +8,7 @@ import { type SlowInstanceCommand } from 'src/engine/core-modules/upgrade/interf
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 // Workers of 2.76 dispatched from the legacy stores and, while 2.76 rolled out, those of 2.75 changed
-// a function or an agent without writing its rows. From 2.77 the rows are what fires
+// a function or an agent without writing its rows. Once this is recorded, the rows are what fires
 @RegisteredInstanceCommand('2.77.0', 1798388197578, { type: 'slow' })
 export class ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand implements SlowInstanceCommand {
   private readonly logger = new Logger(

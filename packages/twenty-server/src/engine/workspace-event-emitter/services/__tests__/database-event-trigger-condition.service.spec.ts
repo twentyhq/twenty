@@ -1,3 +1,5 @@
+import assert from 'node:assert';
+
 import { Test } from '@nestjs/testing';
 
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
@@ -139,9 +141,7 @@ const compileConditionTreeOrThrow = (expression: string) => {
     }),
   });
 
-  if (!compilation.isValid) {
-    throw new Error(compilation.errorMessage);
-  }
+  assert(compilation.isValid, `"${expression}" does not compile`);
 
   return compilation.tree;
 };
@@ -264,6 +264,72 @@ describe('DatabaseEventTriggerConditionService', () => {
         ).toEqual({ events: [] });
       },
     );
+  });
+
+  describe('legacy settings', () => {
+    const NAME_UPDATE: ObjectRecordEvent = {
+      eventId: 'event-3',
+      recordId: 'opportunity-1',
+      properties: {
+        updatedFields: ['name'],
+        before: { companyId: 'big' },
+        after: { companyId: 'big' },
+        diff: {},
+      },
+    };
+    const COMPANY_UPDATE: ObjectRecordEvent = {
+      eventId: 'event-4',
+      recordId: 'opportunity-2',
+      properties: {
+        updatedFields: ['companyId'],
+        before: { companyId: 'small' },
+        after: { companyId: 'big' },
+        diff: {},
+      },
+    };
+    const filterUpdateEvents = async (
+      settings: Parameters<
+        DatabaseEventTriggerConditionService['filterEventsMatchingLegacySettings']
+      >[0]['settings'],
+    ) => {
+      const { service } = await buildService({});
+
+      return service.filterEventsMatchingLegacySettings({
+        settings,
+        workspaceId: 'workspace-id',
+        objectMetadata: OPPORTUNITY,
+        events: [NAME_UPDATE, COMPANY_UPDATE],
+        eventName: 'opportunity.updated',
+        application: { id: 'application-id' } as FlatApplication,
+      });
+    };
+
+    it('keeps the updates of the fields the settings name', async () => {
+      expect(
+        await filterUpdateEvents({ updatedFields: ['companyId'] }),
+      ).toEqual({ events: [COMPANY_UPDATE] });
+    });
+
+    it('evaluates the condition the settings store as text', async () => {
+      expect(
+        await filterUpdateEvents({
+          updatedFields: ['companyId', 'name'],
+          condition: 'company.employees > 100',
+        }),
+      ).toEqual({
+        events: [NAME_UPDATE, COMPANY_UPDATE],
+        conditionErrorMessage: undefined,
+      });
+    });
+
+    it('matches nothing and says why when the stored condition does not compile', async () => {
+      expect(
+        await filterUpdateEvents({ condition: 'unknownField > 100' }),
+      ).toEqual({
+        events: [],
+        conditionErrorMessage: expect.any(String),
+      });
+    });
   });
 
   it.each([

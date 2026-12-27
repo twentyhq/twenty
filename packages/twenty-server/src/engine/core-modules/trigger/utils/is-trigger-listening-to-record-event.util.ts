@@ -1,3 +1,4 @@
+import { isNull } from '@sniptt/guards';
 import {
   type TriggerSettings,
   type TriggerType,
@@ -25,9 +26,13 @@ export const isTriggerListeningToRecordEvent = <
     : action !== 'upserted';
 
   // Null names an object that is gone, which no event carries
+  if (isNull(listenedObjectMetadataId)) {
+    return false;
+  }
+
   return (
     isListeningToAction &&
-    (listenedObjectMetadataId === undefined ||
+    (!isDefined(listenedObjectMetadataId) ||
       listenedObjectMetadataId === objectMetadataId)
   );
 };

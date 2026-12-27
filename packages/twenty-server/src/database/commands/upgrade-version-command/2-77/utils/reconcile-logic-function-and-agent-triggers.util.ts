@@ -57,7 +57,6 @@ export type LegacyTriggersWithoutRow = {
 export type LogicFunctionAndAgentTriggerReconciliationResult = {
   changedTriggerCounts: Record<TriggerChange, number>;
   changedWorkspaceIds: string[];
-  // A legacy trigger without a row no longer fires, so each reason is reported
   legacyTriggersWithoutRow: LegacyTriggersWithoutRow[];
 };
 

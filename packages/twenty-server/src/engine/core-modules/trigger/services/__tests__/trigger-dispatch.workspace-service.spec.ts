@@ -1,4 +1,6 @@
 import { Logger } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { type EventOccurrence } from 'twenty-shared/application';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
@@ -7,12 +9,18 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { In } from 'typeorm';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
+import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
   type DispatchableDatabaseEventTrigger,
   type DispatchableTrigger,
+  type LegacyDatabaseEventTriggerSettings,
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import {
   type AgentTriggerTarget,
@@ -21,13 +29,21 @@ import {
   type WorkflowTriggerTarget,
 } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { computeCronTriggerSpreadOffsetMs } from 'src/engine/core-modules/trigger/utils/compute-cron-trigger-spread-offset-ms.util';
+import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { DatabaseEventTriggerConditionService } from 'src/engine/workspace-event-emitter/services/database-event-trigger-condition.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
+import { WorkflowTriggerTargetWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-trigger-target.workspace-service';
 
 const WORKSPACE_ID = 'workspace-id';
 const OTHER_WORKSPACE_ID = 'other-workspace-id';
 const SUSPENDED_WORKSPACE_ID = 'suspended-workspace-id';
+const LEGACY_LOGIC_FUNCTION_WORKSPACE_ID = 'legacy-logic-function-workspace-id';
+const LEGACY_AGENT_WORKSPACE_ID = 'legacy-agent-workspace-id';
 const APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const OTHER_APPLICATION_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const EVENT_UNIVERSAL_IDENTIFIER = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
@@ -88,6 +104,16 @@ const buildDatabaseEventTrigger = ({
     action: 'created',
     ...settings,
   },
+});
+
+const buildLegacyDatabaseEventTrigger = (
+  settings: LegacyDatabaseEventTriggerSettings,
+): DispatchableDatabaseEventTrigger => ({
+  universalIdentifier: 'legacy-database-event-trigger',
+  applicationId: APPLICATION_ID,
+  target: LOGIC_FUNCTION_TARGET,
+  type: 'DATABASE_EVENT',
+  settings,
 });
 
 const buildCronTrigger = ({
@@ -217,13 +243,14 @@ describe('TriggerDispatchWorkspaceService', () => {
   let getOrRecompute: jest.Mock;
   let filterReadableEvents: jest.Mock;
   let filterMatchingEvents: jest.Mock;
+  let filterEventsMatchingLegacySettings: jest.Mock;
   let shouldDispatch: jest.Mock;
   let captureExceptions: jest.Mock;
   let logWarning: jest.SpyInstance;
   let logError: jest.SpyInstance;
   let service: TriggerDispatchWorkspaceService;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     logWarning = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
     logError = jest.spyOn(Logger.prototype, 'error').mockImplementation();
 
@@ -257,21 +284,53 @@ describe('TriggerDispatchWorkspaceService', () => {
     filterMatchingEvents = jest.fn(
       async ({ events }: { events: ObjectRecordEvent[] }) => ({ events }),
     );
+    filterEventsMatchingLegacySettings = jest.fn(
+      async ({ events }: { events: ObjectRecordEvent[] }) => ({ events }),
+    );
     shouldDispatch = jest.fn().mockResolvedValue(true);
     captureExceptions = jest.fn();
 
-    service = new TriggerDispatchWorkspaceService(
-      { query: queryWorkspaces, find: findWorkspaces } as never,
-      { bulkAdd } as never,
-      { getOrRecompute } as never,
-      { filterReadableEvents } as never,
-      { filterMatchingEvents } as never,
-      { shouldDispatch } as never,
-      { captureExceptions } as never,
-      logicFunctionTargetService as never,
-      agentTargetService as never,
-      workflowTargetService as never,
-    );
+    const module = await Test.createTestingModule({
+      providers: [
+        TriggerDispatchWorkspaceService,
+        {
+          provide: getRepositoryToken(WorkspaceEntity),
+          useValue: { query: queryWorkspaces, find: findWorkspaces },
+        },
+        {
+          provide: getQueueToken(MessageQueue.triggerQueue),
+          useValue: { bulkAdd },
+        },
+        { provide: WorkspaceCacheService, useValue: { getOrRecompute } },
+        {
+          provide: RecordEventPermissionsReadService,
+          useValue: { filterReadableEvents },
+        },
+        {
+          provide: DatabaseEventTriggerConditionService,
+          useValue: {
+            filterMatchingEvents,
+            filterEventsMatchingLegacySettings,
+          },
+        },
+        {
+          provide: CronTriggerDeduplicationService,
+          useValue: { shouldDispatch },
+        },
+        { provide: ExceptionHandlerService, useValue: { captureExceptions } },
+        {
+          provide: LogicFunctionTriggerTargetService,
+          useValue: logicFunctionTargetService,
+        },
+        { provide: AgentTriggerTargetService, useValue: agentTargetService },
+        {
+          provide: WorkflowTriggerTargetWorkspaceService,
+          useValue: workflowTargetService,
+        },
+      ],
+    }).compile();
+
+    service = module.get(TriggerDispatchWorkspaceService);
   });
 
   afterEach(() => {
@@ -541,6 +600,70 @@ describe('TriggerDispatchWorkspaceService', () => {
         conditionTree,
         application: APPLICATION,
         agentId: 'agent-id',
+      });
+    });
+
+    describe('a trigger read from a legacy store', () => {
+      it('should listen to the event its settings name', async () => {
+        const listeningTrigger = buildLegacyDatabaseEventTrigger({
+          eventName: 'person.*',
+        });
+
+        logicFunctionTargetService.findTriggers.mockResolvedValue([
+          listeningTrigger,
+          buildLegacyDatabaseEventTrigger({ eventName: 'company.created' }),
+        ]);
+
+        await dispatchRecordEventBatch();
+
+        expect(
+          logicFunctionTargetService.enqueueRecordEventRuns,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            matches: [
+              {
+                trigger: listeningTrigger,
+                application: APPLICATION,
+                events: [ALICE_EVENT, BOB_EVENT],
+              },
+            ],
+          }),
+        );
+      });
+
+      it('should match the readable events against the updated fields and the condition its settings store', async () => {
+        const settings = {
+          eventName: 'person.created',
+          updatedFields: ['name'],
+          condition: 'name == "Alice"',
+        };
+
+        logicFunctionTargetService.findTriggers.mockResolvedValue([
+          buildLegacyDatabaseEventTrigger(settings),
+        ]);
+        filterEventsMatchingLegacySettings.mockResolvedValue({
+          events: [ALICE_EVENT],
+        });
+
+        await dispatchRecordEventBatch();
+
+        expect(filterEventsMatchingLegacySettings).toHaveBeenCalledWith({
+          settings,
+          workspaceId: WORKSPACE_ID,
+          objectMetadata: OBJECT_METADATA,
+          events: [ALICE_EVENT, BOB_EVENT],
+          eventName: 'person.created',
+          application: APPLICATION,
+          agentId: undefined,
+        });
+        expect(filterMatchingEvents).not.toHaveBeenCalled();
+        expect(
+          logicFunctionTargetService.enqueueRecordEventRuns,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            matches: [expect.objectContaining({ events: [ALICE_EVENT] })],
+          }),
+        );
       });
     });
 
@@ -943,6 +1066,12 @@ describe('TriggerDispatchWorkspaceService', () => {
       workflowTargetService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows.mockResolvedValue(
         [WORKSPACE_ID, OTHER_WORKSPACE_ID],
       );
+      logicFunctionTargetService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows.mockResolvedValue(
+        [LEGACY_LOGIC_FUNCTION_WORKSPACE_ID],
+      );
+      agentTargetService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows.mockResolvedValue(
+        [LEGACY_AGENT_WORKSPACE_ID, OTHER_WORKSPACE_ID],
+      );
       findWorkspaces.mockResolvedValue([
         { id: WORKSPACE_ID },
         { id: OTHER_WORKSPACE_ID },
@@ -953,7 +1082,13 @@ describe('TriggerDispatchWorkspaceService', () => {
       expect(findWorkspaces).toHaveBeenCalledWith({
         select: { id: true },
         where: {
-          id: In([WORKSPACE_ID, SUSPENDED_WORKSPACE_ID, OTHER_WORKSPACE_ID]),
+          id: In([
+            WORKSPACE_ID,
+            SUSPENDED_WORKSPACE_ID,
+            LEGACY_LOGIC_FUNCTION_WORKSPACE_ID,
+            LEGACY_AGENT_WORKSPACE_ID,
+            OTHER_WORKSPACE_ID,
+          ]),
           activationStatus: WorkspaceActivationStatus.ACTIVE,
         },
       });
@@ -1046,7 +1181,7 @@ describe('TriggerDispatchWorkspaceService', () => {
       const cronTrigger = buildCronTrigger();
 
       logicFunctionTargetService.findTriggers.mockResolvedValue([
-        { ...cronTrigger, settings: { pattern: undefined as never } },
+        { ...cronTrigger, settings: { pattern: '' } },
       ]);
 
       await dispatchDueCronTriggers();

@@ -12,6 +12,7 @@ import { LogicFunctionJobRunnerService } from 'src/engine/core-modules/logic-fun
 import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
 import { LogicFunctionTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger.service';
 import { RouteTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/route-trigger.service';
+import { TriggerRowsReadinessModule } from 'src/engine/core-modules/trigger/trigger-rows-readiness.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
@@ -31,6 +32,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     EventLogEmitterModule,
     PermissionsModule,
     RecordShareModule,
+    TriggerRowsReadinessModule,
   ],
   providers: [
     provideWorkspaceScopedRepository(LogicFunctionEntity),

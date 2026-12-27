@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
+import { DataSource } from 'typeorm';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
@@ -16,6 +18,7 @@ import { buildLogicFunctionRecordEventJobData } from 'src/engine/core-modules/lo
 import { buildLogicFunctionTriggerJobIds } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/database-event/utils/build-logic-function-trigger-job-ids';
 import { buildApplicationJobMemoryLimitLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-memory-limit-log-entry.util';
 import { buildApplicationJobThrottledLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-throttled-log-entry.util';
+import { collectLogicFunctionTriggers } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/collect-logic-function-triggers.util';
 import { findDispatchableLogicFunctionTriggers } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/find-dispatchable-logic-function-triggers.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type QueueJobToAdd } from 'src/engine/core-modules/message-queue/drivers/interfaces/message-queue-driver.interface';
@@ -24,6 +27,7 @@ import { MessageQueueException } from 'src/engine/core-modules/message-queue/mes
 import { ApplicationJobEnqueueThrottlerService } from 'src/engine/core-modules/message-queue/services/application-job-enqueue-throttler.service';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { ThrottlerException } from 'src/engine/core-modules/throttler/throttler.exception';
+import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type LogicFunctionTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
@@ -55,6 +59,9 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
     private readonly applicationRepeatedEventRecorderService: ApplicationRepeatedEventRecorderService,
     @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
     private readonly cacheStorage: CacheStorageService,
+    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   // The enqueue throttle is keyed on the registration
@@ -63,6 +70,20 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
 
   findTriggers: LogicFunctionTriggerTargetServiceContract['findTriggers'] =
     async (workspaceId) => {
+      // TODO: remove in 2.78 with the trigger rows fence
+      if (
+        !(await this.triggerRowsReadinessService.areTriggerRowsReady(
+          'LOGIC_FUNCTION',
+        ))
+      ) {
+        const { flatLogicFunctionMaps } =
+          await this.workspaceCacheService.getOrRecompute(workspaceId, [
+            'flatLogicFunctionMaps',
+          ]);
+
+        return collectLogicFunctionTriggers(flatLogicFunctionMaps);
+      }
+
       const { flatTriggerMaps, flatLogicFunctionMaps } =
         await this.workspaceCacheService.getOrRecompute(workspaceId, [
           'flatTriggerMaps',
@@ -73,6 +94,27 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
         flatTriggerMaps,
         flatLogicFunctionMaps,
       });
+    };
+
+  // TODO: remove in 2.78 with the trigger rows fence
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: LogicFunctionTriggerTargetServiceContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
+    async () => {
+      if (
+        await this.triggerRowsReadinessService.areTriggerRowsReady(
+          'LOGIC_FUNCTION',
+        )
+      ) {
+        return [];
+      }
+
+      const workspaces = await this.dataSource.query<{ id: string }[]>(
+        `SELECT DISTINCT "logicFunction"."workspaceId" AS id
+        FROM "core"."logicFunction" "logicFunction"
+        WHERE "logicFunction"."cronTriggerSettings" IS NOT NULL
+          AND "logicFunction"."deletedAt" IS NULL`,
+      );
+
+      return workspaces.map(({ id }) => id);
     };
 
   enqueueRecordEventRuns: LogicFunctionTriggerTargetServiceContract['enqueueRecordEventRuns'] =
