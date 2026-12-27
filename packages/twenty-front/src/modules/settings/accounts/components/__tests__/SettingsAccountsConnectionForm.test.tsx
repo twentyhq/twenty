@@ -8,10 +8,8 @@ import { type AccountType } from 'twenty-shared/constants';
 
 import { SettingsAccountsConnectionForm } from '@/settings/accounts/components/SettingsAccountsConnectionForm';
 import { PASSWORD_MANAGER_IGNORE_ATTRIBUTES } from '@/ui/input/constants/PasswordManagerIgnoreAttributes';
-import {
-  type ConnectionFormData,
-  type ConnectionFormValues,
-} from '@/settings/accounts/hooks/useImapSmtpCaldavConnectionForm';
+import { type ConnectionFormData } from '@/settings/accounts/types/ConnectionFormData';
+import { type ConnectionFormValues } from '@/settings/accounts/types/ConnectionFormValues';
 
 type ConnectionFormWrapperProps = {
   existingProtocols?: AccountType[];
