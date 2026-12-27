@@ -27,8 +27,8 @@ import { AgentTurnStreamService } from 'src/engine/metadata-modules/ai/ai-chat/s
 import { AssistantTurnService } from 'src/engine/metadata-modules/ai/ai-chat/services/assistant-turn.service';
 import { InboxMemberConversationCallerService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-conversation-caller.service';
 import { buildAssistantRunSpec } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-assistant-run-spec.util';
+import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
 import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
-import { createAgentWaitTools } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/create-agent-wait-tools.util';
 import { findAgentRunWait } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/find-agent-run-wait.util';
 import { type InboxTurnOutcome } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-turn-outcome.type';
 import { type InboxStreamClaim } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
@@ -67,6 +67,7 @@ export class StreamInboxJob {
     private readonly assistantTurnService: AssistantTurnService,
     private readonly memberConversationCallerService: InboxMemberConversationCallerService,
     private readonly agentRunnerService: AgentRunnerService,
+    private readonly agentRunPersonaService: AgentRunPersonaService,
     private readonly eventPublisherService: InboxEventPublisherService,
     private readonly turnStreamService: AgentTurnStreamService,
     private readonly metricsService: MetricsService,
@@ -232,6 +233,17 @@ export class StreamInboxJob {
       data.workspaceId,
     );
 
+    const run = {
+      workspaceId: data.workspaceId,
+      caller: this.memberConversationCallerService.buildCaller({
+        threadId: data.threadId,
+        sender,
+      }),
+      spec: buildAssistantRunSpec({
+        title: authorizedConversation.thread.title ?? '',
+        modelId: data.modelId ?? null,
+      }),
+    };
     const { streamed, completion, finish } =
       await this.turnStreamService.streamTurn({
         workspaceId: data.workspaceId,
@@ -251,7 +263,18 @@ export class StreamInboxJob {
             turnId,
             messages: data.messages,
             browsingContext: data.browsingContext,
-            waitTools: createAgentWaitTools(),
+            waitTools: await this.agentRunnerService.createWaitTools({
+              ...run,
+              conversation: { threadId: data.threadId, isCreated: false },
+              persona: await this.agentRunPersonaService.resolveOrThrow(run),
+              executionContext:
+                this.memberConversationCallerService.buildMemberExecutionContext(
+                  {
+                    authContext: authorizedConversation.authContext,
+                    sender,
+                  },
+                ),
+            }),
             modelId: data.modelId,
             abortSignal,
             conversationSizeTokens: data.conversationSizeTokens,
@@ -298,17 +321,7 @@ export class StreamInboxJob {
     ) {
       // from here the run engine continues the conversation, as the member, once the wait is over
       await this.agentRunnerService.settleTurn({
-        input: {
-          workspaceId: data.workspaceId,
-          caller: this.memberConversationCallerService.buildCaller({
-            threadId: data.threadId,
-            sender,
-          }),
-          spec: buildAssistantRunSpec({
-            title: authorizedConversation.thread.title ?? '',
-            modelId: data.modelId ?? null,
-          }),
-        },
+        input: run,
         execution: { result: {}, stopReason: null, isPaused: true },
         wait: completion.wait,
         isAwaitingAnswer: finish.isAwaitingAnswer,

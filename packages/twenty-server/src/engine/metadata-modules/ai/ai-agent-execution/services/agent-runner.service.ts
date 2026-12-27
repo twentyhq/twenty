@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { type ToolSet } from 'ai';
 import { type AgentRunSummary, type ExtendedUIMessage } from 'twenty-shared/ai';
 import { type PendingWakeUpCondition } from 'twenty-shared/pending-wake-up';
 import {
@@ -370,9 +371,7 @@ export class AgentRunnerService {
         ...(canPause ? [AGENT_WAIT_PROMPT] : []),
         ...(isNonEmptyString(spec.instructions) ? [spec.instructions] : []),
       ].join('\n\n'),
-      pausingTools: canPause
-        ? createAgentWaitTools({ delegation: await this.findDelegation(input) })
-        : {},
+      pausingTools: canPause ? await this.createWaitTools(input) : {},
       canAskHumans: canPause && spec.capabilities.canAskHumans,
       responseFormat:
         spec.responseFormat ?? persona.responseFormat ?? undefined,
@@ -507,6 +506,15 @@ export class AgentRunnerService {
     return { summary, outcome, continuationCompletion };
   }
 
+  // also built for a turn the chat starts itself, so it pauses on what a continued turn is offered
+  async createWaitTools(
+    run: Parameters<AgentRunnerService['findDelegation']>[0],
+  ): Promise<ToolSet> {
+    return createAgentWaitTools({
+      delegation: await this.findDelegation(run),
+    });
+  }
+
   private async findDelegation({
     workspaceId,
     conversation,
@@ -525,7 +533,6 @@ export class AgentRunnerService {
   >): Promise<AgentRunDelegation | undefined> {
     if (
       spec.capabilities.canDelegate !== true ||
-      persona.type === 'assistant' ||
       !isDefined(conversation) ||
       !isDefined(caller)
     ) {
