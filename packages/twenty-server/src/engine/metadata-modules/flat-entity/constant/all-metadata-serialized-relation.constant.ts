@@ -64,6 +64,10 @@ export const ALL_METADATA_SERIALIZED_RELATION = {
   connectionProvider: {},
   messagingProvider: {},
   eventMetadata: {},
+  trigger: {
+    objectMetadata: true,
+    fieldMetadata: true,
+  },
   timelineActivityType: {},
   fieldMetadataOption: {},
   relatedRecordPath: {},

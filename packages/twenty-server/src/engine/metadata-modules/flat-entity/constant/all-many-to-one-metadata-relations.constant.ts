@@ -779,6 +779,31 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
     workspace: null,
     application: null,
   },
+  trigger: {
+    workspace: null,
+    application: null,
+    logicFunction: {
+      metadataName: 'logicFunction',
+      foreignKey: 'logicFunctionId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'logicFunctionUniversalIdentifier',
+    },
+    agent: {
+      metadataName: 'agent',
+      foreignKey: 'agentId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'agentUniversalIdentifier',
+    },
+    workflow: {
+      metadataName: 'workflow',
+      foreignKey: 'workflowId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'workflowUniversalIdentifier',
+    },
+  },
   timelineActivityType: {
     workspace: null,
     application: null,

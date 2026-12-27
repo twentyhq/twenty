@@ -13,6 +13,7 @@ exports[`sortMetadataNamesChildrenFirst should return metadata names sorted with
   "viewFilter",
   "pageLayoutFilter",
   "searchFieldMetadata",
+  "trigger",
   "viewSort",
   "agentChatChannelRole",
   "objectPermission",

@@ -14,6 +14,15 @@ type ShouldTransformToUniversalIdentifier<T, P extends keyof T> = [P] extends [
     : true
   : false;
 
+// A list of serialized relations (fieldMetadataIds) is renamed too (fieldMetadataUniversalIdentifiers)
+type IsSerializedRelationList<T> = [NonNullable<T>] extends [never]
+  ? false
+  : [NonNullable<T>] extends [(infer U)[]]
+    ? [U] extends [never]
+      ? false
+      : IsSerializedRelation<U>
+    : false;
+
 export type FormatRecordSerializedRelationProperties<T> = T extends unknown
   ? T extends (infer U)[]
     ? FormatRecordSerializedRelationProperties<U>[]
@@ -33,7 +42,11 @@ export type FormatRecordSerializedRelationProperties<T> = T extends unknown
                 ? P extends string
                   ? `${RemoveSuffix<P, 'Id'>}UniversalIdentifier`
                   : P
-                : P
+                : IsSerializedRelationList<T[P]> extends true
+                  ? P extends string
+                    ? `${RemoveSuffix<P, 'Ids'>}UniversalIdentifiers`
+                    : P
+                  : P
             ]: FormatRecordSerializedRelationProperties<T[P]>;
           }
         : T
