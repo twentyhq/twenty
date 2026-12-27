@@ -6,7 +6,8 @@ import {
   type RoleAccess,
   type TwentyPermissionFlagAccess,
 } from '@/application/roleAccessType';
-import { type PermissionFlagType } from '@/constants/PermissionFlagType';
+import { type TwentyPermissionFlag } from '@/application/twentyPermissionFlagType';
+import { getGrantingPermissionFlagType } from '@/application/utils/getGrantingPermissionFlagType';
 import { SystemPermissionFlag } from '@/constants/SystemPermissionFlag';
 import { TOOL_PERMISSION_FLAGS } from '@/constants/ToolPermissionFlags';
 
@@ -98,14 +99,19 @@ export const isTwentyPermissionFlagGrantedByRoleAccess = ({
   permissionFlag,
 }: {
   roleAccess: TwentyPermissionFlagAccess;
-  permissionFlag: PermissionFlagType;
-}): boolean =>
-  roleAccess.permissionFlagUniversalIdentifiers.includes(
-    SystemPermissionFlag[permissionFlag],
-  ) ||
-  isGrantedByRoleWideSwitch({
-    roleAccess,
-    permissionType: TOOL_PERMISSION_FLAGS.includes(permissionFlag)
-      ? 'tool'
-      : 'settings',
-  });
+  permissionFlag: TwentyPermissionFlag;
+}): boolean => {
+  const permissionFlagType = getGrantingPermissionFlagType(permissionFlag);
+
+  return (
+    roleAccess.permissionFlagUniversalIdentifiers.includes(
+      SystemPermissionFlag[permissionFlagType],
+    ) ||
+    isGrantedByRoleWideSwitch({
+      roleAccess,
+      permissionType: TOOL_PERMISSION_FLAGS.includes(permissionFlagType)
+        ? 'tool'
+        : 'settings',
+    })
+  );
+};
