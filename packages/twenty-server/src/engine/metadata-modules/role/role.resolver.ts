@@ -13,10 +13,12 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { RoleManifestScalarType } from 'src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
@@ -40,7 +42,6 @@ import { ObjectPermissionService } from 'src/engine/metadata-modules/object-perm
 import { fromFlatFieldPermissionToFieldPermissionDto } from 'src/engine/metadata-modules/object-permission/utils/from-flat-field-permission-to-field-permission-dto.util';
 import { fromFlatObjectPermissionToObjectPermissionDto } from 'src/engine/metadata-modules/object-permission/utils/from-flat-object-permission-to-object-permission-dto.util';
 import { RoleApplicationDTO } from 'src/engine/metadata-modules/role-application/dtos/role-application.dto';
-import { UpsertRoleApplicationsInput } from 'src/engine/metadata-modules/role-application/dtos/upsert-role-applications.input';
 import { RoleApplicationService } from 'src/engine/metadata-modules/role-application/role-application.service';
 import { fromFlatRoleApplicationToRoleApplicationDto } from 'src/engine/metadata-modules/role-application/utils/from-flat-role-application-to-role-application-dto.util';
 import { RolePermissionFlagDTO } from 'src/engine/metadata-modules/role-permission-flag/dtos/role-permission-flag.dto';
@@ -216,6 +217,24 @@ export class RoleResolver {
     return role;
   }
 
+  @Mutation(() => RoleDTO)
+  @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
+  async saveRole(
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @Args('role', { type: () => RoleManifestScalarType }) role: RoleManifest,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    actingUserWorkspaceId?: string,
+  ): Promise<RoleDTO> {
+    return this.roleService.saveRole({
+      roleManifest: role,
+      workspaceId: workspace.id,
+      actingRoleIds: await this.getActingRoleIds({
+        workspaceId: workspace.id,
+        actingUserWorkspaceId,
+      }),
+    });
+  }
+
   @Mutation(() => String)
   @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
   async deleteOneRole(
@@ -310,24 +329,6 @@ export class RoleResolver {
     );
   }
 
-  @Mutation(() => [RoleApplicationDTO])
-  @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
-  async upsertRoleApplications(
-    @AuthWorkspace() workspace: WorkspaceEntity,
-    @Args('upsertRoleApplicationsInput')
-    upsertRoleApplicationsInput: UpsertRoleApplicationsInput,
-  ): Promise<RoleApplicationDTO[]> {
-    const flatRoleApplications =
-      await this.roleApplicationService.upsertRoleApplications({
-        workspaceId: workspace.id,
-        input: upsertRoleApplicationsInput,
-      });
-
-    return flatRoleApplications.map(
-      fromFlatRoleApplicationToRoleApplicationDto,
-    );
-  }
-
   @Mutation(() => [FieldPermissionDTO])
   @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
   async upsertFieldPermissions(
@@ -413,6 +414,20 @@ export class RoleResolver {
     return flatRoleApplications.map(
       fromFlatRoleApplicationToRoleApplicationDto,
     );
+  }
+
+  @ResolveField('manifest', () => RoleManifestScalarType, {
+    description: 'The whole role, as saveRole takes it',
+  })
+  @UseGuards(NoPermissionGuard)
+  async getManifest(
+    @Parent() role: RoleDTO,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<RoleManifest> {
+    return this.roleService.getRoleManifest({
+      roleId: role.id,
+      workspaceId: workspace.id,
+    });
   }
 
   // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions

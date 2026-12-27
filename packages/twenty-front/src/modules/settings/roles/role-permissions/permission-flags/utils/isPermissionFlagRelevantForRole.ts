@@ -1,5 +1,5 @@
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleManifest } from 'twenty-shared/application';
 
 // A role open to several kinds of assignees shows every flag
 export const isPermissionFlagRelevantForRole = ({
@@ -11,7 +11,7 @@ export const isPermissionFlagRelevantForRole = ({
     'isRelevantForUsers' | 'isRelevantForAgents' | 'isRelevantForApiKeys'
   >;
   role: Pick<
-    RoleWithPartialMembers,
+    RoleManifest,
     'canBeAssignedToUsers' | 'canBeAssignedToAgents' | 'canBeAssignedToApiKeys'
   >;
 }): boolean => {

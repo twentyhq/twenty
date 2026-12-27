@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { normalizeLegacyCompliantRoleManifest } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey, SettingsPath } from 'twenty-shared/types';
 import {
@@ -124,10 +123,6 @@ export class ApplicationToolsService {
     authContext?: WorkspaceAuthContext;
   }): ApplicationToolSummary {
     const { manifest, universalIdentifier } = detail;
-    const defaultRole = manifest?.roles?.find(
-      (role) =>
-        role.universalIdentifier === detail.defaultRoleUniversalIdentifier,
-    );
 
     return {
       universalIdentifier,
@@ -138,12 +133,7 @@ export class ApplicationToolsService {
       version: detail.latestAvailableVersion,
       isReviewedByTwenty: detail.isListed,
       hasMcpServers,
-      role: isDefined(defaultRole)
-        ? normalizeLegacyCompliantRoleManifest({
-            role: defaultRole,
-            applicationUniversalIdentifier: universalIdentifier,
-          })
-        : undefined,
+      role: detail.defaultRole,
       objects: (detail.objects ?? []).map((object) => ({
         universalIdentifier: object.universalIdentifier,
         labelPlural: object.labelPlural,

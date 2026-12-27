@@ -1,5 +1,6 @@
 import { CronExpressionParser } from 'cron-parser';
 import {
+  AGENT_TRIGGER_CONVERSATION_SCOPES,
   AGENT_TRIGGER_EVENT_NAME_PATTERN,
   AGENT_TRIGGER_LIMITS,
 } from 'twenty-shared/application';
@@ -23,6 +24,9 @@ const agentTriggerBaseShape = {
     .string()
     .max(AGENT_TRIGGER_LIMITS.MAX_INSTRUCTIONS_LENGTH)
     .nullable(),
+  conversation: z
+    .object({ scope: z.enum(AGENT_TRIGGER_CONVERSATION_SCOPES) })
+    .optional(),
 };
 
 export const coreAgentTriggerSchema = z.discriminatedUnion('type', [

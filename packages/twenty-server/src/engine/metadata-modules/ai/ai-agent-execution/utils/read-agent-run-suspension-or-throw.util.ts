@@ -30,7 +30,10 @@ const RUN_SPEC_SCHEMA: z.ZodType<AgentRunSpec> = z.intersection(
     baseSystemPrompt: z.string(),
     instructions: z.string().nullable(),
     responseFormat: agentResponseFormatSchema.optional(),
-    capabilities: z.object({ canAskHumans: z.boolean() }),
+    capabilities: z.object({
+      canAskHumans: z.boolean(),
+      canDelegate: z.boolean().optional(),
+    }),
     toolLoadingStrategy: z.enum(['preload', 'lazy']).optional(),
   }),
   z.union([

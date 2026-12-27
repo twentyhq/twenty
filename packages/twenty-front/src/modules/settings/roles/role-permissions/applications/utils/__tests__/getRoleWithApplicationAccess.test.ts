@@ -12,13 +12,10 @@ const LINKEDIN = {
 
 const ROLE = {
   ...DEFAULT_SETTINGS_DRAFT_ROLE,
-  id: 'role-id',
   canAccessAllApplications: true,
-  roleApplications: [
+  applicationPermissions: [
     {
-      id: 'linkedin-entry-id',
-      roleId: 'role-id',
-      authorizedApplicationId: 'linkedin-id',
+      applicationUniversalIdentifier: 'linkedin',
       canAccessApplication: false,
       canAccessAllPermissionFlags: false,
     },
@@ -32,8 +29,10 @@ describe('getRoleWithApplicationAccess', () => {
         role: ROLE,
         application: LINKEDIN,
         access: { canAccessApplication: true },
-      }).roleApplications,
-    ).toEqual([{ ...ROLE.roleApplications[0], canAccessApplication: true }]);
+      }).applicationPermissions,
+    ).toEqual([
+      { ...ROLE.applicationPermissions[0], canAccessApplication: true },
+    ]);
   });
 
   it('starts a new entry from what the app shows', () => {
@@ -42,10 +41,10 @@ describe('getRoleWithApplicationAccess', () => {
         role: ROLE,
         application: EXA,
         access: { canAccessAllPermissionFlags: false },
-      }).roleApplications[1],
+      }).applicationPermissions?.[1],
     ).toEqual(
       expect.objectContaining({
-        authorizedApplicationId: 'exa-id',
+        applicationUniversalIdentifier: 'exa',
         canAccessApplication: true,
         canAccessAllPermissionFlags: false,
       }),

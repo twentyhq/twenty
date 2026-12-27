@@ -38,10 +38,7 @@ export const CoreAgentToolsSection = ({
     role,
     toolFlagUniversalIdentifiers,
   });
-  const enabledFlags = (role?.permissionFlags ?? []).map(
-    ({ permissionFlagUniversalIdentifier }) =>
-      permissionFlagUniversalIdentifier,
-  );
+  const enabledFlags = role?.permissionFlagUniversalIdentifiers ?? [];
   const canRemoveTool = !isReadOnly && canEditRole;
 
   const removeTool = (toolFlagUniversalIdentifier: string) =>

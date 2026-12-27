@@ -1,3 +1,4 @@
+import { type RoleManifest } from 'twenty-shared/application';
 import { render, screen } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 
@@ -31,7 +32,7 @@ const renderGuard = ({
 }: {
   surface: WorkspaceSurfaceContextValue['type'];
   roleIds: string[];
-  draftRole?: RoleWithPartialMembers;
+  draftRole?: RoleManifest;
   persistedRole?: RoleWithPartialMembers;
   draftScopeId?: string;
 }) => {
@@ -77,7 +78,10 @@ describe('SettingsRoleRouteGuard', () => {
       renderGuard({
         surface,
         roleIds: [],
-        draftRole: { ...mockedRoles[0], id: 'role-1' },
+        draftRole: {
+          ...mockedRoles[0].manifest,
+          universalIdentifier: 'role-1',
+        },
       });
 
       expect(screen.getByTestId('role-page')).toBeInTheDocument();
@@ -86,13 +90,11 @@ describe('SettingsRoleRouteGuard', () => {
   );
 
   it('does not use a stale draft to reopen a previously persisted role', () => {
-    const role = { ...mockedRoles[0], id: 'role-1' };
-
     renderGuard({
       surface: 'main',
       roleIds: [],
-      draftRole: role,
-      persistedRole: role,
+      draftRole: { ...mockedRoles[0].manifest, universalIdentifier: 'role-1' },
+      persistedRole: { ...mockedRoles[0], id: 'role-1' },
     });
 
     expect(screen.getByTestId('route-unavailable')).toBeInTheDocument();
@@ -102,7 +104,7 @@ describe('SettingsRoleRouteGuard', () => {
     renderGuard({
       surface: 'side-panel',
       roleIds: [],
-      draftRole: { ...mockedRoles[0], id: 'role-1' },
+      draftRole: { ...mockedRoles[0].manifest, universalIdentifier: 'role-1' },
       draftScopeId: 'another-flow',
     });
 
