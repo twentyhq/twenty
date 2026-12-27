@@ -414,6 +414,7 @@ import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/data
 import { AddPermissionFlagPresentationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798190160643-add-permission-flag-presentation';
 import { AddTriggerTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798380788565-add-trigger-table';
 import { BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798383016947-backfill-logic-function-and-agent-triggers';
+import { BackfillWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798393261550-backfill-workflow-triggers';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -830,4 +831,5 @@ export const INSTANCE_COMMANDS = [
   AddPermissionFlagPresentationFastInstanceCommand,
   AddTriggerTableFastInstanceCommand,
   BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand,
+  BackfillWorkflowTriggersSlowInstanceCommand,
 ];

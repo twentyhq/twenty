@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { readFile } from 'fs/promises';
@@ -138,6 +138,7 @@ import {
 import { TimelineActivitySeederService } from 'src/engine/workspace-manager/dev-seeder/data/services/timeline-activity-seeder.service';
 import { prefillFrontComponentCommandMenuItems } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-front-component-command-menu-items.util';
 import { prefillWorkflowCommandMenuItems } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflow-command-menu-items.util';
+import { prefillWorkflowTriggers } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflow-triggers.util';
 import { prefillWorkflows } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflows.util';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -343,6 +344,8 @@ const getRecordSeedsBatches = ({
 
 @Injectable()
 export class DevSeederDataService {
+  private readonly logger = new Logger(DevSeederDataService.name);
+
   constructor(
     @InjectDataSource()
     private readonly coreDataSource: DataSource,
@@ -426,6 +429,20 @@ export class DevSeederDataService {
       flatEntityMapsCacheService: this.flatEntityMapsCacheService,
       workspaceMigrationValidateBuildAndRunService:
         this.workspaceMigrationValidateBuildAndRunService,
+    });
+
+    await this.flatEntityMapsCacheService.invalidateFlatEntityMaps({
+      workspaceId,
+      flatMapsKeys: ['flatWorkflowMaps', 'flatWorkflowVersionMaps'],
+    });
+
+    await prefillWorkflowTriggers({
+      workspaceId,
+      applicationService: this.applicationService,
+      flatEntityMapsCacheService: this.flatEntityMapsCacheService,
+      workspaceMigrationValidateBuildAndRunService:
+        this.workspaceMigrationValidateBuildAndRunService,
+      logger: this.logger,
     });
 
     await prefillFrontComponentCommandMenuItems({
