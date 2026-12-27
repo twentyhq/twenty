@@ -231,17 +231,39 @@ describe('DatabaseEventTriggerConditionService', () => {
       ).toEqual({ events: [companyUpdate], conditionErrorMessage: undefined });
     });
 
-    it.each([
+    const UNRESOLVED_WATCHED_FIELDS = [
       ['a field that is gone', 'deleted-field-id'],
       ['a field of another object', EMPLOYEES_FIELD.id],
-    ])('matches nothing when it watches %s', async (_, fieldMetadataId) => {
-      expect(
-        await filterUpdateEvents(
-          [COMPANY_FIELD.id, fieldMetadataId],
-          [buildUpdateEvent(['companyId'])],
-        ),
-      ).toEqual({ events: [] });
-    });
+    ];
+
+    it.each(UNRESOLVED_WATCHED_FIELDS)(
+      'keeps watching the other fields when it also watches %s',
+      async (_, fieldMetadataId) => {
+        const companyUpdate = buildUpdateEvent(['companyId']);
+
+        expect(
+          await filterUpdateEvents(
+            [COMPANY_FIELD.id, fieldMetadataId],
+            [companyUpdate, buildUpdateEvent(['name'])],
+          ),
+        ).toEqual({
+          events: [companyUpdate],
+          conditionErrorMessage: undefined,
+        });
+      },
+    );
+
+    it.each(UNRESOLVED_WATCHED_FIELDS)(
+      'matches nothing when it only watches %s',
+      async (_, fieldMetadataId) => {
+        expect(
+          await filterUpdateEvents(
+            [fieldMetadataId],
+            [buildUpdateEvent(['companyId'])],
+          ),
+        ).toEqual({ events: [] });
+      },
+    );
   });
 
   it.each([
