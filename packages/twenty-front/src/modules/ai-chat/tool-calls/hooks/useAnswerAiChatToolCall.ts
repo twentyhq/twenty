@@ -81,7 +81,6 @@ export const useAnswerAiChatToolCall = () => {
           variables: { input: { threadId, toolCallId, response } },
         });
 
-        // what waited on the answer goes on by itself, and a reply it streams is picked up like any other
         store.set(
           replyStatusAtom,
           endAiChatReplyStatus('awaiting-first-chunk'),

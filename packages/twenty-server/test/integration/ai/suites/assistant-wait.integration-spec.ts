@@ -126,7 +126,9 @@ const findWaitCallStatus = async (threadId: string) => {
   return part?.status;
 };
 
-const readToolResults = ({ prompt }: LanguageModelV4CallOptions) =>
+const readToolResults = ({
+  prompt,
+}: Pick<LanguageModelV4CallOptions, 'prompt'>) =>
   prompt.flatMap((message) =>
     message.role === 'tool'
       ? message.content.filter((part) => part.type === 'tool-result')

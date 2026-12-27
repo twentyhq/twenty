@@ -87,7 +87,9 @@ describe('useAnswerAiChatToolCall', () => {
   });
 
   it('answers the tool call and shows the answer in it right away', async () => {
-    mutate.mockResolvedValue({ data: { answerToolCall: true } });
+    mutate.mockResolvedValue({
+      data: { answerToolCall: { __typename: 'AnswerToolCallResult' } },
+    });
 
     expect(await answer()).toBe(true);
     expect(mutate).toHaveBeenCalledWith(

@@ -48,7 +48,7 @@ export const approveApplicationInboxApprovalCard = async ({
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
         query:
-          'mutation Answer($input: AnswerToolCallInput!) { answerToolCall(input: $input) }',
+          'mutation Answer($input: AnswerToolCallInput!) { answerToolCall(input: $input) { streamId } }',
         variables: {
           input: { threadId, toolCallId, response: { decision: 'approve' } },
         },

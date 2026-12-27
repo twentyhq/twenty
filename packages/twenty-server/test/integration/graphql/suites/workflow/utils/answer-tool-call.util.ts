@@ -8,6 +8,6 @@ export const answerToolCall = async ({
   response: Record<string, unknown>;
 }) =>
   workflowGraphqlRequest(
-    'mutation Answer($input: AnswerToolCallInput!) { answerToolCall(input: $input) }',
+    'mutation Answer($input: AnswerToolCallInput!) { answerToolCall(input: $input) { streamId } }',
     { input: { ...toolCall, response } },
   );

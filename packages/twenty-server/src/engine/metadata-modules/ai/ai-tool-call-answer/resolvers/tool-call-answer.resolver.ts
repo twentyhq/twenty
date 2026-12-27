@@ -18,6 +18,7 @@ import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
+import { AnswerToolCallResultDTO } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/dtos/answer-tool-call-result.dto';
 import { AnswerToolCallInput } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/dtos/answer-tool-call.input';
 import { ToolCallAnswerService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
@@ -53,7 +54,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 export class ToolCallAnswerResolver {
   constructor(private readonly toolCallAnswerService: ToolCallAnswerService) {}
 
-  @Mutation(() => Boolean)
+  @Mutation(() => AnswerToolCallResultDTO)
   @UseGuards(CustomPermissionGuard)
   async answerToolCall(
     @Args('input')
@@ -61,7 +62,7 @@ export class ToolCallAnswerResolver {
     @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
-  ): Promise<boolean> {
+  ): Promise<AnswerToolCallResultDTO> {
     await this.toolCallAnswerService.answer({
       threadId,
       toolCallId,
@@ -71,6 +72,6 @@ export class ToolCallAnswerResolver {
       workspace,
     });
 
-    return true;
+    return { streamId: null };
   }
 }
