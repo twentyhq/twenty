@@ -27,56 +27,58 @@ const baseTurn = {
 
 describe('mapAgentTurnsToAgentRun', () => {
   it('reads the input, the last reply and the tools the agent used', () => {
-    const run = mapAgentTurnsToAgentRun([{
-      ...baseTurn,
-      messages: [
-        {
-          role: 'assistant',
-          agentId: 'agent-id',
-          createdAt: '2026-10-05T10:00:02.000Z',
-          parts: [
-            {
-              orderIndex: 0,
-              type: 'text',
-              textContent: 'Looking the company up.',
-              toolName: null,
-            },
-          ],
-        },
-        {
-          role: 'assistant',
-          agentId: 'agent-id',
-          createdAt: '2026-10-05T10:00:05.000Z',
-          parts: [
-            {
-              orderIndex: 1,
-              type: 'text',
-              textContent: 'Qualified, tier A.',
-              toolName: null,
-            },
-            {
-              orderIndex: 0,
-              type: 'tool-find_companies',
-              textContent: null,
-              toolName: 'find_companies',
-            },
-          ],
-        },
-        {
-          role: 'user',
-          agentId: null,
-          createdAt: '2026-10-05T10:00:00.000Z',
-          parts: [
-            {
-              orderIndex: 0,
-              type: 'text',
-              textContent: 'New signup: Priya Nair',
-              toolName: null,
-            },
-          ],
-        },
-      ],
-    }]);
+    const run = mapAgentTurnsToAgentRun([
+      {
+        ...baseTurn,
+        messages: [
+          {
+            role: 'assistant',
+            agentId: 'agent-id',
+            createdAt: '2026-10-05T10:00:02.000Z',
+            parts: [
+              {
+                orderIndex: 0,
+                type: 'text',
+                textContent: 'Looking the company up.',
+                toolName: null,
+              },
+            ],
+          },
+          {
+            role: 'assistant',
+            agentId: 'agent-id',
+            createdAt: '2026-10-05T10:00:05.000Z',
+            parts: [
+              {
+                orderIndex: 1,
+                type: 'text',
+                textContent: 'Qualified, tier A.',
+                toolName: null,
+              },
+              {
+                orderIndex: 0,
+                type: 'tool-find_companies',
+                textContent: null,
+                toolName: 'find_companies',
+              },
+            ],
+          },
+          {
+            role: 'user',
+            agentId: null,
+            createdAt: '2026-10-05T10:00:00.000Z',
+            parts: [
+              {
+                orderIndex: 0,
+                type: 'text',
+                textContent: 'New signup: Priya Nair',
+                toolName: null,
+              },
+            ],
+          },
+        ],
+      },
+    ]);
 
     expect(run).toMatchObject({
       threadTitle: 'Lead qualification',
@@ -94,83 +96,94 @@ describe('mapAgentTurnsToAgentRun', () => {
   });
 
   it('reads dates the ORM returns as Date objects and leaves a blank model empty', () => {
-    const run = mapAgentTurnsToAgentRun([{
-      ...baseTurn,
-      modelId: '',
-      messages: [
-        {
-          role: 'assistant',
-          agentId: 'agent-id',
-          createdAt: new Date('2026-10-05T10:00:05.000Z'),
-          parts: [
-            {
-              orderIndex: 0,
-              type: 'text',
-              textContent: 'Done.',
-              toolName: null,
-            },
-          ],
-        },
-        {
-          role: 'user',
-          agentId: null,
-          createdAt: new Date('2026-10-05T10:00:00.000Z'),
-          parts: [
-            { orderIndex: 0, type: 'text', textContent: 'Go.', toolName: null },
-          ],
-        },
-      ],
-    }]);
+    const run = mapAgentTurnsToAgentRun([
+      {
+        ...baseTurn,
+        modelId: '',
+        messages: [
+          {
+            role: 'assistant',
+            agentId: 'agent-id',
+            createdAt: new Date('2026-10-05T10:00:05.000Z'),
+            parts: [
+              {
+                orderIndex: 0,
+                type: 'text',
+                textContent: 'Done.',
+                toolName: null,
+              },
+            ],
+          },
+          {
+            role: 'user',
+            agentId: null,
+            createdAt: new Date('2026-10-05T10:00:00.000Z'),
+            parts: [
+              {
+                orderIndex: 0,
+                type: 'text',
+                textContent: 'Go.',
+                toolName: null,
+              },
+            ],
+          },
+        ],
+      },
+    ]);
 
     expect(run).toMatchObject({ input: 'Go.', reply: 'Done.', modelId: null });
   });
 
   it('treats replies a caller handed over as input, not as the agent output', () => {
-    const run = mapAgentTurnsToAgentRun([{
-      ...baseTurn,
-      status: AgentTurnStatus.FAILED,
-      messages: [
-        {
-          role: 'user',
-          agentId: null,
-          createdAt: '2026-10-05T10:00:00.000Z',
-          parts: [
-            {
-              orderIndex: 0,
-              type: 'text',
-              textContent: 'Who?',
-              toolName: null,
-            },
-          ],
-        },
-        {
-          role: 'assistant',
-          agentId: null,
-          createdAt: '2026-10-05T10:00:01.000Z',
-          parts: [
-            {
-              orderIndex: 0,
-              type: 'text',
-              textContent: 'Acme.',
-              toolName: null,
-            },
-          ],
-        },
-      ],
-    }]);
+    const run = mapAgentTurnsToAgentRun([
+      {
+        ...baseTurn,
+        status: AgentTurnStatus.FAILED,
+        messages: [
+          {
+            role: 'user',
+            agentId: null,
+            createdAt: '2026-10-05T10:00:00.000Z',
+            parts: [
+              {
+                orderIndex: 0,
+                type: 'text',
+                textContent: 'Who?',
+                toolName: null,
+              },
+            ],
+          },
+          {
+            role: 'assistant',
+            agentId: null,
+            createdAt: '2026-10-05T10:00:01.000Z',
+            parts: [
+              {
+                orderIndex: 0,
+                type: 'text',
+                textContent: 'Acme.',
+                toolName: null,
+              },
+            ],
+          },
+        ],
+      },
+    ]);
 
     expect(run).toMatchObject({ input: 'Who?\n\nAcme.', reply: null });
   });
 
   it('leaves usage empty on a turn recorded before usage was counted', () => {
-    const run = mapAgentTurnsToAgentRun([{
-      ...baseTurn,
-      inputTokens: null,
-      outputTokens: null,
-      inputCredits: null,
-      outputCredits: null,
-      messages: [],
-    }]);
+    const run = mapAgentTurnsToAgentRun([
+      {
+        ...baseTurn,
+        inputTokens: null,
+        outputTokens: null,
+        inputCredits: null,
+        outputCredits: null,
+        messages: [],
+      },
+    ]);
 
     expect(run).toMatchObject({
       inputTokens: null,
@@ -182,15 +195,17 @@ describe('mapAgentTurnsToAgentRun', () => {
   });
 
   it('exposes the error of a failed turn', () => {
-    const run = mapAgentTurnsToAgentRun([{
-      ...baseTurn,
-      status: AgentTurnStatus.FAILED,
-      error: {
-        code: 'STREAM_INTERRUPTED',
-        message: 'The response was interrupted.',
+    const run = mapAgentTurnsToAgentRun([
+      {
+        ...baseTurn,
+        status: AgentTurnStatus.FAILED,
+        error: {
+          code: 'STREAM_INTERRUPTED',
+          message: 'The response was interrupted.',
+        },
+        messages: [],
       },
-      messages: [],
-    }]);
+    ]);
 
     expect(run.errorMessage).toBe('The response was interrupted.');
   });

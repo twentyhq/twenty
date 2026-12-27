@@ -61,7 +61,6 @@ describe('agent run statistics', () => {
       daysAgo: 30,
     });
 
-    // one run that paused twice: started 3 days ago, went on 2 days ago and failed today
     const pausedRunId = await insertTurn({
       agentId,
       status: AgentTurnStatus.COMPLETED,
@@ -81,7 +80,6 @@ describe('agent run statistics', () => {
       runId: pausedRunId,
     });
 
-    // the turn that continues a run started before the window is left with its run
     const oldRunId = await insertTurn({
       agentId,
       status: AgentTurnStatus.COMPLETED,
@@ -152,7 +150,6 @@ describe('agent run statistics', () => {
       failedRunCount: 0,
       otherRunCount: 0,
     });
-    // the paused run counts once, on the day it started, with the status it ended on
     expect(insights.dailyRunCounts.at(-4)).toEqual({
       completedRunCount: 0,
       failedRunCount: 1,

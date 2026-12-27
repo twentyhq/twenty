@@ -369,21 +369,32 @@ describe('agent runs that wait (integration)', () => {
 
       expect(body.errors).toBeUndefined();
 
-      const { agentRuns, agentRunInsights, agentRunSummaries } = body.data;
-      const today = agentRunInsights.dailyRunCounts.at(-1);
+      const {
+        agentRuns,
+        agentRunInsights,
+        agentRunSummaries,
+      }: {
+        agentRuns: { id: string; status: string; inputTokens: number }[];
+        agentRunInsights: {
+          runCount: number;
+          dailyRunCounts: {
+            completedRunCount: number;
+            otherRunCount: number;
+          }[];
+        };
+        agentRunSummaries: { agentId: string; runCountLast14Days: number }[];
+      } = body.data;
+      const { dailyRunCounts } = agentRunInsights;
+      const today = dailyRunCounts[dailyRunCounts.length - 1];
 
       return {
-        runs: agentRuns as {
-          id: string;
-          status: string;
-          inputTokens: number;
-        }[],
-        runCount: agentRunInsights.runCount as number,
-        completedRunCountToday: today.completedRunCount as number,
-        otherRunCountToday: today.otherRunCount as number,
-        summaryRunCount: agentRunSummaries.find(
-          (summary: { agentId: string }) => summary.agentId === agentId,
-        ).runCountLast14Days as number,
+        runs: agentRuns,
+        runCount: agentRunInsights.runCount,
+        completedRunCountToday: today?.completedRunCount ?? 0,
+        otherRunCountToday: today?.otherRunCount ?? 0,
+        summaryRunCount:
+          agentRunSummaries.find((summary) => summary.agentId === agentId)
+            ?.runCountLast14Days ?? 0,
       };
     };
 
