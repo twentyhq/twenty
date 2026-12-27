@@ -5688,7 +5688,7 @@ msgstr "Tải về tệp"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Download files and attachments"
-msgstr ""
+msgstr "Tải xuống tệp và tệp đính kèm"
 
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -6422,7 +6422,7 @@ msgstr "Xuất CSV"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Export data to CSV files"
-msgstr ""
+msgstr "Xuất dữ liệu sang tệp CSV"
 
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -7833,7 +7833,7 @@ msgstr "Nhập CSV"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Import data from CSV files"
-msgstr ""
+msgstr "Nhập dữ liệu từ tệp CSV"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9625,7 +9625,7 @@ msgstr "Địa điểm"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Log in with another method when single sign-on is required"
-msgstr ""
+msgstr "Đăng nhập bằng phương thức khác khi yêu cầu đăng nhập một lần"
 
 #. js-lingui-id: V5AXjr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
@@ -18534,7 +18534,7 @@ msgstr "Tải lên tệp"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Upload files and attachments"
-msgstr ""
+msgstr "Tải lên tệp và tệp đính kèm"
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts

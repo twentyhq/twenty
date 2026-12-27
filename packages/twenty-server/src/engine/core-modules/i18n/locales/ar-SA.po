@@ -5688,7 +5688,7 @@ msgstr "تنزيل الملفات"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Download files and attachments"
-msgstr ""
+msgstr "تنزيل الملفات والمرفقات"
 
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -6422,7 +6422,7 @@ msgstr "تصدير CSV"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Export data to CSV files"
-msgstr ""
+msgstr "تصدير البيانات إلى ملفات CSV"
 
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -7833,7 +7833,7 @@ msgstr "استيراد CSV"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Import data from CSV files"
-msgstr ""
+msgstr "استيراد البيانات من ملفات CSV"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9625,7 +9625,7 @@ msgstr "الموقع"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Log in with another method when single sign-on is required"
-msgstr ""
+msgstr "سجّل الدخول باستخدام طريقة أخرى عند طلب تسجيل الدخول الموحّد"
 
 #. js-lingui-id: V5AXjr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
@@ -18534,7 +18534,7 @@ msgstr "رفع الملفات"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Upload files and attachments"
-msgstr ""
+msgstr "رفع الملفات والمرفقات"
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts

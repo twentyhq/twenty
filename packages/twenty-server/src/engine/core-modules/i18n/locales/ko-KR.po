@@ -5688,7 +5688,7 @@ msgstr "파일 다운로드"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Download files and attachments"
-msgstr ""
+msgstr "파일 및 첨부파일 다운로드"
 
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -6422,7 +6422,7 @@ msgstr "CSV 내보내기"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Export data to CSV files"
-msgstr ""
+msgstr "데이터를 CSV 파일로 내보내기"
 
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -7833,7 +7833,7 @@ msgstr "CSV 가져오기"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Import data from CSV files"
-msgstr ""
+msgstr "CSV 파일에서 데이터 가져오기"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9625,7 +9625,7 @@ msgstr "위치"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Log in with another method when single sign-on is required"
-msgstr ""
+msgstr "싱글 사인온이 필요한 경우 다른 방법으로 로그인"
 
 #. js-lingui-id: V5AXjr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
@@ -18534,7 +18534,7 @@ msgstr "파일 업로드"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Upload files and attachments"
-msgstr ""
+msgstr "파일 및 첨부파일 업로드"
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
