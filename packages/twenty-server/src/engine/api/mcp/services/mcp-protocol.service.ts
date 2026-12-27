@@ -122,7 +122,7 @@ export class McpProtocolService {
     workspaceId: string;
     userId?: string;
     apiKey?: FlatApiKey;
-    application?: FlatApplication;
+    application?: Pick<FlatApplication, 'id'>;
   }): Promise<ActorMetadata> {
     const context = isDefined(application)
       ? { applicationId: application.id }
