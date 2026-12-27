@@ -36,6 +36,11 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
     private readonly cacheStorage: CacheStorageService,
   ) {}
 
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows = (): Promise<
+    string[]
+  > =>
+    this.coreWorkflowTriggerService.findWorkspaceIdsHavingActiveCronTrigger();
+
   // An application has no version until its install completes
   isApplicationReady: WorkflowTriggerTargetContract['isApplicationReady'] = (
     application,

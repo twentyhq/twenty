@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import {
   type ObjectRecordCreateEvent,
@@ -39,6 +39,8 @@ import { TimelineActivityRoutingPlanService } from 'src/modules/timeline/service
 
 @Injectable()
 export class EntityEventsToDbListener {
+  private readonly logger = new Logger(EntityEventsToDbListener.name);
+
   constructor(
     @InjectMessageQueue(MessageQueue.entityEventsToDbQueue)
     private readonly entityEventsToDbQueueService: MessageQueueService,
@@ -206,7 +208,13 @@ export class EntityEventsToDbListener {
           recordEvent: getRecordEventToMatch(batchEvent),
         }),
       )
-      .catch(() => QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES);
+      .catch((error) => {
+        this.logger.error(
+          `Failed to read the triggers of workspace ${batchEvent.workspaceId}, dispatching to every target: ${error}`,
+        );
+
+        return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES;
+      });
 
     if (targetTypes.length === 0) {
       return;

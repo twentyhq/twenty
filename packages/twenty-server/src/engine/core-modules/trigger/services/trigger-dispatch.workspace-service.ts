@@ -7,7 +7,7 @@ import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { isValidCronTriggerSpreadMs } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
@@ -221,30 +221,37 @@ export class TriggerDispatchWorkspaceService {
     });
   }
 
-  // TODO: only trigger rows once workflows have theirs
   private async findActiveWorkspaceIdsHavingCronTriggers(): Promise<string[]> {
-    const workspaces: { id: string }[] = await this.workspaceRepository.query(
-      `SELECT workspace.id
-      FROM "core"."workspace" workspace
-      WHERE workspace."activationStatus" = $1
-        AND (
-          EXISTS (
-            SELECT 1 FROM "core"."trigger" "trigger"
-            WHERE "trigger"."workspaceId" = workspace.id
-              AND "trigger".type = 'CRON'
-              AND "trigger"."isActive"
-          )
-          OR EXISTS (
-            SELECT 1 FROM "core"."workflowVersion" "workflowVersion"
-            WHERE "workflowVersion"."workspaceId" = workspace.id
-              AND "workflowVersion".status = 'ACTIVE'
-              AND "workflowVersion".triggers -> 0 ->> 'type' = 'CRON'
-          )
-        )`,
-      [WorkspaceActivationStatus.ACTIVE],
-    );
+    const [workspacesHavingCronTriggerRows, otherWorkspaceIds] =
+      await Promise.all([
+        this.workspaceRepository.query<{ id: string }[]>(
+          `SELECT DISTINCT "trigger"."workspaceId" AS id
+          FROM "core"."trigger" "trigger"
+          WHERE "trigger".type = 'CRON' AND "trigger"."isActive"`,
+        ),
+        this.workflowTriggerTargetWorkspaceService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+      ]);
 
-    return workspaces.map(({ id }) => id);
+    const workspaceIds = [
+      ...new Set([
+        ...workspacesHavingCronTriggerRows.map(({ id }) => id),
+        ...otherWorkspaceIds,
+      ]),
+    ];
+
+    if (workspaceIds.length === 0) {
+      return [];
+    }
+
+    const activeWorkspaces = await this.workspaceRepository.find({
+      select: { id: true },
+      where: {
+        id: In(workspaceIds),
+        activationStatus: WorkspaceActivationStatus.ACTIVE,
+      },
+    });
+
+    return activeWorkspaces.map(({ id }) => id);
   }
 
   private async dispatchCronTriggerIfDue<TTarget extends TriggerTarget>({

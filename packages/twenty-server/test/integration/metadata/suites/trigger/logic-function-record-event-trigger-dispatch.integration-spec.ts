@@ -44,6 +44,7 @@ describe('logic function triggered by a record event, dispatched from its trigge
   let executionsUrl: string;
   let objectMetadataId: string;
   let watchedFieldMetadataId: string;
+  let otherWatchedFieldMetadataId: string;
   let recordId: string;
   let objectNameSingular = OBJECT_NAME_SINGULAR;
 
@@ -121,6 +122,21 @@ describe('logic function triggered by a record event, dispatched from its trigge
 
     watchedFieldMetadataId = createOneField.id;
 
+    const {
+      data: { createOneField: createOtherField },
+    } = await createOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        objectMetadataId,
+        name: 'priority',
+        label: 'Priority',
+        type: FieldMetadataType.TEXT,
+        isLabelSyncedWithName: false,
+      },
+    });
+
+    otherWatchedFieldMetadataId = createOtherField.id;
+
     await setupApplicationForSync({
       applicationUniversalIdentifier: TEST_APP_ID,
       name: 'Test Application',
@@ -172,7 +188,7 @@ describe('logic function triggered by a record event, dispatched from its trigge
               timeoutSeconds: 10,
               databaseEventTriggerSettings: {
                 eventName: `${OBJECT_NAME_SINGULAR}.updated`,
-                updatedFields: ['status'],
+                updatedFields: ['status', 'priority'],
               },
             },
           ],
@@ -213,12 +229,15 @@ describe('logic function triggered by a record event, dispatched from its trigge
     await markerServer.close();
   }, 120000);
 
-  it('runs the logic function on an update of the watched field only', async () => {
+  it('runs the logic function on an update of a watched field only', async () => {
     expect(await findTriggerRow()).toEqual({
       settings: {
         objectMetadataId,
         action: 'updated',
-        watchedFieldMetadataIds: [watchedFieldMetadataId],
+        watchedFieldMetadataIds: [
+          watchedFieldMetadataId,
+          otherWatchedFieldMetadataId,
+        ],
       },
       isActive: true,
     });
@@ -275,7 +294,27 @@ describe('logic function triggered by a record event, dispatched from its trigge
     expect(countExecutions()).toBe(4);
   });
 
-  it('stops running it, without failing writes, once the watched field is deleted', async () => {
+  it('keeps running it on the watched field that is left once another is deleted', async () => {
+    await updateOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        idToUpdate: otherWatchedFieldMetadataId,
+        updatePayload: { isActive: false },
+      },
+    });
+    await deleteOneFieldMetadata({
+      expectToFail: false,
+      input: { idToDelete: otherWatchedFieldMetadataId },
+    });
+
+    await updateRecord({ name: 'Gadget without a priority' });
+    expect(countExecutions()).toBe(4);
+
+    await updateRecord({ state: 'done' });
+    expect(countExecutions()).toBe(5);
+  });
+
+  it('stops running it, without failing writes, once no watched field is left', async () => {
     await updateOneFieldMetadata({
       expectToFail: false,
       input: {
@@ -290,6 +329,6 @@ describe('logic function triggered by a record event, dispatched from its trigge
 
     await updateRecord({ name: 'Gadget without a state' });
 
-    expect(countExecutions()).toBe(4);
+    expect(countExecutions()).toBe(5);
   });
 });

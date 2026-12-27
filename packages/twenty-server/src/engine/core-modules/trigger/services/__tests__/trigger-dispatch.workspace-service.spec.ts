@@ -4,6 +4,7 @@ import { type EventOccurrence } from 'twenty-shared/application';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { StepLogicalOperator, ViewFilterOperand } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
+import { In } from 'typeorm';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
@@ -26,6 +27,7 @@ import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigge
 
 const WORKSPACE_ID = 'workspace-id';
 const OTHER_WORKSPACE_ID = 'other-workspace-id';
+const SUSPENDED_WORKSPACE_ID = 'suspended-workspace-id';
 const APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const OTHER_APPLICATION_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const EVENT_UNIVERSAL_IDENTIFIER = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
@@ -197,6 +199,9 @@ const buildTargetService = (type: TriggerTarget['type']) => ({
   getCronSpreadIdentifier: jest.fn(
     (trigger: DispatchableCronTrigger) => trigger.universalIdentifier,
   ),
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: jest
+    .fn()
+    .mockResolvedValue([]),
   enqueueCronRun: jest.fn().mockResolvedValue(undefined),
   isListeningToAppEventEmitter: jest.fn().mockReturnValue(true),
   enqueueAppEventRuns: jest.fn().mockResolvedValue(undefined),
@@ -207,6 +212,7 @@ describe('TriggerDispatchWorkspaceService', () => {
   let agentTargetService: ReturnType<typeof buildTargetService>;
   let workflowTargetService: ReturnType<typeof buildTargetService>;
   let queryWorkspaces: jest.Mock;
+  let findWorkspaces: jest.Mock;
   let bulkAdd: jest.Mock;
   let getOrRecompute: jest.Mock;
   let filterReadableEvents: jest.Mock;
@@ -226,6 +232,9 @@ describe('TriggerDispatchWorkspaceService', () => {
     workflowTargetService = buildTargetService('WORKFLOW');
 
     queryWorkspaces = jest.fn().mockResolvedValue([{ id: WORKSPACE_ID }]);
+    findWorkspaces = jest.fn(async ({ where: { id } }) =>
+      (id.value as string[]).map((workspaceId) => ({ id: workspaceId })),
+    );
     bulkAdd = jest.fn().mockResolvedValue(undefined);
     getOrRecompute = jest.fn().mockResolvedValue({
       flatApplicationMaps: {
@@ -252,7 +261,7 @@ describe('TriggerDispatchWorkspaceService', () => {
     captureExceptions = jest.fn();
 
     service = new TriggerDispatchWorkspaceService(
-      { query: queryWorkspaces } as never,
+      { query: queryWorkspaces, find: findWorkspaces } as never,
       { bulkAdd } as never,
       { getOrRecompute } as never,
       { filterReadableEvents } as never,
@@ -929,14 +938,25 @@ describe('TriggerDispatchWorkspaceService', () => {
     it('should enqueue one job per active workspace that has cron triggers, without reading any trigger', async () => {
       queryWorkspaces.mockResolvedValue([
         { id: WORKSPACE_ID },
+        { id: SUSPENDED_WORKSPACE_ID },
+      ]);
+      workflowTargetService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows.mockResolvedValue(
+        [WORKSPACE_ID, OTHER_WORKSPACE_ID],
+      );
+      findWorkspaces.mockResolvedValue([
+        { id: WORKSPACE_ID },
         { id: OTHER_WORKSPACE_ID },
       ]);
 
       await service.enqueueDueCronTriggerDispatches({ targetTypes: ['AGENT'] });
 
-      expect(queryWorkspaces).toHaveBeenCalledWith(expect.any(String), [
-        WorkspaceActivationStatus.ACTIVE,
-      ]);
+      expect(findWorkspaces).toHaveBeenCalledWith({
+        select: { id: true },
+        where: {
+          id: In([WORKSPACE_ID, SUSPENDED_WORKSPACE_ID, OTHER_WORKSPACE_ID]),
+          activationStatus: WorkspaceActivationStatus.ACTIVE,
+        },
+      });
       expect(bulkAdd).toHaveBeenCalledWith(
         'DispatchWorkspaceCronTriggersJob',
         [WORKSPACE_ID, OTHER_WORKSPACE_ID].map((workspaceId) => ({
