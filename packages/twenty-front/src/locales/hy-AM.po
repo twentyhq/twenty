@@ -29564,6 +29564,7 @@ msgid "Send message"
 msgstr "Ուղարկել հաղորդագրություն"
 
 #. js-lingui-id: NpEm3p
+#: src/modules/ai-chat/composer/components/AiChatQueuedMessageList.tsx
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignForm.tsx
 msgid "Send now"
 msgstr "Ուղարկել հիմա"
