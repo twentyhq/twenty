@@ -187,6 +187,8 @@ describe('agent runs that hand work to another agent (integration)', () => {
           ({ status }: { status: string }) => status,
         ),
       ).toEqual(['completed', 'completed']);
+      // the wait is kept until the continued turn is settled, after its row is completed
+      expect(await findWaitsOnRuns()).toEqual([]);
     });
 
     const [researcherTurn, ...otherResearcherTurns] =
@@ -196,7 +198,6 @@ describe('agent runs that hand work to another agent (integration)', () => {
     expect(otherResearcherTurns).toEqual([]);
     expect(researcherTurn.status).toBe('completed');
     expect(researcherTurn.threadId).not.toBe(delegatingTurn.threadId);
-    expect(await findWaitsOnRuns()).toEqual([]);
 
     const turnInputs = startTurn.mock.calls.map(([input]) => input);
     const researcherInput = turnInputs.find(
@@ -260,9 +261,8 @@ describe('agent runs that hand work to another agent (integration)', () => {
           .slice(turnCountBefore)
           .map(({ status }: { status: string }) => status),
       ).toEqual(['completed', 'completed']);
+      expect(await findWaitsOnRuns()).toEqual([]);
     });
-
-    expect(await findWaitsOnRuns()).toEqual([]);
 
     const delegatingInputs = startTurn.mock.calls
       .map(([input]) => input)
