@@ -1,13 +1,14 @@
-import { isObject, isString } from '@sniptt/guards';
+import { isBoolean, isNumber, isObject, isString } from '@sniptt/guards';
 import { type EventOccurrence } from 'twenty-shared/application';
 import { EXPRESSION_EVENT_VARIABLE_NAME } from 'twenty-shared/constants';
-import { type ObjectRecordEvent } from 'twenty-shared/database-events';
+import { type ObjectRecordBaseEvent } from 'twenty-shared/database-events';
 import {
   type ExpressionFieldDescriptor,
   FieldMetadataType,
   RelationType,
   type StepFilter,
   type StepFilterGroup,
+  type StepFilterWithPotentiallyDeprecatedOperand,
   StepLogicalOperator,
   ViewFilterOperand,
 } from 'twenty-shared/types';
@@ -20,6 +21,7 @@ import {
   convertStepFiltersToExpressionNode,
   STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND,
   type StepFilterConversionEvent,
+  type StepFilterConversionMode,
 } from 'twenty-shared/workflow';
 
 import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
@@ -128,6 +130,8 @@ const TEXT_VALUES = [
   '["cm"]',
   '[]',
   '2026-09-20',
+  '[5, "cm"]',
+  '[true, null, {"a":1}, ["Zed"]]',
 ];
 const TEXT_LEFT_VALUES = [
   'Acme',
@@ -136,6 +140,8 @@ const TEXT_LEFT_VALUES = [
   '',
   null,
   '2026-09-20T00:00:00.000Z',
+  'Suite 5',
+  'true or null',
 ];
 const NUMBER_VALUES = ['', '0', '120', '120.5', '-3', 'abc', ' 12 ', '1e2'];
 const DATE_VALUES = [
@@ -205,7 +211,16 @@ const DATE_TIME_LEFT_VALUES = [
   '2026-08-31T23:59:59.999Z',
   null,
 ];
-const LIST_VALUES = ['VIP', '["VIP","X"]', '["X","Y"]', '[]', '', 'EU'];
+const LIST_VALUES = [
+  'VIP',
+  '["VIP","X"]',
+  '["X","Y"]',
+  '[]',
+  '',
+  'EU',
+  '[5, "EU"]',
+  '[null, true]',
+];
 const LIST_LEFT_VALUES = [['VIP', 'EU'], ['EU'], ['X'], [], null];
 
 const SUBJECTS: Subject[] = [
@@ -357,7 +372,7 @@ const SUBJECTS: Subject[] = [
     path: 'amount.currencyCode',
     subFieldName: 'currencyCode',
     leftValues: ['USD', 'EUR', '', null],
-    values: ['USD', 'US', '["USD","GBP"]', '["GBP"]', '[]', ''],
+    values: ['USD', 'US', '["USD","GBP"]', '["GBP"]', '[]', '', '["USD", 5]'],
   },
   {
     type: 'ACTOR',
@@ -380,6 +395,81 @@ const SUBJECTS: Subject[] = [
     leftValues: ['member-1', 'member-2', null],
     values: ['member-1', 'other', ''],
   },
+  {
+    type: 'number',
+    path: 'employees',
+    leftValues: [120, 0, -3, null],
+    values: NUMBER_VALUES,
+  },
+  {
+    type: 'boolean',
+    path: 'isActive',
+    leftValues: [true, false, null],
+    values: ['true', 'false', '', 'abc'],
+  },
+  {
+    type: 'array',
+    path: 'aliases',
+    leftValues: LIST_LEFT_VALUES,
+    values: LIST_VALUES,
+  },
+  {
+    type: 'FULL_NAME',
+    path: 'fullName.lastName',
+    subFieldName: 'lastName',
+    leftValues: ['Lovelace', '', null],
+    values: ['', 'Love', 'Lovelace'],
+  },
+  ...['primaryPhoneCountryCode', 'primaryPhoneCallingCode'].map(
+    (subFieldName) => ({
+      type: 'PHONES',
+      path: `phones.${subFieldName}`,
+      subFieldName,
+      leftValues: ['FR', '+33', '', null],
+      values: ['', 'FR', '+33', '3'],
+    }),
+  ),
+  {
+    type: 'PHONES',
+    path: 'phones.additionalPhones',
+    subFieldName: 'additionalPhones',
+    leftValues: [[{ number: '612345678', callingCode: '+33' }], [], null],
+    values: ['', '612345678', '[]'],
+  },
+  {
+    type: 'LINKS',
+    path: 'links.primaryLinkLabel',
+    subFieldName: 'primaryLinkLabel',
+    leftValues: ['Acme', '', null],
+    values: ['', 'Ac', 'Acme'],
+  },
+  {
+    type: 'LINKS',
+    path: 'links.secondaryLinks',
+    subFieldName: 'secondaryLinks',
+    leftValues: [[{ url: 'https://b.co', label: 'B' }], [], null],
+    values: ['', 'https://b.co', '[]'],
+  },
+  ...[
+    'addressStreet1',
+    'addressStreet2',
+    'addressState',
+    'addressPostcode',
+    'addressCountry',
+  ].map((subFieldName) => ({
+    type: 'ADDRESS',
+    path: `address.${subFieldName}`,
+    subFieldName,
+    leftValues: ['75001', 'Rue 75001', '', null],
+    values: ['', '750', '75001'],
+  })),
+  ...['addressLat', 'addressLng'].map((subFieldName) => ({
+    type: 'ADDRESS',
+    path: `address.${subFieldName}`,
+    subFieldName,
+    leftValues: [48.8, 0, null],
+    values: ['', '48.8', '48', '0'],
+  })),
   {
     type: 'TEXT',
     path: 'company.name',
@@ -441,6 +531,7 @@ const buildStepFilter = ({
   operand,
   value,
   stepFilterGroupId = ROOT_GROUP.id,
+  stepOutputKey = `{{trigger.${path}}}`,
 }: {
   id?: string;
   type: string;
@@ -449,10 +540,11 @@ const buildStepFilter = ({
   operand: ViewFilterOperand;
   value: string;
   stepFilterGroupId?: string;
+  stepOutputKey?: string;
 }): StepFilter => ({
   id,
   type,
-  stepOutputKey: `{{trigger.${path}}}`,
+  stepOutputKey,
   operand,
   value,
   stepFilterGroupId,
@@ -476,7 +568,7 @@ const withFieldValue = ({
     // Each record points to its own company, so the related records can differ within a batch
     const company = isObject(value)
       ? {
-          ...(record.company as object),
+          ...(isObject(record.company) ? record.company : {}),
           ...value,
           id:
             'id' in value && value.id !== 'company-0'
@@ -499,21 +591,53 @@ const withFieldValue = ({
   return {
     ...record,
     [fieldName]: isDefined(subFieldName)
-      ? { ...(record[fieldName] as object), [subFieldName]: value }
+      ? {
+          ...(isObject(record[fieldName]) ? record[fieldName] : {}),
+          [subFieldName]: value,
+        }
       : value,
   };
 };
 
-const buildRecordEvent = (
-  properties: Record<string, unknown>,
-  recordId: string,
-): ObjectRecordEvent =>
-  ({
-    recordId,
-    userId: 'user-1',
-    workspaceMemberId: 'member-1',
-    properties,
-  }) as ObjectRecordEvent;
+type RecordSnapshot = Record<string, unknown>;
+
+type RecordEvent = ObjectRecordBaseEvent<RecordSnapshot> & {
+  properties: { after: RecordSnapshot };
+};
+
+const buildRecordEvent = ({
+  properties,
+  recordId,
+  userId = 'user-1',
+}: {
+  properties: RecordEvent['properties'];
+  recordId: string;
+  userId?: string | null;
+}): RecordEvent => ({
+  eventId: `event-${recordId}`,
+  recordId,
+  ...(userId !== null && { userId }),
+  workspaceMemberId: 'member-1',
+  properties,
+});
+
+// Reads own keys only and stops at nothing, as a workflow variable does
+const readPath = ({
+  container,
+  path,
+}: {
+  container: unknown;
+  path: string;
+}): unknown =>
+  path.split('.').reduce<unknown>((value, key) => {
+    if (!isDefined(value)) {
+      return value;
+    }
+
+    return Object.prototype.hasOwnProperty.call(Object(value), key)
+      ? Reflect.get(Object(value), key)
+      : undefined;
+  }, container);
 
 type Outcome = 'MATCH' | 'NO_MATCH' | 'FAILURE';
 
@@ -528,6 +652,10 @@ type FilterCase = {
   leftValue: unknown;
   // What a variable value resolves to
   variableValue?: unknown;
+  // What a filter saved before its schema was checked holds in place of a text
+  storedValue?: unknown;
+  // Set when the filter tests a text and no variable
+  isOnPlainText?: boolean;
 };
 
 type DeliberateDifference = {
@@ -550,13 +678,16 @@ const ORDERING_OPERANDS = [
 ];
 const UNTYPED_TYPES = ['string', 'unknown', 'object'];
 
-const isVariableValue = ({ value }: FilterCase) => value.includes('{{');
+const isVariableValue = ({ value }: Pick<FilterCase, 'value'>) =>
+  value.includes('{{');
 
-const isLoneVariableValue = ({ value }: FilterCase) =>
+const isLoneVariableValue = ({ value }: Pick<FilterCase, 'value'>) =>
   /^\{\{[^{}]+\}\}$/.test(value);
 
 // Compared to a variable holding nothing, a filter asks whether its own value is empty
-const getAskedOperand = (filterCase: FilterCase) =>
+const getAskedOperand = (
+  filterCase: Pick<FilterCase, 'operand' | 'value' | 'variableValue'>,
+) =>
   isLoneVariableValue(filterCase) && filterCase.variableValue === null
     ? (STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND[filterCase.operand] ??
       filterCase.operand)
@@ -613,6 +744,13 @@ const DELIBERATE_DIFFERENCES: DeliberateDifference[] = [
       !Array.isArray(filterCase.leftValue),
   },
   {
+    name: 'a number inside a composite field is not empty',
+    isExplaining: (filterCase) =>
+      isDefined(filterCase.subFieldName) &&
+      EMPTINESS_OPERANDS.includes(getAskedOperand(filterCase)) &&
+      isNumber(filterCase.leftValue),
+  },
+  {
     name: 'nothing is not ordered as zero',
     isExplaining: ({ type, operand, leftValue }) =>
       UNTYPED_TYPES.includes(type) &&
@@ -654,6 +792,32 @@ const DELIBERATE_DIFFERENCES: DeliberateDifference[] = [
   },
 ];
 
+// What a filter matched and no condition is written for, each for a reason of its own
+const DELIBERATE_REFUSALS: DeliberateDifference[] = [
+  {
+    name: 'a plain text is not read as the date or the rating a filter of that type looked for in it',
+    isExplaining: ({ type, isOnPlainText }) =>
+      isOnPlainText === true && ['DATE', 'DATE_TIME', 'RATING'].includes(type),
+  },
+  {
+    name: 'a value that is not a text converts only where the filter read it as its text',
+    isExplaining: ({ storedValue }) => storedValue !== undefined,
+  },
+  {
+    name: 'a list holding an empty value is not searched in what is not a field',
+    isExplaining: (filterCase) =>
+      CONTAINMENT_OPERANDS.includes(getAskedOperand(filterCase)) &&
+      /^\[.*\bnull\b.*\]$/.test(filterCase.value),
+  },
+  {
+    name: 'a currency code is not looked for among values that are not texts',
+    isExplaining: ({ type, subFieldName, value }) =>
+      type === 'CURRENCY' &&
+      subFieldName === 'currencyCode' &&
+      /^\[.*[^"\]]\]$/.test(value),
+  },
+];
+
 const explainedDifferenceCounts = new Map<string, number>();
 
 type Comparison = {
@@ -675,12 +839,11 @@ const listUnexplainedDifferences = (comparisons: Comparison[]): string[] =>
 
     const { filterCase, description, stepFilterOutcome, conditionOutcome } =
       comparison;
-    const deliberateDifference =
+    const deliberateDifference = (
       conditionOutcome === 'NOT_CONVERTED'
-        ? undefined
-        : DELIBERATE_DIFFERENCES.find(({ isExplaining }) =>
-            isExplaining(filterCase),
-          );
+        ? DELIBERATE_REFUSALS
+        : DELIBERATE_DIFFERENCES
+    ).find(({ isExplaining }) => isExplaining(filterCase));
 
     if (!isDefined(deliberateDifference)) {
       return [
@@ -719,17 +882,13 @@ const evaluateWithStepFilters = ({
 };
 
 const findRelatedRecordsAmong =
-  (events: ObjectRecordEvent[]) =>
+  (events: RecordEvent[]) =>
   async ({ recordIds }: { recordIds: string[] }) => ({
     relatedRecords: events
-      .flatMap(({ properties }) => {
-        const { before, after } = properties as {
-          before?: Record<string, unknown>;
-          after?: Record<string, unknown>;
-        };
-
-        return [before?.company, after?.company];
-      })
+      .flatMap(({ properties: { before, after } }) => [
+        before?.company,
+        after.company,
+      ])
       .filter(
         (company): company is Record<string, unknown> =>
           isObject(company) &&
@@ -747,11 +906,13 @@ const evaluateOnRecordEvents = async ({
   stepFilterGroups = [ROOT_GROUP],
   events,
   action = 'updated',
+  mode,
 }: {
   stepFilters: StepFilter[];
   stepFilterGroups?: StepFilterGroup[];
-  events: ObjectRecordEvent[];
+  events: RecordEvent[];
   action?: RecordEventAction;
+  mode?: StepFilterConversionMode;
 }): Promise<
   { stepFilterOutcome: Outcome; conditionOutcome: ConditionOutcome }[]
 > => {
@@ -760,6 +921,7 @@ const evaluateOnRecordEvents = async ({
     stepFilterGroups,
     fields: FIELDS,
     event: { kind: 'RECORD_EVENT', action },
+    mode,
   });
   const matchingEvents =
     conversion.isConverted && isDefined(conversion.node)
@@ -792,10 +954,12 @@ const evaluateOnAppEvent = ({
   stepFilters,
   stepFilterGroups = [ROOT_GROUP],
   occurrence,
+  mode,
 }: {
   stepFilters: StepFilter[];
   stepFilterGroups?: StepFilterGroup[];
   occurrence: EventOccurrence;
+  mode?: StepFilterConversionMode;
 }): { stepFilterOutcome: Outcome; conditionOutcome: ConditionOutcome } => {
   const stepFilterOutcome = evaluateWithStepFilters({
     stepFilters,
@@ -807,6 +971,7 @@ const evaluateOnAppEvent = ({
     stepFilterGroups,
     fields: [],
     event: { kind: 'APP_EVENT' },
+    mode,
   });
 
   if (!conversion.isConverted) {
@@ -822,6 +987,7 @@ const evaluateOnAppEvent = ({
     node: conversion.node,
     fields: [],
     variableRootNames,
+    shouldAllowInternalFunctions: true,
   });
   const evaluation = createValidationRuleExpressionNodeEvaluator({
     node: conversion.node,
@@ -866,8 +1032,8 @@ const buildUpdatedEvents = ({
     variableValues.map((variableValue, variableIndex) => ({
       leftValue,
       variableValue,
-      event: buildRecordEvent(
-        {
+      event: buildRecordEvent({
+        properties: {
           before: withFieldValue({
             record: BASE_RECORD,
             path: subject.path,
@@ -883,36 +1049,52 @@ const buildUpdatedEvents = ({
           updatedFields: [],
           diff: {},
         },
-        `record-${leftIndex}-${variableIndex}`,
-      ),
+        recordId: `record-${leftIndex}-${variableIndex}`,
+      }),
     })),
   );
 
 const compareSubjectOnUpdates = async ({
   subject,
   values,
+  storedValues = [],
   variableValues = [null],
+  mode,
 }: {
   subject: Subject;
   values: string[];
+  storedValues?: unknown[];
   variableValues?: unknown[];
+  mode?: StepFilterConversionMode;
 }): Promise<Comparison[]> => {
   const eventCases = buildUpdatedEvents({ subject, variableValues });
   const comparisons: Comparison[] = [];
+  const filterValues = [
+    ...values.map((value) => ({ value, storedValue: undefined })),
+    ...storedValues.map((storedValue) => ({
+      value:
+        isNumber(storedValue) || isBoolean(storedValue) ? `${storedValue}` : '',
+      storedValue,
+    })),
+  ];
 
   for (const operand of subject.operands ?? ALL_OPERANDS) {
-    for (const value of values) {
+    for (const { value, storedValue } of filterValues) {
+      const stepFilter = buildStepFilter({
+        type: subject.type,
+        path: `properties.after.${subject.path}`,
+        subFieldName: subject.subFieldName,
+        operand,
+        value,
+      });
       const outcomes = await evaluateOnRecordEvents({
         stepFilters: [
-          buildStepFilter({
-            type: subject.type,
-            path: `properties.after.${subject.path}`,
-            subFieldName: subject.subFieldName,
-            operand,
-            value,
-          }),
+          storedValue === undefined
+            ? stepFilter
+            : toStoredFilter({ ...stepFilter, value: storedValue }),
         ],
         events: eventCases.map(({ event }) => event),
+        mode,
       });
 
       comparisons.push(
@@ -924,6 +1106,7 @@ const compareSubjectOnUpdates = async ({
             value,
             leftValue: eventCases[eventIndex]?.leftValue,
             variableValue: eventCases[eventIndex]?.variableValue,
+            ...(storedValue !== undefined && { storedValue }),
           };
 
           return {
@@ -943,8 +1126,10 @@ const compareSubjectOnUpdates = async ({
 const SUBJECTS_COMPARED_TO_VARIABLES = SUBJECTS.filter(
   ({ type, path, subFieldName }) =>
     (!path.startsWith('company.') || path === 'company.id') &&
-    !['MULTI_SELECT', 'ARRAY', 'RAW_JSON'].includes(type) &&
-    subFieldName !== 'additionalEmails',
+    !['MULTI_SELECT', 'ARRAY', 'array', 'RAW_JSON'].includes(type) &&
+    !['additionalEmails', 'additionalPhones', 'secondaryLinks'].includes(
+      subFieldName ?? '',
+    ),
 );
 
 const APP_EVENT_PROPERTY_VALUES = [
@@ -980,6 +1165,8 @@ const APP_EVENT_FILTER_VALUES = [
   'false',
   'null',
   '["a","z"]',
+  '[5, "a"]',
+  '[null, "a"]',
   '{{trigger.properties.other}}',
   'a{{trigger.properties.other}}',
 ];
@@ -1001,6 +1188,24 @@ const APP_EVENT_TYPES = [
   'boolean',
   'array',
 ];
+
+const PLAIN_TEXT_FILTER_VALUES = [
+  '',
+  'abc',
+  'b',
+  '5',
+  '0',
+  '-1',
+  'true',
+  '["abc","z"]',
+  '2026-09-20',
+  '{{trigger.properties.other}}',
+];
+
+// What a filter saved before its schema was checked can hold, as the database returns it
+const toStoredFilter = (
+  storedFilter: Omit<StepFilter, 'value'> & { value: unknown },
+): StepFilter => JSON.parse(JSON.stringify(storedFilter));
 
 let comparisonCount = 0;
 
@@ -1083,15 +1288,15 @@ describe('a step filter and the condition it converts to', () => {
         snapshots.map((after, afterIndex) => ({
           before: action === 'created' ? undefined : before,
           after,
-          event: buildRecordEvent(
-            {
+          event: buildRecordEvent({
+            properties: {
               ...(action !== 'created' && {
                 before: { ...BASE_RECORD, ...before },
               }),
               after: { ...BASE_RECORD, ...after },
             },
-            `record-${beforeIndex}-${afterIndex}`,
-          ),
+            recordId: `record-${beforeIndex}-${afterIndex}`,
+          }),
         })),
       );
       const filters = [
@@ -1129,10 +1334,10 @@ describe('a step filter and the condition it converts to', () => {
                     type,
                     operand,
                     value,
-                    leftValue:
-                      fieldName === 'company'
-                        ? snapshot?.companyId
-                        : snapshot?.[fieldName as keyof typeof snapshot],
+                    leftValue: readPath({
+                      container: snapshot,
+                      path: fieldName === 'company' ? 'companyId' : fieldName,
+                    }),
                   };
 
                   return {
@@ -1157,9 +1362,9 @@ describe('a step filter and the condition it converts to', () => {
       { updatedFields: ['stage'], userId: 'user-2' },
       { updatedFields: [], userId: null },
     ];
-    const events = envelopes.map(({ updatedFields, userId }, eventIndex) => ({
-      ...buildRecordEvent(
-        {
+    const events = envelopes.map(({ updatedFields, userId }, eventIndex) =>
+      buildRecordEvent({
+        properties: {
           before: BASE_RECORD,
           after: BASE_RECORD,
           updatedFields,
@@ -1170,10 +1375,10 @@ describe('a step filter and the condition it converts to', () => {
             ]),
           ),
         },
-        `record-${eventIndex}`,
-      ),
-      userId,
-    })) as ObjectRecordEvent[];
+        recordId: `record-${eventIndex}`,
+        userId,
+      }),
+    );
     const filters = [
       {
         type: 'array',
@@ -1208,15 +1413,7 @@ describe('a step filter and the condition it converts to', () => {
                 type,
                 operand,
                 value,
-                leftValue: path
-                  .split('.')
-                  .reduce<unknown>(
-                    (container, key) =>
-                      isObject(container)
-                        ? (container as Record<string, unknown>)[key]
-                        : undefined,
-                    event,
-                  ),
+                leftValue: readPath({ container: event, path }),
                 variableValue: envelopes[eventIndex]?.updatedFields.includes(
                   'name',
                 )
@@ -1411,10 +1608,13 @@ describe('a step filter and the condition it converts to', () => {
       ),
     );
     const events = records.map((record, recordIndex) =>
-      buildRecordEvent(
-        { before: BASE_RECORD, after: { ...BASE_RECORD, ...record } },
-        `record-${recordIndex}`,
-      ),
+      buildRecordEvent({
+        properties: {
+          before: BASE_RECORD,
+          after: { ...BASE_RECORD, ...record },
+        },
+        recordId: `record-${recordIndex}`,
+      }),
     );
     const comparisons: Comparison[] = [];
 
@@ -1438,11 +1638,233 @@ describe('a step filter and the condition it converts to', () => {
     expectNoUnexplainedDifference(comparisons);
   });
 
+  it('should match the same app events as a filter on a plain text, when converting as the workflow filters read', () => {
+    const filterTypes = [
+      ...new Map(
+        SUBJECTS.map(({ type, subFieldName }) => [
+          `${type} ${subFieldName}`,
+          { type, subFieldName },
+        ]),
+      ).values(),
+      ...UNTYPED_TYPES.map((type) => ({ type, subFieldName: undefined })),
+    ];
+    const comparisons: Comparison[] = [];
+
+    for (const { type, subFieldName } of filterTypes) {
+      for (const operand of ALL_OPERANDS) {
+        for (const value of PLAIN_TEXT_FILTER_VALUES) {
+          for (const leftValue of ['', 'abc', '5', 'true']) {
+            for (const variableValue of value.includes('{{')
+              ? ['abc', '', 5, null]
+              : [undefined]) {
+              const filterCase: FilterCase = {
+                type,
+                subFieldName,
+                operand,
+                value,
+                leftValue,
+                variableValue,
+                isOnPlainText: true,
+              };
+
+              comparisons.push({
+                ...evaluateOnAppEvent({
+                  stepFilters: [
+                    buildStepFilter({
+                      type,
+                      subFieldName,
+                      path: '',
+                      stepOutputKey: leftValue,
+                      operand,
+                      value,
+                    }),
+                  ],
+                  occurrence: {
+                    id: 'occurrence-1',
+                    type: 'subscription.changed',
+                    occurredAt: NOW,
+                    properties: { other: variableValue },
+                  },
+                  mode: 'AS_WORKFLOW_FILTERS_READ',
+                }),
+                filterCase,
+                description: describeCase({ ...filterCase, path: 'no field' }),
+              });
+            }
+          }
+        }
+      }
+    }
+
+    expectNoUnexplainedDifference(comparisons);
+  });
+
+  it('should match the same records on a field the object lacks or cannot read, when converting as the workflow filters read', async () => {
+    const subjects: Subject[] = [
+      ...SUBJECTS.filter(({ path }) => !path.startsWith('company')).map(
+        (subject) => ({
+          ...subject,
+          path: isDefined(subject.subFieldName)
+            ? `gone.${subject.subFieldName}`
+            : 'gone',
+          leftValues: [...subject.leftValues, undefined],
+        }),
+      ),
+      {
+        type: 'TEXT',
+        path: 'company.gone',
+        leftValues: [{ id: 'company-0', gone: 'Acme' }, null],
+        values: ['', 'Acme'],
+      },
+      {
+        type: 'TEXT',
+        path: 'payload.plan',
+        leftValues: ['Pro', '', null, undefined],
+        values: ['', 'Pro', 'pro'],
+      },
+    ];
+
+    for (const subject of subjects) {
+      expectNoUnexplainedDifference(
+        await compareSubjectOnUpdates({
+          subject,
+          values: subject.values,
+          mode: 'AS_WORKFLOW_FILTERS_READ',
+        }),
+      );
+    }
+  });
+
+  it('should match the same records when the value is not a text, when converting as the workflow filters read', async () => {
+    for (const subject of SUBJECTS.filter(
+      ({ path }) => !path.startsWith('company'),
+    )) {
+      expectNoUnexplainedDifference(
+        await compareSubjectOnUpdates({
+          subject,
+          values: [],
+          storedValues: [5, 0, 120, true, false, null, ['VIP'], { a: 1 }],
+          mode: 'AS_WORKFLOW_FILTERS_READ',
+        }),
+      );
+    }
+  });
+
+  it('should refuse, unless it converts as the workflow filters read, what an activation has the user fix', () => {
+    const toFailureReasons = (
+      stepFilter: StepFilterWithPotentiallyDeprecatedOperand,
+    ) => {
+      const conversion = convertStepFiltersToExpressionNode({
+        stepFilters: [stepFilter],
+        stepFilterGroups: [ROOT_GROUP],
+        fields: FIELDS,
+        event: { kind: 'RECORD_EVENT', action: 'updated' },
+      });
+
+      return conversion.isConverted
+        ? []
+        : conversion.failures.map(({ reason }) => reason);
+    };
+    const nameFilter = buildStepFilter({
+      type: 'TEXT',
+      path: 'properties.after.name',
+      operand: ViewFilterOperand.IS,
+      value: '',
+    });
+
+    expect(toFailureReasons({ ...nameFilter, stepOutputKey: '' })).toEqual([
+      'UNSUPPORTED_LEFT_VALUE',
+    ]);
+    expect(
+      toFailureReasons({
+        ...nameFilter,
+        stepOutputKey: '{{trigger.properties.after.gone}}',
+      }),
+    ).toEqual(['UNKNOWN_FIELD']);
+    expect(
+      toFailureReasons({
+        ...nameFilter,
+        stepOutputKey: '{{trigger.properties.after.payload.plan}}',
+      }),
+    ).toEqual(['UNSUPPORTED_FIELD_PATH']);
+    expect(
+      toFailureReasons(toStoredFilter({ ...nameFilter, value: 5 })),
+    ).toEqual(['UNSUPPORTED_VALUE']);
+  });
+
+  it('should match the same app events on keys a path cannot write', () => {
+    const keyReads: {
+      path: string;
+      toProperties: (value: unknown) => Record<string, unknown>;
+    }[] = [
+      {
+        path: 'properties.[plan name]',
+        toProperties: (value) => ({ 'plan name': value }),
+      },
+      { path: 'properties.length', toProperties: (length) => ({ length }) },
+      { path: 'properties.in', toProperties: (value) => ({ in: value }) },
+      {
+        path: 'properties.items.0.not',
+        toProperties: (not) => ({ items: [{ not }] }),
+      },
+      {
+        path: 'properties.plan.length',
+        toProperties: (plan) => ({ plan }),
+      },
+    ];
+    const comparisons: Comparison[] = [];
+
+    for (const { path, toProperties } of keyReads) {
+      for (const type of ['string', 'number', 'array']) {
+        for (const operand of ALL_OPERANDS) {
+          for (const value of ['', 'abc', '5', '2', '["a","z"]']) {
+            for (const leftValue of [...APP_EVENT_PROPERTY_VALUES, undefined]) {
+              const filterCase: FilterCase = {
+                type,
+                operand,
+                value,
+                leftValue: readPath({
+                  container: { properties: toProperties(leftValue) },
+                  path: path.replace('[plan name]', 'plan name'),
+                }),
+              };
+
+              comparisons.push({
+                ...evaluateOnAppEvent({
+                  stepFilters: [
+                    buildStepFilter({ type, path, operand, value }),
+                  ],
+                  occurrence: {
+                    id: 'occurrence-1',
+                    type: 'subscription.changed',
+                    occurredAt: NOW,
+                    properties: toProperties(leftValue),
+                  },
+                }),
+                filterCase,
+                description: describeCase({ ...filterCase, path }),
+              });
+            }
+          }
+        }
+      }
+    }
+
+    expect(
+      comparisons.filter(
+        ({ filterCase, conditionOutcome }) =>
+          filterCase.operand === ViewFilterOperand.IS &&
+          conditionOutcome === 'NOT_CONVERTED',
+      ),
+    ).toEqual([]);
+    expectNoUnexplainedDifference(comparisons);
+  });
+
   it('should need every difference it allows', () => {
     expect(
-      DELIBERATE_DIFFERENCES.map(({ name }) => name).filter(
-        (name) => !explainedDifferenceCounts.has(name),
-      ),
+      [...DELIBERATE_DIFFERENCES, ...DELIBERATE_REFUSALS]
+        .map(({ name }) => name)
+        .filter((name) => !explainedDifferenceCounts.has(name)),
     ).toEqual([]);
     expect(comparisonCount).toBeGreaterThan(100000);
   });

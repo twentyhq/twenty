@@ -153,6 +153,7 @@ export type {
 export type { StepFilterConversionEvent } from './types/StepFilterConversionEvent';
 export type { StepFilterConversionFailure } from './types/StepFilterConversionFailure';
 export type { StepFilterConversionFailureReason } from './types/StepFilterConversionFailureReason';
+export type { StepFilterConversionMode } from './types/StepFilterConversionMode';
 export type { StepFiltersToExpressionNodeConversion } from './types/StepFiltersToExpressionNodeConversion';
 export type { StepIfElseBranch } from './types/StepIfElseBranch';
 export { WorkflowActionType } from './types/WorkflowActionType';

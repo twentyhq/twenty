@@ -176,6 +176,8 @@ const buildTreeConditionEvaluator = ({
       node,
       fields,
       ...DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS,
+      // A stored tree can be a converted workflow filter, which no written condition can be
+      shouldAllowInternalFunctions: true,
     }),
     evaluate: ({ event, ...records }) =>
       evaluate({
