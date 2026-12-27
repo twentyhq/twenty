@@ -8,7 +8,7 @@ import { collectAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-tr
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { parseEventNameOrThrow } from 'src/engine/workspace-event-emitter/utils/parse-event-name';
 
-// TODO: remove in 2.78 with the trigger rows fence
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
 export const findLegacyTriggerTargetTypesListeningToRecordEvent = ({
   flatLogicFunctionMaps,
   flatAgentMaps,

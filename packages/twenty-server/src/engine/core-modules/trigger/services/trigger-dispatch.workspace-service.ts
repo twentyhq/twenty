@@ -412,7 +412,7 @@ export class TriggerDispatchWorkspaceService {
     application: FlatApplication;
     agentId: string | undefined;
   }) {
-    // TODO: remove in 2.78 with the trigger rows fence. Legacy settings are matched as 2.76 matched them
+    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Legacy settings are matched as 2.76 matched them
     if (isLegacyDatabaseEventTriggerSettings(settings)) {
       return this.databaseEventTriggerConditionService.filterEventsMatchingLegacySettings(
         { ...eventsToFilter, settings },

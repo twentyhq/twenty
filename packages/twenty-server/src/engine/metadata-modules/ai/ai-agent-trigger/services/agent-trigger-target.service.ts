@@ -51,7 +51,7 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
   findTriggers: AgentTriggerTargetServiceContract['findTriggers'] = async (
     workspaceId,
   ) => {
-    // TODO: remove in 2.78 with the trigger rows fence
+    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
     if (
       !(await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT'))
     ) {
@@ -72,7 +72,7 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
     return findDispatchableAgentTriggers({ flatTriggerMaps, flatAgentMaps });
   };
 
-  // TODO: remove in 2.78 with the trigger rows fence
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
   findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: AgentTriggerTargetServiceContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
     async () => {
       if (await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT')) {

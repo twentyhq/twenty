@@ -230,7 +230,7 @@ export class AgentTriggerRunnerService
 
     const agent = resolveEffectiveAgent(agentRow);
 
-    // TODO: remove in 2.78 with the trigger rows fence
+    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
     if (
       !(await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT'))
     ) {

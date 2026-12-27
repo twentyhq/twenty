@@ -16,7 +16,7 @@ type ReadinessCheck = {
   isReady: Promise<boolean>;
 };
 
-// TODO: remove in 2.78 with the trigger rows fence. The rows of a target are complete once its 2.77 reconcile,
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. The rows of a target are complete once its 2.77 reconcile,
 // which runs after the rollout, is recorded. A pod reads its upgrade cursor only at start, hence this read
 @Injectable()
 export class TriggerRowsReadinessService {

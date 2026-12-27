@@ -15,7 +15,7 @@ type DispatchableTriggerBase<TTarget extends TriggerTarget> = {
 // TODO: workflows keep their step filter until it is converted to a condition tree
 type WorkflowStepFilter = { filter?: TriggerFilterSettings };
 
-// TODO: remove in 2.78 with the trigger rows fence. A trigger read from a legacy store keeps the settings stored there
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. A trigger read from a legacy store keeps the settings stored there
 export type LegacyDatabaseEventTriggerSettings = DatabaseEventTriggerSettings;
 
 export type DispatchableCronTrigger<

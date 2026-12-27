@@ -4,7 +4,7 @@ import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/
 import { type LogicFunctionTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 
-// TODO: remove in 2.78 with the trigger rows fence
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
 export const collectLogicFunctionTriggers = (flatLogicFunctionMaps: {
   byUniversalIdentifier: Partial<
     Record<

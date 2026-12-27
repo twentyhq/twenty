@@ -134,7 +134,7 @@ export class DatabaseEventTriggerConditionService {
     });
   }
 
-  // TODO: remove in 2.78 with the trigger rows fence. Legacy settings name their watched fields and may hold a condition as text
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Legacy settings name their watched fields and may hold a condition as text
   async filterEventsMatchingLegacySettings<TEvent extends ObjectRecordEvent>({
     settings: { updatedFields, condition, conditionTree },
     ...eventsToFilter
