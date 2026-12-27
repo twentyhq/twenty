@@ -115,23 +115,31 @@ export class RecordAccessService {
       operationTypes: ['read', 'update', 'destroy', 'softDelete'],
       transactionScope,
     });
-    const isGranted = (
-      recordId: string,
-      operationType: ObjectRecordsOperationType,
-    ) => allowedRecordIds.get(operationType)?.has(recordId) ?? false;
-    const isAllowed = (
-      recordId: string,
-      operationType: ObjectRecordsOperationType,
-    ) => isGranted(recordId, 'read') && isGranted(recordId, operationType);
+    const isGranted = ({
+      recordId,
+      operationType,
+    }: {
+      recordId: string;
+      operationType: ObjectRecordsOperationType;
+    }) => allowedRecordIds.get(operationType)?.has(recordId) ?? false;
+    const isAllowed = ({
+      recordId,
+      operationType,
+    }: {
+      recordId: string;
+      operationType: ObjectRecordsOperationType;
+    }) =>
+      isGranted({ recordId, operationType: 'read' }) &&
+      isGranted({ recordId, operationType });
 
     return new Map(
       recordIds.map((recordId) => [
         recordId,
         {
-          canRead: isGranted(recordId, 'read'),
-          canUpdate: isAllowed(recordId, 'update'),
-          canDelete: isAllowed(recordId, 'destroy'),
-          canSoftDelete: isAllowed(recordId, 'softDelete'),
+          canRead: isGranted({ recordId, operationType: 'read' }),
+          canUpdate: isAllowed({ recordId, operationType: 'update' }),
+          canDelete: isAllowed({ recordId, operationType: 'destroy' }),
+          canSoftDelete: isAllowed({ recordId, operationType: 'softDelete' }),
         },
       ]),
     );
@@ -746,7 +754,7 @@ export class RecordAccessService {
     metadataMaps,
     objectMetadataId,
   }: {
-    metadataMaps: PermissionsMetadataMaps;
+    metadataMaps: Pick<PermissionsMetadataMaps, 'flatObjectMetadataMaps'>;
     objectMetadataId: string;
   }): FlatObjectMetadata | undefined {
     return findFlatEntityByIdInFlatEntityMaps({
