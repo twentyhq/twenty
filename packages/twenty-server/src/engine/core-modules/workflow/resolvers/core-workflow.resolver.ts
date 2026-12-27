@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   UseFilters,
   UseGuards,
@@ -72,17 +73,17 @@ const CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
 
 const CORE_WORKFLOW_UPDATE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['workflow.update'],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
 };
 
 const CORE_WORKFLOW_CREATE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['workflow.create'],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE],
 };
 
 const CORE_WORKFLOW_DELETE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['workflow.delete'],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_DELETE],
 };
 
 const CORE_WORKFLOW_READ_ACCESS_POLICY: AccessPolicy = {
@@ -97,7 +98,7 @@ const CORE_WORKFLOW_READ_ACCESS_POLICY: AccessPolicy = {
     oauthClient: true,
     application: true,
   },
-  requiredPermissionFlags: ['workflow.read'],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
 };
 
 @CoreResolver()

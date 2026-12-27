@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -103,7 +104,7 @@ const canSubmitForms = (authContext: WorkspaceAuthContext): boolean => {
   category: ToolCategory.WORKFLOW,
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
-    requiredPermissionFlags: ['workflow.run'],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
   },
   icon: 'IconSettingsAutomation',
   isDestructive: true,

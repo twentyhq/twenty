@@ -1,5 +1,5 @@
 import {
-  type ItemPermissionFlag,
+  type ItemPermissionFlagType,
   type TwentyPermissionFlag,
 } from '@/application/twentyPermissionFlagType';
 import { type PermissionFlagType } from '@/constants/PermissionFlagType';
@@ -7,7 +7,7 @@ import { PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG } from '@/constants/Permis
 
 const isItemPermissionFlag = (
   permissionFlag: TwentyPermissionFlag,
-): permissionFlag is ItemPermissionFlag =>
+): permissionFlag is ItemPermissionFlagType =>
   permissionFlag in PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG;
 
 export const getGrantingPermissionFlagType = (

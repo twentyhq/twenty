@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -17,7 +18,7 @@ const listWorkflowLogicFunctionsSchema = z.strictObject({});
   category: ToolCategory.WORKFLOW,
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
-    requiredPermissionFlags: ['logicFunction.read'],
+    requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_READ],
   },
   icon: 'IconSettingsAutomation',
   isReadOnly: true,

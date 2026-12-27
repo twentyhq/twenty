@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { UseFilters, UseGuards } from '@nestjs/common';
 import { Args, Context, Mutation, Query } from '@nestjs/graphql';
 
@@ -39,7 +40,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       oauthClient: false,
       application: false,
     },
-    requiredPermissionFlags: ['workflow.create'],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE],
     requiredFeatureFlags: [],
   }),
   BillingEnabledGuard,

@@ -418,7 +418,7 @@ export type {
 export type { ToolFrontComponentWithoutApprovalCard } from './toolFrontComponentWithoutApprovalCardType';
 export type { ToolTriggerSettings } from './toolTriggerSettingsType';
 export type {
-  ItemPermissionFlag,
+  ItemPermissionFlagType,
   TwentyPermissionFlag,
 } from './twentyPermissionFlagType';
 export type { UninstallLogicFunctionApplicationManifest } from './uninstallLogicFunctionApplicationType';

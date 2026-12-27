@@ -1,5 +1,8 @@
 import { type TwentyPermissionFlag } from 'twenty-shared/application';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  ItemPermissionFlag,
+  PermissionFlagType,
+} from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   type ObjectRecordsPermissions,
@@ -106,11 +109,13 @@ const resolveObjectRecordsAccess = ({
     WORKFLOW_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.includes(universalIdentifier)
   ) {
     return {
-      canCreate: isPermissionFlagGranted('workflow.run'),
-      canRead: isPermissionFlagGranted('workflow.read'),
-      canUpdate: isPermissionFlagGranted('workflow.update'),
-      canSoftDelete: isPermissionFlagGranted('workflow.delete'),
-      canDestroy: isPermissionFlagGranted('workflow.delete'),
+      canCreate: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_RUN),
+      canRead: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_READ),
+      canUpdate: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_UPDATE),
+      canSoftDelete: isPermissionFlagGranted(
+        ItemPermissionFlag.WORKFLOW_DELETE,
+      ),
+      canDestroy: isPermissionFlagGranted(ItemPermissionFlag.WORKFLOW_DELETE),
     };
   }
 

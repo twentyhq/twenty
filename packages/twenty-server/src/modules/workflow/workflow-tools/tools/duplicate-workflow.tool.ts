@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { z } from 'zod';
 import { ToolCategory } from 'twenty-shared/ai';
 
@@ -25,7 +26,7 @@ const duplicateWorkflowSchema = z.strictObject({
   category: ToolCategory.WORKFLOW,
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
-    requiredPermissionFlags: ['workflow.create'],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE],
   },
   icon: 'IconSettingsAutomation',
   description:

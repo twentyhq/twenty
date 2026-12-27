@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isNonEmptyString } from '@sniptt/guards';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -120,7 +121,10 @@ type SavedWorkflowVersion = {
   category: ToolCategory.WORKFLOW,
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
-    requiredPermissionFlags: ['workflow.create', 'workflow.update'],
+    requiredPermissionFlags: [
+      ItemPermissionFlag.WORKFLOW_CREATE,
+      ItemPermissionFlag.WORKFLOW_UPDATE,
+    ],
   },
   icon: 'IconSettingsAutomation',
   isDestructive: true,

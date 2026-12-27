@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
@@ -34,7 +35,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       oauthClient: { withUser: true, withoutUser: false },
       application: { withUser: true, withoutUser: false },
     },
-    requiredPermissionFlags: ['workflow.run'],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
   }),
 )
 @UseFilters(

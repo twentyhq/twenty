@@ -1,15 +1,18 @@
+import { type ItemPermissionFlagType } from '@/application/twentyPermissionFlagType';
+
+import { ItemPermissionFlag } from './ItemPermissionFlag';
 import { PermissionFlagType } from './PermissionFlagType';
 
-// The role flag that grants each action, until roles can hold the actions themselves
+// TODO(@FelixMalfait): remove once roles store item flags; today no role does, so a role flag grants each one
 export const PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG = {
-  'workflow.read': PermissionFlagType.WORKFLOWS,
-  'workflow.create': PermissionFlagType.WORKFLOWS,
-  'workflow.update': PermissionFlagType.WORKFLOWS,
-  'workflow.delete': PermissionFlagType.WORKFLOWS,
-  'workflow.run': PermissionFlagType.WORKFLOWS,
-  'logicFunction.read': PermissionFlagType.WORKFLOWS,
-  'logicFunction.create': PermissionFlagType.WORKFLOWS,
-  'logicFunction.update': PermissionFlagType.WORKFLOWS,
-  'logicFunction.delete': PermissionFlagType.WORKFLOWS,
-  'logicFunction.run': PermissionFlagType.WORKFLOWS,
-} as const satisfies Record<string, PermissionFlagType>;
+  [ItemPermissionFlag.WORKFLOW_READ]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.WORKFLOW_CREATE]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.WORKFLOW_UPDATE]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.WORKFLOW_DELETE]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.WORKFLOW_RUN]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.LOGIC_FUNCTION_READ]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.LOGIC_FUNCTION_CREATE]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.LOGIC_FUNCTION_UPDATE]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.LOGIC_FUNCTION_DELETE]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.LOGIC_FUNCTION_RUN]: PermissionFlagType.WORKFLOWS,
+} as const satisfies Record<ItemPermissionFlagType, PermissionFlagType>;

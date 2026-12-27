@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -40,7 +41,7 @@ const getWorkflowSchema = z
   category: ToolCategory.WORKFLOW,
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
-    requiredPermissionFlags: ['workflow.read'],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
   },
   icon: 'IconSettingsAutomation',
   isReadOnly: true,

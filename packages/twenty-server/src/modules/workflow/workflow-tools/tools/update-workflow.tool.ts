@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 import { ToolCategory } from 'twenty-shared/ai';
@@ -77,7 +78,7 @@ const updateWorkflowSchema = z
   category: ToolCategory.WORKFLOW,
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
-    requiredPermissionFlags: ['workflow.update'],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
   },
   icon: 'IconSettingsAutomation',
   isDestructive: true,

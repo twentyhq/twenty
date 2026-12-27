@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
@@ -30,7 +31,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       oauthClient: true,
       application: true,
     },
-    requiredPermissionFlags: ['workflow.run'],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
   }),
 )
 @UsePipes(ResolverValidationPipe)

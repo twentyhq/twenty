@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -48,7 +49,7 @@ const runWorkflowSchema = z
   category: ToolCategory.WORKFLOW,
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
-    requiredPermissionFlags: ['workflow.run'],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
   },
   icon: 'IconSettingsAutomation',
   isDestructive: true,

@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { type FindOptionsWhere } from 'typeorm';
 import { z } from 'zod';
@@ -44,7 +45,7 @@ const listWorkflowRunsSchema = z.strictObject({
   category: ToolCategory.WORKFLOW,
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
-    requiredPermissionFlags: ['workflow.read'],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
   },
   icon: 'IconSettingsAutomation',
   isReadOnly: true,

@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import {
   UseFilters,
   UseGuards,
@@ -89,17 +90,17 @@ const LOGIC_FUNCTION_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
 
 const LOGIC_FUNCTION_READ_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: LOGIC_FUNCTION_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['logicFunction.read'],
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_READ],
 };
 
 const LOGIC_FUNCTION_RUN_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: LOGIC_FUNCTION_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['logicFunction.run'],
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_RUN],
 };
 
 const LOGIC_FUNCTION_UPDATE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: LOGIC_FUNCTION_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['logicFunction.update'],
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_UPDATE],
 };
 
 const LOGIC_FUNCTION_WRITE_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
@@ -116,12 +117,12 @@ const LOGIC_FUNCTION_WRITE_AUTH_PRINCIPALS: AuthPrincipalGuardConfig = {
 
 const LOGIC_FUNCTION_DELETE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: LOGIC_FUNCTION_WRITE_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['logicFunction.delete'],
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_DELETE],
 };
 
 const LOGIC_FUNCTION_CREATE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: LOGIC_FUNCTION_WRITE_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['logicFunction.create'],
+  requiredPermissionFlags: [ItemPermissionFlag.LOGIC_FUNCTION_CREATE],
 };
 
 @UseInterceptors(WorkspaceMigrationGraphqlApiExceptionInterceptor)

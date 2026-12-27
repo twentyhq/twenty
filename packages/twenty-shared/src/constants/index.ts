@@ -78,6 +78,7 @@ export { IANA_TIME_ZONES } from './IanaTimeZones';
 export { IFRAME_MEDIA_PERMISSIONS_BOOTSTRAP_ELEMENT_ID } from './IframeMediaPermissionsBootstrapElementId';
 export { IMAGE_IDENTIFIER_FIELD_METADATA_TYPES } from './ImageIdentifierFieldMetadataTypes';
 export { INTERNAL_CREDITS_PER_DISPLAY_CREDIT } from './InternalCreditsPerDisplayCredit';
+export { ItemPermissionFlag } from './ItemPermissionFlag';
 export { LABEL_IDENTIFIER_FIELD_METADATA_TYPES } from './LabelIdentifierFieldMetadataTypes';
 export { MAIL_SERVER_CERTIFICATE_INVALID_AUTH_FAILED_REASON } from './MailServerCertificateInvalidAuthFailedReason';
 export { MAX_ALLOWED_IFRAME_ORIGINS } from './MaxAllowedIframeOrigins';

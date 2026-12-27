@@ -1,3 +1,4 @@
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import { Args, Mutation, Query } from '@nestjs/graphql';
 
@@ -55,17 +56,17 @@ import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 
 const WORKFLOW_VERSION_STEP_READ_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: WORKFLOW_VERSION_STEP_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['workflow.read'],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_READ],
 };
 
 const WORKFLOW_VERSION_STEP_RUN_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: WORKFLOW_VERSION_STEP_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['workflow.run'],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
 };
 
 const WORKFLOW_VERSION_STEP_UPDATE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: WORKFLOW_VERSION_STEP_AUTH_PRINCIPALS,
-  requiredPermissionFlags: ['workflow.update'],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
 };
 
 const WORKFLOW_MCP_TOOL_STEP_ACCESS_POLICY: AccessPolicy = {
@@ -80,7 +81,7 @@ const WORKFLOW_MCP_TOOL_STEP_ACCESS_POLICY: AccessPolicy = {
     oauthClient: { withUser: true, withoutUser: false },
     application: false,
   },
-  requiredPermissionFlags: ['workflow.update'],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
   requiredFeatureFlags: [FeatureFlagKey.IS_MCP_SERVERS_ENABLED],
 };
 
@@ -97,7 +98,7 @@ const WORKFLOW_CODE_STEP_ACCESS_POLICY: AccessPolicy = {
     oauthClient: false,
     application: false,
   },
-  requiredPermissionFlags: ['workflow.update'],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
 };
 
 @CoreResolver()
@@ -160,7 +161,7 @@ export class WorkflowVersionStepResolver {
         oauthClient: { withUser: true, withoutUser: false },
         application: false,
       },
-      requiredPermissionFlags: ['workflow.run'],
+      requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_RUN],
     }),
   )
   async updateWorkflowRunStep(
