@@ -8,7 +8,7 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
-import { AGENT_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-write-access-policy.constant';
+import { AGENT_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-delete-access-policy.constant';
 import { ManageableAgentService } from 'src/engine/metadata-modules/ai/ai-agent/tools/services/manageable-agent.service';
 import { isAgentBackingWorkflowStep } from 'src/engine/metadata-modules/ai/ai-agent/tools/utils/is-agent-backing-workflow-step.util';
 import {
@@ -26,7 +26,7 @@ const deleteAgentInputSchema = z.strictObject({
   isDestructive: true,
   category: ToolCategory.AGENT,
   accessPolicy: {
-    ...AGENT_WRITE_ACCESS_POLICY,
+    ...AGENT_DELETE_ACCESS_POLICY,
     requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
   },
   description: `Delete an AI agent and its triggers, for example once it is no longer useful. Use list_agents first if you don't know the id.`,

@@ -10,6 +10,7 @@ export type Scalars = {
     DateTime: string,
     JSON: Record<string, unknown>,
     JSONObject: any,
+    RoleManifest: any,
     UUID: string,
     Upload: File,
 }
@@ -2432,6 +2433,7 @@ export interface MarketplaceAppDetail {
     category?: Scalars['String']
     connectUrl?: Scalars['String']
     content?: ApplicationContent
+    defaultRole?: Scalars['RoleManifest']
     defaultRoleUniversalIdentifier?: Scalars['String']
     description?: Scalars['String']
     emailSupport?: Scalars['String']
@@ -2442,7 +2444,7 @@ export interface MarketplaceAppDetail {
     issueReportUrl?: Scalars['String']
     latestAvailableVersion?: Scalars['String']
     logoUrl?: Scalars['String']
-    /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead */
+    /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead */
     manifest?: Scalars['JSON']
     name: Scalars['String']
     objects?: MarketplaceAppObject[]
@@ -2450,6 +2452,7 @@ export interface MarketplaceAppDetail {
     pricingDescription?: Scalars['String']
     requestedCapabilities: Scalars['String'][]
     requestedIframeMediaPermissions: IframeMediaPermission[]
+    /** @deprecated Use defaultRole instead */
     roles?: MarketplaceAppRole[]
     /** @deprecated Use galleryImages instead */
     screenshots: Scalars['String'][]
@@ -2927,6 +2930,7 @@ export interface Mutation {
     runMyApplicationHealthCheck?: ApplicationHealthCheckResult
     runSettingsFormAi: SettingsFormAiResult
     saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess
+    saveRole: Role
     sendAppChannelMessage: SendAppChannelMessageOutput
     sendChatMessage: SendChatMessageResult
     sendEmail: SendEmailOutput
@@ -3049,7 +3053,6 @@ export interface Mutation {
     upsertFieldsWidget: View
     upsertObjectPermissions: ObjectPermission[]
     upsertPermissionFlags: RolePermissionFlag[]
-    upsertRoleApplications: RoleApplication[]
     upsertRowLevelPermissionRules: UpsertRowLevelPermissionRulesResult
     upsertViewWidget: View
     upsertWebPushSubscription: Scalars['Boolean']
@@ -3890,6 +3893,8 @@ export interface Role {
     id: Scalars['UUID']
     isEditable: Scalars['Boolean']
     label: Scalars['String']
+    /** The whole role, as saveRole takes it */
+    manifest: Scalars['RoleManifest']
     objectPermissions?: ObjectPermission[]
     permissionFlags?: RolePermissionFlag[]
     roleApplications: RoleApplication[]
@@ -3904,6 +3909,7 @@ export interface Role {
 
 export interface RoleApplication {
     authorizedApplicationId: Scalars['UUID']
+    authorizedApplicationUniversalIdentifier: Scalars['UUID']
     canAccessAllPermissionFlags: Scalars['Boolean']
     canAccessApplication: Scalars['Boolean']
     id: Scalars['UUID']
@@ -3942,6 +3948,7 @@ export interface RowLevelPermissionPredicate {
     rowLevelPermissionPredicateGroupId?: Scalars['String']
     rowLevelPermissionRuleId?: Scalars['String']
     subFieldName?: Scalars['String']
+    universalIdentifier: Scalars['String']
     value?: Scalars['JSON']
     workspaceMemberFieldMetadataId?: Scalars['String']
     workspaceMemberRelationFieldMetadataId?: Scalars['String']
@@ -3963,6 +3970,7 @@ export interface RowLevelPermissionPredicateGroup {
     positionInRowLevelPermissionPredicateGroup?: Scalars['Float']
     roleId: Scalars['String']
     rowLevelPermissionRuleId?: Scalars['String']
+    universalIdentifier: Scalars['String']
     __typename: 'RowLevelPermissionPredicateGroup'
 }
 
@@ -3978,6 +3986,7 @@ export interface RowLevelPermissionRule {
     canUpdateRecords: Scalars['Boolean']
     id: Scalars['UUID']
     objectMetadataId: Scalars['UUID']
+    universalIdentifier: Scalars['String']
     __typename: 'RowLevelPermissionRule'
 }
 
@@ -7797,6 +7806,7 @@ export interface MarketplaceAppDetailGenqlSelection{
     category?: boolean | number
     connectUrl?: boolean | number
     content?: ApplicationContentGenqlSelection
+    defaultRole?: boolean | number
     defaultRoleUniversalIdentifier?: boolean | number
     description?: boolean | number
     emailSupport?: boolean | number
@@ -7807,7 +7817,7 @@ export interface MarketplaceAppDetailGenqlSelection{
     issueReportUrl?: boolean | number
     latestAvailableVersion?: boolean | number
     logoUrl?: boolean | number
-    /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead */
+    /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead */
     manifest?: boolean | number
     name?: boolean | number
     objects?: MarketplaceAppObjectGenqlSelection
@@ -7815,6 +7825,7 @@ export interface MarketplaceAppDetailGenqlSelection{
     pricingDescription?: boolean | number
     requestedCapabilities?: boolean | number
     requestedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
+    /** @deprecated Use defaultRole instead */
     roles?: MarketplaceAppRoleGenqlSelection
     /** @deprecated Use galleryImages instead */
     screenshots?: boolean | number
@@ -8286,6 +8297,7 @@ export interface MutationGenqlSelection{
     runMyApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     runSettingsFormAi?: (SettingsFormAiResultGenqlSelection & { __args: {input: RunSettingsFormAiInput} })
     saveImapSmtpCaldavAccount?: (ImapSmtpCaldavConnectionSuccessGenqlSelection & { __args: {connectionParameters: EmailAccountConnectionParameters, handle: Scalars['String'], id?: (Scalars['UUID'] | null)} })
+    saveRole?: (RoleGenqlSelection & { __args: {role: Scalars['RoleManifest']} })
     sendAppChannelMessage?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: SendAppChannelMessageInput} })
     sendChatMessage?: (SendChatMessageResultGenqlSelection & { __args: {browsingContext?: (Scalars['JSON'] | null), channelId?: (Scalars['UUID'] | null), fileAttachments?: (FileAttachmentInput[] | null), isAssistantMentioned?: (Scalars['Boolean'] | null), isAssistantParticipant?: (Scalars['Boolean'] | null), mentionedWorkspaceMemberIds?: (Scalars['UUID'][] | null), messageId: Scalars['UUID'], modelId?: (Scalars['String'] | null), quotedMessageId?: (Scalars['UUID'] | null), recipientWorkspaceMemberIds?: (Scalars['UUID'][] | null), shouldAssistantReply?: (Scalars['Boolean'] | null), text: Scalars['String'], threadId: Scalars['UUID']} })
     sendEmail?: (SendEmailOutputGenqlSelection & { __args: {input: SendEmailInput} })
@@ -8408,7 +8420,6 @@ export interface MutationGenqlSelection{
     upsertFieldsWidget?: (ViewGenqlSelection & { __args: {input: UpsertFieldsWidgetInput} })
     upsertObjectPermissions?: (ObjectPermissionGenqlSelection & { __args: {upsertObjectPermissionsInput: UpsertObjectPermissionsInput} })
     upsertPermissionFlags?: (RolePermissionFlagGenqlSelection & { __args: {upsertPermissionFlagsInput: UpsertPermissionFlagsInput} })
-    upsertRoleApplications?: (RoleApplicationGenqlSelection & { __args: {upsertRoleApplicationsInput: UpsertRoleApplicationsInput} })
     upsertRowLevelPermissionRules?: (UpsertRowLevelPermissionRulesResultGenqlSelection & { __args: {input: UpsertRowLevelPermissionRulesInput} })
     upsertViewWidget?: (ViewGenqlSelection & { __args: {input: UpsertViewWidgetInput} })
     upsertWebPushSubscription?: { __args: {input: UpsertWebPushSubscriptionInput} }
@@ -9322,6 +9333,8 @@ export interface RoleGenqlSelection{
     id?: boolean | number
     isEditable?: boolean | number
     label?: boolean | number
+    /** The whole role, as saveRole takes it */
+    manifest?: boolean | number
     objectPermissions?: ObjectPermissionGenqlSelection
     permissionFlags?: RolePermissionFlagGenqlSelection
     roleApplications?: RoleApplicationGenqlSelection
@@ -9337,6 +9350,7 @@ export interface RoleGenqlSelection{
 
 export interface RoleApplicationGenqlSelection{
     authorizedApplicationId?: boolean | number
+    authorizedApplicationUniversalIdentifier?: boolean | number
     canAccessAllPermissionFlags?: boolean | number
     canAccessApplication?: boolean | number
     id?: boolean | number
@@ -9344,8 +9358,6 @@ export interface RoleApplicationGenqlSelection{
     __typename?: boolean | number
     __scalar?: boolean | number
 }
-
-export interface RoleApplicationInput {authorizedApplicationId: Scalars['UUID'],canAccessAllPermissionFlags: Scalars['Boolean'],canAccessApplication: Scalars['Boolean']}
 
 export interface RolePermissionFlagGenqlSelection{
     /** @deprecated Use permissionFlagUniversalIdentifier */
@@ -9381,6 +9393,7 @@ export interface RowLevelPermissionPredicateGenqlSelection{
     rowLevelPermissionPredicateGroupId?: boolean | number
     rowLevelPermissionRuleId?: boolean | number
     subFieldName?: boolean | number
+    universalIdentifier?: boolean | number
     value?: boolean | number
     workspaceMemberFieldMetadataId?: boolean | number
     workspaceMemberRelationFieldMetadataId?: boolean | number
@@ -9403,6 +9416,7 @@ export interface RowLevelPermissionPredicateGroupGenqlSelection{
     positionInRowLevelPermissionPredicateGroup?: boolean | number
     roleId?: boolean | number
     rowLevelPermissionRuleId?: boolean | number
+    universalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -9415,6 +9429,7 @@ export interface RowLevelPermissionRuleGenqlSelection{
     canUpdateRecords?: boolean | number
     id?: boolean | number
     objectMetadataId?: boolean | number
+    universalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -10095,8 +10110,6 @@ widgetId: Scalars['UUID']}
 export interface UpsertObjectPermissionsInput {objectPermissions: ObjectPermissionInput[],roleId: Scalars['UUID']}
 
 export interface UpsertPermissionFlagsInput {permissionFlagKeys?: (Scalars['String'][] | null),permissionFlagUniversalIdentifiers?: (Scalars['UUID'][] | null),roleId: Scalars['UUID']}
-
-export interface UpsertRoleApplicationsInput {roleApplications: RoleApplicationInput[],roleId: Scalars['UUID']}
 
 export interface UpsertRowLevelPermissionRulesInput {objectMetadataId: Scalars['UUID'],roleId: Scalars['UUID'],rules: RowLevelPermissionRuleInput[]}
 

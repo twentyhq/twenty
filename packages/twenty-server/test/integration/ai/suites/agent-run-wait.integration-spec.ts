@@ -403,6 +403,127 @@ describe('agent runs that wait (integration)', () => {
     },
   );
 
+  it('continues one conversation across the firings of a trigger scoped to it', async () => {
+    const runTurn = mockAgent(replyingResult, replyingResult);
+    const threadId = buildAgentRunThreadId({
+      applicationId: agentApplicationId,
+      agentId,
+      threadKey: `trigger:${triggerId}`,
+    });
+
+    await updateOneAgent({
+      expectToFail: false,
+      input: {
+        id: agentId,
+        triggers: [{ ...trigger, conversation: { scope: 'TRIGGER' } }],
+      },
+    });
+
+    try {
+      await runTrigger();
+      await expectEventually(async () => {
+        expect(await findTurnStatuses(threadId)).toEqual(['completed']);
+      });
+
+      await runTrigger();
+      await expectEventually(async () => {
+        expect(await findTurnStatuses(threadId)).toEqual([
+          'completed',
+          'completed',
+        ]);
+      });
+
+      expect(JSON.stringify(runTurn.mock.calls[1][0].priorMessages)).toContain(
+        'Followed up',
+      );
+    } finally {
+      await updateOneAgent({
+        expectToFail: false,
+        input: { id: agentId, triggers: [trigger] },
+      });
+    }
+  });
+
+  it('starts a conversation of its own for a firing that finds the one of its trigger waiting on an earlier run', async () => {
+    const runTurn = mockAgent(
+      buildWaitingAgentExecutionResult({
+        toolName: 'wait_for_event',
+        wait: {
+          type: 'EVENT',
+          eventName: 'opportunity.deleted',
+          recordId: randomUUID(),
+        },
+      }),
+      replyingResult,
+    );
+    const scopedTriggerId = randomUUID();
+
+    await updateOneAgent({
+      expectToFail: false,
+      input: {
+        id: agentId,
+        triggers: [
+          {
+            ...trigger,
+            id: scopedTriggerId,
+            conversation: { scope: 'TRIGGER' },
+          },
+        ],
+      },
+    });
+
+    const fire = () =>
+      getAppProviderByClassName<AgentTriggerRunnerService>(
+        'AgentTriggerRunnerService',
+      ).run({
+        workspaceId,
+        agentId,
+        triggerId: scopedTriggerId,
+        payload: { type: 'CRON', firedAt: new Date().toISOString() },
+      });
+
+    try {
+      await fire();
+
+      const { id: wakeUpId, threadId } = await findSuspensionEventually(
+        'AGENT_TRIGGER',
+        agentId,
+      );
+
+      await fire();
+
+      await expectEventually(() => {
+        expect(runTurn).toHaveBeenCalledTimes(2);
+      });
+
+      const ownThreadId = runTurn.mock.calls[1][0].threadId;
+
+      assertIsDefinedOrThrow(ownThreadId);
+      expect(ownThreadId).not.toBe(threadId);
+      await expectEventually(async () => {
+        expect(await findTurnStatuses(ownThreadId)).toEqual(['completed']);
+      });
+      expect(await findTurnStatuses(threadId)).toEqual(['waiting_for_input']);
+      expect(await findSuspensions('AGENT_TRIGGER', agentId)).toEqual([
+        expect.objectContaining({ id: wakeUpId }),
+      ]);
+    } finally {
+      await updateOneAgent({
+        expectToFail: false,
+        input: { id: agentId, triggers: [trigger] },
+      });
+
+      // its trigger is gone, so resolving the wake-up drops the waiting run
+      for (const { id } of await findSuspensions('AGENT_TRIGGER', agentId)) {
+        await getAppProviderByClassName<PendingWakeUpResolverService>(
+          'PendingWakeUpResolverService',
+        ).resolve({ workspaceId, wakeUpId: id });
+      }
+    }
+
+    expect(await findSuspensions('AGENT_TRIGGER', agentId)).toEqual([]);
+  });
+
   it('drops a waiting triggered run once its trigger is turned off', async () => {
     // an event that never happens, so only the explicit resolution below wakes the run up
     const runTurn = mockAgent(

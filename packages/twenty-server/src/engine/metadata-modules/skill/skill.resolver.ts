@@ -36,7 +36,6 @@ import { ApplicationTargetGuard } from 'src/engine/guards/application-target.gua
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
@@ -106,18 +105,12 @@ export class SkillResolver {
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<SkillDTO[]> {
-    const [skills, reachableApplications] = await Promise.all([
-      this.skillService.findAll(workspace.id),
-      this.applicationAccessService.resolveReachableApplications({
-        authContext,
-        callingApplication,
-        operation: 'read',
-      }),
-    ]);
-
-    return skills.filter(({ applicationId }) =>
-      isApplicationReachable({ reachableApplications, applicationId }),
-    );
+    return this.applicationAccessService.filterReachable({
+      items: await this.skillService.findAll(workspace.id),
+      authContext,
+      callingApplication,
+      operation: 'read',
+    });
   }
 
   @Query(() => SkillDTO, { nullable: true })

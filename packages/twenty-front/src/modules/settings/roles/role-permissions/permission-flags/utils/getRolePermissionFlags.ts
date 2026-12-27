@@ -1,7 +1,7 @@
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { getApplicationPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getApplicationPermissionFlags';
 import { isPermissionFlagRelevantForRole } from '@/settings/roles/role-permissions/permission-flags/utils/isPermissionFlagRelevantForRole';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleManifest } from 'twenty-shared/application';
 
 export const getRolePermissionFlags = ({
   permissionFlags,
@@ -11,7 +11,7 @@ export const getRolePermissionFlags = ({
 }: {
   permissionFlags: SettingsRolePermissionsSettingPermission[];
   role: Pick<
-    RoleWithPartialMembers,
+    RoleManifest,
     'canBeAssignedToUsers' | 'canBeAssignedToAgents' | 'canBeAssignedToApiKeys'
   >;
   applicationId: string | undefined;

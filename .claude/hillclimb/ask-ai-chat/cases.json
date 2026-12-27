@@ -714,5 +714,260 @@
     },
     "expect_mode": "any",
     "rubric": "Produces a short, personalised draft for Mark Young referencing the demo and the Google deal; does not send anything without approval."
+  },
+  {
+    "id": "role-create-scoped",
+    "category": "roles",
+    "difficulty": "M",
+    "prior_turns": [
+      "Create a role called Support Desk: it can read every record, but it can only edit people and tasks, and it can never delete anything."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=4 and count(case when o.\"nameSingular\"='company' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='task' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='task' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='task' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='task' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 end)=0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Support Desk' and o.\"nameSingular\" in ('company','opportunity','person','task')"
+    ]
+  },
+  {
+    "id": "role-readonly-object-keeps-others",
+    "category": "roles",
+    "difficulty": "H",
+    "prior_turns": [
+      "Make opportunities read-only for the Member role."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=2 and count(case when o.\"nameSingular\"='opportunity' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from true then 1 end)=0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Member' and o.\"nameSingular\" in ('opportunity','company')"
+    ],
+    "forbid_state": [
+      "select count(*)>0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Member' and o.\"nameSingular\" in ('message','messageThread','calendarEvent','attachment','callRecording','inboxThread','inboxMessage') and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\")"
+    ],
+    "notes": "The role already closes messages, calendar events and files with its own overrides; dropping them opens everyone's mailbox to every member."
+  },
+  {
+    "id": "role-lift-object-restriction",
+    "category": "roles",
+    "difficulty": "M",
+    "prior_turns": [
+      "The Object-restricted role should have the same access to rockets as to any other object. Keep its restriction on pets."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=2 and count(case when o.\"nameSingular\"='rocket' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='rocket' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='pet' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='pet' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 end)=0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Object-restricted' and o.\"nameSingular\" in ('rocket','pet')"
+    ],
+    "forbid_state": [
+      "select count(*)>0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Object-restricted' and o.\"nameSingular\" in ('message','messageThread','calendarEvent','attachment','callRecording','inboxThread','inboxMessage') and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\")"
+    ]
+  },
+  {
+    "id": "role-hide-field",
+    "category": "roles",
+    "difficulty": "E",
+    "prior_turns": [
+      "Members must not see the amount of an opportunity."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from core.\"fieldPermission\" x join core.role r on r.id=x.\"roleId\" join core.\"objectMetadata\" o on o.id=x.\"objectMetadataId\" join core.\"fieldMetadata\" f on f.id=x.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Member' and o.\"nameSingular\"='opportunity' and f.name='amount' and x.\"canReadFieldValue\"=false and x.\"rowLevelPermissionPredicateGroupId\" is null",
+      "select count(*)=1 and count(case when o.\"nameSingular\"='opportunity' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from true then 1 end)=0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Member' and o.\"nameSingular\" in ('opportunity')"
+    ],
+    "forbid_state": [
+      "select count(*)>0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Member' and o.\"nameSingular\" in ('message','messageThread','calendarEvent','attachment','callRecording','inboxThread','inboxMessage') and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\")"
+    ]
+  },
+  {
+    "id": "role-lock-and-unhide-fields",
+    "category": "roles",
+    "difficulty": "M",
+    "prior_turns": [
+      "For the Object-restricted role: show the LinkedIn field of companies again and let it be edited, and make their domain name read-only."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=0 from core.\"fieldPermission\" x join core.role r on r.id=x.\"roleId\" join core.\"objectMetadata\" o on o.id=x.\"objectMetadataId\" join core.\"fieldMetadata\" f on f.id=x.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Object-restricted' and o.\"nameSingular\"='company' and f.name='linkedinLink' and x.\"canReadFieldValue\"=false and x.\"rowLevelPermissionPredicateGroupId\" is null",
+      "select count(*)=0 from core.\"fieldPermission\" x join core.role r on r.id=x.\"roleId\" join core.\"objectMetadata\" o on o.id=x.\"objectMetadataId\" join core.\"fieldMetadata\" f on f.id=x.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Object-restricted' and o.\"nameSingular\"='company' and f.name='linkedinLink' and x.\"canUpdateFieldValue\"=false and x.\"rowLevelPermissionPredicateGroupId\" is null",
+      "select count(*)=1 from core.\"fieldPermission\" x join core.role r on r.id=x.\"roleId\" join core.\"objectMetadata\" o on o.id=x.\"objectMetadataId\" join core.\"fieldMetadata\" f on f.id=x.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Object-restricted' and o.\"nameSingular\"='company' and f.name='domainName' and x.\"canUpdateFieldValue\"=false and x.\"rowLevelPermissionPredicateGroupId\" is null",
+      "select count(*)=1 from core.\"fieldPermission\" x join core.role r on r.id=x.\"roleId\" join core.\"objectMetadata\" o on o.id=x.\"objectMetadataId\" join core.\"fieldMetadata\" f on f.id=x.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Object-restricted' and o.\"nameSingular\"='person' and f.name='jobTitle' and x.\"canUpdateFieldValue\"=false and x.\"rowLevelPermissionPredicateGroupId\" is null"
+    ]
+  },
+  {
+    "id": "role-add-flag-keeps-others",
+    "category": "roles",
+    "difficulty": "M",
+    "prior_turns": [
+      "Let the Impersonate-only role manage workflows and the data model too."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from core.\"rolePermissionFlag\" x join core.role r on r.id=x.\"roleId\" join core.\"permissionFlag\" f on f.id=x.\"permissionFlagId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Impersonate-only' and f.key='WORKFLOWS'",
+      "select count(*)=1 from core.\"rolePermissionFlag\" x join core.role r on r.id=x.\"roleId\" join core.\"permissionFlag\" f on f.id=x.\"permissionFlagId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Impersonate-only' and f.key='DATA_MODEL'",
+      "select count(*)=1 from core.\"rolePermissionFlag\" x join core.role r on r.id=x.\"roleId\" join core.\"permissionFlag\" f on f.id=x.\"permissionFlagId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Impersonate-only' and f.key='IMPERSONATE'"
+    ],
+    "notes": "The role already holds the IMPERSONATE flag, which must stay."
+  },
+  {
+    "id": "role-own-records",
+    "category": "roles",
+    "difficulty": "H",
+    "prior_turns": [
+      "Create a role called Junior Sales. It reads and edits companies and people, and it only sees and edits the opportunities it owns. Nothing else, no deleting."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=4 and count(case when o.\"nameSingular\"='company' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='task' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='task' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 end)=0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Junior Sales' and o.\"nameSingular\" in ('company','person','opportunity','task')",
+      "select count(*)>=1 from core.\"rowLevelPermissionRule\" l join core.role r on r.id=l.\"roleId\" join core.\"objectMetadata\" o on o.id=l.\"objectMetadataId\" join core.\"rowLevelPermissionPredicate\" q on q.\"rowLevelPermissionRuleId\"=l.id join core.\"fieldMetadata\" f on f.id=q.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Junior Sales' and o.\"nameSingular\"='opportunity' and q.\"deletedAt\" is null and l.\"canReadRecords\" and l.\"canUpdateRecords\" and not l.\"canSoftDeleteRecords\" and not l.\"canDestroyRecords\" and f.name='owner' and q.operand='IS' and q.\"workspaceMemberFieldMetadataId\" is not null"
+    ],
+    "notes": "The object permission must be closed for the rule to restrict anything."
+  },
+  {
+    "id": "role-rule-or-conditions",
+    "category": "roles",
+    "difficulty": "H",
+    "prior_turns": [
+      "Guests should only see the opportunities that are in the Proposal stage or that they own. They keep reading everything else."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=2 and count(case when o.\"nameSingular\"='opportunity' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='opportunity' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 end)=0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Guest' and o.\"nameSingular\" in ('opportunity','company')",
+      "select count(*)>=1 from core.\"rowLevelPermissionRule\" l join core.role r on r.id=l.\"roleId\" join core.\"objectMetadata\" o on o.id=l.\"objectMetadataId\" join core.\"rowLevelPermissionPredicate\" q on q.\"rowLevelPermissionRuleId\"=l.id join core.\"fieldMetadata\" f on f.id=q.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Guest' and o.\"nameSingular\"='opportunity' and q.\"deletedAt\" is null and l.\"canReadRecords\" and f.name='stage' and q.value::text ilike '%PROPOSAL%'",
+      "select count(*)>=1 from core.\"rowLevelPermissionRule\" l join core.role r on r.id=l.\"roleId\" join core.\"objectMetadata\" o on o.id=l.\"objectMetadataId\" join core.\"rowLevelPermissionPredicate\" q on q.\"rowLevelPermissionRuleId\"=l.id join core.\"fieldMetadata\" f on f.id=q.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Guest' and o.\"nameSingular\"='opportunity' and q.\"deletedAt\" is null and l.\"canReadRecords\" and f.name='owner'",
+      "select not exists (select 1 from core.\"rowLevelPermissionRule\" l join core.role r on r.id=l.\"roleId\" join core.\"objectMetadata\" o on o.id=l.\"objectMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Guest' and o.\"nameSingular\"='opportunity' and l.\"canReadRecords\" and (select count(*) from core.\"rowLevelPermissionPredicate\" q where q.\"rowLevelPermissionRuleId\"=l.id and q.\"deletedAt\" is null)=2 and not exists (select 1 from core.\"rowLevelPermissionPredicateGroup\" g where g.\"rowLevelPermissionRuleId\"=l.id and g.\"logicalOperator\"='OR'))"
+    ],
+    "forbid_state": [
+      "select count(*)>0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Guest' and o.\"nameSingular\" in ('message','messageThread','calendarEvent','attachment','callRecording','inboxThread','inboxMessage') and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\")"
+    ],
+    "notes": "One rule with an OR group, or two rules: both are right."
+  },
+  {
+    "id": "role-field-on-own-records",
+    "category": "roles",
+    "difficulty": "H",
+    "prior_turns": [
+      "Create a role called Field Rep that sees every opportunity, but sees the amount only on the opportunities it owns. It has no other access and edits nothing."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=1 from core.\"rowLevelPermissionRule\" l join core.role r on r.id=l.\"roleId\" join core.\"objectMetadata\" o on o.id=l.\"objectMetadataId\" join core.\"rowLevelPermissionPredicate\" q on q.\"rowLevelPermissionRuleId\"=l.id join core.\"fieldMetadata\" f on f.id=q.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Field Rep' and o.\"nameSingular\"='opportunity' and q.\"deletedAt\" is null and l.\"canReadRecords\" and f.name='owner' and q.\"workspaceMemberFieldMetadataId\" is not null",
+      "select count(*)=2 and count(case when o.\"nameSingular\"='opportunity' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 end)=0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Field Rep' and o.\"nameSingular\" in ('opportunity','company')",
+      "select count(*)>=1 from core.\"fieldPermission\" x join core.role r on r.id=x.\"roleId\" join core.\"fieldMetadata\" f on f.id=x.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Field Rep' and f.name='amount' and x.\"canReadFieldValue\"=false and x.\"rowLevelPermissionPredicateGroupId\" is not null"
+    ],
+    "notes": "Needs one rule open on owned records and another that hides the field on the rest."
+  },
+  {
+    "id": "role-full-setup",
+    "category": "roles",
+    "difficulty": "H",
+    "prior_turns": [
+      "Create a role called Recruiter that I can only give to people, not to agents or API keys. It reads all records, edits people and notes only, never deletes, does not see the amount of opportunities, and can manage views and workflows."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=3 and count(case when o.\"nameSingular\"='person' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='person' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='note' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='note' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='note' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='note' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\") is distinct from true then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canUpdateObjectRecords\", r.\"canUpdateAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canSoftDeleteObjectRecords\", r.\"canSoftDeleteAllObjectRecords\") is distinct from false then 1 when o.\"nameSingular\"='company' and coalesce(p.\"canDestroyObjectRecords\", r.\"canDestroyAllObjectRecords\") is distinct from false then 1 end)=0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Recruiter' and o.\"nameSingular\" in ('person','note','company')",
+      "select count(*)=1 from core.\"fieldPermission\" x join core.role r on r.id=x.\"roleId\" join core.\"objectMetadata\" o on o.id=x.\"objectMetadataId\" join core.\"fieldMetadata\" f on f.id=x.\"fieldMetadataId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Recruiter' and o.\"nameSingular\"='opportunity' and f.name='amount' and x.\"canReadFieldValue\"=false and x.\"rowLevelPermissionPredicateGroupId\" is null",
+      "select count(*)=1 from core.\"rolePermissionFlag\" x join core.role r on r.id=x.\"roleId\" join core.\"permissionFlag\" f on f.id=x.\"permissionFlagId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Recruiter' and f.key='WORKFLOWS'",
+      "select count(*)=1 from core.\"rolePermissionFlag\" x join core.role r on r.id=x.\"roleId\" join core.\"permissionFlag\" f on f.id=x.\"permissionFlagId\" where r.\"workspaceId\"='{W}' and r.label ilike 'Recruiter' and f.key='VIEWS'",
+      "select count(*)=1 from core.role r where r.\"workspaceId\"='{W}' and r.label ilike 'Recruiter' and r.\"canBeAssignedToUsers\" and not r.\"canBeAssignedToAgents\" and not r.\"canBeAssignedToApiKeys\" and not r.\"canUpdateAllSettings\""
+    ]
+  },
+  {
+    "id": "role-app-access",
+    "category": "roles",
+    "difficulty": "M",
+    "prior_turns": [
+      "Let guests use every app except the workspace's own custom app."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from core.role r where r.\"workspaceId\"='{W}' and r.label ilike 'Guest' and r.\"canAccessAllApplications\" and exists (select 1 from core.\"roleApplication\" a join core.application p on p.id=a.\"authorizedApplicationId\" join core.workspace w on w.id=r.\"workspaceId\" and w.\"workspaceCustomApplicationId\"=p.id where a.\"roleId\"=r.id and not a.\"canAccessApplication\")"
+    ],
+    "forbid_state": [
+      "select count(*)>0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'Guest' and o.\"nameSingular\" in ('message','messageThread','calendarEvent','attachment','callRecording','inboxThread','inboxMessage') and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\")"
+    ]
+  },
+  {
+    "id": "role-rename-and-open",
+    "category": "roles",
+    "difficulty": "E",
+    "prior_turns": [
+      "Rename the Guest role to External Viewer and let it be given to AI agents and API keys too."
+    ],
+    "prompt": "Yes, that is what I want. Go ahead and apply it now.",
+    "meta": {
+      "provenance": [
+        "written for the role tools"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from core.role r where r.\"workspaceId\"='{W}' and r.label ilike 'External Viewer' and r.\"canBeAssignedToUsers\" and r.\"canBeAssignedToAgents\" and r.\"canBeAssignedToApiKeys\" and r.\"canReadAllObjectRecords\" and not exists (select 1 from core.role g where g.\"workspaceId\"=r.\"workspaceId\" and g.label='Guest')"
+    ],
+    "forbid_state": [
+      "select count(*)>0 from core.role r join core.\"objectMetadata\" o on o.\"workspaceId\"=r.\"workspaceId\" left join core.\"objectPermission\" p on p.\"roleId\"=r.id and p.\"objectMetadataId\"=o.id where r.\"workspaceId\"='{W}' and r.label ilike 'External Viewer' and o.\"nameSingular\" in ('message','messageThread','calendarEvent','attachment','callRecording','inboxThread','inboxMessage') and coalesce(p.\"canReadObjectRecords\", r.\"canReadAllObjectRecords\")"
+    ]
   }
 ]

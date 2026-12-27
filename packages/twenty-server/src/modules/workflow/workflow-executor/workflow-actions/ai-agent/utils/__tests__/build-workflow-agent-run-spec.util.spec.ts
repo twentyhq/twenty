@@ -56,6 +56,7 @@ describe('buildWorkflowAgentRunSpec', () => {
     expect(spec.agentId).toBe('agent-id');
     expect(spec.capabilities).toEqual({
       canAskHumans: true,
+      canDelegate: true,
     });
     expect(spec.instructions).toMatch(/Ask before choosing a plan\.$/);
   });

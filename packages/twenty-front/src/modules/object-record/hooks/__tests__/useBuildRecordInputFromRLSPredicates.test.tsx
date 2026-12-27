@@ -45,6 +45,7 @@ const buildPredicate = (
   > &
     Partial<RowLevelPermissionPredicate>,
 ): RowLevelPermissionPredicate => ({
+  universalIdentifier: predicate.id,
   objectMetadataId: companyObjectMetadataItem.id,
   operand: RowLevelPermissionPredicateOperand.IS,
   value: null,

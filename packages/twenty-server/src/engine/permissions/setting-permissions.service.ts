@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   isPermissionFlagGrantedByRoleAccess,
   isTwentyPermissionFlagGrantedByRoleAccess,
+  type TwentyPermissionFlag,
 } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
@@ -105,7 +106,7 @@ export class SettingPermissionsService {
     permissionFlag,
   }: {
     authContext: WorkspaceAuthContext | undefined;
-    permissionFlag: PermissionFlagType;
+    permissionFlag: TwentyPermissionFlag;
   }): Promise<boolean> {
     return (
       isDefined(authContext) &&
@@ -169,7 +170,7 @@ export class SettingPermissionsService {
   }: {
     workspaceId: string;
     userWorkspaceId: string;
-    permissionFlag: PermissionFlagType;
+    permissionFlag: TwentyPermissionFlag;
   }): Promise<boolean> {
     const { roleIdsByTarget, rolesAccess } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -193,7 +194,7 @@ export class SettingPermissionsService {
   }: {
     workspaceId: string;
     applicationId: string;
-    permissionFlag: PermissionFlagType;
+    permissionFlag: TwentyPermissionFlag;
   }): Promise<boolean> {
     const { flatApplicationMaps, rolesAccess } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [

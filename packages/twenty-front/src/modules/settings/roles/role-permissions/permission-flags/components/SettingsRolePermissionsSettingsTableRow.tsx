@@ -1,4 +1,5 @@
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
+import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -7,7 +8,6 @@ import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { styled } from '@linaria/react';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
-import { v4 } from 'uuid';
 
 const StyledName = styled.span`
   color: ${themeCssVariables.font.color.primary};
@@ -47,41 +47,23 @@ export const SettingsRolePermissionsSettingsTableRow = ({
   );
 
   const isPermissionEnabled =
-    settingsDraftRole.permissionFlags?.some(
-      (permissionFlag) =>
-        permissionFlag.permissionFlagUniversalIdentifier ===
-        permission.universalIdentifier,
+    settingsDraftRole.permissionFlagUniversalIdentifiers?.includes(
+      permission.universalIdentifier,
     ) ?? false;
 
   const isChecked = isPermissionEnabled || hasAllAccess;
   const isDisabled = !isEditable || hasAllAccess;
 
-  const handleChange = (value: boolean) => {
-    const currentPermissions = settingsDraftRole.permissionFlags ?? [];
-
-    if (value === true) {
-      setSettingsDraftRole({
-        ...settingsDraftRole,
-        permissionFlags: [
-          ...currentPermissions,
-          {
-            id: v4(),
-            permissionFlagUniversalIdentifier: permission.universalIdentifier,
-            roleId,
-          },
-        ],
-      });
-    } else {
-      setSettingsDraftRole({
-        ...settingsDraftRole,
-        permissionFlags: currentPermissions.filter(
-          (permissionFlag) =>
-            permissionFlag.permissionFlagUniversalIdentifier !==
-            permission.universalIdentifier,
-        ),
-      });
-    }
-  };
+  const handleChange = (isGranted: boolean) =>
+    setSettingsDraftRole((currentSettingsDraftRole) =>
+      getRoleWithPermissionFlags({
+        role: currentSettingsDraftRole,
+        changeableUniversalIdentifiers: [permission.universalIdentifier],
+        grantedUniversalIdentifiers: isGranted
+          ? [permission.universalIdentifier]
+          : [],
+      }),
+    );
 
   const handleRowClick = () => {
     if (isDisabled) {

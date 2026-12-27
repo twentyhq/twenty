@@ -68,7 +68,7 @@ export const SettingsRolePermissionsApplicationsSection = ({
               SETTINGS_ROLE_FORM_DEFINITION.canAccessAllApplications.label,
             )}
             description={t`Default for every app without its own setting, with all its permissions`}
-            checked={settingsDraftRole.canAccessAllApplications}
+            checked={settingsDraftRole.canAccessAllApplications ?? false}
             disabled={!isEditable}
             onChange={() =>
               setSettingsDraftRole((currentSettingsDraftRole) => ({

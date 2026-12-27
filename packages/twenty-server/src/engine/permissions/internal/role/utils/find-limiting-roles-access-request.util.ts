@@ -2,13 +2,13 @@
 
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { type PermissionsAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { computePermissionIntersection } from 'src/engine/permissions/internal/role/utils/compute-permission-intersection.util';
 import { getLimitingRolesRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-limiting-roles-records-permissions.util';
 
 export const findLimitingRolesAccessRequest = <
-  TRequest extends PermissionsObjectAccessRequest,
+  TRequest extends PermissionsAccessRequest,
 >(
   request: TRequest,
 ): TRequest | undefined => {

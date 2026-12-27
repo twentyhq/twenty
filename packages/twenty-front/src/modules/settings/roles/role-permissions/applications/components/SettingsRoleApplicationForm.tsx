@@ -7,9 +7,11 @@ import { SettingsRoleApplicationContentSection } from '@/settings/roles/role-per
 import { getRoleApplicationContentDescription } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
+import { getRoleWithApplicationToggled } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationToggled';
 import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
 import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
+import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -43,6 +45,7 @@ export const SettingsRoleApplicationForm = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
+  const { isRoleEditable: isEditable } = useSettingsRoleEditability(roleId);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const application = getPermissionApplications(currentWorkspace).find(
@@ -61,7 +64,6 @@ export const SettingsRoleApplicationForm = ({
   }
 
   const applicationName = application.name;
-  const isEditable = settingsDraftRole.isEditable;
   const hasPermissions = isNonEmptyArray(
     getRolePermissionFlags({
       permissionFlags,
@@ -98,18 +100,16 @@ export const SettingsRoleApplicationForm = ({
           <SettingsOptionCardContentSwitch
             Icon={IconApps}
             title={t`Can use ${applicationName}`}
-            description={t`Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts.`}
+            description={t`Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts.`}
             checked={access.canAccessApplication}
             disabled={!isEditable}
             onChange={() =>
-              updateAccess(
-                access.canAccessApplication
-                  ? { canAccessApplication: false }
-                  : {
-                      canAccessApplication: true,
-                      // Granting an app means everything it does, including permissions it adds later
-                      canAccessAllPermissionFlags: true,
-                    },
+              setSettingsDraftRole((currentSettingsDraftRole) =>
+                getRoleWithApplicationToggled({
+                  role: currentSettingsDraftRole,
+                  application,
+                  canAccessApplication: !access.canAccessApplication,
+                }),
               )
             }
             divider={hasPermissions}
