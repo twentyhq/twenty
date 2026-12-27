@@ -1,0 +1,31 @@
+import { type RoleManifest } from 'twenty-shared/application';
+
+export const toRoleWideAccess = ({
+  label,
+  description,
+  icon,
+  recordsPermissions,
+  canUpdateAllSettings,
+  canAccessAllTools,
+  canAccessAllApplications,
+  canAccessAllInboxChannels,
+  canBeAssignedToUsers,
+  canBeAssignedToAgents,
+  canBeAssignedToApiKeys,
+}: RoleManifest) => ({
+  label,
+  description,
+  icon,
+  canReadAllRecords: recordsPermissions.canReadAllRecords,
+  canCreateAllRecords: recordsPermissions.canCreateAllRecords,
+  canUpdateAllRecords: recordsPermissions.canUpdateAllRecords,
+  canSoftDeleteAllRecords: recordsPermissions.canSoftDeleteAllRecords,
+  canDestroyAllRecords: recordsPermissions.canDestroyAllRecords,
+  canUpdateAllSettings,
+  canAccessAllTools,
+  canAccessAllApplications,
+  canAccessAllInboxChannels,
+  canBeAssignedToUsers,
+  canBeAssignedToAgents,
+  canBeAssignedToApiKeys,
+});

@@ -39,8 +39,8 @@ export const getMorphRelationFromFieldMetadataAndGqlField = ({
   );
 
   const gqlFieldMorphRelation = possibleMorphRelationGqlFields.find(
-    (possibeMorphRelationGqlField) =>
-      possibeMorphRelationGqlField.gqlField === gqlField,
+    (possibleMorphRelationGqlField) =>
+      possibleMorphRelationGqlField.gqlField === gqlField,
   );
 
   if (!gqlFieldMorphRelation || !gqlFieldMorphRelation.morphRelation) {

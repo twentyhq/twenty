@@ -135,3 +135,43 @@ export const ObjectAndLoadBalanceSelection: Story = {
     );
   },
 };
+
+export const LoadBalancedWithoutConfiguration: Story = {
+  args: {
+    action: {
+      ...DEFAULT_ACTION,
+      settings: {
+        ...DEFAULT_ACTION.settings,
+        input: { ...DEFAULT_ACTION.settings.input, loadBalance: undefined },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    onActionUpdate.mockClear();
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Random' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Load balanced' }),
+    );
+
+    expect(await canvas.findByText('Balance by')).toBeVisible();
+    await waitFor(
+      () => {
+        expect(onActionUpdate).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            settings: expect.objectContaining({
+              input: expect.objectContaining({
+                strategy: 'LOAD_BALANCED',
+                loadBalance: { objectNameSingular: '', fieldName: '' },
+              }),
+            }),
+          }),
+        );
+      },
+      { timeout: 3000 },
+    );
+  },
+};

@@ -1,55 +1,34 @@
+import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { type SETTINGS_ROLE_APPLICABILITY_OPTIONS } from '@/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
-
-type RoleValueOutsideTheForm =
-  | '__typename'
-  | 'id'
-  | 'universalIdentifier'
-  | 'applicationId'
-  | 'isEditable'
-  | 'areRecordPermissionsEditable'
-  | 'workspaceMembers'
-  | 'agents'
-  | 'apiKeys'
-  | 'objectPermissions'
-  | 'fieldPermissions'
-  | 'rowLevelPermissionFieldPermissions'
-  | 'rowLevelPermissionRules'
-  | 'rowLevelPermissionPredicates'
-  | 'rowLevelPermissionPredicateGroups';
-
-type RoleValueGroupedInTheForm =
-  | 'canBeAssignedToUsers'
-  | 'canBeAssignedToAgents'
-  | 'canBeAssignedToApiKeys'
-  | 'canReadAllObjectRecords'
-  | 'canUpdateAllObjectRecords'
-  | 'canSoftDeleteAllObjectRecords'
-  | 'canDestroyAllObjectRecords'
-  | 'canUpdateAllSettings'
-  | 'canAccessAllTools'
-  | 'permissionFlags';
+import { type RoleManifest } from 'twenty-shared/application';
 
 export type SettingsRoleFormPermissionFlag = Pick<
   SettingsRolePermissionsSettingPermission,
-  'key' | 'name' | 'description'
+  'universalIdentifier' | 'label' | 'description'
 >;
 
 export type SettingsRoleForm = {
-  values: Omit<
-    RoleWithPartialMembers,
-    RoleValueOutsideTheForm | RoleValueGroupedInTheForm
+  values: Pick<
+    RoleManifest,
+    | 'label'
+    | 'icon'
+    | 'description'
+    | 'canAccessAllApplications'
+    | 'canAccessAllInboxChannels'
   > & {
     assignableTo: (typeof SETTINGS_ROLE_APPLICABILITY_OPTIONS)[number]['key'][];
     recordPermissions: SettingsRoleObjectPermissionKey[];
-    hasAllLayoutPermissions: boolean;
-    layoutPermissions: string[];
-    hasAllLogicPermissions: boolean;
-    logicPermissions: string[];
+    hasAllSettingsPages: boolean;
+    settingsPages: string[];
+    hasAllActions: boolean;
+    actions: string[];
+    usableApplicationIds: string[];
   };
-  layoutPermissionFlags: SettingsRoleFormPermissionFlag[];
-  logicPermissionFlags: SettingsRoleFormPermissionFlag[];
-  canSwitchAllAccess: boolean;
+  settingsPagePermissionFlags: SettingsRoleFormPermissionFlag[];
+  actionPermissionFlags: SettingsRoleFormPermissionFlag[];
+  applications: PermissionApplication[];
+  canSwitchAllSettingsPagesAccess: boolean;
+  canSwitchAllActionsAccess: boolean;
 };

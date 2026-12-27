@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
   enqueueSnackbar,
@@ -16,9 +17,11 @@ import { ALL_VIEW_FIELDS } from 'src/constants/all-view-fields';
 import { MANUAL_BACKFILL_JOB_ID } from 'src/constants/backfill';
 import {
   BACKFILL_POST_INSTALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  DISMISS_VIEW_FIELDS_SUGGESTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { VIEW_FIELDS_SUGGESTION_DISMISSED_KEY } from 'src/constants/view-fields-suggestion';
+import { VIEW_FIELDS_SUGGESTION_DISMISSAL_ROUTE_PATH } from 'src/constants/view-fields-suggestion';
+import { type ViewFieldsSuggestionDismissal } from 'src/types/view-fields-suggestion-dismissal';
 import { findAllViewsMissingFields } from 'src/utils/find-all-views-missing-fields';
 
 const ADD_COLUMNS_PROMPT = [
@@ -53,14 +56,12 @@ const getColumnsSuggestionState = async (): Promise<ColumnsSuggestionState> => {
     return 'none';
   }
 
-  const { appKeyValue } = await new MetadataApiClient().query({
-    appKeyValue: {
-      __args: { key: VIEW_FIELDS_SUGGESTION_DISMISSED_KEY },
-      value: true,
-    },
-  });
+  const { isDismissed } =
+    await new RestApiClient().get<ViewFieldsSuggestionDismissal>(
+      `/s${VIEW_FIELDS_SUGGESTION_DISMISSAL_ROUTE_PATH}`,
+    );
 
-  return appKeyValue?.value?.isDismissed === true ? 'dismissed' : 'suggested';
+  return isDismissed ? 'dismissed' : 'suggested';
 };
 
 const LastContactSettings = () => {
@@ -79,14 +80,15 @@ const LastContactSettings = () => {
   const handleHideSuggestion = async () => {
     try {
       await new MetadataApiClient().mutation({
-        setAppKeyValue: {
+        enqueueJobs: {
           __args: {
             input: {
-              key: VIEW_FIELDS_SUGGESTION_DISMISSED_KEY,
-              value: { isDismissed: true },
+              logicFunctionUniversalIdentifier:
+                DISMISS_VIEW_FIELDS_SUGGESTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+              jobs: [{ payload: {} }],
             },
           },
-          key: true,
+          enqueued: true,
         },
       });
       setColumnsSuggestionState('dismissed');

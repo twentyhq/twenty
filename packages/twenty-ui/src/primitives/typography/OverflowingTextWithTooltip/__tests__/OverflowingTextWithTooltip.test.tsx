@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
@@ -108,6 +109,26 @@ describe('OverflowingTextWithTooltip', () => {
       'auto',
     );
     expect(screen.getByText('הטמעת CRM לאקמה')).toHaveAttribute('dir', 'auto');
+  });
+
+  it('shows node content in the tooltip', async () => {
+    render(
+      <OverflowingTextWithTooltip
+        text="Paid app"
+        tooltipContent={
+          <ul>
+            <li>$7.00 per month</li>
+            <li>1 free account</li>
+          </ul>
+        }
+        alwaysShowTooltip
+        isFocusable
+      />,
+    );
+
+    await userEvent.tab();
+
+    expect(await screen.findAllByRole('listitem')).toHaveLength(2);
   });
 
   it('preserves the text element and ref when the tooltip mode is disabled', () => {

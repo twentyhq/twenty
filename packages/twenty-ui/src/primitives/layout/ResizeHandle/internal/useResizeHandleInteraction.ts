@@ -22,6 +22,7 @@ type UseResizeHandleInteractionArgs = Required<
     | 'onResizeStart'
     | 'onResizeEnd'
     | 'onActivate'
+    | 'onReset'
   > & {
     onValueChange: (value: number) => void;
     scale: number | (() => number);
@@ -37,6 +38,7 @@ export const useResizeHandleInteraction = ({
   onResizeStart,
   onResizeEnd,
   onActivate,
+  onReset,
   scale,
   dragThreshold,
   min,
@@ -58,6 +60,7 @@ export const useResizeHandleInteraction = ({
       onResizeStart,
       onResizeEnd,
       onActivate,
+      onReset,
       scale,
       dragThreshold,
       min,
@@ -77,14 +80,20 @@ export const useResizeHandleInteraction = ({
       return;
     }
 
-    const isActivationKey = event.key === 'Enter' || event.key === ' ';
+    const actionByKey = new Map([
+      [doNotTranslate('Enter'), onActivate],
+      [' ', onActivate],
+      [doNotTranslate('Delete'), onReset],
+      [doNotTranslate('Backspace'), onReset],
+    ]);
+    const action = actionByKey.get(event.key);
 
-    if (isActivationKey && isDefined(onActivate)) {
+    if (isDefined(action)) {
       event.preventDefault();
       event.stopPropagation();
 
       if (!event.repeat) {
-        onActivate();
+        action();
       }
 
       return;

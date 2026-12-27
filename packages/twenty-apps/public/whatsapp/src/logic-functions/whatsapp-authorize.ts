@@ -9,10 +9,12 @@ import { createUnipileHostedAuthLink } from 'src/unipile/utils/create-unipile-ho
 
 export const whatsappAuthorizeHandler = async ({
   callbackUrl,
+  reconnectingConnection,
 }: AuthorizeConnectionPayload): Promise<AuthorizeConnectionResult> => ({
   authorizationUrl: await createUnipileHostedAuthLink({
     provider: 'whatsapp',
     callbackUrl,
+    reconnectingAccountId: reconnectingConnection?.externalAccountId,
     config: { whatsapp: { allow_methods: ['qr'] } },
   }),
 });

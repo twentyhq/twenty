@@ -1,58 +1,99 @@
+import {
+  type FlattenedRowLevelPermissionPredicateManifest,
+  type RowLevelPermissionRuleLink,
+} from 'twenty-shared/application';
+import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getPredicateFromManifest } from '@/settings/roles/role-permissions/rule-conditions/utils/getPredicateFromManifest';
 import {
   convertPredicateToRecordFilter,
-  convertRecordFilterToPredicate,
+  convertRecordFilterToPredicateManifest,
 } from '@/settings/roles/role-permissions/rule-conditions/utils/rowLevelPermissionPredicateConversion';
-import {
-  type RowLevelPermissionPredicate,
-  RowLevelPermissionPredicateOperand,
-} from '~/generated-metadata/graphql';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
-const COMPANY_ID_FIELD = getMockFieldMetadataItemOrThrow({
+const COMPANY_NAME_FIELD = getMockFieldMetadataItemOrThrow({
   objectMetadataItem: getMockObjectMetadataItemOrThrow('company'),
-  fieldName: 'id',
+  fieldName: 'name',
 });
 
-const MEMBERSHIP_PREDICATE: RowLevelPermissionPredicate = {
-  __typename: 'RowLevelPermissionPredicate',
-  id: 'predicate-id',
-  fieldMetadataId: COMPANY_ID_FIELD.id,
-  objectMetadataId: 'company-object',
-  roleId: 'role-id',
+const FIELD_IDS: [universalIdentifier: string, id: string][] = [
+  [COMPANY_NAME_FIELD.universalIdentifier, COMPANY_NAME_FIELD.id],
+  ['membership-company', 'membership-company-id'],
+  ['member-memberships', 'member-memberships-id'],
+  ['membership-role', 'membership-role-id'],
+];
+
+const RULE: RowLevelPermissionRuleLink & { objectUniversalIdentifier: string } =
+  {
+    objectUniversalIdentifier: 'company',
+    rowLevelPermissionRuleUniversalIdentifier: 'rule',
+  };
+
+const VALUE_PREDICATE: FlattenedRowLevelPermissionPredicateManifest = {
+  ...RULE,
+  universalIdentifier: 'predicate',
+  predicateGroupUniversalIdentifier: 'group',
+  fieldUniversalIdentifier: COMPANY_NAME_FIELD.universalIdentifier,
+  relationFieldUniversalIdentifier: null,
+  operand: RowLevelPermissionPredicateOperand.CONTAINS,
+  value: 'Acme',
+  subFieldName: null,
+  workspaceMemberFieldUniversalIdentifier: null,
+  workspaceMemberSubFieldName: null,
+  workspaceMemberRelationFieldUniversalIdentifier: null,
+  workspaceMemberRelationFilterFieldUniversalIdentifier: null,
+  workspaceMemberRelationFilterValues: null,
+  position: 1,
+};
+
+const MEMBERSHIP_PREDICATE: FlattenedRowLevelPermissionPredicateManifest = {
+  ...VALUE_PREDICATE,
   operand: RowLevelPermissionPredicateOperand.IS,
   value: null,
-  workspaceMemberFieldMetadataId: 'membership-company-field',
-  workspaceMemberSubFieldName: null,
-  workspaceMemberRelationFieldMetadataId: 'member-memberships-field',
-  workspaceMemberRelationFilterFieldMetadataId: 'membership-role-field',
+  workspaceMemberFieldUniversalIdentifier: 'membership-company',
+  workspaceMemberRelationFieldUniversalIdentifier: 'member-memberships',
+  workspaceMemberRelationFilterFieldUniversalIdentifier: 'membership-role',
   workspaceMemberRelationFilterValues: ['LEAD'],
 };
 
 describe('rowLevelPermissionPredicateConversion', () => {
-  it('should keep the member relation of a dynamic value through an edit', () => {
-    const recordFilter = convertPredicateToRecordFilter(
-      MEMBERSHIP_PREDICATE,
-      COMPANY_ID_FIELD,
-    );
+  it.each([
+    ['a value', VALUE_PREDICATE],
+    ['a relation of the member', MEMBERSHIP_PREDICATE],
+    [
+      'a member field the page does not know',
+      {
+        ...MEMBERSHIP_PREDICATE,
+        workspaceMemberFieldUniversalIdentifier: 'unknown-field',
+      },
+    ],
+  ])(
+    'should leave a condition on %s unchanged when its rule is only opened',
+    (_, predicateManifest) => {
+      const filter = convertPredicateToRecordFilter(
+        getPredicateFromManifest({
+          predicateManifest,
+          fieldMetadataIdByUniversalIdentifier: new Map(FIELD_IDS),
+        }),
+        COMPANY_NAME_FIELD,
+      );
 
-    const predicate = isDefined(recordFilter)
-      ? convertRecordFilterToPredicate(
-          recordFilter,
-          'role-id',
-          'company-object',
-        )
-      : null;
-
-    expect(predicate).toEqual(
-      expect.objectContaining({
-        workspaceMemberFieldMetadataId: 'membership-company-field',
-        workspaceMemberRelationFieldMetadataId: 'member-memberships-field',
-        workspaceMemberRelationFilterFieldMetadataId: 'membership-role-field',
-        workspaceMemberRelationFilterValues: ['LEAD'],
-      }),
-    );
-  });
+      expect(filter).not.toBeNull();
+      expect(
+        isDefined(filter) &&
+          convertRecordFilterToPredicateManifest({
+            filter,
+            fieldUniversalIdentifierById: new Map(
+              FIELD_IDS.map(([universalIdentifier, id]) => [
+                id,
+                universalIdentifier,
+              ]),
+            ),
+            ...RULE,
+          }),
+      ).toEqual(predicateManifest);
+    },
+  );
 });

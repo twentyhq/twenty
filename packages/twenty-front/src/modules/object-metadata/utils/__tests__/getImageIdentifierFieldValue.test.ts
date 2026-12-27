@@ -82,7 +82,39 @@ describe('getImageIdentifierFieldValue', () => {
     });
   });
 
-  it('returns null for unsupported field types (image identifiers are constrained to FILES/LINKS)', () => {
+  describe('AVATAR', () => {
+    const buildAvatarValue = (files: { fileId: string; url?: string }[]) => ({
+      iconName: null,
+      iconColor: null,
+      emoji: null,
+      backgroundColor: null,
+      files: files.map((file) => ({ label: 'logo.png', ...file })),
+    });
+
+    it('returns the url of the image', () => {
+      expect(
+        getImageIdentifierFieldValue(
+          buildRecord(
+            buildAvatarValue([
+              { fileId: 'file-id', url: 'https://example.com/a.png' },
+            ]),
+          ),
+          buildFieldMetadataItem(FieldMetadataType.AVATAR),
+        ),
+      ).toBe('https://example.com/a.png');
+    });
+
+    it('returns null when the avatar holds no image', () => {
+      expect(
+        getImageIdentifierFieldValue(
+          buildRecord({ ...buildAvatarValue([]), iconName: 'IconRocket' }),
+          buildFieldMetadataItem(FieldMetadataType.AVATAR),
+        ),
+      ).toBe(null);
+    });
+  });
+
+  it('returns null for unsupported field types (image identifiers are constrained to FILES/LINKS/AVATAR)', () => {
     expect(
       getImageIdentifierFieldValue(
         buildRecord('https://example.com/avatar.png'),

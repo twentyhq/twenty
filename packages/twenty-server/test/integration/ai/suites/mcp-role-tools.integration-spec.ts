@@ -1,6 +1,5 @@
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
 import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
-import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getMcpToolCatalog } from 'test/integration/graphql/suites/application-role-intersection/utils/get-mcp-tool-catalog.util';
 import {
   grantRoleWideAccessToChannelObjects,
@@ -12,20 +11,20 @@ import { WORKSPACE_CUSTOM_APPLICATION_GRANTED_ROLE_LABEL } from 'src/engine/core
 
 const ROLE_TOOL_NAMES = [
   'list_roles',
-  'create_role',
-  'update_role',
+  'save_role',
   'delete_role',
   'assign_role_to_workspace_member',
-  'set_object_permissions',
-  'upsert_field_permissions',
-  'set_permission_flags',
-  'set_row_level_permission_rules',
+  'check_record_access',
 ];
 
 const ROLE_LABEL = 'MCP role tools integration role';
 const RENAMED_ROLE_LABEL = `${ROLE_LABEL} renamed`;
 
 type RoleSummary = { id: string; label: string };
+
+type RoleDetails = RoleSummary & {
+  objects?: { objectName: string; rules?: { id: string }[] }[];
+};
 
 const listRolesThroughMcp = async (): Promise<RoleSummary[]> => {
   const output = await executeToolThroughMcp<{ roles: RoleSummary[] }>({
@@ -85,126 +84,141 @@ describe('MCP role tools (integration)', () => {
     ]);
   });
 
-  it('should create, restrict, rename and delete a role', async () => {
-    const created = await executeToolThroughMcp<RoleSummary>({
-      toolName: 'create_role',
-      toolArguments: { label: ROLE_LABEL, canReadAllObjectRecords: true },
+  it('should point a tool that replaced part of a role to save_role', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'set_permission_flags',
+      toolArguments: { roleId: 'any', permissionFlagKeys: [] },
+    });
+
+    expect(output).toMatchObject({
+      success: false,
+      error: expect.stringContaining('call save_role with its id'),
+    });
+  });
+
+  it('should create a role, change parts of it, and delete it', async () => {
+    const created = await executeToolThroughMcp<RoleDetails>({
+      toolName: 'save_role',
+      toolArguments: {
+        label: ROLE_LABEL,
+        canReadAllRecords: true,
+        objects: [
+          {
+            objectName: 'company',
+            canUpdateAllRecords: true,
+            fields: [{ fieldName: 'employees', access: 'HIDDEN' }],
+          },
+          {
+            objectName: 'opportunity',
+            canReadAllRecords: false,
+            rules: [
+              {
+                canReadRecords: true,
+                predicates: [
+                  {
+                    fieldName: 'owner',
+                    operand: 'IS',
+                    workspaceMemberFieldName: 'id',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+        permissionFlags: [{ key: 'WORKFLOWS', isGranted: true }],
+      },
     });
 
     expect(created).toMatchObject({
       success: true,
       message: `Role "${ROLE_LABEL}" created`,
-      result: { label: ROLE_LABEL, canReadAllObjectRecords: true },
+      result: {
+        label: ROLE_LABEL,
+        canReadAllRecords: true,
+        objects: expect.arrayContaining([
+          expect.objectContaining({
+            objectName: 'company',
+            canUpdateAllRecords: true,
+            fields: [{ fieldName: 'employees', access: 'HIDDEN' }],
+          }),
+          expect.objectContaining({
+            objectName: 'opportunity',
+            canReadAllRecords: false,
+            rules: [
+              expect.objectContaining({
+                canReadRecords: true,
+                predicates: [
+                  {
+                    fieldName: 'owner',
+                    operand: 'IS',
+                    workspaceMemberFieldName: 'id',
+                  },
+                ],
+              }),
+            ],
+          }),
+        ]),
+        permissionFlags: [{ key: 'WORKFLOWS', isGranted: true }],
+      },
     });
 
     const roleId = created.result?.id;
 
     jestExpectToBeDefined(roleId);
-    expect((await listRolesThroughMcp()).map(({ id }) => id)).toContain(roleId);
+    expect(await listRolesThroughMcp()).toContainEqual(
+      expect.objectContaining({
+        id: roleId,
+        objectsWithOwnAccess: expect.arrayContaining([
+          'company',
+          'opportunity',
+        ]),
+        grantedPermissionFlags: ['WORKFLOWS'],
+      }),
+    );
 
-    const readOnlyFlags = {
-      canReadObjectRecords: true,
-      canUpdateObjectRecords: false,
-      canSoftDeleteObjectRecords: false,
-      canDestroyObjectRecords: false,
-    };
-
-    const restricted = await executeToolThroughMcp({
-      toolName: 'set_object_permissions',
+    const changed = await executeToolThroughMcp<RoleDetails>({
+      toolName: 'save_role',
       toolArguments: {
-        roleId,
-        objectPermissions: [{ objectName: 'company', ...readOnlyFlags }],
-      },
-    });
-
-    expect(restricted).toMatchObject({
-      success: true,
-      message: 'Object permissions updated',
-      result: {
-        roleId,
-        objectPermissions: [
-          {
-            objectMetadataId: await findObjectMetadataIdByName('company'),
-            ...readOnlyFlags,
-          },
-        ],
-      },
-    });
-
-    const flagsSetUnderOldName = await executeToolThroughMcp({
-      toolName: 'upsert_permission_flags',
-      toolArguments: { roleId, permissionFlagKeys: ['WORKFLOWS'] },
-    });
-
-    expect(flagsSetUnderOldName).toMatchObject({
-      success: true,
-      result: { roleId, permissionFlags: ['WORKFLOWS'] },
-    });
-
-    const fieldRestricted = await executeToolThroughMcp({
-      toolName: 'upsert_field_permissions',
-      toolArguments: {
-        roleId,
-        fieldPermissions: [
+        id: roleId,
+        label: RENAMED_ROLE_LABEL,
+        objects: [
           {
             objectName: 'company',
-            fieldName: 'employees',
-            canReadFieldValue: false,
+            fields: [{ fieldName: 'employees', access: 'FULL' }],
           },
         ],
+        permissionFlags: [{ key: 'ROLES', isGranted: true }],
       },
     });
 
-    expect(fieldRestricted).toMatchObject({
+    expect(changed).toMatchObject({
       success: true,
-      result: {
-        roleId,
-        fieldPermissions: [
-          {
-            objectMetadataId: await findObjectMetadataIdByName('company'),
-            fieldMetadataId: expect.any(String),
-            canReadFieldValue: false,
-          },
-        ],
-      },
+      message: `Role "${RENAMED_ROLE_LABEL}" updated`,
     });
+
+    const read = await executeToolThroughMcp<{ roles: RoleDetails[] }>({
+      toolName: 'list_roles',
+      toolArguments: { roleId },
+    });
+    const findObject = (role: RoleDetails | undefined, name: string) =>
+      role?.objects?.find(({ objectName }) => objectName === name);
+
+    expect(read.result?.roles).toEqual([changed.result]);
+    expect(findObject(changed.result, 'company')).toEqual({
+      objectName: 'company',
+      canCreateAllRecords: true,
+      canUpdateAllRecords: true,
+    });
+    expect(findObject(changed.result, 'opportunity')).toEqual(
+      findObject(created.result, 'opportunity'),
+    );
 
     expect(
       await executeToolThroughMcp({
-        toolName: 'set_object_permissions',
-        toolArguments: { roleId, objectPermissions: [] },
+        toolName: 'delete_role',
+        toolArguments: { id: roleId },
       }),
-    ).toMatchObject({
-      success: true,
-      result: { roleId, objectPermissions: [] },
-    });
-
-    const rolesAfterClearing = await executeToolThroughMcp<{
-      roles: (RoleSummary & { objectPermissions: unknown[] })[];
-    }>({ toolName: 'list_roles', toolArguments: {} });
-
-    expect(
-      rolesAfterClearing.result?.roles.find(({ id }) => id === roleId)
-        ?.objectPermissions,
-    ).toEqual([]);
-
-    const renamed = await executeToolThroughMcp<RoleSummary>({
-      toolName: 'update_role',
-      toolArguments: { id: roleId, label: RENAMED_ROLE_LABEL },
-    });
-
-    expect(renamed).toMatchObject({
-      success: true,
-      message: `Role "${RENAMED_ROLE_LABEL}" updated`,
-      result: { id: roleId, label: RENAMED_ROLE_LABEL },
-    });
-
-    const deleted = await executeToolThroughMcp({
-      toolName: 'delete_role',
-      toolArguments: { id: roleId },
-    });
-
-    expect(deleted).toEqual({
+    ).toEqual({
       success: true,
       message: `Role "${RENAMED_ROLE_LABEL}" deleted`,
       result: { id: roleId, label: RENAMED_ROLE_LABEL },
@@ -214,40 +228,102 @@ describe('MCP role tools (integration)', () => {
     );
   });
 
-  it('should refuse row-level rules on a non-editable role', async () => {
+  it('should count who holds each role, and name them for a single role', async () => {
+    const overview = await executeToolThroughMcp<{
+      roles: (RoleSummary & {
+        assignments?: unknown;
+        assignmentCounts: { workspaceMembers: number };
+      })[];
+    }>({
+      toolName: 'list_roles',
+      toolArguments: { includeAssignments: true },
+    });
+    const adminRole = overview.result?.roles.find(
+      ({ label }) => label === 'Admin',
+    );
+
+    jestExpectToBeDefined(adminRole);
+    expect(adminRole.assignments).toBeUndefined();
+
+    const details = await executeToolThroughMcp<{
+      roles: { assignments: { workspaceMembers: { name: string }[] } }[];
+    }>({
+      toolName: 'list_roles',
+      toolArguments: { roleId: adminRole.id, includeAssignments: true },
+    });
+    const workspaceMembers =
+      details.result?.roles[0].assignments.workspaceMembers ?? [];
+
+    expect(workspaceMembers.map(({ name }) => name)).toContain('Jane Austen');
+    expect(workspaceMembers).toHaveLength(
+      adminRole.assignmentCounts.workspaceMembers,
+    );
+  });
+
+  it('should save nothing and list every problem when one part is invalid', async () => {
+    const refused = await executeToolThroughMcp({
+      toolName: 'save_role',
+      toolArguments: {
+        label: ROLE_LABEL,
+        objects: [
+          { objectName: 'compny', canReadAllRecords: true },
+          {
+            objectName: 'person',
+            fields: [{ fieldName: 'jobTitel', access: 'HIDDEN' }],
+          },
+        ],
+      },
+    });
+
+    expect(refused.success).toBe(false);
+    expect(refused.error).toContain('objects[0].objectName');
+    expect(refused.error).toContain('Did you mean "company"?');
+    expect(refused.error).toContain('objects[1].fields[0].fieldName');
+    expect(
+      (await listRolesThroughMcp()).map(({ label }) => label),
+    ).not.toContain(ROLE_LABEL);
+  });
+
+  it('should name the objects a role could write without reading', async () => {
+    const refused = await executeToolThroughMcp({
+      toolName: 'save_role',
+      toolArguments: {
+        label: ROLE_LABEL,
+        objects: [{ objectName: 'company', canUpdateAllRecords: true }],
+      },
+    });
+
+    expect(refused.success).toBe(false);
+    expect(refused.error).toContain('company');
+  });
+
+  it('should point to the existing role when its label is reused', async () => {
+    const [existingRole] = await listRolesThroughMcp();
+    const refused = await executeToolThroughMcp({
+      toolName: 'save_role',
+      toolArguments: { label: existingRole.label },
+    });
+
+    expect(refused.success).toBe(false);
+    expect(refused.error).toContain(existingRole.id);
+  });
+
+  it('should refuse to change a non-editable role', async () => {
     const nonEditableRole = (await listRolesThroughMcp()).find(
       ({ label }) => label === WORKSPACE_CUSTOM_APPLICATION_GRANTED_ROLE_LABEL,
     );
 
     jestExpectToBeDefined(nonEditableRole);
 
-    const refused = await executeToolThroughMcp({
-      toolName: 'set_row_level_permission_rules',
-      toolArguments: {
-        roleId: nonEditableRole.id,
-        objectName: 'company',
-        rules: [{ predicateGroups: [{ logicalOperator: 'AND' }] }],
-      },
-    });
-
-    expect(refused).toMatchObject({
-      success: false,
-      error: expect.stringContaining('Role is not editable'),
-    });
-
-    const rolesWithRules = await executeToolThroughMcp<{
-      roles: (RoleSummary & {
-        rowLevelPermissionRules: unknown[];
-      })[];
-    }>({
-      toolName: 'list_roles',
-      toolArguments: { includeRowLevelPermissionRules: true },
-    });
-
     expect(
-      rolesWithRules.result?.roles.find(({ id }) => id === nonEditableRole.id)
-        ?.rowLevelPermissionRules,
-    ).toEqual([]);
+      await executeToolThroughMcp({
+        toolName: 'save_role',
+        toolArguments: { id: nonEditableRole.id, canReadAllRecords: true },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining('is not editable'),
+    });
   });
 
   // The seeded member role holds no settings flag, so it lacks ROLES

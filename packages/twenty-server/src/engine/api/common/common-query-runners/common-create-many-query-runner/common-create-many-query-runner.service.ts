@@ -733,7 +733,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       );
     }
 
-    if ('createdBy' in record && createdByFieldMetadata.isSystem === true) {
+    if ('createdBy' in record && createdByFieldMetadata.isSystem) {
       const { createdBy: _createdBy, ...recordWithoutCreatedBy } = record;
 
       recordWithoutCreatedByUpdate = recordWithoutCreatedBy;

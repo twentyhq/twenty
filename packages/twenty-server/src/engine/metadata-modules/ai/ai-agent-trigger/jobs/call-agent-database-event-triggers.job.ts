@@ -12,7 +12,7 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
-import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-run-limits.const';
+import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-run-limits.constant';
 import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/run-agent-trigger.job';
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
@@ -43,11 +43,11 @@ export class CallAgentDatabaseEventTriggersJob {
       objectMetadata,
     } = workspaceEventBatch;
 
-    const { flatAgentMaps, flatApplicationMaps, flatRoleTargetByAgentIdMaps } =
+    const { flatAgentMaps, flatApplicationMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatAgentMaps',
         'flatApplicationMaps',
-        'flatRoleTargetByAgentIdMaps',
+        'roleIdsByTarget',
       ]);
 
     const matchingAgentTriggers = findAgentDatabaseEventTriggersMatchingEvent({
@@ -141,7 +141,7 @@ export class CallAgentDatabaseEventTriggersJob {
             workspaceId,
             agentId: flatAgent.id,
             triggerId: trigger.id,
-            dispatchedRoleId: flatRoleTargetByAgentIdMaps[flatAgent.id]?.roleId,
+            dispatchedRoleId: roleIdsByTarget.agentId[flatAgent.id]?.[0],
             payload: {
               type: 'DATABASE_EVENT',
               eventName,

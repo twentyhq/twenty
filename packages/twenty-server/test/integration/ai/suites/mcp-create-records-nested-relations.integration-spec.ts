@@ -76,6 +76,18 @@ describe('create_records MCP tool nested relation writes (integration)', () => {
     await deleteRecordsByIds('company', [COMPANY_ID]);
   });
 
+  it('should record the API key the call came through on the created record', async () => {
+    const company = await makeRestApiRequest({
+      method: 'get',
+      path: `/companies/${COMPANY_ID}`,
+    }).expect(200);
+
+    expect(company.body.data.company.createdBy).toMatchObject({
+      source: 'AGENT',
+      context: { apiKeyId: expect.any(String) },
+    });
+  });
+
   it('should connect a many-to-one relation by a unique field', async () => {
     const personId = v4();
 

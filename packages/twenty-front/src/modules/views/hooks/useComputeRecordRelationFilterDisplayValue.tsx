@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getFieldMetadataItemByIdOrThrow } from '@/object-metadata/utils/getFieldMetadataItemByIdOrThrow';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { useComputeRelationFilterDisplayValue } from '@/views/hooks/useComputeRelationFilterDisplayValue';
+import { useComputeRelationFilterDisplayValue } from '@/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue';
 import { getRelationFilterTargetObjectMetadataItems } from '@/views/utils/getRelationFilterTargetObjectMetadataItems';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -37,8 +37,9 @@ export const useComputeRecordRelationFilterDisplayValue = ({
       getRelationFilterTargetObjectMetadataItems({
         fieldMetadataItem,
         objectMetadataItems,
+        subFieldName: recordFilter.subFieldName,
       }),
-    [fieldMetadataItem, objectMetadataItems],
+    [fieldMetadataItem, objectMetadataItems, recordFilter.subFieldName],
   );
 
   return useComputeRelationFilterDisplayValue({

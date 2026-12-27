@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { isString } from '@sniptt/guards';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type WebhookForm } from '@/settings/developers/types/WebhookForm';
 import { addEmptyOperationIfNecessary } from '@/settings/developers/utils/addEmptyOperationIfNecessary';
@@ -27,7 +28,7 @@ export const SETTINGS_WEBHOOK_FORM_DEFINITION = {
       getOptions: getWebhookEventOptions,
       toAiValue: cleanAndFormatOperations,
       fromAiValue: (events) =>
-        Array.isArray(events)
+        Array.isArray(events) && isNonEmptyArray(events)
           ? addEmptyOperationIfNecessary(
               parseOperationsFromStrings([...new Set(events.filter(isString))]),
             )

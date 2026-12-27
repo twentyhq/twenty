@@ -50,8 +50,8 @@ describe('wrapChartDataQueryError', () => {
 
   it('should not map a non-permission-denied PermissionsException to PERMISSION_DENIED', () => {
     const otherPermissionError = new PermissionsException(
-      'Method not allowed',
-      PermissionsExceptionCode.METHOD_NOT_ALLOWED,
+      'Default role not found',
+      PermissionsExceptionCode.DEFAULT_ROLE_NOT_FOUND,
     );
 
     const result = wrapChartDataQueryError(otherPermissionError, 'Bar chart');

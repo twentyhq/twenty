@@ -53,6 +53,7 @@ export type LambdaDriverOptions = LambdaConnectionOptions & {
   workspaceCacheService: WorkspaceCacheService;
   coreEntityCacheService: CoreEntityCacheService;
   lambdaNetworkService: LambdaNetworkService;
+  executorMemoryMb: number;
 };
 
 export type LambdaEgressProxyConfig = {

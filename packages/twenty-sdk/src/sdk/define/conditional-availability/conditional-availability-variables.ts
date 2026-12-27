@@ -69,6 +69,22 @@ export const selectedRecords = createExpressionOnlyPlaceholder(
   'selectedRecords',
 ) as CommandMenuContextApi['selectedRecords'];
 
+export const currentRecord = createExpressionOnlyPlaceholder(
+  'currentRecord',
+) as CommandMenuContextApi['currentRecord'];
+
+export const currentRole = createExpressionOnlyPlaceholder(
+  'currentRole',
+) as CommandMenuContextApi['currentRole'];
+
+export const currentWorkspaceMember = createExpressionOnlyPlaceholder(
+  'currentWorkspaceMember',
+) as CommandMenuContextApi['currentWorkspaceMember'];
+
+export const device = createExpressionOnlyPlaceholder(
+  'device',
+) as CommandMenuContextApi['device'];
+
 export const featureFlags = createExpressionOnlyPlaceholder(
   'featureFlags',
 ) as CommandMenuContextApi['featureFlags'];

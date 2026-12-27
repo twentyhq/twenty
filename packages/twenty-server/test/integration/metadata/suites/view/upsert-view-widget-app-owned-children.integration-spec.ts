@@ -2,6 +2,10 @@ import { buildBaseManifest } from 'test/integration/metadata/suites/application/
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { findViewFilterGroups } from 'test/integration/metadata/suites/view-filter-group/utils/find-view-filter-groups.util';
+import { findViewFilters } from 'test/integration/metadata/suites/view-filter/utils/find-view-filters.util';
+import { findViewSorts } from 'test/integration/metadata/suites/view-sort/utils/find-view-sorts.util';
+import { findViewChildIds } from 'test/integration/metadata/suites/view/utils/find-view-child-ids.util';
 import { upsertViewWidget } from 'test/integration/metadata/suites/view/utils/upsert-view-widget.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
@@ -128,15 +132,17 @@ const findIdByUniversalIdentifierOrThrow = async ({
 };
 
 const countViewChildren = async (viewId: string) => {
-  const [row] = await globalThis.testDataSource.query(
-    `SELECT
-      (SELECT count(*)::int FROM core."viewSort" WHERE "viewId" = $1) AS sorts,
-      (SELECT count(*)::int FROM core."viewFilter" WHERE "viewId" = $1) AS filters,
-      (SELECT count(*)::int FROM core."viewFilterGroup" WHERE "viewId" = $1) AS "filterGroups"`,
-    [viewId],
+  const [viewSortIds, viewFilterIds, viewFilterGroupIds] = await Promise.all(
+    ['getViewSorts', 'getViewFilters', 'getViewFilterGroups'].map(
+      (listQueryName) => findViewChildIds({ listQueryName, viewId }),
+    ),
   );
 
-  return row;
+  return {
+    sorts: viewSortIds.length,
+    filters: viewFilterIds.length,
+    filterGroups: viewFilterGroupIds.length,
+  };
 };
 
 describe('upsertViewWidget on a view owned by an installed app', () => {
@@ -203,7 +209,7 @@ describe('upsertViewWidget on a view owned by an installed app', () => {
     );
   });
 
-  it('deletes the app-owned sorts, filters and filter groups left out of the input', async () => {
+  it('removes the app-owned sorts, filters and filter groups left out of the input, even after a sync', async () => {
     expect(await countViewChildren(viewId)).toEqual({
       sorts: 1,
       filters: 1,
@@ -226,9 +232,17 @@ describe('upsertViewWidget on a view owned by an installed app', () => {
       filters: 0,
       filterGroups: 0,
     });
+
+    await syncApplication({ manifest: buildManifest(), expectToFail: false });
+
+    expect(await countViewChildren(viewId)).toEqual({
+      sorts: 0,
+      filters: 0,
+      filterGroups: 0,
+    });
   }, 60000);
 
-  it('deletes an app-owned filter while keeping its app-owned group', async () => {
+  it('removes an app-owned filter while keeping its app-owned group', async () => {
     const viewFilterGroupId = await findIdByUniversalIdentifierOrThrow({
       table: 'viewFilterGroup',
       universalIdentifier: TEST_VIEW_FILTER_GROUP_ID,
@@ -249,5 +263,126 @@ describe('upsertViewWidget on a view owned by an installed app', () => {
       filters: 0,
       filterGroups: 1,
     });
+  }, 60000);
+
+  it('restores the app-owned filter and filter group when a previous input is saved again', async () => {
+    const viewFilterId = await findIdByUniversalIdentifierOrThrow({
+      table: 'viewFilter',
+      universalIdentifier: TEST_VIEW_FILTER_ID,
+    });
+    const viewFilterGroupId = await findIdByUniversalIdentifierOrThrow({
+      table: 'viewFilterGroup',
+      universalIdentifier: TEST_VIEW_FILTER_GROUP_ID,
+    });
+    const fieldMetadataId = await findFieldMetadataIdByName({
+      objectMetadataId: await findObjectMetadataIdByName('person'),
+      fieldName: 'jobTitle',
+    });
+
+    await upsertViewWidget({
+      expectToFail: false,
+      input: { widgetId, viewFilters: [], viewFilterGroups: [] },
+    });
+
+    const { errors } = await upsertViewWidget({
+      expectToFail: false,
+      input: {
+        widgetId,
+        viewFilterGroups: [
+          {
+            id: viewFilterGroupId,
+            logicalOperator: ViewFilterGroupLogicalOperator.OR,
+          },
+        ],
+        viewFilters: [
+          {
+            id: viewFilterId,
+            fieldMetadataId,
+            operand: ViewFilterOperand.CONTAINS,
+            value: 'designer',
+            viewFilterGroupId,
+            positionInViewFilterGroup: 0,
+          },
+        ],
+      },
+    });
+
+    expect(errors).toBeUndefined();
+
+    const { data: filters } = await findViewFilters({
+      viewId,
+      gqlFields: 'id value viewFilterGroupId',
+      expectToFail: false,
+    });
+    const { data: filterGroups } = await findViewFilterGroups({
+      viewId,
+      gqlFields: 'id logicalOperator',
+      expectToFail: false,
+    });
+
+    expect(filters.getViewFilters).toEqual([
+      { id: viewFilterId, value: 'designer', viewFilterGroupId },
+    ]);
+    expect(filterGroups.getViewFilterGroups).toEqual([
+      {
+        id: viewFilterGroupId,
+        logicalOperator: ViewFilterGroupLogicalOperator.OR,
+      },
+    ]);
+  }, 60000);
+
+  it('sorts by the field of the app again after sorting by another one', async () => {
+    const personObjectId = await findObjectMetadataIdByName('person');
+    const [jobTitleFieldId, createdAtFieldId] = await Promise.all(
+      ['jobTitle', 'createdAt'].map((fieldName) =>
+        findFieldMetadataIdByName({
+          objectMetadataId: personObjectId,
+          fieldName,
+        }),
+      ),
+    );
+    const appSortId = await findIdByUniversalIdentifierOrThrow({
+      table: 'viewSort',
+      universalIdentifier: TEST_VIEW_SORT_ID,
+    });
+    const saveSort = async (sort: { id: string; fieldMetadataId: string }) => {
+      const { errors } = await upsertViewWidget({
+        expectToFail: false,
+        input: {
+          widgetId,
+          viewSorts: [{ ...sort, direction: ViewSortDirection.ASC }],
+        },
+      });
+
+      expect(errors).toBeUndefined();
+
+      const { data } = await findViewSorts({
+        viewId,
+        gqlFields: 'id fieldMetadataId direction',
+        expectToFail: false,
+      });
+
+      return data.getViewSorts;
+    };
+
+    const [workspaceSort] = await saveSort({
+      id: appSortId,
+      fieldMetadataId: createdAtFieldId,
+    });
+
+    expect(workspaceSort.id).not.toBe(appSortId);
+    expect(workspaceSort.fieldMetadataId).toBe(createdAtFieldId);
+    expect(
+      await saveSort({
+        id: workspaceSort.id,
+        fieldMetadataId: jobTitleFieldId,
+      }),
+    ).toEqual([
+      {
+        id: appSortId,
+        fieldMetadataId: jobTitleFieldId,
+        direction: ViewSortDirection.ASC,
+      },
+    ]);
   }, 60000);
 });

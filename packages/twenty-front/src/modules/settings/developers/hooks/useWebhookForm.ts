@@ -5,10 +5,7 @@ import { useForm } from 'react-hook-form';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { WebhookFormMode } from '@/settings/developers/constants/WebhookFormMode';
 import { addEmptyOperationIfNecessary } from '@/settings/developers/utils/addEmptyOperationIfNecessary';
-import {
-  createWebhookCreateInput,
-  createWebhookUpdateInput,
-} from '@/settings/developers/utils/createWebhookInput';
+import { createWebhookInput } from '@/settings/developers/utils/createWebhookInput';
 import { parseOperationsFromStrings } from '@/settings/developers/utils/parseOperationsFromStrings';
 import {
   getWebhookFormSchema,
@@ -53,7 +50,7 @@ export const useWebhookForm = ({ webhookId, mode }: UseWebhookFormProps) => {
   const [deleteWebhook] = useMutation(DeleteWebhookDocument);
 
   const formConfig = useForm<WebhookFormValues>({
-    mode: isCreationMode ? 'onSubmit' : 'onTouched',
+    mode: 'onTouched',
     resolver: zodResolver(getWebhookFormSchema()),
     defaultValues: DEFAULT_FORM_VALUES,
   });
@@ -105,7 +102,7 @@ export const useWebhookForm = ({ webhookId, mode }: UseWebhookFormProps) => {
 
   const handleCreate = async (formValues: WebhookFormValues) => {
     try {
-      const input = createWebhookCreateInput(formValues);
+      const input = createWebhookInput(formValues);
       const { data } = await createWebhook({ variables: { input } });
       const createdWebhook = data?.createWebhook;
 
@@ -140,9 +137,10 @@ export const useWebhookForm = ({ webhookId, mode }: UseWebhookFormProps) => {
     }
 
     try {
-      const input = createWebhookUpdateInput(formValues);
       const { data } = await updateWebhook({
-        variables: { input: { id: webhookId, update: input } },
+        variables: {
+          input: { id: webhookId, update: createWebhookInput(formValues) },
+        },
       });
       const updatedWebhook = data?.updateWebhook;
 

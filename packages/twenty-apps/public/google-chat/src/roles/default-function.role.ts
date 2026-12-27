@@ -9,7 +9,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Twenty Google Chat tools role',
   description:
-    'Reads workspace members to match the email of a Google Chat sender to a member, and keeps Google Chat user links so a matched account is remembered and can be unlinked. Tracks assistant requests received from Google Chat and runs the Google Chat Assistant agent as the linked member, reading and editing the records of any object, custom ones included, within the permissions of that member. Only Google Chat user links are ever permanently deleted.',
+    'Reads workspace members to match the email of a Google Chat sender to a member, and keeps Google Chat user links so a matched account is remembered and can be unlinked. Tracks assistant requests received from Google Chat and runs the Google Chat Assistant agent as the linked member, reading and editing the records of any object, custom ones included, within the permissions of that member. Uploads the files a member sends with a question so the agent can read them. Only Google Chat user links are ever permanently deleted.',
   canReadAllObjectRecords: true,
   canUpdateAllObjectRecords: true,
   canSoftDeleteAllObjectRecords: true,
@@ -29,5 +29,8 @@ export default defineApplicationRole({
     },
   ],
   fieldPermissions: [],
-  permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
+  permissionFlagUniversalIdentifiers: [
+    SystemPermissionFlag.AI,
+    SystemPermissionFlag.UPLOAD_FILE,
+  ],
 });

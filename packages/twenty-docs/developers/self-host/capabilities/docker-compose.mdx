@@ -211,6 +211,14 @@ We strongly recommend setting up Twenty behind a reverse proxy with SSL terminat
 
     If deploying to a stateless environment (e.g., certain cloud services), configure external storage to persist data.
 
+### ClickHouse for audit logs and analytics
+
+Audit logs, usage analytics and app monitoring need ClickHouse, which the default `docker-compose.yml` doesn't include. Run it separately, set `CLICKHOUSE_URL` for the server and worker (the last path segment is the database name, for example `http://default:password@clickhouse-host:8123/twenty`), then run the ClickHouse migrations, and again after each upgrade:
+
+```bash
+docker compose exec server yarn clickhouse:migrate:prod
+```
+
 
 ## Backup and Restore
 

@@ -125,7 +125,7 @@ export const mapObjectMetadataToGraphQLQuery = ({
         ),
     );
 
-  const gqlFieldWithFieldMetadataThatSouldBeQueried =
+  const gqlFieldWithFieldMetadataThatShouldBeQueried =
     gqlFieldWithFieldMetadataThatCouldBeQueried.filter(
       (gqlFieldWithFieldMetadata) =>
         shouldFieldBeQueried({
@@ -140,7 +140,7 @@ export const mapObjectMetadataToGraphQLQuery = ({
       __ref
     }`);
   }
-  const mappedFields = gqlFieldWithFieldMetadataThatSouldBeQueried
+  const mappedFields = gqlFieldWithFieldMetadataThatShouldBeQueried
     .map((gqlFieldWithFieldMetadata) => {
       const currentRecordGqlFields =
         recordGqlFields?.[gqlFieldWithFieldMetadata.gqlField];

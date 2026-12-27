@@ -5,6 +5,7 @@ import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/ut
 const FILES_HOLDING_FIELD_TYPES = [
   FieldMetadataType.FILES,
   FieldMetadataType.RICH_TEXT,
+  FieldMetadataType.AVATAR,
 ];
 
 describe('isFieldHoldingFiles', () => {

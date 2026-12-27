@@ -1,5 +1,7 @@
 /* oxlint-disable no-restricted-imports */
 import { IconAddressBook } from '@ui/icon/components/IconAddressBook';
+import { type IconComponent } from '@ui/icon/types/IconComponent';
+import { type IconName } from 'twenty-shared/glyph';
 
 import {
   IconNumber123 as Icon123,
@@ -8378,4 +8380,4 @@ export const ALL_ICONS = {
   IconZzzOff,
   IconCancel,
   IconBadge2k,
-};
+} satisfies Record<IconName, IconComponent>;

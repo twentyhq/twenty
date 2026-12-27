@@ -1,8 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useContext } from 'react';
 
-import { PreComputedChipGeneratorsContext } from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
-
 import { FIELD_EDIT_BUTTON_WIDTH } from '@/ui/field/display/constants/FieldEditButtonWidth';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
@@ -19,16 +17,6 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const useMorphRelationToOneFieldDisplay = () => {
   const { recordId, fieldDefinition, maxWidth } = useContext(FieldContext);
-  const { chipGeneratorPerObjectPerField } = useContext(
-    PreComputedChipGeneratorsContext,
-  );
-
-  if (!isDefined(chipGeneratorPerObjectPerField)) {
-    throw new Error(
-      doNotTranslate('Chip generator per object per field is not defined'),
-    );
-  }
-
   assertFieldMetadata(
     FieldMetadataType.MORPH_RELATION,
     isFieldMorphRelation,

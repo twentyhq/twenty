@@ -1,3 +1,5 @@
+import { type CallDirection } from 'src/logic-functions/types/call-sync-fields.type';
+
 export type AlloTranscriptionEntry = {
   source: string | null;
   time: string | null;
@@ -7,7 +9,7 @@ export type AlloTranscriptionEntry = {
 export type AlloCallCompletedEvent = {
   id: string;
   startDate: string | null;
-  type: string | null;
+  type: CallDirection;
   result: string | null;
   fromNumber: string | null;
   fromName: string | null;

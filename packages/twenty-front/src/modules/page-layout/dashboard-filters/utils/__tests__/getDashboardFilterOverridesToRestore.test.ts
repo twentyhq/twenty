@@ -1,5 +1,8 @@
 import { getDashboardFilterOverridesToRestore } from '@/page-layout/dashboard-filters/utils/getDashboardFilterOverridesToRestore';
-import { ViewFilterOperand } from '~/generated-metadata/graphql';
+import {
+  PageLayoutFilterType,
+  ViewFilterOperand,
+} from '~/generated-metadata/graphql';
 
 const PAST = { operand: ViewFilterOperand.IS_IN_PAST, value: '' };
 const FUTURE = { operand: ViewFilterOperand.IS_IN_FUTURE, value: '' };
@@ -9,7 +12,9 @@ describe('getDashboardFilterOverridesToRestore', () => {
     expect(
       getDashboardFilterOverridesToRestore({
         lastDashboardFilterOverrides: { period: FUTURE },
-        filters: [{ id: 'period', defaultValue: PAST }],
+        filters: [
+          { id: 'period', type: PageLayoutFilterType.DATE, defaultValue: PAST },
+        ],
       }),
     ).toEqual({ period: FUTURE });
   });
@@ -18,7 +23,9 @@ describe('getDashboardFilterOverridesToRestore', () => {
     expect(
       getDashboardFilterOverridesToRestore({
         lastDashboardFilterOverrides: {},
-        filters: [{ id: 'period', defaultValue: PAST }],
+        filters: [
+          { id: 'period', type: PageLayoutFilterType.DATE, defaultValue: PAST },
+        ],
       }),
     ).toEqual({});
   });
@@ -27,7 +34,9 @@ describe('getDashboardFilterOverridesToRestore', () => {
     expect(
       getDashboardFilterOverridesToRestore({
         lastDashboardFilterOverrides: { deleted: FUTURE, period: FUTURE },
-        filters: [{ id: 'period', defaultValue: PAST }],
+        filters: [
+          { id: 'period', type: PageLayoutFilterType.DATE, defaultValue: PAST },
+        ],
       }),
     ).toEqual({ period: FUTURE });
   });
@@ -36,8 +45,27 @@ describe('getDashboardFilterOverridesToRestore', () => {
     expect(
       getDashboardFilterOverridesToRestore({
         lastDashboardFilterOverrides: { period: FUTURE },
-        filters: [{ id: 'period', defaultValue: FUTURE }],
+        filters: [
+          {
+            id: 'period',
+            type: PageLayoutFilterType.DATE,
+            defaultValue: FUTURE,
+          },
+        ],
       }),
     ).toEqual({ period: undefined });
+  });
+
+  it('should drop an empty pick for a filter saved without a value', () => {
+    expect(
+      getDashboardFilterOverridesToRestore({
+        lastDashboardFilterOverrides: {
+          name: { operand: ViewFilterOperand.CONTAINS, value: '' },
+        },
+        filters: [
+          { id: 'name', type: PageLayoutFilterType.TEXT, defaultValue: null },
+        ],
+      }),
+    ).toEqual({ name: undefined });
   });
 });

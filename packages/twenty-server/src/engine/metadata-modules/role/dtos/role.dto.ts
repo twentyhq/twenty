@@ -9,7 +9,7 @@ import { FieldPermissionDTO } from 'src/engine/metadata-modules/object-permissio
 import { ObjectPermissionDTO } from 'src/engine/metadata-modules/object-permission/dtos/object-permission.dto';
 import { RolePermissionFlagDTO } from 'src/engine/metadata-modules/role-permission-flag/dtos/role-permission-flag.dto';
 import { type RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
-import { LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON } from 'src/engine/metadata-modules/role/constants/legacy-inbox-channel-access-deprecation-reason.constant';
+import { CAN_ACCESS_ALL_APPLICATIONS_DESCRIPTION } from 'src/engine/metadata-modules/role/constants/can-access-all-applications-description.constant';
 import { RowLevelPermissionPredicateGroupDTO } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/row-level-permission-predicate-group.dto';
 import { RowLevelPermissionRuleDTO } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/row-level-permission-rule.dto';
 import { RowLevelPermissionPredicateDTO } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/row-level-permission-predicate.dto';
@@ -79,8 +79,14 @@ export class RoleDTO {
   @Field({ nullable: false })
   canAccessAllTools: boolean;
 
-  @Field({ deprecationReason: LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON })
-  canAccessAllAgentChatChannels: boolean;
+  @Field({
+    nullable: false,
+    description: CAN_ACCESS_ALL_APPLICATIONS_DESCRIPTION,
+  })
+  canAccessAllApplications: boolean;
+
+  @Field({ nullable: false })
+  canAccessAllInboxChannels: boolean;
 
   @Field({ nullable: false })
   canReadAllObjectRecords: boolean;

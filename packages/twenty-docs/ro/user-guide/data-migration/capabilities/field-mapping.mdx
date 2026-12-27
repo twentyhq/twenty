@@ -99,6 +99,12 @@ Datele scrise cu bare oblice sunt citite începând cu luna, astfel că `DD/MM/Y
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
+* Dacă câmpul are categorii, utilizați **Emails / Email Categories** pentru a mapa fiecare adresă la o valoare de categorie. Adresele sunt potrivite cu litere mici:
+
+```
+{"jane@twenty.com":"WORK","jane.doe@twenty.com":"PERSONAL"}
+```
+
 ### Câmpuri ID {#id-fields}
 
 Specificarea unui `id` în timpul importului este opțională. Twenty generează automat unul dacă nu este furnizat.
@@ -162,6 +168,19 @@ Telefonul este un câmp imbricat cu mai multe coloane. Dacă prefixul de apelare
 * **Telefoane / Număr de telefon principal**: Numărul de telefon (de ex., `4159095555`)
 * **Telefoane / Codul de țară al telefonului principal**: Codul de țară (de ex., `US`)
 * **Telefoane / Prefixul de apelare al telefonului principal**: Prefixul de apelare (de ex., `+1`)
+
+Dacă câmpul are categorii:
+
+* **Telefoane / Categoria principală de telefon**: Categoria numărului principal. Valorile sunt asociate cu categoriile câmpului după valoare sau etichetă (`MOBILE` sau `Mobile`). Valorile care nu corespund niciunei categorii pot fi asociate manual cu una în etapa de mapare a coloanelor.
+* **Telefoane / Telefoane suplimentare**: Fiecare număr suplimentar poate avea o `category` opțională:
+
+```
+[{"number":"698765432","callingCode":"+33","countryCode":"FR","category":"WORK"}]
+```
+
+### Categorii de telefoane și e-mailuri {#phone-and-email-categories}
+
+Coloanele de categorie sunt oferite numai pentru câmpurile Telefoane și E-mailuri care au categoriile activate în setările câmpului, la **Setări → Model de date**. Acestea folosesc aceleași coloane ca un export CSV, astfel încât puteți importa înapoi un export. Categorii noi nu sunt create prin import: o categorie care nu este configurată în câmp este marcată ca eroare în etapa de validare.
 
 ### Câmpuri de rating {#rating-fields}
 

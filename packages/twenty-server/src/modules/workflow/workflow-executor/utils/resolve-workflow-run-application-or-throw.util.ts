@@ -1,8 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { resolveApplicationGrantRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-application-grant-role-id.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import {
   WorkflowStepExecutorException,
   WorkflowStepExecutorExceptionCode,
@@ -17,14 +17,12 @@ export const resolveWorkflowRunApplicationOrThrow = <
   applicationId,
   applicationsById,
   workspaceCustomApplicationId,
-  flatRoleTargetByApplicationIdMaps,
+  roleIdsByTarget,
 }: {
   applicationId: string;
   applicationsById: Partial<Record<string, TApplication>>;
   workspaceCustomApplicationId: string;
-  flatRoleTargetByApplicationIdMaps: Partial<
-    Record<string, Pick<FlatRoleTarget, 'roleId'>>
-  >;
+  roleIdsByTarget: Pick<RoleIdsByTarget, 'targetApplicationId'>;
 }): TApplication => {
   const application = applicationsById[applicationId];
 
@@ -38,7 +36,7 @@ export const resolveWorkflowRunApplicationOrThrow = <
   const grantRoleId = resolveApplicationGrantRoleId({
     flatApplication: application,
     workspaceCustomApplicationId,
-    flatRoleTargetByApplicationIdMaps,
+    roleIdsByTarget,
   });
 
   if (!isDefined(grantRoleId)) {

@@ -5,7 +5,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
@@ -30,8 +29,10 @@ import { ApplicationTargetGuard } from 'src/engine/guards/application-target.gua
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { AGENT_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-create-access-policy.constant';
 import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-read-access-policy.constant';
-import { AGENT_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-write-access-policy.constant';
+import { AGENT_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-delete-access-policy.constant';
+import { AGENT_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-update-access-policy.constant';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
 @UseInterceptors(
   WorkspaceMigrationGraphqlApiExceptionInterceptor,
@@ -44,6 +45,7 @@ export class AgentResolver {
     private readonly agentService: AgentService,
     private readonly aiModelRegistryService: AiModelRegistryService,
     private readonly workspaceAiDataPolicyService: WorkspaceAiDataPolicyService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   @ResolveField(() => Boolean, {
@@ -60,24 +62,21 @@ export class AgentResolver {
   @Query(() => [AgentDTO])
   @UseGuards(AccessPolicyGuard(AGENT_READ_ACCESS_POLICY))
   async findManyAgents(
-    @AuthWorkspace()
-    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<AgentDTO[]> {
-    const flatAgentsWithRoleId = await this.agentService.findManyAgents({
-      workspaceId,
-    });
+    const flatAgentsWithRoleId =
+      await this.applicationAccessService.filterReachable({
+        items: await this.agentService.findManyAgents({ workspaceId }),
+        authContext,
+        callingApplication,
+        operation: 'read',
+      });
 
     return this.agentService.toAgentDtos({
-      flatAgentsWithRoleId: flatAgentsWithRoleId.filter((flatAgent) =>
-        canCallerReachApplication({
-          callingApplication,
-          applicationId: flatAgent.applicationId,
-          operation: 'read',
-          workspaceCustomApplicationId,
-        }),
-      ),
+      flatAgentsWithRoleId,
       workspaceId,
     });
   }
@@ -139,7 +138,7 @@ export class AgentResolver {
 
   @Mutation(() => AgentDTO)
   @UseGuards(
-    AccessPolicyGuard(AGENT_WRITE_ACCESS_POLICY),
+    AccessPolicyGuard(AGENT_UPDATE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async updateOneAgent(
@@ -177,7 +176,7 @@ export class AgentResolver {
 
   @Mutation(() => AgentDTO)
   @UseGuards(
-    AccessPolicyGuard(AGENT_WRITE_ACCESS_POLICY),
+    AccessPolicyGuard(AGENT_DELETE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async deleteOneAgent(

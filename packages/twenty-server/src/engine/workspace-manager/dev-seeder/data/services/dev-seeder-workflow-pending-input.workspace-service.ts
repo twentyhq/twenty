@@ -13,6 +13,7 @@ import {
   WorkflowVersionEntity,
   WorkflowVersionStatus,
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
+import { APPLICATION_RUN_IDENTITY } from 'src/engine/core-modules/run-identity/constants/application-run-identity.constant';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
@@ -370,6 +371,13 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
         ...INITIATORS[initiator],
         context: {},
       },
+      identity: {
+        authority: {
+          type: 'workspaceMember',
+          workspaceMemberId: INITIATORS[initiator].workspaceMemberId,
+        },
+        limits: [],
+      },
       status: WorkflowRunStatus.ENQUEUED,
       triggerPayload: {},
       workspaceId,
@@ -430,6 +438,7 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
       ),
       applicationId,
       name,
+      runAs: APPLICATION_RUN_IDENTITY,
       lastPublishedCoreWorkflowVersionId: coreWorkflowVersionId,
     });
 

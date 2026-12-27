@@ -25,12 +25,16 @@ export const SettingsFormAiKeptFieldEdit = ({
   const { t } = useLingui();
   const theme = useTheme();
 
+  const messageByStatus = {
+    REJECTED_EDITED_BY_USER: t`Kept your edit to ${label}`,
+    REJECTED_UNKNOWN_ICON: t`Couldn't find that icon, kept the current one`,
+    REJECTED_BY_FORM: t`Couldn't use that value for ${label}, kept the current one`,
+  };
+
   return (
     <StyledKeptFieldEdit>
       <IconInfoCircle size={theme.icon.size.sm} />
-      {status === 'REJECTED_UNKNOWN_ICON'
-        ? t`Couldn't find that icon, kept the current one`
-        : t`Kept your edit to ${label}`}
+      {messageByStatus[status]}
     </StyledKeptFieldEdit>
   );
 };

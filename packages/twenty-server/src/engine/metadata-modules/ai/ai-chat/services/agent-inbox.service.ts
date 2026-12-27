@@ -10,6 +10,7 @@ import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enum
 import { InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
 import { InboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-participant-writer.service';
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
+import { InboxThreadLifecycleService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-lifecycle.service';
 import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type AgentInboxDelivery } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-delivery.type';
@@ -63,6 +64,7 @@ export class AgentInboxService {
     private readonly inboxDeliveryService: InboxDeliveryService,
     private readonly inboxParticipantWriterService: InboxParticipantWriterService,
     private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
+    private readonly threadLifecycleService: InboxThreadLifecycleService,
   ) {}
 
   // Every record has an id derived from the keys: the thread key picks the
@@ -72,16 +74,17 @@ export class AgentInboxService {
   async sendMessage({
     workspaceId,
     sender,
-    assignerWorkspaceMemberId,
+    actingWorkspaceMemberId,
     input,
     buildAwaitingToolCall,
     fileThreadInChannel,
     resolveProposal = async (proposeToolCallInput) =>
       resolveEmailToolCallProposal(proposeToolCallInput),
+    shouldSupersedeOwnPendingQuestion = false,
   }: {
     workspaceId: string;
     sender: AgentInboxSender;
-    assignerWorkspaceMemberId?: string;
+    actingWorkspaceMemberId?: string;
     input: Omit<SendInboxMessageInput, 'toolCall' | 'toolCalls'> & {
       toolCall?: unknown;
       toolCalls?: unknown;
@@ -89,6 +92,7 @@ export class AgentInboxService {
     // without a resolver, only emails can be proposed: they need no tool of the sender's
     resolveProposal?: ResolveInboxProposal;
     fileThreadInChannel?: (threadId: string) => Promise<void>;
+    shouldSupersedeOwnPendingQuestion?: boolean;
     // a pausing call the server resolves, with its pending output, only when the message is written,
     // so a message delivered earlier is found even once the call could no longer be resolved
     buildAwaitingToolCall?: (postedCall: {
@@ -114,6 +118,15 @@ export class AgentInboxService {
     // that exists was already delivered.
     if (isDefined(existingThread?.deletedAt)) {
       return { threadId, toolCallId, isDismissed: true };
+    }
+
+    if (isDefined(existingThread) && isDefined(actingWorkspaceMemberId)) {
+      await this.sharingService.getThreadWithAccess({
+        workspaceId,
+        threadId,
+        workspaceMemberId: actingWorkspaceMemberId,
+        operationType: 'update',
+      });
     }
 
     // opened on every send, so members a later send lists join the
@@ -198,13 +211,21 @@ export class AgentInboxService {
             }),
         });
 
+    if (shouldSupersedeOwnPendingQuestion) {
+      await this.closeOwnPendingQuestion({
+        workspaceId,
+        thread: existingThread,
+        senderApplicationId: senderDetails.applicationId,
+      });
+    }
+
     const { thread: openedThread } = await openThread();
     const thread = isDefined(assigneeWorkspaceMemberId)
       ? await this.threadService.setAssigneeOrThrow({
           workspaceId,
           thread: openedThread,
           assigneeWorkspaceMemberId,
-          assignerWorkspaceMemberId,
+          assignerWorkspaceMemberId: actingWorkspaceMemberId,
         })
       : openedThread;
 
@@ -517,6 +538,48 @@ export class AgentInboxService {
         ],
       }),
     );
+  }
+
+  private async closeOwnPendingQuestion({
+    workspaceId,
+    thread,
+    senderApplicationId,
+  }: {
+    workspaceId: string;
+    thread: Pick<
+      InboxThreadWorkspaceEntity,
+      'id' | 'pendingQuestionMessageId'
+    > | null;
+    senderApplicationId: string | null;
+  }): Promise<void> {
+    const pendingQuestionMessageId = thread?.pendingQuestionMessageId;
+
+    if (!isDefined(thread) || !isDefined(pendingQuestionMessageId)) {
+      return;
+    }
+
+    const pendingQuestionMessage = await this.messageRepository.findOne(
+      workspaceId,
+      {
+        where: { id: pendingQuestionMessageId },
+        select: ['id', 'senderApplicationId'],
+      },
+    );
+
+    if (
+      !isDefined(senderApplicationId) ||
+      pendingQuestionMessage?.senderApplicationId !== senderApplicationId
+    ) {
+      return;
+    }
+
+    await this.threadLifecycleService.closePendingQuestion({
+      workspaceId,
+      threadId: thread.id,
+      messageId: pendingQuestionMessageId,
+      activeStreamId: null,
+      turnStatus: AgentTurnStatus.COMPLETED,
+    });
   }
 
   private findThread({

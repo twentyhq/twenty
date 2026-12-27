@@ -5,12 +5,12 @@ import { WEBHOOK_METADATA_OPTIONS } from '@/settings/developers/constants/Webhoo
 import { type WebhookForm } from '@/settings/developers/types/WebhookForm';
 import { cleanAndFormatOperations } from '@/settings/developers/utils/cleanAndFormatOperations';
 
-const WEBHOOK_ACTIONS = [
-  { value: '*', label: doNotTranslate('every event') },
-  { value: 'created', label: doNotTranslate('created') },
-  { value: 'updated', label: doNotTranslate('updated') },
-  { value: 'deleted', label: doNotTranslate('deleted') },
-];
+const WEBHOOK_ACTIONS = ['created', 'updated', 'deleted'];
+
+const toSelfDescribedOption = (event: string) => ({
+  value: event,
+  label: event,
+});
 
 export const getWebhookEventOptions = ({
   values,
@@ -27,18 +27,18 @@ export const getWebhookEventOptions = ({
       value,
     })),
   ];
-  const eventOptions = entities.flatMap((entity) =>
-    WEBHOOK_ACTIONS.map((action) => ({
-      value: `${entity.value}.${action.value}`,
-      label: `${entity.label} ${action.label}`,
-    })),
-  );
+  const eventOptions = entities.flatMap(({ label, value }) => [
+    {
+      value: `${value}.*`,
+      label: `${label} ${doNotTranslate('every event')}`,
+    },
+    ...WEBHOOK_ACTIONS.map((action) =>
+      toSelfDescribedOption(`${value}.${action}`),
+    ),
+  ]);
   const unlistedCurrentEvents = cleanAndFormatOperations(
     values.operations,
   ).filter((event) => !eventOptions.some(({ value }) => value === event));
 
-  return [
-    ...eventOptions,
-    ...unlistedCurrentEvents.map((event) => ({ value: event, label: event })),
-  ];
+  return [...eventOptions, ...unlistedCurrentEvents.map(toSelfDescribedOption)];
 };

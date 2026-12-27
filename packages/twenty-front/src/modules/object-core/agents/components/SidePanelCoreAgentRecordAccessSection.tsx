@@ -1,31 +1,34 @@
 import { useLingui } from '@lingui/react/macro';
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
 
 import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
 import { CommandMenuItemSwitch } from '@/command-menu/components/CommandMenuItemSwitch';
-import { CORE_AGENT_RECORD_ACCESS_LEVELS } from '@/object-core/agents/constants/CoreAgentRecordAccessLevels';
-import { type CoreAgentRecordAccessLevel } from '@/object-core/agents/types/CoreAgentRecordAccessLevel';
 import { getCoreAgentRecordAccessItemId } from '@/object-core/agents/utils/getCoreAgentRecordAccessItemId';
-import { getCoreAgentRecordAccessLevels } from '@/object-core/agents/utils/getCoreAgentRecordAccessLevels';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectDisabledOperations';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
-import { SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import {
+  SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG,
+  type SettingsRoleObjectPermissionKey,
+} from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
+import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
+import { getOperationLabel } from '@/settings/roles/role-permissions/object-overrides/utils/getOperationLabel';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
 type SidePanelCoreAgentRecordAccessSectionProps = {
   heading: string;
   Icon?: IconComponent;
   objectMetadataItem?: EnrichedObjectMetadataItem;
-  role: RoleWithPartialMembers | undefined;
+  role: RoleManifest | undefined;
   isReadOnly: boolean;
-  onLevelChange: ({
-    level,
+  onOperationChange: ({
+    operation,
     isEnabled,
   }: {
-    level: CoreAgentRecordAccessLevel;
+    operation: SettingsRoleObjectPermissionKey;
     isEnabled: boolean;
   }) => void;
 };
@@ -36,7 +39,7 @@ export const SidePanelCoreAgentRecordAccessSection = ({
   objectMetadataItem,
   role,
   isReadOnly,
-  onLevelChange,
+  onOperationChange,
 }: SidePanelCoreAgentRecordAccessSectionProps) => {
   const { t } = useLingui();
   const { disabledOperations, disabledOperationReasons } =
@@ -44,11 +47,13 @@ export const SidePanelCoreAgentRecordAccessSection = ({
 
   const objectMetadataId = objectMetadataItem?.id;
 
-  const enabledLevels = getCoreAgentRecordAccessLevels({
-    role,
-    objectMetadataId,
-    disabledOperations,
-  });
+  const enabledOperations = isDefined(role)
+    ? getObjectOperations({
+        role,
+        objectUniversalIdentifier: objectMetadataItem?.universalIdentifier,
+        disabledOperations,
+      })
+    : [];
 
   return (
     <CommandMenuItemSectionGroup
@@ -64,43 +69,48 @@ export const SidePanelCoreAgentRecordAccessSection = ({
           : undefined
       }
     >
-      {CORE_AGENT_RECORD_ACCESS_LEVELS.map(
-        ({ level, label, allRecordsLabel, objectKey }) => {
-          const itemId = getCoreAgentRecordAccessItemId({
-            objectMetadataId,
-            level,
-          });
-          const isEnabled = enabledLevels.includes(level);
-          const disabledReason = disabledOperationReasons[objectKey];
-          const isDisabled = isReadOnly || isDefined(disabledReason);
+      {SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.map((operation) => {
+        const { Icon: OperationIcon, label } =
+          SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation];
+        const itemId = getCoreAgentRecordAccessItemId({
+          objectMetadataId,
+          operation,
+        });
+        const isEnabled = enabledOperations.includes(operation);
+        const disabledReason = disabledOperationReasons[operation];
+        const isDisabled = isReadOnly || isDefined(disabledReason);
 
-          return (
-            <SelectableListItem
-              key={itemId}
-              itemId={itemId}
-              onEnter={() => {
-                if (!isDisabled) {
-                  onLevelChange({ level, isEnabled: !isEnabled });
-                }
-              }}
-            >
-              <CommandMenuItemSwitch
-                id={itemId}
-                LeftIcon={
-                  SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[objectKey].Icon
-                }
-                text={t(isDefined(objectMetadataId) ? label : allRecordsLabel)}
-                description={disabledReason}
-                checked={isEnabled}
-                onCheckedChange={(isChecked) =>
-                  onLevelChange({ level, isEnabled: isChecked })
-                }
-                disabled={isDisabled}
-              />
-            </SelectableListItem>
-          );
-        },
-      )}
+        return (
+          <SelectableListItem
+            key={itemId}
+            itemId={itemId}
+            onEnter={() => {
+              if (!isDisabled) {
+                onOperationChange({ operation, isEnabled: !isEnabled });
+              }
+            }}
+          >
+            <CommandMenuItemSwitch
+              id={itemId}
+              LeftIcon={OperationIcon}
+              text={
+                isDefined(objectMetadataId)
+                  ? t(label)
+                  : getOperationLabel({
+                      operation,
+                      objectLabel: t`all records`,
+                    })
+              }
+              description={disabledReason}
+              checked={isEnabled}
+              onCheckedChange={(isChecked) =>
+                onOperationChange({ operation, isEnabled: isChecked })
+              }
+              disabled={isDisabled}
+            />
+          </SelectableListItem>
+        );
+      })}
     </CommandMenuItemSectionGroup>
   );
 };

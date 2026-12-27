@@ -8,7 +8,7 @@ import { buildDuplicateConditions } from 'src/engine/api/utils/build-duplicate-c
 
 describe('buildDuplicateConditions', () => {
   it('should build conditions based on duplicate criteria from composite field', () => {
-    const duplicateConditons = buildDuplicateConditions(
+    const duplicateConditions = buildDuplicateConditions(
       mockPersonFlatObjectMetadata([['emailsPrimaryEmail']]),
       mockPersonFlatObjectMetadataMaps([['emailsPrimaryEmail']]),
       mockPersonFlatFieldMetadataMaps(),
@@ -16,7 +16,7 @@ describe('buildDuplicateConditions', () => {
       'recordId',
     );
 
-    expect(duplicateConditons).toEqual({
+    expect(duplicateConditions).toEqual({
       or: [
         {
           emails: {
@@ -33,7 +33,7 @@ describe('buildDuplicateConditions', () => {
   });
 
   it('should build conditions based on duplicate criteria from basic field', () => {
-    const duplicateConditons = buildDuplicateConditions(
+    const duplicateConditions = buildDuplicateConditions(
       mockPersonFlatObjectMetadata([['jobTitle']]),
       mockPersonFlatObjectMetadataMaps([['jobTitle']]),
       mockPersonFlatFieldMetadataMaps(),
@@ -41,7 +41,7 @@ describe('buildDuplicateConditions', () => {
       'recordId',
     );
 
-    expect(duplicateConditons).toEqual({
+    expect(duplicateConditions).toEqual({
       or: [
         {
           jobTitle: {
@@ -56,7 +56,7 @@ describe('buildDuplicateConditions', () => {
   });
 
   it('should not build conditions based on duplicate criteria if record value is null or too small', () => {
-    const duplicateConditons = buildDuplicateConditions(
+    const duplicateConditions = buildDuplicateConditions(
       mockPersonFlatObjectMetadata([['linkedinLinkPrimaryLinkUrl']]),
       mockPersonFlatObjectMetadataMaps([['linkedinLinkPrimaryLinkUrl']]),
       mockPersonFlatFieldMetadataMaps(),
@@ -64,18 +64,18 @@ describe('buildDuplicateConditions', () => {
       'recordId',
     );
 
-    expect(duplicateConditons).toEqual({});
+    expect(duplicateConditions).toEqual({});
   });
 
   it('should build conditions based on duplicate criteria and without recordId filter', () => {
-    const duplicateConditons = buildDuplicateConditions(
+    const duplicateConditions = buildDuplicateConditions(
       mockPersonFlatObjectMetadata([['jobTitle']]),
       mockPersonFlatObjectMetadataMaps([['jobTitle']]),
       mockPersonFlatFieldMetadataMaps(),
       mockPersonRecords,
     );
 
-    expect(duplicateConditons).toEqual({
+    expect(duplicateConditions).toEqual({
       or: [
         {
           jobTitle: {

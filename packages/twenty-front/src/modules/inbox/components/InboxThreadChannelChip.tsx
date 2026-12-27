@@ -25,7 +25,7 @@ export const InboxThreadChannelChip = ({
 
   return (
     <Chip
-      variant="plain"
+      variant="soft"
       startElement={
         <AiChatChannelIcon channel={aiChatChannel} size={theme.icon.size.sm} />
       }

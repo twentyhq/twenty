@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 
 import { color, radius } from '@/tokens';
 
-import { type PlanFeatureLogos } from './plans-data';
+import { type PlanFeatureLogos } from '@/pricing-state/plans-data';
 
 const STACK_SIZE_PX = 28;
 const LOGO_SIZE_PX = 18;

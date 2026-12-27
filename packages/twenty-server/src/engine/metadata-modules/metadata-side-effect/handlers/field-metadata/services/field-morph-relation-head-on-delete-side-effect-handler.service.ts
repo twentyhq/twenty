@@ -4,6 +4,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
 
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
+import { isMorphRelationHeadOfTarget } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-relation-head-of-target.util';
 import {
   type BuildSideEffectsArgs,
   MetadataSideEffectHandler,
@@ -43,6 +44,7 @@ export class FieldMorphRelationHeadOnDeleteSideEffectHandlerService extends Meta
 
     if (
       !isDefined(head) ||
+      !isMorphRelationHeadOfTarget({ candidateHead: head, target }) ||
       isDefined(fieldsToDelete[head.universalIdentifier])
     ) {
       return { status: 'noop' };

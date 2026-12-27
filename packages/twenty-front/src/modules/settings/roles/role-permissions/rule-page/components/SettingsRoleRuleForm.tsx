@@ -1,7 +1,5 @@
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
-import { getCoreAgentBreadcrumbLinks } from '@/object-core/agents/utils/getCoreAgentBreadcrumbLinks';
-import { getCoreAgentLink } from '@/object-core/agents/utils/getCoreAgentLink';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -9,15 +7,17 @@ import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-per
 import { SettingsRoleRuleAllowsSection } from '@/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection';
 import { SettingsRoleRuleConditionsSection } from '@/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
+import { getRoleRule } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleRule';
+import { getRulePredicates } from '@/settings/roles/role-permissions/object-overrides/utils/getRulePredicates';
+import { getPredicateValueString } from '@/settings/roles/role-permissions/rule-conditions/utils/rowLevelPermissionPredicateConversion';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsWizardStepBar } from '@/settings/components/layout/SettingsWizardStepBar';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { useSettingsRoleSubPageLinks } from '@/settings/roles/hooks/useSettingsRoleSubPageLinks';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { SettingsPath } from 'twenty-shared/types';
 import {
-  getSettingsPath,
   isDefined,
   isRecordFilterValueValid,
   mapRLSOperandToRecordFilterOperand,
@@ -26,12 +26,8 @@ import { IconCheck, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { useTheme } from 'twenty-ui/theme';
 import { Section } from 'twenty-ui/components/layout';
-import { useQuery } from '@apollo/client/react';
 import { checkIfBillingEntitlementIsEnabledOnWorkspace } from '@/workspace/utils/checkIfBillingEntitlementIsEnabledOnWorkspace';
-import {
-  BillingEntitlementKey,
-  FindOneAgentDocument,
-} from '~/generated-metadata/graphql';
+import { BillingEntitlementKey } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
 type SettingsRoleRuleFormProps = {
@@ -47,7 +43,6 @@ export const SettingsRoleRuleForm = ({
   const theme = useTheme();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const fromAgentId = searchParams.get('fromAgent');
   const rowLevelPermissionRuleId = searchParams.get('rowLevelPermissionRuleId');
 
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
@@ -61,13 +56,6 @@ export const SettingsRoleRuleForm = ({
     settingsPersistedRoleFamilyState,
     roleId,
   );
-
-  const { deleteRule } = useRowLevelPermissionRulesInDraftRole(roleId);
-
-  const { data: agentData } = useQuery(FindOneAgentDocument, {
-    variables: { id: fromAgentId || '' },
-    skip: !fromAgentId,
-  });
 
   const objectMetadata = useObjectMetadataItemById({
     objectId: objectMetadataId,
@@ -83,82 +71,65 @@ export const SettingsRoleRuleForm = ({
 
   const objectLabelPlural = objectMetadataItem.labelPlural;
 
-  const agent = agentData?.findOneAgent;
+  const { universalIdentifier: objectUniversalIdentifier } = objectMetadataItem;
 
-  const finishButtonPath =
-    fromAgentId && isDefined(agent)
-      ? getCoreAgentLink(agent.id)
-      : getSettingsPath(SettingsPath.RoleDetail, { roleId });
+  const { deleteRule } = useRowLevelPermissionRulesInDraftRole({
+    roleId,
+    objectUniversalIdentifier,
+  });
 
-  const rule = settingsDraftRole.rowLevelPermissionRules?.find(
-    (draftRule) =>
-      draftRule.id === rowLevelPermissionRuleId &&
-      draftRule.objectMetadataId === objectMetadataItem.id,
-  );
+  const ruleReference = {
+    objectUniversalIdentifier,
+    ruleUniversalIdentifier: rowLevelPermissionRuleId,
+  };
+
+  const rule = getRoleRule({ role: settingsDraftRole, ...ruleReference });
+  const isRuleSaved =
+    isDefined(settingsPersistedRole) &&
+    isDefined(
+      getRoleRule({ role: settingsPersistedRole.manifest, ...ruleReference }),
+    );
+
+  const { breadcrumbLinks, finishPath: finishButtonPath } =
+    useSettingsRoleSubPageLinks({
+      roleId,
+      links: [
+        { children: objectLabelPlural },
+        {
+          children: isRuleSaved
+            ? t`Record-level permission`
+            : t`New record-level permission`,
+        },
+      ],
+    });
 
   if (!isDefined(rule)) {
     return <Navigate to={finishButtonPath} replace />;
   }
 
-  const isRuleSaved = (
-    settingsPersistedRole?.rowLevelPermissionRules ?? []
-  ).some((persistedRule) => persistedRule.id === rule.id);
-
-  const ruleBreadcrumbLinks = [
-    { children: objectLabelPlural },
-    {
-      children: isRuleSaved
-        ? t`Record-level permission`
-        : t`New record-level permission`,
-    },
-  ];
-
-  const breadcrumbLinks =
-    fromAgentId && isDefined(agent)
-      ? getCoreAgentBreadcrumbLinks([
-          { children: agent.label, href: getCoreAgentLink(agent.id) },
-          ...ruleBreadcrumbLinks,
-        ])
-      : [
-          {
-            children: t`Roles`,
-            href: getSettingsPath(SettingsPath.Roles),
-          },
-          {
-            children: settingsDraftRole.label,
-            href: getSettingsPath(SettingsPath.RoleDetail, {
-              roleId,
-            }),
-          },
-          ...ruleBreadcrumbLinks,
-        ];
-
-  const rulePredicates =
-    settingsDraftRole.rowLevelPermissionPredicates?.filter(
-      (predicate) => predicate.rowLevelPermissionRuleId === rule.id,
-    ) ?? [];
+  const rulePredicates = getRulePredicates(rule);
 
   const hasInvalidPredicate = rulePredicates.some((predicate) => {
-    if (isDefined(predicate.workspaceMemberFieldMetadataId)) {
+    if (isDefined(predicate.workspaceMemberFieldUniversalIdentifier)) {
       return false;
     }
 
     return !isRecordFilterValueValid({
       operand: mapRLSOperandToRecordFilterOperand(predicate.operand),
-      value: predicate.value ?? '',
+      value: getPredicateValueString(predicate.value),
     });
   });
 
   const isFinishDisabled = rulePredicates.length === 0 || hasInvalidPredicate;
 
   const handleDeleteRule = () => {
-    deleteRule(rule.id);
+    deleteRule(rule.universalIdentifier);
     navigate(finishButtonPath);
   };
 
   const handleBack = () => {
     if (rulePredicates.length === 0) {
-      deleteRule(rule.id);
+      deleteRule(rule.universalIdentifier);
     }
     navigate(finishButtonPath);
   };
@@ -195,7 +166,7 @@ export const SettingsRoleRuleForm = ({
         <SettingsRoleRuleConditionsSection
           objectMetadataItem={objectMetadataItem}
           roleId={roleId}
-          rowLevelPermissionRuleId={rule.id}
+          rowLevelPermissionRuleId={rule.universalIdentifier}
           hasOrganizationPlan={isRLSBillingEntitlementEnabled}
         />
         {isRLSBillingEntitlementEnabled && (

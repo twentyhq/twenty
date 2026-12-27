@@ -235,6 +235,7 @@ describe('RecordShowPage workspace surface composition', () => {
           openInSecondPane: jest.fn(),
           openInSamePane: jest.fn(),
           openOutsideSplitView: jest.fn(),
+          openInFullPage: jest.fn(),
           closeSecondPane: jest.fn(),
         }}
       >

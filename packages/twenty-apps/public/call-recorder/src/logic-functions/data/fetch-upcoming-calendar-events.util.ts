@@ -35,8 +35,10 @@ export const fetchUpcomingCalendarEvents = async ({
   const horizonEndIsoString =
     computeUpcomingCalendarEventHorizonEnd(now).toISOString();
 
-  const calendarEventNodes = await fetchAllNodes<UpcomingCalendarEventNode>(
-    async (afterCursor) => {
+  const calendarEventNodes = await fetchAllNodes(
+    async (
+      afterCursor,
+    ): Promise<ConnectionPage<UpcomingCalendarEventNode> | undefined> => {
       const queryResult = await client.query({
         calendarEvents: {
           __args: {
@@ -81,9 +83,7 @@ export const fetchUpcomingCalendarEvents = async ({
         },
       });
 
-      return queryResult.calendarEvents as
-        | ConnectionPage<UpcomingCalendarEventNode>
-        | undefined;
+      return queryResult.calendarEvents;
     },
   );
 

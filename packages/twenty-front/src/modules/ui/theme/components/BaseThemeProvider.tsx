@@ -1,6 +1,9 @@
 import { type JSX, createContext } from 'react';
 import { isWorkspaceAccentColor } from 'twenty-shared/workspace';
 
+// Christmas: remove with the theme
+import { ChristmasTheme } from '@/christmas/components/ChristmasTheme';
+import { christmasIsActiveState } from '@/christmas/states/christmasIsActiveState';
 // Salesfarce: remove with the theme
 import { SalesfarceTheme } from '@/salesfarce/components/SalesfarceTheme';
 import { salesfarceIsActiveState } from '@/salesfarce/states/salesfarceIsActiveState';
@@ -33,6 +36,8 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
   const persistedUiScaleStep = useAtomStateValue(persistedUiScaleStepState);
   // Salesfarce: remove with the theme
   const salesfarceIsActive = useAtomStateValue(salesfarceIsActiveState);
+  // Christmas: remove with the theme
+  const christmasIsActive = useAtomStateValue(christmasIsActiveState);
   const persistedWorkspaceAccentColor = useAtomStateValue(
     persistedWorkspaceAccentColorState,
   );
@@ -53,18 +58,24 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
     <ThemeSchemeContext.Provider value={setPersistedColorScheme}>
       {/* Salesfarce: remove with the theme */}
       <SalesfarceTheme isActive={salesfarceIsActive} />
+      {/* Christmas: remove with the theme */}
+      <ChristmasTheme isActive={christmasIsActive} />
       <WorkspaceAccentColorPersistEffect />
       <WorkspaceUiScalePersistEffect />
       <ThemeProvider
         // Salesfarce: on removal, drop "&& !salesfarceIsActive"
+        // Christmas: on removal, drop "|| christmasIsActive"
         colorScheme={
-          effectiveColorScheme === 'Dark' && !salesfarceIsActive
+          (effectiveColorScheme === 'Dark' && !salesfarceIsActive) ||
+          christmasIsActive
             ? 'dark'
             : 'light'
         }
+        // Christmas: on removal, drop "&& !christmasIsActive"
         accentColor={
           isWorkspaceAccentColor(persistedWorkspaceAccentColor) &&
-          !salesfarceIsActive
+          !salesfarceIsActive &&
+          !christmasIsActive
             ? persistedWorkspaceAccentColor
             : undefined
         }

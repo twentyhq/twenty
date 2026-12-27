@@ -22,7 +22,7 @@ const StyledListContainer = styled.div`
 
 type SidePanelCoreAgentRoleLayoutProps = {
   roleId?: string | null;
-  searchInput: ReactNode;
+  searchInput?: ReactNode;
   children: ReactNode;
 };
 

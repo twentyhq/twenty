@@ -3,7 +3,6 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { AuthContextDecorator } from '~/testing/decorators/AuthContextDecorator';
-import { ChipGeneratorsDecorator } from '~/testing/decorators/ChipGeneratorsDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { getFieldDecorator } from '~/testing/decorators/getFieldDecorator';
 import { getProfilingStory } from '~/testing/profiling/utils/getProfilingStory';
@@ -13,7 +12,6 @@ const meta: Meta = {
   decorators: [
     AuthContextDecorator,
     MemoryRouterDecorator,
-    ChipGeneratorsDecorator,
     getFieldDecorator('company', 'createdBy', {
       id: '1',
       name: 'John Doe',

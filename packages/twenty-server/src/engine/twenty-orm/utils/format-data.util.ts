@@ -96,10 +96,15 @@ export function formatCompositeField(
     const fullFieldName = `${fieldMetadata.name}${capitalize(subFieldKey)}`;
 
     if (value && value[subFieldKey] !== undefined) {
-      formattedCompositeField[fullFieldName] = formatFieldMetadataValue(
-        value[subFieldKey],
-        property,
-      );
+      const isEmptyAvatarFilesList =
+        fieldMetadata.type === FieldMetadataType.AVATAR &&
+        property.type === FieldMetadataType.FILES &&
+        Array.isArray(value[subFieldKey]) &&
+        value[subFieldKey].length === 0;
+
+      formattedCompositeField[fullFieldName] = isEmptyAvatarFilesList
+        ? null
+        : formatFieldMetadataValue(value[subFieldKey], property);
     }
   }
 

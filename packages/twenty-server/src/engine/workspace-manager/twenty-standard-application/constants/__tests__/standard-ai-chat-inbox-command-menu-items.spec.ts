@@ -82,7 +82,38 @@ const getAvailableSubscriptionCommands = (
     },
   });
 
+const isNewChatPinned = (
+  context: Parameters<typeof evaluateConditionalEvaluationExpression>[1],
+) =>
+  evaluateConditionalEvaluationExpression(
+    STANDARD_COMMAND_MENU_ITEMS.newAiChat.conditionalPinnedExpression,
+    {
+      objectMetadataItem: { nameSingular: 'inboxThread' },
+      pageType: 'INDEX_PAGE',
+      isInSidePanel: false,
+      numberOfSelectedRecords: 0,
+      isSelectAll: false,
+      ...context,
+    },
+  );
+
 describe('AI chat inbox command menu items', () => {
+  it('pins New chat on inbox lists until threads are selected', () => {
+    expect(isNewChatPinned({})).toBe(true);
+    expect(isNewChatPinned({ numberOfSelectedRecords: 1 })).toBe(false);
+    expect(isNewChatPinned({ isSelectAll: true })).toBe(false);
+  });
+
+  it('keeps New chat pinned on threads and off other objects and side panels', () => {
+    expect(
+      isNewChatPinned({ pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 }),
+    ).toBe(true);
+    expect(isNewChatPinned({ isInSidePanel: true })).toBe(false);
+    expect(
+      isNewChatPinned({ objectMetadataItem: { nameSingular: 'person' } }),
+    ).toBe(false);
+  });
+
   it('offers nothing while the inbox feature flag is off', () => {
     const availableCommandMenuItemNames = getAvailableCommandMenuItemNames({
       commandMenuItemNames: AI_CHAT_COMMAND_MENU_ITEM_NAMES,

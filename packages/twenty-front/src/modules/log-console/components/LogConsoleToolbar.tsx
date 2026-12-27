@@ -368,7 +368,6 @@ export const LogConsoleToolbar = ({
         onClose={resetFilterDropdown}
         clickableComponent={
           <SortOrFilterChip
-            type="filter"
             Icon={filterField.Icon}
             labelKey={t(filterField.label)}
             labelValue={getChipLabelValue(filterField, getFilter(filterField))}

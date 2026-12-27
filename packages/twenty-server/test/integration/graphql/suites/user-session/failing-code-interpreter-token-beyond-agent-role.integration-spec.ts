@@ -337,7 +337,7 @@ describe('Code interpreter sandbox token beyond the agent role should be refused
     ).toBe(true);
   });
 
-  it('should refuse a member run people and companies through MCP when the agent role lacks all records on them', async () => {
+  it('should hold a member run through MCP to the records the agent role reaches', async () => {
     const sandboxToken = await captureSandboxTokenForAgentRun({
       globalTestContext,
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -350,11 +350,11 @@ describe('Code interpreter sandbox token beyond the agent role should be refused
       }),
     ).toBe(false);
     expect(
-      await canFindRecordsThroughMcp({
+      await findCompanyIdsThroughMcp({
+        globalTestContext,
         token: sandboxToken,
-        toolName: 'find_many_companies',
       }),
-    ).toBe(false);
+    ).toEqual([globalTestContext.visibleCompanyId]);
   });
 
   it('should let an admin run create a workspace navigation item through MCP when no agent restricts it', async () => {

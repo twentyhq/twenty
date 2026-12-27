@@ -1,13 +1,8 @@
-import {
-  type ObjectRecordsPermissions,
-  type ObjectRecordsOperationType,
-} from 'twenty-shared/types';
-import {
-  canAccessThroughAllRecordsPermission,
-  isDefined,
-} from 'twenty-shared/utils';
+import { type ObjectRecordsPermissions } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
+import { intersectRowLevelRecordsPermissions } from 'src/engine/permissions/internal/role/utils/intersect-row-level-records-permissions.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const unionFields = ({
@@ -62,47 +57,16 @@ const intersectObjectRecordsPermissions = (
     }),
   };
 
-  const rowLevelRecordsPermissions = objectRecordsPermissionsPerRole.flatMap(
-    (objectRecordsPermissions, roleIndex) => {
-      const otherRolesObjectRecordsPermissions =
-        objectRecordsPermissionsPerRole.filter(
-          (_, otherRoleIndex) => otherRoleIndex !== roleIndex,
-        );
-      const isReachingAllRecordsForOtherRoles = (
-        operationType: ObjectRecordsOperationType,
-      ) =>
-        otherRolesObjectRecordsPermissions.every(
-          (otherRoleObjectRecordsPermissions) =>
-            canAccessThroughAllRecordsPermission({
-              objectRecordsPermissions: otherRoleObjectRecordsPermissions,
-              operationType,
-            }),
-        );
-
-      return (objectRecordsPermissions?.rowLevelRecordsPermissions ?? []).map(
-        (rule) => ({
-          ...rule,
-          canCreateRecords:
-            rule.canCreateRecords &&
-            isReachingAllRecordsForOtherRoles('create'),
-          canReadRecords:
-            rule.canReadRecords && isReachingAllRecordsForOtherRoles('read'),
-          canUpdateRecords:
-            rule.canUpdateRecords &&
-            isReachingAllRecordsForOtherRoles('update'),
-          canSoftDeleteRecords:
-            rule.canSoftDeleteRecords &&
-            isReachingAllRecordsForOtherRoles('softDelete'),
-          canDestroyRecords:
-            rule.canDestroyRecords &&
-            isReachingAllRecordsForOtherRoles('destroy'),
-        }),
-      );
-    },
-  );
-
-  return rowLevelRecordsPermissions.length > 0
-    ? { ...intersectedObjectRecordsPermissions, rowLevelRecordsPermissions }
+  // An empty list still marks the object as restricted by rules
+  return objectRecordsPermissionsPerRole.some((objectRecordsPermissions) =>
+    isDefined(objectRecordsPermissions?.rowLevelRecordsPermissions),
+  )
+    ? {
+        ...intersectedObjectRecordsPermissions,
+        rowLevelRecordsPermissions: intersectRowLevelRecordsPermissions(
+          objectRecordsPermissionsPerRole,
+        ),
+      }
     : intersectedObjectRecordsPermissions;
 };
 

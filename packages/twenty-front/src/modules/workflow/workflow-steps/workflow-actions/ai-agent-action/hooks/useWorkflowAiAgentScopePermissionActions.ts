@@ -1,11 +1,12 @@
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
+import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { workflowAiAgentPermissionsIsAddingPermissionState } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/states/workflowAiAgentPermissionsIsAddingPermissionState';
 import { workflowAiAgentPermissionsIsSystemObjectsListOpenState } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/states/workflowAiAgentPermissionsIsSystemObjectsListOpenState';
 import { workflowAiAgentPermissionsSelectedObjectIdState } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/states/workflowAiAgentPermissionsSelectedObjectIdState';
 import { type WorkflowAiAgentObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermissionChange';
+import { applyWorkflowAiAgentScopeApplicationChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeApplicationChange';
 import { applyWorkflowAiAgentScopeObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeObjectPermissionChange';
-import { applyWorkflowAiAgentScopePermissionFlagChangeOrThrow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChangeOrThrow';
 import { isUndefined } from '@sniptt/guards';
 import { type AiRunScope } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -37,7 +38,7 @@ export const useWorkflowAiAgentScopePermissionActions = ({
   };
 
   const changeObjectPermission = (
-    { objectMetadataId, permissionKey }: WorkflowAiAgentObjectPermissionChange,
+    { objectMetadataId, operation }: WorkflowAiAgentObjectPermissionChange,
     isGranted: boolean,
   ) => {
     const objectUniversalIdentifier = isDefined(objectMetadataId)
@@ -53,20 +54,34 @@ export const useWorkflowAiAgentScopePermissionActions = ({
       applyWorkflowAiAgentScopeObjectPermissionChange({
         scope,
         objectUniversalIdentifier,
-        permissionKey,
+        operation,
         isGranted,
       }),
     );
   };
 
   const changePermissionFlag = (
-    permissionFlagKey: string,
+    permissionFlagUniversalIdentifier: string,
     isGranted: boolean,
   ) =>
     onScopeChange(
-      applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
+      getRoleWithPermissionFlags({
+        role: scope ?? {},
+        changeableUniversalIdentifiers: [permissionFlagUniversalIdentifier],
+        grantedUniversalIdentifiers: isGranted
+          ? [permissionFlagUniversalIdentifier]
+          : [],
+      }),
+    );
+
+  const changeApplication = (
+    applicationUniversalIdentifier: string,
+    isGranted: boolean,
+  ) =>
+    onScopeChange(
+      applyWorkflowAiAgentScopeApplicationChange({
         scope,
-        permissionFlagKey,
+        applicationUniversalIdentifier,
         isGranted,
       }),
     );
@@ -78,11 +93,17 @@ export const useWorkflowAiAgentScopePermissionActions = ({
     },
     onDeletePermission: (change: WorkflowAiAgentObjectPermissionChange) =>
       changeObjectPermission(change, false),
-    onAddPermissionFlag: (permissionFlagKey: string) => {
-      changePermissionFlag(permissionFlagKey, true);
+    onAddPermissionFlag: (permissionFlagUniversalIdentifier: string) => {
+      changePermissionFlag(permissionFlagUniversalIdentifier, true);
       closeAddPermission();
     },
-    onDeletePermissionFlag: (permissionFlagKey: string) =>
-      changePermissionFlag(permissionFlagKey, false),
+    onDeletePermissionFlag: (permissionFlagUniversalIdentifier: string) =>
+      changePermissionFlag(permissionFlagUniversalIdentifier, false),
+    onAddApplication: (applicationUniversalIdentifier: string) => {
+      changeApplication(applicationUniversalIdentifier, true);
+      closeAddPermission();
+    },
+    onDeleteApplication: (applicationUniversalIdentifier: string) =>
+      changeApplication(applicationUniversalIdentifier, false),
   };
 };

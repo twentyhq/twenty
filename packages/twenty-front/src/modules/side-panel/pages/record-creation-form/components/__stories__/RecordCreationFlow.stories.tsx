@@ -10,12 +10,14 @@ import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
 import { mockedCommandMenuItems } from '~/testing/mock-data/generated/metadata/command-menu-items/mock-command-menu-items-data';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useCreateNewRecord } from '@/object-record/hooks/useCreateNewRecord';
 import { RecordCreationFormProvider } from '@/object-record/record-form/components/RecordCreationFormProvider';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
@@ -56,80 +58,118 @@ import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadat
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
+import { mockedPersonRecords } from '~/testing/mock-data/generated/data/people/mock-people-data';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 
 const createCompanyRequest = fn();
+const createPersonRequest = fn();
+const searchRequest = fn();
 const onRecordCreated = fn();
-const LAYOUT_ID = 'record-creation-story-layout';
-const TAB_ID = 'record-creation-story-tab';
 
-type RecordCreationFlowProps = {
-  commandOrigin?: 'task' | 'no-object';
+const LAYOUT_METADATA = {
+  applicationId: '',
+  isSystemSideEffect: false,
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+  deletedAt: null,
 };
 
-const RecordCreationFlow = ({ commandOrigin }: RecordCreationFlowProps) => {
-  const store = useStore();
-  const { objectMetadataItem } = useObjectMetadataItem({
-    objectNameSingular: 'company',
-  });
-  const { replaceDraft, applyChanges } = useUpdateMetadataStoreDraft();
-  const [isReady, setIsReady] = useState(false);
+const buildRecordFormLayout = ({
+  objectMetadataItem,
+  fieldNames,
+}: {
+  objectMetadataItem: EnrichedObjectMetadataItem;
+  fieldNames: string[];
+}) => {
+  const layoutId = `${objectMetadataItem.nameSingular}-creation-story-layout`;
+  const tabId = `${objectMetadataItem.nameSingular}-creation-story-tab`;
 
-  useEffect(() => {
-    const nameField = objectMetadataItem.fields.find(
-      (field) => field.name === 'name',
-    );
-    if (!isDefined(nameField)) {
-      throw new Error('Company name field is required for the creation story');
-    }
-    const metadata = {
-      applicationId: '',
-      isSystemSideEffect: false,
-      createdAt: '2026-01-01T00:00:00Z',
-      updatedAt: '2026-01-01T00:00:00Z',
-      deletedAt: null,
-    };
-    replaceDraft('pageLayouts', [
-      {
-        ...metadata,
-        id: LAYOUT_ID,
-        universalIdentifier: LAYOUT_ID,
-        name: 'Company creation',
-        type: PageLayoutType.RECORD_FORM,
-        objectMetadataId: objectMetadataItem.id,
-        isFirstTabPinned: false,
-        width: PageLayoutWidth.WIDE,
-      },
-    ]);
-    replaceDraft('pageLayoutTabs', [
-      {
-        ...metadata,
-        id: TAB_ID,
-        universalIdentifier: TAB_ID,
-        pageLayoutId: LAYOUT_ID,
-        title: 'Fields',
-        isActive: true,
-        position: 0,
-        layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-      },
-    ]);
-    replaceDraft('pageLayoutWidgets', [
-      {
-        ...metadata,
-        id: 'company-name-widget',
-        universalIdentifier: 'company-name-widget',
-        pageLayoutTabId: TAB_ID,
-        title: 'Name',
+  return {
+    pageLayout: {
+      ...LAYOUT_METADATA,
+      id: layoutId,
+      universalIdentifier: layoutId,
+      name: `${objectMetadataItem.labelSingular} creation`,
+      type: PageLayoutType.RECORD_FORM,
+      objectMetadataId: objectMetadataItem.id,
+      isFirstTabPinned: false,
+      width: PageLayoutWidth.WIDE,
+    },
+    pageLayoutTab: {
+      ...LAYOUT_METADATA,
+      id: tabId,
+      universalIdentifier: tabId,
+      pageLayoutId: layoutId,
+      title: 'Fields',
+      isActive: true,
+      position: 0,
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+    },
+    pageLayoutWidgets: fieldNames.map((fieldName) => {
+      const widgetId = `${objectMetadataItem.nameSingular}-${fieldName}-widget`;
+
+      return {
+        ...LAYOUT_METADATA,
+        id: widgetId,
+        universalIdentifier: widgetId,
+        pageLayoutTabId: tabId,
+        title: fieldName,
         isActive: true,
         type: WidgetType.FORM_FIELD,
         objectMetadataId: objectMetadataItem.id,
         configuration: {
           configurationType: WidgetConfigurationType.FORM_FIELD,
-          fieldMetadataId: nameField.id,
+          fieldMetadataId: getMockFieldMetadataItemOrThrow({
+            objectMetadataItem,
+            fieldName,
+          }).id,
         },
-      },
-    ]);
+      };
+    }),
+  };
+};
+
+type RecordCreationFlowProps = {
+  commandOrigin?: 'task' | 'no-object';
+  objectNameSingular?: 'company' | 'person';
+};
+
+const RecordCreationFlow = ({
+  commandOrigin,
+  objectNameSingular = 'company',
+}: RecordCreationFlowProps) => {
+  const store = useStore();
+  const { objectMetadataItem: companyObjectMetadataItem } =
+    useObjectMetadataItem({ objectNameSingular: 'company' });
+  const { objectMetadataItem: personObjectMetadataItem } =
+    useObjectMetadataItem({ objectNameSingular: 'person' });
+  const { replaceDraft, applyChanges } = useUpdateMetadataStoreDraft();
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    const layouts = [
+      buildRecordFormLayout({
+        objectMetadataItem: companyObjectMetadataItem,
+        fieldNames: ['name'],
+      }),
+      buildRecordFormLayout({
+        objectMetadataItem: personObjectMetadataItem,
+        fieldNames: ['jobTitle', 'company'],
+      }),
+    ];
+    replaceDraft(
+      'pageLayouts',
+      layouts.map(({ pageLayout }) => pageLayout),
+    );
+    replaceDraft(
+      'pageLayoutTabs',
+      layouts.map(({ pageLayoutTab }) => pageLayoutTab),
+    );
+    replaceDraft(
+      'pageLayoutWidgets',
+      layouts.flatMap(({ pageLayoutWidgets }) => pageLayoutWidgets),
+    );
     if (isDefined(commandOrigin)) {
       const template = mockedCommandMenuItems.find(
         (item) =>
@@ -166,7 +206,14 @@ const RecordCreationFlow = ({ commandOrigin }: RecordCreationFlowProps) => {
         : member,
     );
     setIsReady(true);
-  }, [applyChanges, commandOrigin, objectMetadataItem, replaceDraft, store]);
+  }, [
+    applyChanges,
+    commandOrigin,
+    companyObjectMetadataItem,
+    personObjectMetadataItem,
+    replaceDraft,
+    store,
+  ]);
 
   return isReady ? (
     <WorkspaceRouteObjectsContext.Provider
@@ -181,7 +228,11 @@ const RecordCreationFlow = ({ commandOrigin }: RecordCreationFlowProps) => {
         <ContextStoreComponentInstanceContext.Provider
           value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
         >
-          <RecordCreationFlowContent commandOrigin={commandOrigin} />
+          {objectNameSingular === 'person' ? (
+            <PersonCreationFlowContent />
+          ) : (
+            <RecordCreationFlowContent commandOrigin={commandOrigin} />
+          )}
           <CommandRunner />
         </ContextStoreComponentInstanceContext.Provider>
       </RecordCreationFormProvider>
@@ -204,6 +255,39 @@ const CreationCommandMenu = () => {
   );
 };
 
+const RecordCreationFormSidePanel = () => {
+  const { goBackFromSidePanel } = useSidePanelHistory();
+  const currentPage = useAtomStateValue(sidePanelNavigationStackState).at(-1);
+  const isOpened = useAtomStateValue(isSidePanelOpenedState);
+
+  return (
+    isOpened &&
+    currentPage?.page === SidePanelPages.RecordCreationForm && (
+      <SidePanelPageComponentInstanceContext.Provider
+        key={currentPage.pageId}
+        value={{ instanceId: currentPage.pageId }}
+      >
+        <Button title="Cancel" onClick={goBackFromSidePanel} />
+        <SidePanelRecordCreationFormPage />
+      </SidePanelPageComponentInstanceContext.Provider>
+    )
+  );
+};
+
+const PersonCreationFlowContent = () => {
+  const { objectMetadataItem } = useObjectMetadataItem({
+    objectNameSingular: 'person',
+  });
+  const { createNewRecord } = useCreateNewRecord({ objectMetadataItem });
+
+  return (
+    <>
+      <Button title="Create person" onClick={() => createNewRecord()} />
+      <RecordCreationFormSidePanel />
+    </>
+  );
+};
+
 const RecordCreationFlowContent = ({
   commandOrigin,
 }: Pick<RecordCreationFlowProps, 'commandOrigin'>) => {
@@ -216,10 +300,7 @@ const RecordCreationFlowContent = ({
     buildRecordInput: () => ({ name: 'Filter default', employees: 10 }),
     onRecordCreated,
   });
-  const { goBackFromSidePanel } = useSidePanelHistory();
-  const stack = useAtomStateValue(sidePanelNavigationStackState);
-  const isOpened = useAtomStateValue(isSidePanelOpenedState);
-  const currentPage = stack.at(-1);
+  const currentPage = useAtomStateValue(sidePanelNavigationStackState).at(-1);
   const [result, setResult] = useState<ObjectRecord | null>();
 
   const handleCreate = async () => {
@@ -245,14 +326,7 @@ const RecordCreationFlowContent = ({
       {isDefined(commandOrigin) && (
         <p role="status">Opened: {currentPage?.routedLocation?.pathname}</p>
       )}
-      {isOpened && currentPage?.page === SidePanelPages.RecordCreationForm && (
-        <SidePanelPageComponentInstanceContext.Provider
-          value={{ instanceId: currentPage.pageId }}
-        >
-          <Button title="Cancel" onClick={goBackFromSidePanel} />
-          <SidePanelRecordCreationFormPage />
-        </SidePanelPageComponentInstanceContext.Provider>
-      )}
+      <RecordCreationFormSidePanel />
       {result === null && <p>Creation cancelled</p>}
       {isDefined(result) && (
         <div role="status">
@@ -309,6 +383,8 @@ const meta = {
   },
   beforeEach: () => {
     createCompanyRequest.mockClear();
+    createPersonRequest.mockClear();
+    searchRequest.mockClear();
     onRecordCreated.mockClear();
   },
 } satisfies Meta<typeof RecordCreationFlow>;
@@ -532,5 +608,122 @@ export const IgnoreNonSubmitKeys: Story = {
       canvas.getByTestId('record-creation-form-create-button'),
     ).toBeVisible();
     await expect(createCompanyRequest).not.toHaveBeenCalled();
+  },
+};
+
+const NEW_COMPANY_NAME = 'Acme Robotics';
+const JOB_TITLE = 'Head of Operations';
+
+const relationAddNewStory = {
+  args: { objectNameSingular: 'person' },
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.mutation('CreateOnePerson', ({ variables }) => {
+          createPersonRequest(variables.input);
+          return HttpResponse.json({
+            data: {
+              createPerson: { ...mockedPersonRecords[0], ...variables.input },
+            },
+          });
+        }),
+        graphql.query('Search', ({ variables }) => {
+          searchRequest(variables.searchInput);
+        }),
+        graphql.query('FindOneCompany', ({ variables }) =>
+          HttpResponse.json({
+            data: {
+              company: {
+                ...mockedCompanyRecords[0],
+                id: variables.objectRecordId,
+                name: NEW_COMPANY_NAME,
+              },
+            },
+          }),
+        ),
+        ...meta.parameters.msw.handlers,
+      ],
+    },
+  },
+} satisfies Story;
+
+const openCompanyCreationFromPersonForm = async (
+  canvasElement: HTMLElement,
+) => {
+  const canvas = within(canvasElement);
+  const page = within(canvasElement.ownerDocument.body);
+
+  await userEvent.click(
+    await canvas.findByRole('button', { name: /Create person/ }),
+  );
+
+  const jobTitleInput = await canvas.findByRole('textbox');
+  await userEvent.click(jobTitleInput);
+  await userEvent.type(jobTitleInput, JOB_TITLE);
+
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+  fireEvent.change(await page.findByPlaceholderText('Search'), {
+    target: { value: NEW_COMPANY_NAME },
+  });
+  await waitFor(() =>
+    expect(searchRequest).toHaveBeenCalledWith(NEW_COMPANY_NAME),
+  );
+  await userEvent.click(await page.findByText('Add New'));
+
+  await expect(await canvas.findByText('Create Company')).toBeVisible();
+  await expect(await canvas.findByRole('textbox')).toHaveTextContent(
+    NEW_COMPANY_NAME,
+  );
+
+  return canvas;
+};
+
+export const CreateRelationTargetAndComeBack: Story = {
+  ...relationAddNewStory,
+  play: async ({ canvasElement }) => {
+    const canvas = await openCompanyCreationFromPersonForm(canvasElement);
+
+    await userEvent.click(
+      canvas.getByTestId('record-creation-form-create-button'),
+    );
+
+    await expect(await canvas.findByText('Create Person')).toBeVisible();
+    await expect(createCompanyRequest).toHaveBeenCalledTimes(1);
+    await expect(createCompanyRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ name: NEW_COMPANY_NAME }),
+    );
+    await expect(await canvas.findByRole('textbox')).toHaveTextContent(
+      JOB_TITLE,
+    );
+    await expect(await canvas.findByText(NEW_COMPANY_NAME)).toBeVisible();
+
+    await userEvent.click(
+      canvas.getByTestId('record-creation-form-create-button'),
+    );
+
+    await waitFor(() => expect(createPersonRequest).toHaveBeenCalledTimes(1));
+    await expect(createPersonRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobTitle: JOB_TITLE,
+        companyId: createCompanyRequest.mock.calls[0][0].id,
+      }),
+    );
+  },
+};
+
+export const LeaveRelationTargetCreation: Story = {
+  ...relationAddNewStory,
+  play: async ({ canvasElement }) => {
+    const canvas = await openCompanyCreationFromPersonForm(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: /Cancel/ }));
+
+    await expect(await canvas.findByText('Create Person')).toBeVisible();
+    await expect(await canvas.findByRole('textbox')).toHaveTextContent(
+      JOB_TITLE,
+    );
+    await expect(createCompanyRequest).not.toHaveBeenCalled();
+    await expect(canvas.queryByText(NEW_COMPANY_NAME)).not.toBeInTheDocument();
   },
 };

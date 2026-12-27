@@ -66,6 +66,34 @@ describe('generateRecordPropertiesJsonSchema', () => {
     ).not.toHaveProperty('name');
   });
 
+  it('should let an avatar take one image file', () => {
+    const definitions = {};
+
+    generateRecordPropertiesJsonSchema({
+      objectMetadata: {
+        fields: [
+          getToolSchemaFieldMock({
+            name: 'logo',
+            type: FieldMetadataType.AVATAR,
+          }),
+        ],
+      },
+      definitions,
+    });
+
+    expect(definitions).toMatchObject({
+      AvatarValue: {
+        properties: {
+          files: {
+            type: 'array',
+            maxItems: 1,
+            items: { required: ['fileId', 'label'] },
+          },
+        },
+      },
+    });
+  });
+
   it('should skip formula fields, which are computed', () => {
     expect(
       generateRecordPropertiesJsonSchema({

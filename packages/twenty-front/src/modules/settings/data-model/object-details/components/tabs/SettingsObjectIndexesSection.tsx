@@ -3,8 +3,11 @@ import { useDeleteOneIndexMetadataItem } from '@/object-metadata/hooks/useDelete
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
+import { useHasCustomIndexesEntitlement } from '@/settings/data-model/indexes/hooks/useHasCustomIndexesEntitlement';
 import { type CompositeFieldSubFieldName } from '@/settings/data-model/types/CompositeFieldSubFieldName';
 import { type CompositeFieldType } from '@/settings/data-model/types/CompositeFieldType';
+import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -31,6 +34,7 @@ import { SettingsObjectIndexTable } from '@/settings/data-model/object-details/c
 import { type SettingsObjectIndexesTableItem } from '@/settings/data-model/types/SettingsObjectIndexesTableItem';
 import { normalizeSearchText } from 'twenty-ui/utilities';
 import { SettingsSearchFilterTrigger } from '@/settings/components/SettingsSearchFilterTrigger';
+import { BillingEntitlementKey } from '~/generated-metadata/graphql';
 
 type SettingsObjectIndexesSectionProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -45,6 +49,12 @@ const StyledContent = styled.div`
 
 const StyledTableContainer = styled.div`
   margin-top: ${themeCssVariables.spacing[3]};
+`;
+
+const StyledAddIndexContainer = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[2]};
 `;
 
 const DELETE_INDEX_MODAL_ID = 'delete-index-modal';
@@ -62,6 +72,10 @@ export const SettingsObjectIndexesSection = ({
   const { objectMetadataItems } = useObjectMetadataItems();
   const workspaceCustomApplicationId = useAtomStateValue(currentWorkspaceState)
     ?.workspaceCustomApplication?.id;
+  const hasCustomIndexesEntitlement = useHasCustomIndexesEntitlement();
+  const customIndexesPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.CUSTOM_INDEXES,
+  );
 
   const [searchTerm, setSearchTerm] = useState('');
   const [hideSystemIndexes, setHideSystemIndexes] = useState(false);
@@ -145,7 +159,7 @@ export const SettingsObjectIndexesSection = ({
 
   const customIndexCount = tableItems.filter((item) => item.isCustom).length;
   const reachedCap = customIndexCount >= MAX_CUSTOM_INDEXES_PER_OBJECT;
-  const canCreate = !isReadOnly && !reachedCap;
+  const canCreate = !isReadOnly && !reachedCap && hasCustomIndexesEntitlement;
 
   const handleRequestDelete = (item: SettingsObjectIndexesTableItem) => {
     setPendingDelete(item);
@@ -204,30 +218,43 @@ export const SettingsObjectIndexesSection = ({
           onDeleteIndex={handleRequestDelete}
         />
         <TableFooter>
-          {!isReadOnly &&
-            (canCreate ? (
-              <NavigationButton
-                to={getSettingsPath(SettingsPath.ObjectNewIndex, {
-                  objectNamePlural: objectMetadataItem.namePlural,
-                })}
-                startIcon={<IconPlus />}
-                size="sm"
-                variant="outline"
-              >{t`Add Index`}</NavigationButton>
-            ) : (
-              <Button
-                startIcon={<IconPlus />}
-                size="sm"
-                disabled
-                variant="outline"
-              >{t`Add Index`}</Button>
-            ))}
+          {!isReadOnly && (
+            <StyledAddIndexContainer>
+              {!hasCustomIndexesEntitlement && (
+                <OrganizationAdornment
+                  entitlementKey={BillingEntitlementKey.CUSTOM_INDEXES}
+                  tooltipContent={t`Upgrade to ${customIndexesPlanLabel} to create indexes`}
+                />
+              )}
+              {canCreate ? (
+                <NavigationButton
+                  to={getSettingsPath(SettingsPath.ObjectNewIndex, {
+                    objectNamePlural: objectMetadataItem.namePlural,
+                  })}
+                  startIcon={<IconPlus />}
+                  size="sm"
+                  variant="outline"
+                >{t`Add Index`}</NavigationButton>
+              ) : (
+                <Button
+                  startIcon={<IconPlus />}
+                  size="sm"
+                  disabled
+                  variant="outline"
+                >{t`Add Index`}</Button>
+              )}
+            </StyledAddIndexContainer>
+          )}
         </TableFooter>
       </StyledTableContainer>
       <ConfirmationDialog
         dialogId={DELETE_INDEX_MODAL_ID}
         title={t`Delete this index?`}
-        subtitle={t`Queries that relied on it will fall back to a sequential scan. You can recreate it later.`}
+        subtitle={
+          hasCustomIndexesEntitlement
+            ? t`Queries that relied on it will fall back to a sequential scan. You can recreate it later.`
+            : t`Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan.`
+        }
         confirmButtonText={t`Delete`}
         onConfirmClick={handleConfirmDelete}
         onClose={() => setPendingDelete(null)}

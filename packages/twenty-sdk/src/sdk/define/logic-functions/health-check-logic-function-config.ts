@@ -12,6 +12,7 @@ type HealthCheckLogicFunctionConfigBase = Omit<
   | 'httpRouteTriggerSettings'
   | 'toolTriggerSettings'
   | 'workflowActionTriggerSettings'
+  | 'requiredPermissionFlagUniversalIdentifiers'
   | 'serverRouteTriggerSettings'
   | 'handler'
 >;

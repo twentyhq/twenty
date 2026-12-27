@@ -26,7 +26,11 @@ export const useApplyBillingSubscriptionChange = () => {
   const { applyCurrentWorkspaceBillingUpdate } =
     useApplyCurrentWorkspaceBillingUpdate();
   const { refetchResourceCreditUsage } = useGetResourceCreditUsage();
-  const { getBeautifiedRenewDate, getBillingPlanLabel } = useBillingWording();
+  const {
+    getBeautifiedRenewDate,
+    getBillingPlanLabel,
+    hasSameLabelAsCurrentPlan,
+  } = useBillingWording();
   const { currentPlan } = useCurrentPlan();
 
   const [switchBillingPlanMutation] = useMutation(SwitchBillingPlanDocument);
@@ -87,11 +91,10 @@ export const useApplyBillingSubscriptionChange = () => {
       case 'SWITCH_PLAN': {
         const planLabel = getBillingPlanLabel(change.targetPlanKey);
 
-        if (
-          isImmediate &&
-          planLabel === getBillingPlanLabel(currentPlan.planKey)
-        ) {
-          return t`Subscription has been moved to the new ${planLabel} plan.`;
+        if (hasSameLabelAsCurrentPlan(change.targetPlanKey)) {
+          return isImmediate
+            ? t`Subscription has been moved to the new ${planLabel} plan.`
+            : t`Subscription will be switched to the new ${planLabel} plan on ${getBeautifiedRenewDate()}.`;
         }
 
         return isImmediate

@@ -40,6 +40,7 @@ const MOCK_FLAT_APPLICATION: FlatApplication = {
   availablePackages: {},
   billing: {},
   acceptedBillingPrices: null,
+  acceptedBillingOperationAmounts: null,
   grantedCapabilities: [],
   grantedIframeMediaPermissions: [],
   allowedOutboundHosts: null,

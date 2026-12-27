@@ -12,6 +12,9 @@ export class RowLevelPermissionPredicateGroupDTO {
   @Field(() => String)
   id: string;
 
+  @Field(() => String)
+  universalIdentifier: string;
+
   @Field(() => String, { nullable: true })
   parentRowLevelPermissionPredicateGroupId?: string | null;
 
