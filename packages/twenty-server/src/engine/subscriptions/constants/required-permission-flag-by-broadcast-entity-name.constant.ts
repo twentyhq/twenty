@@ -1,14 +1,14 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 import { type AllMetadataName } from 'twenty-shared/metadata';
 
 export const REQUIRED_PERMISSION_FLAG_BY_BROADCAST_ENTITY_NAME = {
-  workflow: PermissionFlagType.WORKFLOWS,
-  workflowVersion: PermissionFlagType.WORKFLOWS,
-} as const satisfies Partial<Record<AllMetadataName, PermissionFlagType>>;
+  workflow: 'workflow.read',
+  workflowVersion: 'workflow.read',
+} as const satisfies Partial<Record<AllMetadataName, TwentyPermissionFlag>>;
 
 export const getRequiredPermissionFlagForBroadcastEntityName = (
   entityName: string,
-): PermissionFlagType | undefined =>
+): TwentyPermissionFlag | undefined =>
   REQUIRED_PERMISSION_FLAG_BY_BROADCAST_ENTITY_NAME[
     entityName as keyof typeof REQUIRED_PERMISSION_FLAG_BY_BROADCAST_ENTITY_NAME
   ];

@@ -1,8 +1,6 @@
 import { UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
-
 import { CoreResolver } from 'src/engine/api/graphql/graphql-config/decorators/core-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
@@ -47,7 +45,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       oauthClient: true,
       application: false,
     },
-    requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+    requiredPermissionFlags: ['workflow.update'],
   }),
 )
 @UseFilters(

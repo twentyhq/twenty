@@ -6,7 +6,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WORKFLOW_TOOL_AUTH_PRINCIPALS } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-auth-principals.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 
 const discardWorkflowDraftSchema = z.strictObject({
@@ -20,7 +20,10 @@ const discardWorkflowDraftSchema = z.strictObject({
 @DefineTool({
   name: 'discard_workflow_draft',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  accessPolicy: {
+    authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
+    requiredPermissionFlags: ['workflow.update'],
+  },
   icon: 'IconSettingsAutomation',
   isDestructive: true,
   description:

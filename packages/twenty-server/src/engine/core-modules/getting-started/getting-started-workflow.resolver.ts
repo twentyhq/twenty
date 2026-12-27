@@ -1,7 +1,6 @@
 import { UseFilters, UseGuards } from '@nestjs/common';
 import { Args, Context, Mutation, Query } from '@nestjs/graphql';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -40,7 +39,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       oauthClient: false,
       application: false,
     },
-    requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+    requiredPermissionFlags: ['workflow.create'],
     requiredFeatureFlags: [],
   }),
   BillingEnabledGuard,

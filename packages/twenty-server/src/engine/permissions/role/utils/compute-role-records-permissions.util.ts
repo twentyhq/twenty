@@ -1,3 +1,4 @@
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
@@ -27,7 +28,7 @@ type RoleDefinitionForRecordsPermissions = Pick<
   | 'canDestroyAllObjectRecords'
   | 'canCreateAllObjectRecords'
 > & {
-  isPermissionFlagGranted: (permissionFlag: PermissionFlagType) => boolean;
+  isPermissionFlagGranted: (permissionFlag: TwentyPermissionFlag) => boolean;
   // an AI run scope leaves system objects readable unless it says otherwise
   areSystemObjectsReadableByDefault?: boolean;
   isPrincipalBaseAccessRole: boolean;
@@ -104,9 +105,13 @@ const resolveObjectRecordsAccess = ({
   if (
     WORKFLOW_STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.includes(universalIdentifier)
   ) {
-    return grantAllObjectRecordsAccess(
-      isPermissionFlagGranted(PermissionFlagType.WORKFLOWS),
-    );
+    return {
+      canCreate: isPermissionFlagGranted('workflow.run'),
+      canRead: isPermissionFlagGranted('workflow.read'),
+      canUpdate: isPermissionFlagGranted('workflow.update'),
+      canSoftDelete: isPermissionFlagGranted('workflow.delete'),
+      canDestroy: isPermissionFlagGranted('workflow.delete'),
+    };
   }
 
   if (
