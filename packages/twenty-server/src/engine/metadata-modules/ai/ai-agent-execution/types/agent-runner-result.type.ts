@@ -9,6 +9,5 @@ export type AgentRunnerResult = {
   // the run so far, across every segment of a continued run
   summary: AgentRunSummary;
   continuationCompletion?: AgentRunContinuationCompletion;
-  // how the turn ended for its conversation, which the chat counts
   turnOutcome?: InboxTurnOutcome;
 };

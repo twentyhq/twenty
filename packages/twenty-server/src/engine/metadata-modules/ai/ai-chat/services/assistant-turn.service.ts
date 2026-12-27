@@ -118,7 +118,13 @@ export class AssistantTurnService implements AgentRunTurnStarter, OnModuleInit {
             ?.text ?? '',
         workspaceId,
       })
-      .catch(() => null);
+      .catch((error: unknown) => {
+        this.logger.warn(
+          `Could not title thread ${threadId}: ${formatErrorWithCause(error)}`,
+        );
+
+        return null;
+      });
     const turn = await this.chatExecutionService.streamChat({
       workspace,
       userWorkspaceId,

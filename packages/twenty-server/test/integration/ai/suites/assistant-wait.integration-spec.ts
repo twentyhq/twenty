@@ -21,6 +21,7 @@ import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/se
 import { type PendingWakeUpResolverService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up-resolver.service';
 import { type PendingWakeUpService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up.service';
 import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
+import { type AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -233,6 +234,52 @@ describe('the assistant waiting in a chat (integration)', () => {
       expect(await findAssistantTexts(threadId)).toEqual(['Noted']);
     });
     expect(JSON.stringify(calls[0].prompt)).toContain('<browsing_context');
+  });
+
+  it('leaves no pause behind for a conversation deleted while its turn ran', async () => {
+    const threadId = randomUUID();
+    let releaseModel: () => void = () => {};
+    let modelCallCount = 0;
+
+    threadIds.push(threadId);
+    mockScriptedAiModel(async () => {
+      modelCallCount += 1;
+      await new Promise<void>((resolve) => {
+        releaseModel = resolve;
+      });
+
+      return WAIT_ONE_HOUR;
+    });
+    jest
+      .spyOn(
+        getAppProviderByClassName<AiModelRegistryService>(
+          'AiModelRegistryService',
+        ),
+        'getAvailableModels',
+      )
+      .mockReturnValue([{ modelId: TEST_AI_MODEL_ID }] as never);
+
+    const runTurn = jest.spyOn(
+      getAppProviderByClassName<AgentRunnerService>('AgentRunnerService'),
+      'runTurn',
+    );
+
+    await sendChatMessage({ threadId, text: 'Check back in an hour' });
+    await expectEventually(async () => {
+      expect(modelCallCount).toBe(1);
+    });
+    await global.testDataSource.query(
+      `UPDATE "${schema}"."inboxThread" SET "deletedAt" = now() WHERE id = $1`,
+      [threadId],
+    );
+    releaseModel();
+
+    const { outcome } = await runTurn.mock.results[0].value;
+    const suspensions = await findSuspensions(threadId);
+
+    wakeUpIds.push(...suspensions.map(({ id }: { id: string }) => id));
+    expect(suspensions).toEqual([]);
+    expect(outcome).toEqual({ status: 'FAILED', error: 'The run was stopped' });
   });
 
   it('continues the conversation as its member once the wait is over', async () => {
