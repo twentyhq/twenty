@@ -1,20 +1,15 @@
-import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
 import { useApplyAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyAiChatThreadUpdate';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpdate';
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
-import { useAddInboxThread } from '@/inbox/hooks/useAddInboxThread';
-import { useReloadInboxThreads } from '@/inbox/hooks/useReloadInboxThreads';
-import { inboxRecentThreadIdsState } from '@/inbox/states/inboxRecentThreadIdsState';
 import { getInboxThreadUpdateFromRecordUpdate } from '@/inbox/utils/getInboxThreadUpdateFromRecordUpdate';
 
+// The thread list follows these operations through its query. This keeps the
+// record store current for threads no loaded list holds, like the open one
 export const useHandleInboxThreadRecordOperation = () => {
-  const store = useStore();
-  const { addInboxThread } = useAddInboxThread();
   const { applyAiChatThreadUpdate } = useApplyAiChatThreadUpdate();
-  const { refreshRecentThreads, reloadThreads } = useReloadInboxThreads();
 
   const handleInboxThreadRecordOperation = useCallback(
     ({ operation }: ObjectRecordOperationBrowserEventDetail) => {
@@ -26,7 +21,7 @@ export const useHandleInboxThreadRecordOperation = () => {
 
       switch (operation.type) {
         case 'create-one': {
-          addInboxThread(operation.createdRecord as AiChatThreadRecord);
+          applyUpdates([operation.createdRecord as AiChatThreadRecord]);
           return;
         }
         case 'update-one':
@@ -37,17 +32,6 @@ export const useHandleInboxThreadRecordOperation = () => {
               : operation.result.updateInputs;
 
           applyUpdates(updateInputs.map(getInboxThreadUpdateFromRecordUpdate));
-
-          const listedThreadIds =
-            store.get(inboxRecentThreadIdsState.atom) ?? [];
-
-          if (
-            updateInputs.some(
-              ({ recordId }) => !listedThreadIds.includes(recordId),
-            )
-          ) {
-            void refreshRecentThreads();
-          }
           return;
         }
         case 'delete-one':
@@ -73,17 +57,9 @@ export const useHandleInboxThreadRecordOperation = () => {
           );
           return;
         }
-        default:
-          void reloadThreads();
       }
     },
-    [
-      addInboxThread,
-      applyAiChatThreadUpdate,
-      refreshRecentThreads,
-      reloadThreads,
-      store,
-    ],
+    [applyAiChatThreadUpdate],
   );
 
   return { handleInboxThreadRecordOperation };

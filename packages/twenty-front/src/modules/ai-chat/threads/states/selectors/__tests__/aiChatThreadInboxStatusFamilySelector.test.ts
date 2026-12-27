@@ -3,7 +3,7 @@ import { createStore } from 'jotai';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { aiChatThreadInboxStatusFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadInboxStatusFamilySelector';
-import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
+import { setInboxThreadRecords } from '@/inbox/testing/setInboxThreadRecords';
 
 const THREAD_ID = 'unread';
 const LAST_ACTIVITY_AT = '2026-10-01T10:00:00.000Z';
@@ -11,7 +11,7 @@ const LAST_ACTIVITY_AT = '2026-10-01T10:00:00.000Z';
 const buildStore = () => {
   const store = createStore();
 
-  setInboxThreadList({
+  setInboxThreadRecords({
     store,
     threads: [
       {

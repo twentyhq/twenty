@@ -2,14 +2,14 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
 import { aiChatThreadReplyStatusFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyStatusFamilyState';
+import { useApplyAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyAiChatThreadUpdate';
 import { useRefreshAiChatThreadPermissions } from '@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { getAiChatReplyStatusUnlessStreaming } from '@/ai-chat/utils/getAiChatReplyStatusUnlessStreaming';
-import { useAddInboxThread } from '@/inbox/hooks/useAddInboxThread';
 
 export const useAdoptServerStartedAiChatThread = () => {
   const store = useStore();
-  const { addInboxThread } = useAddInboxThread();
+  const { applyAiChatThreadUpdate } = useApplyAiChatThreadUpdate();
   const { refreshAiChatThreadPermissions } =
     useRefreshAiChatThreadPermissions();
 
@@ -24,7 +24,7 @@ export const useAdoptServerStartedAiChatThread = () => {
       >;
       isFirstTurnStarted: boolean;
     }) => {
-      addInboxThread({
+      applyAiChatThreadUpdate({
         id: thread.id,
         title: thread.title,
         createdAt: thread.createdAt,
@@ -42,7 +42,7 @@ export const useAdoptServerStartedAiChatThread = () => {
         );
       }
     },
-    [addInboxThread, refreshAiChatThreadPermissions, store],
+    [applyAiChatThreadUpdate, refreshAiChatThreadPermissions, store],
   );
 
   return { adoptServerStartedAiChatThread };

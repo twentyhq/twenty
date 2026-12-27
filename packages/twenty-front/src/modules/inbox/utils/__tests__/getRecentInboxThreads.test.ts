@@ -1,42 +1,60 @@
+import { type InboxThreadStatus } from 'twenty-shared/ai';
+
 import { getRecentInboxThreads } from '@/inbox/utils/getRecentInboxThreads';
 
-it('uses only the current member’s participation for channel visibility and unread state', () => {
-  const lastActivityAt = '2026-11-02T10:00:00.000Z';
-  const thread = {
-    __typename: 'InboxThread',
-    channelId: 'channel',
-    title: 'Planning',
-    createdAt: lastActivityAt,
-    updatedAt: lastActivityAt,
-    lastActivityAt,
-    deletedAt: null,
-  };
-  const otherMember = {
-    workspaceMemberId: 'other',
-    isSubscribed: true,
-    lastReadAt: lastActivityAt,
-    archivedAt: null,
-    snoozedUntil: null,
-    lastMentionedAt: null,
-    mentionsResolvedAt: null,
-  };
-  const ownParticipant = {
-    ...otherMember,
-    workspaceMemberId: 'me',
-    lastReadAt: null,
-  };
+const LAST_ACTIVITY_AT = '2026-11-02T10:00:00.000Z';
 
+const buildThread = (id: string, channelId: string | null) => ({
+  __typename: 'InboxThread',
+  id,
+  channelId,
+  title: 'Planning',
+  createdAt: LAST_ACTIVITY_AT,
+  updatedAt: LAST_ACTIVITY_AT,
+  lastActivityAt: LAST_ACTIVITY_AT,
+  deletedAt: null,
+});
+
+const buildStatus = (
+  status: Partial<InboxThreadStatus>,
+): InboxThreadStatus => ({
+  scope: 'INBOX',
+  isUnread: false,
+  isSubscribed: true,
+  isMentioned: false,
+  isAssignedToMe: false,
+  isChannelCopy: false,
+  event: null,
+  ...status,
+});
+
+it('hides the channel threads the member does not follow and carries the unread state', () => {
   expect(
     getRecentInboxThreads({
-      currentWorkspaceMemberId: 'me',
       records: [
-        { ...thread, id: 'unfollowed', participants: [otherMember] },
-        {
-          ...thread,
-          id: 'followed',
-          participants: [otherMember, ownParticipant],
-        },
+        buildThread('unfollowed', 'channel'),
+        buildThread('followed', 'channel'),
+        buildThread('personal', null),
       ],
+      threadStatusByThreadId: {
+        unfollowed: buildStatus({ scope: 'NONE', isSubscribed: false }),
+        followed: buildStatus({ isUnread: true }),
+        personal: buildStatus({ scope: 'NONE', isSubscribed: false }),
+      },
     }),
-  ).toMatchObject([{ id: 'followed', isUnread: true }]);
+  ).toMatchObject([
+    { id: 'followed', isUnread: true },
+    { id: 'personal', isUnread: false },
+  ]);
+});
+
+it('leaves out deleted threads', () => {
+  expect(
+    getRecentInboxThreads({
+      records: [
+        { ...buildThread('deleted', null), deletedAt: LAST_ACTIVITY_AT },
+      ],
+      threadStatusByThreadId: { deleted: buildStatus({}) },
+    }),
+  ).toEqual([]);
 });

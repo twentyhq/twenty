@@ -4,13 +4,11 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
 
-import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
 import { useAiChatThreadRename } from '@/ai-chat/threads/hooks/useAiChatThreadRename';
 import { useAiChatThreadDisplayLabel } from '@/ai-chat/threads/hooks/useAiChatThreadDisplayLabel';
 import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getCommandMenuDropdownIdFromCommandMenuId';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { NavigationDrawerInput } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerInput';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
@@ -40,10 +38,6 @@ export const NavigationDrawerInboxThreadItem = ({
   } = useAiChatThreadRename(thread);
 
   const isDeleted = isNonEmptyString(thread.deletedAt);
-  const aiChatThreadViewVisit = useAtomFamilyStateValue(
-    aiChatThreadViewVisitFamilyState,
-    { threadId: thread.id },
-  );
   const displayLabel = useAiChatThreadDisplayLabel({
     thread,
     fallbackLabel: t`New chat`,
@@ -77,7 +71,7 @@ export const NavigationDrawerInboxThreadItem = ({
         active={isActive}
         onClick={() => onClick(thread)}
         variant={isDeleted ? 'tertiary' : 'default'}
-        isUnread={aiChatThreadViewVisit?.isKeptUnread ?? thread.isUnread}
+        isUnread={thread.isUnread}
         isRightOptionsDropdownOpen={isDropdownOpen}
         rightOptions={
           <InboxThreadActionsDropdown

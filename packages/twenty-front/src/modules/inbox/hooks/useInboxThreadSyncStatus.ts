@@ -23,19 +23,14 @@ export const useInboxThreadSyncStatus = () => {
     chatObjectMetadataItem?.id ?? '',
   );
 
-  const isThreadSyncEnabled = isDefined(chatObjectMetadataItem);
   const canLoadChatThreads =
     canSyncInbox &&
-    isThreadSyncEnabled &&
+    isDefined(chatObjectMetadataItem) &&
     isNonEmptyArray(chatObjectMetadataItem.readableFields) &&
     canAccessThroughAllRecordsOrRlsPermission({
       objectRecordsPermissions: chatObjectPermissions,
       operationType: 'read',
     });
 
-  return {
-    chatObjectMetadataItemId: chatObjectMetadataItem?.id,
-    isThreadSyncEnabled,
-    canLoadChatThreads,
-  };
+  return { canLoadChatThreads };
 };

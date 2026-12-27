@@ -4,13 +4,11 @@ import {
   type InboxAttentionLevel,
 } from 'twenty-shared/ai';
 
-import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { InboxDirectMessageAvatar } from '@/inbox/components/InboxDirectMessageAvatar';
 import { NavigationDrawerInboxAttentionBadge } from '@/inbox/components/NavigationDrawerInboxAttentionBadge';
 import { INBOX_ATTENTION_LEVEL_LABELS } from '@/inbox/constants/InboxAttentionLevelLabels';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 
@@ -30,10 +28,6 @@ export const NavigationDrawerInboxDirectMessageItem = ({
   const { t } = useLingui();
   const isNavigationDrawerContentExpanded =
     useIsNavigationDrawerContentExpanded();
-  const aiChatThreadViewVisit = useAtomFamilyStateValue(
-    aiChatThreadViewVisitFamilyState,
-    { threadId: directMessage.threadId },
-  );
   const peerName = directMessage.peer?.name ?? t`Former member`;
   const hasAttention = attentionLevel !== INBOX_ATTENTION_LEVEL.NONE;
 
@@ -72,7 +66,7 @@ export const NavigationDrawerInboxDirectMessageItem = ({
           : undefined
       }
       active={isActive}
-      isUnread={aiChatThreadViewVisit?.isKeptUnread ?? directMessage.isUnread}
+      isUnread={directMessage.isUnread}
       onClick={() => onSelect(directMessage.threadId)}
       triggerEvent="CLICK"
       preventCollapseOnMobile

@@ -4,10 +4,8 @@ import { type ReactNode } from 'react';
 
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { useLeaveRemovedInboxThread } from '@/inbox/hooks/useLeaveRemovedInboxThread';
-import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
-import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
-import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
+import { type InboxThreadListItemData } from '@/inbox/types/InboxThreadListItemData';
 import {
   jotaiStore,
   resetJotaiStore,
@@ -25,26 +23,11 @@ const OLDER_CHAT_ID = '20202020-0000-4000-8000-0000000000bb';
 const RECENT_CHAT_ID = '20202020-0000-4000-8000-0000000000cc';
 const NEW_CHAT_ID = '20202020-0000-4000-8000-0000000000dd';
 
-const buildChat = (id: string, updatedAt: string): AiChatThreadRecord => ({
-  __typename: 'InboxThread',
+const buildChat = (id: string): InboxThreadListItemData => ({
   id,
   title: id,
-  updatedAt,
-  createdAt: updatedAt,
   deletedAt: null,
-});
-
-const buildFollowedParticipant = (threadId: string) => ({
-  __typename: 'AgentChatThreadParticipant' as const,
-  id: `participant-${threadId}`,
-  threadId,
-  lastReadAt: null,
-  archivedAt: null,
-  snoozedUntil: null,
-  isSubscribed: true,
-  lastMentionedAt: null,
-  mentionsResolvedAt: null,
-  updatedAt: '2026-09-20T00:00:00.000Z',
+  isUnread: false,
 });
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
@@ -53,12 +36,12 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
   </AppNavigatorContext.Provider>
 );
 
-const leave = async () => {
+const leave = async (recentThreads: InboxThreadListItemData[] = []) => {
   const { result } = renderHook(() => useLeaveRemovedInboxThread(), {
     wrapper: Wrapper,
   });
 
-  await act(() => result.current.leaveRemovedInboxThread());
+  await act(() => result.current.leaveRemovedInboxThread(recentThreads));
 };
 
 describe('useLeaveRemovedInboxThread', () => {
@@ -79,24 +62,11 @@ describe('useLeaveRemovedInboxThread', () => {
   });
 
   it('moves to the most recent chat when the current one is gone', async () => {
-    setInboxThreadList({
-      store: jotaiStore,
-      threads: [
-        buildChat(OLDER_CHAT_ID, '2026-09-01T00:00:00.000Z'),
-        buildChat(RECENT_CHAT_ID, '2026-09-20T00:00:00.000Z'),
-      ],
-    });
-    jotaiStore.set(aiChatThreadParticipantsState.atom, {
-      isLoaded: true,
-      rowsByThreadId: Object.fromEntries(
-        [OLDER_CHAT_ID, RECENT_CHAT_ID].map((threadId) => [
-          threadId,
-          buildFollowedParticipant(threadId),
-        ]),
-      ),
-    });
-
-    await leave();
+    await leave([
+      buildChat(REMOVED_CHAT_ID),
+      buildChat(RECENT_CHAT_ID),
+      buildChat(OLDER_CHAT_ID),
+    ]);
 
     expect(appNavigator.replace).toHaveBeenCalledWith(
       `/object/inboxThread/${RECENT_CHAT_ID}`,
@@ -106,8 +76,6 @@ describe('useLeaveRemovedInboxThread', () => {
   });
 
   it('opens a new chat when no chat is left', async () => {
-    setInboxThreadList({ store: jotaiStore, threads: [] });
-
     await leave();
 
     expect(appNavigator.replace).toHaveBeenCalledWith('/inbox/new', null, {
@@ -122,7 +90,6 @@ describe('useLeaveRemovedInboxThread', () => {
       '',
       `/objects/inboxThreads/split/object/inboxThread/${REMOVED_CHAT_ID}`,
     );
-    setInboxThreadList({ store: jotaiStore, threads: [] });
 
     await leave();
 
@@ -130,7 +97,6 @@ describe('useLeaveRemovedInboxThread', () => {
   });
 
   it('stays on the new chat, which has no thread until its first message', async () => {
-    setInboxThreadList({ store: jotaiStore, threads: [] });
     window.history.pushState(null, '', '/inbox/new');
 
     await leave();
@@ -139,30 +105,20 @@ describe('useLeaveRemovedInboxThread', () => {
     expect(appNavigator.replace).not.toHaveBeenCalled();
   });
 
-  it('stays on a chat that is still listed', async () => {
-    setInboxThreadList({
-      store: jotaiStore,
-      threads: [buildChat(REMOVED_CHAT_ID, '2026-09-01T00:00:00.000Z')],
-    });
+  it('stays on a chat that still exists, listed or not', async () => {
+    loadAiChatThread.mockResolvedValue({ id: REMOVED_CHAT_ID });
 
-    await leave();
+    await leave([buildChat(RECENT_CHAT_ID)]);
 
-    expect(loadAiChatThread).not.toHaveBeenCalled();
+    expect(loadAiChatThread).toHaveBeenCalledWith(REMOVED_CHAT_ID);
     expect(appNavigator.replace).not.toHaveBeenCalled();
   });
 
-  it('stays on an older chat that exists past the loaded pages', async () => {
-    setInboxThreadList({
-      store: jotaiStore,
-      threads: [buildChat(RECENT_CHAT_ID, '2026-09-20T00:00:00.000Z')],
-    });
-    loadAiChatThread.mockResolvedValue(
-      buildChat(REMOVED_CHAT_ID, '2025-01-01T00:00:00.000Z'),
-    );
+  it('stays put when the chat could not be checked', async () => {
+    loadAiChatThread.mockResolvedValue(undefined);
 
-    await leave();
+    await leave([buildChat(RECENT_CHAT_ID)]);
 
-    expect(loadAiChatThread).toHaveBeenCalledWith(REMOVED_CHAT_ID);
     expect(appNavigator.replace).not.toHaveBeenCalled();
   });
 });

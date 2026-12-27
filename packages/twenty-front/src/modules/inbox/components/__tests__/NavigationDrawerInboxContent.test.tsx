@@ -94,6 +94,12 @@ jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
   }),
 }));
 
+jest.mock('@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions', () => ({
+  useRefreshAiChatThreadPermissions: () => ({
+    refreshAiChatThreadPermissions: jest.fn(),
+  }),
+}));
+
 jest.mock('@/ai-chat/hooks/useAiChatPageThreadId', () => ({
   useAiChatPageThreadId: () => null,
 }));

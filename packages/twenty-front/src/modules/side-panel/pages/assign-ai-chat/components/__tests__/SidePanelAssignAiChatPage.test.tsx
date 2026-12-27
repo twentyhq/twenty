@@ -13,7 +13,7 @@ import { SidePanelAssignAiChatPage } from '@/side-panel/pages/assign-ai-chat/com
 import { assignAiChatThreadIdsComponentState } from '@/side-panel/states/assignAiChatThreadIdsComponentState';
 import { shouldGoBackAfterAssignAiChatComponentState } from '@/side-panel/states/shouldGoBackAfterAssignAiChatComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
-import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
+import { setInboxThreadRecords } from '@/inbox/testing/setInboxThreadRecords';
 import {
   jotaiStore,
   resetJotaiStore,
@@ -54,7 +54,7 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 const setThreads = (threads: { id: string; assigneeId: string | null }[]) => {
-  setInboxThreadList({
+  setInboxThreadRecords({
     store: jotaiStore,
     threads: threads.map(
       ({ id, assigneeId }) =>

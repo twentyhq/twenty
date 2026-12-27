@@ -3,14 +3,14 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useCallback } from 'react';
 import { useToast } from 'twenty-ui/components/feedback';
 
-import { useFetchAiChatThreadsPage } from '@/ai-chat/threads/hooks/useFetchAiChatThreadsPage';
+import { useLoadAiChatThread } from '@/ai-chat/threads/hooks/useLoadAiChatThread';
 import { type AiChatParticipantMention } from '@/ai-chat/composer/types/AiChatParticipantMention';
 import { getAiChatParticipantAdditionStatus } from '@/ai-chat/composer/utils/getAiChatParticipantAdditionStatus';
 import { logError } from '~/utils/logError';
 
 export const useWarnAboutParticipantMentionsNotAdded = () => {
   const { enqueueToast } = useToast();
-  const { fetchAiChatThreadsPage } = useFetchAiChatThreadsPage();
+  const { loadAiChatThread } = useLoadAiChatThread();
 
   const warnAboutParticipantMentionsNotAdded = useCallback(
     async ({
@@ -31,19 +31,14 @@ export const useWarnAboutParticipantMentionsNotAdded = () => {
       };
       const { hasUnverifiedInitialRecipients: shouldVerifyInitialRecipients } =
         getAiChatParticipantAdditionStatus(requestedParticipants);
-      const verificationPage = shouldVerifyInitialRecipients
-        ? await fetchAiChatThreadsPage({
-            lastCursor: null,
-            threadIdFilter: { id: { eq: threadId } },
-          }).catch((error) => {
+      const verifiedThread = shouldVerifyInitialRecipients
+        ? await loadAiChatThread(threadId).catch((error) => {
             logError(error);
 
             return undefined;
           })
         : undefined;
-      const writerWorkspaceMemberIds = verificationPage?.threads.find(
-        ({ id }) => id === threadId,
-      )?.writerWorkspaceMemberIds;
+      const writerWorkspaceMemberIds = verifiedThread?.writerWorkspaceMemberIds;
       const { hasUnverifiedInitialRecipients, notAddedLabels } =
         getAiChatParticipantAdditionStatus({
           ...requestedParticipants,
@@ -64,7 +59,7 @@ export const useWarnAboutParticipantMentionsNotAdded = () => {
         });
       }
     },
-    [enqueueToast, fetchAiChatThreadsPage],
+    [enqueueToast, loadAiChatThread],
   );
 
   return { warnAboutParticipantMentionsNotAdded };

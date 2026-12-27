@@ -1,5 +1,4 @@
 import { AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS } from '@/ai-chat/composer/constants/AiChatNewThreadDefaultRecipients';
-import { inboxRecentThreadIdsState } from '@/inbox/states/inboxRecentThreadIdsState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
@@ -44,7 +43,6 @@ export const initializeNewAiChatStory = ({
       userEmail: 'jane@example.com',
     },
   ]);
-  jotaiStore.set(inboxRecentThreadIdsState.atom, []);
   jotaiStore.set(currentWorkspaceState.atom, {
     ...mockCurrentWorkspace,
     featureFlags: [
