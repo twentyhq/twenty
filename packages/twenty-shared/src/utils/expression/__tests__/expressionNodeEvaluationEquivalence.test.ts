@@ -244,6 +244,9 @@ const UNARY_TEMPLATES = [
   'looseEquals(VALUE, "120")',
   'looseEquals(VALUE, "true")',
   'looseEquals(VALUE, employees)',
+  'readPath(VALUE, "plan")',
+  'readPath(payload, "plan", "length")',
+  'readPath(payload, "constructor")',
   'includes(VALUE, "VIP")',
   'includes(VALUE, "cme")',
   'includes(tags, VALUE)',
@@ -322,6 +325,7 @@ const INVALID_EXPRESSIONS = [
   'isInRelativeDateRange(createdAt, "PAST", 1, "DAY", "MONDAY", 1)',
   'jsonIncludes(payload)',
   'looseEquals(name)',
+  'readPath(payload)',
   'dateTrunc(createdAt, "FORTNIGHT")',
   'datePart(createdAt, "CENTURY") == 1',
   'dateAdd(createdAt, 1, name)',
@@ -548,8 +552,16 @@ const compareTreeWithItsPrintedText = (
   shouldEvaluateRefusedTree = true,
 ) => {
   const expression = printTree(node);
-  const textCompilation = compileExpression({ expression, fields: FIELDS });
-  const treeCompilation = compileExpressionNode({ node, fields: FIELDS });
+  const textCompilation = compileExpression({
+    expression,
+    fields: FIELDS,
+    shouldAllowInternalFunctions: true,
+  });
+  const treeCompilation = compileExpressionNode({
+    node,
+    fields: FIELDS,
+    shouldAllowInternalFunctions: true,
+  });
 
   // What the text path reports as a syntax error has no syntax in a tree, which only has to be refused too
   const isSyntaxError =
@@ -625,6 +637,25 @@ describe('evaluating an expression tree directly', () => {
 
     expect(comparisonCount).toBe(trees.length * CONTEXTS.length);
   });
+
+  it.each(['jsonIncludes(payload, "pro")', 'not looseEquals(name, 5)'])(
+    'should refuse the internal function of %s as a name it does not know, unless the compilation allows them',
+    (expression) => {
+      const node = toTree(expression) ?? { type: 'LITERAL', value: false };
+      const refusal = expect.objectContaining({
+        isValid: false,
+        errorCode: 'UNKNOWN_FIELD',
+      });
+
+      expect(compileExpression({ expression, fields: FIELDS })).toEqual(
+        refusal,
+      );
+      expect(compileExpressionNode({ node, fields: FIELDS })).toEqual(refusal);
+      expect(
+        compileValidationRuleExpression({ expression, fields: FIELDS }),
+      ).toEqual(refusal);
+    },
+  );
 
   it('should give what evaluating the printed text gives for trees no text parses to', () => {
     for (const tree of HAND_BUILT_TREES) {

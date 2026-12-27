@@ -1,15 +1,24 @@
 import { CONDITIONAL_EVALUATION_IDENTIFIER_PATTERN } from '@/conditional-evaluation/validate/constants/ConditionalEvaluationIdentifierPattern';
 import { EXPRESSION_EVENT_VARIABLE_NAME } from '@/constants/ExpressionEventVariableName';
-import { VALIDATION_RULE_ACTIONS_READING_RECORD_BEFORE } from '@/constants/ValidationRuleActionsReadingRecordBefore';
+import { FORBIDDEN_PROPERTY_NAMES } from '@/constants/ForbiddenPropertyNames';
+import { VALIDATION_RULE_ACTIONS_READING_BEFORE_SNAPSHOT } from '@/constants/ValidationRuleActionsReadingBeforeSnapshot';
 import { VALIDATION_RULE_ACTIONS_WITH_PREVIOUS_RECORD } from '@/constants/ValidationRuleActionsWithPreviousRecord';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
+import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { compositeTypeDefinitions } from '@/types/composite-types/composite-type-definitions';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
 import { type StepFilterConversionEvent } from '@/workflow/types/StepFilterConversionEvent';
+import { type StepFilterConversionMode } from '@/workflow/types/StepFilterConversionMode';
 import { computeRelationGqlFieldJoinColumnName } from '@/utils/fieldMetadata/compute-relation-gql-field-join-column-name';
+import { CustomError } from '@/utils/errors/CustomError';
 import { isExpressionReservedName } from '@/utils/expression/isExpressionReservedName';
+import { parseStepFilterVariablePath } from '@/workflow/step-filter-expression/internal/parseStepFilterVariablePath';
+import {
+  toFunctionCallNode,
+  toLiteralNode,
+} from '@/workflow/step-filter-expression/internal/stepFilterExpressionNodes';
 import { type StepFilterOperand } from '@/workflow/step-filter-expression/internal/StepFilterOperand';
 import { throwStepFilterConversionError } from '@/workflow/step-filter-expression/internal/throwStepFilterConversionError';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -28,9 +37,8 @@ const getRecordSnapshotRead = ({
   event: StepFilterConversionEvent & { kind: 'RECORD_EVENT' };
   snapshotName: RecordSnapshotName;
 }): RecordSnapshotRead => {
-  const isRecordBefore = VALIDATION_RULE_ACTIONS_READING_RECORD_BEFORE.includes(
-    event.action,
-  );
+  const isRecordBefore =
+    VALIDATION_RULE_ACTIONS_READING_BEFORE_SNAPSHOT.includes(event.action);
 
   if (snapshotName === (isRecordBefore ? 'before' : 'after')) {
     return 'CURRENT';
@@ -43,24 +51,35 @@ const getRecordSnapshotRead = ({
 };
 
 const toEventVariableOperand = (segments: string[]): StepFilterOperand => {
-  const unreadableSegment = segments.find(
-    (segment) =>
-      !CONDITIONAL_EVALUATION_IDENTIFIER_PATTERN.test(segment) ||
-      isExpressionReservedName({ name: segment, isMember: true }),
+  const forbiddenSegment = segments.find((segment) =>
+    FORBIDDEN_PROPERTY_NAMES.has(segment),
   );
 
-  if (isDefined(unreadableSegment)) {
+  if (isDefined(forbiddenSegment)) {
     return throwStepFilterConversionError(
       'UNSUPPORTED_VARIABLE',
-      `"${unreadableSegment}" cannot be read in a condition`,
+      `"${forbiddenSegment}" cannot be read in a condition`,
     );
   }
 
+  const isWritableAsPath = segments.every(
+    (segment) =>
+      CONDITIONAL_EVALUATION_IDENTIFIER_PATTERN.test(segment) &&
+      !isExpressionReservedName({ name: segment, isMember: true }),
+  );
+  const eventNode: ExpressionNode = {
+    type: 'VARIABLE',
+    path: EXPRESSION_EVENT_VARIABLE_NAME,
+  };
+
   return {
-    node: {
-      type: 'VARIABLE',
-      path: [EXPRESSION_EVENT_VARIABLE_NAME, ...segments].join('.'),
-    },
+    node: isWritableAsPath
+      ? { ...eventNode, path: [eventNode.path, ...segments].join('.') }
+      : toFunctionCallNode(
+          'readPath',
+          eventNode,
+          ...segments.map(toLiteralNode),
+        ),
   };
 };
 
@@ -93,17 +112,19 @@ const isManyToOneRelation = (field: ExpressionFieldDescriptor) =>
   field.type === FieldMetadataType.RELATION &&
   field.relationType === RelationType.MANY_TO_ONE;
 
-const resolveRecordFieldOperand = ({
-  snapshotName,
-  snapshotRead,
-  fieldPath,
-  fields,
-}: {
+type RecordFieldRead = {
   snapshotName: RecordSnapshotName;
   snapshotRead: RecordSnapshotRead;
   fieldPath: string[];
   fields: ExpressionFieldDescriptor[];
-}): StepFilterOperand => {
+};
+
+const resolveKnownRecordFieldOperand = ({
+  snapshotName,
+  snapshotRead,
+  fieldPath,
+  fields,
+}: RecordFieldRead): StepFilterOperand => {
   const path = fieldPath.join('.');
   const snapshotSegments = ['properties', snapshotName];
   const rawRecordPath = [
@@ -249,17 +270,44 @@ const resolveRecordFieldOperand = ({
   };
 };
 
+const RAW_READ_FAILURE_REASONS = ['UNKNOWN_FIELD', 'UNSUPPORTED_FIELD_PATH'];
+
+const resolveRecordFieldOperand = ({
+  mode,
+  ...recordFieldRead
+}: RecordFieldRead & { mode: StepFilterConversionMode }): StepFilterOperand => {
+  try {
+    return resolveKnownRecordFieldOperand(recordFieldRead);
+  } catch (error) {
+    if (
+      mode === 'STRICT' ||
+      !(error instanceof CustomError) ||
+      !RAW_READ_FAILURE_REASONS.includes(error.code ?? '')
+    ) {
+      throw error;
+    }
+
+    return toEventVariableOperand([
+      'properties',
+      recordFieldRead.snapshotName,
+      ...recordFieldRead.fieldPath,
+    ]);
+  }
+};
+
 // A trigger variable becomes a field of the record where the event has one, and a path of the event anywhere else
 export const resolveStepFilterOperand = ({
   variablePath,
   fields,
   event,
+  mode,
 }: {
   variablePath: string;
   fields: ExpressionFieldDescriptor[];
   event: StepFilterConversionEvent;
+  mode: StepFilterConversionMode;
 }): StepFilterOperand => {
-  const [stepId, ...segments] = variablePath.split('.');
+  const [stepId, ...segments] = parseStepFilterVariablePath(variablePath) ?? [];
 
   if (stepId !== TRIGGER_STEP_ID || segments.length === 0) {
     return throwStepFilterConversionError(
@@ -284,5 +332,6 @@ export const resolveStepFilterOperand = ({
     snapshotRead: getRecordSnapshotRead({ event, snapshotName }),
     fieldPath,
     fields,
+    mode,
   });
 };

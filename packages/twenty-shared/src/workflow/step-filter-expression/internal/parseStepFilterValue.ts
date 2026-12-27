@@ -1,6 +1,7 @@
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { type StepFilterConversionEvent } from '@/workflow/types/StepFilterConversionEvent';
+import { type StepFilterConversionMode } from '@/workflow/types/StepFilterConversionMode';
 import { resolveStepFilterOperand } from '@/workflow/step-filter-expression/internal/resolveStepFilterOperand';
 import { toLiteralNode } from '@/workflow/step-filter-expression/internal/stepFilterExpressionNodes';
 import { type StepFilterValue } from '@/workflow/step-filter-expression/internal/StepFilterValue';
@@ -11,10 +12,12 @@ export const parseStepFilterValue = ({
   value,
   fields,
   event,
+  mode,
 }: {
   value: string;
   fields: ExpressionFieldDescriptor[];
   event: StepFilterConversionEvent;
+  mode: StepFilterConversionMode;
 }): StepFilterValue => {
   const variableTags = [
     ...value.matchAll(CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX),
@@ -30,6 +33,7 @@ export const parseStepFilterValue = ({
       variablePath: (variableTag[1] ?? '').trim(),
       fields,
       event,
+      mode,
     });
 
   if (variableTags.length === 1 && firstVariableTag[0] === value) {

@@ -4,6 +4,7 @@ import { type ExpressionCompilationResult } from '@/types/ExpressionCompilationR
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { findExpressionAggregationError } from '@/utils/expression/findExpressionAggregationError';
 import { getExpressionArgumentCountError } from '@/utils/expression/getExpressionArgumentCountError';
+import { findExpressionInternalFunctionError } from '@/utils/expression/internal/findExpressionInternalFunctionError';
 import { parseExpressionNode } from '@/utils/expression/parseExpressionNode';
 import { isDefined } from '@/utils/validation/isDefined';
 import { parseExpression } from '@/utils/expression/parseExpression';
@@ -16,12 +17,14 @@ export const compileExpression = ({
   shouldAllowAggregates = false,
   variableRootNames,
   shouldAllowPreviousRelationId,
+  shouldAllowInternalFunctions = false,
 }: {
   expression: string;
   fields: ExpressionFieldDescriptor[];
   shouldAllowAggregates?: boolean;
   variableRootNames?: string[];
   shouldAllowPreviousRelationId?: boolean;
+  shouldAllowInternalFunctions?: boolean;
 }): ExpressionCompilationResult => {
   if (expression.trim().length === 0) {
     return {
@@ -68,6 +71,14 @@ export const compileExpression = ({
       errorCode: 'SPACED_MEMBER_DOT',
       errorParams: { path },
     };
+  }
+
+  const internalFunctionError = shouldAllowInternalFunctions
+    ? undefined
+    : findExpressionInternalFunctionError(node);
+
+  if (isDefined(internalFunctionError)) {
+    return { isValid: false, ...internalFunctionError };
   }
 
   const argumentCountError = getExpressionArgumentCountError(node);

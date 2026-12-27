@@ -1,7 +1,9 @@
 import { EXPRESSION_FUNCTIONS } from '@/constants/ExpressionFunctions';
+import { EXPRESSION_INTERNAL_FUNCTIONS } from '@/constants/ExpressionInternalFunctions';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { type ExpressionErrorParams } from '@/types/ExpressionErrorParams';
 import { getExpressionNodeChildren } from '@/expression/utils/internal/getExpressionNodeChildren';
+import { isExpressionInternalFunctionName } from '@/utils/expression/internal/isExpressionInternalFunctionName';
 import { isExpressionFunctionName } from '@/utils/expression/isExpressionFunctionName';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -17,12 +19,17 @@ const getFunctionCallArgumentCountError = ({
   functionName: string;
   argumentCount: number;
 }): ArgumentCountError | undefined => {
-  if (!isExpressionFunctionName(functionName)) {
+  const expressionFunction = isExpressionFunctionName(functionName)
+    ? EXPRESSION_FUNCTIONS[functionName]
+    : isExpressionInternalFunctionName(functionName)
+      ? EXPRESSION_INTERNAL_FUNCTIONS[functionName]
+      : undefined;
+
+  if (!isDefined(expressionFunction)) {
     return undefined;
   }
 
-  const { minimumArgumentCount, maximumArgumentCount } =
-    EXPRESSION_FUNCTIONS[functionName];
+  const { minimumArgumentCount, maximumArgumentCount } = expressionFunction;
 
   if (
     argumentCount >= minimumArgumentCount &&
