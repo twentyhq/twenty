@@ -80,10 +80,11 @@ export class ApplicationManifestMigrationService {
       application: manifest.application,
       objects: [],
       fields: [],
-      // The app's objects don't exist yet: the full sync that follows adds the event triggers
+      // The app's objects don't exist yet, and this sync runs no side effect: the full sync that follows adds the triggers and their rows
       logicFunctions: [
         {
           ...preInstallLogicFunctionManifest,
+          cronTriggerSettings: undefined,
           eventTriggerSettings: undefined,
           databaseEventTriggerSettings: undefined,
         },
