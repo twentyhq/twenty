@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+
 import {
   InvokeCommand,
   type InvokeCommandInput,
@@ -164,11 +166,40 @@ export class LambdaDriver implements LogicFunctionDriver {
   }: LogicFunctionEnsureExecutorUpToDateParams & {
     isEgressProxyEnabled: boolean;
   }): Promise<void> {
+    if (isLogicFunctionReadyForPrebuiltInstall(flatLogicFunction)) {
+      await this.assertBuiltCodeMatchesChecksumOrThrow({
+        flatLogicFunction,
+        flatApplication,
+      });
+    }
+
     await this.executorManager.ensureExecutorUpToDate({
       flatLogicFunction,
       flatApplication,
       isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
     });
+  }
+
+  private async assertBuiltCodeMatchesChecksumOrThrow({
+    flatLogicFunction,
+    flatApplication,
+  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
+    const builtCode = await this.logicFunctionResourceService.getBuiltCode({
+      workspaceId: flatLogicFunction.workspaceId,
+      applicationUniversalIdentifier: flatApplication.universalIdentifier,
+      builtHandlerPath: flatLogicFunction.builtHandlerPath,
+    });
+    const builtCodeChecksum = crypto
+      .createHash('md5')
+      .update(builtCode)
+      .digest('hex');
+
+    if (builtCodeChecksum !== flatLogicFunction.checksum) {
+      throw new LogicFunctionException(
+        `Built code of function '${flatLogicFunction.id}' does not match its checksum (expected=${flatLogicFunction.checksum}, actual=${builtCodeChecksum})`,
+        LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
+      );
+    }
   }
 
   private isEgressProxied(isEgressProxyEnabled: boolean): boolean {

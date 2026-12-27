@@ -276,7 +276,7 @@ export class LambdaExecutorManagerService {
       return;
     }
 
-    const codeZip = isCodeInstalled
+    const executorCode = isCodeInstalled
       ? undefined
       : await this.executorCode.buildZip(context);
     let tags: Record<string, string> = {};
@@ -290,10 +290,13 @@ export class LambdaExecutorManagerService {
       tags = this.executorConfiguration.getTags(flatApplication);
     }
 
-    if (isDefined(codeZip)) {
-      await this.executorCode.upload({ flatLogicFunction, codeZip });
+    if (isDefined(executorCode)) {
+      await this.executorCode.upload({
+        flatLogicFunction,
+        codeZip: executorCode.codeZip,
+      });
 
-      tags = { ...tags, ...this.executorCode.getTags(flatLogicFunction) };
+      tags = { ...tags, ...executorCode.tags };
     }
 
     if (Object.keys(tags).length > 0) {
@@ -310,7 +313,7 @@ export class LambdaExecutorManagerService {
 
   private async createExecutor(context: LambdaExecutorContext): Promise<void> {
     const { flatLogicFunction, flatApplication } = context;
-    const codeZip = await this.executorCode.buildZip(context);
+    const { codeZip, tags } = await this.executorCode.buildZip(context);
     const { depsLayerArn, sdkLayerArn } =
       await this.executorConfiguration.ensureLayers(context);
 
@@ -334,7 +337,7 @@ export class LambdaExecutorManagerService {
           resourceTags: this.options.resourceTags,
           sdkClientCoreChecksum: flatApplication.sdkClientCoreChecksum,
         }),
-        ...this.executorCode.getTags(flatLogicFunction),
+        ...tags,
       },
     };
 
