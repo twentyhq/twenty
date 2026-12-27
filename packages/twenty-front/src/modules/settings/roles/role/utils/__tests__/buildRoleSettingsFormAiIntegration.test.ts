@@ -72,7 +72,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
       icon: 'IconUser',
       description: null,
       assignableTo: ['canBeAssignedToUsers'],
-      recordPermissions: ['canReadObjectRecords'],
+      recordPermissions: ['canReadAllRecords'],
       hasAllSettingsPages: 'false',
       settingsPages: ['ROLES'],
       hasAllActions: 'true',
@@ -154,7 +154,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
     const onUpdate = jest.fn();
 
     buildIntegration({ onUpdate }).onUpdate({
-      recordPermissions: ['canUpdateObjectRecords'],
+      recordPermissions: ['canUpdateAllRecords'],
     });
 
     expect(onUpdate).toHaveBeenCalledWith({
@@ -250,7 +250,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
       {
         object: 'Attachments',
         allRecords: [],
-        someRecords: [['canReadObjectRecords', 'canSoftDeleteObjectRecords']],
+        someRecords: [['canReadAllRecords', 'canSoftDeleteAllRecords']],
       },
     ]);
   });

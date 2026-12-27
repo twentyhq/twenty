@@ -12,7 +12,6 @@ import { type AgentRunCallerInput } from 'src/engine/metadata-modules/ai/ai-agen
 import { type AgentRunWaker } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-waker.type';
 import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
-import { type InboxAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-authorized-conversation.type';
 import { buildAssistantRunSpec } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-assistant-run-spec.util';
 import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
@@ -114,16 +113,6 @@ export class InboxMemberConversationCallerService
         sender,
       });
 
-    return this.buildMemberExecutionContext({ authContext, sender });
-  }
-
-  buildMemberExecutionContext({
-    authContext,
-    sender,
-  }: {
-    authContext: InboxAuthorizedConversation['authContext'];
-    sender: InboxMemberConversation['sender'];
-  }): AgentRunExecutionContext {
     return {
       authContext,
       turnCreatedBy: buildActorMetadataFromAuthContext(authContext),

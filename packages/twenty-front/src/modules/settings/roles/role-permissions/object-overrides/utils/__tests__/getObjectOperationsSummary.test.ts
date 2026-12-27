@@ -16,7 +16,7 @@ describe('getObjectOperationsSummary', () => {
   it('should join the allowed operations in order and show their count', () => {
     expect(
       getObjectOperationsSummary({
-        operations: ['canUpdateObjectRecords', 'canReadObjectRecords'],
+        operations: ['canUpdateAllRecords', 'canReadAllRecords'],
         isAdvanced: false,
       }),
     ).toEqual({ label: 'See, edit', Icon: IconBoxMultiple2 });
@@ -25,7 +25,7 @@ describe('getObjectOperationsSummary', () => {
   it('should show the operation icon when only one is allowed', () => {
     expect(
       getObjectOperationsSummary({
-        operations: ['canReadObjectRecords'],
+        operations: ['canReadAllRecords'],
         isAdvanced: false,
       }),
     ).toEqual({ label: 'See', Icon: IconEye });
@@ -40,7 +40,7 @@ describe('getObjectOperationsSummary', () => {
   it('should show the advanced icon when asked', () => {
     expect(
       getObjectOperationsSummary({
-        operations: ['canReadObjectRecords'],
+        operations: ['canReadAllRecords'],
         isAdvanced: true,
       }).Icon,
     ).toBe(IconAdjustments);

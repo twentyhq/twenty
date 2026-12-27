@@ -3,7 +3,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { type ToolSet } from 'ai';
 import { type AgentRunSummary, type ExtendedUIMessage } from 'twenty-shared/ai';
 import { type PendingWakeUpCondition } from 'twenty-shared/pending-wake-up';
 import {
@@ -371,7 +370,9 @@ export class AgentRunnerService {
         ...(canPause ? [AGENT_WAIT_PROMPT] : []),
         ...(isNonEmptyString(spec.instructions) ? [spec.instructions] : []),
       ].join('\n\n'),
-      pausingTools: canPause ? await this.createWaitTools(input) : {},
+      pausingTools: canPause
+        ? createAgentWaitTools({ delegation: await this.findDelegation(input) })
+        : {},
       canAskHumans: canPause && spec.capabilities.canAskHumans,
       responseFormat:
         spec.responseFormat ?? persona.responseFormat ?? undefined,
@@ -485,11 +486,16 @@ export class AgentRunnerService {
           durationMs: Date.now() - startedAtMs,
         }),
       });
-    if (isAborted) {
+    // a pause needs its conversation, which a turn that was taken over or lost its thread no longer has
+    const hasLostConversation =
+      execution.isPaused && finish?.isSuperseded === true;
+
+    if (isAborted || hasLostConversation) {
       return {
         summary,
         outcome: { status: 'FAILED', error: AGENT_RUN_STOPPED_ERROR },
         continuationCompletion,
+        turnOutcome: finish?.outcome,
       };
     }
 
@@ -503,15 +509,12 @@ export class AgentRunnerService {
       stream,
     });
 
-    return { summary, outcome, continuationCompletion };
-  }
-
-  async createWaitTools(
-    run: Parameters<AgentRunnerService['findDelegation']>[0],
-  ): Promise<ToolSet> {
-    return createAgentWaitTools({
-      delegation: await this.findDelegation(run),
-    });
+    return {
+      summary,
+      outcome,
+      continuationCompletion,
+      turnOutcome: finish?.outcome,
+    };
   }
 
   private async findDelegation({

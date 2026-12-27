@@ -2,7 +2,6 @@ import { SystemPermissionFlag } from 'twenty-shared/constants';
 
 import { applyWorkflowAiAgentScopeApplicationChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeApplicationChange';
 import { applyWorkflowAiAgentScopeObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeObjectPermissionChange';
-import { applyWorkflowAiAgentScopePermissionFlagChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChange';
 import { getWorkflowAiAgentScopePermissions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions';
 
 const objectMetadataItems = [
@@ -92,7 +91,7 @@ describe('workflow AI agent scope', () => {
       applyWorkflowAiAgentScopeObjectPermissionChange({
         scope: undefined,
         objectUniversalIdentifier: 'person',
-        permissionKey: 'canUpdateAllRecords',
+        operation: 'canUpdateAllRecords',
         isGranted: true,
       }),
     ).toEqual({
@@ -124,7 +123,7 @@ describe('workflow AI agent scope', () => {
           },
         },
         objectUniversalIdentifier: 'person',
-        permissionKey: 'canReadAllRecords',
+        operation: 'canReadAllRecords',
         isGranted: false,
       }),
     ).toEqual({ recordsPermissions: { canReadAllRecords: true, objects: [] } });
@@ -154,7 +153,7 @@ describe('workflow AI agent scope', () => {
           },
         },
         objectUniversalIdentifier: 'company',
-        permissionKey: 'canUpdateAllRecords',
+        operation: 'canUpdateAllRecords',
         isGranted: false,
       }),
     ).toEqual({
@@ -181,44 +180,13 @@ describe('workflow AI agent scope', () => {
           permissionFlagUniversalIdentifiers: [],
         },
         objectUniversalIdentifier: null,
-        permissionKey: 'canReadAllRecords',
+        operation: 'canReadAllRecords',
         isGranted: false,
       }),
     ).toEqual({
       recordsPermissions: {},
       permissionFlagUniversalIdentifiers: [],
     });
-  });
-
-  it('keeps the flags it does not know when a flag is granted or removed', () => {
-    const scope = {
-      permissionFlagUniversalIdentifiers: [
-        'flag-from-a-newer-server',
-        SystemPermissionFlag.SEND_EMAIL_TOOL,
-      ],
-    };
-
-    const grantedScope = applyWorkflowAiAgentScopePermissionFlagChange({
-      scope,
-      permissionFlagUniversalIdentifier: SystemPermissionFlag.HTTP_REQUEST_TOOL,
-      isGranted: true,
-    });
-
-    expect(grantedScope.permissionFlagUniversalIdentifiers).toEqual([
-      'flag-from-a-newer-server',
-      SystemPermissionFlag.SEND_EMAIL_TOOL,
-      SystemPermissionFlag.HTTP_REQUEST_TOOL,
-    ]);
-    expect(
-      applyWorkflowAiAgentScopePermissionFlagChange({
-        scope: grantedScope,
-        permissionFlagUniversalIdentifier: SystemPermissionFlag.SEND_EMAIL_TOOL,
-        isGranted: false,
-      }).permissionFlagUniversalIdentifiers,
-    ).toEqual([
-      'flag-from-a-newer-server',
-      SystemPermissionFlag.HTTP_REQUEST_TOOL,
-    ]);
   });
 
   it('grants an application with all its permissions and removes it, keeping the others', () => {

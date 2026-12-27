@@ -1,6 +1,7 @@
-import { type RecordsPermissionAction } from 'twenty-shared/application';
+import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 
 export type WorkflowAiAgentObjectPermissionChange = {
+  // null for all objects
   objectMetadataId: string | null;
-  permissionKey: RecordsPermissionAction;
+  operation: SettingsRoleObjectPermissionKey;
 };
