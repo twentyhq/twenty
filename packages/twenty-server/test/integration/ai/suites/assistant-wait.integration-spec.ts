@@ -245,7 +245,6 @@ describe('the assistant waiting in a chat (integration)', () => {
 
     expect(await findSuspensions(threadId)).toEqual([]);
     expect(await findWaitCallStatus(threadId)).toBe('cancelled');
-    // the reply is saved before its turn is closed
     await expectEventually(async () => {
       expect(
         (await findTurns(threadId)).map(

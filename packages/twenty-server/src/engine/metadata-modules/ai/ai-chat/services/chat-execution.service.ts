@@ -86,7 +86,6 @@ export type ChatExecutionOptions = {
   turnId: string;
   messages: ExtendedUIMessage[];
   browsingContext: BrowsingContextType | null;
-  // the engine's wait tools, which a turn pauses on for the engine to continue it later
   waitTools: ToolSet;
   onCodeExecutionUpdate: CodeExecutionStreamEmitter;
   onCompaction: () => void;

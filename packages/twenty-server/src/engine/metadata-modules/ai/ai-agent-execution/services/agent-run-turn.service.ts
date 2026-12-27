@@ -399,7 +399,6 @@ export class AgentRunTurnService {
       !isDefined(stopReason) &&
       !isStopped();
 
-    // the assistant replies in text, so only a configured persona owes a structured output
     if (isStructuredOutputExpected && isStructuredOutputInSameRequest) {
       result = await this.readSameRequestOutputOrThrow(turn);
     } else if (isStructuredOutputExpected && persona.type !== 'assistant') {

@@ -319,7 +319,6 @@ export class StreamInboxJob {
       finish?.isSuperseded === false &&
       !streamed.isAborted
     ) {
-      // from here the run engine continues the conversation, as the member, once the wait is over
       await this.agentRunnerService.settleTurn({
         input: run,
         execution: { result: {}, stopReason: null, isPaused: true },
