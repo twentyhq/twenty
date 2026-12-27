@@ -1767,6 +1767,11 @@ msgstr "{unitCount, plural, one {週} other {週}}"
 msgid "{unitCount, plural, one {Year} other {Years}}"
 msgstr "{unitCount, plural, one {年} other {年}}"
 
+#. js-lingui-id: OxTPkn
+#: src/modules/marketplace/utils/buildPermissionFlagSummary.ts
+msgid "{unknownCount, plural, one {Get # other permission} other {Get # other permissions}}"
+msgstr ""
+
 #. js-lingui-id: ojkfzC
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
 msgid "{unlistedCount, plural, one {No listed application matches. # unlisted application is available.} other {No listed application matches. # unlisted applications are available.}}"
@@ -6357,11 +6362,6 @@ msgstr "提供: {trimmedAuthor}"
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
 msgstr "Twenty を使用することで、<0>利用規約</0>および<1>プライバシーポリシー</1>に同意したものとみなされます。"
 
-#. js-lingui-id: 7l+dLC
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Bypass single sign-on"
-msgstr "シングルサインオンをバイパス"
-
 #. js-lingui-id: Yx41df
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Bypass SSO"
@@ -8353,11 +8353,6 @@ msgstr "このタイムラインアクティビティタイプの設定"
 msgid "Configure"
 msgstr "設定"
 
-#. js-lingui-id: GBFinX
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Configure AI agents"
-msgstr "AI エージェントを構成"
-
 #. js-lingui-id: +zUMwJ
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Configure an SSO connection"
@@ -9622,11 +9617,6 @@ msgstr "カレンダーイベントを作成"
 msgid "Create Calendar Event"
 msgstr "カレンダーイベントを作成"
 
-#. js-lingui-id: IpgfI8
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Create calendar events"
-msgstr "カレンダーイベントを作成"
-
 #. js-lingui-id: 4+EmHM
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 msgid "Create custom view"
@@ -10394,11 +10384,6 @@ msgstr "ワークスペースの見た目をカスタマイズします。"
 #: src/pages/settings/layout/SettingsLayout.tsx
 msgid "Customize layout"
 msgstr "レイアウトをカスタマイズ"
-
-#. js-lingui-id: yZs2C9
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Customize page layouts"
-msgstr "ページレイアウトをカスタマイズ"
 
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -12137,11 +12122,6 @@ msgstr "ファイルをダウンロード"
 msgid "Download File"
 msgstr "ファイルをダウンロード"
 
-#. js-lingui-id: cr4Lz4
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Download files"
-msgstr "ファイルをダウンロード"
-
 #. js-lingui-id: BU+6gf
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "Download sample"
@@ -12558,11 +12538,6 @@ msgstr "支払い方法の編集、請求書の確認など"
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "ピン留めされたタブを編集: {0}"
-
-#. js-lingui-id: 49lAth
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Edit profile information"
-msgstr "プロフィール情報を編集する"
 
 #. js-lingui-id: 19vPbj
 #: src/modules/side-panel/hooks/useOpenWidgetSettingsInSidePanel.ts
@@ -14329,11 +14304,6 @@ msgstr "このワークフローの動作をステップごとに説明してく
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "データを探索"
-
-#. js-lingui-id: e2LsfZ
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Export CSV files"
-msgstr "CSVファイルをエクスポート"
 
 #. js-lingui-id: QJwofm
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
@@ -17376,11 +17346,6 @@ msgstr "偽装"
 msgid "Impersonate users"
 msgstr "ユーザーになりすます"
 
-#. js-lingui-id: JRtW05
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Impersonate workspace members"
-msgstr "ワークスペースメンバーになりすます"
-
 #. js-lingui-id: 1ZMDWV
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 msgid "impersonation"
@@ -17440,11 +17405,6 @@ msgstr "すべてのメールをインポート"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Import contacts"
 msgstr "連絡先をインポート"
-
-#. js-lingui-id: mz2YIm
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Import CSV files"
-msgstr "CSVファイルをインポート"
 
 #. js-lingui-id: CKnl/+
 #: src/modules/spreadsheet-import/components/SpreadSheetImportModalWrapper.tsx
@@ -17870,11 +17830,6 @@ msgstr "{appLabel}をインストール"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Install {name}"
 msgstr "{name}をインストール"
-
-#. js-lingui-id: sOOkDn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Install and manage workspace apps"
-msgstr "ワークスペースアプリをインストールして管理"
 
 #. js-lingui-id: 0RAaKu
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -20123,11 +20078,6 @@ msgstr "メンテナンス"
 msgid "Maintenance mode"
 msgstr "メンテナンスモード"
 
-#. js-lingui-id: sOv4bh
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Make HTTP requests to external services"
-msgstr "外部サービスにHTTPリクエストを送信する"
-
 #. js-lingui-id: wckWOP
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -20137,7 +20087,6 @@ msgid "Manage"
 msgstr "管理"
 
 #. js-lingui-id: +nqVyF
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCardHeaderActions.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -20185,11 +20134,6 @@ msgstr "インデックスを管理"
 msgid "Manage limits"
 msgstr "上限を管理"
 
-#. js-lingui-id: PxMD2N
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage MCP, API keys, and webhooks"
-msgstr "MCP、API キー、Webhook を管理"
-
 #. js-lingui-id: T6YjCk
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Manage Members"
@@ -20200,21 +20144,6 @@ msgstr "メンバー管理"
 msgid "Manage objects, fields and relationships"
 msgstr "オブジェクト、フィールド、リレーションシップを管理"
 
-#. js-lingui-id: hqozOj
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage own app preferences and accounts"
-msgstr "自分のアプリ設定とアカウントを管理"
-
-#. js-lingui-id: ojppNn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage roles and permissions"
-msgstr "役割と権限を管理する"
-
-#. js-lingui-id: 36pD/j
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage security settings"
-msgstr "セキュリティ設定を管理する"
-
 #. js-lingui-id: 49MfD1
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Manage support access settings"
@@ -20224,11 +20153,6 @@ msgstr "サポートアクセスの設定を管理"
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Manage the marketplace application catalog"
 msgstr "マーケットプレイスアプリケーションカタログを管理"
-
-#. js-lingui-id: vFOJ6L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage the marketplace catalog"
-msgstr "マーケットプレイスカタログを管理する"
 
 #. js-lingui-id: N7fMy9
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
@@ -20249,26 +20173,6 @@ msgstr "配信停止を管理"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Manage unsubscribers, opt-out topics, and the page recipients see"
 msgstr "配信停止者、オプトアウトのトピック、および受信者に表示されるページを管理します"
-
-#. js-lingui-id: uF/yli
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage views"
-msgstr "ビューを管理"
-
-#. js-lingui-id: fEqDWx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workflows"
-msgstr "ワークフローを管理"
-
-#. js-lingui-id: J+c0BR
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace members"
-msgstr "ワークスペースメンバーを管理する"
-
-#. js-lingui-id: zr81mu
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace preferences"
-msgstr "ワークスペース設定を管理する"
 
 #. js-lingui-id: waFx9W
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
@@ -26419,11 +26323,6 @@ msgstr "すべてのチャンネルで読み取りと返信を行う"
 msgid "Read and write {target}"
 msgstr "{target}を読み書きする"
 
-#. js-lingui-id: uPMXgH
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read and write data model configuration"
-msgstr "データモデル設定を読み書きする"
-
 #. js-lingui-id: 549d7o
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Read changelog"
@@ -26447,11 +26346,6 @@ msgstr "メールを読む"
 #: src/pages/settings/ai/components/SettingsAiSystemPromptsSection.tsx
 msgid "Read system prompts"
 msgstr "システムプロンプトを確認"
-
-#. js-lingui-id: /nZe2L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read the address, owner and account status of members' private channels"
-msgstr "メンバーのプライベートチャンネルの住所、所有者、アカウントステータスを読み取る"
 
 #. js-lingui-id: xcYQap
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -28288,14 +28182,8 @@ msgstr "テストを実行してツールの戻り値を確認し、そのフィ
 msgid "Run a workflow and return here to view its executions"
 msgstr "ワークフローを実行し、その実行内容を見るためにここに戻る"
 
-#. js-lingui-id: 9XmSB1
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents and start AI chats"
-msgstr "AIエージェントを実行し、AIチャットを開始"
-
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "コードを実行する"
 
@@ -29885,11 +29773,6 @@ msgstr "メールを送信"
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
 msgid "Send emails"
 msgstr "メールを送信"
-
-#. js-lingui-id: ZVpOnk
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Send emails from connected accounts"
-msgstr "接続されたアカウントからメールを送信する"
 
 #. js-lingui-id: l/ipRX
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
@@ -35649,7 +35532,6 @@ msgstr "ファイルをアップロード"
 
 #. js-lingui-id: sCtyHQ
 #: src/modules/activities/files/components/DropZone.tsx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Upload files"
 msgstr "ファイルをアップロード"
 

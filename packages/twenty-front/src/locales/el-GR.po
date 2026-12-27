@@ -1767,6 +1767,11 @@ msgstr "{unitCount, plural, one {Εβδομάδα} other {Εβδομάδες}}"
 msgid "{unitCount, plural, one {Year} other {Years}}"
 msgstr "{unitCount, plural, one {Έτος} other {Έτη}}"
 
+#. js-lingui-id: OxTPkn
+#: src/modules/marketplace/utils/buildPermissionFlagSummary.ts
+msgid "{unknownCount, plural, one {Get # other permission} other {Get # other permissions}}"
+msgstr ""
+
 #. js-lingui-id: ojkfzC
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
 msgid "{unlistedCount, plural, one {No listed application matches. # unlisted application is available.} other {No listed application matches. # unlisted applications are available.}}"
@@ -6357,11 +6362,6 @@ msgstr "από {trimmedAuthor}"
 msgid "By using Twenty, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
 msgstr "Χρησιμοποιώντας το Twenty, συμφωνείτε με τους <0>Όρους Παροχής Υπηρεσιών</0> και την <1>Πολιτική Απορρήτου</1>."
 
-#. js-lingui-id: 7l+dLC
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Bypass single sign-on"
-msgstr "Παράκαμψη ενιαίας σύνδεσης"
-
 #. js-lingui-id: Yx41df
 #: src/modules/auth/sign-in-up/components/FooterNote.tsx
 msgid "Bypass SSO"
@@ -8353,11 +8353,6 @@ msgstr "Διαμόρφωση αυτού του τύπου δραστηριότη
 msgid "Configure"
 msgstr "Διαμόρφωση"
 
-#. js-lingui-id: GBFinX
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Configure AI agents"
-msgstr "Διαμόρφωση πρακτόρων AI"
-
 #. js-lingui-id: +zUMwJ
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Configure an SSO connection"
@@ -9622,11 +9617,6 @@ msgstr "Δημιουργία συμβάντος ημερολογίου"
 msgid "Create Calendar Event"
 msgstr "Δημιουργία συμβάντος ημερολογίου"
 
-#. js-lingui-id: IpgfI8
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Create calendar events"
-msgstr "Δημιουργία συμβάντων ημερολογίου"
-
 #. js-lingui-id: 4+EmHM
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 msgid "Create custom view"
@@ -10394,11 +10384,6 @@ msgstr "Προσαρμόστε την εμφάνιση του χώρου εργ�
 #: src/pages/settings/layout/SettingsLayout.tsx
 msgid "Customize layout"
 msgstr "Προσαρμογή διάταξης"
-
-#. js-lingui-id: yZs2C9
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Customize page layouts"
-msgstr "Προσαρμογή διατάξεων σελίδας"
 
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -12137,11 +12122,6 @@ msgstr "Λήψη αρχείου"
 msgid "Download File"
 msgstr "Λήψη αρχείου"
 
-#. js-lingui-id: cr4Lz4
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Download files"
-msgstr "Λήψη αρχείων"
-
 #. js-lingui-id: BU+6gf
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
 msgid "Download sample"
@@ -12558,11 +12538,6 @@ msgstr "Επεξεργασία τρόπου πληρωμής, προβολή τ�
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
 msgid "Edit pinned tab: {0}"
 msgstr "Επεξεργασία καρφιτσωμένης καρτέλας: {0}"
-
-#. js-lingui-id: 49lAth
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Edit profile information"
-msgstr "Επεξεργασία πληροφοριών προφίλ"
 
 #. js-lingui-id: 19vPbj
 #: src/modules/side-panel/hooks/useOpenWidgetSettingsInSidePanel.ts
@@ -14329,11 +14304,6 @@ msgstr "Εξηγήστε τι κάνει αυτή η ροή εργασίας, β
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
 msgid "Explore your data"
 msgstr "Εξερευνήστε τα δεδομένα σας"
-
-#. js-lingui-id: e2LsfZ
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Export CSV files"
-msgstr "Εξαγωγή αρχείων CSV"
 
 #. js-lingui-id: QJwofm
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
@@ -17376,11 +17346,6 @@ msgstr "Μίμηση"
 msgid "Impersonate users"
 msgstr "Μίμηση χρηστών"
 
-#. js-lingui-id: JRtW05
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Impersonate workspace members"
-msgstr "Υποδύεστε μέλη χώρου εργασίας"
-
 #. js-lingui-id: 1ZMDWV
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 msgid "impersonation"
@@ -17440,11 +17405,6 @@ msgstr "Εισαγωγή όλων των email"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "Import contacts"
 msgstr "Εισαγωγή επαφών"
-
-#. js-lingui-id: mz2YIm
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Import CSV files"
-msgstr "Εισαγωγή αρχείων CSV"
 
 #. js-lingui-id: CKnl/+
 #: src/modules/spreadsheet-import/components/SpreadSheetImportModalWrapper.tsx
@@ -17870,11 +17830,6 @@ msgstr "Εγκατάσταση του {appLabel}"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Install {name}"
 msgstr "Εγκατάσταση του {name}"
-
-#. js-lingui-id: sOOkDn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Install and manage workspace apps"
-msgstr "Εγκατάσταση και διαχείριση εφαρμογών χώρου εργασίας"
 
 #. js-lingui-id: 0RAaKu
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -20123,11 +20078,6 @@ msgstr "Συντήρηση"
 msgid "Maintenance mode"
 msgstr "Λειτουργία συντήρησης"
 
-#. js-lingui-id: sOv4bh
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Make HTTP requests to external services"
-msgstr "Υποβολή αιτημάτων HTTP σε εξωτερικές υπηρεσίες"
-
 #. js-lingui-id: wckWOP
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -20137,7 +20087,6 @@ msgid "Manage"
 msgstr "Διαχείριση"
 
 #. js-lingui-id: +nqVyF
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCardHeaderActions.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -20185,11 +20134,6 @@ msgstr "Διαχείριση ευρετηρίων"
 msgid "Manage limits"
 msgstr "Διαχείριση ορίων"
 
-#. js-lingui-id: PxMD2N
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage MCP, API keys, and webhooks"
-msgstr "Διαχείριση MCP, κλειδιών API και webhooks"
-
 #. js-lingui-id: T6YjCk
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
 msgid "Manage Members"
@@ -20200,21 +20144,6 @@ msgstr "Διαχείριση Μελών"
 msgid "Manage objects, fields and relationships"
 msgstr "Διαχείριση αντικειμένων, πεδίων και σχέσεων"
 
-#. js-lingui-id: hqozOj
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage own app preferences and accounts"
-msgstr "Διαχείριση των δικών σας προτιμήσεων εφαρμογών και λογαριασμών"
-
-#. js-lingui-id: ojppNn
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage roles and permissions"
-msgstr "Διαχείριση ρόλων και δικαιωμάτων"
-
-#. js-lingui-id: 36pD/j
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage security settings"
-msgstr "Διαχείριση ρυθμίσεων ασφαλείας"
-
 #. js-lingui-id: 49MfD1
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Manage support access settings"
@@ -20224,11 +20153,6 @@ msgstr "Διαχείριση ρυθμίσεων πρόσβασης υποστή�
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Manage the marketplace application catalog"
 msgstr "Διαχείριση του καταλόγου εφαρμογών του marketplace"
-
-#. js-lingui-id: vFOJ6L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage the marketplace catalog"
-msgstr "Διαχείριση του καταλόγου του marketplace"
 
 #. js-lingui-id: N7fMy9
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
@@ -20249,26 +20173,6 @@ msgstr "Διαχείριση κατάργησης εγγραφής"
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Manage unsubscribers, opt-out topics, and the page recipients see"
 msgstr "Διαχειριστείτε όσους έχουν καταργήσει την εγγραφή τους, τα θέματα εξαίρεσης (opt-out) και τη σελίδα που βλέπουν οι παραλήπτες"
-
-#. js-lingui-id: uF/yli
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage views"
-msgstr "Διαχείριση προβολών"
-
-#. js-lingui-id: fEqDWx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workflows"
-msgstr "Διαχείριση ροών εργασίας"
-
-#. js-lingui-id: J+c0BR
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace members"
-msgstr "Διαχείριση μελών χώρου εργασίας"
-
-#. js-lingui-id: zr81mu
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Manage workspace preferences"
-msgstr "Διαχείριση προτιμήσεων χώρου εργασίας"
 
 #. js-lingui-id: waFx9W
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
@@ -26419,11 +26323,6 @@ msgstr "Ανάγνωση και απάντηση σε όλα τα κανάλια
 msgid "Read and write {target}"
 msgstr "Ανάγνωση και εγγραφή {target}"
 
-#. js-lingui-id: uPMXgH
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read and write data model configuration"
-msgstr "Ανάγνωση και εγγραφή ρυθμίσεων μοντέλου δεδομένων"
-
 #. js-lingui-id: 549d7o
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Read changelog"
@@ -26447,11 +26346,6 @@ msgstr "Ανάγνωση email"
 #: src/pages/settings/ai/components/SettingsAiSystemPromptsSection.tsx
 msgid "Read system prompts"
 msgstr "Διαβάστε τις προτροπές του συστήματος"
-
-#. js-lingui-id: /nZe2L
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Read the address, owner and account status of members' private channels"
-msgstr "Διαβάστε τη διεύθυνση, τον κάτοχο και την κατάσταση λογαριασμού των ιδιωτικών καναλιών των μελών"
 
 #. js-lingui-id: xcYQap
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -28288,14 +28182,8 @@ msgstr "Εκτελέστε μια δοκιμή για να δείτε τι επ�
 msgid "Run a workflow and return here to view its executions"
 msgstr "Εκτελέστε ένα workflow και επιστρέψτε εδώ για να δείτε τις εκτελέσεις του"
 
-#. js-lingui-id: 9XmSB1
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents and start AI chats"
-msgstr "Εκτέλεση πρακτόρων AI και έναρξη συνομιλιών AI"
-
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run code"
 msgstr "Εκτέλεση κώδικα"
 
@@ -29885,11 +29773,6 @@ msgstr "Αποστολή Email"
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
 msgid "Send emails"
 msgstr "Αποστολή email"
-
-#. js-lingui-id: ZVpOnk
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Send emails from connected accounts"
-msgstr "Αποστολή email από συνδεδεμένους λογαριασμούς"
 
 #. js-lingui-id: l/ipRX
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
@@ -35651,7 +35534,6 @@ msgstr "Ανέβασμα αρχείου"
 
 #. js-lingui-id: sCtyHQ
 #: src/modules/activities/files/components/DropZone.tsx
-#: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Upload files"
 msgstr "Ανέβασμα αρχείων"
 
