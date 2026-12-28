@@ -246,12 +246,6 @@ msgstr "{0, plural, one {{days} dag} other {{days} dae}}"
 msgid "{0, plural, one {{years} year} other {{years} years}}"
 msgstr "{0, plural, one {{years} jaar} other {{years} jaar}}"
 
-#. js-lingui-id: jitezQ
-#. placeholder {0}: emails.length
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailConfirmation.tsx
-msgid "{0, plural, one {# email selected · 0 emails skipped} other {# emails selected · 0 emails skipped}}"
-msgstr "{0, plural, one {# e-pos gekies · 0 e-posse oorgeslaan} other {# e-posse gekies · 0 e-posse oorgeslaan}}"
-
 #. js-lingui-id: MJt9SW
 #. placeholder {0}: selectedOptions.length
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
@@ -544,10 +538,7 @@ msgstr "{0} geselekteer"
 
 #. js-lingui-id: MhL6rF
 #. placeholder {0}: activeCard.selectedCount
-#. placeholder {0}: card.selectedCount
 #. placeholder {1}: activeCard.skippedCount
-#. placeholder {1}: card.skippedCount
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 msgid "{0} selected · {1} skipped"
 msgstr "{0} gekies · {1} oorgeslaan"
@@ -798,11 +789,6 @@ msgstr "{callDurationMinutes} min"
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
 msgid "{callRecordingHours, plural, one {{formattedCallRecordingHours} hour} other {{formattedCallRecordingHours} hours}}"
 msgstr "{callRecordingHours, plural, one {{formattedCallRecordingHours} uur} other {{formattedCallRecordingHours} ure}}"
-
-#. js-lingui-id: g0wkzt
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
-msgid "{cardCount, plural, one {Approve # action?} other {Approve # actions?}}"
-msgstr "{cardCount, plural, one {Keur # handeling goed?} other {Keur # handelinge goed?}}"
 
 #. js-lingui-id: QzLd18
 #: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
@@ -1503,11 +1489,6 @@ msgstr "{remainingBackupCodeCount, plural, one {# rugsteunkode oor} other {# rug
 msgid "{remainingCount} more"
 msgstr "{remainingCount} meer"
 
-#. js-lingui-id: uVxzex
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-msgid "{remainingDraftCount, plural, =0 {No more drafts after this one} one {# more draft after this one} other {# more drafts after this one}}"
-msgstr "{remainingDraftCount, plural, =0 {Geen verdere konsepte ná hierdie een nie} one {# verdere konsep ná hierdie een} other {# verdere konsepte ná hierdie een}}"
-
 #. js-lingui-id: KhH13M
 #: src/modules/ui/input/hooks/useRecipientChipAnnouncements.ts
 msgid "{removedChips} removed."
@@ -1618,11 +1599,6 @@ msgstr "{selectedCount, plural, one {Verwyder {selectedCount} Werk} other {Verwy
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "{selectedCount, plural, one {Retry {selectedCount} Job} other {Retry {selectedCount} Jobs}}"
 msgstr "{selectedCount, plural, one {Probeer {selectedCount} Werk weer} other {Probeer {selectedCount} Werke weer}}"
-
-#. js-lingui-id: 1MJWid
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
-msgid "{selectedCount} records selected · {skippedCount} records skipped"
-msgstr "{selectedCount} rekords gekies · {skippedCount} rekords oorgeslaan"
 
 #. js-lingui-id: px4Svg
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
@@ -2482,11 +2458,6 @@ msgstr "Aksie nodig"
 msgid "Action on click"
 msgstr "Aksie by klik"
 
-#. js-lingui-id: pTIviA
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
-msgid "Action progress"
-msgstr "Handelingsvordering"
-
 #. js-lingui-id: muKPyT
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Action to approve"
@@ -2688,11 +2659,6 @@ msgstr "Voeg 'n nota by hierdie rekord: "
 msgid "Add a person with an email to this company first"
 msgstr "Voeg eers 'n persoon met 'n e-posadres by hierdie maatskappy."
 
-#. js-lingui-id: +mN79K
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-msgid "Add a recipient before sending"
-msgstr "Voeg 'n ontvanger by voordat jy stuur"
-
 #. js-lingui-id: erAaSc
 #: src/modules/ai-chat/composer/hooks/useSendAiChatMessage.ts
 msgid "Add a recipient or a channel before sending."
@@ -2860,8 +2826,7 @@ msgid "Add credit card"
 msgstr "Voeg kredietkaart by"
 
 #. js-lingui-id: NKMrde
-#: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/information-banner/components/billing/InformationBannerEndTrialPeriod.tsx
+#: src/modules/settings/billing/hooks/useEndTrialPeriodModal.tsx
 msgid "Add Credit Card"
 msgstr "Voeg Kredietkaart By"
 
@@ -5691,21 +5656,6 @@ msgstr "Outomatiserings wat op snellers loop"
 msgid "Availability"
 msgstr "Beskikbaarheid"
 
-#. js-lingui-id: C2F7IU
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Availability calendars"
-msgstr "Beskikbaarheidkalenders"
-
-#. js-lingui-id: caqRwP
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
-msgid "Availability was not checked for {uncheckedAttendeeList}. You can still send an invite."
-msgstr "Beskikbaarheid is nie vir {uncheckedAttendeeList} nagegaan nie. Jy kan steeds 'n uitnodiging stuur."
-
-#. js-lingui-id: bUNt5P
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Available times"
-msgstr "Beskikbare tye"
-
 #. js-lingui-id: kfcRb0
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 #: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
@@ -6060,7 +6010,6 @@ msgid "Block style"
 msgstr "Blokstyl"
 
 #. js-lingui-id: 32TndD
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 msgid "Blocked"
 msgstr "Geblokkeer"
@@ -6463,11 +6412,6 @@ msgstr "Kalender"
 msgid "Calendar access needs approval"
 msgstr "Kalendertoegang vereis goedkeuring"
 
-#. js-lingui-id: DZrVwO
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Calendar availability could not be checked."
-msgstr "Kalenderbeskikbaarheid kon nie nagegaan word nie."
-
 #. js-lingui-id: bRk+FR
 #: src/modules/activities/calendar/utils/getTimelineCalendarEventLabel.ts
 msgid "Calendar event"
@@ -6693,7 +6637,6 @@ msgid "Canada"
 msgstr "Kanada"
 
 #. js-lingui-id: dEgA5A
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 #: src/modules/applications/components/AuthorizeActionButtons.tsx
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -7228,11 +7171,6 @@ msgstr "Gaan onlangse uitvoerings na"
 msgid "Check the event dates"
 msgstr "Kontroleer die gebeurtenisdatums"
 
-#. js-lingui-id: EXMtgb
-#: src/modules/ai-chat/tool-calls/components/__stories__/AiChatApprovalMergeReviewExample.tsx
-msgid "Check the merge result before trying again"
-msgstr "Gaan die samevoegingsresultaat na voordat jy weer probeer"
-
 #. js-lingui-id: PaKTa7
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Check this workflow's recent runs and tell me whether any failed and why."
@@ -7273,11 +7211,6 @@ msgstr "merkblokkie"
 msgid "Checked only when the record this rule belongs to is saved. Editing the related record does not check it again."
 msgstr "Word slegs nagegaan wanneer die rekord waaraan hierdie reël behoort, gestoor word. Deur die verwante rekord te wysig, word dit nie weer nagegaan nie."
 
-#. js-lingui-id: DMUK+4
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Checking calendar availability…"
-msgstr "Kontroleer kalenderbeskikbaarheid…"
-
 #. js-lingui-id: SxwQE8
 #: src/modules/settings/billing/hooks/useHandleCheckoutSession.ts
 #: src/modules/settings/billing/hooks/useHandleCheckoutSession.ts
@@ -7305,17 +7238,10 @@ msgid "Choose {intervalAdjective} credits"
 msgstr "Kies {intervalAdjective} krediete"
 
 #. js-lingui-id: HC7flO
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 #: src/modules/ui/input/components/internal/date/components/DatePickerCalendar.tsx
 msgid "Choose a date"
 msgstr "Kies 'n datum"
-
-#. js-lingui-id: mXw+D5
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Choose a date to see available times."
-msgstr "Kies 'n datum om beskikbare tye te sien."
 
 #. js-lingui-id: n5pcaT
 #: src/modules/ai-chat/components/AiModelTierDropdown.tsx
@@ -7323,25 +7249,10 @@ msgstr "Kies 'n datum om beskikbare tye te sien."
 msgid "Choose a model mode"
 msgstr "Kies 'n modelmodus"
 
-#. js-lingui-id: Vgi70q
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "Choose a source record to keep"
-msgstr "Kies 'n bronrekord om te behou"
-
 #. js-lingui-id: sHa2Dg
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 msgid "Choose a spender"
 msgstr "Kies 'n besteder"
-
-#. js-lingui-id: ZLmzD4
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose a time zone"
-msgstr "Kies 'n tydsone"
-
-#. js-lingui-id: 2cQMP+
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose a time zone."
-msgstr "Kies 'n tydsone."
 
 #. js-lingui-id: RGUZK1
 #: src/modules/settings/billing/components/SettingsBillingLimitUsageSelect.tsx
@@ -7368,20 +7279,10 @@ msgstr "Kies 'n Werksruimte"
 msgid "Choose an access level available to all selected recipients."
 msgstr "Kies 'n toegangsvlak wat vir alle gekose ontvangers beskikbaar is."
 
-#. js-lingui-id: bTsJ+r
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose an available calendar that can send invitations."
-msgstr "Kies 'n beskikbare kalender wat uitnodigings kan stuur."
-
 #. js-lingui-id: aZEi1O
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 msgid "Choose an icon"
 msgstr "Kies 'n ikoon"
-
-#. js-lingui-id: 4yF6C2
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose an organizer calendar"
-msgstr "Kies 'n organiseerderkalender"
 
 #. js-lingui-id: 9fscAB
 #: src/modules/settings/billing/components/SettingsBillingLimitsEmptyState.tsx
@@ -7489,11 +7390,6 @@ msgstr "Kies waartoe Twenty toegang kan kry om jou te ondersteun en die produk t
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Choose when {assistantName} participates in conversations across your workspace"
 msgstr "Kies wanneer {assistantName} aan gesprekke in jou werkruimte deelneem"
-
-#. js-lingui-id: GF9DB4
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Choose when you are available and which calendar sends invitations."
-msgstr "Kies wanneer jy beskikbaar is en watter kalender uitnodigings stuur."
 
 #. js-lingui-id: kTDEu6
 #: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
@@ -8479,11 +8375,6 @@ msgstr "Opgestel"
 #: src/modules/ui/layout/dialog/components/ConfirmationDialog.tsx
 msgid "Confirm"
 msgstr "Bevestig"
-
-#. js-lingui-id: MrMPwB
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
-msgid "Confirm approval"
-msgstr "Bevestig goedkeuring"
 
 #. js-lingui-id: Gdj3Sa
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -13075,11 +12966,6 @@ msgstr "Einddatum"
 msgid "End date must be after start date."
 msgstr "Einddatum moet ná begindatum wees."
 
-#. js-lingui-id: xus58/
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "End time must be after start time."
-msgstr "Eindtyd moet ná begintyd wees."
-
 #. js-lingui-id: k1i50B
 #: src/modules/information-banner/components/billing/InformationBannerEndTrialPeriod.tsx
 msgid "End Trial Period"
@@ -13217,11 +13103,6 @@ msgstr "Voer 'n nommer in"
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
 msgid "Enter a number between 1 and {QUERY_MAX_RECORDS_FROM_RELATION}"
 msgstr "Voer 'n getal tussen 1 en {QUERY_MAX_RECORDS_FROM_RELATION} in"
-
-#. js-lingui-id: LsUGyx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Enter a start and end time."
-msgstr "Voer 'n begin- en eindtyd in."
 
 #. js-lingui-id: 93ebCf
 #: src/modules/object-record/record-field/ui/form-types/components/FormUuidFieldInput.tsx
@@ -14387,7 +14268,6 @@ msgstr "Gesig"
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalStatusRenderer.tsx
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 #: src/modules/object-core/components/CoreObjectRunsPerDayChart.tsx
@@ -15885,11 +15765,6 @@ msgstr "Gratis tot {trialEndDate}, daarna {pricePerUser}. Ons sal jou 7 dae voor
 msgid "French"
 msgstr "Frans"
 
-#. js-lingui-id: 39y5bn
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Friday"
-msgstr "Vrydag"
-
 #. js-lingui-id: ejVYRQ
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
@@ -16202,8 +16077,7 @@ msgid "Get help"
 msgstr "Kry hulp"
 
 #. js-lingui-id: Et23WT
-#: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/information-banner/components/billing/InformationBannerNoMoreCredits.tsx
+#: src/modules/settings/billing/hooks/useCreditUpgradeDialog.tsx
 msgid "Get more credits"
 msgstr "Kry meer krediete"
 
@@ -20526,20 +20400,9 @@ msgid "Menu item actions"
 msgstr "Kieslysitem-aksies"
 
 #. js-lingui-id: UODtG8
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
 #: src/modules/object-record/record-merge/components/MergeRecordsFooter.tsx
 msgid "Merge"
 msgstr "Saamvoeg"
-
-#. js-lingui-id: yDKct3
-#: src/modules/ai-chat/tool-calls/components/__stories__/AiChatApprovalMergeReviewExample.tsx
-msgid "Merge {firstSourceName} and {secondSourceName}"
-msgstr "Voeg {firstSourceName} en {secondSourceName} saam"
-
-#. js-lingui-id: TTHfsp
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "Merge all {pendingPairCount}"
-msgstr "Voeg almal {pendingPairCount} saam"
 
 #. js-lingui-id: HNtOdD
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorTableHandleMenu.tsx
@@ -20547,7 +20410,6 @@ msgid "Merge cells"
 msgstr "Voeg selle saam"
 
 #. js-lingui-id: d2c8f+
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/object-record/record-merge/hooks/useMergeRecordsContainerTabs.ts
 msgid "Merge preview"
 msgstr "Voorskou saamvoeg"
@@ -20557,11 +20419,6 @@ msgstr "Voorskou saamvoeg"
 #: src/modules/side-panel/hooks/useOpenMergeRecordsPageInSidePanel.tsx
 msgid "Merge records"
 msgstr "Voeg rekords saam"
-
-#. js-lingui-id: PXTjHO
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
-msgid "Merge review tabs"
-msgstr "Voeg hersieningsoortjies saam"
 
 #. js-lingui-id: B59qMi
 #: src/modules/side-panel/hooks/useOpenMergeWithRecordInSidePanel.ts
@@ -20908,7 +20765,6 @@ msgid "Models for this provider. Toggle to enable or disable."
 msgstr "Modelle vir hierdie verskaffer. Skakel om te aktiveer of te deaktiveer."
 
 #. js-lingui-id: hty0d5
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 msgid "Monday"
@@ -20949,7 +20805,6 @@ msgid "month"
 msgstr "maand"
 
 #. js-lingui-id: HajiZl
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCalendarViewContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -21899,7 +21754,6 @@ msgid "Next"
 msgstr "Volgende"
 
 #. js-lingui-id: IbfvuD
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Next approval"
 msgstr "Volgende goedkeuring"
@@ -21930,15 +21784,9 @@ msgid "Next iteration"
 msgstr "Volgende iterasie"
 
 #. js-lingui-id: g8JmSC
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 msgid "Next month"
 msgstr "Volgende maand"
-
-#. js-lingui-id: DnlugB
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "Next pair"
-msgstr "Volgende paar"
 
 #. js-lingui-id: 8+lM81
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
@@ -22159,11 +22007,6 @@ msgstr "Geen beskikbare velde om te kies nie"
 msgid "No available tabs"
 msgstr "Geen beskikbare oortjies nie"
 
-#. js-lingui-id: vmUMKh
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "No available times. Choose another date."
-msgstr "Geen beskikbare tye nie. Kies 'n ander datum."
-
 #. js-lingui-id: JovN0g
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No background"
@@ -22179,16 +22022,6 @@ msgstr "Geen faktureringsdata is beskikbaar vir hierdie werkruimte nie."
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/BodyInput.tsx
 msgid "No body"
 msgstr "Geen inhoud"
-
-#. js-lingui-id: 15bIDe
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "No calendars available."
-msgstr "Geen kalenders beskikbaar nie."
-
-#. js-lingui-id: +Rmf7F
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "No calendars match your search."
-msgstr "Geen kalenders voldoen aan jou soektog nie."
 
 #. js-lingui-id: O7I76L
 #: src/modules/page-layout/widgets/call-recording-summary/components/CallRecordingSummaryBody.tsx
@@ -24452,11 +24285,6 @@ msgstr "Organisasielisensie"
 msgid "Organization license activated successfully"
 msgstr "Organisasielisensie suksesvol geaktiveer"
 
-#. js-lingui-id: G5RhpL
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Organizer"
-msgstr "Organiseerder"
-
 #. js-lingui-id: vryTU3
 #: src/modules/ai-chat/messages/components/AiChatQuotedMessagePreview.tsx
 msgid "Original message unavailable"
@@ -24576,11 +24404,6 @@ msgstr "Onderbreking"
 #: src/modules/workflow/workflow-variables/utils/generate/computeStepOutputSchema.ts
 msgid "Outcome"
 msgstr "Uitkoms"
-
-#. js-lingui-id: nCQvd7
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
-msgid "Outcome unknown"
-msgstr "Uitkoms onbekend"
 
 #. js-lingui-id: h32Vje
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
@@ -25665,7 +25488,6 @@ msgid "Previous"
 msgstr "Vorige"
 
 #. js-lingui-id: ap92qV
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous approval"
 msgstr "Vorige goedkeuring"
@@ -25686,15 +25508,9 @@ msgid "Previous iteration"
 msgstr "Vorige iterasie"
 
 #. js-lingui-id: 1xwZj/
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 msgid "Previous month"
 msgstr "Vorige maand"
-
-#. js-lingui-id: 7BDoFf
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "Previous pair"
-msgstr "Vorige paar"
 
 #. js-lingui-id: KaMwgJ
 #: src/modules/object-record/record-calendar/components/RecordCalendarTopBar.tsx
@@ -26390,11 +26206,6 @@ msgstr "Leesalleen"
 msgid "Read-only {entityTypeLabel} definition shipped by this app"
 msgstr "Alleen-lees {entityTypeLabel}-definisie wat saam met hierdie toepassing gelewer word"
 
-#. js-lingui-id: EqZQdT
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Read-only calendar"
-msgstr "Leesalleen-kalender"
-
 #. js-lingui-id: mqj7ck
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
 msgid "Read, write, and delete {target}"
@@ -26523,7 +26334,6 @@ msgstr "Ontvangers word tydens versending weer getel. Jy kan tot dan kanselleer.
 
 #. js-lingui-id: WEYdDv
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionOptionItem.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsQuestion.tsx
 msgid "Recommended"
 msgstr "Aanbeveel"
@@ -26835,17 +26645,11 @@ msgid "Redirection URI"
 msgstr "Herleidings URI"
 
 #. js-lingui-id: lCF0wC
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
 #: src/modules/log-console/components/LogConsoleResults.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 msgid "Refresh"
 msgstr "Verfris"
-
-#. js-lingui-id: IevXlZ
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "Refresh availability for this date."
-msgstr "Verfris beskikbaarheid vir hierdie datum."
 
 #. js-lingui-id: pTGa/J
 #: src/pages/settings/admin-panel/SettingsAdminInferredVersion.tsx
@@ -27352,11 +27156,6 @@ msgstr "Verwyder hierdie verskaffer en ontkoppel al sy modelle"
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Remove this record-level permission from the role."
 msgstr "Verwyder hierdie toestemming op rekordvlak uit die rol."
-
-#. js-lingui-id: XrlYG5
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Remove unavailable calendars"
-msgstr "Verwyder onbeskikbare kalenders"
 
 #. js-lingui-id: Kl3J3D
 #: src/modules/advanced-text-editor/extensions/variable-tag/TemplateVariableWithFallbackChip.tsx
@@ -28337,7 +28136,6 @@ msgid "Satisfied"
 msgstr "Tevrede"
 
 #. js-lingui-id: +5kO8P
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 msgid "Saturday"
@@ -28478,11 +28276,6 @@ msgstr "Geskeduleerde verandering"
 #: src/modules/information-banner/components/maintenance/InformationBannerMaintenance.tsx
 msgid "Scheduled maintenance: {startFormatted} — {endFormatted}"
 msgstr "Geplande onderhoud: {startFormatted} — {endFormatted}"
-
-#. js-lingui-id: SxCO0O
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Scheduling preferences"
-msgstr "Skeduleringsvoorkeure"
 
 #. js-lingui-id: QJ8HBJ
 #: src/modules/settings/developers/components/PlaygroundSetupForm.tsx
@@ -28707,11 +28500,6 @@ msgstr "Soek enige veld"
 msgid "Search API keys"
 msgstr "Soek API sleutels"
 
-#. js-lingui-id: fLbp9m
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Search availability calendars"
-msgstr "Soek beskikbaarheidkalenders"
-
 #. js-lingui-id: 3mGNuB
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribersList.tsx
 msgid "Search by email address"
@@ -28736,11 +28524,6 @@ msgstr "Soek volgens werksruimtenaam of weergawe..."
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 msgid "Search by workspace name, subdomain, or ID..."
 msgstr "Soek volgens werkruimtenaam, subdomein of ID..."
-
-#. js-lingui-id: R/iIxI
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Search calendars"
-msgstr "Soek kalenders"
 
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
@@ -29522,16 +29305,6 @@ msgstr "Kies 'n gebeurtenis"
 msgid "Select an option"
 msgstr "Kies 'n opsie"
 
-#. js-lingui-id: Wh3uKH
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Select at least one available calendar to check for conflicts."
-msgstr "Kies ten minste een beskikbare kalender om vir konflikte te kontroleer."
-
-#. js-lingui-id: AXQ2Fr
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Select at least one working day."
-msgstr "Kies ten minste een werksdag."
-
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
@@ -29719,7 +29492,6 @@ msgstr "Seleksie"
 
 #. js-lingui-id: JlFcis
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
@@ -29727,11 +29499,6 @@ msgstr "Seleksie"
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 msgid "Send"
 msgstr "Stuur"
-
-#. js-lingui-id: h3fYlJ
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-msgid "Send all {pendingEmailCount}"
-msgstr "Stuur almal {pendingEmailCount}"
 
 #. js-lingui-id: mjK8F3
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -29752,7 +29519,6 @@ msgid "Send Campaign"
 msgstr "Stuur veldtog"
 
 #. js-lingui-id: 65dxv8
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsEmailDetail.tsx
 msgid "Send email"
@@ -29786,11 +29552,6 @@ msgstr "Stuur instruksies"
 msgid "Send invitations"
 msgstr "Stuur uitnodigings"
 
-#. js-lingui-id: Hvnq/n
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
-msgid "Send invite"
-msgstr "Stuur uitnodiging"
-
 #. js-lingui-id: RmmhAh
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignForm.tsx
 msgid "Send later"
@@ -29803,6 +29564,7 @@ msgid "Send message"
 msgstr "Stuur boodskap"
 
 #. js-lingui-id: NpEm3p
+#: src/modules/ai-chat/composer/components/AiChatQueuedMessageList.tsx
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignForm.tsx
 msgid "Send now"
 msgstr "Stuur nou"
@@ -30105,7 +29867,6 @@ msgstr "Besig om jou <0>databasis</0> op te stel..."
 
 #. js-lingui-id: Tz0i8g
 #: src/modules/ai-chat/message-content/components/InternalMarkdownLink.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
@@ -30713,13 +30474,10 @@ msgid "Skills"
 msgstr "Vaardighede"
 
 #. js-lingui-id: 6Uau97
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReviewDeck.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
@@ -30743,7 +30501,6 @@ msgid "Skip the junction object (similar to many-to-many relations)"
 msgstr "Slaan die koppelingsobjek oor (soortgelyk aan baie-tot-baie-verhoudings)"
 
 #. js-lingui-id: 9NyAH9
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Skipped"
 msgstr "Oorgeslaan"
@@ -30891,11 +30648,6 @@ msgstr "Sommige lede kon nie bygevoeg word nie."
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "Some records"
 msgstr "Sommige rekords"
-
-#. js-lingui-id: b5Z5wY
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Some selected calendars are no longer available."
-msgstr "Sommige geselekteerde kalenders is nie meer beskikbaar nie."
 
 #. js-lingui-id: nwtY4N
 #: src/modules/object-core/components/CoreObjectIndexPageLayout.tsx
@@ -31313,7 +31065,6 @@ msgid "Statistics"
 msgstr "Statistiek"
 
 #. js-lingui-id: uAQUqI
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -31693,11 +31444,6 @@ msgstr "Subafdelingopskrif"
 msgid "subtitle"
 msgstr ""
 
-#. js-lingui-id: KAbcm2
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
-msgid "Succeeded"
-msgstr "Geslaag"
-
 #. js-lingui-id: zzDlyQ
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
@@ -31782,7 +31528,6 @@ msgid "Summary Not Available"
 msgstr "Opsomming nie beskikbaar nie"
 
 #. js-lingui-id: DBC3t5
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsCalendarStartDaySelect.tsx
 msgid "Sunday"
@@ -32339,11 +32084,6 @@ msgstr "Teks na knipbord gekopieer"
 msgid "Text Editor"
 msgstr "Teksredigeerder"
 
-#. js-lingui-id: kv9l5H
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
-msgid "That time is no longer available. Choose another time."
-msgstr "Daardie tyd is nie meer beskikbaar nie. Kies 'n ander tyd."
-
 #. js-lingui-id: Ldukks
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
 msgid "That's about {formattedNewlyEarnedAiActions} AI actions. Credits never expire."
@@ -32695,11 +32435,6 @@ msgstr "Die bladsy waarna jy soek is of weg of het nooit bestaan nie. Kom ons kr
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "The PDF is pre-signed by Twenty and executed with your legal entity and authorized signatory."
 msgstr "Die PDF is vooraf deur Twenty onderteken en uitgevoer met jou regs-entiteit en gemagtigde ondertekenaar."
-
-#. js-lingui-id: iz994T
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
-msgid "The priority record keeps its identity"
-msgstr "Die prioriteitrekord behou sy identiteit"
 
 #. js-lingui-id: cXfCXQ
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -33654,11 +33389,6 @@ msgstr "drie"
 msgid "Three columns side by side"
 msgstr "Drie kolomme langs mekaar"
 
-#. js-lingui-id: kkDQ8m
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Thursday"
-msgstr "Donderdag"
-
 #. js-lingui-id: Vqn9Z1
 #: src/modules/workflow/workflow-diagram/components/WorkflowDiagramRightClickCommandMenu.tsx
 msgid "Tidy up workflow"
@@ -33686,7 +33416,6 @@ msgstr "Tyd formaat"
 
 #. js-lingui-id: Mz2JN2
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 #: src/modules/settings/experience/components/DateTimeSettingsTimeZoneSelect.tsx
@@ -33770,11 +33499,6 @@ msgstr "titel"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Title"
 msgstr "Titel"
-
-#. js-lingui-id: dMtLDE
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "to"
-msgstr "aan"
 
 #. js-lingui-id: /jQctM
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
@@ -34318,7 +34042,6 @@ msgstr "Waar/Onwaar"
 
 #. js-lingui-id: KDw4GX
 #: src/modules/activities/emails/components/EmailsCardErrorState.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingSlots.tsx
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
 #: src/modules/onboarding/components/upgrade-free-trial/ChooseYourPlanErrorState.tsx
 #: src/modules/page-layout/widgets/chat-threads/components/ChatThreadsCardContent.tsx
@@ -34353,11 +34076,6 @@ msgstr "Probeer met 'n ander e-pos"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 msgid "TTL"
 msgstr "TTL"
-
-#. js-lingui-id: G3myU+
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Tuesday"
-msgstr "Dinsdag"
 
 #. js-lingui-id: Kz91g/
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -34614,8 +34332,6 @@ msgstr "Onbeantwoord"
 #. js-lingui-id: jqzUyM
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Unavailable"
@@ -35339,11 +35055,10 @@ msgstr "Word opgedateer..."
 
 #. js-lingui-id: kwkhPe
 #: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/information-banner/components/billing/InformationBannerNoMoreCredits.tsx
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
+#: src/modules/settings/billing/hooks/useCreditUpgradeDialog.tsx
 msgid "Upgrade"
 msgstr "Opgradering"
 
@@ -35385,8 +35100,7 @@ msgstr "Gradeer op na {0}"
 #. placeholder {0}: nextResourceCreditsAmount ?? ''
 #. placeholder {1}: nextResourceCreditPrice ?? ''
 #. placeholder {2}: nextTierInterval ?? ''
-#: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
-#: src/modules/information-banner/components/billing/InformationBannerNoMoreCredits.tsx
+#: src/modules/settings/billing/hooks/useCreditUpgradeDialog.tsx
 msgid "Upgrade to {0} credits for ${1}/{2}."
 msgstr "Gradeer op na {0} krediete vir ${1}/{2}."
 
@@ -36788,11 +36502,6 @@ msgstr "Webwerwe wat toegelaat word om hierdie werksruimte in te sluit. Voeg sle
 msgid "Websites whose iframe widgets can ask members for their microphone or camera. Changes apply after a page reload."
 msgstr "Webwerwe wie se iframe-legstukke lede vir toegang tot hul mikrofoon of kamera kan vra. Veranderinge geld ná 'n bladsyherlaai."
 
-#. js-lingui-id: VAcXNz
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Wednesday"
-msgstr "Woensdag"
-
 #. js-lingui-id: zx4BuL
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCalendarViewContent.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -37321,26 +37030,6 @@ msgstr "Werksvloeie"
 msgid "Workflows, functions, agents and tools that act for your team."
 msgstr "Werkvloeie, funksies, agente en gereedskap wat vir jou span optree."
 
-#. js-lingui-id: OskBrZ
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Working days"
-msgstr "Werksdae"
-
-#. js-lingui-id: zBOlTP
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Working hours"
-msgstr "Werksure"
-
-#. js-lingui-id: Gfrltr
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Working hours end"
-msgstr "Werksure eindig"
-
-#. js-lingui-id: LYfzu/
-#: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
-msgid "Working hours start"
-msgstr "Werksure begin"
-
 #. js-lingui-id: pmUArF
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
@@ -37709,7 +37398,6 @@ msgid "year"
 msgstr "jaar"
 
 #. js-lingui-id: 3PAU4M
-#: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/getting-started/components/GettingStartedBookCallAction.tsx
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
 #: src/modules/ui/input/components/internal/date/components/DatePickerCalendar.tsx

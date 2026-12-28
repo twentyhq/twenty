@@ -1,10 +1,9 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { type UIMessageStreamWriter } from 'ai';
+import { type TextUIPart } from 'ai';
 import {
   type CodeExecutionData,
-  type ExtendedUIMessage,
   InboxThreadConversationType,
 } from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
@@ -20,10 +19,7 @@ import {
   AgentRunTurnStarterRegistryService,
   type AssistantRunTurnInput,
 } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn-starter-registry.service';
-import {
-  type ChatExecutionOptions,
-  ChatExecutionService,
-} from 'src/engine/metadata-modules/ai/ai-chat/services/chat-execution.service';
+import { ChatExecutionService } from 'src/engine/metadata-modules/ai/ai-chat/services/chat-execution.service';
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import {
   type AgentTurnFinish,
@@ -42,13 +38,6 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
-
-type AssistantTurnStartInput = Omit<
-  ChatExecutionOptions,
-  'onCodeExecutionUpdate' | 'onCompaction' | 'onUserCreditsExhausted'
-> & {
-  writer: UIMessageStreamWriter<ExtendedUIMessage>;
-};
 
 @Injectable()
 export class AssistantTurnService implements AgentRunTurnStarter, OnModuleInit {
@@ -72,14 +61,83 @@ export class AssistantTurnService implements AgentRunTurnStarter, OnModuleInit {
     this.turnStarterRegistry.register('assistant', this);
   }
 
-  async start({
+  async startTurn({
+    persona,
+    workspaceId,
+    threadId,
+    turnId,
+    streamId,
     writer,
-    ...chat
-  }: AssistantTurnStartInput): Promise<StartedAgentRunTurn> {
-    const { workspace, streamId, authorizedConversation } = chat;
-    const threadId = authorizedConversation.thread.id;
+    executionContext: { userWorkspaceId, conversationViewer, browsingContext },
+    pausingTools = {},
+    abortSignal,
+  }: AssistantRunTurnInput): Promise<StartedAgentRunTurn> {
+    const workspace = await this.workspaceRepository.findOne({
+      where: { id: workspaceId },
+    });
+
+    if (
+      !isDefined(workspace) ||
+      !isDefined(threadId) ||
+      !isDefined(streamId) ||
+      !isDefined(userWorkspaceId) ||
+      !isDefined(abortSignal)
+    ) {
+      throw new AiException(
+        `The assistant's turn ${turnId} has no conversation to continue`,
+        AiExceptionCode.AGENT_EXECUTION_FAILED,
+      );
+    }
+
+    const sender = {
+      userWorkspaceId,
+      applicationId: conversationViewer?.applicationId ?? null,
+    };
+    const authorizedConversation =
+      await this.actorService.resolveAuthorizedConversation({
+        workspaceId,
+        threadId,
+        sender,
+      });
+    const { workspaceMemberId } = authorizedConversation.authContext;
+    // read as the chat reads it, with the contexts and senders the engine's reader leaves out
+    const messages = await this.inboxStreamingService.loadConversationMessages({
+      threadId,
+      workspaceId,
+      workspaceMemberId,
+    });
+    const titlePromise = this.inboxService
+      .generateTitleIfNeeded({
+        userWorkspaceId,
+        threadId,
+        messageContent:
+          [...messages]
+            .reverse()
+            .find(({ role }) => role === 'user')
+            ?.parts.find((part): part is TextUIPart => part.type === 'text')
+            ?.text ?? '',
+        workspaceId,
+      })
+      .catch((error: unknown) => {
+        this.logger.warn(
+          `Could not title thread ${threadId}: ${formatErrorWithCause(error)}`,
+        );
+
+        return null;
+      });
     const turn = await this.chatExecutionService.streamChat({
-      ...chat,
+      workspace,
+      userWorkspaceId,
+      sender,
+      authorizedConversation,
+      streamId,
+      turnId,
+      messages,
+      browsingContext: browsingContext ?? null,
+      waitTools: pausingTools,
+      modelId: persona.modelId ?? undefined,
+      abortSignal,
+      conversationSizeTokens: authorizedConversation.thread.conversationSize,
       onCodeExecutionUpdate: (codeExecutionData: CodeExecutionData) => {
         writer.write({
           type: 'data-code-execution' as const,
@@ -98,11 +156,10 @@ export class AssistantTurnService implements AgentRunTurnStarter, OnModuleInit {
         this.eventPublisherService
           .publish({
             threadId,
-            workspaceId: workspace.id,
+            workspaceId,
             event: {
               type: 'user-credits-exhausted',
-              workspaceMemberId:
-                authorizedConversation.authContext.workspaceMemberId,
+              workspaceMemberId,
               isFallingBackToWorkspaceCredits,
               renewsAt: renewsAt.toISOString(),
             },
@@ -120,15 +177,27 @@ export class AssistantTurnService implements AgentRunTurnStarter, OnModuleInit {
         parts: turn.stream.stream,
         modelConfig: turn.modelConfig,
         getStreamError: turn.getStreamError,
+        canEndWithToolsOnly: await this.featureFlagService.isFeatureEnabled(
+          FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+          workspaceId,
+        ),
+        pendingWrites: titlePromise.then((generatedTitle) => {
+          if (isDefined(generatedTitle)) {
+            writer.write({
+              type: 'data-thread-title' as const,
+              id: `thread-title-${threadId}`,
+              data: { title: generatedTitle },
+            });
+          }
+        }),
       },
       isStructuredOutputInSameRequest: false,
       onFinished: ({ streamed, finish }) =>
         this.recordFinish({
-          workspaceId: workspace.id,
+          workspaceId,
           threadId,
-          sender: chat.sender,
-          workspaceMemberId:
-            authorizedConversation.authContext.workspaceMemberId,
+          sender,
+          workspaceMemberId,
           streamed,
           finish,
         }),
@@ -195,66 +264,5 @@ export class AssistantTurnService implements AgentRunTurnStarter, OnModuleInit {
         workspaceId,
       });
     }
-  }
-
-  async startTurn({
-    persona,
-    workspaceId,
-    threadId,
-    turnId,
-    streamId,
-    writer,
-    executionContext: { userWorkspaceId, conversationViewer },
-    pausingTools = {},
-    abortSignal,
-  }: AssistantRunTurnInput): Promise<StartedAgentRunTurn> {
-    const workspace = await this.workspaceRepository.findOne({
-      where: { id: workspaceId },
-    });
-
-    if (
-      !isDefined(workspace) ||
-      !isDefined(threadId) ||
-      !isDefined(streamId) ||
-      !isDefined(userWorkspaceId) ||
-      !isDefined(abortSignal)
-    ) {
-      throw new AiException(
-        `The assistant's turn ${turnId} has no conversation to continue`,
-        AiExceptionCode.AGENT_EXECUTION_FAILED,
-      );
-    }
-
-    const sender = {
-      userWorkspaceId,
-      applicationId: conversationViewer?.applicationId ?? null,
-    };
-    const authorizedConversation =
-      await this.actorService.resolveAuthorizedConversation({
-        workspaceId,
-        threadId,
-        sender,
-      });
-
-    return this.start({
-      workspace,
-      userWorkspaceId,
-      sender,
-      authorizedConversation,
-      streamId,
-      turnId,
-      // read as the chat reads it, with the contexts and senders the engine's reader leaves out
-      messages: await this.inboxStreamingService.loadConversationMessages({
-        threadId,
-        workspaceId,
-        workspaceMemberId: authorizedConversation.authContext.workspaceMemberId,
-      }),
-      browsingContext: null,
-      waitTools: pausingTools,
-      modelId: persona.modelId ?? undefined,
-      abortSignal,
-      conversationSizeTokens: authorizedConversation.thread.conversationSize,
-      writer,
-    });
   }
 }

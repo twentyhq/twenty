@@ -8,6 +8,7 @@ import { BackfillWorkflowRunAsCommand } from 'src/database/commands/upgrade-vers
 import { UnpinSeeWorkflowRunsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798121048186-unpin-see-workflow-runs.command';
 import { UpdateSkillsToGenericRecordToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798205674008-update-skills-to-generic-record-tool-names.command';
 import { UpdateRolesSkillToSaveRoleCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798289700000-update-roles-skill-to-save-role.command';
+import { UpdateStandardPermissionFlagDescriptionsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798377039487-update-standard-permission-flag-descriptions.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { RoleTargetModule } from 'src/engine/metadata-modules/role-target/role-target.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -29,6 +30,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     SyncStandardPermissionFlagPresentationCommand,
     UpdateSkillsToGenericRecordToolNamesCommand,
     UpdateRolesSkillToSaveRoleCommand,
+    UpdateStandardPermissionFlagDescriptionsCommand,
   ],
 })
 export class V2_76_UpgradeVersionCommandModule {}

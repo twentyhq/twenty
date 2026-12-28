@@ -18,7 +18,6 @@ export type TriggerDatabaseEventAction =
 export type TriggerDatabaseEventSettings = {
   // Absent listens to every object; null is an object that no longer exists, which never matches
   objectMetadataId?: SerializedRelation | null;
-  // Absent listens to every action
   action?: TriggerDatabaseEventAction;
   watchedFieldMetadataIds?: SerializedRelation[];
   batchMode?: boolean;

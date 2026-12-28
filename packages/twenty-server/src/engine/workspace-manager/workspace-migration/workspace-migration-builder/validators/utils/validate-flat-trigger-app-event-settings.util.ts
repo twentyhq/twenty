@@ -19,7 +19,10 @@ export const validateFlatTriggerAppEventSettings = ({
   canListenToOtherApplications,
   flatEventMetadataMaps,
 }: {
-  universalSettings: UniversalTriggerSettings<'APP_EVENT'>;
+  universalSettings: Pick<
+    UniversalTriggerSettings<'APP_EVENT'>,
+    'eventUniversalIdentifier' | 'connectedAccountId' | 'conditionTree'
+  >;
   triggerApplicationUniversalIdentifier: string;
   // Only workflows receive the events of another application
   canListenToOtherApplications: boolean;

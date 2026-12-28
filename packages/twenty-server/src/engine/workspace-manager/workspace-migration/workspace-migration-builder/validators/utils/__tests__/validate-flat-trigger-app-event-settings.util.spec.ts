@@ -1,5 +1,5 @@
+import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
-import { type UniversalFlatEventMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-event-metadata.type';
 import { validateFlatTriggerAppEventSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util';
 
 const EVENT_UNIVERSAL_IDENTIFIER = '7c1d2b0e-4a55-4c1b-9d6f-2f5b8a3e1c44';
@@ -8,10 +8,17 @@ const EVENT_APPLICATION_UNIVERSAL_IDENTIFIER = 'event-application';
 const flatEventMetadataMaps: MetadataUniversalFlatEntityMaps<'eventMetadata'> =
   {
     byUniversalIdentifier: {
-      [EVENT_UNIVERSAL_IDENTIFIER]: {
-        universalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
-        applicationUniversalIdentifier: EVENT_APPLICATION_UNIVERSAL_IDENTIFIER,
-      } as UniversalFlatEventMetadata,
+      [EVENT_UNIVERSAL_IDENTIFIER]:
+        fromEventManifestToUniversalFlatEventMetadata({
+          eventManifest: {
+            universalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
+            name: 'messageAdded',
+            label: 'Message added',
+          },
+          applicationUniversalIdentifier:
+            EVENT_APPLICATION_UNIVERSAL_IDENTIFIER,
+          now: '2026-11-30T10:00:00.000Z',
+        }),
     },
   };
 

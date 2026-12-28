@@ -257,6 +257,28 @@ export class InboxResolver {
   }
 
   @Mutation(() => Boolean)
+  async sendQueuedChatMessagesNow(
+    @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
+
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<boolean> {
+    const thread = await this.threadService.getWritableThread({
+      threadId,
+      workspaceMemberId,
+      workspaceId,
+    });
+
+    await this.threadLifecycleService.stopStreamIfAny({ workspaceId, thread });
+    await this.inboxStreamingService.flushNextQueuedMessage({
+      threadId,
+      workspaceId,
+    });
+
+    return true;
+  }
+
+  @Mutation(() => Boolean)
   async deleteQueuedChatMessage(
     @Args('messageId', { type: () => UUIDScalarType }) messageId: string,
 
