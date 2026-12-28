@@ -14,7 +14,7 @@ import {
   mockAgentRunTurnsWith,
 } from 'test/utils/mock-agent-run-turns.util';
 import { type AgentTrigger } from 'twenty-shared/application';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
@@ -35,16 +35,20 @@ const buildReply = (response: string): AgentExecutionResult =>
   });
 
 type RunAgentExecute = (
-  input: { agentId: string; input: string },
+  input: { agentId: string; input: string; thread?: { key: string } },
   options: { toolCallId: string; messages: [] },
 ) => Promise<unknown>;
 
 const handWorkTo = async ({
   pausingTools,
   agentId,
+  input = 'Find three leads',
+  thread,
 }: {
   pausingTools: ToolSet | undefined;
   agentId: string;
+  input?: string;
+  thread?: { key: string };
 }): Promise<AgentExecutionResult> => {
   const execute = pausingTools?.run_agent?.execute as
     | RunAgentExecute
@@ -59,7 +63,7 @@ const handWorkTo = async ({
         toolCallId: 'wait-1',
         toolName: 'run_agent',
         output: await execute(
-          { agentId, input: 'Find three leads' },
+          { agentId, input, thread },
           { toolCallId: 'wait-1', messages: [] },
         ),
       }),
@@ -225,6 +229,73 @@ describe('agent runs that hand work to another agent (integration)', () => {
       'Three leads',
     );
   });
+  it('continues the conversation it keeps with an agent under a key', async () => {
+    const researcherReplies = ['Three leads', 'Two more leads'];
+    const delegatingInputsToHandOver = ['Find three leads', 'Find two more'];
+    let delegatingTurnCount = 0;
+    let researcherTurnCount = 0;
+
+    const startTurn = mockAgentRunTurnsWith(
+      async ({ persona, pausingTools }) => {
+        if (persona.agentId !== delegatingAgentId) {
+          researcherTurnCount += 1;
+
+          return buildReply(researcherReplies[researcherTurnCount - 1]);
+        }
+
+        delegatingTurnCount += 1;
+
+        const input = delegatingInputsToHandOver[delegatingTurnCount - 1];
+
+        return isDefined(input)
+          ? handWorkTo({
+              pausingTools,
+              agentId: researcherAgentId,
+              input,
+              thread: { key: 'leads' },
+            })
+          : buildReply('Reviewed');
+      },
+    );
+
+    const researcherTurnCountBefore = (await findTurns(researcherAgentId))
+      .length;
+
+    await getAppProviderByClassName<AgentTriggerRunnerService>(
+      'AgentTriggerRunnerService',
+    ).run({
+      workspaceId,
+      agentId: delegatingAgentId,
+      triggerId: trigger.id,
+      payload: { type: 'CRON', firedAt: new Date().toISOString() },
+    });
+
+    await expectEventually(async () => {
+      expect(delegatingTurnCount).toBe(3);
+      expect(await findWaitsOnRuns()).toEqual([]);
+    });
+
+    const researcherTurns = (await findTurns(researcherAgentId)).slice(
+      researcherTurnCountBefore,
+    );
+
+    expect(researcherTurns).toEqual([
+      { status: 'completed', threadId: researcherTurns[0].threadId },
+      { status: 'completed', threadId: researcherTurns[0].threadId },
+    ]);
+
+    const researcherInputs = startTurn.mock.calls
+      .map(([turnInput]) => turnInput)
+      .filter(({ persona }) => persona.agentId === researcherAgentId);
+
+    expect(JSON.stringify(researcherInputs[1].priorMessages)).toContain(
+      'Three leads',
+    );
+    expect(JSON.stringify(researcherInputs[1].messages)).toContain(
+      'Find two more',
+    );
+  });
+
   it('goes on with the failure of the agent it handed work to', async () => {
     let delegatingTurnCount = 0;
 
