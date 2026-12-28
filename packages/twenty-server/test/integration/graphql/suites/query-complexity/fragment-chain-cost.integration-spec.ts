@@ -251,20 +251,30 @@ describe('Query Complexity - Fragment chain cost', () => {
       expect(fragmentResponse.body).toEqual(plainResponse.body);
     });
 
-    it('should reject fragments adding more fields than the limit', async () => {
-      const aliasedFields = buildAliasedFields(1001);
+    it.each([
+      ['alone', ''],
+      [
+        'next to an unused fragment',
+        `fragment Unused on Company { ${buildAliasedFields(1001)} }`,
+      ],
+    ])(
+      'should reject fragments adding more fields than the limit %s',
+      async (_, unusedDefinition) => {
+        const aliasedFields = buildAliasedFields(1001);
 
-      const response = await sendRecordQuery(`
+        const response = await sendRecordQuery(`
         fragment CompanyFields on Company { ${aliasedFields} }
+        ${unusedDefinition}
         query { companies(first: 1) { edges { node { ...CompanyFields ...CompanyFields ...CompanyFields } } } }
       `);
 
-      expect(response.body.errors).toHaveLength(1);
-      expect(response.body.errors[0].message).toContain(
-        'Query too complex - Too many fields requested',
-      );
-      expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
-    });
+        expect(response.body.errors).toHaveLength(1);
+        expect(response.body.errors[0].message).toContain(
+          'Query too complex - Too many fields requested',
+        );
+        expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
+      },
+    );
 
     it.each([
       [

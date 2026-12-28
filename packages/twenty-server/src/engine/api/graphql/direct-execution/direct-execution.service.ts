@@ -410,11 +410,15 @@ export class DirectExecutionService {
     document: DocumentNode;
     operation: OperationDefinitionNode | undefined;
   }): void {
+    if (!isDefined(operation)) {
+      return;
+    }
+
     const maximumAllowedFields =
       this.twentyConfigService.get('GRAPHQL_MAX_FIELDS');
     const { requestedFieldsCount } = analyzeGraphqlQueryComplexity({
       document,
-      operations: isDefined(operation) ? [operation] : [],
+      operations: [operation],
     });
 
     if (requestedFieldsCount <= maximumAllowedFields) {
@@ -422,7 +426,7 @@ export class DirectExecutionService {
     }
 
     const fieldsAddedByFragmentsCount =
-      requestedFieldsCount - countWrittenGraphqlFields(document);
+      requestedFieldsCount - countWrittenGraphqlFields({ document, operation });
 
     if (fieldsAddedByFragmentsCount > maximumAllowedFields) {
       assertRequestedFieldsCountOrThrow({

@@ -1,15 +1,46 @@
-import { type DocumentNode, visit } from 'graphql';
+import {
+  type DocumentNode,
+  type FragmentDefinitionNode,
+  type OperationDefinitionNode,
+  visit,
+} from 'graphql';
+import { isDefined } from 'twenty-shared/utils';
 
-export const countWrittenGraphqlFields = (document: DocumentNode): number => {
+import { graphQLBuildFragmentMap } from 'src/engine/core-modules/graphql/utils/graphql-build-fragment-map.util';
+
+export const countWrittenGraphqlFields = ({
+  document,
+  operation,
+}: {
+  document: DocumentNode;
+  operation: OperationDefinitionNode;
+}): number => {
+  const fragmentMap = graphQLBuildFragmentMap(document);
+  const reachedDefinitions = new Set<
+    OperationDefinitionNode | FragmentDefinitionNode
+  >([operation]);
   let writtenFieldsCount = 0;
 
-  visit(document, {
-    Field: ({ name }) => {
-      if (!name.value.startsWith('__')) {
+  for (const definition of reachedDefinitions) {
+    visit(definition, {
+      Field: ({ name }) => {
+        if (name.value.startsWith('__')) {
+          return false;
+        }
+
         writtenFieldsCount++;
-      }
-    },
-  });
+
+        return undefined;
+      },
+      FragmentSpread: ({ name }) => {
+        const fragment = fragmentMap.get(name.value);
+
+        if (isDefined(fragment)) {
+          reachedDefinitions.add(fragment);
+        }
+      },
+    });
+  }
 
   return writtenFieldsCount;
 };
