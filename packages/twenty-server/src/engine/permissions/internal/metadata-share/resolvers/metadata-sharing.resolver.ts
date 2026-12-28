@@ -54,7 +54,10 @@ export class MetadataSharingResolver {
   setMetadataShare(
     @Args('metadata') metadata: ShareableMetadataInput,
     @Args('principal') principal: RecordSharePrincipalInput,
-    @Args('accessLevel', { type: () => RecordShareAccessLevel })
+    @Args('accessLevel', {
+      type: () => RecordShareAccessLevel,
+      defaultValue: RecordShareAccessLevel.READ_WRITE,
+    })
     accessLevel: RecordShareAccessLevel,
   ) {
     return runSharingRequest((authContext) =>

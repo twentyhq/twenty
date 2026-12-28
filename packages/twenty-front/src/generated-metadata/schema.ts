@@ -5526,7 +5526,7 @@ export type MutationSetInboxAttentionPreferencesArgs = {
 
 
 export type MutationSetMetadataShareArgs = {
-  accessLevel: RecordShareAccessLevel;
+  accessLevel?: RecordShareAccessLevel;
   metadata: ShareableMetadataInput;
   principal: RecordSharePrincipalInput;
 };

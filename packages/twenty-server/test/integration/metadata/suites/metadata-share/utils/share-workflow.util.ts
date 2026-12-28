@@ -2,11 +2,11 @@
 
 import gql from 'graphql-tag';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { RecordShareAccessLevel } from 'twenty-shared/types';
+import { type RecordShareAccessLevel } from 'twenty-shared/types';
 
 export const shareWorkflow = ({
   coreWorkflowId,
-  accessLevel = RecordShareAccessLevel.READ_WRITE,
+  accessLevel,
   token,
   ...principal
 }: {
@@ -22,7 +22,7 @@ export const shareWorkflow = ({
         mutation SetMetadataShare(
           $metadata: ShareableMetadataInput!
           $principal: RecordSharePrincipalInput!
-          $accessLevel: RecordShareAccessLevel!
+          $accessLevel: RecordShareAccessLevel
         ) {
           setMetadataShare(
             metadata: $metadata
