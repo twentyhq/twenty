@@ -16,6 +16,7 @@ import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat
 import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type ContinueInboxThreadBulkActionJobData } from 'src/engine/metadata-modules/ai/ai-chat/types/continue-inbox-thread-bulk-action-job-data.type';
 import { type InboxThreadBulkAction } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-bulk-action.type';
+import { hasInboxThreadBulkActionSnoozeEnded } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-inbox-thread-bulk-action-snooze-ended.util';
 
 @Injectable()
 export class InboxThreadBulkActionService {
@@ -89,6 +90,11 @@ export class InboxThreadBulkActionService {
     action,
     after,
   }: ContinueInboxThreadBulkActionJobData): Promise<void> {
+    // The triage service refuses an ended snooze, so every retry would fail
+    if (hasInboxThreadBulkActionSnoozeEnded(action)) {
+      return;
+    }
+
     const authContext = await this.userAuthContextService.resolve({
       workspaceId,
       userWorkspaceId,
