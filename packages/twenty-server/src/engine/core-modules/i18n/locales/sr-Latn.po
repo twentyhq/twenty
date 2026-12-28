@@ -20939,7 +20939,6 @@ msgstr "Ne možete promeniti sopstvenu ulogu. Molimo tražite od drugog administ
 #. js-lingui-id: 7ETzuC
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
-#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot create this workflow"
 msgstr "Ne možete da kreirate ovaj tok rada"
 

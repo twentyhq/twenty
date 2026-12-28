@@ -20939,7 +20939,6 @@ msgstr "Nie możesz zmienić swojej roli. Poproś innego administratora o aktual
 #. js-lingui-id: 7ETzuC
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
-#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot create this workflow"
 msgstr "Nie możesz utworzyć tego przepływu pracy"
 
