@@ -401,7 +401,6 @@ export class DirectExecutionService {
       ({ kind }) => kind === Kind.FRAGMENT_DEFINITION,
     );
 
-    // Only fragments can request more fields than the document spells out
     if (!hasFragments) {
       return;
     }

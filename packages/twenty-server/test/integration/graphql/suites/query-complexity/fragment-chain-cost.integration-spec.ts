@@ -3,8 +3,6 @@ import request, { type Response } from 'supertest';
 const SMALL_CHAIN_LEVELS = 12;
 const LARGE_CHAIN_LEVELS = 20;
 const SAMPLES_PER_CHAIN = 5;
-// Expanding every spread costs 2^8 = 256 times more at 20 levels than at 12,
-// analyzing each fragment once costs about the same.
 const MAXIMUM_COST_RATIO = 10;
 
 const client = request(`http://localhost:${APP_PORT}`);

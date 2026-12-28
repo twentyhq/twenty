@@ -114,7 +114,6 @@ const analyzeSelectionSet = ({
       case Kind.FIELD: {
         const fieldNode = selection as FieldNode;
 
-        // Skip introspection fields
         if (fieldNode.name.value.startsWith('__')) {
           continue;
         }

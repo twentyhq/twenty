@@ -170,7 +170,6 @@ const collectFieldSelectionsOrThrow = ({
 
     selectionsByResponseKey.set(responseKey, fieldSelection);
 
-    // The field limit does not count what is under introspection fields, which are leaves here
     if (isDefined(selection.selectionSet) && !fieldName.startsWith('__')) {
       collectFieldSelectionsOrThrow({
         selectionSet: selection.selectionSet,
