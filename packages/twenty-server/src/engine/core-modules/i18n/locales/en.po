@@ -16010,10 +16010,10 @@ msgstr "The export is missing data and could not be completed."
 msgid "The export query cannot use fragments or directives."
 msgstr "The export query cannot use fragments or directives."
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
