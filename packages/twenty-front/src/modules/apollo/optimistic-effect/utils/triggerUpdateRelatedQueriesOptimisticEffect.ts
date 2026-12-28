@@ -1,4 +1,8 @@
-import { type ApolloCache, type StoreObject } from '@apollo/client';
+import {
+  type ApolloCache,
+  type Reference,
+  type StoreObject,
+} from '@apollo/client';
 import { isDefined, isEmptyObject, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { readCachedFilterRecord } from '@/apollo/optimistic-effect/utils/readCachedFilterRecord';
@@ -6,6 +10,7 @@ import { type CachedObjectRecordQueryVariables } from '@/apollo/types/CachedObje
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getRefName } from '@/object-record/cache/utils/getRefName';
 import { isObjectRecordConnectionWithRefs } from '@/object-record/cache/utils/isObjectRecordConnectionWithRefs';
+import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { getRecordFilterRelationDependencies } from '@/object-record/record-filter/utils/getRecordFilterRelationDependencies';
 import { isRecordMatchingFilter } from '@/object-record/record-filter/utils/isRecordMatchingFilter';
 import { parseApolloStoreFieldName } from '~/utils/parseApolloStoreFieldName';
@@ -13,22 +18,25 @@ import { parseApolloStoreFieldName } from '~/utils/parseApolloStoreFieldName';
 export const triggerUpdateRelatedQueriesOptimisticEffect = ({
   cache,
   objectNameSingular,
-  recordIds,
+  recordsBeforeUpdate,
   objectMetadataItems,
   optimisticId,
 }: {
   cache: ApolloCache;
   objectNameSingular: string;
-  recordIds: string[];
+  recordsBeforeUpdate: RecordGqlNode[];
   objectMetadataItems: EnrichedObjectMetadataItem[];
   optimisticId?: string;
 }) => {
-  if (!isNonEmptyArray(recordIds)) {
+  if (!isNonEmptyArray(recordsBeforeUpdate)) {
     return;
   }
 
-  const updatedReferences = new Set(
-    recordIds.map((id) => getRefName(objectNameSingular, id)),
+  const recordsBeforeUpdateByReference = new Map(
+    recordsBeforeUpdate.map((record) => [
+      getRefName(objectNameSingular, record.id),
+      record,
+    ]),
   );
   const objectMetadataItemsByIdMap = new Map(
     objectMetadataItems.map((item) => [item.id, item]),
@@ -79,23 +87,38 @@ export const triggerUpdateRelatedQueriesOptimisticEffect = ({
           return connection;
         }
 
-        const edges = connection.edges.filter(({ node }) => {
+        const isMatchingFilter = ({
+          node,
+          shouldReadValuesBeforeUpdate,
+        }: {
+          node: Reference;
+          shouldReadValuesBeforeUpdate: boolean;
+        }) => {
           const record = readCachedFilterRecord({
             node,
             fields: filterFields,
             readField,
-            updatedReferences,
+            recordsBeforeUpdateByReference,
+            shouldReadValuesBeforeUpdate,
           });
-          return (
-            !isDefined(record) ||
-            isRecordMatchingFilter({
-              record,
-              filter,
-              objectMetadataItem,
-              objectMetadataItems,
-            })
-          );
-        });
+
+          return isDefined(record)
+            ? isRecordMatchingFilter({
+                record,
+                filter,
+                objectMetadataItem,
+                objectMetadataItems,
+              })
+            : undefined;
+        };
+
+        const edges = connection.edges.filter(
+          ({ node }) =>
+            isMatchingFilter({ node, shouldReadValuesBeforeUpdate: true }) !==
+              true ||
+            isMatchingFilter({ node, shouldReadValuesBeforeUpdate: false }) !==
+              false,
+        );
 
         const removed = connection.edges.length - edges.length;
         if (removed === 0) {

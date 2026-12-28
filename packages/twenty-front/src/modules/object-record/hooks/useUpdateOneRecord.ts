@@ -85,8 +85,6 @@ export const useUpdateOneRecord = () => {
         },
       });
 
-    const recordUpdate = trackLatestRecordUpdate(idToUpdate);
-
     const optimisticRecordInput =
       optimisticRecord ??
       computeOptimisticRecordFromInput({
@@ -121,6 +119,11 @@ export const useUpdateOneRecord = () => {
       objectMetadataItems,
       recordGqlFields: computedRecordGqlFields,
       computeReferences: false,
+    });
+
+    const recordUpdate = trackLatestRecordUpdate({
+      recordId: idToUpdate,
+      recordBeforeUpdate: cachedRecordWithConnection ?? undefined,
     });
 
     const computedOptimisticRecord = {
@@ -168,6 +171,7 @@ export const useUpdateOneRecord = () => {
         objectMetadataItem,
         currentRecord: cachedRecordWithConnection,
         updatedRecord: optimisticRecordWithConnection,
+        recordBeforeUpdate: recordUpdate.recordBeforePendingUpdates,
         objectMetadataItems,
         objectPermissionsByObjectMetadataId,
         upsertRecordsInStore,
@@ -225,6 +229,7 @@ export const useUpdateOneRecord = () => {
             objectMetadataItem,
             currentRecord: computedOptimisticRecord,
             updatedRecord: record,
+            recordBeforeUpdate: recordUpdate.recordBeforePendingUpdates,
             objectMetadataItems,
             objectPermissionsByObjectMetadataId,
             upsertRecordsInStore,
@@ -273,6 +278,7 @@ export const useUpdateOneRecord = () => {
           objectMetadataItem,
           currentRecord: optimisticRecordWithConnection,
           updatedRecord: cachedRecordWithConnection,
+          recordBeforeUpdate: recordUpdate.recordBeforePendingUpdates,
           objectMetadataItems,
           objectPermissionsByObjectMetadataId,
           upsertRecordsInStore,

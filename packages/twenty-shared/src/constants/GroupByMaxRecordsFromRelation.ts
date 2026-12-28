@@ -1,0 +1,1 @@
+export const GROUP_BY_MAX_RECORDS_FROM_RELATION = 5;

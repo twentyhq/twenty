@@ -1,6 +1,7 @@
 import { type ApolloCache, type StoreObject } from '@apollo/client';
 
 import { isCachedRelationCopyWithArguments } from '@/apollo/optimistic-effect/utils/isCachedRelationCopyWithArguments';
+import { replaceCachedRelationConnectionEdges } from '@/apollo/optimistic-effect/utils/replaceCachedRelationConnectionEdges';
 import { triggerUpdateRootQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRootQueriesOptimisticEffect';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefEdge';
@@ -124,10 +125,10 @@ export const triggerAttachRelationOptimisticEffect = ({
             ],
           });
 
-          return {
-            ...targetRecordFieldValue,
+          return replaceCachedRelationConnectionEdges({
+            connection: targetRecordFieldValue,
             edges: nextEdges,
-          };
+          });
         }
         return sourceRecordReference;
       },

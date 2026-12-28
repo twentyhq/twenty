@@ -188,12 +188,16 @@ export const useUpdateManyRecords = <T extends ObjectRecord = ObjectRecord>({
               return;
             }
 
+            const updatedRecordIds = new Set(
+              data?.[mutationResponseField]?.map(({ id }) => id),
+            );
+
             triggerUpdateRelatedQueriesOptimisticEffect({
               cache,
               objectNameSingular,
               objectMetadataItems,
-              recordIds: (data?.[mutationResponseField] ?? []).map(
-                ({ id }) => id,
+              recordsBeforeUpdate: cachedRecordsNode.filter(({ id }) =>
+                updatedRecordIds.has(id),
               ),
             });
           },

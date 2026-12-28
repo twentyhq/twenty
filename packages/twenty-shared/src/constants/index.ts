@@ -73,6 +73,7 @@ export { FORMULA_FIELD_METADATA_TYPES } from './FormulaFieldMetadataTypes';
 export { FORMULA_JOIN_MAXIMUM_VALUE_COUNT } from './FormulaJoinMaximumValueCount';
 export { GIN_COMPATIBLE_FIELD_TYPES } from './GinCompatibleFieldTypes';
 export { GROUP_BY_DATE_GRANULARITY_THAT_REQUIRE_TIME_ZONE } from './GroupByDateGranularityThatRequireTimeZone';
+export { GROUP_BY_MAX_RECORDS_FROM_RELATION } from './GroupByMaxRecordsFromRelation';
 export { IANA_TIME_ZONES } from './IanaTimeZones';
 export { IFRAME_MEDIA_PERMISSIONS_BOOTSTRAP_ELEMENT_ID } from './IframeMediaPermissionsBootstrapElementId';
 export { IMAGE_IDENTIFIER_FIELD_METADATA_TYPES } from './ImageIdentifierFieldMetadataTypes';

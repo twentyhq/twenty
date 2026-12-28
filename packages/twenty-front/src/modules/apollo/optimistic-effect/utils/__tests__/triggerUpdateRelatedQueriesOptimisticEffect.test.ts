@@ -118,6 +118,38 @@ describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
     },
   );
 
+  it('keeps a company whose loaded people did not match before the update', () => {
+    const cache = new InMemoryCache();
+    const outdatedPerson = { ...person, city: 'Rome' };
+    const people = generateMockRecordConnection({
+      objectNameSingular: 'person',
+      records: [outdatedPerson],
+    });
+    const companies = {
+      __typename: 'CompanyConnection',
+      edges: [
+        {
+          __typename: 'CompanyEdge',
+          node: { __typename: 'Company', id: companyId, people },
+        },
+      ],
+      pageInfo: { endCursor: 'server-cursor', hasNextPage: false },
+      totalCount: 1,
+    };
+    cache.writeQuery({ ...companiesQuery, data: { companies } });
+
+    triggerUpdateRelatedQueriesOptimisticEffect({
+      cache,
+      objectMetadataItems,
+      objectNameSingular: 'person',
+      recordsBeforeUpdate: [outdatedPerson],
+    });
+
+    expect(cache.readQuery(companiesQuery)).toMatchObject({
+      companies: { edges: [{ node: { id: companyId } }], totalCount: 1 },
+    });
+  });
+
   it('updates people filtered by their company without loading the inverse relation', () => {
     const cache = new InMemoryCache();
     const query = {
@@ -163,7 +195,7 @@ describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
       cache,
       objectMetadataItems,
       objectNameSingular: 'company',
-      recordIds: [companyId],
+      recordsBeforeUpdate: [company],
     });
     expect(cache.readQuery(query)).toMatchObject({
       people: { edges: [{ node: { id: 'moved' } }], totalCount: 1 },

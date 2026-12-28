@@ -9,12 +9,14 @@ import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 export const triggerUpdateRecordOptimisticEffect = ({
   currentRecord,
   updatedRecord,
+  recordBeforeUpdate = currentRecord,
   ...options
 }: {
   optimisticId?: string;
   cache: ApolloCache;
   objectMetadataItem: EnrichedObjectMetadataItem;
   currentRecord: RecordGqlNode;
+  recordBeforeUpdate?: RecordGqlNode;
   updatedRecord: RecordGqlNode;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   objectPermissionsByObjectMetadataId: Record<string, ObjectRecordsPermissions>;
@@ -24,4 +26,5 @@ export const triggerUpdateRecordOptimisticEffect = ({
     ...options,
     currentRecords: [currentRecord],
     updatedRecords: [updatedRecord],
+    recordsBeforeUpdate: [recordBeforeUpdate],
   });

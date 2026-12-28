@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import isEmpty from 'lodash.isempty';
+import { GROUP_BY_MAX_RECORDS_FROM_RELATION } from 'twenty-shared/constants';
 import { ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -20,7 +21,6 @@ import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/co
 import { formatResultWithGroupByDimensionValues } from 'src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util';
 import {
   RECORDS_PER_GROUP_LIMIT,
-  RELATIONS_PER_RECORD_LIMIT,
   SUB_QUERY_ALIAS,
 } from 'src/engine/api/common/common-query-runners/group-by/services/group-by-with-records.constants';
 import { buildGroupByRecordConditions } from 'src/engine/api/common/common-query-runners/group-by/utils/build-group-by-record-conditions.util';
@@ -116,7 +116,7 @@ export class GroupByWithRecordsService {
         parentObjectRecords: allRecords,
         measureQueryPhase: queryRunnerContext.measureQueryPhase,
         selection: selectedFieldsResult,
-        limit: RELATIONS_PER_RECORD_LIMIT,
+        limit: GROUP_BY_MAX_RECORDS_FROM_RELATION,
         authContext,
         ...nestedRelationsReadPathOptions,
       });

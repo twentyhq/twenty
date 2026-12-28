@@ -1,7 +1,23 @@
-const latestUpdateByRecordId = new Map<string, symbol>();
+import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 
-export const trackLatestRecordUpdate = (recordId: string) => {
-  const update = Symbol(recordId);
+type RecordUpdate = {
+  recordBeforePendingUpdates: RecordGqlNode | undefined;
+};
+
+const latestUpdateByRecordId = new Map<string, RecordUpdate>();
+
+export const trackLatestRecordUpdate = ({
+  recordId,
+  recordBeforeUpdate,
+}: {
+  recordId: string;
+  recordBeforeUpdate: RecordGqlNode | undefined;
+}) => {
+  const update: RecordUpdate = {
+    recordBeforePendingUpdates:
+      latestUpdateByRecordId.get(recordId)?.recordBeforePendingUpdates ??
+      recordBeforeUpdate,
+  };
 
   latestUpdateByRecordId.set(recordId, update);
 
@@ -11,6 +27,7 @@ export const trackLatestRecordUpdate = (recordId: string) => {
     wasSupersededWhenSettled ?? latestUpdateByRecordId.get(recordId) !== update;
 
   return {
+    recordBeforePendingUpdates: update.recordBeforePendingUpdates,
     isSuperseded,
     settle: () => {
       wasSupersededWhenSettled = isSuperseded();

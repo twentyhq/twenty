@@ -13,6 +13,7 @@ export const triggerUpdateRecordOptimisticEffectByBatch = ({
   objectMetadataItem,
   currentRecords,
   updatedRecords,
+  recordsBeforeUpdate = currentRecords,
   objectMetadataItems,
   objectPermissionsByObjectMetadataId,
   upsertRecordsInStore,
@@ -23,6 +24,7 @@ export const triggerUpdateRecordOptimisticEffectByBatch = ({
   objectMetadataItem: EnrichedObjectMetadataItem;
   currentRecords: RecordGqlNode[];
   updatedRecords: RecordGqlNode[];
+  recordsBeforeUpdate?: RecordGqlNode[];
   objectMetadataItems: EnrichedObjectMetadataItem[];
   objectPermissionsByObjectMetadataId: Record<string, ObjectRecordsPermissions>;
   upsertRecordsInStore: (props: { partialRecords: ObjectRecord[] }) => void;
@@ -50,7 +52,7 @@ export const triggerUpdateRecordOptimisticEffectByBatch = ({
     cache,
     objectNameSingular: objectMetadataItem.nameSingular,
     objectMetadataItems,
-    recordIds: updatedRecords.map(({ id }) => id),
+    recordsBeforeUpdate,
     optimisticId,
   });
 };

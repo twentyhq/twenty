@@ -1,6 +1,7 @@
 import { type ApolloCache, type StoreObject } from '@apollo/client';
 
 import { isCachedRelationCopyWithArguments } from '@/apollo/optimistic-effect/utils/isCachedRelationCopyWithArguments';
+import { replaceCachedRelationConnectionEdges } from '@/apollo/optimistic-effect/utils/replaceCachedRelationConnectionEdges';
 import { triggerUpdateRootQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRootQueriesOptimisticEffect';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getRecordFromCache } from '@/object-record/cache/utils/getRecordFromCache';
@@ -71,10 +72,10 @@ export const triggerDetachRelationOptimisticEffect = ({
             ({ node }) => readField('id', node) !== sourceRecordId,
           );
 
-          return {
-            ...targetRecordFieldValue,
+          return replaceCachedRelationConnectionEdges({
+            connection: targetRecordFieldValue,
             edges: nextEdges,
-          };
+          });
         }
 
         const isSingleReference = isReference(targetRecordFieldValue);

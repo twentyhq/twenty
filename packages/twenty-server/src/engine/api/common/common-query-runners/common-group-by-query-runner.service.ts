@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { GROUP_BY_MAX_RECORDS_FROM_RELATION } from 'twenty-shared/constants';
 import { type ObjectRecord } from 'twenty-shared/types';
 import { combineFilters, isDefined } from 'twenty-shared/utils';
 import { ObjectRecordFilter } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
@@ -32,10 +33,7 @@ import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/co
 import { formatResultWithGroupByDimensionValues } from 'src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util';
 import { ViewRecordQueryService } from 'src/engine/api/common/common-query-runners/view/services/view-record-query.service';
 import { GroupByWithRecordsService } from 'src/engine/api/common/common-query-runners/group-by/services/group-by-with-records.service';
-import {
-  RECORDS_PER_GROUP_LIMIT,
-  RELATIONS_PER_RECORD_LIMIT,
-} from 'src/engine/api/common/common-query-runners/group-by/services/group-by-with-records.constants';
+import { RECORDS_PER_GROUP_LIMIT } from 'src/engine/api/common/common-query-runners/group-by/services/group-by-with-records.constants';
 import { getGroupLimit } from 'src/engine/api/common/common-query-runners/group-by/utils/get-group-limit.util';
 import { ProcessAggregateHelper } from 'src/engine/api/common/utils/process-aggregate.helper';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -399,7 +397,7 @@ export class CommonGroupByQueryRunnerService extends CommonBaseQueryRunnerServic
           flatObjectMetadata,
           flatObjectMetadataMaps,
           flatFieldMetadataMaps,
-          recordLimitPerOneToManyRelation: RELATIONS_PER_RECORD_LIMIT,
+          recordLimitPerOneToManyRelation: GROUP_BY_MAX_RECORDS_FROM_RELATION,
         })
       : 0;
 
