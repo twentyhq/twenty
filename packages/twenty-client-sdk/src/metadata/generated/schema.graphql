@@ -3805,6 +3805,7 @@ enum MetadataEventAction {
 }
 
 type MetadataShareDTO {
+  accessLevel: RecordShareAccessLevel!
   id: ID!
   principalId: UUID!
   principalType: RecordSharePrincipalType!
@@ -4106,7 +4107,7 @@ type Mutation {
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
   setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
-  setMetadataShare(metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
+  setMetadataShare(accessLevel: RecordShareAccessLevel!, metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!

@@ -3,7 +3,10 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
-import { RecordSharePrincipalType } from 'twenty-shared/types';
+import {
+  RecordShareAccessLevel,
+  RecordSharePrincipalType,
+} from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -28,6 +31,7 @@ import {
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { GRANTABLE_METADATA_SHARE_ACCESS_LEVELS } from 'src/engine/permissions/internal/metadata-share/constants/grantable-metadata-share-access-levels.constant';
 
 type MetadataSharingArgs = {
   metadata: ShareableMetadataInput;
@@ -66,7 +70,10 @@ export class MetadataSharingService {
     metadata,
     authContext,
     principal,
-  }: MetadataShareArgs): Promise<MetadataSharingDTO> {
+    accessLevel,
+  }: MetadataShareArgs & {
+    accessLevel: RecordShareAccessLevel;
+  }): Promise<MetadataSharingDTO> {
     const workspaceId = authContext.workspace.id;
     const manageableMetadata = await this.findManageableMetadataOrThrow({
       metadata,
@@ -78,6 +85,14 @@ export class MetadataSharingService {
         `${metadata.metadataName} ${metadata.metadataId} is not private`,
         RecordShareExceptionCode.INVALID_SHARE_WITH,
         { userFriendlyMessage: msg`Only private items can be shared.` },
+      );
+    }
+
+    if (!GRANTABLE_METADATA_SHARE_ACCESS_LEVELS.includes(accessLevel)) {
+      throw new RecordShareException(
+        `Access level "${accessLevel}" must be one of ${GRANTABLE_METADATA_SHARE_ACCESS_LEVELS.join(', ')}`,
+        RecordShareExceptionCode.INVALID_SHARE_WITH,
+        { userFriendlyMessage: msg`Invalid access level.` },
       );
     }
 
@@ -97,6 +112,7 @@ export class MetadataSharingService {
         metadataName: metadata.metadataName,
         metadataId: metadata.metadataId,
         ...sharedWithIds,
+        accessLevel,
         applicationId: authContext.workspace.workspaceCustomApplicationId,
         createdByUserWorkspaceId: authContext.userWorkspaceId,
       },
@@ -299,7 +315,15 @@ export class MetadataSharingService {
         });
 
         return isDefined(principal)
-          ? [{ id: metadataShare.id, ...principal }]
+          ? [
+              {
+                id: metadataShare.id,
+                ...principal,
+                accessLevel:
+                  metadataShare.accessLevel ??
+                  RecordShareAccessLevel.READ_WRITE,
+              },
+            ]
           : [];
       }),
     };

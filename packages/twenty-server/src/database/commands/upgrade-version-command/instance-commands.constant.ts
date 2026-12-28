@@ -413,6 +413,7 @@ import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/dat
 import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798119740117-rename-role-can-access-all-inbox-channels';
 import { AddPermissionFlagPresentationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798190160643-add-permission-flag-presentation';
 import { AddTriggerTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798380788565-add-trigger-table';
+import { AddAccessLevelToMetadataShareFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798448287966-add-access-level-to-metadata-share';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -828,4 +829,5 @@ export const INSTANCE_COMMANDS = [
   RenameRoleCanAccessAllInboxChannelsFastInstanceCommand,
   AddPermissionFlagPresentationFastInstanceCommand,
   AddTriggerTableFastInstanceCommand,
+  AddAccessLevelToMetadataShareFastInstanceCommand,
 ];

@@ -1,3 +1,4 @@
+import { RecordShareAccessLevel } from 'twenty-shared/types';
 import {
   Check,
   Column,
@@ -12,6 +13,7 @@ import {
 } from 'typeorm';
 
 import { ADD_ROLE_TO_METADATA_SHARE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-role-to-metadata-share-upgrade-command-name.constant';
+import { ADD_ACCESS_LEVEL_TO_METADATA_SHARE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-access-level-to-metadata-share-upgrade-command-name.constant';
 import { CREATE_METADATA_SHARE_TABLE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/create-metadata-share-table-upgrade-command-name.constant';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
@@ -74,6 +76,13 @@ export class MetadataShareEntity extends WorkspaceRelatedEntity {
     foreignKeyConstraintName: 'FK_METADATA_SHARE_SHARED_WITH_ROLE_ID',
   })
   sharedWithRole: Relation<RoleEntity> | null;
+
+  // Unset on rows read before the upgrade that adds it
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_ACCESS_LEVEL_TO_METADATA_SHARE_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ type: 'varchar', default: RecordShareAccessLevel.READ_WRITE })
+  accessLevel?: RecordShareAccessLevel;
 
   @Index('IDX_METADATA_SHARE_APPLICATION_ID')
   @Column({ type: 'uuid' })

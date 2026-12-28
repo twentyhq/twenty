@@ -119,6 +119,7 @@ export const isUniversalFlatEntityVisibleToCaller = ({
         universalIdentifiersSharedWithCaller:
           findUniversalIdentifiersSharedWithCaller({
             metadataName: reference.metadataName,
+            operationType: 'read',
             authContext,
             metadataShareCacheDataMaps,
           }),

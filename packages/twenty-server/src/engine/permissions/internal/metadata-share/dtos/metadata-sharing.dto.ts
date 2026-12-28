@@ -28,6 +28,7 @@ export class MetadataShareDTO extends PickType(RecordSharingGrantDTO, [
   'id',
   'principalType',
   'principalId',
+  'accessLevel',
 ]) {}
 
 @ObjectType()

@@ -3,7 +3,7 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query } from '@nestjs/graphql';
 
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
@@ -54,11 +54,14 @@ export class MetadataSharingResolver {
   setMetadataShare(
     @Args('metadata') metadata: ShareableMetadataInput,
     @Args('principal') principal: RecordSharePrincipalInput,
+    @Args('accessLevel', { type: () => RecordShareAccessLevel })
+    accessLevel: RecordShareAccessLevel,
   ) {
     return runSharingRequest((authContext) =>
       this.metadataSharingService.setMetadataShare({
         metadata,
         principal,
+        accessLevel,
         authContext,
       }),
     );

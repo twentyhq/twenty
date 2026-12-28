@@ -2654,6 +2654,7 @@ export interface MetadataEvent {
 export type MetadataEventAction = 'CREATED' | 'DELETED' | 'UPDATED'
 
 export interface MetadataShareDTO {
+    accessLevel: RecordShareAccessLevel
     id: Scalars['ID']
     principalId: Scalars['UUID']
     principalType: RecordSharePrincipalType
@@ -8017,6 +8018,7 @@ export interface MetadataEventGenqlSelection{
 }
 
 export interface MetadataShareDTOGenqlSelection{
+    accessLevel?: boolean | number
     id?: boolean | number
     principalId?: boolean | number
     principalType?: boolean | number
@@ -8310,7 +8312,7 @@ export interface MutationGenqlSelection{
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
     setInboxAttentionPreferences?: (UserWorkspaceGenqlSelection & { __args: {input: SetInboxAttentionPreferencesInput} })
-    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, principal: RecordSharePrincipalInput} })
+    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, metadata: ShareableMetadataInput, principal: RecordSharePrincipalInput} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
     setRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     setResourceCreditSubscriptionPrice?: (BillingUpdateGenqlSelection & { __args: {priceId: Scalars['String']} })

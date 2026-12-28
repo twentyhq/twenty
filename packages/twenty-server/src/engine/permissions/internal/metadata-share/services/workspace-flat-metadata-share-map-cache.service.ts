@@ -2,6 +2,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatMetadataShareMaps } from 'src/engine/core-modules/metadata-share/types/flat-metadata-share-maps.type';
@@ -18,6 +19,7 @@ const FLAT_METADATA_SHARE_ROWS_REQUIREMENT = {
     'metadataId',
     'sharedWithUserWorkspaceId',
     'sharedWithRoleId',
+    'accessLevel',
   ],
   workflow: ['id', 'universalIdentifier'],
 } as const satisfies WorkspaceCacheRowsRequirement;
@@ -65,6 +67,8 @@ export class WorkspaceFlatMetadataShareMapCacheService extends WorkspaceCachePro
         metadataId: metadataShare.metadataId,
         sharedWithUserWorkspaceId: metadataShare.sharedWithUserWorkspaceId,
         sharedWithRoleId: metadataShare.sharedWithRoleId,
+        accessLevel:
+          metadataShare.accessLevel ?? RecordShareAccessLevel.READ_WRITE,
         metadataUniversalIdentifier,
       };
 

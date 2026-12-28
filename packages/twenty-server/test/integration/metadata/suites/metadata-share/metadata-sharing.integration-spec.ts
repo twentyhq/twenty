@@ -16,12 +16,17 @@ import { createOneRole } from 'test/integration/metadata/suites/role/utils/creat
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
-import { FeatureFlagKey, RecordSharePrincipalType } from 'twenty-shared/types';
+import {
+  FeatureFlagKey,
+  RecordShareAccessLevel,
+  RecordSharePrincipalType,
+} from 'twenty-shared/types';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const JONY_SHARE = {
   principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
   principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+  accessLevel: RecordShareAccessLevel.READ_WRITE,
 };
 
 const setMetadataSharingEnabled = (value: boolean) =>
@@ -122,6 +127,39 @@ describe('Metadata sharing', () => {
     expect(sharing.body.data.metadataSharing.shares).toEqual([JONY_SHARE]);
   });
 
+  it('lets the creator change the access level of a share', async () => {
+    const shareAs = (accessLevel: RecordShareAccessLevel) =>
+      shareWorkflowWithMember({
+        coreWorkflowId: privateWorkflowId,
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        accessLevel,
+      });
+
+    await shareAs(RecordShareAccessLevel.READ_WRITE);
+
+    const response = await shareAs(RecordShareAccessLevel.READ);
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.setMetadataShare.shares).toEqual([
+      { ...JONY_SHARE, accessLevel: RecordShareAccessLevel.READ },
+    ]);
+  });
+
+  it.each([RecordShareAccessLevel.NONE, RecordShareAccessLevel.FULL])(
+    'refuses to share with %s access',
+    async (accessLevel) => {
+      const response = await shareWorkflowWithMember({
+        coreWorkflowId: privateWorkflowId,
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        accessLevel,
+      });
+
+      expect(response.body.errors?.[0]?.extensions?.code).toBe(
+        'BAD_USER_INPUT',
+      );
+    },
+  );
+
   it('lets the creator remove a share', async () => {
     await shareWorkflowWithMember({
       coreWorkflowId: privateWorkflowId,
@@ -141,6 +179,7 @@ describe('Metadata sharing', () => {
     const roleShare = {
       principalType: RecordSharePrincipalType.ROLE,
       principalId: memberRoleId,
+      accessLevel: RecordShareAccessLevel.READ_WRITE,
     };
 
     await shareWorkflowWithMember({

@@ -9,6 +9,7 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { findFlatMetadataSharesForUserWorkspace } from 'src/engine/permissions/internal/metadata-share/utils/find-flat-metadata-shares-for-user-workspace.util';
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { type WorkspaceCacheOrDerivedCacheDataMap } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
+import { resolveRequiredRecordShareAccessLevels } from 'src/engine/permissions/internal/record-share/utils/resolve-required-record-share-access-levels.util';
 
 export type MetadataShareCacheDataMaps = Pick<
   WorkspaceCacheOrDerivedCacheDataMap,
@@ -23,6 +24,7 @@ export type MetadataShareCacheDataMaps = Pick<
 
 export const findUniversalIdentifiersSharedWithCaller = ({
   metadataName,
+  operationType,
   authContext,
   metadataShareCacheDataMaps: {
     featureFlagsMap,
@@ -31,6 +33,7 @@ export const findUniversalIdentifiersSharedWithCaller = ({
   },
 }: {
   metadataName: PrivatableMetadataName;
+  operationType: 'read' | 'update';
   authContext: WorkspaceAuthContext | undefined;
   metadataShareCacheDataMaps: MetadataShareCacheDataMaps;
 }): ReadonlySet<string> => {
@@ -43,6 +46,8 @@ export const findUniversalIdentifiersSharedWithCaller = ({
     return new Set();
   }
 
+  const accessLevels = resolveRequiredRecordShareAccessLevels(operationType);
+
   return new Set(
     findFlatMetadataSharesForUserWorkspace({
       userWorkspaceId: authContext.userWorkspaceId,
@@ -50,7 +55,9 @@ export const findUniversalIdentifiersSharedWithCaller = ({
       roleIdsByTarget,
     })
       .filter(
-        (flatMetadataShare) => flatMetadataShare.metadataName === metadataName,
+        (flatMetadataShare) =>
+          flatMetadataShare.metadataName === metadataName &&
+          accessLevels.includes(flatMetadataShare.accessLevel),
       )
       .map(({ metadataUniversalIdentifier }) => metadataUniversalIdentifier),
   );

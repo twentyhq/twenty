@@ -417,6 +417,26 @@ export class CoreWorkflowAccessService {
       coreWorkflows,
     });
 
+    const isEditableByCaller =
+      await this.metadataVisibilityService.buildIsEditableByCaller({
+        workspaceId,
+        metadataName: 'workflow',
+      });
+
+    const viewOnlyCoreWorkflow = coreWorkflows.find(
+      (coreWorkflow) => !isEditableByCaller(coreWorkflow),
+    );
+
+    if (isDefined(viewOnlyCoreWorkflow)) {
+      throw new WorkflowQueryValidationException(
+        `Core workflow '${viewOnlyCoreWorkflow.id}' is shared with the caller as view only`,
+        WorkflowQueryValidationExceptionCode.FORBIDDEN,
+        {
+          userFriendlyMessage: msg`You can view this workflow but not edit it`,
+        },
+      );
+    }
+
     await this.assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
       workspaceId,
       coreWorkflows,

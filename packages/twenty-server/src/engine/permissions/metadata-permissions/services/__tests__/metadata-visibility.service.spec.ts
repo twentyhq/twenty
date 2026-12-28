@@ -1,4 +1,4 @@
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
@@ -31,8 +31,10 @@ const buildMemberAuthContext = (userWorkspaceId: string) =>
 
 const buildService = ({
   isMetadataSharingEnabled,
+  accessLevel = RecordShareAccessLevel.READ_WRITE,
 }: {
   isMetadataSharingEnabled: boolean;
+  accessLevel?: RecordShareAccessLevel;
 }) => {
   const cacheData = {
     featureFlagsMap: {
@@ -47,6 +49,7 @@ const buildService = ({
           metadataUniversalIdentifier: PRIVATE_WORKFLOW.universalIdentifier,
           sharedWithUserWorkspaceId: RECIPIENT_USER_WORKSPACE_ID,
           sharedWithRoleId: null,
+          accessLevel,
         },
       },
       idsBySharedWithUserWorkspaceId: {
@@ -103,6 +106,32 @@ describe('MetadataVisibilityService', () => {
     expect(isWorkflowVisibleToCaller(PRIVATE_WORKFLOW)).toBe(true);
     expect(isViewVisibleToCaller(PRIVATE_WORKFLOW)).toBe(false);
   });
+
+  it.each([
+    { accessLevel: RecordShareAccessLevel.READ, isEditable: false },
+    { accessLevel: RecordShareAccessLevel.READ_WRITE, isEditable: true },
+  ])(
+    'shows a private item shared with $accessLevel access, editable: $isEditable',
+    async ({ accessLevel, isEditable }) => {
+      const service = buildService({
+        isMetadataSharingEnabled: true,
+        accessLevel,
+      });
+      const callerArgs = {
+        workspaceId: WORKSPACE_ID,
+        metadataName: 'workflow' as const,
+        authContext: buildMemberAuthContext(RECIPIENT_USER_WORKSPACE_ID),
+      };
+
+      const isVisibleToCaller =
+        await service.buildIsVisibleToCaller(callerArgs);
+      const isEditableByCaller =
+        await service.buildIsEditableByCaller(callerArgs);
+
+      expect(isVisibleToCaller(PRIVATE_WORKFLOW)).toBe(true);
+      expect(isEditableByCaller(PRIVATE_WORKFLOW)).toBe(isEditable);
+    },
+  );
 
   it('ignores shares while metadata sharing is disabled', async () => {
     const isVisibleToCaller = await buildService({

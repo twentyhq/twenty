@@ -4014,6 +4014,7 @@ export enum MetadataEventAction {
 
 export type MetadataShareDto = {
   __typename?: 'MetadataShareDTO';
+  accessLevel: RecordShareAccessLevel;
   id: Scalars['ID']['output'];
   principalId: Scalars['UUID']['output'];
   principalType: RecordSharePrincipalType;
@@ -5525,6 +5526,7 @@ export type MutationSetInboxAttentionPreferencesArgs = {
 
 
 export type MutationSetMetadataShareArgs = {
+  accessLevel: RecordShareAccessLevel;
   metadata: ShareableMetadataInput;
   principal: RecordSharePrincipalInput;
 };

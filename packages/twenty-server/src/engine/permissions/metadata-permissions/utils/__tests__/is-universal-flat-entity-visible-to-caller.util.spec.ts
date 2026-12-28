@@ -1,4 +1,4 @@
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
@@ -90,6 +90,7 @@ const buildMetadataShareCacheDataMaps = ({
         metadataUniversalIdentifier: PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
         sharedWithUserWorkspaceId,
         sharedWithRoleId,
+        accessLevel: RecordShareAccessLevel.READ,
       },
     },
     idsBySharedWithUserWorkspaceId: isDefined(sharedWithUserWorkspaceId)

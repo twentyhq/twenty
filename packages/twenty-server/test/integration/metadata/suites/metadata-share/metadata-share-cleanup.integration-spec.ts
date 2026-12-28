@@ -13,7 +13,11 @@ import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metada
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
-import { FeatureFlagKey, RecordSharePrincipalType } from 'twenty-shared/types';
+import {
+  FeatureFlagKey,
+  RecordShareAccessLevel,
+  RecordSharePrincipalType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -91,7 +95,11 @@ describe('Metadata share cleanup', () => {
       });
 
       expect(shareResponse.body.data.setMetadataShare.shares).toEqual([
-        { principalType: RecordSharePrincipalType.ROLE, principalId: roleId },
+        {
+          principalType: RecordSharePrincipalType.ROLE,
+          principalId: roleId,
+          accessLevel: RecordShareAccessLevel.READ_WRITE,
+        },
       ]);
 
       await deleteOneRole({

@@ -15,33 +15,22 @@ import {
 } from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
+type CallerAccessArgs = {
+  workspaceId: string;
+  metadataName: PrivatableMetadataName;
+  authContext?: WorkspaceAuthContext;
+};
+
 @Injectable()
 export class MetadataVisibilityService {
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
-  async buildIsVisibleToCaller({
-    workspaceId,
-    metadataName,
-    authContext = workspaceAuthContextStorage.getStore(),
-  }: {
-    workspaceId: string;
-    metadataName: PrivatableMetadataName;
-    authContext?: WorkspaceAuthContext;
-  }): Promise<IsVisibleToCaller> {
-    const universalIdentifiersSharedWithCaller =
-      findUniversalIdentifiersSharedWithCaller({
-        metadataName,
-        authContext,
-        metadataShareCacheDataMaps:
-          await this.findMetadataShareCacheDataMaps(workspaceId),
-      });
+  buildIsVisibleToCaller(args: CallerAccessArgs): Promise<IsVisibleToCaller> {
+    return this.buildIsAccessibleToCaller({ ...args, operationType: 'read' });
+  }
 
-    return (privatableEntity) =>
-      isPrivatableEntityVisibleToCaller({
-        privatableEntity,
-        authContext,
-        universalIdentifiersSharedWithCaller,
-      });
+  buildIsEditableByCaller(args: CallerAccessArgs): Promise<IsVisibleToCaller> {
+    return this.buildIsAccessibleToCaller({ ...args, operationType: 'update' });
   }
 
   async findVisibleFlatViewById(
@@ -58,6 +47,31 @@ export class MetadataVisibilityService {
         .filter(isVisibleToCaller)
         .map((flatView) => [flatView.id, flatView]),
     );
+  }
+
+  private async buildIsAccessibleToCaller({
+    workspaceId,
+    metadataName,
+    operationType,
+    authContext = workspaceAuthContextStorage.getStore(),
+  }: CallerAccessArgs & {
+    operationType: 'read' | 'update';
+  }): Promise<IsVisibleToCaller> {
+    const universalIdentifiersSharedWithCaller =
+      findUniversalIdentifiersSharedWithCaller({
+        metadataName,
+        operationType,
+        authContext,
+        metadataShareCacheDataMaps:
+          await this.findMetadataShareCacheDataMaps(workspaceId),
+      });
+
+    return (privatableEntity) =>
+      isPrivatableEntityVisibleToCaller({
+        privatableEntity,
+        authContext,
+        universalIdentifiersSharedWithCaller,
+      });
   }
 
   private async findMetadataShareCacheDataMaps(
