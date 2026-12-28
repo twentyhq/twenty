@@ -1,5 +1,5 @@
 // App grants Access tab POC QA helper, not meant to merge. Run from packages/twenty-server:
-//   npx tsx --tsconfig tsconfig.json test/integration/metadata/suites/application-grant-role/poc-qa/poc-qa.ts <install 1.0.0|install 2.0.0|read pets|token>
+//   npx tsx --tsconfig tsconfig.json test/integration/metadata/suites/application-grant-role/poc-qa/poc-qa.ts <install 1.0.0|install 2.0.0|uninstall|read pets|token>
 import path from 'node:path';
 
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
@@ -10,9 +10,10 @@ const SERVER_URL = process.env.SERVER_URL ?? 'http://localhost:3000';
 const FRONT_ORIGIN = process.env.FRONT_ORIGIN ?? 'http://localhost:3001';
 const ADMIN_EMAIL = 'tim@apple.dev';
 const APPLE_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
-const APPLICATION_UNIVERSAL_IDENTIFIER = '6a1f0c52-7d3e-4c1b-9a43-2b7d5e8f9c10';
+const APPLICATION_UNIVERSAL_IDENTIFIER =
+  process.env.POC_APP_UID ?? '6a1f0c52-7d3e-4c1b-9a43-2b7d5e8f9c10';
 const REQUESTED_ROLE_UNIVERSAL_IDENTIFIER =
-  '0c3b9e71-52d4-4f6a-8e2b-1a9c7d6e5f40';
+  process.env.POC_ROLE_UID ?? '0c3b9e71-52d4-4f6a-8e2b-1a9c7d6e5f40';
 
 const seeObject = (objectUniversalIdentifier: string) => ({
   objectUniversalIdentifier,
@@ -185,6 +186,21 @@ const install = async (version: string) => {
   console.log('install', JSON.stringify(installResponse));
 };
 
+const uninstall = async () =>
+  console.log(
+    'uninstall',
+    JSON.stringify(
+      await graphql({
+        endpoint: '/metadata',
+        token: await loginAsAdmin(),
+        query: `mutation($universalIdentifier: String!) {
+          uninstallApplication(universalIdentifier: $universalIdentifier)
+        }`,
+        variables: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
+      }),
+    ),
+  );
+
 const findApplicationId = async (): Promise<string> => {
   const response = await graphql({
     endpoint: '/metadata',
@@ -247,13 +263,15 @@ const run = async () => {
   switch (command) {
     case 'install':
       return install(argument);
+    case 'uninstall':
+      return uninstall();
     case 'read':
       return readAsApplication(argument);
     case 'token':
       return console.log(await mintApplicationToken());
     default:
       throw new Error(
-        'Usage: poc-qa.ts install <version> | read <objectPlural> | token',
+        'Usage: poc-qa.ts install <version> | uninstall | read <objectPlural> | token',
       );
   }
 };
