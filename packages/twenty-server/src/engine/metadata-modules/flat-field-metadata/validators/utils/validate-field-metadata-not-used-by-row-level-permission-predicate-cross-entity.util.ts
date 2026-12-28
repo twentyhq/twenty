@@ -89,11 +89,12 @@ export const validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntit
     >;
     orchestratorActionsReport: Pick<
       OrchestratorActionsReport,
-      | 'fieldMetadata'
-      | 'rowLevelPermissionPredicate'
-      | 'role'
-      | 'objectMetadata'
-    >;
+      'fieldMetadata'
+    > &
+      Record<
+        'rowLevelPermissionPredicate' | 'role' | 'objectMetadata',
+        { delete: { universalIdentifier: string }[] }
+      >;
   }): Pick<OrchestratorFailureReport, 'fieldMetadata'> => {
     const validationErrors: Pick<OrchestratorFailureReport, 'fieldMetadata'> = {
       fieldMetadata: [],

@@ -3,46 +3,31 @@
 import {
   type FieldMetadataFormulaEvaluation,
   FieldMetadataType,
-  RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
-import { type WorkspaceMigrationBuilderAdditionalCacheDataMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-builder-additional-cache-data-maps.type';
+import { getUniversalFlatRowLevelPermissionPredicateMock } from 'src/engine/metadata-modules/flat-row-level-permission-predicate/__mocks__/get-universal-flat-row-level-permission-predicate.mock';
 import { type UniversalFlatRowLevelPermissionPredicate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-row-level-permission-predicate.type';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { FlatRowLevelPermissionPredicateValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service';
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = 'application';
-const NOW = '2026-01-01T00:00:00.000Z';
 
 const buildPredicate = (
   overrides: Partial<UniversalFlatRowLevelPermissionPredicate> = {},
-): UniversalFlatRowLevelPermissionPredicate => ({
-  universalIdentifier: 'predicate',
-  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
-  objectMetadataUniversalIdentifier: 'opportunity',
-  roleUniversalIdentifier: 'role',
-  fieldMetadataUniversalIdentifier: 'isWon',
-  relationFieldMetadataUniversalIdentifier: null,
-  workspaceMemberFieldMetadataUniversalIdentifier: null,
-  workspaceMemberRelationFieldMetadataUniversalIdentifier: null,
-  workspaceMemberRelationFilterFieldMetadataUniversalIdentifier: null,
-  workspaceMemberRelationFilterValues: null,
-  rowLevelPermissionPredicateGroupUniversalIdentifier: null,
-  rowLevelPermissionRuleUniversalIdentifier: null,
-  operand: RowLevelPermissionPredicateOperand.IS,
-  value: 'true',
-  subFieldName: null,
-  workspaceMemberSubFieldName: null,
-  positionInRowLevelPermissionPredicateGroup: null,
-  createdAt: NOW,
-  updatedAt: NOW,
-  deletedAt: null,
-  ...overrides,
-});
+) =>
+  getUniversalFlatRowLevelPermissionPredicateMock({
+    universalIdentifier: 'predicate',
+    applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+    objectMetadataUniversalIdentifier: 'opportunity',
+    roleUniversalIdentifier: 'role',
+    fieldMetadataUniversalIdentifier: 'isWon',
+    value: 'true',
+    ...overrides,
+  });
 
 const buildValidationArgs = ({
   isMineEvaluation,
@@ -50,9 +35,9 @@ const buildValidationArgs = ({
 }: {
   isMineEvaluation: FieldMetadataFormulaEvaluation;
   existingPredicate?: UniversalFlatRowLevelPermissionPredicate;
-}): Omit<
+}): Pick<
   UniversalFlatEntityValidationArgs<'rowLevelPermissionPredicate'>,
-  'flatEntityToValidate'
+  'optimisticFlatEntityMapsAndRelatedFlatEntityMaps' | 'buildOptions'
 > => {
   const optimisticFlatEntityMapsAndRelatedFlatEntityMaps =
     createEmptyAllFlatEntityMaps();
@@ -78,11 +63,6 @@ const buildValidationArgs = ({
     };
 
   return {
-    additionalCacheDataMaps: {
-      featureFlagsMap:
-        {} as WorkspaceMigrationBuilderAdditionalCacheDataMaps['featureFlagsMap'],
-      billingEntitlements: {},
-    },
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       ...optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
       flatRowLevelPermissionPredicateMaps: {
@@ -90,8 +70,6 @@ const buildValidationArgs = ({
         byUniversalIdentifier: { predicate: existingPredicate },
       },
     },
-    remainingFlatEntityMapsToValidate: createEmptyFlatEntityMaps(),
-    workspaceId: 'workspace-id',
     buildOptions: {
       isSystemBuild: false,
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -174,7 +152,6 @@ describe('FlatRowLevelPermissionPredicateValidatorService', () => {
           }),
           universalIdentifier: 'predicate',
           flatEntityUpdate,
-          finalFlatEntityMaps: createEmptyFlatEntityMaps(),
         }),
       );
 

@@ -55,8 +55,13 @@ export class FlatRowLevelPermissionPredicateValidatorService {
     flatEntityToValidate: flatPredicateToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
     buildOptions,
-  }: UniversalFlatEntityValidationArgs<
-    typeof ALL_METADATA_NAME.rowLevelPermissionPredicate
+  }: Pick<
+    UniversalFlatEntityValidationArgs<
+      typeof ALL_METADATA_NAME.rowLevelPermissionPredicate
+    >,
+    | 'flatEntityToValidate'
+    | 'optimisticFlatEntityMapsAndRelatedFlatEntityMaps'
+    | 'buildOptions'
   >): FailedFlatEntityValidation<'rowLevelPermissionPredicate', 'create'> {
     const {
       flatRowLevelPermissionPredicateMaps: optimisticFlatPredicateMaps,
@@ -289,8 +294,14 @@ export class FlatRowLevelPermissionPredicateValidatorService {
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
     buildOptions,
-  }: FlatEntityUpdateValidationArgs<
-    typeof ALL_METADATA_NAME.rowLevelPermissionPredicate
+  }: Pick<
+    FlatEntityUpdateValidationArgs<
+      typeof ALL_METADATA_NAME.rowLevelPermissionPredicate
+    >,
+    | 'universalIdentifier'
+    | 'flatEntityUpdate'
+    | 'optimisticFlatEntityMapsAndRelatedFlatEntityMaps'
+    | 'buildOptions'
   >): FailedFlatEntityValidation<'rowLevelPermissionPredicate', 'update'> {
     const {
       flatRowLevelPermissionPredicateMaps: optimisticFlatPredicateMaps,
