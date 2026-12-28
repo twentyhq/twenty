@@ -1,4 +1,5 @@
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { getRecordFilterRelationDependencies } from '@/object-record/record-filter/utils/getRecordFilterRelationDependencies';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -112,6 +113,26 @@ describe('getRecordFilterRelationDependencies', () => {
       }).subscriptions,
     ).toEqual([]);
   });
+
+  it.each([
+    { filter: { targetCompanyId: { eq: company.id } }, canBeEvaluated: true },
+    {
+      filter: { targetCompany: { name: { eq: 'Acme' } } },
+      canBeEvaluated: false,
+    },
+    { filter: { deletedField: { eq: 'Acme' } }, canBeEvaluated: false },
+  ])(
+    'returns the fields of $filter only if the cache can evaluate it',
+    ({ filter, canBeEvaluated }) => {
+      const { gqlFieldsNeededByFilter } = getRecordFilterRelationDependencies({
+        filter,
+        objectMetadataItem: getMockObjectMetadataItemOrThrow('noteTarget'),
+        objectMetadataItemsByIdMap,
+      });
+
+      expect(isDefined(gqlFieldsNeededByFilter)).toBe(canBeEvaluated);
+    },
+  );
 
   it('tracks the join column on the source of a many-to-one relation', () => {
     const { sourceFields, subscriptions, gqlFieldsNeededByFilter } =

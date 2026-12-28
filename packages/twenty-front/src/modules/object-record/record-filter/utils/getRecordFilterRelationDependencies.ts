@@ -13,17 +13,38 @@ import {
 } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { getRelationIdFieldNames } from '@/object-metadata/utils/getRelationIdFieldNames';
 import { isOneToManyRelationField } from '@/object-metadata/utils/isOneToManyRelationField';
+import { getFieldMetadataFromGqlField } from '@/object-record/cache/utils/getFieldMetadataFromGqlField';
 import { getRecordGqlOperationFilterFieldEntries } from '@/object-record/record-filter/utils/getRecordGqlOperationFilterFieldEntries';
 import { getRelationSubscriptionFilter } from '@/object-record/record-filter/utils/getRelationSubscriptionFilter';
 import { isNestedRelationFilter } from '@/object-record/record-filter/utils/isNestedRelationFilter';
 
-const isFieldUnsupportedByCacheEvaluation = (
-  field: FieldMetadataItem | undefined,
-) =>
-  field?.type === FieldMetadataType.MORPH_RELATION ||
-  field?.type === FieldMetadataType.TS_VECTOR;
+const canEvaluateFieldFromCache = ({
+  objectMetadataItem,
+  gqlFieldName,
+}: {
+  objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
+  gqlFieldName: string;
+}) => {
+  const fieldMetadataItem = getFieldMetadataFromGqlField({
+    objectMetadataItem,
+    gqlField: gqlFieldName,
+  });
+
+  if (!isDefined(fieldMetadataItem)) {
+    return false;
+  }
+
+  const isJoinColumn =
+    getRelationIdFieldNames(fieldMetadataItem).includes(gqlFieldName);
+
+  return (
+    isJoinColumn ||
+    (fieldMetadataItem.type !== FieldMetadataType.MORPH_RELATION &&
+      fieldMetadataItem.type !== FieldMetadataType.TS_VECTOR)
+  );
+};
 
 const getFieldReferencesFromFilterEntries = (
   entries: ReturnType<typeof getRecordGqlOperationFilterFieldEntries>,
@@ -74,7 +95,7 @@ export const getRecordFilterRelationDependencies = ({
     const field = objectMetadataItem.fields.find((item) => item.name === name);
 
     if (
-      isFieldUnsupportedByCacheEvaluation(field) ||
+      !canEvaluateFieldFromCache({ objectMetadataItem, gqlFieldName: name }) ||
       (isDefined(field) &&
         isOneToManyRelationField(field) &&
         !isNestedRelationFilter(value))
@@ -162,7 +183,10 @@ export const getRecordFilterRelationDependencies = ({
 
       if (
         relatedFieldMetadataItem?.type === FieldMetadataType.RELATION ||
-        isFieldUnsupportedByCacheEvaluation(relatedFieldMetadataItem)
+        !canEvaluateFieldFromCache({
+          objectMetadataItem: target,
+          gqlFieldName: fieldName,
+        })
       ) {
         canEvaluateFilterFromCache = false;
         continue;
