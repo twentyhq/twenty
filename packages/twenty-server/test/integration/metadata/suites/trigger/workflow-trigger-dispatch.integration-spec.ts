@@ -106,24 +106,27 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
 
   const createWorkflowOnStatusContainingOpen = () =>
     createActiveWorkflow(
-      buildTrigger({ type: 'DATABASE_EVENT', settings: {
-        eventName: `${objectNameSingular}.updated`,
-        filter: {
-          stepFilterGroups: [
-            { id: STEP_FILTER_GROUP_ID, logicalOperator: 'AND' },
-          ],
-          stepFilters: [
-            {
-              id: uuidv4(),
-              stepFilterGroupId: STEP_FILTER_GROUP_ID,
-              type: 'TEXT',
-              operand: 'CONTAINS',
-              value: 'open',
-              stepOutputKey: '{{trigger.properties.after.status}}',
-            },
-          ],
+      buildTrigger({
+        type: 'DATABASE_EVENT',
+        settings: {
+          eventName: `${objectNameSingular}.updated`,
+          filter: {
+            stepFilterGroups: [
+              { id: STEP_FILTER_GROUP_ID, logicalOperator: 'AND' },
+            ],
+            stepFilters: [
+              {
+                id: uuidv4(),
+                stepFilterGroupId: STEP_FILTER_GROUP_ID,
+                type: 'TEXT',
+                operand: 'CONTAINS',
+                value: 'open',
+                stepOutputKey: '{{trigger.properties.after.status}}',
+              },
+            ],
+          },
         },
-      } }),
+      }),
     );
 
   const updateRecord = async (data: object) => {
@@ -406,7 +409,10 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
   describe('cron', () => {
     it('is enqueued by the job of its workspace when the tick fires', async () => {
       const { coreWorkflowId } = await createActiveWorkflow(
-        buildTrigger({ type: 'CRON', settings: { type: 'CUSTOM', pattern: '* * * * *' } }),
+        buildTrigger({
+          type: 'CRON',
+          settings: { type: 'CUSTOM', pattern: '* * * * *' },
+        }),
       );
 
       expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([
