@@ -251,10 +251,10 @@ When you scaffold a new app, the CLI creates a starter role file at `src/default
 ## Installed applications of the workspace Custom application
 
 <Warning>
-  `defineInstalledApplication()` is in **alpha** and prone to breaking changes: its fields, the files pull writes and what `plan` and `apply` do with them can change in any release. It only works in workspaces where a server administrator has turned on the `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED` feature flag. Without it, pull writes no file and the server refuses a declared application.
+  `defineInstalledApplication()` is in **alpha** and prone to breaking changes: its fields, the files pull writes and what `plan` and `apply` do with them can change in any release. It only works in workspaces where a server administrator has turned on the `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED` feature flag. Without it, pull writes no file, the server refuses a declared application, and `--prune` uninstalls nothing.
 </Warning>
 
-The workspace Custom application, the project `twenty app pull` creates for a workspace, can list the other applications installed in that workspace. Each one has its own file:
+The project of the workspace Custom application, which `twenty app pull` creates for a workspace, can also declare the other applications installed in that workspace. These files describe the workspace, not the application: they are not part of the application manifest, and the CLI compares them with the workspace as a separate step of `plan`, `apply` and `dev`. Each application has its own file:
 
 ```ts src/installed-applications/last-contact.installed-application.ts
 import { defineInstalledApplication } from 'twenty-sdk/define';
@@ -270,20 +270,24 @@ export default defineInstalledApplication({
 |-------|-------------|
 | `universalIdentifier` | The installed application's `universalIdentifier`. Required |
 | `name` | Optional label. Pull uses it to name the file; it is never compared with the workspace |
-| `version` | Optional exact version, such as `1.2.0`. Ranges like `^1.2.0` are refused. Leave it out to only check that the application is installed |
+| `version` | Optional. An exact version such as `1.2.0`, or `'auto-upgrade'`. Ranges like `^1.2.0` are refused |
 
-`twenty app pull` writes these files for you. It leaves out Twenty's standard application and OAuth clients, such as the Twenty CLI or a connected MCP client.
+`version` also decides the application's **Auto-upgrade** setting:
 
-`plan`, `apply` and `dev` compare the files with the workspace and stop with `INSTALLED_APPLICATIONS_MISMATCH` when a declared application is missing or installed at another version. They do not install, upgrade or uninstall applications. An installed application that has no file is left alone.
+| `version` | Installed version | Auto-upgrade |
+|-----------|-------------------|--------------|
+| `'1.2.0'` | Exactly this version | Off |
+| `'auto-upgrade'` | The latest available version when you apply, then every new one the application publishes | On |
+| Left out | Any version; the latest one when the application is missing | Left as it is |
 
-To resolve a mismatch:
+`twenty app pull` writes these files for you: `'auto-upgrade'` when the setting is on, the exact version when it is off. It leaves out Twenty's standard application and OAuth clients, such as the Twenty CLI or a connected MCP client.
 
-- run `twenty app pull` when the workspace is right, for example after an application upgraded itself;
-- install or upgrade the application when the files are right;
-- delete the file of an application you no longer use, if pull kept it.
+`twenty app plan` lists the applications to install and to upgrade, with the capabilities they request, and the auto-upgrade settings to change. `twenty app apply` makes these changes on the server before it syncs your metadata, which approves those capabilities. `twenty app dev` does not make them: it warns when the installed applications do not match your files. An installed application that has no file is left alone unless you pass `--prune`, which uninstalls it with its data after the sync. A project without any of these files declares no application, so `--prune` then uninstalls every application the plan lists. See [Sync and recovery](/developers/extend/apps/operations/sync-and-recovery).
+
+These commands stop with `INSTALLED_APPLICATIONS_MISMATCH`, before changing anything, when a declared application cannot reach the declared version: it is not registered on the server, it is a development application or an OAuth client, its package does not have that version, or a newer version is installed. Run `twenty app pull` when the workspace is right, for example after someone upgraded the application in the settings, or correct the file.
 
 <Note>
-Only the workspace Custom application can use `defineInstalledApplication()`. The server refuses any other application that declares one, when it syncs and when it is installed.
+Only the project of the workspace Custom application can use `defineInstalledApplication()`. `twenty app plan`, `apply`, `dev` and `publish` refuse any other project that contains such a file.
 </Note>
 
 ## Marketplace metadata

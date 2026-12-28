@@ -716,6 +716,38 @@ redacted from all plan actions regardless of their `isSecret` setting.
 A plan exceeding 10,000 actions or the transport's 16 MiB response limit fails
 instead of displaying an incomplete plan.
 
+### Installed applications in a plan
+
+This feature is in alpha, behind the
+`IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED` feature flag of the workspace.
+
+The `defineInstalledApplication` files of the workspace custom application
+declare the applications installed in the workspace. They are not part of the
+manifest: `app build` returns them as `installedApplications`, next to
+`manifest`, and the server compares them with the workspace separately. The plan
+lists the applications to install and to upgrade, with the capabilities and
+iframe media permissions they request. Applications without a file are listed as
+uninstalled only with `--prune`; without any file, that is all of them.
+
+Plan, apply, dev and publish refuse any other application whose project contains
+such a file.
+
+An exact `version` pins the application and turns its auto-upgrade setting off.
+`'auto-upgrade'` moves it to the latest version and turns the setting on. Without
+a `version`, any installed version is accepted and the setting is left alone. A
+setting to change has its own line, even when the version stays the same.
+
+JSON returns them as `applicationChanges`, whose `type` is `INSTALL`, `UPGRADE`,
+`UNINSTALL`, `ENABLE_AUTO_UPGRADE` or `DISABLE_AUTO_UPGRADE`. An application that cannot reach the
+declared version (not registered on the server, a development application or an
+OAuth client, a version its package does not have, a downgrade) fails the plan.
+So does an application to uninstall that the manifest still uses.
+
+Metadata that uses a missing application cannot be planned before that
+application is installed. The plan then succeeds with the application changes
+only: `actions` and `summary` are `null`, and `metadataPlanError` holds the
+server's answer.
+
 ## Apply an app
 
 ```bash
@@ -728,9 +760,15 @@ twenty app apply --prune
 `app apply` builds the app once with the CLI pipeline and keeps that build's
 snapshot until it finishes, so the files it uploads are the ones it built. It
 then asks the workspace for a fresh plan, shows it, and applies it: it installs
-the development app if needed, uploads the snapshot files, synchronizes the
-manifest, and regenerates the app's typed API client. It needs the server's
-`APPLICATIONS` and `UPLOAD_FILE` permissions.
+the development app if needed, uploads the snapshot files, starts a job that
+applies the manifest on the server, follows it until it ends, and regenerates
+the app's typed API client. It needs the server's `APPLICATIONS` and
+`UPLOAD_FILE` permissions.
+
+The job runs on the server, so it goes on when the CLI is interrupted or stops
+waiting for it after 30 minutes (`TIMEOUT`). Run `app plan` to see what is left.
+Only one job at a time can apply an app: starting another one fails. On an older
+server without this job, the CLI synchronizes the manifest directly.
 
 ### Register a new app
 
@@ -752,6 +790,31 @@ Object and field deletions permanently delete stored data, so they need `--yes`
 or a yes at the prompt. Otherwise the command stops with `CONFIRMATION_REQUIRED`
 (exit 2) before changing anything. `--yes` never changes which entities are
 deleted.
+
+### Install, upgrade and uninstall applications
+
+For the workspace custom application, the job first installs and upgrades the
+applications declared with `defineInstalledApplication`, one at a time, and
+changes their auto-upgrade setting where it differs, then synchronizes the
+metadata. Applying approves the capabilities the plan shows for them.
+
+With `--prune`, applications without a file are uninstalled after the sync, with
+all their data. They are covered by the same `--yes` or prompt as object and
+field deletions.
+
+The job computes the changes again when it runs. When it finds an uninstall, or
+an object or field deletion, that was not approved, it stops there. The CLI then
+asks to approve it and starts another job, which only does what is left. This is
+also how the deletions of metadata that could not be planned before the installs
+are approved.
+
+`app dev` does not install, upgrade or uninstall applications. It warns with
+`APPLICATION_CHANGES_NOT_APPLIED` when some do not match their file.
+
+A failure stops the job with `APPLY_FAILED` and names the application. Applications already
+installed stay installed and are listed in `error.details.applicationChanges`;
+running `app apply` again continues from there. JSON lists what was done in
+`applicationChanges`.
 
 ### Upload the built files
 
@@ -803,7 +866,8 @@ two apps that share one client package at the same time.
 
 A failed apply reports `details.phase`, `details.completedPhases` and
 `details.outcome`: `not-started` when the failing step changed nothing,
-`partial` when some files were uploaded, `unknown` when a request was sent but
+`partial` when some files were uploaded or some applications were installed,
+upgraded or left to uninstall, `unknown` when a request was sent but
 its effect is not known, such as a failed or interrupted sync, and `applied`
 when the sync succeeded but baseline recording was cancelled or client
 generation failed.
@@ -990,7 +1054,7 @@ dependencies automatically.
 | ----------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Supported metadata and translations | App definitions and locale catalogs                                    | Unsupported metadata is reported, not regenerated                                                 |
 | Workflows                           | `defineWorkflow` files in `src/workflows`                              | Unsupported steps or references leave the local file intact                                       |
-| Installed applications              | `defineInstalledApplication` files in `src/installed-applications`     | Alpha, behind a feature flag. Workspace custom application only; omits the standard application and OAuth clients |
+| Installed applications              | `defineInstalledApplication` files in `src/installed-applications`     | Alpha, behind a feature flag. Workspace custom application only; omits the standard application and OAuth clients. `version` is `'auto-upgrade'` when that setting is on |
 | Skills and agents                   | `defineSkill` and `defineAgent` files in `src/skills` and `src/agents` | Definitions the server cannot reproduce become coverage gaps                                      |
 | Front component source              | Original TSX, preserving identifiers and supported widget references   | Inventoried local imports, configs and assets are restored; missing source becomes a coverage gap |
 | Logic function source               | Original definitions, handlers and inventoried local imports           | Requires a source inventory from the current CLI; missing or stale sources become coverage gaps   |

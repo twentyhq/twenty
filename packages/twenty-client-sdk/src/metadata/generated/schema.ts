@@ -443,6 +443,8 @@ export interface Application {
     __typename: 'Application'
 }
 
+export type ApplicationApplyStep = 'APPLICATION_INSTALLS' | 'APPLICATION_UNINSTALLS' | 'METADATA_SYNC'
+
 export interface ApplicationAuthorization {
     applicationId: Scalars['UUID']
     applicationLogoUrl?: Scalars['String']
@@ -592,6 +594,8 @@ export interface ApplicationExport {
     application: ApplicationExportApplication
     coverage: ApplicationExportCoverageEntry[]
     files: ApplicationExportFile[]
+    /** Null unless the workspace manages its installed applications as code. */
+    installedApplications?: InstalledApplicationDeclaration[]
     manifest: Scalars['JSON']
     __typename: 'ApplicationExport'
 }
@@ -900,6 +904,28 @@ export interface ApplicationVariable {
 }
 
 export type ApplicationVariableScope = 'USER' | 'WORKSPACE'
+
+export interface ApplyApplicationJobStatus {
+    /** Null until the metadata of the application is synced. */
+    appliedActions?: Scalars['JSON']
+    appliedApplicationChanges: InstalledApplicationChange[]
+    attemptsMade: Scalars['Int']
+    currentApplicationChange?: InstalledApplicationChange
+    enqueuedAt: Scalars['Float']
+    failedReason?: Scalars['String']
+    finishedAt?: Scalars['Float']
+    jobId: Scalars['String']
+    progress?: Scalars['Int']
+    scheduledAt: Scalars['Float']
+    startedAt?: Scalars['Float']
+    state: JobState
+    step?: ApplicationApplyStep
+    /** Object and field deletions the job stopped at because the request did not approve them. */
+    unapprovedActions: Scalars['JSON']
+    /** Uninstalls the job stopped at because the request did not approve them. */
+    unapprovedUninstalls: InstalledApplicationChange[]
+    __typename: 'ApplyApplicationJobStatus'
+}
 
 export interface ApprovedAccessDomain {
     createdAt: Scalars['DateTime']
@@ -2264,6 +2290,26 @@ export interface InitiateTwoFactorAuthenticationProvisioning {
     __typename: 'InitiateTwoFactorAuthenticationProvisioning'
 }
 
+export interface InstalledApplicationChange {
+    currentVersion?: Scalars['String']
+    name: Scalars['String']
+    requestedCapabilities: Scalars['String'][]
+    requestedIframeMediaPermissions: IframeMediaPermission[]
+    targetVersion?: Scalars['String']
+    type: InstalledApplicationChangeType
+    universalIdentifier: Scalars['String']
+    __typename: 'InstalledApplicationChange'
+}
+
+export type InstalledApplicationChangeType = 'DISABLE_AUTO_UPGRADE' | 'ENABLE_AUTO_UPGRADE' | 'INSTALL' | 'UNINSTALL' | 'UPGRADE'
+
+export interface InstalledApplicationDeclaration {
+    name?: Scalars['String']
+    universalIdentifier: Scalars['String']
+    version?: Scalars['String']
+    __typename: 'InstalledApplicationDeclaration'
+}
+
 export interface InvalidatePassword {
     /** Boolean that confirms query was dispatched */
     success: Scalars['Boolean']
@@ -2970,6 +3016,7 @@ export interface Mutation {
     trackAnalytics: Analytics
     transferApplicationRegistrationOwnership: ApplicationRegistration
     triggerAddPeopleToMessageListJob: TriggerAddPeopleToMessageListJobResult
+    triggerApplyApplication: TriggerApplyApplicationResult
     triggerInstallApplication: TriggerInstallApplicationResult
     /** @deprecated Use triggerInstallApplication instead */
     triggerInstallApplicationJob: TriggerInstallApplicationJobResult
@@ -3634,8 +3681,10 @@ export interface Query {
     findApplicationRegistrationMonitoring: ApplicationMonitoring
     findApplicationRegistrationStats: ApplicationRegistrationStats
     findApplicationRegistrationVariables: ApplicationRegistrationVariable[]
+    findApplyApplicationJobStatus?: ApplyApplicationJobStatus
     findClaimableApplicationRegistration?: ClaimableApplicationRegistration
     findInstallApplicationJobStatus?: JobStatus
+    findInstalledApplicationChanges: InstalledApplicationChange[]
     findManyAgents: Agent[]
     findManyApplicationRegistrations: ApplicationRegistration[]
     findManyApplications: Application[]
@@ -4288,6 +4337,11 @@ export interface TransientToken {
 export interface TriggerAddPeopleToMessageListJobResult {
     jobId: Scalars['String']
     __typename: 'TriggerAddPeopleToMessageListJobResult'
+}
+
+export interface TriggerApplyApplicationResult {
+    jobId: Scalars['String']
+    __typename: 'TriggerApplyApplicationResult'
 }
 
 export interface TriggerInstallApplicationJobResult {
@@ -5649,6 +5703,8 @@ export interface ApplicationExportGenqlSelection{
     application?: ApplicationExportApplicationGenqlSelection
     coverage?: ApplicationExportCoverageEntryGenqlSelection
     files?: ApplicationExportFileGenqlSelection
+    /** Null unless the workspace manages its installed applications as code. */
+    installedApplications?: InstalledApplicationDeclarationGenqlSelection
     manifest?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -5979,6 +6035,29 @@ export interface ApplicationVariableGenqlSelection{
     scope?: boolean | number
     type?: boolean | number
     value?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplyApplicationJobStatusGenqlSelection{
+    /** Null until the metadata of the application is synced. */
+    appliedActions?: boolean | number
+    appliedApplicationChanges?: InstalledApplicationChangeGenqlSelection
+    attemptsMade?: boolean | number
+    currentApplicationChange?: InstalledApplicationChangeGenqlSelection
+    enqueuedAt?: boolean | number
+    failedReason?: boolean | number
+    finishedAt?: boolean | number
+    jobId?: boolean | number
+    progress?: boolean | number
+    scheduledAt?: boolean | number
+    startedAt?: boolean | number
+    state?: boolean | number
+    step?: boolean | number
+    /** Object and field deletions the job stopped at because the request did not approve them. */
+    unapprovedActions?: boolean | number
+    /** Uninstalls the job stopped at because the request did not approve them. */
+    unapprovedUninstalls?: InstalledApplicationChangeGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -6839,6 +6918,8 @@ first?: (Scalars['Int'] | null),
 /** Paginate last */
 last?: (Scalars['Int'] | null)}
 
+export interface DeclaredInstalledApplicationInput {universalIdentifier: Scalars['String'],version?: (Scalars['String'] | null)}
+
 export interface DeleteApplicationRegistrationBillingPriceInput {applicationRegistrationId: Scalars['String'],universalIdentifier: Scalars['String']}
 
 export interface DeleteApprovedAccessDomainInput {id: Scalars['UUID']}
@@ -7618,6 +7699,26 @@ export interface InitiateTwoFactorAuthenticationProvisioningGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface InstalledApplicationChangeGenqlSelection{
+    currentVersion?: boolean | number
+    name?: boolean | number
+    requestedCapabilities?: boolean | number
+    requestedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
+    targetVersion?: boolean | number
+    type?: boolean | number
+    universalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InstalledApplicationDeclarationGenqlSelection{
+    name?: boolean | number
+    universalIdentifier?: boolean | number
+    version?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface InvalidatePasswordGenqlSelection{
     /** Boolean that confirms query was dispatched */
     success?: boolean | number
@@ -8337,6 +8438,11 @@ export interface MutationGenqlSelection{
     trackAnalytics?: (AnalyticsGenqlSelection & { __args: {event?: (Scalars['String'] | null), name?: (Scalars['String'] | null), properties?: (Scalars['JSON'] | null), type: AnalyticsType} })
     transferApplicationRegistrationOwnership?: (ApplicationRegistrationGenqlSelection & { __args: {applicationRegistrationId: Scalars['String'], targetWorkspaceSubdomain: Scalars['String']} })
     triggerAddPeopleToMessageListJob?: (TriggerAddPeopleToMessageListJobResultGenqlSelection & { __args: {input: TriggerAddPeopleToMessageListJobInput} })
+    triggerApplyApplication?: (TriggerApplyApplicationResultGenqlSelection & { __args: {
+    /** Universal identifiers of the applications to uninstall and of the objects and fields to delete. The job stops before any other deletion. */
+    approvedDeletionUniversalIdentifiers: Scalars['String'][], inferDeletionFromMissingEntities?: (Scalars['Boolean'] | null), 
+    /** Without it the installed applications are left alone, even when deletions are inferred. */
+    installedApplications?: (DeclaredInstalledApplicationInput[] | null), manifest: Scalars['JSON']} })
     triggerInstallApplication?: (TriggerInstallApplicationResultGenqlSelection & { __args: {input: TriggerInstallApplicationInput} })
     /** @deprecated Use triggerInstallApplication instead */
     triggerInstallApplicationJob?: (TriggerInstallApplicationJobResultGenqlSelection & { __args: {input: TriggerInstallApplicationJobInput} })
@@ -9054,8 +9160,12 @@ export interface QueryGenqlSelection{
     findApplicationRegistrationMonitoring?: (ApplicationMonitoringGenqlSelection & { __args: {id: Scalars['String'], periodEnd?: (Scalars['DateTime'] | null), periodStart?: (Scalars['DateTime'] | null)} })
     findApplicationRegistrationStats?: (ApplicationRegistrationStatsGenqlSelection & { __args: {id: Scalars['String'], periodEnd?: (Scalars['DateTime'] | null), periodStart?: (Scalars['DateTime'] | null)} })
     findApplicationRegistrationVariables?: (ApplicationRegistrationVariableGenqlSelection & { __args: {applicationRegistrationId: Scalars['String']} })
+    findApplyApplicationJobStatus?: (ApplyApplicationJobStatusGenqlSelection & { __args: {jobId: Scalars['String'], universalIdentifier: Scalars['String']} })
     findClaimableApplicationRegistration?: (ClaimableApplicationRegistrationGenqlSelection & { __args?: {sourcePackage?: (Scalars['String'] | null), universalIdentifier?: (Scalars['String'] | null)} })
     findInstallApplicationJobStatus?: (JobStatusGenqlSelection & { __args: {jobId?: (Scalars['String'] | null), universalIdentifier: Scalars['String']} })
+    findInstalledApplicationChanges?: (InstalledApplicationChangeGenqlSelection & { __args: {inferDeletionFromMissingEntities?: (Scalars['Boolean'] | null), installedApplications: DeclaredInstalledApplicationInput[], 
+    /** Refuses to uninstall an application that this manifest still uses. */
+    manifest?: (Scalars['JSON'] | null), universalIdentifier: Scalars['String']} })
     findManyAgents?: AgentGenqlSelection
     findManyApplicationRegistrations?: ApplicationRegistrationGenqlSelection
     findManyApplications?: ApplicationGenqlSelection
@@ -9798,6 +9908,12 @@ export interface TransientTokenGenqlSelection{
 export interface TriggerAddPeopleToMessageListJobInput {messageListId: Scalars['UUID'],personFilter: Scalars['JSON']}
 
 export interface TriggerAddPeopleToMessageListJobResultGenqlSelection{
+    jobId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface TriggerApplyApplicationResultGenqlSelection{
     jobId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -11455,6 +11571,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ApplyApplicationJobStatus_possibleTypes: string[] = ['ApplyApplicationJobStatus']
+    export const isApplyApplicationJobStatus = (obj?: { __typename?: any } | null): obj is ApplyApplicationJobStatus => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplyApplicationJobStatus"')
+      return ApplyApplicationJobStatus_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ApprovedAccessDomain_possibleTypes: string[] = ['ApprovedAccessDomain']
     export const isApprovedAccessDomain = (obj?: { __typename?: any } | null): obj is ApprovedAccessDomain => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApprovedAccessDomain"')
@@ -12567,6 +12691,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const InstalledApplicationChange_possibleTypes: string[] = ['InstalledApplicationChange']
+    export const isInstalledApplicationChange = (obj?: { __typename?: any } | null): obj is InstalledApplicationChange => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInstalledApplicationChange"')
+      return InstalledApplicationChange_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InstalledApplicationDeclaration_possibleTypes: string[] = ['InstalledApplicationDeclaration']
+    export const isInstalledApplicationDeclaration = (obj?: { __typename?: any } | null): obj is InstalledApplicationDeclaration => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInstalledApplicationDeclaration"')
+      return InstalledApplicationDeclaration_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const InvalidatePassword_possibleTypes: string[] = ['InvalidatePassword']
     export const isInvalidatePassword = (obj?: { __typename?: any } | null): obj is InvalidatePassword => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isInvalidatePassword"')
@@ -13647,6 +13787,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const TriggerApplyApplicationResult_possibleTypes: string[] = ['TriggerApplyApplicationResult']
+    export const isTriggerApplyApplicationResult = (obj?: { __typename?: any } | null): obj is TriggerApplyApplicationResult => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isTriggerApplyApplicationResult"')
+      return TriggerApplyApplicationResult_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const TriggerInstallApplicationJobResult_possibleTypes: string[] = ['TriggerInstallApplicationJobResult']
     export const isTriggerInstallApplicationJobResult = (obj?: { __typename?: any } | null): obj is TriggerInstallApplicationJobResult => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isTriggerInstallApplicationJobResult"')
@@ -14285,6 +14433,12 @@ export const enumAppKeyValueScope = {
    WORKSPACE: 'WORKSPACE' as const
 }
 
+export const enumApplicationApplyStep = {
+   APPLICATION_INSTALLS: 'APPLICATION_INSTALLS' as const,
+   APPLICATION_UNINSTALLS: 'APPLICATION_UNINSTALLS' as const,
+   METADATA_SYNC: 'METADATA_SYNC' as const
+}
+
 export const enumApplicationBillingOperationAmountStatus = {
    DECLARED: 'DECLARED' as const,
    PENDING: 'PENDING' as const,
@@ -14727,6 +14881,14 @@ export const enumInboxPreferenceKey = {
 export const enumIndexType = {
    BTREE: 'BTREE' as const,
    GIN: 'GIN' as const
+}
+
+export const enumInstalledApplicationChangeType = {
+   DISABLE_AUTO_UPGRADE: 'DISABLE_AUTO_UPGRADE' as const,
+   ENABLE_AUTO_UPGRADE: 'ENABLE_AUTO_UPGRADE' as const,
+   INSTALL: 'INSTALL' as const,
+   UNINSTALL: 'UNINSTALL' as const,
+   UPGRADE: 'UPGRADE' as const
 }
 
 export const enumJobState = {

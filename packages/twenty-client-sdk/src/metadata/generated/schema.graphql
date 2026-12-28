@@ -574,6 +574,12 @@ type Application {
   yarnLockFileId: UUID
 }
 
+enum ApplicationApplyStep {
+  APPLICATION_INSTALLS
+  APPLICATION_UNINSTALLS
+  METADATA_SYNC
+}
+
 type ApplicationAuthorization {
   applicationId: UUID!
   applicationLogoUrl: String
@@ -729,6 +735,9 @@ type ApplicationExport {
   application: ApplicationExportApplication!
   coverage: [ApplicationExportCoverageEntry!]!
   files: [ApplicationExportFile!]!
+
+  """Null unless the workspace manages its installed applications as code."""
+  installedApplications: [InstalledApplicationDeclaration!]
   manifest: JSON!
 }
 
@@ -1035,6 +1044,33 @@ type ApplicationVariable {
 enum ApplicationVariableScope {
   USER
   WORKSPACE
+}
+
+type ApplyApplicationJobStatus {
+  """Null until the metadata of the application is synced."""
+  appliedActions: JSON
+  appliedApplicationChanges: [InstalledApplicationChange!]!
+  attemptsMade: Int!
+  currentApplicationChange: InstalledApplicationChange
+  enqueuedAt: Float!
+  failedReason: String
+  finishedAt: Float
+  jobId: String!
+  progress: Int
+  scheduledAt: Float!
+  startedAt: Float
+  state: JobState!
+  step: ApplicationApplyStep
+
+  """
+  Object and field deletions the job stopped at because the request did not approve them.
+  """
+  unapprovedActions: JSON!
+
+  """
+  Uninstalls the job stopped at because the request did not approve them.
+  """
+  unapprovedUninstalls: [InstalledApplicationChange!]!
 }
 
 type ApprovedAccessDomain {
@@ -2295,6 +2331,11 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+input DeclaredInstalledApplicationInput {
+  universalIdentifier: String!
+  version: String
+}
+
 input DeleteApplicationRegistrationBillingPriceInput {
   applicationRegistrationId: String!
   universalIdentifier: String!
@@ -3324,6 +3365,30 @@ type InitiateTwoFactorAuthenticationProvisioning {
   uri: String!
 }
 
+type InstalledApplicationChange {
+  currentVersion: String
+  name: String!
+  requestedCapabilities: [String!]!
+  requestedIframeMediaPermissions: [IframeMediaPermission!]!
+  targetVersion: String
+  type: InstalledApplicationChangeType!
+  universalIdentifier: String!
+}
+
+enum InstalledApplicationChangeType {
+  DISABLE_AUTO_UPGRADE
+  ENABLE_AUTO_UPGRADE
+  INSTALL
+  UNINSTALL
+  UPGRADE
+}
+
+type InstalledApplicationDeclaration {
+  name: String
+  universalIdentifier: String!
+  version: String
+}
+
 type InvalidatePassword {
   """Boolean that confirms query was dispatched"""
   success: Boolean!
@@ -4133,6 +4198,19 @@ type Mutation {
   trackAnalytics(event: String, name: String, properties: JSON, type: AnalyticsType!): Analytics!
   transferApplicationRegistrationOwnership(applicationRegistrationId: String!, targetWorkspaceSubdomain: String!): ApplicationRegistration!
   triggerAddPeopleToMessageListJob(input: TriggerAddPeopleToMessageListJobInput!): TriggerAddPeopleToMessageListJobResult!
+  triggerApplyApplication(
+    """
+    Universal identifiers of the applications to uninstall and of the objects and fields to delete. The job stops before any other deletion.
+    """
+    approvedDeletionUniversalIdentifiers: [String!]!
+    inferDeletionFromMissingEntities: Boolean
+
+    """
+    Without it the installed applications are left alone, even when deletions are inferred.
+    """
+    installedApplications: [DeclaredInstalledApplicationInput!]
+    manifest: JSON!
+  ): TriggerApplyApplicationResult!
   triggerInstallApplication(input: TriggerInstallApplicationInput!): TriggerInstallApplicationResult!
   triggerInstallApplicationJob(input: TriggerInstallApplicationJobInput!): TriggerInstallApplicationJobResult! @deprecated(reason: "Use triggerInstallApplication instead")
   triggerUninstallApplication(input: TriggerUninstallApplicationInput!): TriggerUninstallApplicationResult!
@@ -4910,8 +4988,17 @@ type Query {
   findApplicationRegistrationMonitoring(id: String!, periodEnd: DateTime, periodStart: DateTime): ApplicationMonitoring!
   findApplicationRegistrationStats(id: String!, periodEnd: DateTime, periodStart: DateTime): ApplicationRegistrationStats!
   findApplicationRegistrationVariables(applicationRegistrationId: String!): [ApplicationRegistrationVariable!]!
+  findApplyApplicationJobStatus(jobId: String!, universalIdentifier: String!): ApplyApplicationJobStatus
   findClaimableApplicationRegistration(sourcePackage: String, universalIdentifier: String): ClaimableApplicationRegistration
   findInstallApplicationJobStatus(jobId: String, universalIdentifier: String!): JobStatus
+  findInstalledApplicationChanges(
+    inferDeletionFromMissingEntities: Boolean
+    installedApplications: [DeclaredInstalledApplicationInput!]!
+
+    """Refuses to uninstall an application that this manifest still uses."""
+    manifest: JSON
+    universalIdentifier: String!
+  ): [InstalledApplicationChange!]!
   findManyAgents: [Agent!]!
   findManyApplicationRegistrations: [ApplicationRegistration!]!
   findManyApplications: [Application!]!
@@ -5817,6 +5904,10 @@ input TriggerAddPeopleToMessageListJobInput {
 }
 
 type TriggerAddPeopleToMessageListJobResult {
+  jobId: String!
+}
+
+type TriggerApplyApplicationResult {
   jobId: String!
 }
 

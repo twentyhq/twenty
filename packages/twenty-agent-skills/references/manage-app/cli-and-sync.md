@@ -102,14 +102,19 @@ twenty app apply --json
 
 Alpha and prone to breaking changes. The workspace needs the `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED` feature flag, which a server administrator turns on. Without it, pull writes no file and the server refuses declared applications.
 
-Only the workspace Custom application can list the other applications installed in its workspace, one `defineInstalledApplication({ universalIdentifier, name, version })` file each in `src/installed-applications`. `twenty app pull` writes them. `name` is a label, and `version` is an optional exact version, never a range.
+The project of the workspace Custom application can declare the other applications installed in its workspace, one `defineInstalledApplication({ universalIdentifier, name, version })` file each in `src/installed-applications`. These files are not part of the application manifest; the server compares them with the workspace as a separate step. `twenty app pull` writes them. `name` is a label. `version` is one of:
 
-Plan and apply only check these files. They never install, upgrade or uninstall an application. When a declared application is missing or at another version, they stop with `INSTALLED_APPLICATIONS_MISMATCH`:
+- an exact version such as `'1.2.0'`, never a range: pins the application and turns its auto-upgrade setting off;
+- `'auto-upgrade'`: moves it to the latest available version and turns the setting on;
+- left out: accepts any installed version, installs the latest one when the application is missing, and leaves the setting alone.
 
-- If the workspace is right, run `twenty app pull`. If the file of an uninstalled application is still there, delete it.
-- If the files are right, install or upgrade the application, then retry. Ask the user first.
+`twenty app plan` lists the applications to install or upgrade, the capabilities they request and the auto-upgrade settings to change. `twenty app apply` makes these changes in the server job that then syncs the metadata, which approves those capabilities and can start the billing of a paid application. `twenty app dev` only warns about them (`APPLICATION_CHANGES_NOT_APPLIED`). Run plan and ask the user before applying them.
 
-Never add these files to another application: the server refuses them.
+An application without a file stays installed unless `--prune` is passed, which uninstalls it with all its data. With no file at all, `--prune` uninstalls every application. Never pass `--prune` with `--yes` without the user's agreement. Remove the code that uses an application in the same change as its file: plan and apply refuse to uninstall an application the manifest still uses.
+
+Plan and apply stop with `INSTALLED_APPLICATIONS_MISMATCH` when an application cannot reach the declared version: it is not registered on the server, is a development application or an OAuth client, has no such version, or is installed at a newer one. They also do when an application to uninstall is still used by the manifest. If the workspace is right, run `twenty app pull`. Otherwise correct the file.
+
+Never add these files to another application: plan, apply, dev and publish refuse them.
 
 ## Troubleshooting
 

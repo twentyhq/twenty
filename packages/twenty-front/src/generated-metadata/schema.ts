@@ -616,6 +616,12 @@ export type Application = {
   yarnLockFileId?: Maybe<Scalars['UUID']['output']>;
 };
 
+export enum ApplicationApplyStep {
+  APPLICATION_INSTALLS = 'APPLICATION_INSTALLS',
+  APPLICATION_UNINSTALLS = 'APPLICATION_UNINSTALLS',
+  METADATA_SYNC = 'METADATA_SYNC'
+}
+
 export type ApplicationAuthorization = {
   __typename?: 'ApplicationAuthorization';
   applicationId: Scalars['UUID']['output'];
@@ -784,6 +790,8 @@ export type ApplicationExport = {
   application: ApplicationExportApplication;
   coverage: Array<ApplicationExportCoverageEntry>;
   files: Array<ApplicationExportFile>;
+  /** Null unless the workspace manages its installed applications as code. */
+  installedApplications?: Maybe<Array<InstalledApplicationDeclaration>>;
   manifest: Scalars['JSON']['output'];
 };
 
@@ -1120,6 +1128,28 @@ export enum ApplicationVariableScope {
   USER = 'USER',
   WORKSPACE = 'WORKSPACE'
 }
+
+export type ApplyApplicationJobStatus = {
+  __typename?: 'ApplyApplicationJobStatus';
+  /** Null until the metadata of the application is synced. */
+  appliedActions?: Maybe<Scalars['JSON']['output']>;
+  appliedApplicationChanges: Array<InstalledApplicationChange>;
+  attemptsMade: Scalars['Int']['output'];
+  currentApplicationChange?: Maybe<InstalledApplicationChange>;
+  enqueuedAt: Scalars['Float']['output'];
+  failedReason?: Maybe<Scalars['String']['output']>;
+  finishedAt?: Maybe<Scalars['Float']['output']>;
+  jobId: Scalars['String']['output'];
+  progress?: Maybe<Scalars['Int']['output']>;
+  scheduledAt: Scalars['Float']['output'];
+  startedAt?: Maybe<Scalars['Float']['output']>;
+  state: JobState;
+  step?: Maybe<ApplicationApplyStep>;
+  /** Object and field deletions the job stopped at because the request did not approve them. */
+  unapprovedActions: Scalars['JSON']['output'];
+  /** Uninstalls the job stopped at because the request did not approve them. */
+  unapprovedUninstalls: Array<InstalledApplicationChange>;
+};
 
 export type ApprovedAccessDomain = {
   __typename?: 'ApprovedAccessDomain';
@@ -2419,6 +2449,11 @@ export enum DatabaseEventAction {
   UPSERTED = 'UPSERTED'
 }
 
+export type DeclaredInstalledApplicationInput = {
+  universalIdentifier: Scalars['String']['input'];
+  version?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type DeleteApplicationRegistrationBillingPriceInput = {
   applicationRegistrationId: Scalars['String']['input'];
   universalIdentifier: Scalars['String']['input'];
@@ -3515,6 +3550,32 @@ export type InitiateTwoFactorAuthenticationProvisioning = {
   uri: Scalars['String']['output'];
 };
 
+export type InstalledApplicationChange = {
+  __typename?: 'InstalledApplicationChange';
+  currentVersion?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  requestedCapabilities: Array<Scalars['String']['output']>;
+  requestedIframeMediaPermissions: Array<IframeMediaPermission>;
+  targetVersion?: Maybe<Scalars['String']['output']>;
+  type: InstalledApplicationChangeType;
+  universalIdentifier: Scalars['String']['output'];
+};
+
+export enum InstalledApplicationChangeType {
+  DISABLE_AUTO_UPGRADE = 'DISABLE_AUTO_UPGRADE',
+  ENABLE_AUTO_UPGRADE = 'ENABLE_AUTO_UPGRADE',
+  INSTALL = 'INSTALL',
+  UNINSTALL = 'UNINSTALL',
+  UPGRADE = 'UPGRADE'
+}
+
+export type InstalledApplicationDeclaration = {
+  __typename?: 'InstalledApplicationDeclaration';
+  name?: Maybe<Scalars['String']['output']>;
+  universalIdentifier: Scalars['String']['output'];
+  version?: Maybe<Scalars['String']['output']>;
+};
+
 export type InvalidatePassword = {
   __typename?: 'InvalidatePassword';
   /** Boolean that confirms query was dispatched */
@@ -4352,6 +4413,7 @@ export type Mutation = {
   trackAnalytics: Analytics;
   transferApplicationRegistrationOwnership: ApplicationRegistration;
   triggerAddPeopleToMessageListJob: TriggerAddPeopleToMessageListJobResult;
+  triggerApplyApplication: TriggerApplyApplicationResult;
   triggerInstallApplication: TriggerInstallApplicationResult;
   /** @deprecated Use triggerInstallApplication instead */
   triggerInstallApplicationJob: TriggerInstallApplicationJobResult;
@@ -5663,6 +5725,14 @@ export type MutationTriggerAddPeopleToMessageListJobArgs = {
 };
 
 
+export type MutationTriggerApplyApplicationArgs = {
+  approvedDeletionUniversalIdentifiers: Array<Scalars['String']['input']>;
+  inferDeletionFromMissingEntities?: InputMaybe<Scalars['Boolean']['input']>;
+  installedApplications?: InputMaybe<Array<DeclaredInstalledApplicationInput>>;
+  manifest: Scalars['JSON']['input'];
+};
+
+
 export type MutationTriggerInstallApplicationArgs = {
   input: TriggerInstallApplicationInput;
 };
@@ -6831,8 +6901,10 @@ export type Query = {
   findApplicationRegistrationMonitoring: ApplicationMonitoring;
   findApplicationRegistrationStats: ApplicationRegistrationStats;
   findApplicationRegistrationVariables: Array<ApplicationRegistrationVariable>;
+  findApplyApplicationJobStatus?: Maybe<ApplyApplicationJobStatus>;
   findClaimableApplicationRegistration?: Maybe<ClaimableApplicationRegistration>;
   findInstallApplicationJobStatus?: Maybe<JobStatus>;
+  findInstalledApplicationChanges: Array<InstalledApplicationChange>;
   findManyAgents: Array<Agent>;
   findManyApplicationRegistrations: Array<ApplicationRegistration>;
   findManyApplications: Array<Application>;
@@ -7173,6 +7245,12 @@ export type QueryFindApplicationRegistrationVariablesArgs = {
 };
 
 
+export type QueryFindApplyApplicationJobStatusArgs = {
+  jobId: Scalars['String']['input'];
+  universalIdentifier: Scalars['String']['input'];
+};
+
+
 export type QueryFindClaimableApplicationRegistrationArgs = {
   sourcePackage?: InputMaybe<Scalars['String']['input']>;
   universalIdentifier?: InputMaybe<Scalars['String']['input']>;
@@ -7181,6 +7259,14 @@ export type QueryFindClaimableApplicationRegistrationArgs = {
 
 export type QueryFindInstallApplicationJobStatusArgs = {
   jobId?: InputMaybe<Scalars['String']['input']>;
+  universalIdentifier: Scalars['String']['input'];
+};
+
+
+export type QueryFindInstalledApplicationChangesArgs = {
+  inferDeletionFromMissingEntities?: InputMaybe<Scalars['Boolean']['input']>;
+  installedApplications: Array<DeclaredInstalledApplicationInput>;
+  manifest?: InputMaybe<Scalars['JSON']['input']>;
   universalIdentifier: Scalars['String']['input'];
 };
 
@@ -8401,6 +8487,11 @@ export type TriggerAddPeopleToMessageListJobInput = {
 
 export type TriggerAddPeopleToMessageListJobResult = {
   __typename?: 'TriggerAddPeopleToMessageListJobResult';
+  jobId: Scalars['String']['output'];
+};
+
+export type TriggerApplyApplicationResult = {
+  __typename?: 'TriggerApplyApplicationResult';
   jobId: Scalars['String']['output'];
 };
 
