@@ -103,6 +103,46 @@ const findTurnStatuses = async (threadId: string) =>
     )
   ).map(({ status }: { status: string }) => status);
 
+const findListedSubscriptions = async (threadId: string, token: string) => {
+  const { body } = await makeMetadataApiRequest(
+    {
+      query: gql`
+        query ChatFollowUps($threadId: UUID!) {
+          chatFollowUps(threadId: $threadId) {
+            id
+            instructions
+            cronPattern
+            runsOnceAt
+          }
+        }
+      `,
+      variables: { threadId },
+    },
+    token,
+  );
+
+  return body.data.chatFollowUps;
+};
+
+const deleteListedSubscription = async (
+  variables: { threadId: string; id: string },
+  token: string,
+) => {
+  const { body } = await makeMetadataApiRequest(
+    {
+      query: gql`
+        mutation DeleteChatFollowUp($threadId: UUID!, $id: UUID!) {
+          deleteChatFollowUp(threadId: $threadId, id: $id)
+        }
+      `,
+      variables,
+    },
+    token,
+  );
+
+  return body.data.deleteChatFollowUp;
+};
+
 const fireSubscriptions = (firedAt: Date) =>
   getAppProviderByClassName<TriggerDispatchWorkspaceService>(
     'TriggerDispatchWorkspaceService',
@@ -348,6 +388,35 @@ describe('a conversation subscribing to a schedule (integration)', () => {
 
     await runTrigger(universalIdentifier, '2026-01-05T09:00:00.000Z');
     expect(await findTexts(threadId, 'user')).toHaveLength(2);
+  });
+
+  it('is listed for and removed by the member who asked for it only', async () => {
+    const threadId = await startChat([
+      SUBSCRIBE_EVERY_MONDAY,
+      answerWith('Every Monday then'),
+    ]);
+
+    await expectAnswers(threadId, ['Every Monday then']);
+
+    const [{ id }] = await findTriggers(threadId);
+    const own = APPLE_JANE_ADMIN_ACCESS_TOKEN;
+    const other = APPLE_JONY_MEMBER_ACCESS_TOKEN;
+
+    expect(await findListedSubscriptions(threadId, own)).toEqual([
+      {
+        id,
+        instructions: INSTRUCTIONS,
+        cronPattern: '0 9 * * 1',
+        runsOnceAt: null,
+      },
+    ]);
+    expect(await findListedSubscriptions(threadId, other)).toEqual([]);
+
+    expect(await deleteListedSubscription({ threadId, id }, other)).toBe(false);
+    expect(await findTriggers(threadId)).toHaveLength(1);
+
+    expect(await deleteListedSubscription({ threadId, id }, own)).toBe(true);
+    expect(await findTriggers(threadId)).toEqual([]);
   });
 
   it('tells the assistant why a schedule is refused', async () => {

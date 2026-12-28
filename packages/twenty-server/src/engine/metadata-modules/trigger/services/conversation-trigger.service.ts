@@ -21,12 +21,14 @@ export class ConversationTriggerService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
 
-  async findConversationTriggers({
+  async findOwnConversationTriggers({
     workspaceId,
     inboxThreadId,
+    userWorkspaceId,
   }: {
     workspaceId: string;
     inboxThreadId: string;
+    userWorkspaceId: string;
   }): Promise<FlatTrigger[]> {
     const { flatTriggerMaps } = await this.workspaceCacheService.getOrRecompute(
       workspaceId,
@@ -38,6 +40,7 @@ export class ConversationTriggerService {
       .filter(
         (flatTrigger) =>
           flatTrigger.inboxThreadId === inboxThreadId &&
+          flatTrigger.createdByUserWorkspaceId === userWorkspaceId &&
           !isFlatTriggerExpired(flatTrigger),
       );
   }
@@ -98,6 +101,40 @@ export class ConversationTriggerService {
     });
 
     return flatTrigger;
+  }
+
+  async deleteOwnConversationTrigger({
+    triggerId,
+    workspaceId,
+    inboxThreadId,
+    userWorkspaceId,
+    authContext,
+  }: {
+    triggerId: string;
+    workspaceId: string;
+    inboxThreadId: string;
+    userWorkspaceId: string;
+    authContext: WorkspaceAuthContext;
+  }): Promise<boolean> {
+    const flatTrigger = (
+      await this.findOwnConversationTriggers({
+        workspaceId,
+        inboxThreadId,
+        userWorkspaceId,
+      })
+    ).find(({ id }) => id === triggerId);
+
+    if (!isDefined(flatTrigger)) {
+      return false;
+    }
+
+    await this.deleteConversationTriggers({
+      workspaceId,
+      flatTriggers: [flatTrigger],
+      authContext,
+    });
+
+    return true;
   }
 
   async deleteConversationTriggers({

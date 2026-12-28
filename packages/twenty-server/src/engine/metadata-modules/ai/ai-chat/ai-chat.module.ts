@@ -47,6 +47,7 @@ import { InboxThreadParticipantResolver } from 'src/engine/metadata-modules/ai/a
 import { InboxMessageReactionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-message-reaction.resolver';
 import { InboxMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-message-reaction.service';
 import { InboxHistoryResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-history.resolver';
+import { ChatFollowUpResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/chat-follow-up.resolver';
 import { InboxSubscriptionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-subscription.resolver';
 import { AgentInboxResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox.resolver';
 import { WorkspaceSetupChatResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/workspace-setup-chat.resolver';
@@ -115,6 +116,7 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     InboxMessageReactionResolver,
     InboxMessageReactionService,
     InboxSubscriptionResolver,
+    ChatFollowUpResolver,
     WorkspaceSetupChatResolver,
     AgentInboxResolver,
     AgentInboxProposalService,
