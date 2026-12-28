@@ -16,7 +16,11 @@ const FILTER = { status: { eq: 'ARCHIVED' } };
 const APPROVE = { decision: 'approve' };
 const NO_FIELDS = { success: false, message: 'No access to metadata' };
 
-const page = (ids: string[], count = ids.length, hasNextPage = false) => ({
+const page = (
+  ids: string[],
+  count: unknown = ids.length,
+  hasNextPage = false,
+) => ({
   success: true,
   message: 'Found records',
   result: {
@@ -75,8 +79,8 @@ describe('record mutation approvals', () => {
   it('previews only readable links and runs a queued deletion against exactly the approved set', async () => {
     const executeTool = jest
       .fn()
-      .mockResolvedValueOnce(page([FIRST_ID], 2, true))
-      .mockResolvedValueOnce(page([SECOND_ID], 2))
+      .mockResolvedValueOnce(page([FIRST_ID], '2', true))
+      .mockResolvedValueOnce(page([SECOND_ID], '2'))
       .mockResolvedValueOnce({
         success: true,
         result: {
@@ -91,7 +95,11 @@ describe('record mutation approvals', () => {
         result: { records: [{ orders: [{ id: OTHER_ID }] }] },
       })
       .mockResolvedValueOnce(page([SECOND_ID, FIRST_ID]))
-      .mockResolvedValueOnce({ success: true, message: 'Deleted' });
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'Deleted',
+        result: [{ id: SECOND_ID }, { id: FIRST_ID }],
+      });
 
     const { call, input, proposal } = await propose(executeTool);
 
@@ -121,6 +129,41 @@ describe('record mutation approvals', () => {
       args: { filter: { id: { in: [FIRST_ID, SECOND_ID] } } },
       approvedRecordIds: [FIRST_ID, SECOND_ID],
     });
+  });
+
+  it.each(['', ' 1', '1.0', '1e0', '-1', true, null, 1.5])(
+    'refuses a malformed matching count %p',
+    async (count) => {
+      const executeTool = jest.fn().mockResolvedValue(page([FIRST_ID], count));
+
+      await expect(propose(executeTool)).rejects.toThrow('Could not verify');
+      expect(executeTool).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('reports only confirmed deletions when the write returns fewer rows', async () => {
+    const executeTool = jest
+      .fn()
+      .mockResolvedValueOnce(page([FIRST_ID, SECOND_ID], '2'))
+      .mockResolvedValueOnce(NO_FIELDS)
+      .mockResolvedValueOnce(page([FIRST_ID, SECOND_ID], '2'))
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'Deleted',
+        result: [{ id: FIRST_ID }],
+      });
+    const { call } = await propose(executeTool);
+    const completion = await call.complete({
+      output: APPROVE,
+      context: { executeTool },
+    });
+
+    expect(completion.toolResult).toMatchObject({
+      success: false,
+      message: expect.stringContaining('1 of 2'),
+      result: { status: 'failed', output: [{ id: FIRST_ID }] },
+    });
+    expect(executeTool).toHaveBeenCalledTimes(4);
   });
 
   it.each([

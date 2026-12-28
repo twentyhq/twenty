@@ -26,7 +26,10 @@ const mergeArgumentsSchema = z.strictObject({
 });
 
 const recordsPageSchema = z.object({
-  count: z.number().int().nonnegative(),
+  // PostgreSQL COUNT can arrive as a decimal string. Reject lossy coercions.
+  count: z
+    .union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
+    .pipe(z.number().int().nonnegative()),
   hasNextPage: z.boolean(),
   records: z.array(
     z.object({

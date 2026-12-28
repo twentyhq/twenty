@@ -410,6 +410,42 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
         ...(isDefined(approvedRecordIds) && { approvedRecordIds }),
       });
 
+      if (
+        toolOutput.success &&
+        isDefined(approvedRecordIds) &&
+        isDefined(proposal.recordScope) &&
+        proposal.recordScope.operation !== 'merge_many'
+      ) {
+        const receipt = z
+          .array(z.object({ id: z.guid() }))
+          .safeParse(toolOutput.result);
+        const returnedIds = new Set(
+          receipt.success ? receipt.data.map(({ id }) => id) : [],
+        );
+        const confirmedCount = approvedRecordIds.filter((id) =>
+          returnedIds.has(id),
+        ).length;
+
+        if (
+          confirmedCount !== approvedRecordIds.length ||
+          returnedIds.size !== confirmedCount
+        ) {
+          const message = `Deletion confirmed for ${confirmedCount} of ${approvedRecordIds.length} approved records. Check remaining records and permissions before proposing further changes. Do not repeat the batch.`;
+
+          return buildApprovalCompletion({
+            success: false,
+            message,
+            warnings: toolOutput.warnings,
+            result: {
+              status: 'failed',
+              proposal: approvedProposal,
+              output: toolOutput.result,
+              error: message,
+            },
+          });
+        }
+      }
+
       // Only these sequential tools return bounded, confirmed items on failure.
       const isPartialBatch =
         ['update_fields', 'create_objects'].includes(
