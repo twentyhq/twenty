@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { authenticator } from 'otplib';
+import { HashAlgorithms, KeyEncodings } from 'otplib/core';
 import { TwoFactorAuthenticationStrategy } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -16,8 +17,24 @@ import {
 import {
   TOTP_STRATEGY_CONFIG_SCHEMA,
   type TotpContext,
+  TOTPHashAlgorithms,
+  TOTPKeyEncodings,
   TOTPStrategyConfig,
 } from './constants/totp.strategy.constants';
+
+const HASH_ALGORITHM_MAP: Record<TOTPHashAlgorithms, HashAlgorithms> = {
+  [TOTPHashAlgorithms.SHA1]: HashAlgorithms.SHA1,
+  [TOTPHashAlgorithms.SHA256]: HashAlgorithms.SHA256,
+  [TOTPHashAlgorithms.SHA512]: HashAlgorithms.SHA512,
+};
+
+const KEY_ENCODING_MAP: Record<TOTPKeyEncodings, KeyEncodings> = {
+  [TOTPKeyEncodings.ASCII]: KeyEncodings.ASCII,
+  [TOTPKeyEncodings.BASE64]: KeyEncodings.BASE64,
+  [TOTPKeyEncodings.HEX]: KeyEncodings.HEX,
+  [TOTPKeyEncodings.LATIN1]: KeyEncodings.LATIN1,
+  [TOTPKeyEncodings.UTF8]: KeyEncodings.UTF8,
+};
 
 type TotpAuthenticator = typeof authenticator;
 type TotpAuthenticatorOptions = NonNullable<
@@ -68,13 +85,11 @@ export class TotpStrategy implements OTPAuthenticationStrategyInterface {
     }
 
     if (isDefined(config.algorithm)) {
-      authenticatorOptions.algorithm =
-        config.algorithm as unknown as TotpAuthenticatorOptions['algorithm'];
+      authenticatorOptions.algorithm = HASH_ALGORITHM_MAP[config.algorithm];
     }
 
     if (isDefined(config.encodings)) {
-      authenticatorOptions.encoding =
-        config.encodings as unknown as TotpAuthenticatorOptions['encoding'];
+      authenticatorOptions.encoding = KEY_ENCODING_MAP[config.encodings];
     }
 
     if (isDefined(config.digits)) {
