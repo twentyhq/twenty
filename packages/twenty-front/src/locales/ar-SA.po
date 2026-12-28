@@ -33906,10 +33906,10 @@ msgstr "صحيح عندما يكون أحد الجانبين على الأقل �
 msgid "True when both sides are true."
 msgstr "صحيح عندما يكون كلا الجانبين صحيحين."
 
-#. js-lingui-id: NYXoie
+#. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
-msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period."
-msgstr "تكون القيمة صحيحة عندما يقع التاريخ ضمن فترة محسوبة من اليوم بالتوقيت العالمي المنسق UTC: PAST أو NEXT أو THIS، وكمية، ووحدة مثل DAY أو WEEK أو MONTH. يستثني PAST وNEXT الفترة الحالية."
+msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
+msgstr ""
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts

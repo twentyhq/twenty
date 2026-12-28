@@ -33906,10 +33906,10 @@ msgstr "Tačno kada je bar jedna strana tačna."
 msgid "True when both sides are true."
 msgstr "Tačno kada su obe strane tačne."
 
-#. js-lingui-id: NYXoie
+#. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
-msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period."
-msgstr "Tačno kada datum pripada periodu koji se računa od danas, po UTC-u: PAST, NEXT ili THIS, iznos i jedinica kao što su DAY, WEEK ili MONTH. PAST i NEXT izostavljaju trenutni period."
+msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
+msgstr ""
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
