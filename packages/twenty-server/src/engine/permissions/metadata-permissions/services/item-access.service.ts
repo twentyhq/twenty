@@ -50,7 +50,6 @@ export class ItemAccessService {
         }),
       ]);
 
-    // The role opens public items; owning or being shared a private one replaces the role, never the limits
     return (item) =>
       item.isPrivate
         ? isWithinLimits && isReachedByCaller(item)

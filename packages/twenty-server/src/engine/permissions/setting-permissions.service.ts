@@ -125,7 +125,6 @@ export class SettingPermissionsService {
     );
   }
 
-  // Ignores what the caller's own role holds, for what they may do without it
   public async isPermissionFlagWithinLimits({
     authContext,
     permissionFlag,
