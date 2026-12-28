@@ -1,4 +1,5 @@
 import request, { type Response } from 'supertest';
+import { isDefined } from 'twenty-shared/utils';
 
 const SMALL_CHAIN_LEVELS = 12;
 const LARGE_CHAIN_LEVELS = 20;
@@ -40,7 +41,7 @@ const sendFragmentChain = async ({
 }: FragmentChainRequest & { levels: number }) => {
   const pendingRequest = client.post(path);
 
-  if (token !== undefined) {
+  if (isDefined(token)) {
     pendingRequest.set('Authorization', `Bearer ${token}`);
   }
 
