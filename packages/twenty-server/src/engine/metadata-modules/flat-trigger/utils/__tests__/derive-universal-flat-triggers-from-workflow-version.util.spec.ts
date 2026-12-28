@@ -154,9 +154,7 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
             logicFunctionUniversalIdentifier: null,
             agentUniversalIdentifier: null,
             workflowUniversalIdentifier: WORKFLOW,
-            targetSettings: {
-              workflowVersionUniversalIdentifier: WORKFLOW_VERSION,
-            },
+            targetSettings: null,
             createdAt: CREATED_AT,
             updatedAt: CREATED_AT,
           },

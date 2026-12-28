@@ -25,7 +25,6 @@ export const FIND_ACTIVE_WEBHOOK_WORKFLOW_VERSIONS_WITHOUT_TRIGGER_ROW_PAGE_QUER
 SELECT
   "workflowVersion".id AS "workflowVersionId",
   "workflowVersion"."workspaceId",
-  "workflowVersion"."universalIdentifier" AS "workflowVersionUniversalIdentifier",
   "workflowVersion"."applicationId" = workflow."applicationId" AS "isOwnedByWorkflowApplication",
   COALESCE(jsonb_typeof("workflowVersion".triggers -> 0 -> 'settings') = 'object', false) AS "hasSettings",
   workflow.id AS "workflowId",
@@ -53,14 +52,14 @@ export const INSERT_ROUTE_TRIGGERS_QUERY = `
 WITH inserted AS (
   INSERT INTO "core"."trigger" (
     "workspaceId", "universalIdentifier", "applicationId", type, settings,
-    "isActive", "logicFunctionId", "workflowId", "targetSettings"
+    "isActive", "logicFunctionId", "workflowId"
   )
   SELECT
     "workspaceId", "universalIdentifier", "applicationId", type::"core"."trigger_type_enum", settings,
-    true, "logicFunctionId", "workflowId", "targetSettings"
+    true, "logicFunctionId", "workflowId"
   FROM jsonb_to_recordset($1::jsonb) AS "newTrigger"(
     "workspaceId" uuid, "universalIdentifier" uuid, "applicationId" uuid, type text,
-    settings jsonb, "logicFunctionId" uuid, "workflowId" uuid, "targetSettings" jsonb
+    settings jsonb, "logicFunctionId" uuid, "workflowId" uuid
   )
   ON CONFLICT ("workspaceId", "universalIdentifier") DO NOTHING
   RETURNING "workspaceId"

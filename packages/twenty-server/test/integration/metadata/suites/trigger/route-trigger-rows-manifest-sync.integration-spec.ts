@@ -153,15 +153,6 @@ describe('route trigger rows of an application (e2e)', () => {
   }, 120000);
 
   it('creates the route row of a logic function and of a webhook workflow', async () => {
-    const [{ universalIdentifier: workflowVersionUniversalIdentifier }] =
-      await globalThis.testDataSource.query(
-        `SELECT "workflowVersion"."universalIdentifier"
-         FROM core."workflowVersion" "workflowVersion"
-         JOIN core."workflow" workflow ON workflow.id = "workflowVersion"."coreWorkflowId"
-         WHERE workflow."universalIdentifier" = $1 AND workflow."workspaceId" = $2`,
-        [WEBHOOK_WORKFLOW_ID, SEED_APPLE_WORKSPACE_ID],
-      );
-
     expect(await findRows()).toHaveLength(2);
     expect(await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER)).toMatchObject({
       targetUniversalIdentifier: ROUTE_FUNCTION_ID,
@@ -179,7 +170,7 @@ describe('route trigger rows of an application (e2e)', () => {
       type: 'ROUTE',
       settings: { httpMethods: ['GET', 'POST'], isAuthRequired: false },
       isActive: true,
-      targetSettings: { workflowVersionUniversalIdentifier },
+      targetSettings: null,
     });
   });
 

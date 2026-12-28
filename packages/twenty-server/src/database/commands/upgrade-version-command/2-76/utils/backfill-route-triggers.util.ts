@@ -31,7 +31,6 @@ type LogicFunctionRouteRow = {
 type ActiveWebhookWorkflowVersionRow = {
   workflowVersionId: string;
   workspaceId: string;
-  workflowVersionUniversalIdentifier: string;
   isOwnedByWorkflowApplication: boolean;
   hasSettings: boolean;
   workflowId: string;
@@ -48,7 +47,6 @@ type RouteTriggerRowToInsert = {
   settings: TriggerSettings<'ROUTE'>;
   logicFunctionId: string | null;
   workflowId: string | null;
-  targetSettings: { workflowVersionUniversalIdentifier: string } | null;
 };
 
 type RouteTriggerSkipReason =
@@ -96,14 +94,12 @@ const deriveLogicFunctionRouteTrigger = ({
       settings,
       logicFunctionId,
       workflowId: null,
-      targetSettings: null,
     },
   };
 };
 
 const deriveWorkflowWebhookRouteTrigger = ({
   workspaceId,
-  workflowVersionUniversalIdentifier,
   isOwnedByWorkflowApplication,
   hasSettings,
   workflowId,
@@ -132,7 +128,6 @@ const deriveWorkflowWebhookRouteTrigger = ({
       settings: LEGACY_WORKFLOW_WEBHOOK_ROUTE_TRIGGER_SETTINGS,
       logicFunctionId: null,
       workflowId,
-      targetSettings: { workflowVersionUniversalIdentifier },
     },
   };
 };
