@@ -68,13 +68,11 @@ export class TotpStrategy implements OTPAuthenticationStrategyInterface {
     }
 
     if (isDefined(config.algorithm)) {
-      authenticatorOptions.algorithm =
-        config.algorithm as unknown as TotpAuthenticatorOptions['algorithm'];
+      authenticatorOptions.algorithm = config.algorithm;
     }
 
     if (isDefined(config.encodings)) {
-      authenticatorOptions.encoding =
-        config.encodings as unknown as TotpAuthenticatorOptions['encoding'];
+      authenticatorOptions.encoding = config.encodings;
     }
 
     if (isDefined(config.digits)) {
