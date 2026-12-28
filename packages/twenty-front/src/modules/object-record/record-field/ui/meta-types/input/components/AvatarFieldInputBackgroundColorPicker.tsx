@@ -2,22 +2,20 @@ import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { IconCircle } from 'twenty-ui/icon';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
-import { type ThemeColor } from 'twenty-ui/theme';
 
 import { AvatarFieldInputColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputColorPicker';
+import { useAvatarFieldInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useAvatarFieldInput';
 
 type AvatarFieldInputBackgroundColorPickerProps = {
   dropdownId: string;
-  selectedColor: ThemeColor | null;
-  onColorChange: (color: ThemeColor | null) => void;
 };
 
 export const AvatarFieldInputBackgroundColorPicker = ({
   dropdownId,
-  selectedColor,
-  onColorChange,
 }: AvatarFieldInputBackgroundColorPickerProps) => {
   const { t } = useLingui();
+  const { currentAvatarValue, changeBackgroundColor } = useAvatarFieldInput();
+  const selectedColor = currentAvatarValue.backgroundColor;
 
   return (
     <AvatarFieldInputColorPicker
@@ -33,7 +31,7 @@ export const AvatarFieldInputBackgroundColorPicker = ({
         )
       }
       selectedColor={selectedColor}
-      onColorChange={onColorChange}
+      onColorChange={changeBackgroundColor}
     />
   );
 };

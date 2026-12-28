@@ -46,14 +46,8 @@ export const AvatarFieldInputInline = ({
   instanceId,
 }: AvatarFieldInputInlineProps) => {
   const { t } = useLingui();
-  const {
-    currentAvatarValue,
-    selectIcon,
-    selectEmoji,
-    removeAvatar,
-    changeIconColor,
-    changeBackgroundColor,
-  } = useAvatarFieldInput();
+  const { currentAvatarValue, selectIcon, selectEmoji, removeAvatar } =
+    useAvatarFieldInput();
 
   const [activeKind, setActiveKind] = useState<AvatarFieldInputKind>(
     getAvatarFieldInputInitialKind(currentAvatarValue),
@@ -66,8 +60,6 @@ export const AvatarFieldInputInline = ({
   const backgroundColorPicker = (
     <AvatarFieldInputBackgroundColorPicker
       dropdownId={`${instanceId}-background-color`}
-      selectedColor={currentAvatarValue.backgroundColor}
-      onColorChange={changeBackgroundColor}
     />
   );
 
@@ -109,8 +101,6 @@ export const AvatarFieldInputInline = ({
             <>
               <AvatarFieldInputIconColorPicker
                 dropdownId={`${instanceId}-icon-color`}
-                selectedColor={currentAvatarValue.iconColor}
-                onColorChange={changeIconColor}
               />
               {backgroundColorPicker}
             </>
