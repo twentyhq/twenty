@@ -31,6 +31,7 @@ import {
   isDefined,
   isNonEmptyArray,
   isValidOutboundHostPattern,
+  isValidUuid,
   normalizeIframeOrigin,
 } from 'twenty-shared/utils';
 
@@ -298,6 +299,36 @@ export const defineApplication: DefineEntity<ApplicationConfig> = (config) => {
         `Allowed outbound host "${allowedOutboundHost}" must be a lowercase hostname, such as api.example.com, or *. followed by one`,
       );
     }
+  }
+
+  const requiredApplicationUniversalIdentifiers = new Set<string>();
+
+  for (const requiredApplication of config.requiredApplications ?? []) {
+    const { universalIdentifier, versionRange } = requiredApplication;
+
+    if (!isValidUuid(universalIdentifier)) {
+      errors.push(
+        `Required application "${universalIdentifier}" must be identified by a UUID`,
+      );
+    }
+
+    if (universalIdentifier === config.universalIdentifier) {
+      errors.push('Application cannot require itself');
+    }
+
+    if (requiredApplicationUniversalIdentifiers.has(universalIdentifier)) {
+      errors.push(
+        `Required application "${universalIdentifier}" is declared more than once`,
+      );
+    }
+
+    if (!isNonEmptyString(versionRange)) {
+      errors.push(
+        `Required application "${universalIdentifier}" must have a non empty versionRange`,
+      );
+    }
+
+    requiredApplicationUniversalIdentifiers.add(universalIdentifier);
   }
 
   if (config.defaultRoleUniversalIdentifier) {

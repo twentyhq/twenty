@@ -1,0 +1,2 @@
+export const ADD_APPLICATION_REQUIRED_APPLICATIONS_UPGRADE_COMMAND_NAME =
+  '2.76.0_AddApplicationRequiredApplicationsFastInstanceCommand_1798450780430';

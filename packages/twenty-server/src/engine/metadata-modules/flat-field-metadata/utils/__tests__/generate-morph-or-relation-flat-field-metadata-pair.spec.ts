@@ -39,6 +39,7 @@ const MOCK_FLAT_APPLICATION: FlatApplication = {
   grantedCapabilities: [],
   grantedIframeMediaPermissions: [],
   allowedOutboundHosts: null,
+  requiredApplications: [],
   logicFunctionLayerId: null,
   requestedRoleId: null,
   defaultRole: null,

@@ -335,6 +335,7 @@ export type {
 } from './recordsPermissionActionType';
 export { RECORDS_PERMISSION_ACTIONS } from './recordsPermissionActionType';
 export type { RelatedRecordPathManifest } from './relatedRecordPathManifestType';
+export type { RequiredApplicationManifest } from './requiredApplicationManifestType';
 export { rewriteModuleImportSpecifiers } from './rewriteModuleImportSpecifiers';
 export type {
   ApplicationAccess,
