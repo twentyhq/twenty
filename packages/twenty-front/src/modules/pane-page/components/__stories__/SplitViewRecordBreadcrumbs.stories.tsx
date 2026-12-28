@@ -273,10 +273,14 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
     await expect(canvas.getByText(COMPANY.name)).toBeInTheDocument();
 
     const history = await openHistory();
-    await expect(
-      history.getAllByRole('menuitem').map((item) => item.textContent),
-    ).toEqual(['Deal', 'Follow up']);
-    await userEvent.click(history.getByRole('menuitem', { name: 'Follow up' }));
+    const historyItems = history.getAllByRole('menuitem');
+    await expect(historyItems).toHaveLength(2);
+    const [deal, followUp] = historyItems;
+    await expect(deal).toHaveAccessibleName('Deal');
+    await expect(within(deal).getByText('D')).toBeVisible();
+    await expect(followUp).toHaveAccessibleName('Follow up');
+    await expect(within(followUp).getByText('F')).toBeVisible();
+    await userEvent.click(followUp);
     await expectBreadcrumb('Follow up');
     await waitFor(() =>
       expect(
