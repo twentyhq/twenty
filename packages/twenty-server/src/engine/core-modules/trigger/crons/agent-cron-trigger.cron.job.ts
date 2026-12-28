@@ -17,7 +17,7 @@ export class AgentCronTriggerCronJob {
   async handle(): Promise<void> {
     await this.triggerDispatchWorkspaceService.dispatchDueCronTriggersOfActiveWorkspaces(
       {
-        targetTypes: ['AGENT'],
+        targetTypes: ['AGENT', 'CONVERSATION'],
       },
     );
   }

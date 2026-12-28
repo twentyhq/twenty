@@ -3,6 +3,7 @@ import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
 import { CONVERSATION_TRIGGER_LIMITS } from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { isFlatTriggerExpired } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-expired.util';
 import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigger.exception';
 import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
@@ -129,7 +130,10 @@ export const validateFlatTriggerConversationTarget = ({
     byUniversalIdentifier: Partial<
       Record<
         string,
-        Pick<UniversalFlatTrigger, 'universalIdentifier' | 'inboxThreadId'>
+        Pick<
+          UniversalFlatTrigger,
+          'universalIdentifier' | 'inboxThreadId' | 'expiresAt'
+        >
       >
     >;
   };
@@ -156,6 +160,7 @@ export const validateFlatTriggerConversationTarget = ({
   ).filter(
     (otherFlatTrigger) =>
       isDefined(otherFlatTrigger) &&
+      !isFlatTriggerExpired(otherFlatTrigger) &&
       otherFlatTrigger.inboxThreadId === flatTrigger.inboxThreadId &&
       otherFlatTrigger.universalIdentifier !== flatTrigger.universalIdentifier,
   ).length;

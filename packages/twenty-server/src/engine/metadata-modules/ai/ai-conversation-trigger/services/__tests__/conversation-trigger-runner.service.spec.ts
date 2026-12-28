@@ -1,0 +1,121 @@
+import {
+  AiException,
+  AiExceptionCode,
+} from 'src/engine/metadata-modules/ai/ai.exception';
+import { ConversationTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-runner.service';
+
+const JOB = {
+  workspaceId: 'workspace-id',
+  triggerUniversalIdentifier: 'trigger',
+  occurredAt: '2026-04-02T15:00:00.000Z',
+};
+
+const FLAT_TRIGGER = {
+  workspaceId: JOB.workspaceId,
+  universalIdentifier: JOB.triggerUniversalIdentifier,
+  type: 'ONCE',
+  inboxThreadId: 'thread-id',
+  createdByUserWorkspaceId: 'user-workspace-id',
+  targetSettings: { instructions: 'Check on Acme', applicationId: null },
+  expiresAt: null,
+};
+
+const buildService = ({
+  flatTrigger = {},
+  resolveAuthorizedConversation = jest.fn().mockResolvedValue({
+    authContext: {
+      workspaceMemberId: 'workspace-member-id',
+      userWorkspaceId: 'user-workspace-id',
+    },
+    thread: { id: 'thread-id' },
+  }),
+  grantedRunCount = 1,
+}: {
+  flatTrigger?: Partial<typeof FLAT_TRIGGER> | { expiresAt: string };
+  resolveAuthorizedConversation?: jest.Mock;
+  grantedRunCount?: number;
+} = {}) => {
+  const queueMemberMessage = jest.fn();
+  const deleteConversationTriggers = jest.fn();
+  const service = new ConversationTriggerRunnerService(
+    {
+      getOrRecompute: jest.fn().mockResolvedValue({
+        flatTriggerMaps: {
+          byUniversalIdentifier: {
+            trigger: { ...FLAT_TRIGGER, ...flatTrigger },
+          },
+        },
+      }),
+    } as never,
+    { resolveAuthorizedConversation } as never,
+    {
+      hasMemberMessage: jest.fn().mockResolvedValue(false),
+      queueMemberMessage,
+    } as never,
+    { deleteConversationTriggers } as never,
+    {
+      tokenBucketConsumeUpTo: jest.fn().mockResolvedValue(grantedRunCount),
+    } as never,
+  );
+
+  return { service, queueMemberMessage, deleteConversationTriggers };
+};
+
+describe('ConversationTriggerRunnerService', () => {
+  it('should post then remove a trigger that fires once', async () => {
+    const { service, queueMemberMessage, deleteConversationTriggers } =
+      buildService();
+
+    await service.run(JOB);
+
+    expect(queueMemberMessage).toHaveBeenCalledTimes(1);
+    expect(deleteConversationTriggers).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep a trigger refused by the limit of its conversation for the next tick', async () => {
+    const { service, queueMemberMessage, deleteConversationTriggers } =
+      buildService({ grantedRunCount: 0 });
+
+    await service.run(JOB);
+
+    expect(queueMemberMessage).not.toHaveBeenCalled();
+    expect(deleteConversationTriggers).not.toHaveBeenCalled();
+  });
+
+  it('should remove an expired trigger without posting', async () => {
+    const { service, queueMemberMessage, deleteConversationTriggers } =
+      buildService({ flatTrigger: { expiresAt: '2020-01-01T00:00:00.000Z' } });
+
+    await service.run(JOB);
+
+    expect(queueMemberMessage).not.toHaveBeenCalled();
+    expect(deleteConversationTriggers).toHaveBeenCalledTimes(1);
+  });
+
+  it('should remove a trigger whose member lost the conversation', async () => {
+    const { service, queueMemberMessage, deleteConversationTriggers } =
+      buildService({
+        resolveAuthorizedConversation: jest
+          .fn()
+          .mockRejectedValue(
+            new AiException('Not found', AiExceptionCode.THREAD_NOT_FOUND),
+          ),
+      });
+
+    await service.run(JOB);
+
+    expect(queueMemberMessage).not.toHaveBeenCalled();
+    expect(deleteConversationTriggers).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep a trigger when its conversation could not be read', async () => {
+    const { service, deleteConversationTriggers } = buildService({
+      resolveAuthorizedConversation: jest
+        .fn()
+        .mockRejectedValue(new Error('connection reset')),
+    });
+
+    await expect(service.run(JOB)).rejects.toThrow('connection reset');
+    expect(deleteConversationTriggers).not.toHaveBeenCalled();
+  });
+});

@@ -34,6 +34,7 @@ import { AiBillingModule } from 'src/engine/metadata-modules/ai/ai-billing/ai-bi
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { SkillModule } from 'src/engine/metadata-modules/skill/skill.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
+import { ConversationTriggerModule } from 'src/engine/metadata-modules/trigger/conversation-trigger.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 import { AgentInboxProposalService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-proposal.service';
@@ -56,6 +57,7 @@ import { InboxConversationAccessService } from 'src/engine/metadata-modules/ai/a
 import { InboxQueueService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-queue.service';
 import { InboxTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-turn-preflight.service';
 import { AgentTitleGenerationService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-title-generation.service';
+import { ConversationSubscriptionToolService } from 'src/engine/metadata-modules/ai/ai-chat/services/conversation-subscription-tool.service';
 import { ChatExecutionService } from 'src/engine/metadata-modules/ai/ai-chat/services/chat-execution.service';
 import { MessagePruningService } from 'src/engine/metadata-modules/ai/ai-chat/services/message-pruning.service';
 import { SystemPromptBuilderService } from 'src/engine/metadata-modules/ai/ai-chat/services/system-prompt-builder.service';
@@ -93,6 +95,7 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     AiBillingModule,
     MetricsModule,
     ToolProviderModule,
+    ConversationTriggerModule,
     AiFrontComponentModule,
     WebPushModule,
     TabPresenceModule,
@@ -129,6 +132,7 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     WorkspaceSetupChatService,
     AgentTitleGenerationService,
     ChatExecutionService,
+    ConversationSubscriptionToolService,
     MessagePruningService,
     FlushQueuedInboxMessagesJob,
     StreamInboxJob,
@@ -146,6 +150,7 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     InboxThreadModule,
     InboxActorService,
     InboxMemberConversationCallerService,
+    InboxMemberMessageSenderService,
   ],
 })
 export class AiChatModule {}

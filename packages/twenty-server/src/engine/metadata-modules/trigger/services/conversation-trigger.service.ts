@@ -7,6 +7,7 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
+import { isFlatTriggerExpired } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-expired.util';
 import { type ConversationTriggerSchedule } from 'src/engine/metadata-modules/trigger/types/conversation-trigger-schedule.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -34,7 +35,11 @@ export class ConversationTriggerService {
 
     return Object.values(flatTriggerMaps.byUniversalIdentifier)
       .filter(isDefined)
-      .filter((flatTrigger) => flatTrigger.inboxThreadId === inboxThreadId);
+      .filter(
+        (flatTrigger) =>
+          flatTrigger.inboxThreadId === inboxThreadId &&
+          !isFlatTriggerExpired(flatTrigger),
+      );
   }
 
   async createConversationTrigger({

@@ -33,6 +33,7 @@ import { InboxTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-cha
 import { InboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox.service';
 import { type InboxAssistantParticipation } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-assistant-participation.type';
 import { type InboxMemberMessageResult } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-member-message-result.type';
+import { type InboxMemberMessageActor } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-member-message-actor.type';
 import { type InboxMemberMessageSendArguments } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-member-message-send-arguments.type';
 import { type InboxPreparedMemberMessage } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-prepared-member-message.type';
 import { isInboxDirectMessageAddressedWithinPair } from 'src/engine/metadata-modules/ai/ai-chat/utils/is-inbox-direct-message-addressed-within-pair.util';
@@ -417,16 +418,59 @@ export class InboxMemberMessageSenderService {
       return startedAssistantReply;
     }
 
+    const queuedMemberMessage = await this.queueMemberMessage({
+      ...memberMessageWriteInput,
+      resumedRunWakeUpId: conversationWait.suspendedRun?.id,
+    });
+
+    return {
+      messageId: queuedMemberMessage.id,
+      isQueued: true,
+      delivery: queuedMemberMessage.delivery,
+    };
+  }
+
+  async hasMemberMessage({
+    actor: { workspaceId, workspaceMemberId },
+    threadId,
+    messageId,
+  }: {
+    actor: InboxMemberMessageActor;
+    threadId: string;
+    messageId: string;
+  }): Promise<boolean> {
+    return isDefined(
+      await this.inboxService.findMemberMessage({
+        workspaceId,
+        workspaceMemberId,
+        threadId,
+        messageId,
+      }),
+    );
+  }
+
+  // Starts a turn once the conversation is free, unless it resumes the paused run named
+  async queueMemberMessage({
+    resumedRunWakeUpId,
+    ...memberMessageWriteInput
+  }: Omit<
+    Parameters<InboxMemberMessageWriterService['writeMemberMessage']>[0],
+    'placement'
+  > & { resumedRunWakeUpId?: string }) {
+    const threadAccess = {
+      workspaceId: memberMessageWriteInput.actor.workspaceId,
+      threadId: memberMessageWriteInput.thread.id,
+    };
     const queuedMemberMessage =
       await this.memberMessageWriterService.writeMemberMessage({
         ...memberMessageWriteInput,
         placement: InboxMemberMessagePlacement.QUEUED,
       });
 
-    if (isDefined(conversationWait.suspendedRun)) {
+    if (isDefined(resumedRunWakeUpId)) {
       await this.runSuspensionService.scheduleContinuation({
         ...threadAccess,
-        wakeUpId: conversationWait.suspendedRun.id,
+        wakeUpId: resumedRunWakeUpId,
         outcome: { type: 'MESSAGE_RECEIVED' },
       });
     } else {
@@ -438,10 +482,6 @@ export class InboxMemberMessageSenderService {
       event: { type: 'queue-updated' },
     });
 
-    return {
-      messageId: queuedMemberMessage.id,
-      isQueued: true,
-      delivery: queuedMemberMessage.delivery,
-    };
+    return queuedMemberMessage;
   }
 }
