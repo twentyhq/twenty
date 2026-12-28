@@ -10,14 +10,11 @@ import { RecordFiltersComponentInstanceContext } from '@/object-record/record-fi
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { SettingsRoleRuleConditionFilterRow } from '@/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFilterRow';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { styled } from '@linaria/react';
-import {
-  type Decorator,
-  type Meta,
-  type StoryObj,
-} from '@storybook/react-vite';
+import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useAtomValue, useStore } from 'jotai';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   RecordFilterGroupLogicalOperator,
@@ -132,12 +129,10 @@ const PermissionFilterStory = () => {
   );
 };
 
-const CustomerProfileComputedOnReadDecorator: Decorator = (Story) => {
-  const store = useStore();
-  const [isFormulaSet, setIsFormulaSet] = useState(false);
-
-  useEffect(() => {
-    store.set(metadataStoreState.atomFamily('fieldMetadataItems'), (entry) => ({
+const computeCustomerProfileOnRead = () =>
+  jotaiStore.set(
+    metadataStoreState.atomFamily('fieldMetadataItems'),
+    (entry) => ({
       ...entry,
       current: entry.current.map((fieldMetadataItem) =>
         'name' in fieldMetadataItem &&
@@ -151,12 +146,8 @@ const CustomerProfileComputedOnReadDecorator: Decorator = (Story) => {
             }
           : fieldMetadataItem,
       ),
-    }));
-    setIsFormulaSet(true);
-  }, [store]);
-
-  return isFormulaSet ? <Story /> : <></>;
-};
+    }),
+  );
 
 const meta = {
   title: 'Settings/Roles/RecordLevelPermissionFilterRow',
@@ -204,10 +195,11 @@ export const CompositeFieldPage: Story = {
 };
 
 export const FormulaComputedOnReadIsDisabled: Story = {
-  decorators: [CustomerProfileComputedOnReadDecorator],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
+    await canvas.findByRole('button', { name: 'Name' });
+    computeCustomerProfileOnRead();
     await userEvent.click(await canvas.findByRole('button', { name: 'Name' }));
     const dropdown = within(
       await body.findByRole('dialog', { name: 'Select a filter field' }),
