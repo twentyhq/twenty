@@ -12,6 +12,8 @@ import {
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
 
+import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
+
 const VERSIONED_APPLICATION = {
   appId: 'e7b1c2d3-0001-4000-a000-000000000001',
   roleId: 'e7b1c2d3-0002-4000-a000-000000000002',
@@ -119,6 +121,17 @@ const testCases: EachTestingContext<{ installedApplications: unknown }>[] = [
         {
           universalIdentifier: VERSIONLESS_APPLICATION.appId,
           version: '1.0.0',
+        },
+      ],
+    },
+  },
+  {
+    title: 'an OAuth client',
+    context: {
+      installedApplications: [
+        {
+          universalIdentifier:
+            TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
         },
       ],
     },

@@ -12,6 +12,8 @@ import {
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
 
+import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
+
 const VERSIONED_APPLICATION = {
   appId: 'e7b1c2d4-0001-4000-a000-000000000001',
   roleId: 'e7b1c2d4-0002-4000-a000-000000000002',
@@ -157,6 +159,28 @@ describe('Installed applications manifest should succeed', () => {
     expect(universalIdentifiers).not.toContain(
       TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
     );
+    expect(universalIdentifiers).not.toContain(
+      TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
+    );
+  }, 60000);
+
+  it('to plan and sync the exported list unchanged', async () => {
+    const installedApplications = await exportInstalledApplications(
+      customApplicationManifest.application.universalIdentifier,
+    );
+
+    expect(installedApplications).not.toHaveLength(0);
+
+    for (const dryRun of [true, false]) {
+      const { errors } = await syncApplication({
+        manifest: { ...customApplicationManifest, installedApplications },
+        dryRun,
+        token: accessToken,
+        expectToFail: false,
+      });
+
+      expect(errors).toBeUndefined();
+    }
   }, 60000);
 
   it('to leave installed applications out of the export of another application', async () => {

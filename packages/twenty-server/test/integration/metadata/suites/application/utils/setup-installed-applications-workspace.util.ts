@@ -4,6 +4,7 @@ import {
   createWorkspaceCustomApplicationSyncWorkspace,
   type WorkspaceCustomApplicationSyncWorkspace,
 } from 'test/integration/metadata/suites/application/utils/create-workspace-custom-application-sync-workspace.util';
+import { loginAsTwentyCli } from 'test/integration/metadata/suites/application/utils/login-as-twenty-cli.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 
@@ -46,6 +47,9 @@ export const setupInstalledApplicationsWorkspace = async ({
     token: workspace.accessToken,
     expectToFail: false,
   });
+
+  // Signing in with the CLI adds its OAuth client to the workspace applications
+  await loginAsTwentyCli(workspace.accessToken);
 
   return {
     workspace,

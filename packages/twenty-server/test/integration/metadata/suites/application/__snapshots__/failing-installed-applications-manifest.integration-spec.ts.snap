@@ -120,6 +120,18 @@ exports[`Installed applications manifest should fail to sync the workspace custo
 }
 `;
 
+exports[`Installed applications manifest should fail to sync the workspace custom application declaring an OAuth client 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, or install the missing applications.",
+  },
+  "message": "Installed applications do not match the workspace: application "Twenty CLI" (20202020-82da-4d5a-afd2-53c52090f5e1) is an OAuth client and cannot be declared as installed",
+  "name": "UserInputError",
+}
+`;
+
 exports[`Installed applications manifest should fail to sync the workspace custom application declaring an application that is not installed 1`] = `
 {
   "extensions": {

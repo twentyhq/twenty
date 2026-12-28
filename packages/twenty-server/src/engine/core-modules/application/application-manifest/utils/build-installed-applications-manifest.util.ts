@@ -8,6 +8,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { compareByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/compare-by-universal-identifier.util';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 
 export const buildInstalledApplicationsManifest = ({
   flatApplicationMaps,
@@ -19,10 +20,11 @@ export const buildInstalledApplicationsManifest = ({
   Object.values(flatApplicationMaps.byId)
     .filter(isDefined)
     .filter(
-      ({ id, deletedAt, universalIdentifier }) =>
-        !isDefined(deletedAt) &&
-        id !== workspaceCustomFlatApplication.id &&
-        universalIdentifier !==
+      (flatApplication) =>
+        !isDefined(flatApplication.deletedAt) &&
+        !isOAuthOnlyApplication(flatApplication) &&
+        flatApplication.id !== workspaceCustomFlatApplication.id &&
+        flatApplication.universalIdentifier !==
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
     )
     .map(({ universalIdentifier, name, version }) => ({
