@@ -30,7 +30,10 @@ const buildCronTrigger = (overrides: Partial<FlatTrigger> = {}) =>
 
 const validate = (
   flatTrigger: FlatTrigger,
-  otherTriggers: { universalIdentifier: string; inboxThreadId: string }[] = [],
+  otherTriggers: Pick<
+    FlatTrigger,
+    'universalIdentifier' | 'inboxThreadId' | 'expiresAt'
+  >[] = [],
 ) =>
   validateFlatTriggerConversationTarget({
     flatTrigger,
@@ -106,18 +109,28 @@ describe('validateFlatTriggerConversationTarget', () => {
     ).toEqual([expect.stringContaining(message)]);
   });
 
-  it('should count only the other triggers of the same conversation', () => {
-    const buildOthers = (count: number, inboxThreadId: string) =>
+  it('should count only the other active triggers of the same conversation', () => {
+    const buildOthers = (
+      count: number,
+      inboxThreadId: string,
+      expiresAt: string | null = null,
+    ) =>
       Array.from({ length: count }, (_, index) => ({
-        universalIdentifier: `${inboxThreadId}-${index}`,
+        universalIdentifier: `${inboxThreadId}-${expiresAt}-${index}`,
         inboxThreadId,
+        expiresAt,
       }));
 
     expect(
       validate(buildCronTrigger(), [
         ...buildOthers(9, THREAD_ID),
         ...buildOthers(20, 'another-thread'),
-        { universalIdentifier: 'trigger', inboxThreadId: THREAD_ID },
+        ...buildOthers(5, THREAD_ID, NOW.toISOString()),
+        {
+          universalIdentifier: 'trigger',
+          inboxThreadId: THREAD_ID,
+          expiresAt: null,
+        },
       ]),
     ).toEqual([]);
     expect(validate(buildCronTrigger(), buildOthers(10, THREAD_ID))).toEqual([

@@ -30,6 +30,7 @@ import {
 import { computeCronTriggerSpreadOffsetMs } from 'src/engine/core-modules/trigger/utils/compute-cron-trigger-spread-offset-ms.util';
 import { isTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-record-event.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-target.service';
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -59,6 +60,7 @@ export class TriggerDispatchWorkspaceService {
     private readonly logicFunctionTriggerTargetService: LogicFunctionTriggerTargetService,
     private readonly agentTriggerTargetService: AgentTriggerTargetService,
     private readonly workflowTriggerTargetWorkspaceService: WorkflowTriggerTargetWorkspaceService,
+    private readonly conversationTriggerTargetService: ConversationTriggerTargetService,
   ) {}
 
   async dispatchRecordEventBatch({
@@ -200,17 +202,32 @@ export class TriggerDispatchWorkspaceService {
       targetTypes,
       run: async (targetService, triggers) => {
         for (const { trigger, application } of triggers) {
-          if (trigger.type !== 'CRON') {
-            continue;
+          if (trigger.type === 'CRON') {
+            await this.dispatchCronTriggerIfDue({
+              targetService,
+              trigger,
+              application,
+              workspaceId,
+              now: firedAt,
+            });
           }
 
-          await this.dispatchCronTriggerIfDue({
-            targetService,
-            trigger,
-            application,
-            workspaceId,
-            now: firedAt,
-          });
+          if (
+            trigger.type === 'ONCE' &&
+            Date.parse(trigger.settings.at) <= firedAt.getTime()
+          ) {
+            await this.runIsolatingTriggerFailure({
+              trigger,
+              workspaceId,
+              run: async () =>
+                targetService.enqueueOnceRun?.({
+                  trigger,
+                  application,
+                  workspaceId,
+                  firedAt,
+                }),
+            });
+          }
         }
       },
     });
@@ -227,46 +244,64 @@ export class TriggerDispatchWorkspaceService {
     workspaceId: string;
     now: Date;
   }): Promise<void> {
+    await this.runIsolatingTriggerFailure({
+      trigger,
+      workspaceId,
+      run: async () => {
+        const { pattern, spreadMs } = trigger.settings;
+
+        // The cron parser reads a missing pattern as "every minute"
+        if (!isNonEmptyString(pattern)) {
+          return;
+        }
+
+        const spreadOffsetMs = isValidCronTriggerSpreadMs(spreadMs)
+          ? computeCronTriggerSpreadOffsetMs({
+              workspaceId,
+              triggerUniversalIdentifier: trigger.universalIdentifier,
+              spreadMs,
+            })
+          : 0;
+
+        const shouldDispatch =
+          await this.cronTriggerDeduplicationService.shouldDispatch(
+            await targetService.resolveCronDeduplicationKey({
+              workspaceId,
+              trigger,
+            }),
+            pattern,
+            new Date(now.getTime() - spreadOffsetMs),
+          );
+
+        if (!shouldDispatch) {
+          return;
+        }
+
+        await targetService.enqueueCronRun({
+          trigger,
+          application,
+          workspaceId,
+          firedAt: now,
+        });
+      },
+    });
+  }
+
+  // One failing trigger must not cost the workspace's other triggers their tick
+  private async runIsolatingTriggerFailure({
+    trigger: { type, universalIdentifier },
+    workspaceId,
+    run,
+  }: {
+    trigger: Pick<DispatchableTrigger, 'type' | 'universalIdentifier'>;
+    workspaceId: string;
+    run: () => Promise<void>;
+  }): Promise<void> {
     try {
-      const { pattern, spreadMs } = trigger.settings;
-
-      // The cron parser reads a missing pattern as "every minute"
-      if (!isNonEmptyString(pattern)) {
-        return;
-      }
-
-      const spreadOffsetMs = isValidCronTriggerSpreadMs(spreadMs)
-        ? computeCronTriggerSpreadOffsetMs({
-            workspaceId,
-            triggerUniversalIdentifier: trigger.universalIdentifier,
-            spreadMs,
-          })
-        : 0;
-
-      const shouldDispatch =
-        await this.cronTriggerDeduplicationService.shouldDispatch(
-          await targetService.resolveCronDeduplicationKey({
-            workspaceId,
-            trigger,
-          }),
-          pattern,
-          new Date(now.getTime() - spreadOffsetMs),
-        );
-
-      if (!shouldDispatch) {
-        return;
-      }
-
-      await targetService.enqueueCronRun({
-        trigger,
-        application,
-        workspaceId,
-        firedAt: now,
-      });
+      await run();
     } catch (error) {
-      // One failing trigger must not cost the workspace's other triggers their tick
       this.logger.error(
-        `Error dispatching cron trigger ${trigger.universalIdentifier} in workspace ${workspaceId}: ${error}`,
+        `Error dispatching ${type} trigger ${universalIdentifier} in workspace ${workspaceId}: ${error}`,
       );
       this.exceptionHandlerService.captureExceptions([error], {
         workspace: { id: workspaceId },
@@ -429,6 +464,7 @@ export class TriggerDispatchWorkspaceService {
         runForTargetService(this.logicFunctionTriggerTargetService),
         runForTargetService(this.agentTriggerTargetService),
         runForTargetService(this.workflowTriggerTargetWorkspaceService),
+        runForTargetService(this.conversationTriggerTargetService),
       ])
     ).filter((result) => result.status === 'rejected');
 

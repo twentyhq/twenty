@@ -31,13 +31,18 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 const workspaceId = SEED_APPLE_WORKSPACE_ID;
 const schema = getWorkspaceSchemaName(workspaceId);
 
-const WAIT_ONE_HOUR: ScriptedModelResponse = {
+const WAIT_FOR_DELETION: ScriptedModelResponse = {
   content: [
     {
       type: 'tool-call',
       toolCallId: 'wait-1',
-      toolName: 'wait_for_duration',
-      input: JSON.stringify({ durationInMinutes: 60 }),
+      toolName: 'wait_for_event',
+      input: JSON.stringify({
+        objectName: 'opportunity',
+        action: 'deleted',
+        recordId: randomUUID(),
+        timeoutInMinutes: 60,
+      }),
     },
   ],
   finishReason: { unified: 'tool-calls', raw: undefined },
@@ -138,7 +143,7 @@ const findWaitCallStatus = async (threadId: string) => {
   const [part] = await global.testDataSource.query(
     `SELECT part."toolOutput"->'result'->>'status' AS status FROM "${schema}"."inboxMessagePart" part
      JOIN "${schema}"."inboxMessage" message ON message.id = part."messageId"
-     WHERE message."threadId" = $1 AND part."toolName" IN ('wait_for_duration', 'run_agent')`,
+     WHERE message."threadId" = $1 AND part."toolName" IN ('wait_for_event', 'run_agent')`,
     [threadId],
   );
 
@@ -264,7 +269,7 @@ describe('the assistant waiting in a chat (integration)', () => {
         releaseModel = resolve;
       });
 
-      return WAIT_ONE_HOUR;
+      return WAIT_FOR_DELETION;
     });
     jest
       .spyOn(
@@ -304,12 +309,14 @@ describe('the assistant waiting in a chat (integration)', () => {
       ({ callIndex, options }) => {
         calls.push(options);
 
-        return callIndex === 0 ? WAIT_ONE_HOUR : answerWith('The hour is over');
+        return callIndex === 0
+          ? WAIT_FOR_DELETION
+          : answerWith('The hour is over');
       },
     );
 
     expect(suspension).toMatchObject({
-      conditionType: 'TIME',
+      conditionType: 'EVENT',
       caller: { type: 'INBOX_MEMBER_CONVERSATION', ref: { threadId } },
       assistant: { modelId: null },
     });
@@ -342,7 +349,7 @@ describe('the assistant waiting in a chat (integration)', () => {
     expect(readToolResults(calls[1])).toMatchObject([
       {
         toolCallId: 'wait-1',
-        output: { value: { result: { status: 'completed' } } },
+        output: { value: { result: { status: 'expired' } } },
       },
     ]);
   });
@@ -352,7 +359,9 @@ describe('the assistant waiting in a chat (integration)', () => {
     const { threadId } = await startWaitingChat(({ callIndex, options }) => {
       calls.push(options);
 
-      return callIndex === 0 ? WAIT_ONE_HOUR : answerWith('Here is the update');
+      return callIndex === 0
+        ? WAIT_FOR_DELETION
+        : answerWith('Here is the update');
     });
 
     await sendChatMessage({ threadId, text: 'Any update?' });
