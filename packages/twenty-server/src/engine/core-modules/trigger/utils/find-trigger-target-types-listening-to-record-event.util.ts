@@ -40,7 +40,12 @@ export const findTriggerTargetTypesListeningToRecordEvent = ({
         string,
         Pick<
           FlatTrigger,
-          'type' | 'settings' | 'isActive' | 'logicFunctionId' | 'agentId'
+          | 'type'
+          | 'settings'
+          | 'isActive'
+          | 'logicFunctionId'
+          | 'agentId'
+          | 'workflowId'
         >
       >
     >;

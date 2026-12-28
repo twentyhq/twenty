@@ -14,22 +14,22 @@ const isListening = ({
   connectedAccountId?: string;
   canListenToOtherApplications?: boolean;
 }) =>
-  isTriggerListeningToAppEventOccurrence(
-    {
-      type: 'APP_EVENT' as const,
+  isTriggerListeningToAppEventOccurrence({
+    trigger: {
+      type: 'APP_EVENT',
       applicationId,
       settings: {
         eventUniversalIdentifier: 'event-universal-identifier',
         connectedAccountId: listenedConnectedAccountId,
       },
     },
-    {
+    occurrence: {
       eventUniversalIdentifier: 'event-universal-identifier',
       emittingApplicationId: EMITTING_APPLICATION_ID,
       connectedAccountId,
     },
-    { canListenToOtherApplications },
-  );
+    canListenToOtherApplications,
+  });
 
 describe('isTriggerListeningToAppEventOccurrence', () => {
   it('should not listen to another event or with another type of trigger', () => {
@@ -40,26 +40,26 @@ describe('isTriggerListeningToAppEventOccurrence', () => {
     };
 
     expect(
-      isTriggerListeningToAppEventOccurrence(
-        {
-          type: 'APP_EVENT' as const,
+      isTriggerListeningToAppEventOccurrence({
+        trigger: {
+          type: 'APP_EVENT',
           applicationId: EMITTING_APPLICATION_ID,
           settings: { eventUniversalIdentifier: 'other-event' },
         },
         occurrence,
-        { canListenToOtherApplications: true },
-      ),
+        canListenToOtherApplications: true,
+      }),
     ).toBe(false);
     expect(
-      isTriggerListeningToAppEventOccurrence(
-        {
-          type: 'CRON' as const,
+      isTriggerListeningToAppEventOccurrence({
+        trigger: {
+          type: 'CRON',
           applicationId: EMITTING_APPLICATION_ID,
           settings: { pattern: '* * * * *' },
         },
         occurrence,
-        { canListenToOtherApplications: true },
-      ),
+        canListenToOtherApplications: true,
+      }),
     ).toBe(false);
   });
 

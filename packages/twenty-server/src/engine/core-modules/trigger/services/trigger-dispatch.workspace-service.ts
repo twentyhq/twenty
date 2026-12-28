@@ -141,15 +141,17 @@ export class TriggerDispatchWorkspaceService {
       run: async (targetService, triggers) => {
         const listeningTriggers = triggers.flatMap(
           ({ trigger, application }) =>
-            isTriggerListeningToAppEventOccurrence(
+            trigger.type === 'APP_EVENT' &&
+            isTriggerListeningToAppEventOccurrence({
               trigger,
-              {
+              occurrence: {
                 eventUniversalIdentifier,
                 emittingApplicationId,
                 connectedAccountId,
               },
-              targetService,
-            ) &&
+              canListenToOtherApplications:
+                targetService.canListenToOtherApplications,
+            }) &&
             this.isAppEventOccurrenceMatchingCondition({
               trigger,
               occurrence,

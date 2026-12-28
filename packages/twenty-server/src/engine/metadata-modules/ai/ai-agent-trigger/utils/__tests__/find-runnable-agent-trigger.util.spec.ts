@@ -81,6 +81,18 @@ describe('findRunnableAgentTrigger', () => {
       'its row has no instructions',
       { flatTrigger: { ...FLAT_TRIGGER, targetSettings: null } },
     ],
+    [
+      'its row holds the target settings of a workflow',
+      {
+        flatTrigger: {
+          ...FLAT_TRIGGER,
+          targetSettings: {
+            workflowVersionUniversalIdentifier:
+              'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+          },
+        },
+      },
+    ],
     ['its agent is inactive', { agent: { ...AGENT, isActive: false } }],
     ['its application is gone', { applicationUniversalIdentifier: null }],
   ])('should find no trigger to run when %s', (_, state) => {

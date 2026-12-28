@@ -15,9 +15,7 @@ type AppEventOccurrenceConditionMatch = {
 
 const VARIABLE_ROOT_NAMES = [EXPRESSION_EVENT_VARIABLE_NAME];
 
-// The tree reads the occurrence as `event`: event.id, event.type, event.occurredAt and event.properties.<name>,
-// where a workflow filter on `trigger.<path>` is converted to. An occurrence is no record, so a tree naming a field
-// matches nothing, like any condition that fails to evaluate
+// The tree reads the occurrence as `event`; an occurrence is no record, so a tree naming a field matches nothing
 export const matchAppEventOccurrenceCondition = ({
   conditionTree,
   occurrence,

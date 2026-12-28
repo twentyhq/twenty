@@ -6,7 +6,7 @@ import { fromFlatTriggerToDispatchableTrigger } from 'src/engine/core-modules/tr
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { type FlatTriggerMaps } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger-maps.type';
+import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 import { type FlatWorkflowVersionMaps } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version-maps.type';
 import { type FlatWorkflowMaps } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow-maps.type';
 
@@ -15,7 +15,24 @@ export const findDispatchableWorkflowTriggers = ({
   flatWorkflowMaps,
   flatWorkflowVersionMaps,
 }: {
-  flatTriggerMaps: Pick<FlatTriggerMaps, 'byUniversalIdentifier'>;
+  flatTriggerMaps: {
+    byUniversalIdentifier: Partial<
+      Record<
+        string,
+        Pick<
+          FlatTrigger,
+          | 'universalIdentifier'
+          | 'applicationId'
+          | 'isActive'
+          | 'type'
+          | 'settings'
+          | 'universalSettings'
+          | 'workflowId'
+          | 'targetSettings'
+        >
+      >
+    >;
+  };
   flatWorkflowMaps: FlatWorkflowMaps;
   flatWorkflowVersionMaps: FlatWorkflowVersionMaps;
 }): DispatchableTrigger<WorkflowTriggerTarget>[] =>

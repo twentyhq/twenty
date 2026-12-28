@@ -19,6 +19,7 @@ const buildFlatTrigger = (
   isActive: true,
   logicFunctionId: null,
   agentId: null,
+  workflowId: null,
   ...overrides,
 });
 

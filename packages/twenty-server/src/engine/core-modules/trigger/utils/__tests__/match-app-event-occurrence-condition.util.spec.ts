@@ -15,7 +15,13 @@ const OCCURRENCE: EventOccurrence = {
   properties: { text: 'Hello', count: 4 },
 };
 
-const buildComparison = (path: string, value: string | number) =>
+const buildComparison = ({
+  path,
+  value,
+}: {
+  path: string;
+  value: string | number;
+}) =>
   ({
     type: 'COMPARISON',
     operator: 'EQUAL',
@@ -44,7 +50,7 @@ describe('matchAppEventOccurrenceCondition', () => {
   ])('should read %s of the occurrence (%s: %s)', (path, value, isMatching) => {
     expect(
       matchAppEventOccurrenceCondition({
-        conditionTree: buildComparison(path, value),
+        conditionTree: buildComparison({ path, value }),
         occurrence: OCCURRENCE,
       }),
     ).toEqual({ isMatching });
@@ -93,7 +99,10 @@ describe('matchAppEventOccurrenceCondition', () => {
         right: { type: 'LITERAL', value: 1 },
       },
     ],
-    ['reads a variable that is not the event', buildComparison('record.id', 1)],
+    [
+      'reads a variable that is not the event',
+      buildComparison({ path: 'record.id', value: 1 }),
+    ],
   ])('should match nothing with a tree that %s', (_caseName, conditionTree) => {
     expect(
       matchAppEventOccurrenceCondition({

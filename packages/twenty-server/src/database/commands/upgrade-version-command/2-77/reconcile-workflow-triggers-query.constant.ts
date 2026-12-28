@@ -1,5 +1,3 @@
-// A row survives only when the active version of its workflow is the one it was derived from
-// and still states a trigger of its type. Any other row is stale or orphan
 export const DELETE_WORKFLOW_TRIGGERS_OFF_ACTIVE_VERSION_QUERY = `
 WITH deleted AS (
   DELETE FROM "core"."trigger" "trigger"
@@ -18,8 +16,6 @@ WITH deleted AS (
 SELECT "workspaceId", COUNT(*)::int AS "triggerCount" FROM deleted GROUP BY "workspaceId"
 `;
 
-// The automated trigger of each active workflow version whose workflow has no trigger row, frozen here as in 2-76.
-// $1 is the last version id of the previous page, $2 the page size
 export const FIND_ACTIVE_WORKFLOW_VERSIONS_WITHOUT_TRIGGER_ROW_PAGE_QUERY = `
 SELECT
   "workflowVersion".id AS "workflowVersionId",
@@ -49,7 +45,6 @@ ORDER BY "workflowVersion".id
 LIMIT $2
 `;
 
-// $1 and $2 list workspace ids and object names, pair by pair
 export const FIND_OBJECTS_BY_WORKSPACE_AND_NAME_QUERY = `
 SELECT "objectMetadata".id, "objectMetadata"."workspaceId", "objectMetadata"."nameSingular"
 FROM "core"."objectMetadata" "objectMetadata"
@@ -58,7 +53,6 @@ JOIN unnest($1::uuid[], $2::text[]) AS named("workspaceId", "nameSingular")
   AND named."nameSingular" = "objectMetadata"."nameSingular"
 `;
 
-// $1 lists object ids
 export const FIND_FIELDS_OF_OBJECTS_QUERY = `
 SELECT
   "fieldMetadata".id,
@@ -73,7 +67,6 @@ FROM "core"."fieldMetadata" "fieldMetadata"
 WHERE "fieldMetadata"."objectMetadataId" = ANY($1::uuid[])
 `;
 
-// $1 and $2 list workspace ids and event universal identifiers, pair by pair
 export const FIND_EVENTS_BY_WORKSPACE_AND_UNIVERSAL_IDENTIFIER_QUERY = `
 SELECT "eventMetadata"."workspaceId", "eventMetadata"."universalIdentifier"
 FROM "core"."eventMetadata" "eventMetadata"

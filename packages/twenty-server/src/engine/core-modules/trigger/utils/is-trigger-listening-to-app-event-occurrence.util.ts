@@ -4,6 +4,8 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { isTriggerOfType } from 'src/engine/core-modules/trigger/utils/is-trigger-of-type.util';
+
 export type AppEventOccurrenceToMatch = {
   eventUniversalIdentifier: string;
   emittingApplicationId: string;
@@ -11,29 +13,31 @@ export type AppEventOccurrenceToMatch = {
   connectedAccountId: string | undefined;
 };
 
-export const isTriggerListeningToAppEventOccurrence = <
-  TTrigger extends {
-    type: TriggerType;
-    settings: TriggerSettings;
-    applicationId: string;
-  },
->(
-  trigger: TTrigger,
-  {
+export const isTriggerListeningToAppEventOccurrence = ({
+  trigger,
+  occurrence: {
     eventUniversalIdentifier,
     emittingApplicationId,
     connectedAccountId,
-  }: AppEventOccurrenceToMatch,
-  { canListenToOtherApplications }: { canListenToOtherApplications: boolean },
-): trigger is Extract<TTrigger, { type: 'APP_EVENT' }> => {
-  if (trigger.type !== 'APP_EVENT') {
+  },
+  canListenToOtherApplications,
+}: {
+  trigger: {
+    type: TriggerType;
+    settings: TriggerSettings;
+    applicationId: string;
+  };
+  occurrence: AppEventOccurrenceToMatch;
+  canListenToOtherApplications: boolean;
+}): boolean => {
+  if (!isTriggerOfType(trigger, 'APP_EVENT')) {
     return false;
   }
 
   const {
     eventUniversalIdentifier: listenedEventUniversalIdentifier,
     connectedAccountId: listenedConnectedAccountId,
-  } = trigger.settings as TriggerSettings<'APP_EVENT'>;
+  } = trigger.settings;
   const isOwnedByEmitter = trigger.applicationId === emittingApplicationId;
 
   if (
@@ -48,7 +52,9 @@ export const isTriggerListeningToAppEventOccurrence = <
   }
 
   // What happens on a connection only reaches the triggers naming it, and the emitter's own that name none
-  return isDefined(listenedConnectedAccountId)
-    ? listenedConnectedAccountId === connectedAccountId
-    : isOwnedByEmitter;
+  if (isDefined(listenedConnectedAccountId)) {
+    return listenedConnectedAccountId === connectedAccountId;
+  }
+
+  return isOwnedByEmitter;
 };
