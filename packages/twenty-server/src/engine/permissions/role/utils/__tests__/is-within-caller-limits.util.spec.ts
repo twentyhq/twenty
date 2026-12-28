@@ -1,10 +1,12 @@
+import { type RoleAccess } from 'twenty-shared/application';
+
 import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { isWithinCallerLimits } from 'src/engine/permissions/role/utils/is-within-caller-limits.util';
 
 const GRANTING_ROLE_ACCESS = { ...MISSING_ROLE_ACCESS };
 const REFUSING_ROLE_ACCESS = { ...MISSING_ROLE_ACCESS };
 
-const isGrantedByRoleAccess = (roleAccess: unknown) =>
+const isGrantedByRoleAccess = (roleAccess: RoleAccess) =>
   roleAccess === GRANTING_ROLE_ACCESS;
 
 describe('isWithinCallerLimits', () => {

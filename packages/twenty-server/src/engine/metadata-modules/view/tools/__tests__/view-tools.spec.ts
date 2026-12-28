@@ -689,6 +689,39 @@ describe('View tools', () => {
         expect(result).toMatchObject({ name: 'Updated Name' });
       });
 
+      it('should refuse every write to an own unlisted view outside the caller limits', async () => {
+        settingPermissionsService.isPermissionFlagWithinLimits.mockResolvedValue(
+          false,
+        );
+        viewService.findById.mockResolvedValue({
+          ...mockView,
+          isPrivate: true,
+          createdByUserWorkspaceId: mockUserWorkspaceId,
+        } as any);
+
+        const tools = buildUserTools();
+
+        await expect(
+          tools.save_view.execute({
+            name: 'My View',
+            objectName: mockObjectNameSingular,
+            isPrivate: true,
+          }),
+        ).rejects.toThrow(
+          'You do not have permission to create workspace-level views',
+        );
+        await expect(
+          tools.save_view.execute({ id: mockViewId, name: 'Updated Name' }),
+        ).rejects.toThrow('You do not have permission to modify this view');
+        await expect(
+          tools.delete_view.execute({ id: mockViewId }),
+        ).rejects.toThrow('You do not have permission to modify this view');
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).not.toHaveBeenCalled();
+        expect(viewService.deleteOne).not.toHaveBeenCalled();
+      });
+
       it('should reject updating a workspace view without the Views permission', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
         viewService.findById.mockResolvedValue(mockView as any);

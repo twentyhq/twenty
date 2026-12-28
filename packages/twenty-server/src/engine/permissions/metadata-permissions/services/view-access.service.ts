@@ -85,16 +85,24 @@ export class ViewAccessService {
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<boolean> {
     // Only a user can own a private view; API keys and applications cannot
+    if (
+      isPrivate &&
+      !isDefined(getUserWorkspaceIdFromAuthContext(authContext))
+    ) {
+      this.throwCreatePermissionDenied();
+    }
+
+    const createPermissionCheck = {
+      authContext,
+      permissionFlag: ItemPermissionFlag.VIEW_CREATE,
+    };
     const hasPermission = isPrivate
-      ? isDefined(getUserWorkspaceIdFromAuthContext(authContext)) &&
-        (await this.settingPermissionsService.isPermissionFlagWithinLimits({
-          authContext,
-          permissionFlag: ItemPermissionFlag.VIEW_CREATE,
-        }))
-      : await this.settingPermissionsService.hasPermissionFlag({
-          authContext,
-          permissionFlag: ItemPermissionFlag.VIEW_CREATE,
-        });
+      ? await this.settingPermissionsService.isPermissionFlagWithinLimits(
+          createPermissionCheck,
+        )
+      : await this.settingPermissionsService.hasPermissionFlag(
+          createPermissionCheck,
+        );
 
     if (!hasPermission) {
       this.throwCreatePermissionDenied();
