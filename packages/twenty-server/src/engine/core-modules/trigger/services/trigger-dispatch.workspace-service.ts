@@ -467,7 +467,7 @@ export class TriggerDispatchWorkspaceService {
   }: {
     trigger: Pick<
       DispatchableAppEventTrigger,
-      'settings' | 'universalIdentifier' | 'target'
+      'settings' | 'universalIdentifier'
     >;
     occurrence: EventOccurrence;
     workspaceId: string;
