@@ -551,6 +551,9 @@ export class UserService {
       new AuthException(
         'User does not have access to this workspace',
         AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        {
+          userFriendlyMessage: msg`User does not have access to this workspace`,
+        },
       ),
     );
   }

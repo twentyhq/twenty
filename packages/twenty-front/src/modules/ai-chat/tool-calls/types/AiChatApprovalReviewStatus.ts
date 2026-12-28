@@ -1,8 +1,1 @@
-export type AiChatApprovalReviewStatus =
-  | 'pending'
-  | 'running'
-  | 'success'
-  | 'failed'
-  | 'blocked'
-  | 'uncertain'
-  | 'skipped';
+export type AiChatApprovalReviewStatus = 'pending' | 'running';

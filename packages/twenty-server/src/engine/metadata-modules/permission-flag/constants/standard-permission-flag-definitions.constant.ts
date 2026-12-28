@@ -153,7 +153,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Enable bypass options',
+        message: 'Log in with another method when single sign-on is required',
         context: 'permissionFlag.description',
       }),
     ),
@@ -281,7 +281,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Allow uploading files and attachments',
+        message: 'Upload files and attachments',
         context: 'permissionFlag.description',
       }),
     ),
@@ -295,7 +295,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Allow downloading files and attachments',
+        message: 'Download files and attachments',
         context: 'permissionFlag.description',
       }),
     ),
@@ -372,7 +372,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Allow importing data from CSV files',
+        message: 'Import data from CSV files',
         context: 'permissionFlag.description',
       }),
     ),
@@ -386,7 +386,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Allow exporting data to CSV files',
+        message: 'Export data to CSV files',
         context: 'permissionFlag.description',
       }),
     ),
