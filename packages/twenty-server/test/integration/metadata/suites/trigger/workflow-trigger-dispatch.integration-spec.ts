@@ -36,7 +36,13 @@ const OBJECT_NAME_SINGULAR = 'workflowDispatchGadget';
 const RENAMED_OBJECT_NAME_SINGULAR = 'workflowDispatchWidget';
 const STEP_FILTER_GROUP_ID = uuidv4();
 
-const buildTrigger = (type: string, settings: Record<string, unknown>) => ({
+const buildTrigger = ({
+  type,
+  settings,
+}: {
+  type: string;
+  settings: Record<string, unknown>;
+}) => ({
   name: 'Trigger',
   type,
   settings: { outputSchema: {}, ...settings },
@@ -50,7 +56,10 @@ const toComparableRow = ({
   settings,
   isActive,
   targetSettings,
-}: TriggerRow) => ({
+}: Pick<
+  TriggerRow,
+  'universalIdentifier' | 'type' | 'settings' | 'isActive' | 'targetSettings'
+>) => ({
   universalIdentifier,
   type,
   settings,
@@ -97,7 +106,7 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
 
   const createWorkflowOnStatusContainingOpen = () =>
     createActiveWorkflow(
-      buildTrigger('DATABASE_EVENT', {
+      buildTrigger({ type: 'DATABASE_EVENT', settings: {
         eventName: `${objectNameSingular}.updated`,
         filter: {
           stepFilterGroups: [
@@ -114,7 +123,7 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
             },
           ],
         },
-      }),
+      } }),
     );
 
   const updateRecord = async (data: object) => {
@@ -397,7 +406,7 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
   describe('cron', () => {
     it('is enqueued by the job of its workspace when the tick fires', async () => {
       const { coreWorkflowId } = await createActiveWorkflow(
-        buildTrigger('CRON', { type: 'CUSTOM', pattern: '* * * * *' }),
+        buildTrigger({ type: 'CRON', settings: { type: 'CUSTOM', pattern: '* * * * *' } }),
       );
 
       expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([

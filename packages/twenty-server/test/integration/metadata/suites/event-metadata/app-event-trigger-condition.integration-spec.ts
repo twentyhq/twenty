@@ -1,5 +1,7 @@
 import { createHash } from 'crypto';
 
+import { isObject } from '@sniptt/guards';
+
 import {
   activateCoreWorkflowVersion,
   createCoreWorkflow,
@@ -106,8 +108,13 @@ describe('app event triggers scoped to a connection and a condition (e2e)', () =
 
   const findWorkflowRunOccurrenceIds = async () =>
     (await findWorkflowRunsByCoreWorkflowId(coreWorkflowId)).map(
-      ({ state }) =>
-        (state.stepInfos[TRIGGER_STEP_ID]?.result as EventOccurrence).id,
+      ({ state }) => {
+        const occurrence = state.stepInfos[TRIGGER_STEP_ID]?.result;
+
+        return isObject(occurrence) && 'id' in occurrence
+          ? occurrence.id
+          : undefined;
+      },
     );
 
   beforeAll(async () => {

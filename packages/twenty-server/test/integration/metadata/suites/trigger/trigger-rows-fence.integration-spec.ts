@@ -103,7 +103,6 @@ describe('triggers of logic functions, agents and workflows, before and after th
     await invalidateTriggerRowsCache();
   };
 
-  // The step filter of the workflow only lets through a name that contains "rows"
   const fireTriggers = async (status: string) => {
     const updateResponse = await makeGraphqlApiRequest(
       updateOneOperationFactory({
