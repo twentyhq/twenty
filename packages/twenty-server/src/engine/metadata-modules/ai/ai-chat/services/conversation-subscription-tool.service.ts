@@ -15,6 +15,7 @@ import {
 } from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-tool-names.constant';
 import { fromFlatTriggerToChatFollowUpDto } from 'src/engine/metadata-modules/ai/ai-chat/utils/from-flat-trigger-to-chat-follow-up-dto.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
+import { findTriggerRecordEventFilter } from 'src/engine/metadata-modules/flat-trigger/utils/find-trigger-record-event-filter.util';
 import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
 import { type ConversationTriggerSchedule } from 'src/engine/metadata-modules/trigger/types/conversation-trigger-schedule.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -145,17 +146,23 @@ export class ConversationSubscriptionToolService {
     };
 
     const describeSubscriptions = async (flatTriggers: FlatTrigger[]) => {
-      const { flatObjectMetadataMaps } =
+      const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
         await this.workspaceCacheService.getOrRecompute(workspaceId, [
           'flatObjectMetadataMaps',
+          'flatFieldMetadataMaps',
         ]);
 
-      return flatTriggers.map((flatTrigger) =>
-        fromFlatTriggerToChatFollowUpDto({
+      return flatTriggers.map((flatTrigger) => ({
+        ...fromFlatTriggerToChatFollowUpDto({
           flatTrigger,
           flatObjectMetadataMaps,
         }),
-      );
+        ...findTriggerRecordEventFilter({
+          flatTrigger,
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps,
+        }),
+      }));
     };
 
     const reportFailure = async (

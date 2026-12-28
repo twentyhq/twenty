@@ -1,7 +1,6 @@
 import { type EventOccurrence } from 'twenty-shared/application';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 
-import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import {
   type DispatchableAppEventTrigger,
@@ -23,6 +22,12 @@ export type TriggerRecordEventMatch<TTarget extends TriggerTarget> =
     events: ObjectRecordEvent[];
   };
 
+export type TriggerActingMember = {
+  userWorkspaceId: string;
+  // The application the member goes through, whose access limits theirs
+  applicationId: string | null;
+};
+
 // What differs per target once a trigger fired: who it runs as, admission, payload shape and queue
 export type TriggerTargetService<TTarget extends TriggerTarget> = {
   type: TTarget['type'];
@@ -39,11 +44,8 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
   // Set when runs act as an agent, on top of the application
   getActingAgentId?: (target: TTarget) => string;
 
-  // Set when runs act as a member instead of the application; null once that member lost access
-  findActingMemberAuthContext?: (args: {
-    workspaceId: string;
-    target: TTarget;
-  }) => Promise<UserWorkspaceAuthContext | null>;
+  // Set when runs act as a member instead of the application
+  getActingMember?: (target: TTarget) => TriggerActingMember;
 
   // Runs once per batch; the returned function gives the events a trigger is matched against
   prepareRecordEventBatch?: (args: {

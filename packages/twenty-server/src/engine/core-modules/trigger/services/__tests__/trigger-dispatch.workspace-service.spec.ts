@@ -10,6 +10,11 @@ import { In } from 'typeorm';
 
 import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-target.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import {
+  AuthException,
+  AuthExceptionCode,
+} from 'src/engine/core-modules/auth/auth.exception';
+import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
@@ -225,9 +230,14 @@ const buildTargetService = (type: TriggerTarget['type']) => ({
   getActingAgentId: jest.fn((target: TriggerTarget) =>
     target.type === 'AGENT' ? target.agentId : undefined,
   ),
-  findActingMemberAuthContext: jest
-    .fn<Promise<unknown>, []>()
-    .mockResolvedValue(undefined),
+  getActingMember: jest.fn((target: TriggerTarget) =>
+    target.type === 'CONVERSATION'
+      ? {
+          userWorkspaceId: target.userWorkspaceId,
+          applicationId: target.memberApplicationId,
+        }
+      : undefined,
+  ),
   prepareRecordEventBatch: jest.fn().mockResolvedValue(undefined),
   enqueueRecordEventRuns: jest.fn().mockResolvedValue(undefined),
   resolveCronDeduplicationKey: jest.fn(
@@ -262,6 +272,7 @@ describe('TriggerDispatchWorkspaceService', () => {
   let captureExceptions: jest.Mock;
   let logWarning: jest.SpyInstance;
   let logError: jest.SpyInstance;
+  let resolveMemberAuthContext: jest.Mock;
   let service: TriggerDispatchWorkspaceService;
 
   beforeEach(async () => {
@@ -287,6 +298,7 @@ describe('TriggerDispatchWorkspaceService', () => {
         idByUniversalIdentifier: {},
       },
     });
+    resolveMemberAuthContext = jest.fn();
     filterReadableEvents = jest.fn(
       async ({
         eventBatch,
@@ -317,6 +329,10 @@ describe('TriggerDispatchWorkspaceService', () => {
           useValue: { bulkAdd },
         },
         { provide: WorkspaceCacheService, useValue: { getOrRecompute } },
+        {
+          provide: UserWorkspaceAuthContextService,
+          useValue: { resolve: resolveMemberAuthContext },
+        },
         {
           provide: RecordEventPermissionsReadService,
           useValue: { filterReadableEvents },
@@ -416,14 +432,20 @@ describe('TriggerDispatchWorkspaceService', () => {
         target: CONVERSATION_TARGET,
       });
 
-      conversationTargetService.findTriggers.mockResolvedValue([trigger]);
-      conversationTargetService.findActingMemberAuthContext.mockResolvedValue(
-        memberAuthContext,
-      );
+      const otherTrigger = buildDatabaseEventTrigger({
+        target: { ...CONVERSATION_TARGET, inboxThreadId: 'other-thread-id' },
+      });
+
+      conversationTargetService.findTriggers.mockResolvedValue([
+        trigger,
+        otherTrigger,
+      ]);
+      resolveMemberAuthContext.mockResolvedValue(memberAuthContext);
       filterReadableEvents.mockResolvedValue([ALICE_EVENT]);
 
       await dispatchRecordEventBatch();
 
+      expect(resolveMemberAuthContext).toHaveBeenCalledTimes(1);
       expect(filterReadableEvents).toHaveBeenCalledTimes(1);
       expect(filterReadableEvents).toHaveBeenCalledWith(
         expect.objectContaining({ authContext: memberAuthContext }),
@@ -437,6 +459,11 @@ describe('TriggerDispatchWorkspaceService', () => {
         expect.objectContaining({
           matches: [
             { trigger, application: APPLICATION, events: [ALICE_EVENT] },
+            {
+              trigger: otherTrigger,
+              application: APPLICATION,
+              events: [ALICE_EVENT],
+            },
           ],
         }),
       );
@@ -446,8 +473,11 @@ describe('TriggerDispatchWorkspaceService', () => {
       conversationTargetService.findTriggers.mockResolvedValue([
         buildDatabaseEventTrigger({ target: CONVERSATION_TARGET }),
       ]);
-      conversationTargetService.findActingMemberAuthContext.mockResolvedValue(
-        null,
+      resolveMemberAuthContext.mockRejectedValue(
+        new AuthException(
+          'User is not a member of the workspace',
+          AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        ),
       );
 
       await dispatchRecordEventBatch();

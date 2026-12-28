@@ -10,8 +10,6 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type ConversationTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
-import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
-import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { CONVERSATION_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-run-limits.constant';
 import { isDatabaseEventCausedByAssistantOfMember } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/utils/is-database-event-caused-by-assistant-of-member.util';
 import { RunConversationTriggerJob } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/jobs/run-conversation-trigger.job';
@@ -29,7 +27,6 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
     @InjectMessageQueue(MessageQueue.aiQueue)
     private readonly messageQueueService: MessageQueueService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
   ) {}
 
   findTriggers: ConversationTriggerTargetServiceContract['findTriggers'] =
@@ -86,25 +83,11 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
         occurredAt: trigger.settings.at,
       });
 
-  findActingMemberAuthContext: ConversationTriggerTargetServiceContract['findActingMemberAuthContext'] =
-    async ({
-      workspaceId,
-      target: { userWorkspaceId, memberApplicationId },
-    }) => {
-      try {
-        return await this.userWorkspaceAuthContextService.resolve({
-          workspaceId,
-          userWorkspaceId,
-          applicationId: memberApplicationId,
-        });
-      } catch (error) {
-        if (error instanceof AuthException) {
-          return null;
-        }
-
-        throw error;
-      }
-    };
+  getActingMember: ConversationTriggerTargetServiceContract['getActingMember'] =
+    ({ userWorkspaceId, memberApplicationId }) => ({
+      userWorkspaceId,
+      applicationId: memberApplicationId,
+    });
 
   // Masking can drop the actor fields, so the assistant's own writes are skipped before permissions apply
   prepareRecordEventBatch: ConversationTriggerTargetServiceContract['prepareRecordEventBatch'] =

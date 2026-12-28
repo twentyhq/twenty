@@ -42,6 +42,17 @@ export const useGetAiChatFollowUpSchedule = () => {
     return `${objectLabel} · ${getRecordEventLabelAndIcon(recordEventName).label}`;
   };
 
+  const describeRepetition = ({
+    cronPattern,
+    recordEventName,
+  }: Pick<ChatFollowUp, 'cronPattern' | 'recordEventName'>) => {
+    if (isDefined(recordEventName)) {
+      return describeRecordEvent(recordEventName);
+    }
+
+    return isDefined(cronPattern) ? describePattern(cronPattern) : undefined;
+  };
+
   const getAiChatFollowUpSchedule = ({
     runsOnceAt,
     cronPattern,
@@ -55,11 +66,7 @@ export const useGetAiChatFollowUpSchedule = () => {
       return formatAiChatThreadDateTime(new Date(runsOnceAt));
     }
 
-    const schedule = isDefined(recordEventName)
-      ? describeRecordEvent(recordEventName)
-      : isDefined(cronPattern)
-        ? describePattern(cronPattern)
-        : undefined;
+    const schedule = describeRepetition({ cronPattern, recordEventName });
 
     if (!isDefined(schedule) || !isDefined(expiresAt)) {
       return schedule;

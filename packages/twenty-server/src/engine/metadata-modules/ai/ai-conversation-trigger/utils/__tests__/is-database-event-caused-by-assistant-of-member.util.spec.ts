@@ -1,4 +1,3 @@
-import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { FieldActorSource } from 'twenty-shared/types';
 
 import { isDatabaseEventCausedByAssistantOfMember } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/utils/is-database-event-caused-by-assistant-of-member.util';
@@ -6,11 +5,9 @@ import { isDatabaseEventCausedByAssistantOfMember } from 'src/engine/metadata-mo
 const isCaused = (source: FieldActorSource, workspaceMemberId: string) =>
   isDatabaseEventCausedByAssistantOfMember({
     event: {
-      recordId: 'record-id',
       workspaceMemberId,
-      actor: { source, context: {} },
-      properties: {},
-    } as unknown as ObjectRecordEvent,
+      actor: { source, workspaceMemberId, name: 'Jane', context: {} },
+    },
     workspaceMemberId: 'jane',
   });
 

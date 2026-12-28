@@ -488,6 +488,7 @@ describe('a conversation subscribing (integration)', () => {
           ...WON_OPPORTUNITY,
           condition: `id == '${followedId}' and stage == 'CUSTOMER'`,
         }),
+        callTool('list_subscriptions', {}),
         answerWith('I will tell you'),
         answerWith('It is won'),
       ]);
@@ -499,6 +500,11 @@ describe('a conversation subscribing (integration)', () => {
       expect(
         await findListedSubscriptions(threadId, APPLE_JANE_ADMIN_ACCESS_TOKEN),
       ).toMatchObject([{ recordEventName: 'opportunity.updated' }]);
+
+      const listedPrompt = JSON.stringify(calls[2].prompt);
+
+      expect(listedPrompt).toContain('"updatedFields":["stage"]');
+      expect(listedPrompt).toContain(`id == '${followedId}'`);
 
       await moveTo(otherId, 'CUSTOMER');
       await moveTo(followedId, 'MEETING');

@@ -6,7 +6,7 @@ export const isDatabaseEventCausedByAssistantOfMember = ({
   event,
   workspaceMemberId,
 }: {
-  event: ObjectRecordEvent;
+  event: Pick<ObjectRecordEvent, 'actor' | 'workspaceMemberId'>;
   workspaceMemberId: string;
 }): boolean =>
   event.actor?.source === FieldActorSource.AGENT &&

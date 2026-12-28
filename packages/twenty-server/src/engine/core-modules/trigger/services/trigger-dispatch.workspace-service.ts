@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { In, Repository } from 'typeorm';
 
+import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
@@ -26,6 +27,7 @@ import {
   type DispatchableTrigger,
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import {
+  type TriggerActingMember,
   type TriggerRecordEventMatch,
   type TriggerTargetService,
   type TriggerWithApplication,
@@ -37,6 +39,7 @@ import {
 import { computeCronTriggerSpreadOffsetMs } from 'src/engine/core-modules/trigger/utils/compute-cron-trigger-spread-offset-ms.util';
 import { isDispatchableTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-dispatchable-trigger-listening-to-record-event.util';
 import { isLegacyDatabaseEventTriggerSettings } from 'src/engine/core-modules/trigger/utils/is-legacy-database-event-trigger-settings.util';
+import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-target.service';
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
@@ -64,6 +67,7 @@ export class TriggerDispatchWorkspaceService {
     @InjectMessageQueue(MessageQueue.triggerQueue)
     private readonly triggerQueueService: MessageQueueService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
     private readonly recordEventPermissionsReadService: RecordEventPermissionsReadService,
     private readonly databaseEventTriggerConditionService: DatabaseEventTriggerConditionService,
     private readonly cronTriggerDeduplicationService: CronTriggerDeduplicationService,
@@ -377,25 +381,33 @@ export class TriggerDispatchWorkspaceService {
       triggers,
     });
     const readableEventsByActor = new Map<string, ObjectRecordEvent[]>();
+    const memberAuthContextByActor = new Map<
+      string,
+      UserWorkspaceAuthContext | null
+    >();
     const matches: TriggerRecordEventMatch<TTarget>[] = [];
 
     for (const { trigger, application } of triggers) {
       const agentId = targetService.getActingAgentId?.(trigger.target);
-      const memberAuthContext =
-        await targetService.findActingMemberAuthContext?.({
-          workspaceId,
-          target: trigger.target,
-        });
+      const actingMember = targetService.getActingMember?.(trigger.target);
+      const actorKey = isDefined(actingMember)
+        ? `${actingMember.userWorkspaceId}:${actingMember.applicationId ?? ''}`
+        : `${application.id}:${agentId ?? ''}`;
+
+      if (isDefined(actingMember) && !memberAuthContextByActor.has(actorKey)) {
+        memberAuthContextByActor.set(
+          actorKey,
+          await this.findMemberAuthContext({ workspaceId, ...actingMember }),
+        );
+      }
+
+      const memberAuthContext = memberAuthContextByActor.get(actorKey);
 
       if (isNull(memberAuthContext)) {
         continue;
       }
 
-      const actorKey = isDefined(memberAuthContext)
-        ? `${memberAuthContext.userWorkspaceId}:${memberAuthContext.application?.id ?? ''}`
-        : `${application.id}:${agentId ?? ''}`;
-
-      // Triggers acting as the same application and agent read the same events
+      // Triggers of the same actor read the same events
       if (!readableEventsByActor.has(actorKey)) {
         readableEventsByActor.set(
           actorKey,
@@ -447,6 +459,21 @@ export class TriggerDispatchWorkspaceService {
     }
 
     return matches;
+  }
+
+  // Null once the member lost access
+  private async findMemberAuthContext(
+    member: TriggerActingMember & { workspaceId: string },
+  ): Promise<UserWorkspaceAuthContext | null> {
+    try {
+      return await this.userWorkspaceAuthContextService.resolve(member);
+    } catch (error) {
+      if (error instanceof AuthException) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 
   private async filterEventsMatchingSettings({
