@@ -239,3 +239,15 @@ exports[`Installed applications manifest should fail to sync the workspace custo
   "name": "UserInputError",
 }
 `;
+
+exports[`Installed applications manifest should fail when the feature flag is off to sync the workspace custom application declaring an installed application 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Declaring installed applications requires the IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED feature flag",
+  "name": "UserInputError",
+}
+`;

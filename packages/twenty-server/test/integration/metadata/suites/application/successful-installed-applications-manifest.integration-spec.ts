@@ -2,6 +2,7 @@ import { exportApplication } from 'test/integration/metadata/suites/application/
 import { setupInstalledApplicationsWorkspace } from 'test/integration/metadata/suites/application/utils/setup-installed-applications-workspace.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import {
   type InstalledApplicationManifest,
   type Manifest,
@@ -11,6 +12,7 @@ import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
+import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
 
@@ -70,6 +72,7 @@ const testCases: EachTestingContext<{
 
 describe('Installed applications manifest should succeed', () => {
   let accessToken: string;
+  let workspaceId: string;
   let customApplicationManifest: Manifest;
   let cleanup: (() => Promise<void>) | undefined;
 
@@ -93,6 +96,7 @@ describe('Installed applications manifest should succeed', () => {
 
     cleanup = setup.cleanup;
     accessToken = setup.workspace.accessToken;
+    workspaceId = setup.workspace.workspaceId;
     customApplicationManifest = setup.workspace.manifest;
   }, 120000);
 
@@ -208,4 +212,33 @@ describe('Installed applications manifest should succeed', () => {
       ),
     ).not.toContain(VERSIONED_APPLICATION.appId);
   }, 60000);
+
+  describe('when the feature flag is off', () => {
+    beforeAll(async () => {
+      await updateFeatureFlag({
+        featureFlag: FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED,
+        value: false,
+        workspaceId,
+        expectToFail: false,
+      });
+    });
+
+    it('to leave installed applications out of the export', async () => {
+      expect(
+        await exportInstalledApplications(
+          customApplicationManifest.application.universalIdentifier,
+        ),
+      ).toBeUndefined();
+    }, 60000);
+
+    it('to sync the empty list the CLI always sends', async () => {
+      const { errors } = await syncApplication({
+        manifest: { ...customApplicationManifest, installedApplications: [] },
+        token: accessToken,
+        expectToFail: false,
+      });
+
+      expect(errors).toBeUndefined();
+    }, 60000);
+  });
 });

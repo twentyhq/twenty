@@ -7,6 +7,8 @@ import {
 import { loginAsTwentyCli } from 'test/integration/metadata/suites/application/utils/login-as-twenty-cli.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { FeatureFlagKey } from 'twenty-shared/types';
 
 type TestApplication = { appId: string; roleId: string; name: string };
 
@@ -21,6 +23,13 @@ export const setupInstalledApplicationsWorkspace = async ({
   cleanup: () => Promise<void>;
 }> => {
   const workspace = await createWorkspaceCustomApplicationSyncWorkspace();
+
+  await updateFeatureFlag({
+    featureFlag: FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED,
+    value: true,
+    workspaceId: workspace.workspaceId,
+    expectToFail: false,
+  });
 
   for (const { appId, name } of [
     versionedApplication,

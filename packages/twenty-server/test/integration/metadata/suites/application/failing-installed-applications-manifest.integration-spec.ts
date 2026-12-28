@@ -2,6 +2,7 @@ import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphq
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { setupInstalledApplicationsWorkspace } from 'test/integration/metadata/suites/application/utils/setup-installed-applications-workspace.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import {
   type InstalledApplicationManifest,
   type Manifest,
@@ -11,6 +12,7 @@ import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
+import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
 
@@ -155,6 +157,7 @@ const testCases: EachTestingContext<{ installedApplications: unknown }>[] = [
 
 describe('Installed applications manifest should fail', () => {
   let accessToken: string;
+  let workspaceId: string;
   let customApplicationManifest: Manifest;
   let cleanup: (() => Promise<void>) | undefined;
 
@@ -185,6 +188,7 @@ describe('Installed applications manifest should fail', () => {
 
     cleanup = setup.cleanup;
     accessToken = setup.workspace.accessToken;
+    workspaceId = setup.workspace.workspaceId;
     customApplicationManifest = setup.workspace.manifest;
   }, 120000);
 
@@ -248,4 +252,25 @@ describe('Installed applications manifest should fail', () => {
 
     expectOneNotInternalServerErrorSnapshot({ errors });
   }, 60000);
+
+  describe('when the feature flag is off', () => {
+    beforeAll(async () => {
+      await updateFeatureFlag({
+        featureFlag: FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED,
+        value: false,
+        workspaceId,
+        expectToFail: false,
+      });
+    });
+
+    it('to sync the workspace custom application declaring an installed application', async () => {
+      const { errors } = await syncCustomApplication({
+        installedApplications: [
+          { universalIdentifier: VERSIONED_APPLICATION.appId },
+        ],
+      });
+
+      expectOneNotInternalServerErrorSnapshot({ errors });
+    }, 60000);
+  });
 });

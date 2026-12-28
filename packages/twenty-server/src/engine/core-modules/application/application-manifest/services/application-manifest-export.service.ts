@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { type Manifest } from 'twenty-shared/application';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { fromFlatApplicationToApplicationManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-application-to-application-manifest.util';
@@ -86,10 +87,11 @@ export class ApplicationManifestExportService {
     shouldIncludeLogicFunctionSources?: boolean;
     shouldIncludePublicAssets?: boolean;
   }): Promise<ApplicationExport> {
-    const { flatApplicationMaps, ...allFlatEntityMaps } =
+    const { flatApplicationMaps, featureFlagsMap, ...allFlatEntityMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         ...Object.values(ALL_METADATA_NAME).map(getMetadataFlatEntityMapsKey),
         'flatApplicationMaps',
+        'featureFlagsMap',
       ]);
 
     const flatApplication = findActiveFlatApplicationByUniversalIdentifier(
@@ -351,7 +353,10 @@ export class ApplicationManifestExportService {
       settingsMenuItems: [],
       relatedRecordPaths,
       inboxChannels,
-      ...(flatApplication.id === workspaceCustomFlatApplication.id
+      ...(flatApplication.id === workspaceCustomFlatApplication.id &&
+      featureFlagsMap[
+        FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
+      ] === true
         ? {
             installedApplications: buildInstalledApplicationsManifest({
               flatApplicationMaps,

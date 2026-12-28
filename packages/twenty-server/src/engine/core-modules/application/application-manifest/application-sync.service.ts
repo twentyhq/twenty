@@ -4,7 +4,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type Manifest } from 'twenty-shared/application';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { PackageJson } from 'type-fest';
 import { v4 } from 'uuid';
 
@@ -193,10 +194,30 @@ export class ApplicationSyncService {
         manifest.application.universalIdentifier ===
         workspaceCustomFlatApplication.universalIdentifier,
     });
-    const { flatApplicationMaps } =
+
+    if (!isNonEmptyArray(installedApplications)) {
+      return;
+    }
+
+    const { flatApplicationMaps, featureFlagsMap } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
+        'featureFlagsMap',
       ]);
+
+    if (
+      featureFlagsMap[
+        FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
+      ] !== true
+    ) {
+      throw new ApplicationException(
+        doNotTranslate(
+          `Declaring installed applications requires the ${FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED} feature flag`,
+        ),
+        ApplicationExceptionCode.INVALID_INPUT,
+      );
+    }
+
     const mismatches = findInstalledApplicationMismatches({
       installedApplications,
       flatApplicationMaps,
