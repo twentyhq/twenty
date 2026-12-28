@@ -6,7 +6,7 @@ const isCaused = (source: FieldActorSource, workspaceMemberId: string) =>
   isDatabaseEventCausedByAssistantOfMember({
     event: {
       workspaceMemberId,
-      actor: { source, workspaceMemberId, name: 'Jane', context: {} },
+      actor: { source, context: {} },
     },
     workspaceMemberId: 'jane',
   });
