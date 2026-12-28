@@ -24,6 +24,10 @@ import { CreateApplicationFileUploadsResultDTO } from 'src/engine/core-modules/a
 import { CreateApplicationFileUploadsInput } from 'src/engine/core-modules/application/application-development/dtos/create-application-file-uploads.input';
 import { CreateDevelopmentApplicationInput } from 'src/engine/core-modules/application/application-development/dtos/create-development-application.input';
 import { DevelopmentApplicationDTO } from 'src/engine/core-modules/application/application-development/dtos/development-application.dto';
+import { ApplyApplicationJobStatusDTO } from 'src/engine/core-modules/application/application-development/dtos/apply-application-job-status.dto';
+import { TriggerApplyApplicationResultDTO } from 'src/engine/core-modules/application/application-development/dtos/trigger-apply-application-result.dto';
+import { TriggerApplyApplicationInput } from 'src/engine/core-modules/application/application-development/dtos/trigger-apply-application.input';
+import { ApplicationApplyJobService } from 'src/engine/core-modules/application/application-development/services/application-apply-job.service';
 import { FindInstalledApplicationChangesInput } from 'src/engine/core-modules/application/application-development/dtos/find-installed-application-changes.input';
 import { InstalledApplicationChangeDTO } from 'src/engine/core-modules/application/application-development/dtos/installed-application-change.dto';
 import { UploadApplicationFileInput } from 'src/engine/core-modules/application/application-development/dtos/upload-application-file.input';
@@ -83,6 +87,7 @@ export class ApplicationDevelopmentResolver {
   constructor(
     private readonly applicationDevelopmentService: ApplicationDevelopmentService,
     private readonly applicationFileUploadService: ApplicationFileUploadService,
+    private readonly applicationApplyJobService: ApplicationApplyJobService,
   ) {}
 
   @Mutation(() => DevelopmentApplicationDTO)
@@ -157,6 +162,49 @@ export class ApplicationDevelopmentResolver {
       manifest,
       workspaceId,
       workspaceCustomApplicationId,
+    });
+  }
+
+  @Mutation(() => TriggerApplyApplicationResultDTO)
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_DEVELOPMENT_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  async triggerApplyApplication(
+    @ApplicationTargetArgs<TriggerApplyApplicationInput>({
+      kind: 'applicationUniversalIdentifier',
+      idKey: 'manifest.application.universalIdentifier',
+      requireApplicationRegistrationOwnership: true,
+    })
+    input: TriggerApplyApplicationInput,
+    @AuthWorkspace()
+    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+  ): Promise<TriggerApplyApplicationResultDTO> {
+    return this.applicationApplyJobService.triggerApplyApplication({
+      ...input,
+      workspaceId,
+      workspaceCustomApplicationId,
+    });
+  }
+
+  @Query(() => ApplyApplicationJobStatusDTO, { nullable: true })
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_DEVELOPMENT_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  async findApplyApplicationJobStatus(
+    @ApplicationTargetArg('universalIdentifier', {
+      kind: 'applicationUniversalIdentifier',
+      requireApplicationRegistrationOwnership: true,
+    })
+    universalIdentifier: string,
+    @Args('jobId', { type: () => String }) jobId: string,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<ApplyApplicationJobStatusDTO | null> {
+    return this.applicationApplyJobService.findApplyApplicationJobStatus({
+      universalIdentifier,
+      jobId,
+      workspaceId,
     });
   }
 

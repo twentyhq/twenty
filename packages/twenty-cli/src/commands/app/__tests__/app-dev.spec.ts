@@ -69,6 +69,7 @@ beforeEach(() => {
     completedPhases: ['build', 'preview', 'installation', 'upload', 'sync'],
     isRegistrationCreated: false,
     acknowledgedUniversalIdentifier: 'app-id',
+    appliedApplicationChanges: [],
     appliedActions: [],
     upload: {
       byteCount: 0,

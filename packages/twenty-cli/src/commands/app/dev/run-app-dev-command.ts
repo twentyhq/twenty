@@ -295,6 +295,7 @@ export const runAppDevCommand: CommandRun<TargetCommandContext> = async (
           contentHash: snapshot.contentHash,
           completedPhases: applied.completedPhases,
           clientGeneration,
+          applicationChanges: applied.appliedApplicationChanges,
           actions: applied.appliedActions ?? null,
         },
         signal,

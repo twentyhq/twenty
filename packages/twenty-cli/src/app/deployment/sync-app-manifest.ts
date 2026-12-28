@@ -3,7 +3,7 @@ import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
 import { isSameUniversalIdentifier } from '@/app/is-same-universal-identifier';
-import { parseAppPlan } from '@/app/deployment/parse-app-plan';
+import { readAppliedActions } from '@/app/deployment/read-applied-actions';
 import { type ToolingBuild } from '@/app/types/tooling-result.type';
 import { CliError } from '@/output/cli-error';
 import { type ResolvedTarget } from '@/target/types/resolved-target.type';
@@ -23,24 +23,6 @@ const withoutResponseContent = (error: unknown) => {
     hint: error.hint,
     details: { ...details, data: null },
   });
-};
-
-const readAppliedActions = ({
-  value,
-  applicationUniversalIdentifier,
-}: {
-  value: unknown;
-  applicationUniversalIdentifier: string;
-}) => {
-  try {
-    return parseAppPlan({ value, applicationUniversalIdentifier });
-  } catch (error) {
-    if (error instanceof CliError) {
-      return undefined;
-    }
-
-    throw error;
-  }
 };
 
 export const syncAppManifest = async ({

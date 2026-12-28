@@ -5,7 +5,10 @@ export type AppApplyPhase =
   | 'registration'
   | 'installation'
   | 'upload'
+  | 'start'
+  | 'applicationInstalls'
   | 'sync'
+  | 'applicationUninstalls'
   | 'deferredOperations'
   | 'pullBase'
   | 'clientGeneration';

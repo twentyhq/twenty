@@ -191,6 +191,7 @@ const getOperation = (request: RecordedRequest) => {
       ['findApplicationFiles', 'application-files'],
       ['createApplicationFileUploads', 'upload-targets'],
       ['completeApplicationFileUploads', 'upload-complete'],
+      ['triggerApplyApplication', 'start'],
       ['syncApplication', 'sync'],
       ['findApplicationPendingDeferredOperationCount', 'deferred-operations'],
       ['applicationCoreGraphqlSchema', 'schema'],
@@ -357,6 +358,18 @@ const server = await startTestServer((request, response) => {
         ? graphqlError(state.completeError)
         : { data: { completeApplicationFileUploads: { errors: [] } } },
     );
+  }
+
+  // This server predates the apply job, so every apply falls back to the sync
+  if (operation === 'start') {
+    return sendJson(response, 400, {
+      errors: [
+        {
+          message:
+            'Cannot query field "triggerApplyApplication" on type "Mutation".',
+        },
+      ],
+    });
   }
 
   if (operation === 'sync') {
@@ -657,6 +670,7 @@ describe('app apply', () => {
         'put',
         'put',
         'upload-complete',
+        'start',
         'sync',
         'deferred-operations',
         'workspace',
@@ -1689,6 +1703,7 @@ describe('app apply', () => {
       'put',
       'put',
       'upload-complete',
+      'start',
       'sync',
       'deferred-operations',
       'workspace',

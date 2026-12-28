@@ -2,8 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import fastDeepEqual from 'fast-deep-equal';
 import { type BillableOperations } from 'twenty-shared/application';
+import { type SyncAction } from 'twenty-shared/metadata';
 import { FileFolder } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
   ALLOWED_APPLICATION_FILE_FOLDERS,
@@ -17,6 +18,7 @@ import { type InstalledApplicationChangeDTO } from 'src/engine/core-modules/appl
 import { type WorkspaceMigrationDTO } from 'src/engine/core-modules/application/application-development/dtos/workspace-migration.dto';
 import { ApplicationManifestApplyService } from 'src/engine/core-modules/application/application-manifest/application-manifest-apply.service';
 import { fromWorkspaceMigrationActionsToSingleEntityActions } from 'src/engine/core-modules/application/application-development/utils/from-workspace-migration-actions-to-single-entity-actions.util';
+import { isStoredDataDeletion } from 'src/engine/core-modules/application/application-development/utils/is-stored-data-deletion.util';
 import { annotateCascadedDeletions } from 'src/engine/core-modules/application/application-manifest/utils/annotate-cascaded-deletions.util';
 import { ApplicationSyncService } from 'src/engine/core-modules/application/application-manifest/application-sync.service';
 import { ApplicationManifestExportService } from 'src/engine/core-modules/application/application-manifest/services/application-manifest-export.service';
@@ -156,6 +158,82 @@ export class ApplicationDevelopmentService {
     workspaceId: string;
     workspaceCustomApplicationId: string;
   }): Promise<WorkspaceMigrationDTO> {
+    const shouldInferDeletionFromMissingEntities =
+      await this.validateSyncAndResolveDeletionInferenceOrThrow({
+        manifest,
+        inferDeletionFromMissingEntities,
+        workspaceId,
+        workspaceCustomApplicationId,
+      });
+
+    if (dryRun) {
+      return this.planManifestSync(
+        manifest,
+        workspaceId,
+        shouldInferDeletionFromMissingEntities,
+      );
+    }
+
+    return this.withApplicationSyncLock(workspaceId, () =>
+      this.applyManifestSync(
+        manifest,
+        workspaceId,
+        shouldInferDeletionFromMissingEntities,
+      ),
+    );
+  }
+
+  async syncApplicationWithApprovedDeletions({
+    manifest,
+    inferDeletionFromMissingEntities,
+    workspaceId,
+    approvedUniversalIdentifiers,
+  }: {
+    manifest: ApplicationInput['manifest'];
+    inferDeletionFromMissingEntities: boolean;
+    workspaceId: string;
+    approvedUniversalIdentifiers: ReadonlySet<string>;
+  }): Promise<{
+    appliedActions: SyncAction[];
+    unapprovedActions: SyncAction[];
+  }> {
+    return this.withApplicationSyncLock(workspaceId, async () => {
+      const { actions: plannedActions } = await this.planManifestSync(
+        manifest,
+        workspaceId,
+        inferDeletionFromMissingEntities,
+      );
+      const unapprovedActions = plannedActions.filter(
+        (action) =>
+          isStoredDataDeletion(action) &&
+          !approvedUniversalIdentifiers.has(action.universalIdentifier),
+      );
+
+      if (isNonEmptyArray(unapprovedActions)) {
+        return { appliedActions: [], unapprovedActions };
+      }
+
+      const { actions: appliedActions } = await this.applyManifestSync(
+        manifest,
+        workspaceId,
+        inferDeletionFromMissingEntities,
+      );
+
+      return { appliedActions, unapprovedActions: [] };
+    });
+  }
+
+  async validateSyncAndResolveDeletionInferenceOrThrow({
+    manifest,
+    inferDeletionFromMissingEntities,
+    workspaceId,
+    workspaceCustomApplicationId,
+  }: {
+    manifest: ApplicationInput['manifest'];
+    inferDeletionFromMissingEntities?: boolean | null;
+    workspaceId: string;
+    workspaceCustomApplicationId: string;
+  }): Promise<boolean> {
     await this.throttlePerApplication(
       manifest.application.universalIdentifier,
       workspaceId,
@@ -184,47 +262,12 @@ export class ApplicationDevelopmentService {
       },
     );
 
-    const shouldInferDeletionFromMissingEntities =
-      await this.resolveDeletionInference({
-        applicationUniversalIdentifier:
-          manifest.application.universalIdentifier,
-        inferDeletionFromMissingEntities,
-        workspaceId,
-        workspaceCustomApplicationId,
-      });
-
-    if (dryRun) {
-      const { workspaceMigration, cascadeDeletionParentByUniversalIdentifier } =
-        await this.applicationSyncService.synchronizeFromManifest({
-          workspaceId,
-          manifest,
-          dryRun: true,
-          inferDeletionFromMissingEntities:
-            shouldInferDeletionFromMissingEntities,
-        });
-
-      return {
-        applicationUniversalIdentifier:
-          workspaceMigration.applicationUniversalIdentifier,
-        actions: annotateCascadedDeletions({
-          actions: fromWorkspaceMigrationActionsToSingleEntityActions(
-            workspaceMigration.actions,
-          ),
-          cascadeDeletionParentByUniversalIdentifier,
-        }),
-      };
-    }
-
-    return this.cacheLockService.withLock(
-      () =>
-        this.applyManifestSync(
-          manifest,
-          workspaceId,
-          shouldInferDeletionFromMissingEntities,
-        ),
-      `app-sync:${workspaceId}`,
-      APP_SYNC_LOCK_OPTIONS,
-    );
+    return this.resolveDeletionInference({
+      applicationUniversalIdentifier: manifest.application.universalIdentifier,
+      inferDeletionFromMissingEntities,
+      workspaceId,
+      workspaceCustomApplicationId,
+    });
   }
 
   async findInstalledApplicationChanges({
@@ -314,6 +357,42 @@ export class ApplicationDevelopmentService {
       resourcePath: filePath,
       settings: { isTemporaryFile: false, toDelete: false },
     });
+  }
+
+  private withApplicationSyncLock<TResult>(
+    workspaceId: string,
+    run: () => Promise<TResult>,
+  ): Promise<TResult> {
+    return this.cacheLockService.withLock(
+      run,
+      `app-sync:${workspaceId}`,
+      APP_SYNC_LOCK_OPTIONS,
+    );
+  }
+
+  private async planManifestSync(
+    manifest: ApplicationInput['manifest'],
+    workspaceId: string,
+    inferDeletionFromMissingEntities: boolean,
+  ): Promise<WorkspaceMigrationDTO> {
+    const { workspaceMigration, cascadeDeletionParentByUniversalIdentifier } =
+      await this.applicationSyncService.synchronizeFromManifest({
+        workspaceId,
+        manifest,
+        dryRun: true,
+        inferDeletionFromMissingEntities,
+      });
+
+    return {
+      applicationUniversalIdentifier:
+        workspaceMigration.applicationUniversalIdentifier,
+      actions: annotateCascadedDeletions({
+        actions: fromWorkspaceMigrationActionsToSingleEntityActions(
+          workspaceMigration.actions,
+        ),
+        cascadeDeletionParentByUniversalIdentifier,
+      }),
+    };
   }
 
   private async applyManifestSync(

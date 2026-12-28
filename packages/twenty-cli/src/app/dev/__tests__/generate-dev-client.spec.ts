@@ -90,6 +90,7 @@ beforeEach(async () => {
   applied = {
     completedPhases: ['sync', 'pullBase'],
     isRegistrationCreated: false,
+    appliedApplicationChanges: [],
     appliedActions: [],
     acknowledgedUniversalIdentifier: 'id',
     upload: {

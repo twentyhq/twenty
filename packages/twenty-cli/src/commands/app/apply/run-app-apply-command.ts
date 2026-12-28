@@ -51,7 +51,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
         inferDeletionFromMissingEntities,
         isCreationApproved: readBooleanOption(context.options, 'create'),
         isDeletionApproved: readBooleanOption(context.options, 'yes'),
-        shouldWaitForDeferredOperations: true,
+        shouldApplyInServerJob: true,
       });
     },
   });
@@ -150,6 +150,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
         inferDeletionFromMissingEntities ?? null,
       registrationCreated: applyResult.isRegistrationCreated,
       completedPhases: applyResult.completedPhases,
+      applicationChanges: applyResult.appliedApplicationChanges,
       actions: applyResult.appliedActions ?? null,
       summary: summary ?? null,
       upload: {
@@ -165,6 +166,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
     human: formatApplySummary({
       applicationName: build.application.displayName,
       apiUrl: context.target.apiUrl,
+      applicationChanges: applyResult.appliedApplicationChanges,
       summary,
       upload: applyResult.upload,
       isRegistrationCreated: applyResult.isRegistrationCreated,

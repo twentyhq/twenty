@@ -11,6 +11,8 @@ import { UpdateSubscriptionQuantityJob } from 'src/engine/core-modules/billing/j
 import { BillingReminderModule } from 'src/engine/core-modules/billing/reminders/billing-reminder.module';
 import { BillingReminderCronJob } from 'src/engine/core-modules/billing/reminders/crons/billing-reminder.cron.job';
 import { StripeModule } from 'src/engine/core-modules/billing/stripe/stripe.module';
+import { ApplicationDevelopmentModule } from 'src/engine/core-modules/application/application-development/application-development.module';
+import { ApplyApplicationJob } from 'src/engine/core-modules/application/application-development/jobs/apply-application.job';
 import { ApplicationInstallModule } from 'src/engine/core-modules/application/application-install/application-install.module';
 import { TriggerInstallApplicationJob } from 'src/engine/core-modules/application/application-install/jobs/trigger-install-application.job';
 import { TriggerUninstallApplicationJob } from 'src/engine/core-modules/application/application-install/jobs/trigger-uninstall-application.job';
@@ -112,6 +114,7 @@ import { WorkflowModule } from 'src/modules/workflow/workflow.module';
     LogicFunctionResourceModule,
     EnterpriseModule,
     EmailingModule,
+    ApplicationDevelopmentModule,
     ApplicationInstallModule,
     ApplicationManifestModule,
     ApplicationRegistrationModule,
@@ -145,6 +148,7 @@ import { WorkflowModule } from 'src/modules/workflow/workflow.module';
     UpgradeApplicationsJob,
     UpgradeWorkspaceApplicationJob,
     InstallPreInstalledAppsJob,
+    ApplyApplicationJob,
     TriggerInstallApplicationJob,
     TriggerUninstallApplicationJob,
     TriggerUpgradeApplicationJob,

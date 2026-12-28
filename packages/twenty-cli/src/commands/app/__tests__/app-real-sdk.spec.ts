@@ -101,6 +101,30 @@ const server = await startTestServer((request, response) => {
     });
   }
 
+  if (query.includes('triggerApplyApplication')) {
+    syncedManifest = variables.manifest;
+
+    return sendJson(response, 200, {
+      data: { triggerApplyApplication: { jobId: 'apply-job' } },
+    });
+  }
+
+  if (query.includes('findApplyApplicationJobStatus')) {
+    return sendJson(response, 200, {
+      data: {
+        findApplyApplicationJobStatus: {
+          jobId: 'apply-job',
+          state: 'COMPLETED',
+          step: 'METADATA_SYNC',
+          appliedApplicationChanges: [],
+          appliedActions: [],
+          unapprovedUninstalls: [],
+          unapprovedActions: [],
+        },
+      },
+    });
+  }
+
   if (query.includes('findApplicationPendingDeferredOperationCount')) {
     return sendJson(response, 200, {
       data: { findApplicationPendingDeferredOperationCount: 0 },
