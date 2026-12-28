@@ -138,7 +138,6 @@ const sync = ({
 
 const findRows = () => findTriggerRowsOfApplication(TEST_APP_ID);
 
-// Writes the legacy columns as an older release left them, and returns how to put them back
 const seedLegacyTriggerColumns = async ({
   logicFunctionColumns,
   agentTriggers,

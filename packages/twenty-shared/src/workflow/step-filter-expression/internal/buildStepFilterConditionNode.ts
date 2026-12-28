@@ -70,7 +70,7 @@ const throwUnsupportedOperand = ({
     message: `"${operand}" is not a comparison a "${type}" filter can make`,
   });
 
-const throwUnsupportedValue = (message: string) =>
+const throwUnsupportedValue = ({ message }: { message: string }) =>
   throwStepFilterConversionError({ reason: 'UNSUPPORTED_VALUE', message });
 
 const toEmptinessNode = (node: ExpressionNode) =>
@@ -111,9 +111,9 @@ const toValueNode = (value: StepFilterValue): ExpressionNode => {
     isDefined(fieldType) &&
     FIELD_TYPES_WITHOUT_EQUALITY.includes(fieldType)
   ) {
-    return throwUnsupportedValue(
-      'A list or a composite value cannot be compared to',
-    );
+    return throwUnsupportedValue({
+      message: 'A list or a composite value cannot be compared to',
+    });
   }
 
   return node;
@@ -143,7 +143,9 @@ const parseTextList = (text: string): string[] | undefined => {
   }
 
   if (!items.every(isString)) {
-    return throwUnsupportedValue('A list of values that are not texts');
+    return throwUnsupportedValue({
+      message: 'A list of values that are not texts',
+    });
   }
 
   return items;
@@ -161,7 +163,7 @@ const toNumberNode = (value: StepFilterValue): ExpressionNode | undefined => {
   }
 
   if (!Number.isFinite(number)) {
-    return throwUnsupportedValue('An infinite number');
+    return throwUnsupportedValue({ message: 'An infinite number' });
   }
 
   return toLiteralNode(number);
@@ -284,7 +286,7 @@ const buildRelativeDateCondition = ({
   value,
 }: Pick<StepFilterCondition, 'left' | 'value'>) => {
   if (value.kind === 'VARIABLE') {
-    return throwUnsupportedValue('A period read from a variable');
+    return throwUnsupportedValue({ message: 'A period read from a variable' });
   }
 
   const relativeDateFilter = safeParseRelativeDateFilterJsonStringified(
@@ -320,7 +322,9 @@ const buildDateRangeCondition = ({
   value,
 }: Pick<StepFilterCondition, 'left' | 'value'>) => {
   if (value.kind === 'VARIABLE') {
-    return throwUnsupportedValue('A range of dates read from a variable');
+    return throwUnsupportedValue({
+      message: 'A range of dates read from a variable',
+    });
   }
 
   const dateRange = dateRangeFilterValueSchema.safeParse(value.text);
@@ -447,7 +451,7 @@ const buildContainsItemCondition = ({
 
   // Only a list that is not a field's can hold an empty item, which no literal writes
   if (isNull(item) && !isDefined(left.fieldType)) {
-    return throwUnsupportedValue('A list holding an empty value');
+    return throwUnsupportedValue({ message: 'A list holding an empty value' });
   }
 
   return toAnyOfNode([

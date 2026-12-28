@@ -3,7 +3,6 @@ import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { mapExpressionNodeChildren } from '@/expression/utils/internal/mapExpressionNodeChildren';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// The tree the parser would build from the printed text: a field of the evaluated record, and a member read on it, is one named path
 export const toNamedExpressionNode = ({
   node,
   printField,

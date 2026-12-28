@@ -24,13 +24,17 @@ const findExpressionFunction = (functionName: string) => {
   return undefined;
 };
 
+type ExpressionFunctionDefinition = NonNullable<
+  ReturnType<typeof findExpressionFunction>
+>;
+
 const printExpectedArgumentCount = ({
   minimumArgumentCount,
   maximumArgumentCount,
-}: {
-  minimumArgumentCount: number;
-  maximumArgumentCount: number;
-}): string => {
+}: Pick<
+  ExpressionFunctionDefinition,
+  'minimumArgumentCount' | 'maximumArgumentCount'
+>): string => {
   if (minimumArgumentCount === maximumArgumentCount) {
     return `${minimumArgumentCount}`;
   }
