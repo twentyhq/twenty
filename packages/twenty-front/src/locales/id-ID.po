@@ -29623,7 +29623,7 @@ msgstr "Mengirim..."
 #. js-lingui-id: 4l4XLe
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Sends up to {emailsPerDay} emails a day, {emailsPerMinute} a minute. Bounces are not tracked."
-msgstr "Mengirim hingga {emailsPerDay} email per hari, {emailsPerMinute} per menit. Pantulan tidak dilacak."
+msgstr "Mengirim hingga {emailsPerDay} email per hari, {emailsPerMinute} per menit. Email yang terpental tidak dilacak."
 
 #. js-lingui-id: h69WC6
 #: src/modules/chat/components/ChatMessageReceipt.tsx
@@ -29723,7 +29723,7 @@ msgstr "Atur {placeholderForEmptyCell}"
 #. js-lingui-id: PPcets
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 msgid "Set as default"
-msgstr "Tetapkan sebagai default"
+msgstr "Tetapkan sebagai bawaan"
 
 #. js-lingui-id: S43Y1A
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
@@ -29835,7 +29835,7 @@ msgstr "Kumpulan izin yang dapat Anda tetapkan"
 #. js-lingui-id: d1bI+P
 #: src/modules/auth/sign-in-up/constants/WorkspaceActivationMessages.tsx
 msgid "Setting up your <0>database</0>..."
-msgstr "Menyiapkan <0>database</0> Anda..."
+msgstr "Menyiapkan <0>basis data</0> Anda..."
 
 #. js-lingui-id: Tz0i8g
 #: src/modules/ai-chat/message-content/components/InternalMarkdownLink.tsx
@@ -29933,7 +29933,7 @@ msgstr "Bagikan"
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
 msgid "Share record"
-msgstr "Bagikan rekaman"
+msgstr "Bagikan catatan"
 
 #. js-lingui-id: S1jlER
 #: src/modules/settings/privacy/components/SettingsPrivacySharingWithTwenty.tsx
@@ -29992,7 +29992,7 @@ msgstr "Email kotak masuk bersama"
 #. js-lingui-id: hkY6lZ
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Shared record"
-msgstr "Catatan dibagikan"
+msgstr "Catatan yang dibagikan"
 
 #. js-lingui-id: wxSZkW
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
@@ -30099,7 +30099,7 @@ msgstr "Tampilkan semua item"
 #. js-lingui-id: JeyNFl
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Show all linked records"
-msgstr "Tampilkan semua rekaman tertaut"
+msgstr "Tampilkan semua catatan tertaut"
 
 #. js-lingui-id: t3igCu
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
@@ -30127,7 +30127,7 @@ msgstr "Tampilkan bidang"
 #. js-lingui-id: USk6gH
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
-msgstr "Tampilkan komponen front di dalam klien AI yang mendukung Aplikasi MCP, seperti Claude dan ChatGPT, saat sebuah alat menampilkannya."
+msgstr "Tampilkan komponen front di klien AI yang mendukung MCP Apps, seperti Claude dan ChatGPT, saat alat menampilkannya."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
@@ -30205,7 +30205,7 @@ msgstr "Tampilkan catatan objek ini di menu perintah ({0})."
 #. js-lingui-id: h9ze7D
 #: src/pages/settings/applications/tabs/SettingsApplicationsAvailableTab.tsx
 msgid "Show unlisted apps"
-msgstr "Tampilkan aplikasi tidak terdaftar"
+msgstr "Tampilkan aplikasi yang tidak tercantum"
 
 #. js-lingui-id: TJ4tz9
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -30268,7 +30268,7 @@ msgstr "Tindakan bilah sisi"
 #. js-lingui-id: 9k9PMD
 #: src/modules/settings/layout/components/SettingsLayoutItemsStats.tsx
 msgid "Sidebar items"
-msgstr "Item bilah samping"
+msgstr "Item bilah sisi"
 
 #. js-lingui-id: 5lWFkC
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithCredentials.tsx
@@ -30283,7 +30283,7 @@ msgstr "Masuk dari browser Anda dan jadikan ruang kerja ini koneksi default Anda
 #. js-lingui-id: Vt3mQ2
 #: src/utils/title-utils.ts
 msgid "Sign in or Create an account"
-msgstr "Masuk atau Buat akun"
+msgstr "Masuk atau buat akun"
 
 #. js-lingui-id: e+RpCP
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithCredentials.tsx
@@ -30293,7 +30293,7 @@ msgstr "Daftar"
 #. js-lingui-id: mHC57v
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithCredentials.tsx
 msgid "Sign-up is temporarily unavailable during maintenance."
-msgstr "Pendaftaran sementara tidak tersedia selama pemeliharaan."
+msgstr "Pendaftaran untuk sementara tidak tersedia selama pemeliharaan."
 
 #. js-lingui-id: a6TaW9
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
@@ -30318,13 +30318,13 @@ msgstr "DPA bertanda tangan dibuat dan diunduh"
 #. js-lingui-id: q2v4sG
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Signed in"
-msgstr "Masuk"
+msgstr "Sudah masuk"
 
 #. js-lingui-id: t8SqKm
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Signed up"
-msgstr "Mendaftar"
+msgstr "Sudah mendaftar"
 
 #. js-lingui-id: X1zsRT
 #: src/modules/settings/admin-panel/signing-keys/hooks/useRevokeSigningKey.ts
@@ -30354,12 +30354,12 @@ msgstr "Bidang tunggal dengan format cerdas"
 #. js-lingui-id: xsXCll
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Single sign-on"
-msgstr "Masuk tunggal"
+msgstr "Single sign-on"
 
 #. js-lingui-id: 5v3IHX
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWithSso.tsx
 msgid "Single sign-on (SSO)"
-msgstr "Masuk tunggal (SSO)"
+msgstr "Single sign-on (SSO)"
 
 #. js-lingui-id: Wam+64
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -30541,7 +30541,7 @@ msgstr "Server SMTP"
 #. js-lingui-id: ISDzCY
 #: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
 msgid "SMTP Username"
-msgstr "Nama Pengguna SMTP"
+msgstr "Nama pengguna SMTP"
 
 #. js-lingui-id: 4oakKm
 #: src/modules/settings/accounts/components/SettingsAccountsConnectionForm.tsx
@@ -30609,7 +30609,7 @@ msgstr "Beberapa perubahan tata letak tidak dapat disimpan"
 #. placeholder {1}: stepLog.truncated.droppedBytes
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 msgid "Some log data was dropped to fit the size limit ({0} entries, {1} bytes)."
-msgstr "Beberapa data log dihapus agar sesuai batas ukuran ({0} entri, {1} byte)."
+msgstr "Beberapa data log dihapus agar sesuai dengan batas ukuran ({0} entri, {1} byte)."
 
 #. js-lingui-id: FUT0ml
 #: src/modules/ai-chat/threads/hooks/useAddParticipantsToAiChatThread.ts
@@ -30769,7 +30769,7 @@ msgstr "Spanyol"
 #. js-lingui-id: NWZxCM
 #: src/modules/ai-chat/dictation/utils/getDictationFailureMessage.ts
 msgid "Speech recognition could not be reached. Check your connection."
-msgstr "Pengenalan suara tidak dapat dijangkau. Periksa koneksi Anda."
+msgstr "Pengenalan suara tidak dapat diakses. Periksa koneksi Anda."
 
 #. js-lingui-id: l9wI00
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
@@ -30840,7 +30840,7 @@ msgstr "SSO"
 #. js-lingui-id: vlvAkg
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 msgid "SSO (SAML / OIDC)"
-msgstr "Masuk Tunggal SSO (SAML / OIDC)"
+msgstr "SSO (SAML / OIDC)"
 
 #. js-lingui-id: qBpBSc
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -30850,7 +30850,7 @@ msgstr "Lewati SSO"
 #. js-lingui-id: uavm+q
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobDetailsExpandable.tsx
 msgid "Stack Trace"
-msgstr "Jejak tumpukan"
+msgstr "Stack Trace"
 
 #. js-lingui-id: nNpwX2
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -30958,7 +30958,7 @@ msgstr "Dimulai sesuai jadwal"
 #. js-lingui-id: hTX65V
 #: src/modules/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton.tsx
 msgid "Started verification process"
-msgstr "Memulai proses verifikasi"
+msgstr "Proses verifikasi dimulai"
 
 #. js-lingui-id: Bk0CUE
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
@@ -30998,7 +30998,7 @@ msgstr "Dimulai saat {recordChip} diperbarui"
 #. js-lingui-id: rCIXU9
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 msgid "Starting {scheduledChangeStartDate}"
-msgstr "Dimulai {scheduledChangeStartDate}"
+msgstr "Mulai {scheduledChangeStartDate}"
 
 #. js-lingui-id: W1KkjZ
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -31082,7 +31082,7 @@ msgstr "Status"
 #. js-lingui-id: oCQwvS
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Stay up to date with product news and community updates."
-msgstr "Ikuti berita produk dan pembaruan komunitas terbaru."
+msgstr "Tetap ikuti berita produk dan pembaruan komunitas terbaru."
 
 #. js-lingui-id: lATgy+
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterGroupOptionsDropdown.tsx
@@ -31107,7 +31107,7 @@ msgstr "Langkah"
 #. js-lingui-id: btg91h
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Steps of this workflow sharing a key write to the same conversation"
-msgstr "Langkah-langkah Workflows ini yang berbagi kunci menulis ke percakapan yang sama"
+msgstr "Langkah-langkah workflow ini yang berbagi kunci menulis ke percakapan yang sama"
 
 #. js-lingui-id: ygCKqB
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
@@ -31230,7 +31230,7 @@ msgstr "Gaya"
 #. js-lingui-id: WQfv5B
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Styled container for document content"
-msgstr "Wadah bergaya untuk konten dokumen"
+msgstr "Kontainer dengan gaya untuk konten dokumen"
 
 #. js-lingui-id: WIUeUf
 #: src/modules/settings/data-model/fields/forms/address/constants/SettingsAddressFieldFormDefinition.ts
@@ -31476,7 +31476,7 @@ msgstr "Rangkum tampilan ini"
 #. js-lingui-id: mLm1b0
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
 msgid "Summarize what changed on Acme this week"
-msgstr "Ringkas perubahan pada Acme minggu ini"
+msgstr "Rangkum perubahan pada Acme minggu ini"
 
 #. js-lingui-id: dXoieq
 #: src/modules/object-record/record-column-lookup/utils/getRecordFieldColumnHeader.ts
@@ -31564,7 +31564,7 @@ msgstr "Beralih ke {planLabel}?"
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 msgid "Switch to annual"
-msgstr "Beralih ke tahunan"
+msgstr "Beralih ke penagihan tahunan"
 
 #. js-lingui-id: Do1ETM
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
@@ -31581,7 +31581,7 @@ msgstr "Beralih ke HTML?"
 #. js-lingui-id: rdZlzY
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Switch to monthly"
-msgstr "Beralih ke bulanan"
+msgstr "Beralih ke penagihan bulanan"
 
 #. js-lingui-id: SVxgrl
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -31601,7 +31601,7 @@ msgstr "Beralih ke paket {planLabel} baru?"
 #. js-lingui-id: QfzgpH
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Switched to a production instance."
-msgstr "Beralih ke instans produksi."
+msgstr "Telah beralih ke instans produksi."
 
 #. js-lingui-id: Nu4DdT
 #: src/modules/settings/accounts/components/SettingsAccountsChannelSyncSection.tsx
@@ -31669,7 +31669,7 @@ msgstr "Sinkronisasi dijeda"
 #. js-lingui-id: cxRmVd
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 msgid "Sync tools"
-msgstr "Sinkronkan alat"
+msgstr "Alat sinkronisasi"
 
 #. js-lingui-id: N2FcBE
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx
@@ -31854,7 +31854,7 @@ msgstr "Tab di dalam tata letak halaman"
 #. js-lingui-id: DBxdLI
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Take ownership of an app you published to npm. Enter its exact package name (or universal identifier) to find it."
-msgstr "Ambil kepemilikan aplikasi yang Anda terbitkan ke npm. Masukkan nama paket persisnya (atau pengenal universal) untuk menemukannya."
+msgstr "Ambil alih kepemilikan aplikasi yang Anda terbitkan ke npm. Masukkan nama paket persisnya (atau pengenal universalnya) untuk menemukannya."
 
 #. js-lingui-id: gNSS33
 #: src/modules/onboarding/components/BookCallStepBody.tsx
@@ -31867,7 +31867,7 @@ msgstr "Hubungi tim kami"
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 msgid "Tarball"
-msgstr "Arsip tar"
+msgstr "Arsip Tar"
 
 #. js-lingui-id: sceIIK
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationJunctionForm.tsx
@@ -32000,7 +32000,7 @@ msgstr "Uji fungsi Anda"
 #. js-lingui-id: 4WDbC6
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Testing calls {toolName} on {mcpServerLabel} with the current arguments. This tool is not marked as read-only, so it may create, change or delete data."
-msgstr "Pengujian memanggil {toolName} di {mcpServerLabel} dengan argumen saat ini. Alat ini tidak ditandai sebagai hanya-baca, sehingga dapat membuat, mengubah, atau menghapus data."
+msgstr "Pengujian akan memanggil {toolName} pada {mcpServerLabel} dengan argumen saat ini. Alat ini tidak ditandai sebagai hanya-baca, sehingga dapat membuat, mengubah, atau menghapus data."
 
 #. js-lingui-id: F0lHkW
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -32140,7 +32140,7 @@ msgstr "Nilai boolean true."
 #. js-lingui-id: VsxjzF
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "The call recording could not be processed."
-msgstr "Perekaman panggilan tidak dapat diproses."
+msgstr "Rekaman panggilan tidak dapat diproses."
 
 #. js-lingui-id: oji+JF
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -32185,7 +32185,7 @@ msgstr "Tanggal dan waktu penulisan yang sedang diperiksa."
 #. js-lingui-id: ny+Evg
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The date moved by a whole number of units, in UTC. A month added to the 31st lands on the last day of the month."
-msgstr "Tanggal digeser sebanyak bilangan bulat unit, dalam UTC. Bulan yang ditambahkan ke tanggal 31 akan berada pada hari terakhir bulan tersebut."
+msgstr "Tanggal yang digeser sejumlah unit bilangan bulat, dalam UTC. Menambahkan satu bulan pada tanggal 31 akan jatuh pada hari terakhir bulan yang lebih pendek."
 
 #. js-lingui-id: 1xQkU9
 #: src/modules/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesForm.tsx
@@ -32200,7 +32200,7 @@ msgstr "Negara default untuk alamat baru"
 #. js-lingui-id: 5n5DR8
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
 msgid "The default role cannot be assigned to this role's API keys or agents. Reassign them to another role first"
-msgstr "Peran default tidak dapat ditetapkan ke kunci API atau agen peran ini. Tetapkan ulang ke peran lain terlebih dahulu"
+msgstr "Peran default tidak dapat ditetapkan ke kunci API atau agen peran ini. Tetapkan ulang mereka ke peran lain terlebih dahulu"
 
 #. js-lingui-id: GXzV9K
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -32260,22 +32260,22 @@ msgstr "Ekspor terhenti. Silakan coba lagi."
 #. js-lingui-id: KXe+rm
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "The fields below are now available as variables in the next steps."
-msgstr "Kolom di bawah ini kini tersedia sebagai variabel pada langkah berikutnya."
+msgstr "Bidang di bawah ini kini tersedia sebagai variabel pada langkah berikutnya."
 
 #. js-lingui-id: UbUlij
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The first value that is set, or nothing when none is."
-msgstr "Nilai pertama yang ditetapkan, atau tidak ada jika tidak ada yang ditetapkan."
+msgstr "Nilai pertama yang ditetapkan, atau kosong jika tidak ada yang ditetapkan."
 
 #. js-lingui-id: 21Xjwu
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "The full agreement with fields resolved for your deployment."
-msgstr "Perjanjian lengkap dengan bidang yang telah diselesaikan untuk deployment Anda."
+msgstr "Perjanjian lengkap dengan bidang yang sudah terisi untuk deployment Anda."
 
 #. js-lingui-id: bkDiMp
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "The HTML is deleted and the email starts again empty in the visual editor."
-msgstr "HTML dihapus dan email dimulai kembali dalam keadaan kosong di editor visual."
+msgstr "HTML dihapus dan email dimulai ulang dari kosong di editor visual."
 
 #. js-lingui-id: diO3fm
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -32406,7 +32406,7 @@ msgstr "Halaman yang Anda cari sudah tidak ada atau memang tidak pernah ada. Mar
 #. js-lingui-id: Ya1wb4
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "The PDF is pre-signed by Twenty and executed with your legal entity and authorized signatory."
-msgstr "PDF telah ditandatangani sebelumnya oleh Twenty dan dibuat dengan badan hukum serta penandatangan resmi Anda."
+msgstr "PDF telah ditandatangani terlebih dahulu oleh Twenty dan dilaksanakan dengan badan hukum serta penandatangan resmi Anda."
 
 #. js-lingui-id: cXfCXQ
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
@@ -32498,7 +32498,7 @@ msgstr "Panggilan alat gagal"
 #. js-lingui-id: xOR8cR
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "The tool ran but returned no fields, so the expected output was left unchanged."
-msgstr "Alat telah berjalan tetapi tidak mengembalikan kolom, sehingga output yang diharapkan tidak diubah."
+msgstr "Alat telah berjalan tetapi tidak mengembalikan bidang apa pun, sehingga output yang diharapkan tetap tidak berubah."
 
 #. js-lingui-id: pO74P8
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -32533,7 +32533,7 @@ msgstr "Masa percobaan berakhir sekarang: ruang kerja yang memiliki kartu langsu
 #. js-lingui-id: qMTT4Z
 #: src/modules/settings/billing/components/SettingsBillingLimitForm.tsx
 msgid "The usage this limit applies to."
-msgstr "Penggunaan yang berlaku untuk batas ini."
+msgstr "Penggunaan yang menjadi cakupan batas ini."
 
 #. js-lingui-id: S3wM+7
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -32583,7 +32583,7 @@ msgstr "Seluruh ruang kerja"
 #. js-lingui-id: bEXHAZ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 msgid "The workspace that claimed this app registration"
-msgstr "Workspace yang mengklaim pendaftaran aplikasi ini"
+msgstr "Ruang kerja yang mengklaim pendaftaran aplikasi ini"
 
 #. js-lingui-id: FEr96N
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -32612,7 +32612,7 @@ msgstr "Tidak ada catatan yang terkait dengan rekaman ini."
 #. js-lingui-id: /cSDOy
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/MatchColumnsStep.tsx
 msgid "There are required columns that are not matched or ignored. Do you want to continue?"
-msgstr "Ada kolom wajib yang tidak cocok atau tidak diabaikan. Apakah Anda ingin melanjutkan?"
+msgstr "Ada kolom wajib yang belum dicocokkan atau diabaikan. Apakah Anda ingin melanjutkan?"
 
 #. js-lingui-id: luL9RX
 #: src/modules/spreadsheet-import/steps/components/ValidationStep/ValidationStep.tsx
@@ -32730,7 +32730,7 @@ msgstr "Tindakan ini tidak dapat dibatalkan. Ini akan mereset metode autentikasi
 #. js-lingui-id: kVRKMS
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 msgid "This action cannot be undone. Your membership will be removed; synced emails and calendars stay with the workspace."
-msgstr "Tindakan ini tidak dapat dibatalkan. Keanggotaan Anda akan dihapus; email dan kalender yang disinkronkan tetap berada di workspace."
+msgstr "Tindakan ini tidak dapat dibatalkan. Keanggotaan Anda akan dihapus; email dan kalender yang disinkronkan tetap berada di ruang kerja."
 
 #. js-lingui-id: aIALnw
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
@@ -32786,7 +32786,7 @@ msgstr "Agen ini biasanya dimulai pada “{label}” untuk {details}, dengan rek
 #. js-lingui-id: fDXcFD
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it."
-msgstr "Agen ini biasanya dimulai saat aplikasinya memancarkan peristiwa, dengan peristiwa tersebut. Jelaskan satu peristiwa untuk melihat bagaimana agen ini menanganinya."
+msgstr "Agen ini biasanya dimulai saat aplikasinya mengirimkan peristiwa, dengan peristiwa tersebut. Jelaskan satu untuk melihat bagaimana agen ini menanganinya."
 
 #. js-lingui-id: PGt3yj
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -32817,12 +32817,12 @@ msgstr "Aplikasi ini tidak dapat ditemukan"
 #. js-lingui-id: 9rY+8P
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
 msgid "This app has no owner workspace. Claiming it will assign ownership to your current workspace, and you will be able to manage it."
-msgstr "Aplikasi ini tidak memiliki workspace pemilik. Mengklaimnya akan menetapkan kepemilikan ke workspace Anda saat ini, dan Anda akan dapat mengelolanya."
+msgstr "Aplikasi ini tidak memiliki ruang kerja pemilik. Mengklaimnya akan menetapkan kepemilikan ke ruang kerja Anda saat ini, dan Anda akan dapat mengelolanya."
 
 #. js-lingui-id: 6R2R80
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "This app's routes are served from this URL. Add a custom domain to use your own."
-msgstr "Rute aplikasi ini disajikan dari URL ini. Tambahkan domain kustom untuk menggunakan domain Anda sendiri."
+msgstr "Rute aplikasi ini dilayani dari URL ini. Tambahkan domain kustom untuk menggunakan domain Anda sendiri."
 
 #. js-lingui-id: 2lDWPO
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
@@ -32947,7 +32947,7 @@ msgstr "Koneksi ini tidak ada atau tidak tersedia untuk aplikasi ini."
 #: src/modules/ai-chat/composer/components/AiChatEditorSection.tsx
 #: src/modules/ai-chat/instance/utils/openAiChatThreadStream.ts
 msgid "This conversation is no longer available."
-msgstr "Percakapan ini აღარ tersedia."
+msgstr "Percakapan ini tidak lagi tersedia."
 
 #. js-lingui-id: 5VD/sC
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
@@ -33048,7 +33048,7 @@ msgstr "Kunci ini harus diatur melalui input body"
 #. js-lingui-id: 3Xb+Zj
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
 msgid "This many members are not billed. Seats are synced right away."
-msgstr "Sebanyak ini anggota tidak ditagih. Kursi langsung disinkronkan."
+msgstr "Anggota sebanyak ini tidak ditagih. Kursi langsung disinkronkan."
 
 #. js-lingui-id: V6FP3d
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
@@ -33093,7 +33093,7 @@ msgstr "Kunci Organisasi ini saat ini terikat pada instans server yang berbeda. 
 #. js-lingui-id: 0BVkmQ
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 msgid "This override no longer exists. Reload to see the current limit."
-msgstr "Penimpaan ini აღარ ada. Muat ulang untuk melihat batas saat ini."
+msgstr "Penimpaan ini sudah tidak ada. Muat ulang untuk melihat batas saat ini."
 
 #. js-lingui-id: NCA55L
 #: src/modules/page-layout/widgets/components/StandaloneWidgetPlaceholder.tsx
@@ -33139,12 +33139,12 @@ msgstr "Ini akan menghapus secara permanen workflow ini dan semua riwayat ekseku
 #. js-lingui-id: FKONu5
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRemoveConnectionDialog.tsx
 msgid "This permanently removes {connectionLabel} from this application. The app loses access to it."
-msgstr "Tindakan ini menghapus {connectionLabel} secara permanen dari aplikasi ini. Aplikasi kehilangan akses ke sana."
+msgstr "Tindakan ini menghapus {connectionLabel} secara permanen dari aplikasi ini. Aplikasi kehilangan akses kepadanya."
 
 #. js-lingui-id: Pdot5f
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "This permanently removes {connectionLabel}. The app loses access to it."
-msgstr "Tindakan ini menghapus {connectionLabel} secara permanen. Aplikasi kehilangan akses ke sana."
+msgstr "Tindakan ini menghapus {connectionLabel} secara permanen. Aplikasi kehilangan akses kepadanya."
 
 #. js-lingui-id: R/PuIn
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -33421,7 +33421,7 @@ msgstr "Jenis aktivitas linimasa"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 msgid "Timeout"
-msgstr "Waktu habis"
+msgstr "Batas waktu"
 
 #. js-lingui-id: iXabD0
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
@@ -33514,7 +33514,7 @@ msgstr "yang harus dilakukan"
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
 msgid "toggle"
-msgstr "alih"
+msgstr "alihkan"
 
 #. js-lingui-id: JFciKP
 #: src/modules/advanced-text-editor/extensions/toggle/createToggleNodeView.ts
