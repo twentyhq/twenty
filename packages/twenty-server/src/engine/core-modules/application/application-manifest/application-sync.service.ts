@@ -217,7 +217,7 @@ export class ApplicationSyncService {
         (flatApplication) =>
           !isDefined(flatApplication.deletedAt) &&
           flatApplication.id !== application.id &&
-          flatApplication.requiredApplications.some(
+          (flatApplication.requiredApplications ?? []).some(
             ({ universalIdentifier }) =>
               universalIdentifier === application.universalIdentifier,
           ),
@@ -326,6 +326,11 @@ export class ApplicationSyncService {
     if (!isDefined(manifest.application.preInstallLogicFunction)) {
       return;
     }
+
+    await this.assertRequiredApplicationsAreSatisfiedOrThrow({
+      workspaceId,
+      manifest,
+    });
 
     const application = await this.syncApplication({
       workspaceId,

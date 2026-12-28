@@ -90,6 +90,9 @@ export const deriveRequiredApplicationsFromManifest = ({
   flatApplicationMaps: FlatApplicationCacheMaps;
   allFlatEntityMaps: AllFlatEntityMaps;
 }): RequiredApplicationManifest[] => {
+  // Undefined on maps cached before the column was introduced
+  const declaredRequiredApplications =
+    flatApplication.requiredApplications ?? [];
   const referencedApplicationIds = new Set<string>();
 
   collectReferencedApplicationIds({
@@ -103,7 +106,7 @@ export const deriveRequiredApplicationsFromManifest = ({
   });
 
   const declaredUniversalIdentifiers = new Set(
-    flatApplication.requiredApplications.map(
+    declaredRequiredApplications.map(
       ({ universalIdentifier }) => universalIdentifier,
     ),
   );
@@ -128,8 +131,5 @@ export const deriveRequiredApplicationsFromManifest = ({
     }))
     .sort(compareByUniversalIdentifier);
 
-  return [
-    ...flatApplication.requiredApplications,
-    ...referencedRequiredApplications,
-  ];
+  return [...declaredRequiredApplications, ...referencedRequiredApplications];
 };
