@@ -6,24 +6,14 @@ import { type AgentTriggerTarget } from 'src/engine/core-modules/trigger/types/t
 import { fromFlatTriggerToDispatchableTrigger } from 'src/engine/core-modules/trigger/utils/from-flat-trigger-to-dispatchable-trigger.util';
 import { type FlatAgentMaps } from 'src/engine/metadata-modules/flat-agent/types/flat-agent-maps.type';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
-import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
+import { type FlatTriggerMaps } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger-maps.type';
 
 // TODO(@FelixMalfait): read the row alone once runs and keys are built on its identifier, not on the id its agent gives the trigger
 export const findDispatchableAgentTriggers = ({
   flatTriggerMaps,
   flatAgentMaps,
 }: {
-  flatTriggerMaps: {
-    byUniversalIdentifier: Partial<
-      Record<
-        string,
-        Parameters<
-          typeof fromFlatTriggerToDispatchableTrigger
-        >[0]['flatTrigger'] &
-          Pick<FlatTrigger, 'agentId'>
-      >
-    >;
-  };
+  flatTriggerMaps: Pick<FlatTriggerMaps, 'byUniversalIdentifier'>;
   flatAgentMaps: Pick<FlatAgentMaps, 'byUniversalIdentifier'>;
 }): DispatchableTrigger<AgentTriggerTarget>[] =>
   Object.values(flatAgentMaps.byUniversalIdentifier)

@@ -18,6 +18,7 @@ import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trig
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
 import { collectAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/collect-agent-triggers.util';
+import { getAgentTriggerCronSpreadIdentifier } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/get-agent-trigger-cron-spread-identifier.util';
 import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
 import { isDatabaseEventCausedByAgent } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/is-database-event-caused-by-agent.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
@@ -155,7 +156,7 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
     };
 
   getCronSpreadIdentifier: AgentTriggerTargetServiceContract['getCronSpreadIdentifier'] =
-    (trigger) => trigger.target.agentTriggerId;
+    getAgentTriggerCronSpreadIdentifier;
 
   resolveCronDeduplicationKey: AgentTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
     async ({ workspaceId, trigger }) =>

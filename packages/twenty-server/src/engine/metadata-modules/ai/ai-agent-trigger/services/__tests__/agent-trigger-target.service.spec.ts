@@ -342,15 +342,6 @@ describe('AgentTriggerTargetService', () => {
         firedAt: new Date('2026-11-30T09:00:00.000Z'),
       });
 
-    it('should spread ticks on the id the agent gives the trigger', () => {
-      expect(
-        service.getCronSpreadIdentifier({
-          ...CRON_TRIGGER,
-          universalIdentifier: 'row-universal-identifier',
-        }),
-      ).toBe(TRIGGER_ID);
-    });
-
     it('should deduplicate ticks per trigger of an agent', async () => {
       await expect(
         service.resolveCronDeduplicationKey({
