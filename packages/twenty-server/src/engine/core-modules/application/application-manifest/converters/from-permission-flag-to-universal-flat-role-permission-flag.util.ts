@@ -22,6 +22,9 @@ export const fromPermissionFlagToUniversalFlatRolePermissionFlag = ({
     applicationUniversalIdentifier,
     roleUniversalIdentifier,
     permissionFlagUniversalIdentifier,
+    scope: 'ALL_ITEMS',
+    workflowUniversalIdentifier: null,
+    inboxChannelUniversalIdentifier: null,
     createdAt: now,
     updatedAt: now,
   };
