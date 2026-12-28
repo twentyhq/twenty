@@ -91,6 +91,8 @@ const isNewChatPinned = (
       objectMetadataItem: { nameSingular: 'inboxThread' },
       pageType: 'INDEX_PAGE',
       isInSidePanel: false,
+      isInSplitView: false,
+      panePosition: null,
       numberOfSelectedRecords: 0,
       isSelectAll: false,
       ...context,
@@ -98,17 +100,34 @@ const isNewChatPinned = (
   );
 
 describe('AI chat inbox command menu items', () => {
-  it('pins New chat on inbox lists until threads are selected', () => {
+  it('keeps New chat pinned on the Inbox index in either pane and during selection', () => {
     expect(isNewChatPinned({})).toBe(true);
-    expect(isNewChatPinned({ numberOfSelectedRecords: 1 })).toBe(false);
-    expect(isNewChatPinned({ isSelectAll: true })).toBe(false);
+    expect(
+      isNewChatPinned({ isInSplitView: true, panePosition: 'first' }),
+    ).toBe(true);
+    expect(
+      isNewChatPinned({ isInSplitView: true, panePosition: 'second' }),
+    ).toBe(true);
+    expect(isNewChatPinned({ numberOfSelectedRecords: 2 })).toBe(true);
+    expect(isNewChatPinned({ isSelectAll: true })).toBe(true);
+    expect(isNewChatPinned({ isInSidePanel: true })).toBe(false);
   });
 
-  it('keeps New chat pinned on threads and off other objects and side panels', () => {
-    expect(
-      isNewChatPinned({ pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 }),
-    ).toBe(true);
-    expect(isNewChatPinned({ isInSidePanel: true })).toBe(false);
+  it('pins New chat on a thread only on a full page or in the first pane', () => {
+    const thread = { pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 };
+    const splitThread = { ...thread, isInSplitView: true };
+
+    expect(isNewChatPinned(thread)).toBe(true);
+    expect(isNewChatPinned({ ...splitThread, panePosition: 'first' })).toBe(
+      true,
+    );
+    expect(isNewChatPinned({ ...splitThread, panePosition: 'second' })).toBe(
+      false,
+    );
+    expect(isNewChatPinned({ ...thread, isInSidePanel: true })).toBe(false);
+  });
+
+  it('keeps New chat off other objects', () => {
     expect(
       isNewChatPinned({ objectMetadataItem: { nameSingular: 'person' } }),
     ).toBe(false);

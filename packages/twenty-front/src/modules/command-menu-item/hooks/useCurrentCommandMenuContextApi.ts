@@ -24,6 +24,8 @@ import { recordStoreRecordsSelector } from '@/object-record/record-store/states/
 import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { useSplitViewPane } from '@/pane-page/hooks/useSplitViewPane';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -44,9 +46,12 @@ import { useIsMobile } from 'twenty-ui/utilities';
 
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
-export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
+export const useCurrentCommandMenuContextApi = (
+  sourcePanePosition?: PanePosition,
+): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
   const isInSidePanel = workspaceSurface.type === 'side-panel';
+  const { isInSplitView, panePosition } = useSplitViewPane(sourcePanePosition);
   const contextStoreInstanceId = useContextStoreInstanceId();
 
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
@@ -218,6 +223,8 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   return {
     pageType,
     isInSidePanel,
+    isInSplitView,
+    panePosition,
     isDashboardPageLayoutInEditMode: isDashboardInEditMode,
     isLayoutCustomizationModeEnabled,
     favoriteRecordIds,
