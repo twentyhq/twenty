@@ -110,23 +110,31 @@ export class ApplicationGrantRoleService {
     const { pendingPermissions, requestedPermissionsWithoutPending } =
       computeApplicationGrantRolePermissions(permissionsComparison);
 
-    const { requestedPermissions } = permissionsComparison;
+    const getGrantPermissions = (): RolePermissionGrants => {
+      if (!isApprovalRequired) {
+        const { requestedPermissions } = permissionsComparison;
+
+        return restrictGrants({
+          requested: requestedPermissions,
+          granted: requestedPermissions,
+        });
+      }
+
+      if (!isDefined(previousRequestedPermissions)) {
+        return requestedPermissionsWithoutPending;
+      }
+
+      return mergeApplicationGrantRolePermissions({
+        ...permissionsComparison,
+        previousRequestedPermissions,
+      });
+    };
 
     await this.writeGrantRole({
       workspaceId,
       grantRole,
       requestedFlatRole,
-      grantPermissions: !isApprovalRequired
-        ? restrictGrants({
-            requested: requestedPermissions,
-            granted: requestedPermissions,
-          })
-        : isDefined(previousRequestedPermissions)
-          ? mergeApplicationGrantRolePermissions({
-              ...permissionsComparison,
-              previousRequestedPermissions,
-            })
-          : requestedPermissionsWithoutPending,
+      grantPermissions: getGrantPermissions(),
     });
 
     return {
