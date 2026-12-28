@@ -163,6 +163,7 @@ export type {
 export type { CustomConnectionProviderConfig } from './customConnectionProviderConfigType';
 export { computeDeterministicUuid } from './deterministic-identifier/compute-deterministic-uuid.util';
 export type { DeterministicEntityNamespace } from './deterministic-identifier/deterministic-entity-namespace.type';
+export { getAgentTriggerUniversalIdentifier } from './deterministic-identifier/get-agent-trigger-universal-identifier.util';
 export { getAgentUniversalIdentifier } from './deterministic-identifier/get-agent-universal-identifier.util';
 export { getApplicationGrantRoleUniversalIdentifier } from './deterministic-identifier/get-application-grant-role-universal-identifier.util';
 export { getApplicationVariableUniversalIdentifier } from './deterministic-identifier/get-application-variable-universal-identifier.util';
@@ -174,6 +175,7 @@ export { getInboxChannelRoleUniversalIdentifier } from './deterministic-identifi
 export { getIndexFieldUniversalIdentifier } from './deterministic-identifier/get-index-field-universal-identifier.util';
 export { getIndexUniversalIdentifier } from './deterministic-identifier/get-index-universal-identifier.util';
 export { getLegacySettingsMenuItemUniversalIdentifier } from './deterministic-identifier/get-legacy-settings-menu-item-universal-identifier.util';
+export { getLogicFunctionTriggerUniversalIdentifier } from './deterministic-identifier/get-logic-function-trigger-universal-identifier.util';
 export { getLogicFunctionUniversalIdentifier } from './deterministic-identifier/get-logic-function-universal-identifier.util';
 export {
   getFolderNavigationMenuItemUniversalIdentifier,

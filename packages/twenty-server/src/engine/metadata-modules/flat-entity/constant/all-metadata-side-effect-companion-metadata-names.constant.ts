@@ -35,6 +35,13 @@ export const ALL_METADATA_SIDE_EFFECT_COMPANION_METADATA_NAMES = {
     'pageLayoutFilterBinding',
     'fieldMetadata',
   ],
+  logicFunction: [
+    'trigger',
+    'objectMetadata',
+    'fieldMetadata',
+    'eventMetadata',
+  ],
+  agent: ['trigger', 'objectMetadata', 'fieldMetadata', 'eventMetadata'],
   agentChatChannel: [
     'agentChatChannelRole',
     'navigationMenuItem',

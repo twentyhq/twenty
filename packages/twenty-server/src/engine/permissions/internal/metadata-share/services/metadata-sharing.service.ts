@@ -253,8 +253,7 @@ export class MetadataSharingService {
     authContext,
   }: {
     sharedWithIds: SharedWithIds;
-    authContext: {
-      userWorkspaceId: string;
+    authContext: Pick<UserWorkspaceAuthContext, 'userWorkspaceId'> & {
       workspace: Pick<UserWorkspaceAuthContext['workspace'], 'id'>;
     };
   }): Promise<void> {
