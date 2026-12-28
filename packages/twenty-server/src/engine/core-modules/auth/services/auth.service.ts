@@ -8,7 +8,10 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { addMilliseconds } from 'date-fns';
 import ms from 'ms';
 import { PasswordUpdateNotifyEmail, renderEmail } from 'twenty-emails';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  BILLING_CHECKOUT_SESSION_QUERY_PARAM,
+  PermissionFlagType,
+} from 'twenty-shared/constants';
 import { AppPath, ConnectedAccountProvider } from 'twenty-shared/types';
 import {
   assertIsDefinedOrThrow,
@@ -930,7 +933,12 @@ export class AuthService {
       pathname: AppPath.Verify,
       searchParams: {
         loginToken,
-        ...(billingCheckoutSessionState ? { billingCheckoutSessionState } : {}),
+        ...(isNonEmptyString(billingCheckoutSessionState)
+          ? {
+              [BILLING_CHECKOUT_SESSION_QUERY_PARAM]:
+                billingCheckoutSessionState,
+            }
+          : {}),
         ...(isNonEmptyString(returnToPath) && returnToPath.startsWith('/')
           ? { returnToPath }
           : {}),
@@ -938,6 +946,36 @@ export class AuthService {
     });
 
     return url.toString();
+  }
+
+  async findPersonalInvitationForSignInUp({
+    currentWorkspace,
+    email,
+    workspacePersonalInviteToken,
+    isEmailVerified,
+  }: {
+    currentWorkspace: WorkspaceEntity;
+    email: string;
+    workspacePersonalInviteToken?: string;
+    isEmailVerified: boolean;
+  }) {
+    if (isNonEmptyString(workspacePersonalInviteToken)) {
+      const invitation = await this.findInvitationForSignInUp({
+        currentWorkspace,
+        workspacePersonalInviteToken,
+        email,
+      });
+
+      if (isDefined(invitation)) {
+        return invitation;
+      }
+    }
+
+    if (!isEmailVerified) {
+      return undefined;
+    }
+
+    return await this.findInvitationForSignInUp({ currentWorkspace, email });
   }
 
   async findInvitationForSignInUp(
@@ -1225,6 +1263,12 @@ export class AuthService {
       const url = this.domainServerConfigService.buildBaseUrl({
         pathname: AppPath.SignInUp,
         searchParams: {
+          ...(isNonEmptyString(billingCheckoutSessionState)
+            ? {
+                [BILLING_CHECKOUT_SESSION_QUERY_PARAM]:
+                  billingCheckoutSessionState,
+              }
+            : {}),
           ...(isNonEmptyString(returnToPath) && returnToPath.startsWith('/')
             ? { returnToPath }
             : {}),

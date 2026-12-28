@@ -21,7 +21,8 @@ export type WorkspaceRelationShape = {
 
 export type WorkspaceComputedLookupShape = {
   alias: string;
-  relationFieldName: string;
+  targetObjectMetadataId: string;
+  recordIdExpression: string;
 };
 
 export type WorkspaceComputedColumnShape = {

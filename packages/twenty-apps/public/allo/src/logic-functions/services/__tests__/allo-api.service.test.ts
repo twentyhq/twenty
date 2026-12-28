@@ -36,6 +36,24 @@ const STORED_WEBHOOK = {
   signing_secret: SIGNING_SECRET,
 };
 
+const PHONE_NUMBER = '+33612345678';
+const PERSON = {
+  firstName: 'Jane',
+  lastName: 'Doe',
+  jobTitle: 'CEO',
+  phoneNumbers: [PHONE_NUMBER],
+  emails: ['jane@acme.com'],
+  alloCompanyId: 'com-acme',
+};
+const ALLO_PERSON_FIELDS = {
+  name: 'Jane',
+  last_name: 'Doe',
+  job_title: 'CEO',
+  numbers: [PHONE_NUMBER],
+  emails: ['jane@acme.com'],
+  company_id: 'com-acme',
+};
+
 const allo = { fake: createFakeAllo() };
 
 const getApiKeyInfoError = () =>
@@ -183,6 +201,83 @@ describe('AlloApiService', () => {
         url: WEBHOOK_URL,
         topics: TOPICS,
       }),
+    ).rejects.toBeInstanceOf(AlloInvalidResponseError);
+  });
+
+  it('should create an Allo person and return its id', async () => {
+    await expect(
+      new AlloApiService(API_KEY).createPersonOrThrow({
+        person: PERSON,
+        shouldAllowDuplicateNumber: false,
+      }),
+    ).resolves.toBe('per-created-1');
+    expect(allo.fake.listPeople()).toEqual([
+      { id: 'per-created-1', ...ALLO_PERSON_FIELDS },
+    ]);
+  });
+
+  it('should surface the conflict when another Allo person has the number', async () => {
+    allo.fake.addPeople([{ id: 'per-existing', numbers: [PHONE_NUMBER] }]);
+
+    await expect(
+      new AlloApiService(API_KEY).createPersonOrThrow({
+        person: PERSON,
+        shouldAllowDuplicateNumber: false,
+      }),
+    ).rejects.toMatchObject({ status: 409, code: 'NUMBER_ALREADY_ASSIGNED' });
+  });
+
+  it('should replace the fields of an Allo person, clearing the empty ones', async () => {
+    allo.fake.addPeople([
+      {
+        id: 'per-existing',
+        name: 'Old',
+        job_title: 'CTO',
+        numbers: ['+14155550100'],
+      },
+    ]);
+
+    await new AlloApiService(API_KEY).updatePersonOrThrow({
+      personId: 'per-existing',
+      person: { ...PERSON, jobTitle: null },
+    });
+
+    expect(allo.fake.listPeople()).toEqual([
+      { id: 'per-existing', ...ALLO_PERSON_FIELDS, job_title: null },
+    ]);
+  });
+
+  it.each([
+    {
+      name: 'the id of the person',
+      people: [{ id: 'per-existing', numbers: [PHONE_NUMBER] }],
+      expected: 'per-existing',
+    },
+    { name: 'null when no person', people: [], expected: null },
+  ])(
+    'should find $name who has a phone number',
+    async ({ people, expected }) => {
+      allo.fake.addPeople(people);
+
+      await expect(
+        new AlloApiService(API_KEY).findPersonIdByPhoneNumberOrThrow(
+          PHONE_NUMBER,
+        ),
+      ).resolves.toBe(expected);
+    },
+  );
+
+  it('should refuse a person search result without an id', async () => {
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/people/search',
+      respond: () => Response.json({ data: [{ name: 'Jane' }] }),
+    });
+
+    await expect(
+      new AlloApiService(API_KEY).findPersonIdByPhoneNumberOrThrow(
+        PHONE_NUMBER,
+      ),
     ).rejects.toBeInstanceOf(AlloInvalidResponseError);
   });
 

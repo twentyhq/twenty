@@ -57,8 +57,6 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
   });
 
   it('should convert a fully specified page layout widget manifest', () => {
-    const conditionalAvailability =
-      buildDeviceConditionalEvaluationNode('MOBILE');
     const conditionalDisplay = { '===': [{ var: 'device' }, 'DESKTOP'] };
 
     const result = fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
@@ -74,7 +72,7 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
           columnSpan: DEFAULT_WIDGET_SIZE.default.w,
         },
         objectUniversalIdentifier: 'obj-uuid-1',
-        conditionalAvailability,
+        conditionalAvailability: 'device == "MOBILE"',
         conditionalDisplay,
         configuration: {
           configurationType: 'IFRAME',
@@ -89,7 +87,9 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
     expect(result.title).toBe('Iframe Widget');
     expect(result.type).toBe('IFRAME');
     expect(result.objectMetadataUniversalIdentifier).toBe('obj-uuid-1');
-    expect(result.conditionalAvailability).toEqual(conditionalAvailability);
+    expect(result.conditionalAvailability).toEqual(
+      buildDeviceConditionalEvaluationNode('MOBILE'),
+    );
     expect(result.conditionalDisplay).toEqual(conditionalDisplay);
     expect(result.position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.GRID,

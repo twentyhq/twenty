@@ -14,7 +14,11 @@ type UseResizeHandlePointerInteractionArgs = Required<
 > &
   Pick<
     ResizeHandleProps,
-    'onValueCommitted' | 'onResizeStart' | 'onResizeEnd' | 'onActivate'
+    | 'onValueCommitted'
+    | 'onResizeStart'
+    | 'onResizeEnd'
+    | 'onActivate'
+    | 'onReset'
   > & {
     isReversed: boolean;
     onValueChange: (value: number) => void;
@@ -31,6 +35,7 @@ export const useResizeHandlePointerInteraction = ({
   onResizeStart,
   onResizeEnd,
   onActivate,
+  onReset,
   scale,
   dragThreshold,
   min,
@@ -86,6 +91,8 @@ export const useResizeHandlePointerInteraction = ({
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    suppressActivationRef.current = false;
+
     if (
       disabled ||
       event.defaultPrevented ||
@@ -114,7 +121,6 @@ export const useResizeHandlePointerInteraction = ({
 
     event.currentTarget.setPointerCapture?.(event.pointerId);
     ownerWindow?.addEventListener('keydown', handleEscapeKeyDown, true);
-    suppressActivationRef.current = false;
     gestureRef.current = {
       pointerId: event.pointerId,
       target: event.currentTarget,
@@ -192,13 +198,19 @@ export const useResizeHandlePointerInteraction = ({
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     const isDragClick = suppressActivationRef.current && event.detail > 0;
 
-    suppressActivationRef.current = false;
-
     if (disabled || event.defaultPrevented || isDragClick) {
       return;
     }
 
     onActivate?.();
+  };
+
+  const handleDoubleClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (disabled || event.defaultPrevented || suppressActivationRef.current) {
+      return;
+    }
+
+    onReset?.();
   };
 
   return {
@@ -209,6 +221,7 @@ export const useResizeHandlePointerInteraction = ({
     onPointerCancel: handlePointerCancel,
     onLostPointerCapture: handlePointerCancel,
     onClick: handleClick,
+    onDoubleClick: handleDoubleClick,
     isPointerActive: () => isDefined(gestureRef.current),
   };
 };

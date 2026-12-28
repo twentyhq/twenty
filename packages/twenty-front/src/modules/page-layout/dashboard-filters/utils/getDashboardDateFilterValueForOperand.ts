@@ -27,6 +27,10 @@ export const getDashboardDateFilterValueForOperand = ({
     return { operand, value };
   }
 
+  if (operand === ViewFilterOperand.IS_RELATIVE) {
+    return { operand, value: '' };
+  }
+
   const dateRange = getDateRangeFilterValueFromDateFilterValue({
     value,
     timeZone,

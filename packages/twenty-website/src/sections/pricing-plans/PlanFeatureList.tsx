@@ -10,6 +10,7 @@ import {
   EASING,
   fontFamily,
   fontSize,
+  mediaUp,
   REDUCED_MOTION,
   spacing,
 } from '@/tokens';
@@ -18,8 +19,12 @@ import { Body } from '@/ui';
 import { FEATURE_TRANSITION_TIMING } from './feature-transition-timing';
 import { getPlanFeatureKey } from './get-plan-feature-key';
 import { PLAN_FEATURE_ROW_METRICS } from './plan-feature-row-metrics';
+import { PaidAddOnBadge } from '@/contact-cal/PaidAddOnBadge';
 import { PlanFeatureLogoStack } from './PlanFeatureLogoStack';
-import { type PlanFeature, type PlanFeatureVisual } from './plans-data';
+import {
+  type PlanFeature,
+  type PlanFeatureVisual,
+} from '@/pricing-state/plans-data';
 import { type FeatureTransitionPhase } from './use-feature-transition';
 
 const FEATURE_SWITCH_ANIMATION_MS =
@@ -66,6 +71,13 @@ const FeatureText = styled.span`
   min-width: 0;
 `;
 
+const FeatureTitle = styled.span`
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${spacing(1)} ${spacing(2)};
+`;
+
 const FeatureDescription = styled.span`
   color: ${color('black-70')};
   font-family: ${fontFamily('sans')};
@@ -102,6 +114,12 @@ const FeatureItem = styled.li<{
       grid-template-rows: 0fr;
       margin-top: 0;
       opacity: 0;
+    }
+  }
+
+  ${mediaUp('md')} {
+    &[data-align-bottom] {
+      grid-row: -2;
     }
   }
 
@@ -184,6 +202,7 @@ export function PlanFeatureList({
             <FeatureItem
               $featureIndex={featureNumber}
               $featureSpacing={featureNumber > 0 ? FEATURE_ITEM_SPACING : '0px'}
+              data-align-bottom={feature.alignToBottom ? '' : undefined}
               data-state={
                 phase === 'stable' || comparisonItemKeys.has(featureKey)
                   ? 'stable'
@@ -196,9 +215,12 @@ export function PlanFeatureList({
                   <FeatureVisual visual={feature.visual} />
                 </FeatureVisualFrame>
                 <FeatureText>
-                  <Body as="span" size="sm">
-                    {i18n._(feature.title)}
-                  </Body>
+                  <FeatureTitle>
+                    <Body as="span" size="sm">
+                      {i18n._(feature.title)}
+                    </Body>
+                    {feature.isPaidAddOn === true && <PaidAddOnBadge />}
+                  </FeatureTitle>
                   <FeatureDescription>
                     {i18n._(feature.description)}
                   </FeatureDescription>

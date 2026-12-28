@@ -2,6 +2,7 @@ import { isArray, isNumber } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
+import { isAlloCallDirection } from 'src/logic-functions/utils/is-allo-call-direction.util';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { readAlloDate } from 'src/logic-functions/utils/read-allo-date.util';
 import { readAlloString } from 'src/logic-functions/utils/read-allo-string.util';
@@ -17,8 +18,6 @@ const readFirstContactName = (contacts: unknown): string | null => {
     : null;
 };
 
-const ALLO_CALL_DIRECTIONS = ['INBOUND', 'OUTBOUND'];
-
 const readSeconds = (value: unknown): number | null =>
   isNumber(value) ? value : null;
 
@@ -32,11 +31,7 @@ export const parseAlloConversationCall = (
   const id = readAlloString({ data: item, key: 'id' });
   const direction = readAlloString({ data: item, key: 'direction' });
 
-  if (
-    !isDefined(id) ||
-    !isDefined(direction) ||
-    !ALLO_CALL_DIRECTIONS.includes(direction)
-  ) {
+  if (!isDefined(id) || !isAlloCallDirection(direction)) {
     return null;
   }
 

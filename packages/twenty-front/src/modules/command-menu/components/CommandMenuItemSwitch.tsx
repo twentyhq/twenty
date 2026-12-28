@@ -1,6 +1,7 @@
 import { isSelectedItemIdComponentFamilyState } from '@/ui/layout/selectable-list/states/isSelectedItemIdComponentFamilyState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { styled } from '@linaria/react';
+import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { SettingsRow } from 'twenty-ui/components/settings';
 import { type IconComponent } from 'twenty-ui/icon';
@@ -10,6 +11,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 type CommandMenuItemSwitchProps = {
   id: string;
   LeftIcon?: IconComponent;
+  LeftComponent?: ReactNode;
   text: string;
   description?: string;
   checked: boolean;
@@ -35,6 +37,7 @@ const StyledIconContainer = styled.span`
 export const CommandMenuItemSwitch = ({
   id,
   LeftIcon,
+  LeftComponent,
   text,
   description,
   checked,
@@ -51,11 +54,12 @@ export const CommandMenuItemSwitch = ({
     <SettingsRow
       focused={isSelectedItemId}
       startElement={
-        isDefined(LeftIcon) && (
+        LeftComponent ??
+        (isDefined(LeftIcon) && (
           <StyledIconContainer>
             <LeftIcon />
           </StyledIconContainer>
-        )
+        ))
       }
       description={description}
       disabled={disabled}

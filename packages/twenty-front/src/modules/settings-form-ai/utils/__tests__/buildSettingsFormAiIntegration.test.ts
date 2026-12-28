@@ -16,7 +16,18 @@ type TestForm = {
   hasTotal?: boolean;
 };
 
-const buildIntegration = (onUpdate = jest.fn(), hasTotal = false) =>
+const buildIntegration = ({
+  onUpdate = jest.fn(),
+  hasTotal = false,
+  isValueAccepted,
+}: {
+  onUpdate?: jest.Mock;
+  hasTotal?: boolean;
+  isValueAccepted?: (
+    key: keyof TestForm['values'],
+    update: Partial<TestForm['values']>,
+  ) => boolean;
+} = {}) =>
   buildSettingsFormAiIntegration<TestForm>({
     definition: {
       name: {
@@ -70,6 +81,7 @@ const buildIntegration = (onUpdate = jest.fn(), hasTotal = false) =>
     examplePrompt: '',
     validationErrors: [],
     context: {},
+    isValueAccepted,
     onUpdate,
   });
 
@@ -98,7 +110,7 @@ describe('buildSettingsFormAiIntegration', () => {
   it('should convert what the AI fills into form values', () => {
     const onUpdate = jest.fn();
 
-    buildIntegration(onUpdate).onUpdate({
+    buildIntegration({ onUpdate }).onUpdate({
       name: 'Leads',
       color: 'red',
       count: '3',
@@ -114,36 +126,39 @@ describe('buildSettingsFormAiIntegration', () => {
   it('should clear only the fields that can be empty', () => {
     const onUpdate = jest.fn();
 
-    buildIntegration(onUpdate).onUpdate({
-      name: null,
-      description: null,
-      color: null,
-      count: 'many',
-    });
-
+    expect(
+      buildIntegration({ onUpdate }).onUpdate({
+        name: null,
+        description: null,
+        color: null,
+        count: 'many',
+      }),
+    ).toEqual({ appliedFieldNames: ['description', 'color'] });
     expect(onUpdate).toHaveBeenCalledWith({ description: '', color: null });
   });
 
-  it('should tell which values the form accepts', () => {
-    const { isValueAccepted } = buildIntegration();
+  it('should only apply the values the form accepts', () => {
+    const onUpdate = jest.fn();
 
-    expect(isValueAccepted?.('name', { name: 'Leads' })).toBe(true);
-    expect(isValueAccepted?.('name', { name: null })).toBe(false);
-    expect(isValueAccepted?.('description', { description: null })).toBe(true);
-    expect(isValueAccepted?.('color', { color: null })).toBe(true);
-    expect(isValueAccepted?.('count', { count: 'many' })).toBe(false);
-    expect(isValueAccepted?.('secret', { secret: 'other' })).toBe(false);
+    expect(
+      buildIntegration({
+        onUpdate,
+        isValueAccepted: (key, update) =>
+          key !== 'count' || update.name === 'Deals',
+      }).onUpdate({ name: 'Leads', count: '3' }),
+    ).toEqual({ appliedFieldNames: ['name'] });
+    expect(onUpdate).toHaveBeenCalledWith({ name: 'Leads' });
   });
 
   it('should leave out a field the form does not show', () => {
     const onUpdate = jest.fn();
-    const hidden = buildIntegration(onUpdate);
+    const hidden = buildIntegration({ onUpdate });
 
     expect(hidden.values).not.toHaveProperty('total');
-    hidden.onUpdate({ total: '12' });
-    expect(onUpdate).toHaveBeenLastCalledWith({});
+    expect(hidden.onUpdate({ total: '12' })).toEqual({ appliedFieldNames: [] });
+    expect(onUpdate).not.toHaveBeenCalled();
 
-    const shown = buildIntegration(onUpdate, true);
+    const shown = buildIntegration({ onUpdate, hasTotal: true });
 
     expect(shown.values).toHaveProperty('total');
     shown.onUpdate({ total: '12' });
@@ -153,8 +168,12 @@ describe('buildSettingsFormAiIntegration', () => {
   it('should ignore a field the AI does not fill', () => {
     const onUpdate = jest.fn();
 
-    buildIntegration(onUpdate).onUpdate({ secret: 'other', unknown: 'value' });
-
-    expect(onUpdate).toHaveBeenCalledWith({});
+    expect(
+      buildIntegration({ onUpdate }).onUpdate({
+        secret: 'other',
+        unknown: 'value',
+      }),
+    ).toEqual({ appliedFieldNames: [] });
+    expect(onUpdate).not.toHaveBeenCalled();
   });
 });

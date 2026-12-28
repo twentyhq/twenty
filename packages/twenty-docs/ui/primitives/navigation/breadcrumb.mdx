@@ -96,7 +96,9 @@ The application chooses destinations and decides when to show a mobile back acti
 
 ## Long labels
 
-The final item shrinks and truncates with an ellipsis when the container has limited space. Ancestor items retain their width. Plain string labels become the native browser tooltip automatically. Use `title` to override that text or provide a tooltip for rich content. Set `title=""` to suppress the automatic tooltip.
+By default, only the final label truncates with an ellipsis. Use `truncate="all"` when ancestor labels can also be long. The final item gets half the available width if it needs it. Short labels leave more room for the others.
+
+Plain string labels become the native browser tooltip automatically. Use `title` to override that text or provide a tooltip for rich content. Set `title=""` to suppress the automatic tooltip.
 
 <StoryEmbed
   storyId="primitives-navigation-breadcrumb--truncation"

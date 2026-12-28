@@ -2,14 +2,17 @@ import 'twenty-ui/style.css';
 
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { isDefined } from 'twenty-sdk/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { FreeCallRecordingSection } from 'src/front-components/components/FreeCallRecordingSection';
 import { FrontComponentThemeProvider } from 'src/front-components/components/FrontComponentThemeProvider';
 import { InCallSection } from 'src/front-components/components/InCallSection';
 import { RecorderSection } from 'src/front-components/components/RecorderSection';
 import { SchedulingSection } from 'src/front-components/components/SchedulingSection';
 import { TranscriptionSection } from 'src/front-components/components/TranscriptionSection';
 import { CALL_RECORDER_CALENDAR_BOT_SCHEDULING_ROW } from 'src/front-components/constants/call-recorder-settings-layout.constant';
+import { useFreeCallRecordingUsage } from 'src/front-components/hooks/use-free-call-recording-usage';
 import { getApplicationVariableValue } from 'src/front-components/utils/get-application-variable-value.util';
 
 const StyledContainer = styled.div`
@@ -33,10 +36,14 @@ export const CallRecorderSettings = () => {
         CALL_RECORDER_CALENDAR_BOT_SCHEDULING_ROW.variableKey,
       ) !== 'false',
   );
+  const freeCallRecordingUsage = useFreeCallRecordingUsage();
 
   return (
     <FrontComponentThemeProvider>
       <StyledContainer>
+        {isDefined(freeCallRecordingUsage) && (
+          <FreeCallRecordingSection usage={freeCallRecordingUsage} />
+        )}
         <SchedulingSection
           isEnabled={isSchedulingEnabled}
           onEnabledChange={setIsSchedulingEnabled}

@@ -210,18 +210,21 @@ describe('validateNavigationMenuItemTypeRequiredProperties', () => {
     ).toEqual([]);
   });
 
-  it('should report an error when the built-in section key is unknown', () => {
-    const errors = validateNavigationMenuItemTypeRequiredProperties({
-      flatNavigationMenuItem: buildFlatNavigationMenuItem({
-        type: NavigationMenuItemType.SECTION,
-        builtInSectionKey: 'unknown',
-      }),
-    });
+  it.each(['unknown', 'aiChatFavorites'])(
+    'rejects the unavailable built-in section key %s',
+    (builtInSectionKey) => {
+      const errors = validateNavigationMenuItemTypeRequiredProperties({
+        flatNavigationMenuItem: buildFlatNavigationMenuItem({
+          type: NavigationMenuItemType.SECTION,
+          builtInSectionKey,
+        }),
+      });
 
-    expect(errors.map(({ message }) => message)).toEqual([
-      'A valid builtInSectionKey is required for a built-in SECTION',
-    ]);
-  });
+      expect(errors.map(({ message }) => message)).toEqual([
+        'A valid builtInSectionKey is required for a built-in SECTION',
+      ]);
+    },
+  );
 
   it('should report an error when a built-in section key is set on another type', () => {
     const errors = validateNavigationMenuItemTypeRequiredProperties({

@@ -82,7 +82,11 @@ export class CheckRecordAccessTool extends BaseTool<
 
     const workspaceMember = flatWorkspaceMemberMaps.byId[workspaceMemberId];
 
-    if (!isDefined(workspaceMember)) {
+    const userWorkspaceId = isDefined(workspaceMember)
+      ? flatWorkspaceMemberMaps.userWorkspaceIdByUserId[workspaceMember.userId]
+      : undefined;
+
+    if (!isDefined(workspaceMember) || !isDefined(userWorkspaceId)) {
       return {
         success: false,
         message: `No workspace member with id ${workspaceMemberId}`,
@@ -101,6 +105,7 @@ export class CheckRecordAccessTool extends BaseTool<
 
     const authContext: PermissionsAuthContext = {
       type: 'user',
+      userWorkspaceId,
       workspaceMemberId,
       workspace: { id: workspaceId },
     };

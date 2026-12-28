@@ -2,11 +2,11 @@ import { ObjectFilterDropdownActorSelect } from '@/object-record/object-filter-d
 import { ObjectFilterDropdownOptionSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect';
 import { ObjectFilterDropdownRatingInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownRatingInput';
 import { ObjectFilterDropdownRecordSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect';
-import { ObjectFilterDropdownSearchInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownSearchInput';
 import { ObjectFilterDropdownSourceSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownSourceSelect';
-import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 
 import { AdvancedFilterDropdownTextInput } from '@/object-record/advanced-filter/components/AdvancedFilterDropdownTextInput';
+import { ObjectFilterDropdownCategorySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect';
+import { isCategoryCompositeSubField } from '@/object-metadata/utils/isCategoryCompositeSubField';
 import { ObjectFilterDropdownBooleanSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect';
 import { ObjectFilterDropdownCountrySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect';
 import { ObjectFilterDropdownCurrencySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect';
@@ -18,8 +18,6 @@ import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object
 import { isFilterOnActorSourceSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorSourceSubField';
 import { isFilterOnActorWorkspaceMemberSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorWorkspaceMemberSubField';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { FieldMetadataType, RecordFilterOperand } from 'twenty-shared/types';
 import { isExpectedSubFieldName } from 'twenty-shared/utils';
@@ -58,6 +56,10 @@ export const AdvancedFilterDropdownFilterInput = ({
         ) : (
           <AdvancedFilterDropdownTextInput recordFilter={recordFilter} />
         ))}
+      {isCategoryCompositeSubField({
+        fieldType: filterType,
+        subFieldName: subFieldNameUsedInDropdown,
+      }) && <ObjectFilterDropdownCategorySelect />}
       {filterType === 'RATING' && <ObjectFilterDropdownRatingInput />}
       {isDateRangeFilter && <ObjectFilterDropdownDateRangeInput />}
       {filterType === 'DATE_TIME' && !isDateRangeFilter && (
@@ -67,39 +69,18 @@ export const AdvancedFilterDropdownFilterInput = ({
         <ObjectFilterDropdownDateInput />
       )}
       {filterType === 'RELATION' && (
-        <LegacyDropdownContent
-          widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-        >
-          <ObjectFilterDropdownSearchInput />
-          <DropdownMenuSeparator />
-          <ObjectFilterDropdownRecordSelect
-            recordFilterId={recordFilter.id}
-            dropdownId={filterDropdownId}
-          />
-        </LegacyDropdownContent>
+        <ObjectFilterDropdownRecordSelect recordFilterId={recordFilter.id} />
       )}
       {filterType === 'ACTOR' &&
         (isActorSourceCompositeFilter ? (
-          <ObjectFilterDropdownSourceSelect dropdownId={filterDropdownId} />
+          <ObjectFilterDropdownSourceSelect />
         ) : isActorWorkspaceMemberCompositeFilter ? (
-          <LegacyDropdownContent
-            widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-          >
-            <ObjectFilterDropdownSearchInput />
-            <DropdownMenuSeparator />
-            <ObjectFilterDropdownActorSelect dropdownId={filterDropdownId} />
-          </LegacyDropdownContent>
+          <ObjectFilterDropdownActorSelect />
         ) : (
           <ObjectFilterDropdownTextInput filterDropdownId={filterDropdownId} />
         ))}
       {['SELECT', 'MULTI_SELECT'].includes(filterType) && (
-        <LegacyDropdownContent
-          widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-        >
-          <ObjectFilterDropdownSearchInput />
-          <DropdownMenuSeparator />
-          <ObjectFilterDropdownOptionSelect focusId={filterDropdownId} />
-        </LegacyDropdownContent>
+        <ObjectFilterDropdownOptionSelect />
       )}
       {filterType === 'BOOLEAN' && <ObjectFilterDropdownBooleanSelect />}
       {filterType === 'CURRENCY' &&

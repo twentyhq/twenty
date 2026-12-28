@@ -46,6 +46,11 @@ export {
 } from './composite-types/actor.composite-type';
 export type { AddressMetadata } from './composite-types/address.composite-type';
 export { addressCompositeType } from './composite-types/address.composite-type';
+export type {
+  AvatarFile,
+  AvatarMetadata,
+} from './composite-types/avatar.composite-type';
+export { avatarCompositeType } from './composite-types/avatar.composite-type';
 export { compositeTypeDefinitions } from './composite-types/composite-type-definitions';
 export type {
   CompositeProperty,
@@ -102,6 +107,7 @@ export type { ExpressionErrorParams } from './ExpressionErrorParams';
 export type { ExpressionEvaluationResult } from './ExpressionEvaluationResult';
 export type { ExpressionFieldDescriptor } from './ExpressionFieldDescriptor';
 export type { ExpressionFunctionName } from './ExpressionFunctionName';
+export type { ExpressionInternalFunctionName } from './ExpressionInternalFunctionName';
 export type { ExpressionSyntaxError } from './ExpressionSyntaxError';
 export type { ExpressionSyntaxErrorCode } from './ExpressionSyntaxErrorCode';
 export type { ExpressionToken } from './ExpressionToken';
@@ -117,6 +123,7 @@ export type {
   FieldMetadataDefaultValueRichText,
   FieldMetadataDefaultValueCurrency,
   FieldMetadataDefaultValueFullName,
+  FieldMetadataDefaultValueAvatar,
   FieldMetadataDefaultValueAddress,
   FieldMetadataDefaultValueLinks,
   FieldMetadataDefaultActor,
@@ -315,6 +322,7 @@ export type {
   CurrencyFilter,
   UrlFilter,
   FullNameFilter,
+  AvatarFilter,
   AddressFilter,
   LinksFilter,
   ActorFilter,

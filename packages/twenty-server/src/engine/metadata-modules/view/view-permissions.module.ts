@@ -11,11 +11,12 @@ import { ViewService } from 'src/engine/metadata-modules/view/services/view.serv
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { CreateViewChildEntityPermissionGuard } from 'src/engine/metadata-modules/view/guards/create-view-child-entity-permission.guard';
-import { ViewPermissionGuard } from 'src/engine/metadata-modules/view/guards/view-permission.guard';
 import { CreateViewPermissionGuard } from 'src/engine/metadata-modules/view/guards/create-view-permission.guard';
+import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    MetadataVisibilityModule,
     TypeOrmModule.forFeature([ViewEntity]),
     ApplicationModule,
     PermissionsModule,
@@ -28,7 +29,6 @@ import { CreateViewPermissionGuard } from 'src/engine/metadata-modules/view/guar
     ViewAccessService,
     CreateViewPermissionGuard,
     CreateViewChildEntityPermissionGuard,
-    ViewPermissionGuard,
     provideWorkspaceScopedRepository(ViewEntity),
   ],
   exports: [
@@ -37,7 +37,6 @@ import { CreateViewPermissionGuard } from 'src/engine/metadata-modules/view/guar
     ViewAccessService,
     CreateViewPermissionGuard,
     CreateViewChildEntityPermissionGuard,
-    ViewPermissionGuard,
   ],
 })
 export class ViewPermissionsModule {}

@@ -34,6 +34,7 @@ import { fromUpdateLogicFunctionFromSourceInputToFlatLogicFunctionToUpdate } fro
 import { computeDatabaseEventTriggerSettingsOrThrow } from 'src/engine/workspace-event-emitter/utils/compute-database-event-trigger-settings-or-throw.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
 @Injectable()
 export class LogicFunctionFromSourceService {
@@ -401,14 +402,12 @@ export class LogicFunctionFromSourceService {
     id,
     payload,
     workspaceId,
-    userId,
-    userWorkspaceId,
+    authContext,
   }: {
     id: string;
     payload: object;
     workspaceId: string;
-    userId?: string;
-    userWorkspaceId?: string;
+    authContext: WorkspaceAuthContext;
   }): Promise<LogicFunctionExecutionResultDTO> {
     const { flatLogicFunction } =
       await this.helperService.findLogicFunctionRunnableOnDemandOrThrow({
@@ -430,8 +429,7 @@ export class LogicFunctionFromSourceService {
       logicFunctionId: id,
       workspaceId,
       payload: resolvedPayload,
-      userId,
-      userWorkspaceId,
+      authContext,
     });
 
     return fromLogicFunctionExecuteResultToDTO(result);

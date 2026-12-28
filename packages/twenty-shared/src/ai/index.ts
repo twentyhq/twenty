@@ -86,6 +86,7 @@ export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-v
 export { applicationProposalSchema } from './schemas/application-proposal-schema';
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
 export { getInboxPreferenceScopeSchema } from './schemas/get-inbox-preference-scope-schema';
+export { modelConfigurationSchema } from './schemas/model-configuration-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
 export { settingsFormAiFormSchema } from './schemas/settings-form-ai-form-schema';
 export type {
@@ -108,11 +109,7 @@ export type { AiChatAssistantAvatarFace } from './types/AiChatAssistantAvatarFac
 export type { AiChatAssistantAvatarShape } from './types/AiChatAssistantAvatarShape';
 export type { AiChatAssistantProfile } from './types/AiChatAssistantProfile';
 export type { AiDataPolicy } from './types/AiDataPolicy';
-export type {
-  AiRunScope,
-  AiRunScopeObjectPermission,
-  AiRunScopeFieldPermission,
-} from './types/AiRunScope';
+export type { AiRunScope } from './types/AiRunScope';
 export type { ApplicationProposal } from './types/ApplicationProposal';
 export type { AskQuestionAnswer } from './types/AskQuestionAnswer';
 export type { AskQuestionItem } from './types/AskQuestionItem';
@@ -158,6 +155,11 @@ export { InboxThreadConversationType } from './types/InboxThreadConversationType
 export type { InboxThreadFacts } from './types/InboxThreadFacts';
 export type { InboxThreadNeed } from './types/InboxThreadNeed';
 export type { InboxThreadStatus } from './types/InboxThreadStatus';
+export type {
+  LegacyAiRunScope,
+  LegacyAiRunScopeObjectPermission,
+  LegacyAiRunScopeFieldPermission,
+} from './types/LegacyAiRunScope';
 export type { ModelConfiguration } from './types/ModelConfiguration';
 export type { PersonalInboxViewPresetFilter } from './types/PersonalInboxViewPresetFilter';
 export type { ProposedToolCall } from './types/ProposedToolCall';
@@ -192,6 +194,7 @@ export { escapeMarkdownForChatReference } from './utils/escape-markdown-for-chat
 export { extractRecordReferenceIds } from './utils/extract-record-reference-ids.util';
 export { formatRecordReference } from './utils/format-record-reference.util';
 export { formatSkillReference } from './utils/format-skill-reference.util';
+export { fromLegacyAiRunScope } from './utils/from-legacy-ai-run-scope.util';
 export { getAiModelTierFromModelId } from './utils/get-ai-model-tier-from-model-id.util';
 export { getChatReferencePlainText } from './utils/get-chat-reference-plain-text.util';
 export { getChatReferenceSegments } from './utils/get-chat-reference-segments.util';
@@ -209,6 +212,7 @@ export { getInboxThreadStatus } from './utils/get-inbox-thread-status.util';
 export { getInboxWebPushNotificationTag } from './utils/get-inbox-web-push-notification-tag.util';
 export { getLoudestInboxAttentionLevel } from './utils/get-loudest-inbox-attention-level.util';
 export { hasAiRunScopeRepeatedEntries } from './utils/has-ai-run-scope-repeated-entries.util';
+export { humanizeToolName } from './utils/humanize-tool-name.util';
 export { inferAiSdkPackage } from './utils/infer-ai-sdk-package.util';
 export { isAgentTurnEndEvent } from './utils/is-agent-turn-end-event.util';
 export { isAiContentRecordingAllowed } from './utils/is-ai-content-recording-allowed.util';

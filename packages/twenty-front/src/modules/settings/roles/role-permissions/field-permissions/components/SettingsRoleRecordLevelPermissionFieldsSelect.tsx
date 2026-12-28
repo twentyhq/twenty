@@ -1,13 +1,16 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { SettingsRoleFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect';
-import { useUpsertRecordLevelPermissionFieldPermissionInDraftRole } from '@/settings/roles/role-permissions/field-permissions/hooks/useUpsertRecordLevelPermissionFieldPermissionInDraftRole';
 import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
-import { getFieldPermissionWithAllowedChange } from '@/settings/roles/role-permissions/field-permissions/utils/getFieldPermissionWithAllowedChange';
+import { getNextFieldRestriction } from '@/settings/roles/role-permissions/field-permissions/utils/getNextFieldRestriction';
 import { getRecordLevelPermissionFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState';
+import { getWithFieldRestriction } from '@/settings/roles/role-permissions/field-permissions/utils/getWithFieldRestriction';
+import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-permissions/object-overrides/hooks/useRowLevelPermissionRulesInDraftRole';
+import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { styled } from '@linaria/react';
-import { v4 } from 'uuid';
+import { type RowLevelRecordsPermissionsManifest } from 'twenty-shared/application';
 
 const FIELDS_SELECT_WIDTH = 200;
 
@@ -18,7 +21,7 @@ const StyledFieldsSelectContainer = styled.div`
 type SettingsRoleRecordLevelPermissionFieldsSelectProps = {
   roleId: string;
   objectMetadataItem: EnrichedObjectMetadataItem;
-  rowLevelPermissionPredicateGroupId: string;
+  rule: RowLevelRecordsPermissionsManifest;
   mode: SettingsRoleFieldsSelectMode;
   disabled: boolean;
 };
@@ -26,7 +29,7 @@ type SettingsRoleRecordLevelPermissionFieldsSelectProps = {
 export const SettingsRoleRecordLevelPermissionFieldsSelect = ({
   roleId,
   objectMetadataItem,
-  rowLevelPermissionPredicateGroupId,
+  rule,
   mode,
   disabled,
 }: SettingsRoleRecordLevelPermissionFieldsSelectProps) => {
@@ -34,21 +37,19 @@ export const SettingsRoleRecordLevelPermissionFieldsSelect = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
-  const { upsertRecordLevelPermissionFieldPermissionInDraftRole } =
-    useUpsertRecordLevelPermissionFieldPermissionInDraftRole(roleId);
-
-  const recordLevelPermissionFieldPermissions = (
-    settingsDraftRole.rowLevelPermissionFieldPermissions ?? []
-  ).filter(
-    (fieldPermission) =>
-      fieldPermission.rowLevelPermissionPredicateGroupId ===
-      rowLevelPermissionPredicateGroupId,
-  );
+  const { universalIdentifier: objectUniversalIdentifier } = objectMetadataItem;
+  const { updateRule } = useRowLevelPermissionRulesInDraftRole({
+    roleId,
+    objectUniversalIdentifier,
+  });
 
   const fieldsSelectState = getRecordLevelPermissionFieldsSelectState({
     objectMetadataItem,
-    roleFieldPermissions: settingsDraftRole.fieldPermissions ?? [],
-    recordLevelPermissionFieldPermissions,
+    objectFieldRestrictions: getObjectRecordsPermissions({
+      role: settingsDraftRole,
+      objectUniversalIdentifier,
+    }),
+    ruleFieldRestrictions: rule,
     mode,
   });
 
@@ -61,29 +62,26 @@ export const SettingsRoleRecordLevelPermissionFieldsSelect = ({
   }
 
   const handleFieldAllowedChange = ({
-    fieldMetadataId,
+    fieldMetadataItem: { universalIdentifier: fieldUniversalIdentifier },
     isAllowed,
   }: {
-    fieldMetadataId: string;
+    fieldMetadataItem: FieldMetadataItem;
     isAllowed: boolean;
-  }) => {
-    upsertRecordLevelPermissionFieldPermissionInDraftRole(
-      getFieldPermissionWithAllowedChange({
-        fieldPermission: recordLevelPermissionFieldPermissions.find(
-          (fieldPermission) =>
-            fieldPermission.fieldMetadataId === fieldMetadataId,
-        ) ?? {
-          id: v4(),
-          fieldMetadataId,
-          objectMetadataId: objectMetadataItem.id,
-          roleId,
-          rowLevelPermissionPredicateGroupId,
-        },
-        mode,
-        isAllowed,
-      }),
-    );
-  };
+  }) =>
+    updateRule({
+      ruleUniversalIdentifier: rule.universalIdentifier,
+      getUpdatedRule: (currentRule) =>
+        getWithFieldRestriction({
+          fieldRestrictions: currentRule,
+          fieldUniversalIdentifier,
+          ...getNextFieldRestriction({
+            fieldRestrictions: currentRule,
+            fieldUniversalIdentifier,
+            mode,
+            isAllowed,
+          }),
+        }),
+    });
 
   return (
     <StyledFieldsSelectContainer>
@@ -91,7 +89,7 @@ export const SettingsRoleRecordLevelPermissionFieldsSelect = ({
         fieldMetadataItems={fieldsSelectState.fieldMetadataItems}
         allowedFieldIds={fieldsSelectState.allowedFieldIds}
         lockedReasonByFieldId={fieldsSelectState.lockedReasonByFieldId}
-        dropdownId={`settings-role-record-level-permission-fields-${mode}-${rowLevelPermissionPredicateGroupId}`}
+        dropdownId={`settings-role-record-level-permission-fields-${mode}-${rule.universalIdentifier}`}
         mode={mode}
         disabled={disabled}
         onFieldAllowedChange={handleFieldAllowedChange}

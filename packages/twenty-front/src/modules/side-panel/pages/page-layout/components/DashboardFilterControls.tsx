@@ -2,6 +2,7 @@ import { AdvancedFilterSidePanelRecordFilterOperandSelect } from '@/object-recor
 import { AdvancedFilterSidePanelValueFormInput } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelValueFormInput';
 import { configurableViewFilterOperands } from '@/object-record/object-filter-dropdown/utils/configurableViewFilterOperands';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { DashboardFilterPickerRow } from '@/side-panel/pages/page-layout/components/DashboardFilterPickerRow';
 import { DashboardFilterValueInput } from '@/side-panel/pages/page-layout/components/DashboardFilterValueInput';
 import { RecordFilterOperand } from 'twenty-shared/types';
@@ -13,18 +14,18 @@ const VALUE_INPUT_PICKER_OPERANDS = [
   RecordFilterOperand.IS_AFTER,
   RecordFilterOperand.CONTAINS,
   RecordFilterOperand.DOES_NOT_CONTAIN,
+  RecordFilterOperand.GREATER_THAN_OR_EQUAL,
+  RecordFilterOperand.LESS_THAN_OR_EQUAL,
 ];
 
-type DashboardFilterControlsProps = Pick<
-  RecordFilter,
-  'fieldMetadataId' | 'operand'
-> & {
+type DashboardFilterControlsProps = Pick<RecordFilter, 'operand'> & {
   recordFilterId: string;
+  bindingField: DashboardFilterBindingField;
 };
 
 export const DashboardFilterControls = ({
   recordFilterId,
-  fieldMetadataId,
+  bindingField,
   operand,
 }: DashboardFilterControlsProps) => {
   if (VALUE_INPUT_PICKER_OPERANDS.includes(operand)) {
@@ -35,7 +36,7 @@ export const DashboardFilterControls = ({
         />
         <DashboardFilterValueInput
           recordFilterId={recordFilterId}
-          fieldMetadataId={fieldMetadataId}
+          bindingField={bindingField}
         />
       </>
     );
@@ -45,7 +46,7 @@ export const DashboardFilterControls = ({
     return (
       <DashboardFilterPickerRow
         recordFilterId={recordFilterId}
-        fieldMetadataId={fieldMetadataId}
+        bindingField={bindingField}
       >
         <AdvancedFilterSidePanelRecordFilterOperandSelect
           recordFilterId={recordFilterId}
@@ -61,7 +62,7 @@ export const DashboardFilterControls = ({
       />
       <DashboardFilterPickerRow
         recordFilterId={recordFilterId}
-        fieldMetadataId={fieldMetadataId}
+        bindingField={bindingField}
         hasLabelAboveControl={operand === RecordFilterOperand.IS_BETWEEN}
       >
         <AdvancedFilterSidePanelValueFormInput

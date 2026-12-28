@@ -16,12 +16,10 @@ import { ViewType } from '@/views/types/ViewType';
 
 type UseRecordIndexTableQueryArgs = {
   objectNameSingular: string;
-  additionalFieldMetadataIds?: string[];
 };
 
 export const useRecordIndexTableQuery = ({
   objectNameSingular,
-  additionalFieldMetadataIds = [],
 }: UseRecordIndexTableQueryArgs) => {
   const params = useFindManyRecordIndexTableParams(objectNameSingular);
 
@@ -53,7 +51,6 @@ export const useRecordIndexTableQuery = ({
     additionalFieldMetadataIds: [
       recordIndexGroupFieldMetadataItem?.id,
       recordIndexListPinnedFieldMetadataId,
-      ...additionalFieldMetadataIds,
     ],
   });
 

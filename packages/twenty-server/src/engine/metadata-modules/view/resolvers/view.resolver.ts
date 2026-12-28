@@ -8,7 +8,10 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  ItemPermissionFlag,
+  PermissionFlagType,
+} from 'twenty-shared/constants';
 import { ViewType } from 'twenty-shared/types';
 import {
   hasObjectMetadataLabelPlaceholder,
@@ -194,7 +197,7 @@ export class ViewResolver {
   @Mutation(() => ViewDTO)
   @UseGuards(
     AccessPolicyGuard(VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY),
-    ViewPermissionGuard,
+    ViewPermissionGuard(ItemPermissionFlag.VIEW_UPDATE),
   )
   @UsePipes(ResolverValidationPipe)
   async updateView(
@@ -213,7 +216,7 @@ export class ViewResolver {
   @Mutation(() => Boolean)
   @UseGuards(
     AccessPolicyGuard(VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY),
-    ViewPermissionGuard,
+    ViewPermissionGuard(ItemPermissionFlag.VIEW_DELETE),
   )
   async deleteView(
     @Args('id', { type: () => String }) id: string,
@@ -232,7 +235,7 @@ export class ViewResolver {
   @Mutation(() => Boolean)
   @UseGuards(
     AccessPolicyGuard(VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY),
-    ViewPermissionGuard,
+    ViewPermissionGuard(ItemPermissionFlag.VIEW_DELETE),
   )
   async destroyView(
     @Args('id', { type: () => String }) id: string,

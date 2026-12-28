@@ -1,6 +1,7 @@
 import {
   defineLogicFunction,
   type ObjectRecordCreateEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
 
@@ -28,6 +29,9 @@ const handler = async (
   });
 };
 
+const MESSAGE_PARTICIPANT =
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageParticipant;
+
 export default defineLogicFunction({
   universalIdentifier:
     MESSAGE_PARTICIPANT_CREATED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -35,8 +39,10 @@ export default defineLogicFunction({
   description:
     "Enqueues a paced update of a person's last-contacted fields, and of the last contact on their company and opportunities, when a message participant is created already linked to them.",
   timeoutSeconds: BATCH_HANDLER_TIMEOUT_SECONDS,
-  databaseEventTriggerSettings: {
-    eventName: 'messageParticipant.created',
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: MESSAGE_PARTICIPANT.universalIdentifier,
+    action: 'created',
     batchMode: true,
   },
   handler,

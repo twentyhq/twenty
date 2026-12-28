@@ -4,6 +4,7 @@ import { expect, within } from 'storybook/test';
 import { IconBuildingSkyscraper } from '@ui/icon';
 import { Text } from '@ui/primitives/typography/Text/Text';
 import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
+import { themeCssVariables } from '@ui/theme';
 
 import { TintedIconTile } from '../TintedIconTile';
 
@@ -12,7 +13,10 @@ const meta = {
   component: TintedIconTile,
   decorators: [ComponentDecorator],
   parameters: { a11y: A11Y_DEFER_COLOR_CONTRAST },
-  args: { icon: <IconBuildingSkyscraper size={16} />, color: 'blue' },
+  args: {
+    icon: <IconBuildingSkyscraper size={16} />,
+    backgroundColor: 'blue',
+  },
 } satisfies Meta<typeof TintedIconTile>;
 
 export default meta;
@@ -28,6 +32,51 @@ export const Display: Story = {
   ),
 };
 
+const ICON_AND_BACKGROUND_COLOR_PAIRS = [
+  { iconColor: 'red', backgroundColor: 'blue', label: 'Red on blue' },
+  { iconColor: 'blue', backgroundColor: 'amber', label: 'Blue on amber' },
+  { iconColor: 'gray', backgroundColor: 'purple', label: 'Gray on purple' },
+  { iconColor: 'green', backgroundColor: 'green', label: 'Green on green' },
+  { iconColor: 'yellow', backgroundColor: 'orange', label: 'Yellow on orange' },
+];
+
+export const IconColor: Story = {
+  render: (args) => (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: themeCssVariables.spacing[2],
+      }}
+    >
+      {ICON_AND_BACKGROUND_COLOR_PAIRS.map(
+        ({ iconColor, backgroundColor, label }) => (
+          <Text
+            key={label}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: themeCssVariables.spacing[3],
+            }}
+          >
+            <TintedIconTile
+              {...args}
+              backgroundColor={backgroundColor}
+              iconColor={iconColor}
+            />
+            <Text>{label}</Text>
+          </Text>
+        ),
+      )}
+    </div>
+  ),
+};
+
+export const IconColorDark: Story = {
+  ...IconColor,
+  globals: { colorScheme: 'dark' },
+};
+
 export const Geometry: Story = {
   ...Display,
   play: async ({ canvasElement }) => {
@@ -40,6 +89,38 @@ export const Geometry: Story = {
     await expect(tile.getBoundingClientRect().width).toBe(16);
     await expect(tile.getBoundingClientRect().height).toBe(16);
     await expect(icon.getBoundingClientRect().width).toBe(16);
+  },
+};
+
+export const Large: Story = {
+  ...Display,
+  args: { size: 'lg' },
+  play: async ({ canvasElement }) => {
+    const icon = canvasElement.querySelector('svg')!;
+    const tile = icon.parentElement!.parentElement!;
+
+    await expect(tile.getBoundingClientRect().width).toBe(24);
+    await expect(tile.getBoundingClientRect().height).toBe(24);
+    await expect(icon.getBoundingClientRect().width).toBe(16);
+  },
+};
+
+export const Circle: Story = {
+  ...Display,
+  args: { size: 'lg', shape: 'circle' },
+  play: async ({ canvasElement }) => {
+    const icon = canvasElement.querySelector('svg')!;
+    const tile = icon.parentElement!.parentElement!;
+
+    await expect(tile.getBoundingClientRect().width).toBe(24);
+    await expect(getComputedStyle(tile).borderRadius).toBe('100%');
+
+    if (CSS.supports('corner-shape', 'squircle')) {
+      // Newer Chromium serializes `round` as its superellipse(1) equivalent
+      await expect(['round', 'superellipse(1)']).toContain(
+        getComputedStyle(tile).getPropertyValue('corner-shape'),
+      );
+    }
   },
 };
 

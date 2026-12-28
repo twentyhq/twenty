@@ -74,12 +74,12 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
 
   const rules = getObjectRowLevelPermissionRules({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
   });
 
   const operations = getObjectOperations({
     role: settingsDraftRole,
-    objectMetadataId: objectMetadataItem.id,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     disabledOperations,
   });
 
@@ -91,7 +91,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
     ) &&
     !hasObjectFieldRestriction({
       role: settingsDraftRole,
-      objectMetadataId: objectMetadataItem.id,
+      objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
     });
 
   const getRuleOnlyHint = (operation: SettingsRoleObjectPermissionKey) => {
@@ -109,13 +109,13 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
     });
 
     switch (operation) {
-      case 'canReadObjectRecords':
+      case 'canReadAllRecords':
         return t`See some ${objectLabelPlural} · ${throughRules}`;
-      case 'canUpdateObjectRecords':
+      case 'canUpdateAllRecords':
         return t`Edit some ${objectLabelPlural} · ${throughRules}`;
-      case 'canSoftDeleteObjectRecords':
+      case 'canSoftDeleteAllRecords':
         return t`Delete some ${objectLabelPlural} · ${throughRules}`;
-      case 'canDestroyObjectRecords':
+      case 'canDestroyAllRecords':
         return t`Destroy some ${objectLabelPlural} · ${throughRules}`;
     }
   };
@@ -150,9 +150,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                     {isEditable && (
                       <LightIconButton
                         aria-label={t`Remove override`}
-                        onClick={() =>
-                          removeObjectOverride(objectMetadataItem.id)
-                        }
+                        onClick={() => removeObjectOverride(objectMetadataItem)}
                       >
                         <IconTrash />
                       </LightIconButton>
@@ -194,7 +192,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                     <TableBody>
                       {rules.map(({ rule, predicates }) => (
                         <SettingsRolePermissionsObjectOverrideRuleRow
-                          key={rule.id}
+                          key={rule.universalIdentifier}
                           roleId={roleId}
                           objectMetadataItem={objectMetadataItem}
                           rule={rule}

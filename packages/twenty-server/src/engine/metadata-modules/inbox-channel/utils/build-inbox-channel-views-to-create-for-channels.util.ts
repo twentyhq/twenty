@@ -8,6 +8,7 @@ import { type InboxChannelViewCandidateMaps } from 'src/engine/metadata-modules/
 import { type InboxChannelViewsToCreate } from 'src/engine/metadata-modules/inbox-channel/types/inbox-channel-views-to-create.type';
 import { buildInboxChannelViewsToCreate } from 'src/engine/metadata-modules/inbox-channel/utils/build-inbox-channel-views-to-create.util';
 import { getInboxChannelIdFromViewFilter } from 'src/engine/metadata-modules/inbox-channel/utils/get-inbox-channel-id-from-view-filter.util';
+import { resolveActiveFlatEntities } from 'src/engine/metadata-modules/overrides/utils/resolve-active-flat-entities.util';
 
 type ChannelView = Pick<
   FlatView,
@@ -23,9 +24,12 @@ export const buildInboxChannelViewsToCreateForChannels = ({
   channelIds: string[];
   applicationUniversalIdentifier: string;
 } & InboxChannelViewCandidateMaps<ChannelView>): InboxChannelViewsToCreate => {
-  const filters = Object.values(
-    flatViewFilterMaps.byUniversalIdentifier,
-  ).filter(isDefined);
+  const filters = resolveActiveFlatEntities({
+    metadataName: 'viewFilter',
+    flatEntities: Object.values(
+      flatViewFilterMaps.byUniversalIdentifier,
+    ).filter(isDefined),
+  });
   const filtersByView = groupBy(filters, 'viewUniversalIdentifier');
   const filtersByChannel = groupBy(filters, (filter) =>
     getInboxChannelIdFromViewFilter(filter),

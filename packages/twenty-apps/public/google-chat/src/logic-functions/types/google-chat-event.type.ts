@@ -9,5 +9,8 @@ export type GoogleChatEvent = {
     messagePayload?: { space?: GoogleChatSpace; message?: GoogleChatMessage };
     addedToSpacePayload?: { space?: GoogleChatSpace };
     removedFromSpacePayload?: { space?: GoogleChatSpace };
+    systemCommandPayload?: {
+      systemCommandMetadata?: { cancelStream?: { streamMessage?: string } };
+    };
   };
 };

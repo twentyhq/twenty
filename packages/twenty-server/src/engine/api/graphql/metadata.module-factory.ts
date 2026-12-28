@@ -57,7 +57,11 @@ export const metadataModuleFactory = async (
         twentyConfigService,
       }),
       useCachedMetadata({
-        cacheGetter: cacheStorageService.get.bind(cacheStorageService),
+        cacheGetter: async (key: string) => {
+          await cacheStorageService.expire(key, WORKSPACE_CACHE_TTL_MS);
+
+          return cacheStorageService.get(key);
+        },
         cacheSetter: (key: string, value: unknown) =>
           cacheStorageService.set(key, value, WORKSPACE_CACHE_TTL_MS),
         operationsToCache: METADATA_GRAPHQL_OPERATIONS_TO_CACHE,
@@ -65,6 +69,9 @@ export const metadataModuleFactory = async (
           workspaceCacheService.getOrRecomputeCombinedHash.bind(
             workspaceCacheService,
           ),
+        onCacheMiss: workspaceCacheService.markWorkspaceLocalCacheStale.bind(
+          workspaceCacheService,
+        ),
       }),
       useDisableIntrospectionAndSuggestionsForUnauthenticatedUsers(
         twentyConfigService.get('NODE_ENV') === NodeEnvironment.PRODUCTION,

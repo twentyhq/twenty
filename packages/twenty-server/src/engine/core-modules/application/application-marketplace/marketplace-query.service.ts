@@ -5,9 +5,10 @@ import {
   getFieldPermissionUniversalIdentifier,
   getObjectPermissionUniversalIdentifier,
   type LegacyCompliantRoleManifest,
-  getReachableObjectPermissionsFromRoleManifest,
+  getEffectiveObjectGrants,
   getRecordsPermissionsFromRoleManifest,
   normalizeLegacyCompliantRoleManifest,
+  resolveEffectiveGrants,
 } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -23,7 +24,8 @@ import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain
 import { MarketplaceAppDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app.dto';
 import { MarketplaceAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto';
 import { doesApplicationBillCredits } from 'src/engine/core-modules/application/utils/does-application-bill-credits.util';
-import { toManifestBillingPriceDtos } from 'src/engine/core-modules/application/utils/to-manifest-billing-price-dtos.util';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
+import { toApplicationBillingPriceDtos } from 'src/engine/core-modules/application/utils/to-application-billing-price-dtos.util';
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
 import { MarketplaceAppRoleDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-role.dto';
@@ -45,6 +47,7 @@ export class MarketplaceQueryService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly applicationService: ApplicationService,
     private readonly domainServerConfigService: DomainServerConfigService,
+    private readonly applicationRegistrationBillingService: ApplicationRegistrationBillingService,
   ) {}
 
   async findManyMarketplaceApps({
@@ -180,6 +183,14 @@ export class MarketplaceQueryService {
         registration,
       );
     const manifest = registration.manifest;
+    const applicationUniversalIdentifier =
+      manifest?.application?.universalIdentifier ??
+      registration.universalIdentifier;
+    const defaultRole = manifest?.roles?.find(
+      ({ universalIdentifier }) =>
+        universalIdentifier ===
+        manifest.application?.defaultRoleUniversalIdentifier,
+    );
 
     const installCount =
       await this.applicationService.countInstalledWorkspacesForApplication(
@@ -239,16 +250,15 @@ export class MarketplaceQueryService {
       installCount,
       defaultRoleUniversalIdentifier:
         registration.manifest?.application?.defaultRoleUniversalIdentifier,
-      roles: isDefined(manifest)
-        ? manifest.roles?.map((role) =>
-            this.toMarketplaceAppRoleDTO({
-              role,
-              applicationUniversalIdentifier:
-                manifest.application?.universalIdentifier ??
-                registration.universalIdentifier,
-            }),
-          )
+      defaultRole: isDefined(defaultRole)
+        ? normalizeLegacyCompliantRoleManifest({
+            role: defaultRole,
+            applicationUniversalIdentifier,
+          })
         : undefined,
+      roles: manifest?.roles?.map((role) =>
+        this.toMarketplaceAppRoleDTO({ role, applicationUniversalIdentifier }),
+      ),
       objects: manifest?.objects?.map(
         ({ universalIdentifier, labelSingular, labelPlural }) => ({
           universalIdentifier,
@@ -264,7 +274,12 @@ export class MarketplaceQueryService {
       ),
       billsCredits: doesApplicationBillCredits(manifest?.application?.billing),
       billingPrices: shouldIncludeBillingPrices
-        ? toManifestBillingPriceDtos(manifest?.application?.billing)
+        ? toApplicationBillingPriceDtos(
+            this.applicationRegistrationBillingService.resolveBillingPrices({
+              registration,
+              manifestBillingPrices: manifest?.application?.billing?.prices,
+            }),
+          )
         : [],
       content: isDefined(manifest)
         ? buildApplicationContentFromManifest(manifest)
@@ -287,6 +302,7 @@ export class MarketplaceQueryService {
     const recordsPermissions = getRecordsPermissionsFromRoleManifest({
       role: normalizedRole,
     });
+    const effectiveGrants = resolveEffectiveGrants({ grants: normalizedRole });
     const objectUniversalIdentifiersWithRules = new Set(
       recordsPermissions.rowLevelPermissionRules.map(
         (rule) => rule.objectUniversalIdentifier,
@@ -301,6 +317,8 @@ export class MarketplaceQueryService {
       canUpdateAllSettings: role.canUpdateAllSettings,
       canAccessAllTools: role.canAccessAllTools,
       canAccessAllInboxChannels: normalizedRole.canAccessAllInboxChannels,
+      canAccessAllApplications: role.canAccessAllApplications,
+      applicationPermissions: role.applicationPermissions,
       canReadAllObjectRecords: recordsPermissions.canReadAllObjectRecords,
       canUpdateAllObjectRecords: recordsPermissions.canUpdateAllObjectRecords,
       canSoftDeleteAllObjectRecords:
@@ -315,10 +333,10 @@ export class MarketplaceQueryService {
           const reachablePermissions = objectUniversalIdentifiersWithRules.has(
             objectUniversalIdentifier,
           )
-            ? getReachableObjectPermissionsFromRoleManifest({
-                role: normalizedRole,
+            ? getEffectiveObjectGrants({
+                effectiveGrants,
                 objectUniversalIdentifier,
-              })
+              }).reachableRecordsPermissions
             : undefined;
 
           return {
@@ -331,16 +349,16 @@ export class MarketplaceQueryService {
               }),
             objectUniversalIdentifier,
             canReadObjectRecords:
-              reachablePermissions?.canReadObjectRecords ??
+              reachablePermissions?.canReadAllRecords ??
               permission.canReadObjectRecords,
             canUpdateObjectRecords:
-              reachablePermissions?.canUpdateObjectRecords ??
+              reachablePermissions?.canUpdateAllRecords ??
               permission.canUpdateObjectRecords,
             canSoftDeleteObjectRecords:
-              reachablePermissions?.canSoftDeleteObjectRecords ??
+              reachablePermissions?.canSoftDeleteAllRecords ??
               permission.canSoftDeleteObjectRecords,
             canDestroyObjectRecords:
-              reachablePermissions?.canDestroyObjectRecords ??
+              reachablePermissions?.canDestroyAllRecords ??
               permission.canDestroyObjectRecords,
           };
         },

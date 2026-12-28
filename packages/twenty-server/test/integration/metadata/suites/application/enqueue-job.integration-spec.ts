@@ -13,6 +13,7 @@ import { executeLogicFunction } from 'test/integration/metadata/suites/logic-fun
 import { updateLogicFunctionSource } from 'test/integration/metadata/suites/logic-function/utils/update-logic-function-source.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { type MarkerServer } from 'test/integration/types/marker-server.type';
@@ -23,6 +24,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { WORKSPACE_CUSTOM_APPLICATION_NAME } from 'src/engine/core-modules/application/constants/workspace-custom-application.constant';
 import { AUTH_PRINCIPAL_REFUSED_MESSAGE } from 'src/engine/guards/constants/auth-principal-refused-message.constant';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 
 let markerServer: MarkerServer;
@@ -35,6 +37,17 @@ const TARGET_SOURCE_CODE = `export const main = async (params: { markerUrl: stri
 
 const APPENDING_TARGET_SOURCE_CODE = `export const main = async (params: { markerUrl: string }): Promise<object> => {
   await fetch(params.markerUrl, { method: 'POST', body: 'ran\\n' });
+
+  return { ok: true };
+};`;
+
+const TOKEN_REPORTING_TARGET_SOURCE_CODE = `export const main = async (params: { markerUrl: string }): Promise<object> => {
+  const payload = process.env.TWENTY_APP_ACCESS_TOKEN?.split('.')[1] ?? '';
+
+  await fetch(params.markerUrl, {
+    method: 'POST',
+    body: Buffer.from(payload, 'base64url').toString(),
+  });
 
   return { ok: true };
 };`;
@@ -112,6 +125,7 @@ const GET_JOBS = gql`
 `;
 
 describe('enqueueJob (e2e)', () => {
+  let customApplicationId: string;
   let customApplicationToken: string;
   let standardApplicationToken: string;
   let logicFunctionId: string;
@@ -196,6 +210,8 @@ describe('enqueueJob (e2e)', () => {
 
     expect(customApplication).toBeDefined();
     expect(standardApplication).toBeDefined();
+
+    customApplicationId = customApplication!.id;
 
     const [customTokenPair, standardTokenPair] = await Promise.all([
       generateAppleAdminApplicationTokenPair({
@@ -367,6 +383,49 @@ describe('enqueueJob (e2e)', () => {
     await expectEventually(() => {
       expect(markerServer.hasMarker(markerUrl)).toBe(true);
     });
+  });
+
+  it('runs a job within the limits of the token that enqueued it', async () => {
+    const markerUrl = markerServer.markerUrl('limited');
+    const limits = [{ type: 'agent' as const, agentId: uuidv4() }];
+    const limitedToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId: customApplicationId,
+      limits,
+    });
+
+    await updateLogicFunctionSource({
+      input: {
+        id: logicFunctionId,
+        update: { sourceHandlerCode: TOKEN_REPORTING_TARGET_SOURCE_CODE },
+      },
+      expectToFail: false,
+    });
+    await executeLogicFunction({
+      input: {
+        id: logicFunctionId,
+        payload: { markerUrl: markerServer.markerUrl('limited-build') },
+      },
+      expectToFail: false,
+    });
+
+    const response = await makeMetadataApiRequest(
+      {
+        query: ENQUEUE_JOB,
+        variables: {
+          input: { logicFunctionUniversalIdentifier, payload: { markerUrl } },
+        },
+      },
+      limitedToken,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+
+    await waitForAllJobsToFinish();
+
+    expect(JSON.parse(markerServer.readMarker(markerUrl)).limits).toEqual(
+      limits,
+    );
   });
 
   it('caps application-requested retries independently from the overall queue budget', async () => {

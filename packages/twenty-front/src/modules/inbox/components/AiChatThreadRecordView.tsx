@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
+import { AppPath } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
 
-import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
 import { AiChatThreadPageContent } from '@/ai-chat/instance/components/AiChatThreadPageContent';
 import { InboxThreadPageContent } from '@/inbox/components/InboxThreadPageContent';
 import { type CoreObjectShowPageProps } from '@/object-core/types/CoreObjectShowPageProps';
@@ -19,25 +19,18 @@ export const AiChatThreadRecordView = ({
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
 
-  if (isInSidePanel) {
-    return isAiChatInboxEnabled ? (
-      <InboxThreadPageContent threadId={objectRecordId} />
-    ) : (
-      <AiChatThreadPageContent threadId={objectRecordId} />
-    );
+  if (isAiChatInboxEnabled) {
+    return <InboxThreadPageContent threadId={objectRecordId} />;
   }
 
-  const aiChatPageRoute = getAiChatPageRoute({
-    isInbox: isAiChatInboxEnabled,
-    threadId: objectRecordId,
-  });
+  if (isInSidePanel) {
+    return <AiChatThreadPageContent threadId={objectRecordId} />;
+  }
 
   return (
     <Navigate
       replace
-      to={getAppPath(aiChatPageRoute.appPath, {
-        threadId: aiChatPageRoute.threadId,
-      })}
+      to={getAppPath(AppPath.AiChat, { threadId: objectRecordId })}
     />
   );
 };

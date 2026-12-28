@@ -10,7 +10,7 @@ import { getFieldValueSourceDefinition } from '@/object-record/record-field/ui/u
 import { hasCoreRecordReferenceEmptyDisplay } from '@/object-record/record-field/ui/utils/hasCoreRecordReferenceEmptyDisplay';
 
 export const useIsFieldEmpty = () => {
-  const { recordId, fieldDefinition, overridenIsFieldEmpty } =
+  const { recordId, fieldDefinition, overriddenIsFieldEmpty } =
     useContext(FieldContext);
 
   const coreRecordReferenceFields = useContext(
@@ -28,8 +28,8 @@ export const useIsFieldEmpty = () => {
     fieldValueSourceDefinition,
   );
 
-  if (isDefined(overridenIsFieldEmpty)) {
-    return overridenIsFieldEmpty;
+  if (isDefined(overriddenIsFieldEmpty)) {
+    return overriddenIsFieldEmpty;
   }
 
   if (

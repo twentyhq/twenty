@@ -7,7 +7,6 @@ export type ApplicationManifestRoleKind = 'requested' | 'agent';
 
 export type ClassifiedApplicationManifestRoles = {
   roleKindsByUniversalIdentifier: Map<string, ApplicationManifestRoleKind[]>;
-  standaloneRoleUniversalIdentifiers: Set<string>;
 };
 
 export type ApplicationManifestRoleSources = {
@@ -30,7 +29,6 @@ export const classifyApplicationManifestRoles = ({
     string,
     ApplicationManifestRoleKind[]
   >();
-  const standaloneRoleUniversalIdentifiers = new Set<string>();
 
   for (const { universalIdentifier } of manifest.roles) {
     const roleKinds: ApplicationManifestRoleKind[] = [
@@ -43,12 +41,10 @@ export const classifyApplicationManifestRoles = ({
         : []),
     ];
 
-    if (roleKinds.length === 0) {
-      standaloneRoleUniversalIdentifiers.add(universalIdentifier);
-    } else {
+    if (roleKinds.length > 0) {
       roleKindsByUniversalIdentifier.set(universalIdentifier, roleKinds);
     }
   }
 
-  return { roleKindsByUniversalIdentifier, standaloneRoleUniversalIdentifiers };
+  return { roleKindsByUniversalIdentifier };
 };

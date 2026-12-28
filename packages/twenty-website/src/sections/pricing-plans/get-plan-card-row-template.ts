@@ -1,5 +1,5 @@
 import { PLAN_FEATURE_ROW_METRICS } from './plan-feature-row-metrics';
-import { PLANS_DATA } from './plans-data';
+import { PLANS_DATA } from '@/pricing-state/plans-data';
 
 const HEADER_PRICE_RULE_INTRO_ROWS = ['auto', 'auto', 'auto', 'auto'];
 const CTA_ROW = 'auto';

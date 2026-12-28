@@ -24,7 +24,7 @@ import { RecordShareRepository } from 'src/engine/permissions/internal/record-pe
 import { PrivateRecordRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/private-record.repository';
 import { DENIED_RECORD_PERMISSIONS } from 'src/engine/permissions/internal/record-permissions/constants/denied-record-permissions.constant';
 import { type RecordPermissionsDTO } from 'src/engine/permissions/internal/record-permissions/dtos/record-permissions.dto';
-import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import {
   type RecordSharingDTO,
   type RecordSharingGrantDTO,
@@ -51,7 +51,7 @@ export class RecordSharingReadService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareRepository: RecordShareRepository,
     private readonly privateRecordRepository: PrivateRecordRepository,
-    private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordAccessService: RecordAccessService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
@@ -191,18 +191,16 @@ export class RecordSharingReadService {
     return (
       permissions.canUpdate &&
       viewerAccessLevel === RecordShareAccessLevel.FULL &&
-      (await this.recordPermissionsReadService.canAllRecordsOrRlsAccessOperation(
-        {
-          principals:
-            await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-              {
-                authContext: args.authContext,
-              },
-            ),
-          objectMetadataId: flatObjectMetadata.id,
-          operationType: 'update',
-        },
-      ))
+      (await this.recordAccessService.canAllRecordsOrRlsAccessOperation({
+        principals:
+          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+            {
+              authContext: args.authContext,
+            },
+          ),
+        objectMetadataId: flatObjectMetadata.id,
+        operationType: 'update',
+      }))
     );
   }
 
@@ -315,16 +313,16 @@ export class RecordSharingReadService {
     transactionScope?: RecordPermissionTransactionScope;
   }) {
     const workspaceId = authContext.workspace.id;
-    const { roleIdsWithAllRecordsAccess } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'roleIdsWithAllRecordsAccess',
-      ]);
+    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['rolesAccess'],
+    );
     const principals =
       await this.principalPermissionsReadService.resolvePermissionsPrincipals({
         authContext,
       });
     const canRoleAccessAllRecords = (roleId: string) =>
-      roleIdsWithAllRecordsAccess.includes(roleId);
+      rolesAccess[roleId]?.canUpdateAllSettings ?? false;
     const canAccessAllRecords =
       isDefined(principals) &&
       principals.mainPrincipal.roleIds.some(canRoleAccessAllRecords) &&
@@ -411,7 +409,7 @@ export class RecordSharingReadService {
     flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
   }): Promise<RecordPermissionsDTO> {
     const permissionsByRecordId =
-      await this.recordPermissionsReadService.findRecordsActions({
+      await this.recordAccessService.findRecordsActions({
         authContext: args.authContext,
         objectNameSingular: flatObjectMetadata.nameSingular,
         recordIds: [args.recordId],

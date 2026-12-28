@@ -14,6 +14,7 @@ import {
 } from 'test/integration/metadata/suites/connection-provider/utils/setup-application-with-app-connection.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectOneNotInternalServerErrorHttpResponseSnapshot } from 'test/integration/utils/expect-one-not-internal-server-error-http-response-snapshot.util';
+import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
   type EachTestingContext,
@@ -153,11 +154,16 @@ describe('Application-only endpoints with a non-application caller should fail',
 
     applicationToCleanUp = application;
 
+    const applicationTokenPairWithoutUser = await generateApplicationTokenPair({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId: application.applicationId,
+    });
+
     const setKeyValueResponse = await makeMetadataApiRequest(
       APPLICATION_ONLY_GRAPHQL_OPERATION_FACTORIES.setAppKeyValue({
         keyValueKey: KEY_VALUE_KEY,
       }),
-      application.applicationToken,
+      applicationTokenPairWithoutUser.applicationAccessToken.token,
     );
 
     expect(setKeyValueResponse.body.errors).toBeUndefined();

@@ -10,14 +10,25 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ADD_OVERRIDES_TO_VIEW_CHILDREN_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-overrides-to-view-children-upgrade-command-name.constant';
 import { DROP_VIEW_DELETED_AT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-66/drop-view-deleted-at-upgrade-command-name.constant';
 import { WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
 import { ADD_VIEW_SORT_RELATION_TARGET_FIELD_METADATA_ID_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/add-view-sort-relation-target-field-metadata-id-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
-import { ViewSortDirection } from 'twenty-shared/types';
+import {
+  type SerializedRelation,
+  ViewSortDirection,
+} from 'twenty-shared/types';
 import { ViewEntity } from 'src/engine/metadata-modules/view/entities/view.entity';
-import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-entity.interface';
+import { OverridableEntity } from 'src/engine/workspace-manager/types/overridable-entity.type';
+
+export type ViewSortOverrides = {
+  isActive?: boolean;
+  direction?: ViewSortDirection;
+  subFieldName?: string | null;
+  relationTargetFieldMetadataId?: SerializedRelation | null;
+};
 
 @Entity({ name: 'viewSort', schema: 'core' })
 @Index('IDX_VIEW_SORT_WORKSPACE_ID_VIEW_ID', ['workspaceId', 'viewId'])
@@ -35,7 +46,7 @@ import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-enti
     unique: true,
   },
 )
-export class ViewSortEntity extends SyncableEntity {
+export class ViewSortEntity extends OverridableEntity<ViewSortOverrides> {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -105,3 +116,10 @@ export class ViewSortEntity extends SyncableEntity {
   @JoinColumn({ name: 'viewId' })
   view: Relation<ViewEntity>;
 }
+
+WasIntroducedInUpgrade({
+  upgradeCommandName: ADD_OVERRIDES_TO_VIEW_CHILDREN_UPGRADE_COMMAND_NAME,
+})(ViewSortEntity.prototype, 'overrides');
+WasIntroducedInUpgrade({
+  upgradeCommandName: ADD_OVERRIDES_TO_VIEW_CHILDREN_UPGRADE_COMMAND_NAME,
+})(ViewSortEntity.prototype, 'isActive');

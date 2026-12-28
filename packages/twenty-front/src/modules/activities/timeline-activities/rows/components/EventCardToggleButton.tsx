@@ -2,7 +2,7 @@ import { TIMELINE_ICON_SLOT_SIZE } from '@/activities/timeline-activities/consta
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { IconButton } from 'twenty-ui/components/input';
-import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 type EventCardToggleButtonProps = {
@@ -32,7 +32,7 @@ export const EventCardToggleButton = ({
         size="sm"
         variant="outline"
       >
-        {isOpen ? <IconChevronUp /> : <IconChevronDown />}
+        <ExpansionChevron isExpanded={isOpen} />
       </IconButton>
     </StyledButtonContainer>
   );

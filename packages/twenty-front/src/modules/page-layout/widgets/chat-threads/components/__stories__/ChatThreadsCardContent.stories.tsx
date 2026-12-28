@@ -1,10 +1,10 @@
 import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { isArray } from '@sniptt/guards';
 import { type ComponentProps } from 'react';
 import mockDatePreview from 'storybook-addon-mock-date/preview';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from 'twenty-ui/primitives/input';
+import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
@@ -16,7 +16,10 @@ import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
+import { addTestChatObjectMetadataItems } from '~/testing/utils/addTestChatObjectMetadataItems';
 import { getMockedDateWithOffset } from '~/testing/utils/getMockedDateWithOffset';
+import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
+import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
 const WORKSPACE_MEMBERS = [
   {
@@ -58,6 +61,8 @@ const createThread = ({
   lastMessageSenderWorkspaceMemberId: workspaceMemberId,
 });
 
+const THREAD_AVATAR_EMOJI = '🚀';
+
 const THREADS = [
   createThread({
     id: '20202020-0000-4000-8000-000000000011',
@@ -66,13 +71,22 @@ const THREADS = [
     lastMessageText:
       'I shared the renewal details and next steps with the team.',
   }),
-  createThread({
-    id: '20202020-0000-4000-8000-000000000012',
-    title: 'Onboarding follow-up',
-    lastActivityAt: getMockedDateWithOffset({ days: -1 }),
-    lastMessageText: 'The onboarding checklist is ready for your review.',
-    workspaceMemberId: WORKSPACE_MEMBERS[1].id,
-  }),
+  {
+    ...createThread({
+      id: '20202020-0000-4000-8000-000000000012',
+      title: 'Onboarding follow-up',
+      lastActivityAt: getMockedDateWithOffset({ days: -1 }),
+      lastMessageText: 'The onboarding checklist is ready for your review.',
+      workspaceMemberId: WORKSPACE_MEMBERS[1].id,
+    }),
+    avatar: {
+      iconName: null,
+      iconColor: null,
+      emoji: THREAD_AVATAR_EMOJI,
+      backgroundColor: 'blue',
+      files: null,
+    },
+  },
   createThread({
     id: '20202020-0000-4000-8000-000000000013',
     title:
@@ -100,23 +114,7 @@ type ChatThreadsCardContentStoryArgs = ComponentProps<
 const meta = {
   title: 'Modules/PageLayout/Widgets/ChatThreadsCardContent',
   component: ChatThreadsCardContent,
-  decorators: [
-    (Story, context) => {
-      if ('clock' in Date) {
-        return <Story />;
-      }
-
-      const mockDateDecorator = isArray(mockDatePreview.decorators)
-        ? mockDatePreview.decorators[0]
-        : mockDatePreview.decorators;
-
-      mockDateDecorator?.(() => null, context);
-
-      return <Story />;
-    },
-    MemoryRouterDecorator,
-    ToastDecorator,
-  ],
+  decorators: [MemoryRouterDecorator, ToastDecorator],
   args: {
     loading: false,
     threads: THREADS,
@@ -125,9 +123,17 @@ const meta = {
     isFetchingMoreThreads: false,
     onLoadMore: fn(),
   },
-  beforeEach: () => {
-    jotaiStore.set(currentWorkspaceMembersState.atom, WORKSPACE_MEMBERS);
-  },
+  beforeEach: [
+    ...[mockDatePreview.beforeEach].flat().filter(isDefined),
+    () => {
+      jotaiStore.set(currentWorkspaceMembersState.atom, WORKSPACE_MEMBERS);
+      setTestObjectMetadataItemsInMetadataStore(
+        jotaiStore,
+        getTestEnrichedObjectMetadataItemsMock(),
+      );
+      addTestChatObjectMetadataItems(jotaiStore);
+    },
+  ],
   render: (args) => (
     <StyledWidget>
       <ChatThreadsCardContent
@@ -179,6 +185,21 @@ export const Default: Story = {
         'Sarah Lin: I shared the renewal details and next steps with the team.',
       ),
     ).toBeVisible();
+
+    const threadWithoutAvatarRow = canvas.getByRole('group', {
+      name: 'Renewal outreach',
+    });
+    const threadWithAvatarRow = canvas.getByRole('group', {
+      name: 'Onboarding follow-up',
+    });
+
+    await expect(within(threadWithoutAvatarRow).getByText('R')).toBeVisible();
+    await expect(
+      within(threadWithAvatarRow).getByText(THREAD_AVATAR_EMOJI),
+    ).toBeVisible();
+    await expect(
+      within(threadWithAvatarRow).queryByText('O'),
+    ).not.toBeInTheDocument();
   },
 };
 

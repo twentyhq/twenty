@@ -75,6 +75,8 @@ export enum SettingsPath {
   AvailableApplicationContentTypeDetail = 'applications/available/:availableApplicationId/content/:contentType',
   ApplicationRegistrationDetail = 'developers/apps/:applicationRegistrationId',
   ApplicationRegistrationMonitoring = 'developers/apps/:applicationRegistrationId/monitoring',
+  ApplicationRegistrationNewPrice = 'developers/apps/:applicationRegistrationId/prices/new',
+  ApplicationRegistrationPriceDetail = 'developers/apps/:applicationRegistrationId/prices/:priceUniversalIdentifier',
   LogicFunctions = 'functions',
   NewLogicFunction = 'functions/new',
   LogicFunctionDetail = 'functions/:logicFunctionId',
@@ -112,6 +114,9 @@ export enum SettingsPath {
   RoleCreate = 'members/roles/create',
   RoleDetail = 'members/roles/:roleId',
   RoleRule = 'members/roles/:roleId/object/:objectMetadataId',
+  RoleSettingsPages = 'members/roles/:roleId/settings-pages',
+  RoleActions = 'members/roles/:roleId/actions',
+  RoleApplication = 'members/roles/:roleId/application/:applicationId',
 
   Legal = 'legal',
   LegalDpa = 'legal/dpa',

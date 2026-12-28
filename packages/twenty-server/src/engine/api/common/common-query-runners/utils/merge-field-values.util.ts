@@ -7,6 +7,7 @@ import {
   type RelationType,
   type RichTextMetadata,
 } from 'twenty-shared/types';
+import { isPlainObject } from 'twenty-shared/utils';
 
 import { mergeArrayFieldValues } from './merge-array-field-values.util';
 import { mergeEmailsFieldValues } from './merge-emails-field-values.util';
@@ -62,6 +63,17 @@ export const mergeFieldValues = (
         recordsWithValues as { value: CurrencyMetadata; recordId: string }[],
         priorityRecordId,
         (value) => hasRecordFieldValue(value.amountMicros),
+      );
+
+    case FieldMetadataType.AVATAR:
+      return defaultMergeFieldValue(
+        recordsWithValues,
+        priorityRecordId,
+        (value) =>
+          isPlainObject(value) &&
+          (hasRecordFieldValue(value.iconName) ||
+            hasRecordFieldValue(value.emoji) ||
+            hasRecordFieldValue(value.files)),
       );
 
     case FieldMetadataType.RICH_TEXT:

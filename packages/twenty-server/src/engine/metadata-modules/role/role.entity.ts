@@ -13,10 +13,14 @@ import { ADD_CAN_CREATE_PERMISSIONS_UPGRADE_COMMAND_NAME } from 'src/database/co
 import { ADD_IS_SYSTEM_SIDE_EFFECT_TO_ROLE_AND_ROLE_TARGET_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-60/add-is-system-side-effect-to-role-and-role-target-upgrade-command-name.constant';
 import { ADD_APPLICATION_ROLE_TARGET_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-56/add-application-role-target-upgrade-command-name.constant';
 import { ADD_AGENT_CHAT_CHANNEL_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-51/add-agent-chat-channel-upgrade-command-name.constant';
+import { ADD_ROLE_APPLICATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-role-application-upgrade-command-name.constant';
+import { RENAME_ROLE_CAN_ACCESS_ALL_INBOX_CHANNELS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/rename-role-can-access-all-inbox-channels-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
+import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-renamed-in-upgrade.decorator';
 import { FieldPermissionEntity } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.entity';
 import { InboxChannelRoleEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel-role.entity';
 import { ObjectPermissionEntity } from 'src/engine/metadata-modules/object-permission/object-permission.entity';
+import { RoleApplicationEntity } from 'src/engine/metadata-modules/role-application/role-application.entity';
 import { RolePermissionFlagEntity } from 'src/engine/metadata-modules/role-permission-flag/role-permission-flag.entity';
 import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
 import { RowLevelPermissionPredicateGroupEntity } from 'src/engine/metadata-modules/row-level-permission-predicate/entities/row-level-permission-predicate-group.entity';
@@ -42,8 +46,21 @@ export class RoleEntity extends SyncableEntity implements Required<RoleEntity> {
   @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_AGENT_CHAT_CHANNEL_UPGRADE_COMMAND_NAME,
   })
+  @WasRenamedInUpgrade([
+    {
+      previousName: 'canAccessAllAgentChatChannels',
+      upgradeCommandName:
+        RENAME_ROLE_CAN_ACCESS_ALL_INBOX_CHANNELS_UPGRADE_COMMAND_NAME,
+    },
+  ])
   @Column({ nullable: false, default: false })
-  canAccessAllAgentChatChannels: boolean;
+  canAccessAllInboxChannels: boolean;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_ROLE_APPLICATION_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: false, default: false })
+  canAccessAllApplications: boolean;
 
   @Column({ nullable: false, default: false })
   canReadAllObjectRecords: boolean;
@@ -123,6 +140,12 @@ export class RoleEntity extends SyncableEntity implements Required<RoleEntity> {
     (rolePermissionFlag: RolePermissionFlagEntity) => rolePermissionFlag.role,
   )
   rolePermissionFlags: Relation<RolePermissionFlagEntity[]>;
+
+  @OneToMany(
+    () => RoleApplicationEntity,
+    (roleApplication: RoleApplicationEntity) => roleApplication.role,
+  )
+  roleApplications: Relation<RoleApplicationEntity[]>;
 
   @OneToMany(
     () => FieldPermissionEntity,

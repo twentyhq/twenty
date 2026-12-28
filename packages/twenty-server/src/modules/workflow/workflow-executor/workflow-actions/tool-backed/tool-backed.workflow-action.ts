@@ -75,6 +75,13 @@ export abstract class ToolBackedWorkflowAction<
     return Promise.resolve({ workspaceId: runInfo.workspaceId });
   }
 
+  protected executeTool(
+    toolInput: ToolInput,
+    context: ToolExecutionContext,
+  ): Promise<ToolOutput> {
+    return this.getTool().execute(toolInput, context);
+  }
+
   async execute({
     currentStepId,
     steps,
@@ -93,7 +100,7 @@ export abstract class ToolBackedWorkflowAction<
     );
 
     const startedAt = Date.now();
-    const toolOutput = await this.getTool().execute(
+    const toolOutput = await this.executeTool(
       await this.toToolInput(resolvedInput),
       await this.buildToolExecutionContext(runInfo, currentStepId),
     );

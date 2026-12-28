@@ -324,7 +324,11 @@ export class InboxStreamingService {
         where: { id: threadId },
         select: ['id', 'title', 'conversationType', 'conversationSize'],
       }),
-      this.loadMessagesFromDB(threadId, workspaceId, workspaceMemberId),
+      this.loadConversationMessages({
+        threadId,
+        workspaceId,
+        workspaceMemberId,
+      }),
     ]);
 
     await this.messageQueueService.add<StreamInboxJobData>(
@@ -451,11 +455,15 @@ export class InboxStreamingService {
     );
   }
 
-  private async loadMessagesFromDB(
-    threadId: string,
-    workspaceId: string,
-    workspaceMemberId: string,
-  ): Promise<ExtendedUIMessage[]> {
+  async loadConversationMessages({
+    threadId,
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    threadId: string;
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<ExtendedUIMessage[]> {
     const [allMessages, contexts] = await Promise.all([
       this.inboxService.getMessagesForThread({
         threadId,

@@ -79,7 +79,12 @@ export const googleChatLateAnswerHandler = async (
   const request = {
     client,
     requestId,
-    reply: { accessToken, replyTarget, placeholderMessageName: undefined },
+    reply: {
+      accessToken,
+      replyTarget,
+      placeholderMessageName: undefined,
+      streamMessage: undefined,
+    },
   };
 
   if (runOutcome.status !== 'COMPLETED') {

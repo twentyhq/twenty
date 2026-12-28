@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { type ItemPermissionFlagType } from 'twenty-shared/application';
+import {
+  ItemPermissionFlag,
+  PermissionFlagType,
+} from 'twenty-shared/constants';
 import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -17,7 +21,8 @@ import {
   generateViewUserFriendlyExceptionMessage,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class ViewAccessService {
@@ -25,15 +30,18 @@ export class ViewAccessService {
     private readonly viewService: ViewService,
     private readonly viewEntityLookupService: ViewEntityLookupService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async canUserModifyView({
     viewId,
     authContext,
+    permissionFlag,
     nextIsPrivate,
   }: {
     viewId: string | null;
     authContext: WorkspaceAuthContext;
+    permissionFlag: ItemPermissionFlagType;
     nextIsPrivate?: boolean;
   }): Promise<boolean> {
     // A missing view or child entity is let through so the service throws
@@ -47,19 +55,21 @@ export class ViewAccessService {
       authContext.workspace.id,
     );
 
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({
-        privatableEntity: view,
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId: authContext.workspace.id,
+        metadataName: 'view',
         authContext,
-      })
-    ) {
+      });
+
+    if (!isDefined(view) || !isVisibleToCaller(view)) {
       return true;
     }
 
     await this.assertCanModifyViewOrThrow({
       view,
       authContext,
+      permissionFlag,
       nextIsPrivate,
     });
 
@@ -82,7 +92,11 @@ export class ViewAccessService {
       return true;
     }
 
-    const hasPermission = await this.hasViewsPermission(authContext);
+    const hasPermission =
+      await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: ItemPermissionFlag.VIEW_CREATE,
+      });
 
     if (!hasPermission) {
       this.throwCreatePermissionDenied();
@@ -94,11 +108,13 @@ export class ViewAccessService {
   async findModifiableViewOrThrow({
     viewId,
     authContext,
+    permissionFlag,
     isLayoutsPermissionEnoughForWidgetView,
     nextIsPrivate,
   }: {
     viewId: string;
     authContext: WorkspaceAuthContext | undefined;
+    permissionFlag: ItemPermissionFlagType;
     // A widget view is part of its page layout, as upsertViewWidget treats it
     isLayoutsPermissionEnoughForWidgetView?: (
       view: ViewDTO,
@@ -114,13 +130,14 @@ export class ViewAccessService {
       authContext.workspace.id,
     );
 
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({
-        privatableEntity: view,
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId: authContext.workspace.id,
+        metadataName: 'view',
         authContext,
-      })
-    ) {
+      });
+
+    if (!isDefined(view) || !isVisibleToCaller(view)) {
       throw new ViewException(
         `View with id ${viewId} not found`,
         ViewExceptionCode.VIEW_NOT_FOUND,
@@ -142,6 +159,7 @@ export class ViewAccessService {
     await this.assertCanModifyViewOrThrow({
       view,
       authContext,
+      permissionFlag,
       nextIsPrivate,
     });
 
@@ -172,43 +190,46 @@ export class ViewAccessService {
       return null;
     }
 
-    return this.findModifiableViewOrThrow({ viewId, authContext });
+    return this.findModifiableViewOrThrow({
+      viewId,
+      authContext,
+      permissionFlag: ItemPermissionFlag.VIEW_UPDATE,
+    });
   }
 
   private async assertCanModifyViewOrThrow({
     view,
     authContext,
+    permissionFlag,
     nextIsPrivate,
   }: {
     view: Pick<ViewDTO, 'isPrivate' | 'createdByUserWorkspaceId'>;
     authContext: WorkspaceAuthContext;
+    permissionFlag: ItemPermissionFlagType;
     nextIsPrivate?: boolean;
   }): Promise<void> {
-    const userWorkspaceId = getUserWorkspaceIdFromAuthContext(authContext);
     const isOwnUnlistedView =
       view.isPrivate &&
-      isDefined(userWorkspaceId) &&
-      view.createdByUserWorkspaceId === userWorkspaceId;
+      isPrivatableEntityOwnedByCaller({ privatableEntity: view, authContext });
 
-    // Publishing an unlisted view creates a workspace view, so it needs VIEWS
+    // Publishing an unlisted view creates a workspace view
     const isStayingUnlisted = !isDefined(nextIsPrivate) || nextIsPrivate;
 
     if (isOwnUnlistedView && isStayingUnlisted) {
       return;
     }
 
-    if (!(await this.hasViewsPermission(authContext))) {
+    const hasPermission =
+      await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: isOwnUnlistedView
+          ? ItemPermissionFlag.VIEW_CREATE
+          : permissionFlag,
+      });
+
+    if (!hasPermission) {
       this.throwModifyPermissionDenied();
     }
-  }
-
-  private async hasViewsPermission(
-    authContext: WorkspaceAuthContext | undefined,
-  ): Promise<boolean> {
-    return this.settingPermissionsService.hasPermissionFlag({
-      authContext,
-      permissionFlag: PermissionFlagType.VIEWS,
-    });
   }
 
   private throwCreatePermissionDenied(): never {

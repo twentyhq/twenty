@@ -136,6 +136,18 @@ Când este activată, numai utilizatorii cu `canAccessFullAdminPanel` pot crea s
 
 Fără o cheie valabilă de întreprindere (`ENTERPRISE_KEY`), o instanță poate deține cel mult 5 locuri de muncă.
 
+### Limitarea administratorilor serverului la un singur spațiu de lucru {#limiting-server-admins-to-one-workspace}
+
+Pentru a împiedica administratorii serverului să se alăture spațiilor de lucru create de alte persoane, setați:
+
+```bash
+IS_SERVER_ADMIN_LIMITED_TO_ONE_WORKSPACE=true  # default: false
+```
+
+Când este activată, o persoană cu acces la panoul de administrare sau la impersonare, care aparține deja unui spațiu de lucru, nu se poate alătura altuia, de exemplu printr-o invitație. Twenty refuză alăturarea cu „Conturile cu acces la panoul de administrare sau la impersonare nu se pot alătura unui alt spațiu de lucru pe acest server.” Contul poate în continuare să creeze spații de lucru și să se conecteze la spațiile de lucru cărora le aparține deja. Abonamentele existente sunt păstrate.
+
+Această variabilă este exclusiv pentru mediu: setați-o în fișierul `.env` și reporniți. Nu poate fi modificată prin panoul de administrare.
+
 ## Integrare Gmail & Google Calendar
 
 ### Creați Proiect Google Cloud {#create-google-cloud-project}
@@ -500,6 +512,8 @@ LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET=your-layer-bucket
 ```
 
 Driverul Lambda încarcă stratul de dependențe al fiecărei aplicații în `LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET`, un bucket pe care îl dețineți în aceeași regiune cu funcțiile dvs. Când nu este setat, driverul utilizează bucket-ul de stocare (`STORAGE_S3_NAME`). Dacă niciuna nu este setată, funcțiile logice eșuează cu o eroare de configurare.
+
+`LOGIC_FUNCTION_LAMBDA_MEMORY_MB` (implicit `512`) setează memoria fiecărei funcții, de la 128 la 10240. AWS oferă CPU proporțional cu memoria, astfel încât o valoare mai mare face ca funcțiile să ruleze și să pornească mai rapid, dar costă mai mult pe secundă. După o modificare, fiecare funcție existentă este actualizată la următoarea sa rulare, care durează mai mult.
 
 În mod implicit, Lambdas rulează în afara oricărui VPC. Funcțiile ale căror rulări trec printr-un proxy de ieșire (`LOGIC_FUNCTION_EGRESS_PROXY_URL`) pot rula în schimb în interiorul unui VPC, de exemplu pentru a accesa un proxy la o adresă privată. Pentru a face acest lucru, setați-le pe ambele (setarea doar a uneia este o eroare de configurare):
 

@@ -14,14 +14,14 @@ export const ADVANCED_OBJECT_DEFAULT_PERMISSIONS = {
     {
       objectUniversalIdentifier:
         STANDARD_OBJECTS.attachment.universalIdentifier,
-      channelRecordFieldName: 'targetMessage',
-      channelObjectNameSingular: 'message',
+      channelRecordFieldUniversalIdentifier:
+        STANDARD_OBJECTS.attachment.fields.targetMessage.universalIdentifier,
     },
     {
       objectUniversalIdentifier:
         STANDARD_OBJECTS.callRecording.universalIdentifier,
-      channelRecordFieldName: 'calendarEvent',
-      channelObjectNameSingular: 'calendarEvent',
+      channelRecordFieldUniversalIdentifier:
+        STANDARD_OBJECTS.callRecording.fields.calendarEvent.universalIdentifier,
     },
   ],
 } as const;

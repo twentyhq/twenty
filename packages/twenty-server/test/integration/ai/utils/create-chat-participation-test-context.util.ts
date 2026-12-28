@@ -13,7 +13,7 @@ import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { InboxChannelEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel.entity';
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
-import { type InboxReplyExecutionPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-reply-execution-policy.service';
+import { type InboxAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-policy.service';
 import { type InboxAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-participation.service';
 import { type InboxReplyPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-reply-policy.service';
 import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
@@ -73,9 +73,9 @@ export const createChatParticipationTestContext = async () => {
   const replyPolicyService = getAppProviderByClassName<InboxReplyPolicyService>(
     'InboxReplyPolicyService',
   );
-  const replyExecutionPolicyService =
-    getAppProviderByClassName<InboxReplyExecutionPolicyService>(
-      'InboxReplyExecutionPolicyService',
+  const assistantPolicyService =
+    getAppProviderByClassName<InboxAssistantPolicyService>(
+      'InboxAssistantPolicyService',
     );
   const featureFlagService =
     getAppProviderByClassName<FeatureFlagService>('FeatureFlagService');
@@ -234,7 +234,7 @@ export const createChatParticipationTestContext = async () => {
     chatService,
     sharingService,
     replyPolicyService,
-    replyExecutionPolicyService,
+    assistantPolicyService,
     featureFlagService,
     setAssistantModes,
     setStoredAssistantParticipation,

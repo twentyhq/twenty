@@ -8,6 +8,7 @@ import { CompositeFieldMetadataType } from 'src/engine/metadata-modules/field-me
 
 import { nullifyEmptyActorDefaultValue } from './nullify-empty-actor-default-value.util';
 import { nullifyEmptyAddressDefaultValue } from './nullify-empty-address-default-value.util';
+import { nullifyEmptyAvatarDefaultValue } from './nullify-empty-avatar-default-value.util';
 import { nullifyEmptyCurrencyDefaultValue } from './nullify-empty-currency-default-value.util';
 import { nullifyEmptyEmailsDefaultValue } from './nullify-empty-emails-default-value.util';
 import { nullifyEmptyFullNameDefaultValue } from './nullify-empty-full-name-default-value.util';
@@ -39,6 +40,8 @@ export const nullifyEmptyCompositeDefaultValue = ({
       return nullifyEmptyCurrencyDefaultValue(defaultValue);
     case FieldMetadataType.RICH_TEXT:
       return nullifyEmptyRichTextDefaultValue(defaultValue);
+    case FieldMetadataType.AVATAR:
+      return nullifyEmptyAvatarDefaultValue(defaultValue);
     default:
       assertUnreachable(fieldType);
   }

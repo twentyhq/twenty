@@ -219,6 +219,20 @@ describe('telegramCallbackHandler', () => {
     expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
+  it('reconnects an account this workspace claimed long before this QR code', async () => {
+    mocks.kvGet.mockResolvedValueOnce('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    });
+
+    await expect(
+      telegramCallbackHandler(payload, context),
+    ).resolves.toMatchObject({
+      externalAccountId: 'acc_1',
+    });
+  });
+
   it('uses the Telegram user id as handle when the member has no username', async () => {
     mocks.getUnipileAccount.mockResolvedValue(buildAccount('42'));
     mocks.getUnipileUser.mockResolvedValue({

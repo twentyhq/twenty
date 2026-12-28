@@ -1,13 +1,10 @@
 import { type RecordExportSession } from 'src/engine/core-modules/record-export/types/record-export-session.type';
-import {
-  type RecordExportParameters,
-  type RecordExportQueryParameters,
-} from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
+import { type RecordExportQueryParameters } from 'src/engine/core-modules/record-export/types/record-export-parameters.type';
 
 export type RecordExport = RecordExportSession & {
   id: string;
   permissionsHash: string;
-  parameters: RecordExportParameters | RecordExportQueryParameters;
+  parameters: RecordExportQueryParameters;
   filename: string;
   createdAt: number;
 };

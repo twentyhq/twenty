@@ -30,6 +30,7 @@ export type ViewFieldManifest = SyncableEntityOptions & {
   relationTargetFieldMetadataUniversalIdentifier?: string;
   relationScope?: UniversalViewFieldRelationScope;
   label?: string;
+  conditionalAvailability?: string;
 };
 
 export type StandaloneViewFieldManifest = ViewFieldManifest & {

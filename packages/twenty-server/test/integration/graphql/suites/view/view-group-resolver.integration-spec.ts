@@ -11,6 +11,7 @@ import { findViewGroups } from 'test/integration/metadata/suites/view-group/util
 import { updateOneViewGroup } from 'test/integration/metadata/suites/view-group/utils/update-one-view-group.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { assertViewGroupStructure } from 'test/integration/utils/view-test.util';
+import { isDefined } from 'twenty-shared/utils';
 
 const TEST_NOT_EXISTING_VIEW_GROUP_ID = '20202020-0000-4000-8000-000000000003';
 
@@ -100,7 +101,25 @@ describe('View Group Resolver', () => {
       });
     });
 
-    it('should create a view group with null fieldValue', async () => {
+    it('should create a view group with an empty fieldValue', async () => {
+      const { data: generatedData } = await findViewGroups({
+        viewId: testViewId,
+        gqlFields: 'id fieldValue',
+        expectToFail: false,
+      });
+      const generatedEmptyViewGroup = generatedData.getViewGroups.find(
+        ({ fieldValue }) => fieldValue === '',
+      );
+
+      if (!isDefined(generatedEmptyViewGroup)) {
+        throw new Error('Grouping should have generated a group for no value');
+      }
+
+      await deleteOneViewGroup({
+        expectToFail: false,
+        input: { id: generatedEmptyViewGroup.id },
+      });
+
       const { data } = await createOneViewGroup({
         expectToFail: false,
         input: {
@@ -116,6 +135,38 @@ describe('View Group Resolver', () => {
         fieldValue: '',
         position: 2,
       });
+    });
+
+    it('should refuse a second view group for the same field value', async () => {
+      const input = {
+        viewId: testViewId,
+        isVisible: true,
+        fieldValue: 'duplicated',
+        position: 3,
+      };
+
+      await createOneViewGroup({ expectToFail: false, input });
+
+      const { errors } = await createOneViewGroup({
+        expectToFail: true,
+        input,
+      });
+
+      expect(JSON.stringify(errors)).toContain(
+        'This view already has a group for this value',
+      );
+
+      const { data } = await findViewGroups({
+        viewId: testViewId,
+        gqlFields: 'id fieldValue',
+        expectToFail: false,
+      });
+
+      expect(
+        data.getViewGroups.filter(
+          ({ fieldValue }) => fieldValue === 'duplicated',
+        ),
+      ).toHaveLength(1);
     });
   });
 
@@ -150,6 +201,30 @@ describe('View Group Resolver', () => {
         fieldValue: 'updated',
         position: 5,
       });
+    });
+
+    it('should refuse a field value another group of the view has', async () => {
+      const { data: firstData } = await createOneViewGroup({
+        expectToFail: false,
+        input: { viewId: testViewId, fieldValue: 'first' },
+      });
+
+      await createOneViewGroup({
+        expectToFail: false,
+        input: { viewId: testViewId, fieldValue: 'second' },
+      });
+
+      const { errors } = await updateOneViewGroup({
+        expectToFail: true,
+        input: {
+          id: firstData.createViewGroup.id,
+          update: { fieldValue: 'second' },
+        },
+      });
+
+      expect(JSON.stringify(errors)).toContain(
+        'This view already has a group for this value',
+      );
     });
 
     it('should throw an error when updating non-existent view group', async () => {

@@ -21,17 +21,17 @@ export const runWithReadOnlyChatPermission = async <TResult>({
     'WorkspaceCacheService',
   );
   const {
-    userWorkspaceRoleMap,
+    roleIdsByTarget,
     flatRoleMaps,
     flatObjectPermissionMaps,
     flatObjectMetadataMaps,
   } = await cache.getOrRecompute(workspaceId, [
-    'userWorkspaceRoleMap',
+    'roleIdsByTarget',
     'flatRoleMaps',
     'flatObjectPermissionMaps',
     'flatObjectMetadataMaps',
   ]);
-  const roleId = (userWorkspaceRoleMap[userWorkspaceId] ?? []).find(
+  const roleId = (roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? []).find(
     (candidateRoleId) => {
       const flatRole =
         flatRoleMaps.byUniversalIdentifier[
@@ -55,62 +55,47 @@ export const runWithReadOnlyChatPermission = async <TResult>({
     'The seeded chat permission metadata is missing',
   );
 
-  const originalObjectPermissions = Object.values(
+  const objectPermissions = Object.values(
     flatObjectPermissionMaps.byUniversalIdentifier,
-  ).flatMap((permission) => {
-    if (
-      !isDefined(permission) ||
-      permission.roleUniversalIdentifier !== roleUniversalIdentifier
-    ) {
-      return [];
-    }
+  )
+    .filter(isDefined)
+    .filter(
+      (permission) =>
+        permission.roleUniversalIdentifier === roleUniversalIdentifier,
+    );
+  const chatPermission = objectPermissions.find(
+    ({ objectMetadataId }) => objectMetadataId === objectMetadata.id,
+  );
 
-    return [
-      {
-        objectMetadataId: permission.objectMetadataId,
-        canReadObjectRecords: permission.canReadObjectRecords ?? undefined,
-        canUpdateObjectRecords: permission.canUpdateObjectRecords ?? undefined,
-        canSoftDeleteObjectRecords:
-          permission.canSoftDeleteObjectRecords ?? undefined,
-        canDestroyObjectRecords:
-          permission.canDestroyObjectRecords ?? undefined,
-      },
-    ];
-  });
+  ok(
+    chatPermission?.canReadObjectRecords === false &&
+      chatPermission.canUpdateObjectRecords === false,
+    'The seeded chat member already reads or updates every chat',
+  );
+
   const service = getAppProviderByClassName<ObjectPermissionService>(
     'ObjectPermissionService',
   );
-  const otherObjectPermissions = originalObjectPermissions.filter(
-    (permission) => permission.objectMetadataId !== objectMetadata.id,
-  );
-
-  try {
-    await service.upsertObjectPermissions({
+  // Sending the update permission would also overwrite the create one, which cannot be restored
+  const setChatReadPermission = (canReadObjectRecords: boolean) =>
+    service.upsertObjectPermissions({
       workspaceId,
       input: {
         roleId,
-        objectPermissions: [
-          ...otherObjectPermissions,
-          {
-            objectMetadataId: objectMetadata.id,
-            canReadObjectRecords: true,
-            canUpdateObjectRecords: false,
-            canSoftDeleteObjectRecords: false,
-            canDestroyObjectRecords: false,
-          },
-        ],
+        objectPermissions: objectPermissions.map(({ objectMetadataId }) => ({
+          objectMetadataId,
+          ...(objectMetadataId === objectMetadata.id && {
+            canReadObjectRecords,
+          }),
+        })),
       },
     });
 
+  try {
+    await setChatReadPermission(true);
+
     return await work();
   } finally {
-    await service.upsertObjectPermissions({
-      workspaceId,
-      input: { roleId, objectPermissions: otherObjectPermissions },
-    });
-    await service.upsertObjectPermissions({
-      workspaceId,
-      input: { roleId, objectPermissions: originalObjectPermissions },
-    });
+    await setChatReadPermission(false);
   }
 };

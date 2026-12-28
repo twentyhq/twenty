@@ -64,7 +64,7 @@ const getAlreadyLinkedWhatsappAccountOrThrow = async ({
   throw new Error(`${errorTitle}: ${errorDetail}`);
 };
 
-const getNewlyLinkedWhatsappAccountOrThrow = async ({
+const getRedirectedWhatsappAccountOrThrow = async ({
   accountId,
   workspaceId,
 }: {
@@ -81,15 +81,6 @@ const getNewlyLinkedWhatsappAccountOrThrow = async ({
     throw new Error(`Unipile account ${accountId} is not a WhatsApp account`);
   }
 
-  if (
-    Date.now() - new Date(account.created_at).getTime() >
-    UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
-  ) {
-    throw new Error(
-      `Unipile account ${accountId} was not created by this QR code`,
-    );
-  }
-
   const claimingWorkspaceId = await getUnipileAccountClaimingWorkspaceId(
     account.id,
   );
@@ -101,6 +92,17 @@ const getNewlyLinkedWhatsappAccountOrThrow = async ({
   ) {
     throw new Error(
       `Unipile account ${account.id} is connected in another workspace`,
+    );
+  }
+
+  // Only an unclaimed account must be new: a reconnect returns one this workspace claimed long ago, which core refuses if it belongs to another connection or member
+  if (
+    !isNonEmptyString(claimingWorkspaceId) &&
+    Date.now() - new Date(account.created_at).getTime() >
+      UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
+  ) {
+    throw new Error(
+      `Unipile account ${accountId} was not created by this QR code`,
     );
   }
 
@@ -126,7 +128,7 @@ const getLinkedWhatsappAccountOrThrow = async ({
     });
   }
 
-  return getNewlyLinkedWhatsappAccountOrThrow({ accountId, workspaceId });
+  return getRedirectedWhatsappAccountOrThrow({ accountId, workspaceId });
 };
 
 export const whatsappCallbackHandler = async (

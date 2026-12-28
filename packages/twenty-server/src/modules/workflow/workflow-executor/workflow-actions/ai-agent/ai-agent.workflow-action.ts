@@ -13,8 +13,8 @@ import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/inte
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
 import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
-import { type AgentRunSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
-import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
+import { type ConfiguredAgentRunSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
+import { type ResolvedConfiguredAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { buildStartedAgentRunSummary } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-started-agent-run-summary.util';
 import {
   AiException,
@@ -205,8 +205,8 @@ export class AiAgentWorkflowAction implements WorkflowAction {
     spec,
   }: {
     workspaceId: string;
-    spec: AgentRunSpec;
-  }): Promise<ResolvedAgentRunPersona> {
+    spec: ConfiguredAgentRunSpec;
+  }): Promise<ResolvedConfiguredAgentRunPersona> {
     try {
       return await this.agentRunPersonaService.resolveOrThrow({
         workspaceId,

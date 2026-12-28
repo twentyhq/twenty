@@ -46,6 +46,9 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.viewSort.update,
     ...aggregatedOrchestratorActionsReport.view.delete,
 
+    // Triggers delete before workflows, logic functions and agents (trigger FKs to one of them)
+    ...aggregatedOrchestratorActionsReport.trigger.delete,
+
     ...aggregatedOrchestratorActionsReport.workflowVersion.delete,
     ...aggregatedOrchestratorActionsReport.workflow.delete,
     ...aggregatedOrchestratorActionsReport.workflow.create,
@@ -59,6 +62,7 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.logicFunction.update,
 
     ...aggregatedOrchestratorActionsReport.agentChatChannelRole.delete,
+    ...aggregatedOrchestratorActionsReport.roleApplication.delete,
     ...aggregatedOrchestratorActionsReport.role.delete,
     ...aggregatedOrchestratorActionsReport.role.create,
     ...aggregatedOrchestratorActionsReport.role.update,
@@ -91,6 +95,9 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.rolePermissionFlag.create,
     ...aggregatedOrchestratorActionsReport.permissionFlag.update,
     ...aggregatedOrchestratorActionsReport.rolePermissionFlag.update,
+
+    ...aggregatedOrchestratorActionsReport.roleApplication.create,
+    ...aggregatedOrchestratorActionsReport.roleApplication.update,
 
     ...aggregatedOrchestratorActionsReport.skill.delete,
     ...aggregatedOrchestratorActionsReport.skill.create,
@@ -180,6 +187,8 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.eventMetadata.delete,
     ...aggregatedOrchestratorActionsReport.eventMetadata.create,
     ...aggregatedOrchestratorActionsReport.eventMetadata.update,
+    ...aggregatedOrchestratorActionsReport.trigger.create,
+    ...aggregatedOrchestratorActionsReport.trigger.update,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.delete,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.create,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.update,

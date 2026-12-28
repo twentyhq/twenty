@@ -13,4 +13,5 @@ export type ViewFilter = {
   positionInViewFilterGroup?: number | null;
   subFieldName?: string | null;
   relationTargetFieldMetadataId?: string | null;
+  isActive?: boolean;
 };

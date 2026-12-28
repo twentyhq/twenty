@@ -4,6 +4,7 @@ import {
   type EnqueueJobsResult,
   RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -85,16 +86,28 @@ const enqueuedJobs = () =>
 describe('allo-link-past-calls triggers', () => {
   it('should run on every new person', () => {
     expect(
-      alloLinkPastCallsOnPersonCreated.config.databaseEventTriggerSettings,
-    ).toEqual({ eventName: 'person.created', batchMode: true });
+      alloLinkPastCallsOnPersonCreated.config.eventTriggerSettings,
+    ).toEqual({
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
+      action: 'created',
+      batchMode: true,
+    });
   });
 
   it("should run only when a person's phones change", () => {
     expect(
-      alloLinkPastCallsOnPersonUpdated.config.databaseEventTriggerSettings,
+      alloLinkPastCallsOnPersonUpdated.config.eventTriggerSettings,
     ).toEqual({
-      eventName: 'person.updated',
-      updatedFields: ['phones'],
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
+      action: 'updated',
+      watchedFieldUniversalIdentifiers: [
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.phones
+          .universalIdentifier,
+      ],
       batchMode: true,
     });
   });

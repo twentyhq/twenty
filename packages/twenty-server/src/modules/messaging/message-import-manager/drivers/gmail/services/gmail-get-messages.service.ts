@@ -32,7 +32,7 @@ export class GmailGetMessagesService {
     >,
     messageChannel: Pick<
       MessageChannelEntity,
-      'messageFolders' | 'messageFolderImportPolicy'
+      'messageFolders' | 'messageFolderImportPolicy' | 'excludeGroupEmails'
     >,
   ): Promise<MessageWithParticipants[]> {
     const oAuth2Client = await this.googleOAuth2ClientProvider.getClient(

@@ -1,4 +1,8 @@
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import {
+  WorkflowVersionValidationException,
+  WorkflowVersionValidationExceptionCode,
+} from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
 import { DuplicateWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/duplicate-workflow.tool';
 import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
 
@@ -64,5 +68,39 @@ describe('DuplicateWorkflowTool', () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toBe('Workflow version to copy not found');
+  });
+
+  it('should return the issues of a version that is refused', async () => {
+    const { tool, coreWorkflowMutationService } = buildTool();
+
+    coreWorkflowMutationService.duplicateWorkflow.mockRejectedValue(
+      new WorkflowVersionValidationException(
+        WorkflowVersionValidationExceptionCode.MALFORMED_WORKFLOW_VERSION,
+        [
+          {
+            severity: 'error',
+            code: 'OBJECT_NOT_FOUND',
+            message: 'Step "Create" targets object "ghost"',
+            stepId: 'step-1',
+          },
+        ],
+      ),
+    );
+
+    const result = await tool.execute({
+      coreWorkflowId: CORE_WORKFLOW_ID,
+      coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
+    });
+
+    expect(result.result).toEqual({
+      issues: [
+        {
+          code: 'OBJECT_NOT_FOUND',
+          message: 'Step "Create" targets object "ghost"',
+          stepId: 'step-1',
+        },
+      ],
+      warnings: [],
+    });
   });
 });
