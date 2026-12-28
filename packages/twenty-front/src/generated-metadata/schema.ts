@@ -3434,6 +3434,14 @@ export enum InboxPreferenceKey {
   MENTION = 'MENTION'
 }
 
+export type InboxThreadBulkActionResult = {
+  __typename?: 'InboxThreadBulkActionResult';
+  /** True when more threads matched than one request handles. A job handles the rest. */
+  isContinuingInBackground: Scalars['Boolean']['output'];
+  /** Threads skipped among those handled before the response. */
+  skippedCount: Scalars['Int']['output'];
+};
+
 export type InboxThreadRecordInput = {
   objectNameSingular: Scalars['String']['input'];
   recordId: Scalars['UUID']['input'];
@@ -4115,8 +4123,8 @@ export type Mutation = {
   approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
-  /** Assigns matching threads and returns the number skipped. */
-  assignInboxThreadsByFilter: Scalars['Int']['output'];
+  /** Assigns matching threads, in the background past the mutation limit. */
+  assignInboxThreadsByFilter: InboxThreadBulkActionResult;
   assignRoleToAgent: Scalars['Boolean']['output'];
   assignRoleToApiKey: Scalars['Boolean']['output'];
   attachRecordToInboxThread: Scalars['Boolean']['output'];
@@ -4369,8 +4377,8 @@ export type Mutation = {
   updateAgentChatChannel: AgentChatChannel;
   updateAgentChatThreadChannelInboxState: Scalars['Boolean']['output'];
   updateAgentChatThreadInboxState: Array<AgentChatThreadParticipant>;
-  /** Updates matching threads and returns the number skipped. */
-  updateAgentChatThreadInboxStateByFilter: Scalars['Int']['output'];
+  /** Updates matching threads, in the background past the mutation limit. */
+  updateAgentChatThreadInboxStateByFilter: InboxThreadBulkActionResult;
   updateApiKey?: Maybe<ApiKey>;
   updateAppMessageChannel: MessageChannel;
   updateApplication: Application;
