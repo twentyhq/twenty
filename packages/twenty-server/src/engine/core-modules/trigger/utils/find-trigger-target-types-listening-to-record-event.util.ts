@@ -3,7 +3,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { type RecordEventToMatch } from 'src/engine/core-modules/trigger/types/record-event-to-match.type';
 import { type TriggerTargetType } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { isTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-record-event.util';
-import { type FlatTriggerMaps } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger-maps.type';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 
 // Workflows are matched in the emitting process, so they are not among these
@@ -30,7 +29,17 @@ export const findTriggerTargetTypesListeningToRecordEvent = ({
   flatTriggerMaps,
   recordEvent,
 }: {
-  flatTriggerMaps: Pick<FlatTriggerMaps, 'byUniversalIdentifier'>;
+  flatTriggerMaps: {
+    byUniversalIdentifier: Partial<
+      Record<
+        string,
+        Pick<
+          FlatTrigger,
+          'type' | 'settings' | 'isActive' | 'logicFunctionId' | 'agentId'
+        >
+      >
+    >;
+  };
   recordEvent: RecordEventToMatch;
 }): TriggerTargetType[] => {
   const listeningTargetTypes = new Set(
@@ -39,7 +48,10 @@ export const findTriggerTargetTypesListeningToRecordEvent = ({
       .filter(
         (flatTrigger) =>
           flatTrigger.isActive &&
-          isTriggerListeningToRecordEvent(flatTrigger, recordEvent),
+          isTriggerListeningToRecordEvent({
+            trigger: flatTrigger,
+            recordEvent,
+          }),
       )
       .map(findQueueDispatchedTargetType),
   );

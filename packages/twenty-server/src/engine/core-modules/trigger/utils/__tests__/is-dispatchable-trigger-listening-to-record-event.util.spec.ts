@@ -56,10 +56,10 @@ describe('isDispatchableTriggerListeningToRecordEvent', () => {
     'should match a trigger row listening to %s on the object and action it stores',
     (_, settings, expected) => {
       expect(
-        isDispatchableTriggerListeningToRecordEvent(
-          buildDatabaseEventTrigger(settings),
-          PERSON_CREATED_BATCH,
-        ),
+        isDispatchableTriggerListeningToRecordEvent({
+          trigger: buildDatabaseEventTrigger(settings),
+          workspaceEventBatch: PERSON_CREATED_BATCH,
+        }),
       ).toBe(expected);
     },
   );
@@ -75,20 +75,24 @@ describe('isDispatchableTriggerListeningToRecordEvent', () => {
     'should match a legacy trigger listening to %s on the event name it stores',
     (eventName, expected) => {
       expect(
-        isDispatchableTriggerListeningToRecordEvent(
-          buildDatabaseEventTrigger({ eventName }),
-          PERSON_CREATED_BATCH,
-        ),
+        isDispatchableTriggerListeningToRecordEvent({
+          trigger: buildDatabaseEventTrigger({ eventName }),
+          workspaceEventBatch: PERSON_CREATED_BATCH,
+        }),
       ).toBe(expected);
     },
   );
 
   it('should not match a trigger of another type', () => {
     expect(
-      isDispatchableTriggerListeningToRecordEvent(
-        { ...TRIGGER_BASE, type: 'CRON', settings: { pattern: '* * * * *' } },
-        PERSON_CREATED_BATCH,
-      ),
+      isDispatchableTriggerListeningToRecordEvent({
+        trigger: {
+          ...TRIGGER_BASE,
+          type: 'CRON',
+          settings: { pattern: '* * * * *' },
+        },
+        workspaceEventBatch: PERSON_CREATED_BATCH,
+      }),
     ).toBe(false);
   });
 });

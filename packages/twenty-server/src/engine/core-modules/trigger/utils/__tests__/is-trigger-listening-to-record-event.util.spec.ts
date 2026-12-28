@@ -52,10 +52,10 @@ describe('isTriggerListeningToRecordEvent', () => {
     'should say whether a trigger on %s listens to a created person',
     (_description, settings, expected) => {
       expect(
-        isTriggerListeningToRecordEvent(
-          buildDatabaseEventTrigger(settings),
-          PERSON_CREATED,
-        ),
+        isTriggerListeningToRecordEvent({
+          trigger: buildDatabaseEventTrigger(settings),
+          recordEvent: PERSON_CREATED,
+        }),
       ).toBe(expected);
     },
   );
@@ -67,16 +67,16 @@ describe('isTriggerListeningToRecordEvent', () => {
     };
 
     expect(
-      isTriggerListeningToRecordEvent(
-        buildDatabaseEventTrigger({ objectMetadataId: 'person-id' }),
-        personUpserted,
-      ),
+      isTriggerListeningToRecordEvent({
+        trigger: buildDatabaseEventTrigger({ objectMetadataId: 'person-id' }),
+        recordEvent: personUpserted,
+      }),
     ).toBe(false);
     expect(
-      isTriggerListeningToRecordEvent(
-        buildDatabaseEventTrigger(personUpserted),
-        personUpserted,
-      ),
+      isTriggerListeningToRecordEvent({
+        trigger: buildDatabaseEventTrigger(personUpserted),
+        recordEvent: personUpserted,
+      }),
     ).toBe(true);
   });
 
@@ -91,9 +91,12 @@ describe('isTriggerListeningToRecordEvent', () => {
     ];
 
     for (const trigger of triggers) {
-      expect(isTriggerListeningToRecordEvent(trigger, PERSON_CREATED)).toBe(
-        false,
-      );
+      expect(
+        isTriggerListeningToRecordEvent({
+          trigger,
+          recordEvent: PERSON_CREATED,
+        }),
+      ).toBe(false);
     }
   });
 });

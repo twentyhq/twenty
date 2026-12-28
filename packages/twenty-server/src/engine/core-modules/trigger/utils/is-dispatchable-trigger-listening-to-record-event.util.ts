@@ -1,25 +1,22 @@
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 
-import {
-  type DispatchableDatabaseEventTrigger,
-  type DispatchableTrigger,
-} from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
-import { type TriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
+import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { getRecordEventToMatch } from 'src/engine/core-modules/trigger/utils/get-record-event-to-match.util';
 import { isLegacyDatabaseEventTriggerSettings } from 'src/engine/core-modules/trigger/utils/is-legacy-database-event-trigger-settings.util';
 import { isTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-record-event.util';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { isDatabaseEventTriggerListeningToEvent } from 'src/engine/workspace-event-emitter/utils/is-database-event-trigger-listening-to-event.util';
 
-export const isDispatchableTriggerListeningToRecordEvent = <
-  TTarget extends TriggerTarget,
->(
-  trigger: DispatchableTrigger<TTarget>,
+export const isDispatchableTriggerListeningToRecordEvent = ({
+  trigger,
+  workspaceEventBatch,
+}: {
+  trigger: DispatchableTrigger;
   workspaceEventBatch: Pick<
     WorkspaceEventBatch<ObjectRecordEvent>,
     'name' | 'objectMetadata'
-  >,
-): trigger is DispatchableDatabaseEventTrigger<TTarget> => {
+  >;
+}): boolean => {
   if (trigger.type !== 'DATABASE_EVENT') {
     return false;
   }
@@ -34,8 +31,8 @@ export const isDispatchableTriggerListeningToRecordEvent = <
     });
   }
 
-  return isTriggerListeningToRecordEvent(
-    { type, settings },
-    getRecordEventToMatch(workspaceEventBatch),
-  );
+  return isTriggerListeningToRecordEvent({
+    trigger: { type, settings },
+    recordEvent: getRecordEventToMatch(workspaceEventBatch),
+  });
 };

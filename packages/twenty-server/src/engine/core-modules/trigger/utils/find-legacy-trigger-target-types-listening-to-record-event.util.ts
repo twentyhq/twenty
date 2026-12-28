@@ -37,10 +37,10 @@ export const findLegacyTriggerTargetTypesListeningToRecordEvent = ({
 
   return legacyTriggersByTargetType.flatMap(([targetType, legacyTriggers]) =>
     legacyTriggers.some((legacyTrigger) =>
-      isDispatchableTriggerListeningToRecordEvent(
-        legacyTrigger,
+      isDispatchableTriggerListeningToRecordEvent({
+        trigger: legacyTrigger,
         workspaceEventBatch,
-      ),
+      }),
     )
       ? [targetType]
       : [],

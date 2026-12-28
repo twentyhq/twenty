@@ -88,10 +88,11 @@ export class TriggerDispatchWorkspaceService {
       run: async (targetService, triggers) => {
         const listeningTriggers = triggers.flatMap(
           ({ trigger, application }) =>
-            isDispatchableTriggerListeningToRecordEvent(
+            trigger.type === 'DATABASE_EVENT' &&
+            isDispatchableTriggerListeningToRecordEvent({
               trigger,
               workspaceEventBatch,
-            )
+            })
               ? [{ trigger, application }]
               : [],
         );
@@ -140,7 +141,7 @@ export class TriggerDispatchWorkspaceService {
             trigger.type === 'APP_EVENT' &&
             trigger.settings.eventUniversalIdentifier ===
               eventUniversalIdentifier &&
-            // Nothing evaluates a condition on an occurrence yet, so one that has any matches nothing
+            // TODO(@FelixMalfait): evaluate conditions on occurrences; until then a trigger that has one matches nothing
             !isDefined(trigger.settings.conditionTree) &&
             targetService.isListeningToAppEventEmitter({
               trigger,
@@ -172,7 +173,6 @@ export class TriggerDispatchWorkspaceService {
     });
   }
 
-  // The tick only fans out: each workspace matches its own triggers in its own job
   async enqueueDueCronTriggerDispatches({
     targetTypes,
   }: {
