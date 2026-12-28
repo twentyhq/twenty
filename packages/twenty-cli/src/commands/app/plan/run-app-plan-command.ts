@@ -1,5 +1,8 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { assertAppRolesAllowedOnTargetOrThrow } from '@/app/deployment/assert-app-roles-allowed';
-import { fetchAppPlan } from '@/app/deployment/fetch-app-plan';
+import { assertInstalledApplicationsAllowedOnTargetOrThrow } from '@/app/deployment/assert-installed-applications-allowed';
+import { fetchAppChanges } from '@/app/deployment/fetch-app-changes';
 import { formatAppPlan } from '@/app/deployment/format-app-plan';
 import { getAppPlanSummary } from '@/app/deployment/get-app-plan-summary';
 import { readInferDeletionOption } from '@/app/deployment/read-infer-deletion-option';
@@ -28,14 +31,21 @@ export const runAppPlanCommand: CommandRun<TargetCommandContext> = async (
     target: context.target,
     signal: context.signal,
   });
-
-  const actions = await fetchAppPlan({
+  await assertInstalledApplicationsAllowedOnTargetOrThrow({
     build,
-    inferDeletionFromMissingEntities,
     target: context.target,
     signal: context.signal,
   });
-  const summary = getAppPlanSummary(actions);
+
+  const { applicationChanges, actions, metadataPlanError } =
+    await fetchAppChanges({
+      build,
+      inferDeletionFromMissingEntities,
+      target: context.target,
+      signal: context.signal,
+      output: context.output,
+    });
+  const summary = isDefined(actions) ? getAppPlanSummary(actions) : undefined;
 
   return {
     data: {
@@ -46,16 +56,22 @@ export const runAppPlanCommand: CommandRun<TargetCommandContext> = async (
       plan: true,
       inferDeletionFromMissingEntities:
         inferDeletionFromMissingEntities ?? null,
-      actions,
-      summary,
+      applicationChanges,
+      actions: actions ?? null,
+      summary: summary ?? null,
+      metadataPlanError: isDefined(metadataPlanError)
+        ? { code: metadataPlanError.code, message: metadataPlanError.message }
+        : null,
       diagnostics,
       durationMilliseconds: Math.round(performance.now() - startedAt),
     },
     human: formatAppPlan({
       applicationName: build.application.displayName,
       apiUrl: context.target.apiUrl,
+      applicationChanges,
       actions,
       summary,
+      metadataPlanErrorMessage: metadataPlanError?.message,
       inferDeletionFromMissingEntities,
     }),
   };

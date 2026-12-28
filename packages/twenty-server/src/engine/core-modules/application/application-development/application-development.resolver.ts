@@ -24,6 +24,8 @@ import { CreateApplicationFileUploadsResultDTO } from 'src/engine/core-modules/a
 import { CreateApplicationFileUploadsInput } from 'src/engine/core-modules/application/application-development/dtos/create-application-file-uploads.input';
 import { CreateDevelopmentApplicationInput } from 'src/engine/core-modules/application/application-development/dtos/create-development-application.input';
 import { DevelopmentApplicationDTO } from 'src/engine/core-modules/application/application-development/dtos/development-application.dto';
+import { FindInstalledApplicationChangesInput } from 'src/engine/core-modules/application/application-development/dtos/find-installed-application-changes.input';
+import { InstalledApplicationChangeDTO } from 'src/engine/core-modules/application/application-development/dtos/installed-application-change.dto';
 import { UploadApplicationFileInput } from 'src/engine/core-modules/application/application-development/dtos/upload-application-file.input';
 import { WorkspaceMigrationDTO } from 'src/engine/core-modules/application/application-development/dtos/workspace-migration.dto';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
@@ -123,6 +125,36 @@ export class ApplicationDevelopmentResolver {
       manifest,
       dryRun,
       inferDeletionFromMissingEntities,
+      workspaceId,
+      workspaceCustomApplicationId,
+    });
+  }
+
+  @Query(() => [InstalledApplicationChangeDTO])
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_DEVELOPMENT_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  async findInstalledApplicationChanges(
+    @ApplicationTargetArgs<FindInstalledApplicationChangesInput>({
+      kind: 'applicationUniversalIdentifier',
+      idKey: 'universalIdentifier',
+      requireApplicationRegistrationOwnership: true,
+    })
+    {
+      universalIdentifier,
+      installedApplications,
+      inferDeletionFromMissingEntities,
+      manifest,
+    }: FindInstalledApplicationChangesInput,
+    @AuthWorkspace()
+    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+  ): Promise<InstalledApplicationChangeDTO[]> {
+    return this.applicationDevelopmentService.findInstalledApplicationChanges({
+      universalIdentifier,
+      installedApplications,
+      inferDeletionFromMissingEntities,
+      manifest,
       workspaceId,
       workspaceCustomApplicationId,
     });

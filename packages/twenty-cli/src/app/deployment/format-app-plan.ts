@@ -1,12 +1,14 @@
 import { isBoolean, isNumber, isString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { isDestructiveAppPlanAction } from '@/app/deployment/is-destructive-app-plan-action';
+import { formatInstalledApplicationChanges } from '@/app/deployment/format-installed-application-changes';
 import { groupAppPlanCascades } from '@/app/deployment/group-app-plan-cascades';
 import {
   type AppPlanAction,
   type AppPlanSummary,
 } from '@/app/deployment/types/app-plan.type';
+import { type InstalledApplicationChange } from '@/app/deployment/types/installed-application-change.type';
 import { formatDataValue } from '@/data/format-data-value';
 import { boldText, colorText, dimText } from '@/output/style';
 
@@ -377,26 +379,43 @@ export const formatAppPlanActions = ({
   ].join('\n');
 };
 
+export const formatDeferredMetadataPlan = (reason: string) =>
+  `The metadata plan can only be computed once these applications are installed. Until then the server refuses it: ${reason}`;
+
 export const formatAppPlan = ({
   applicationName,
   apiUrl,
+  applicationChanges,
   actions,
   summary,
+  metadataPlanErrorMessage,
   inferDeletionFromMissingEntities,
 }: {
   applicationName: string;
   apiUrl: string;
-  actions: AppPlanAction[];
-  summary: AppPlanSummary;
+  applicationChanges: InstalledApplicationChange[];
+  actions: AppPlanAction[] | undefined;
+  summary: AppPlanSummary | undefined;
+  metadataPlanErrorMessage: string | undefined;
   inferDeletionFromMissingEntities: boolean | undefined;
 }) =>
   [
     `Plan for ${formatDataValue(applicationName)} on ${apiUrl}`,
-    formatAppPlanActions({
-      actions,
-      summary,
-      inferDeletionFromMissingEntities,
-    }),
+    ...(isNonEmptyArray(applicationChanges)
+      ? [formatInstalledApplicationChanges({ applicationChanges })]
+      : []),
+    ...(isDefined(actions) && isDefined(summary)
+      ? [
+          formatAppPlanActions({
+            actions,
+            summary,
+            inferDeletionFromMissingEntities,
+          }),
+        ]
+      : []),
+    ...(isDefined(metadataPlanErrorMessage)
+      ? [formatDeferredMetadataPlan(metadataPlanErrorMessage)]
+      : []),
     'Use --json for complete action details.',
     'Nothing was registered, uploaded or synchronized. The server may return different actions when you apply.',
   ].join('\n\n');

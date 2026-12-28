@@ -13,6 +13,7 @@ import { ApplicationEntity } from 'src/engine/core-modules/application/applicati
 import { ApplicationManifestApplyService } from 'src/engine/core-modules/application/application-manifest/application-manifest-apply.service';
 import { ApplicationManifestMigrationService } from 'src/engine/core-modules/application/application-manifest/application-manifest-migration.service';
 import { ApplicationManifestExportService } from 'src/engine/core-modules/application/application-manifest/services/application-manifest-export.service';
+import { InstalledApplicationsService } from 'src/engine/core-modules/application/application-manifest/services/installed-applications.service';
 import { ApplicationUninstallService } from 'src/engine/core-modules/application/application-manifest/services/application-uninstall.service';
 import { ComputeApplicationManifestAllUniversalFlatEntityMapsService } from 'src/engine/core-modules/application/application-manifest/services/compute-application-manifest-all-universal-flat-entity-maps.service';
 import { ApplicationSyncService } from 'src/engine/core-modules/application/application-manifest/application-sync.service';
@@ -66,6 +67,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     ApplicationSourceService,
     ApplicationLogicFunctionExportService,
     ApplicationPublicAssetExportService,
+    InstalledApplicationsService,
     provideWorkspaceScopedRepository(FileEntity),
     provideWorkspaceScopedRepository(ApplicationEntity),
   ],
@@ -74,6 +76,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     ApplicationSyncService,
     ApplicationUninstallService,
     ApplicationManifestExportService,
+    InstalledApplicationsService,
   ],
 })
 export class ApplicationManifestModule {}

@@ -1,26 +1,17 @@
-import { isArray, isNonEmptyString } from '@sniptt/guards';
 import semver from 'semver';
 import {
-  type InstalledApplicationManifest,
+  INSTALLED_APPLICATION_AUTO_UPGRADE_VERSION,
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/application';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import {
-  isDefined,
-  isNonEmptyArray,
-  isPlainObject,
-  isValidUuid,
-} from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray, isValidUuid } from 'twenty-shared/utils';
 
+import { type DeclaredInstalledApplicationInput } from 'src/engine/core-modules/application/application-development/dtos/declared-installed-application.input';
 import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
-
-type DeclaredInstalledApplication = Pick<
-  InstalledApplicationManifest,
-  'universalIdentifier' | 'version'
->;
+import { type DeclaredInstalledApplication } from 'src/engine/core-modules/application/types/declared-installed-application.type';
 
 const throwInvalidInput = (message: string): never => {
   throw new ApplicationException(
@@ -29,21 +20,11 @@ const throwInvalidInput = (message: string): never => {
   );
 };
 
-const toInstalledApplicationOrThrow = (
-  installedApplication: unknown,
-): DeclaredInstalledApplication => {
-  if (!isPlainObject(installedApplication)) {
-    return throwInvalidInput(
-      'Each installed application must be an object with a universalIdentifier',
-    );
-  }
-
-  const { universalIdentifier, version } = installedApplication;
-
-  if (
-    !isNonEmptyString(universalIdentifier) ||
-    !isValidUuid(universalIdentifier)
-  ) {
+const toInstalledApplicationOrThrow = ({
+  universalIdentifier,
+  version,
+}: DeclaredInstalledApplicationInput): DeclaredInstalledApplication => {
+  if (!isValidUuid(universalIdentifier)) {
     return throwInvalidInput(
       `Installed application ${JSON.stringify(universalIdentifier)} must be identified by a UUID`,
     );
@@ -53,13 +34,24 @@ const toInstalledApplicationOrThrow = (
     return { universalIdentifier: universalIdentifier.toLowerCase() };
   }
 
-  if (!isNonEmptyString(version) || !isDefined(semver.valid(version))) {
+  if (version === INSTALLED_APPLICATION_AUTO_UPGRADE_VERSION) {
+    return {
+      universalIdentifier: universalIdentifier.toLowerCase(),
+      shouldAutoUpgrade: true,
+    };
+  }
+
+  if (!isDefined(semver.valid(version))) {
     return throwInvalidInput(
-      `Installed application "${universalIdentifier}" has an invalid version: ${JSON.stringify(version)}`,
+      `Installed application "${universalIdentifier}" has an invalid version: ${JSON.stringify(version)}. Use an exact version or "${INSTALLED_APPLICATION_AUTO_UPGRADE_VERSION}"`,
     );
   }
 
-  return { universalIdentifier: universalIdentifier.toLowerCase(), version };
+  return {
+    universalIdentifier: universalIdentifier.toLowerCase(),
+    version,
+    shouldAutoUpgrade: false,
+  };
 };
 
 export const toInstalledApplicationsOrThrow = ({
@@ -67,18 +59,10 @@ export const toInstalledApplicationsOrThrow = ({
   applicationUniversalIdentifier,
   isWorkspaceCustomApplication,
 }: {
-  installedApplications: unknown;
+  installedApplications: DeclaredInstalledApplicationInput[];
   applicationUniversalIdentifier: string;
   isWorkspaceCustomApplication: boolean;
 }): DeclaredInstalledApplication[] => {
-  if (!isDefined(installedApplications)) {
-    return [];
-  }
-
-  if (!isArray(installedApplications)) {
-    return throwInvalidInput('installedApplications must be an array');
-  }
-
   if (!isNonEmptyArray(installedApplications)) {
     return [];
   }

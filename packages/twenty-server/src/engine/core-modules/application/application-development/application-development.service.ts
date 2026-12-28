@@ -12,12 +12,15 @@ import {
 } from 'src/engine/core-modules/application/application-development/constants/application-development.constants';
 import { type ApplicationInput } from 'src/engine/core-modules/application/application-development/dtos/application.input';
 import { type DevelopmentApplicationDTO } from 'src/engine/core-modules/application/application-development/dtos/development-application.dto';
+import { type FindInstalledApplicationChangesInput } from 'src/engine/core-modules/application/application-development/dtos/find-installed-application-changes.input';
+import { type InstalledApplicationChangeDTO } from 'src/engine/core-modules/application/application-development/dtos/installed-application-change.dto';
 import { type WorkspaceMigrationDTO } from 'src/engine/core-modules/application/application-development/dtos/workspace-migration.dto';
 import { ApplicationManifestApplyService } from 'src/engine/core-modules/application/application-manifest/application-manifest-apply.service';
 import { fromWorkspaceMigrationActionsToSingleEntityActions } from 'src/engine/core-modules/application/application-development/utils/from-workspace-migration-actions-to-single-entity-actions.util';
 import { annotateCascadedDeletions } from 'src/engine/core-modules/application/application-manifest/utils/annotate-cascaded-deletions.util';
 import { ApplicationSyncService } from 'src/engine/core-modules/application/application-manifest/application-sync.service';
 import { ApplicationManifestExportService } from 'src/engine/core-modules/application/application-manifest/services/application-manifest-export.service';
+import { InstalledApplicationsService } from 'src/engine/core-modules/application/application-manifest/services/installed-applications.service';
 import { type ApplicationExport } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { ApplicationVersionValidationService } from 'src/engine/core-modules/application/application-package/application-version-validation.service';
 import { VERSION_REASON_TO_APPLICATION_EXCEPTION_CODE } from 'src/engine/core-modules/application/application-package/constants/version-reason-to-exception-code.constant';
@@ -62,6 +65,7 @@ export class ApplicationDevelopmentService {
     private readonly throttlerService: ThrottlerService,
     private readonly cacheLockService: CacheLockService,
     private readonly logicFunctionWarmUpService: LogicFunctionWarmUpService,
+    private readonly installedApplicationsService: InstalledApplicationsService,
   ) {}
 
   async createDevelopmentApplication({
@@ -221,6 +225,34 @@ export class ApplicationDevelopmentService {
       `app-sync:${workspaceId}`,
       APP_SYNC_LOCK_OPTIONS,
     );
+  }
+
+  async findInstalledApplicationChanges({
+    universalIdentifier,
+    installedApplications,
+    inferDeletionFromMissingEntities,
+    manifest,
+    workspaceId,
+    workspaceCustomApplicationId,
+  }: FindInstalledApplicationChangesInput & {
+    workspaceId: string;
+    workspaceCustomApplicationId: string;
+  }): Promise<InstalledApplicationChangeDTO[]> {
+    await this.throttlePerApplication(universalIdentifier, workspaceId);
+
+    return this.installedApplicationsService.findChangesOrThrow({
+      workspaceId,
+      applicationUniversalIdentifier: universalIdentifier,
+      installedApplications,
+      manifest,
+      shouldUninstallUndeclaredApplications:
+        await this.resolveDeletionInference({
+          applicationUniversalIdentifier: universalIdentifier,
+          inferDeletionFromMissingEntities,
+          workspaceId,
+          workspaceCustomApplicationId,
+        }),
+    });
   }
 
   async uploadApplicationFile({

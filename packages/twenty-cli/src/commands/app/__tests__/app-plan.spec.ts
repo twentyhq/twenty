@@ -39,8 +39,9 @@ beforeAll(async () => {
 
 afterAll(() => rm(workerDirectory, { recursive: true, force: true }));
 
+const APPLICATION_ID = 'e7b1c2d3-0001-4000-a000-000000000001';
 const APPLICATION = {
-  universalIdentifier: 'app-id',
+  universalIdentifier: APPLICATION_ID,
   name: 'plan-app',
   displayName: 'Plan App',
 };
@@ -74,17 +75,98 @@ const ACTIONS = [
 
 const planResponse = (
   actions: unknown = ACTIONS,
-  applicationUniversalIdentifier = 'app-id',
+  applicationUniversalIdentifier = APPLICATION_ID,
 ) => ({
   data: { syncApplication: { applicationUniversalIdentifier, actions } },
 });
 
-const state: { response: unknown; status: number } = {
+const INSTALLED_APPLICATIONS = [
+  { universalIdentifier: 'billing-id', version: '1.2.0' },
+];
+const APPLICATION_CHANGES = [
+  {
+    type: 'INSTALL',
+    universalIdentifier: 'billing-id',
+    name: 'Billing',
+    currentVersion: null,
+    targetVersion: '1.2.0',
+    requestedCapabilities: ['HTTP', 'EMAIL'],
+    requestedIframeMediaPermissions: [
+      { origin: 'https://calls.example.com', microphone: true, camera: false },
+    ],
+  },
+  {
+    type: 'UPGRADE',
+    universalIdentifier: 'calls-id',
+    name: 'Calls',
+    currentVersion: '1.0.0',
+    targetVersion: '2.0.0',
+    requestedCapabilities: [],
+    requestedIframeMediaPermissions: [],
+  },
+  {
+    type: 'ENABLE_AUTO_UPGRADE',
+    universalIdentifier: 'calls-id',
+    name: 'Calls',
+    currentVersion: '1.0.0',
+    targetVersion: null,
+    requestedCapabilities: [],
+    requestedIframeMediaPermissions: [],
+  },
+  {
+    type: 'DISABLE_AUTO_UPGRADE',
+    universalIdentifier: 'notes-id',
+    name: 'Notes',
+    currentVersion: '3.0.0',
+    targetVersion: null,
+    requestedCapabilities: [],
+    requestedIframeMediaPermissions: [],
+  },
+  {
+    type: 'UNINSTALL',
+    universalIdentifier: 'legacy-id',
+    name: 'Legacy',
+    currentVersion: '0.9.0',
+    targetVersion: null,
+    requestedCapabilities: [],
+    requestedIframeMediaPermissions: [],
+  },
+];
+
+const state: {
+  response: unknown;
+  status: number;
+  changes: unknown;
+  customApplicationId: string;
+} = {
   response: planResponse(),
   status: 200,
+  changes: [],
+  customApplicationId: APPLICATION_ID,
 };
-const server = await startTestServer((_request, response) => {
-  sendJson(response, state.status, state.response);
+const server = await startTestServer((request, response) => {
+  const { query } = readGraphqlRequest(request);
+
+  if (query.includes('currentWorkspace')) {
+    return sendJson(response, 200, {
+      data: {
+        currentWorkspace: {
+          id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+          workspaceCustomApplication: {
+            universalIdentifier: state.customApplicationId,
+          },
+        },
+      },
+    });
+  }
+
+  if (query.includes('findInstalledApplicationChanges')) {
+    return sendJson(response, 200, {
+      data: { findInstalledApplicationChanges: state.changes },
+    });
+  }
+
+  return sendJson(response, state.status, state.response);
 });
 
 const graphqlError = (code: string, subCode?: string, path?: string) => ({
@@ -154,6 +236,8 @@ describe('app plan', () => {
     vi.stubEnv('TWENTY_REMOTE', '');
     state.response = planResponse();
     state.status = 200;
+    state.changes = [];
+    state.customApplicationId = APPLICATION_ID;
     server.requests.length = 0;
   });
 
@@ -239,6 +323,69 @@ describe('app plan', () => {
       expect(stdout).toContain(text);
     }
     expect(stdout).not.toContain('project output');
+  });
+
+  it('shows the applications to install, upgrade and uninstall with what they request', async () => {
+    state.changes = APPLICATION_CHANGES;
+    await writeBuild({
+      installedApplications: INSTALLED_APPLICATIONS,
+    });
+
+    const { stdout, exitCode } = await run('--prune');
+
+    expect(exitCode).toBe(0);
+    for (const text of [
+      '  + Billing 1.2.0 will be installed',
+      'gets the capabilities: HTTP, EMAIL',
+      'gets access to: microphone (https://calls.example.com)',
+      '  ~ Calls 1.0.0 -> 2.0.0 will be upgraded',
+      '  ~ Calls 1.0.0 will have auto-upgrade turned on',
+      '  ~ Notes 3.0.0 will have auto-upgrade turned off',
+      '  - Legacy 0.9.0 will be uninstalled, with all its objects, fields and data',
+      'Plan: 1 to add, 1 to change, 2 to destroy.',
+    ]) {
+      expect(stdout).toContain(text);
+    }
+    expect(server.requests).toHaveLength(3);
+  });
+
+  it('refuses the installed applications of an app that is not the workspace custom one', async () => {
+    state.customApplicationId = 'e7b1c2d3-0002-4000-a000-000000000002';
+    await writeBuild({ installedApplications: INSTALLED_APPLICATIONS });
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).not.toBe(0);
+    expect(envelope.error).toMatchObject({
+      code: 'INVALID_INPUT',
+      message: expect.stringContaining('only the workspace custom app can do'),
+    });
+    expect(server.requests).toHaveLength(1);
+  });
+
+  it('reports the application changes when the metadata plan needs them first', async () => {
+    state.changes = [APPLICATION_CHANGES[0]];
+    state.response = graphqlError('BAD_USER_INPUT');
+    await writeBuild({
+      installedApplications: INSTALLED_APPLICATIONS,
+    });
+
+    const human = await run();
+    const { envelope, exitCode } = await runJson();
+
+    expect(human.exitCode).toBe(0);
+    expect(human.stdout).toContain('  + Billing 1.2.0 will be installed');
+    expect(human.stdout).toContain('once these applications are installed');
+    expect(exitCode).toBe(0);
+    expect(envelope.data).toMatchObject({
+      applicationChanges: [APPLICATION_CHANGES[0]],
+      actions: null,
+      summary: null,
+      metadataPlanError: {
+        code: 'GRAPHQL_ERROR',
+        message: 'The server refused the preview.',
+      },
+    });
   });
 
   it('does not offer --no-prune when deletions were requested with --prune', async () => {
@@ -353,7 +500,7 @@ describe('app plan', () => {
       expect(envelope.error).toMatchObject({
         code: 'PLAN_UNAVAILABLE',
         hint: expect.stringContaining('twenty app apply --create'),
-        details: { plan: true, applicationUniversalIdentifier: 'app-id' },
+        details: { plan: true, applicationUniversalIdentifier: APPLICATION_ID },
       });
       expect(server.requests).toHaveLength(1);
       expect(server.requests[0].body).not.toMatch(

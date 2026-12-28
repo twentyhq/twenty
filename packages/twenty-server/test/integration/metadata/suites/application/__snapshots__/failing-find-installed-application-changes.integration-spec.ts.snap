@@ -1,0 +1,229 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Find installed application changes should fail when another application than the workspace custom one declares an installed application 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Only the workspace custom application can declare installed applications",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring a universal identifier that is not a UUID 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Installed application "last-contact" must be identified by a UUID",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring a version a bundled application does not have 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.",
+  },
+  "message": "Declared applications cannot be installed: application "Bundled App" (e7b1c2d7-0008-4000-a000-000000000008) is only available at version 1.0.0, not 3.0.0",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring a version a private application does not have 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.",
+  },
+  "message": "Declared applications cannot be installed: application "Private App" (e7b1c2d7-0007-4000-a000-000000000007) is only available at version 1.0.0, not 3.0.0",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring a version range 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Installed application "e7b1c2d7-0007-4000-a000-000000000007" has an invalid version: "^1.0.0". Use an exact version or "auto-upgrade"",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring a version that is a word 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Installed application "e7b1c2d7-0007-4000-a000-000000000007" has an invalid version: "latest". Use an exact version or "auto-upgrade"",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring an OAuth client 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.",
+  },
+  "message": "Declared applications cannot be installed: application "OAuth Client" (e7b1c2d7-0006-4000-a000-000000000006) is an OAuth client and cannot be declared as installed",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring an application that is not registered on the server 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.",
+  },
+  "message": "Declared applications cannot be installed: application e7b1c2d7-0005-4000-a000-000000000005 is not registered on this server",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring an empty version 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Installed application "e7b1c2d7-0007-4000-a000-000000000007" has an invalid version: "". Use an exact version or "auto-upgrade"",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring an older version than the installed one 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.",
+  },
+  "message": "Declared applications cannot be installed: Cannot install e7b1c2d7-0001-4000-a000-000000000001@0.9.0: version 1.0.0 is already installed and downgrading is not allowed.",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring another version of a development application 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.",
+  },
+  "message": "Declared applications cannot be installed: application "Installed Versioned" (e7b1c2d7-0001-4000-a000-000000000001) is a development application, apply it from its own source",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring auto-upgrade for an application that is not registered on the server 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.",
+  },
+  "message": "Declared applications cannot be installed: application e7b1c2d7-0005-4000-a000-000000000005 is not registered on this server",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring several applications that cannot be installed 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.",
+  },
+  "message": "Declared applications cannot be installed: application e7b1c2d7-0005-4000-a000-000000000005 is not registered on this server; application "OAuth Client" (e7b1c2d7-0006-4000-a000-000000000006) is an OAuth client and cannot be declared as installed",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring the OAuth client the workspace signed in with 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INSTALLED_APPLICATIONS_MISMATCH",
+    "userFriendlyMessage": "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.",
+  },
+  "message": "Declared applications cannot be installed: application "Twenty CLI" (20202020-82da-4d5a-afd2-53c52090f5e1) is an OAuth client and cannot be declared as installed",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring the same application twice 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Installed application "e7b1c2d7-0001-4000-a000-000000000001" is declared more than once",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring the same application twice with a different case 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Installed application "e7b1c2d7-0001-4000-a000-000000000001" is declared more than once",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when declaring the standard application 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Application "20202020-64aa-4b6f-b003-9c74b97cee20" is part of every workspace and cannot be declared as installed",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when the feature flag is off 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Declaring installed applications requires the IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED feature flag",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Find installed application changes should fail when the workspace custom application declares itself 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Application "<workspace-custom-application>" is part of every workspace and cannot be declared as installed",
+  "name": "UserInputError",
+}
+`;

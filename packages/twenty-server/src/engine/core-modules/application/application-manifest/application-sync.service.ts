@@ -2,7 +2,10 @@ import { ApplicationSourceService } from 'src/engine/core-modules/application/ap
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { type Manifest } from 'twenty-shared/application';
-import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
+import {
+  ALL_METADATA_NAME,
+  type AllMetadataName,
+} from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 import { PackageJson } from 'type-fest';
 import { v4 } from 'uuid';
@@ -402,6 +405,118 @@ export class ApplicationSyncService {
     });
   }
 
+  public async findEntitiesDeletedByUninstall({
+    workspaceId,
+    applicationUniversalIdentifier,
+  }: {
+    workspaceId: string;
+    applicationUniversalIdentifier: string;
+  }): Promise<
+    { metadataName: AllMetadataName; universalIdentifier: string }[]
+  > {
+    const application =
+      await this.applicationService.findOneApplicationWithRelationsOrThrow({
+        universalIdentifier: applicationUniversalIdentifier,
+        workspaceId,
+      });
+
+    const { workspaceMigration } =
+      await this.validateBuildAndRunUninstallOrThrow({
+        workspaceId,
+        applicationUniversalIdentifier,
+        allFlatEntityOperationRecordByMetadataName:
+          await this.computeUninstallOperations({
+            applicationId: application.id,
+            workspaceId,
+          }),
+        dryRun: true,
+      });
+
+    return workspaceMigration.actions.flatMap((action) =>
+      action.type === 'delete'
+        ? [
+            {
+              metadataName: action.metadataName,
+              universalIdentifier: action.universalIdentifier,
+            },
+          ]
+        : [],
+    );
+  }
+
+  private async computeUninstallOperations({
+    applicationId,
+    workspaceId,
+  }: {
+    applicationId: string;
+    workspaceId: string;
+  }): Promise<AllFlatEntityOperationRecordByMetadataName> {
+    const flatEntityMapsCacheKeys = Object.values(ALL_METADATA_NAME).map(
+      getMetadataFlatEntityMapsKey,
+    );
+
+    const fromAllFlatEntityMaps =
+      await this.workspaceCacheService.getOrRecompute(
+        workspaceId,
+        flatEntityMapsCacheKeys,
+      );
+
+    const applicationFromAllFlatEntityMaps = getApplicationSubAllFlatEntityMaps(
+      {
+        applicationIds: [applicationId],
+        fromAllFlatEntityMaps,
+      },
+    );
+
+    // Unlike manifest omission, uninstall also removes engine-owned and workspace-local metadata, so expand the deletions
+    // to dependents owned by other applications
+    return Object.fromEntries(
+      Object.values(ALL_METADATA_NAME).map((metadataName) => [
+        metadataName,
+        {
+          flatEntityToCreate: {},
+          flatEntityToUpdate: {},
+          flatEntityToDelete:
+            applicationFromAllFlatEntityMaps[
+              getMetadataFlatEntityMapsKey(metadataName)
+            ].byUniversalIdentifier,
+        },
+      ]),
+    );
+  }
+
+  private async validateBuildAndRunUninstallOrThrow({
+    workspaceId,
+    applicationUniversalIdentifier,
+    allFlatEntityOperationRecordByMetadataName,
+    dryRun = false,
+  }: {
+    workspaceId: string;
+    applicationUniversalIdentifier: string;
+    allFlatEntityOperationRecordByMetadataName: AllFlatEntityOperationRecordByMetadataName;
+    dryRun?: boolean;
+  }) {
+    const validateAndBuildResult =
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigrationFromRecord(
+        {
+          isSystemBuild: true,
+          applicationUniversalIdentifier,
+          allFlatEntityOperationRecordByMetadataName,
+          workspaceId,
+          dryRun,
+        },
+      );
+
+    if (validateAndBuildResult.status === 'fail') {
+      throw new WorkspaceMigrationBuilderException(
+        validateAndBuildResult,
+        'Validation errors occurred while uninstalling application',
+      );
+    }
+
+    return validateAndBuildResult;
+  }
+
   private async runUninstall({
     application,
     workspaceId,
@@ -438,58 +553,20 @@ export class ApplicationSyncService {
       principal: { type: 'application', applicationId: application.id },
     });
 
-    const flatEntityMapsCacheKeys = Object.values(ALL_METADATA_NAME).map(
-      getMetadataFlatEntityMapsKey,
-    );
-
-    const fromAllFlatEntityMaps =
-      await this.workspaceCacheService.getOrRecompute(
+    const allFlatEntityOperationRecordByMetadataName =
+      await this.computeUninstallOperations({
+        applicationId: application.id,
         workspaceId,
-        flatEntityMapsCacheKeys,
-      );
-
-    const applicationFromAllFlatEntityMaps = getApplicationSubAllFlatEntityMaps(
-      {
-        applicationIds: [application.id],
-        fromAllFlatEntityMaps,
-      },
-    );
-
-    // Unlike manifest omission, uninstall also removes engine-owned and workspace-local metadata, so expand the deletions
-    // to dependents owned by other applications
-    const allFlatEntityOperationRecordByMetadataName: AllFlatEntityOperationRecordByMetadataName =
-      Object.fromEntries(
-        Object.values(ALL_METADATA_NAME).map((metadataName) => [
-          metadataName,
-          {
-            flatEntityToCreate: {},
-            flatEntityToUpdate: {},
-            flatEntityToDelete:
-              applicationFromAllFlatEntityMaps[
-                getMetadataFlatEntityMapsKey(metadataName)
-              ].byUniversalIdentifier,
-          },
-        ]),
-      );
+      });
 
     await progressReporter.reportStepCompleted('COMPUTE_METADATA_TO_DELETE');
 
-    const validateAndBuildResult =
-      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigrationFromRecord(
-        {
-          isSystemBuild: true,
-          applicationUniversalIdentifier,
-          allFlatEntityOperationRecordByMetadataName,
-          workspaceId,
-        },
-      );
-
-    if (validateAndBuildResult.status === 'fail') {
-      throw new WorkspaceMigrationBuilderException(
-        validateAndBuildResult,
-        'Validation errors occurred while uninstalling application',
-      );
-    }
+    const { workspaceMigration } =
+      await this.validateBuildAndRunUninstallOrThrow({
+        workspaceId,
+        applicationUniversalIdentifier,
+        allFlatEntityOperationRecordByMetadataName,
+      });
 
     await progressReporter.reportStepCompleted('RUN_WORKSPACE_MIGRATION');
 
@@ -507,7 +584,7 @@ export class ApplicationSyncService {
 
     await progressReporter.reportStepCompleted('CLEANUP_RUNTIME_RESOURCES');
 
-    return validateAndBuildResult.workspaceMigration;
+    return workspaceMigration;
   }
 
   private async cleanupApplicationRuntimeResources({
