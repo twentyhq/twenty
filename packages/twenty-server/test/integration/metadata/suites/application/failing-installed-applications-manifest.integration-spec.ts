@@ -47,6 +47,12 @@ const testCases: EachTestingContext<{ installedApplications: unknown }>[] = [
     },
   },
   {
+    title: 'a universal identifier that cannot be converted to a string',
+    context: {
+      installedApplications: [{ universalIdentifier: { toString: 1 } }],
+    },
+  },
+  {
     title: 'an empty version',
     context: {
       installedApplications: [

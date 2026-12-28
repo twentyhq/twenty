@@ -45,7 +45,7 @@ const toInstalledApplicationOrThrow = (
     !isValidUuid(universalIdentifier)
   ) {
     return throwInvalidInput(
-      `Installed application "${String(universalIdentifier)}" must be identified by a UUID`,
+      `Installed application ${JSON.stringify(universalIdentifier)} must be identified by a UUID`,
     );
   }
 
@@ -55,7 +55,7 @@ const toInstalledApplicationOrThrow = (
 
   if (!isNonEmptyString(version) || !isDefined(semver.valid(version))) {
     return throwInvalidInput(
-      `Installed application "${universalIdentifier}" has an invalid version: "${String(version)}"`,
+      `Installed application "${universalIdentifier}" has an invalid version: ${JSON.stringify(version)}`,
     );
   }
 

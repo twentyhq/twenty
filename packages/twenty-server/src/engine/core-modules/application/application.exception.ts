@@ -98,7 +98,7 @@ const getApplicationExceptionUserFriendlyMessage = (
     case ApplicationExceptionCode.APPLICATION_CHARGE_DECLINED:
       return msg`We couldn't bill this app. Update your payment method and try again.`;
     case ApplicationExceptionCode.INSTALLED_APPLICATIONS_MISMATCH:
-      return msg`The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, or install the missing applications.`;
+      return msg`The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use.`;
     default:
       assertUnreachable(code);
   }
