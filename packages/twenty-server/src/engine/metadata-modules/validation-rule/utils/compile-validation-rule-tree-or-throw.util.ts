@@ -60,10 +60,10 @@ export const compileValidationRuleTreeOrThrow = ({
     const { name: fieldName, label: fieldLabel } = computedOnReadField;
 
     throw new ValidationRuleException(
-      `"${fieldName}" is a formula computed on read, which a validation rule cannot use. Compute it on save or in the background first.`,
+      `"${fieldName}" is a formula computed on read, which a validation rule cannot use. Write its expression in the rule, or compute it on save.`,
       ValidationRuleExceptionCode.INVALID_VALIDATION_RULE_EXPRESSION,
       {
-        userFriendlyMessage: msg`"${fieldLabel}" is a formula computed on read, which a validation rule cannot use. Compute it on save or in the background first.`,
+        userFriendlyMessage: msg`"${fieldLabel}" is a formula computed on read, which a validation rule cannot use. Write its expression in the rule, or compute it on save.`,
       },
     );
   }

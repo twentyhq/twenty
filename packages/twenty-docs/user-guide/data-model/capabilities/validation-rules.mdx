@@ -104,6 +104,8 @@ Currency amounts are stored in micros: one currency unit equals `1000000` micros
 
 For select fields, compare the stored option value, such as `'CUSTOMER'`, rather than its display label. Check the helper examples for the values available on your field.
 
+A [formula field](/user-guide/data-model/capabilities/formula-fields#choose-when-the-value-is-computed) computed **On save** works like any other field. A condition cannot read one computed **On read**: write its expression in the condition instead. One computed **In background** is updated after the save, so the condition reads its previous value.
+
 ## Example Rules
 
 Adapt the field names and option values to your data model. The `startDate`, `endDate`, and `tags` fields below are examples of custom fields.
@@ -134,7 +136,7 @@ Return to **Settings → Data Model → your object → Settings → Validation 
 - **Disable:** In **Danger zone**, click **Disable** to stop enforcing the rule while keeping its configuration. Click **Enable** to enforce it again.
 - **Delete:** In **Danger zone**, click **Delete** and confirm to permanently remove the rule. Existing records are not changed.
 
-A condition cannot read a [formula field computed on read](/user-guide/data-model/capabilities/formula-fields#choose-when-the-value-is-computed). Deactivating or deleting a field used in a condition, or switching its formula to **On read**, also deactivates the rules that read it. Review those rules before enabling them again.
+Deactivating or deleting a field used in a condition, or switching its formula to **On read**, also deactivates the rules that read it. Review those rules before enabling them again.
 
 To define validation rules in an app, see the [developer guide](/developers/extend/apps/data/validation-rules).
 

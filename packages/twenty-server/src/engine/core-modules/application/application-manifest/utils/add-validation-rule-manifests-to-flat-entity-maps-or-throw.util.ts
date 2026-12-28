@@ -245,7 +245,7 @@ const buildFieldComputedOnReadException = ({
   fieldName: string;
 }): ApplicationException =>
   new ApplicationException(
-    `Validation rule "${validationRuleName}" uses the formula "${fieldName}", which is computed on read. Update the rule's expression or compute the formula on save or in the background.`,
+    `Validation rule "${validationRuleName}" uses the formula "${fieldName}", which is computed on read. Write the formula's expression in the rule, or compute the formula on save.`,
     ApplicationExceptionCode.INVALID_INPUT,
   );
 
