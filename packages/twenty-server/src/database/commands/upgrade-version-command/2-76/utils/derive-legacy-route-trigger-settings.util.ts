@@ -12,10 +12,6 @@ const LEGACY_ROUTE_HTTP_METHODS = [
   HTTPMethod.DELETE,
 ];
 
-// A webhook is called at the address of its workflow, which serves both methods to anyone, whatever the trigger states
-export const LEGACY_WORKFLOW_WEBHOOK_ROUTE_TRIGGER_SETTINGS: TriggerSettings<'ROUTE'> =
-  { httpMethods: [HTTPMethod.GET, HTTPMethod.POST], isAuthRequired: false };
-
 const isArrayOfStrings = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every(isString);
 

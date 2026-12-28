@@ -64,7 +64,6 @@ export const deriveUniversalTriggerSettings = ({
         ? { eventUniversalIdentifier }
         : undefined;
     }
-    // A stored route may hold a path or a method no request can match
     case 'ROUTE':
       return validateFlatTriggerRouteSettings({
         universalSettings: legacyTrigger.settings,

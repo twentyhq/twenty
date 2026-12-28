@@ -11,10 +11,8 @@ import {
   FIND_LOGIC_FUNCTION_ROUTES_WITHOUT_TRIGGER_ROW_PAGE_QUERY,
   INSERT_ROUTE_TRIGGERS_QUERY,
 } from 'src/database/commands/upgrade-version-command/2-76/backfill-route-triggers-query.constant';
-import {
-  deriveLegacyLogicFunctionRouteTriggerSettings,
-  LEGACY_WORKFLOW_WEBHOOK_ROUTE_TRIGGER_SETTINGS,
-} from 'src/database/commands/upgrade-version-command/2-76/utils/derive-legacy-route-trigger-settings.util';
+import { LEGACY_WORKFLOW_WEBHOOK_ROUTE_TRIGGER_SETTINGS } from 'src/database/commands/upgrade-version-command/2-76/legacy-workflow-webhook-route-trigger-settings.constant';
+import { deriveLegacyLogicFunctionRouteTriggerSettings } from 'src/database/commands/upgrade-version-command/2-76/utils/derive-legacy-route-trigger-settings.util';
 
 const PAGE_SIZE = 500;
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';

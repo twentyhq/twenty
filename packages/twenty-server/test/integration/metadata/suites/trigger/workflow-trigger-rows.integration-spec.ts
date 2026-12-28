@@ -237,10 +237,13 @@ describe('trigger rows of a workflow', () => {
     });
   };
 
-  const expectBackfillToRestoreRowsOf = (
-    coreWorkflowId: string,
-    backfill: TriggerCase['backfill'] = backfillWorkflowTriggers,
-  ) =>
+  const expectBackfillToRestoreRowsOf = ({
+    coreWorkflowId,
+    backfill = backfillWorkflowTriggers,
+  }: {
+    coreWorkflowId: string;
+    backfill?: TriggerCase['backfill'];
+  }) =>
     expectBackfillToRestoreTriggerRows({
       findTriggerRows: () => findTriggerRowsOfWorkflow(coreWorkflowId),
       backfill,
@@ -456,7 +459,7 @@ describe('trigger rows of a workflow', () => {
           }),
         ]);
 
-        await expectBackfillToRestoreRowsOf(coreWorkflowId, backfill);
+        await expectBackfillToRestoreRowsOf({ coreWorkflowId, backfill });
       });
 
       it('removes the row when the version is deactivated', async () => {
@@ -502,7 +505,7 @@ describe('trigger rows of a workflow', () => {
           }),
         ]);
 
-        await expectBackfillToRestoreRowsOf(coreWorkflowId, backfill);
+        await expectBackfillToRestoreRowsOf({ coreWorkflowId, backfill });
       });
 
       it('removes the row when the workflow is deleted', async () => {
@@ -832,7 +835,9 @@ describe('trigger rows of a workflow', () => {
       }),
     ]);
 
-    await expectBackfillToRestoreRowsOf(coreCreateCompanyWorkflowId);
+    await expectBackfillToRestoreRowsOf({
+      coreWorkflowId: coreCreateCompanyWorkflowId,
+    });
   });
 
   it('publishes the trigger of the version an application declares, as the backfill does', async () => {
