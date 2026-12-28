@@ -12379,7 +12379,7 @@ msgstr "Upravit způsob platby, zobrazit faktury a další"
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Edit permissions"
-msgstr ""
+msgstr "Upravit oprávnění"
 
 #. js-lingui-id: bQBJjz
 #. placeholder {0}: pinnedTab.title
@@ -22459,7 +22459,7 @@ msgstr "Nenalezen žádný platební prostředek. Prosím, aktualizujte své fak
 #. js-lingui-id: 14WYuV
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 msgid "No permissions match your search"
-msgstr ""
+msgstr "Vašemu vyhledávání neodpovídají žádná oprávnění"
 
 #. js-lingui-id: pRxlf6
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
@@ -26523,7 +26523,7 @@ msgstr "Vybrané záznamy"
 #. js-lingui-id: 3mWDWi
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Records this agent can see and change, and tools it can use"
-msgstr ""
+msgstr "Záznamy, které tento agent může zobrazovat a měnit, a nástroje, které může používat"
 
 #. js-lingui-id: sE6EHz
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -28611,7 +28611,7 @@ msgstr "Hledat nebo se zeptat..."
 #. js-lingui-id: T1qpIu
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 msgid "Search permissions"
-msgstr ""
+msgstr "Hledat oprávnění"
 
 #. js-lingui-id: IMeaSJ
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
@@ -32692,12 +32692,12 @@ msgstr "Tato adresa je již obsazená"
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
 msgid "This agent comes from an app, so its permissions can't be changed here."
-msgstr ""
+msgstr "Tento agent pochází z aplikace, takže jeho oprávnění zde nelze změnit."
 
 #. js-lingui-id: ktP2O5
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "This agent has no permissions yet."
-msgstr ""
+msgstr "Tento agent zatím nemá žádná oprávnění."
 
 #. js-lingui-id: h1DyDq
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
@@ -32722,7 +32722,7 @@ msgstr "Tento agent se spustí pouze tehdy, když ho zavolá pracovní postup, a
 #. js-lingui-id: tj/H/Z
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
 msgid "This agent shares its role with other members or agents. Change its permissions in Settings > Roles."
-msgstr ""
+msgstr "Tento agent sdílí svou roli s dalšími členy nebo agenty. Jeho oprávnění změňte v Nastavení > Role."
 
 #. js-lingui-id: Debhph
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
@@ -33803,6 +33803,11 @@ msgstr "Zkušební plán"
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Trialing"
 msgstr "Zkušební verze"
+
+#. js-lingui-id: w9eMXw
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "trigger"
+msgstr "spouštěč"
 
 #. js-lingui-id: H2Sfhg
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx

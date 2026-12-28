@@ -1,10 +1,8 @@
 import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { throwInboxThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-thread-not-found.util';
-import { type InboxAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-assistant-reply-context.type';
 import { InboxReplyPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-reply-policy.service';
 import { InboxMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-member-message-placement.enum';
-import { InboxReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-reply-decision.enum';
 import { Injectable } from '@nestjs/common';
 import { isUndefined } from '@sniptt/guards';
 import { FeatureFlagKey } from 'twenty-shared/types';
@@ -255,7 +253,6 @@ export class InboxMemberMessageSenderService {
       });
     }
 
-    const replyDecision = participation.replyDecision;
     const shouldGenerateAssistantReply =
       await this.replyPolicyService.shouldGenerateAssistantReply(
         assistantReplyPolicyArgs,
@@ -295,11 +292,6 @@ export class InboxMemberMessageSenderService {
       addressing:
         isInboxEnabled || isDirectMessage ? messageAddressing : undefined,
       participation,
-      assistantReplyContext: {
-        isAssistantMentioned,
-        isDirectAssistantChat:
-          replyDecision === InboxReplyDecision.ASSISTANT_CHAT_REPLY,
-      },
     };
     let result: InboxMemberMessageResult;
 
@@ -343,12 +335,10 @@ export class InboxMemberMessageSenderService {
     addressing,
     participation,
     execution,
-    assistantReplyContext,
   }: Pick<InboxMemberMessageSendArguments, 'actor' | 'execution'> & {
     message: InboxPreparedMemberMessage;
     addressing?: InboxMemberMessageSendArguments['addressing'];
     thread: InboxThreadWorkspaceEntity;
-    assistantReplyContext?: InboxAssistantReplyContext;
     participation?: Pick<
       InboxAssistantParticipation,
       'isAssistantParticipant' | 'isInitialMessage'
@@ -388,7 +378,6 @@ export class InboxMemberMessageSenderService {
       message,
       addressing,
       participation,
-      assistantReplyContext,
     };
     const startedAssistantReply =
       hasQueuedBacklog || isDefined(conversationWait.suspendedRun)

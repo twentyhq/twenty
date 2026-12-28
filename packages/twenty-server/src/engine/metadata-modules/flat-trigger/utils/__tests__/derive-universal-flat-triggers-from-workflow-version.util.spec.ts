@@ -2,6 +2,7 @@ import {
   getWorkflowTriggerUniversalIdentifier,
   type TriggerType,
 } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import {
@@ -34,7 +35,9 @@ const toStoredTriggers = (
   trigger: StoredTrigger | undefined,
 ): UniversalFlatWorkflowVersion['triggers'] =>
   JSON.parse(
-    JSON.stringify(trigger ? [{ name: 'Trigger', ...trigger }] : null),
+    JSON.stringify(
+      isDefined(trigger) ? [{ name: 'Trigger', ...trigger }] : null,
+    ),
   );
 
 const derive = ({

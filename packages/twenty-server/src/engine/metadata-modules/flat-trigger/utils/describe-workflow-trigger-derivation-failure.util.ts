@@ -41,7 +41,7 @@ const describeStepFilterFailure = ({
   failure: { reason, message },
   stepFilter,
 }: {
-  failure: StepFilterConversionFailure;
+  failure: Pick<StepFilterConversionFailure, 'reason' | 'message'>;
   stepFilter: Pick<StepFilter, 'stepOutputKey'> | undefined;
 }): WorkflowTriggerDerivationProblem => {
   const stepOutputKey = stepFilter?.stepOutputKey ?? '';

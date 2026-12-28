@@ -11,7 +11,6 @@ export type MetadataSideEffectFailure = {
   status: 'fail';
 } & FailedFlatEntityValidation<AllMetadataName, WorkspaceMigrationActionType>;
 
-// What a handler gave up on without refusing the migration, logged once the migration ran
 export type MetadataSideEffectWarning = {
   metadataName: AllMetadataName;
   universalIdentifier: string;
