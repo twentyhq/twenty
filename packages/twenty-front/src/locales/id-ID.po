@@ -34004,7 +34004,7 @@ msgstr "Benar jika nilai adalah salah satu nilai yang tercantum."
 #. js-lingui-id: tgOmej
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "True when the value is set, even to an empty text."
-msgstr "Benar jika nilai ditetapkan, bahkan menjadi teks kosong."
+msgstr "Benar jika nilai ditetapkan, bahkan jika berupa teks kosong."
 
 #. js-lingui-id: lOfOMM
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
@@ -34064,7 +34064,7 @@ msgstr "Ubah menjadi"
 #. js-lingui-id: rjkNOe
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "Aktifkan untuk ruang kerja yang melaporkan tautan, penggabungan, atau penghapusan yang rusak. Mengembalikan akses tulis peran Admin ke pesan dan acara kalender, tanpa mengizinkannya melihat lebih banyak dari keduanya."
+msgstr "Aktifkan untuk ruang kerja yang melaporkan tautan rusak, penggabungan, atau penghapusan. Mengembalikan akses tulis peran Admin ke pesan dan peristiwa kalender, tanpa membiarkannya melihat lebih banyak dari itu."
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -34074,7 +34074,7 @@ msgstr "Aktifkan notifikasi"
 #. js-lingui-id: 10DZzC
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages."
-msgstr "Ubah tab AI menjadi kotak masuk untuk memilah, menetapkan, menunda, dan mengikuti chat, izinkan alur kerja mengirim pesan dan pertanyaan agen ke kotak masuk anggota, serta tampilkan tab Percakapan pada halaman rekaman."
+msgstr "Ubah tab AI menjadi kotak masuk untuk memilah, menetapkan, menunda, dan mengikuti chat, izinkan alur kerja mengirim pesan dan pertanyaan agen ke kotak masuk anggota, serta tampilkan tab Percakapan pada halaman catatan."
 
 #. js-lingui-id: z95wg9
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
@@ -34121,7 +34121,7 @@ msgstr "Twenty Cloud"
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/ColumnGrid.tsx
 msgid "Twenty fields"
-msgstr "Dua puluh bidang"
+msgstr "Bidang Twenty"
 
 #. js-lingui-id: pNo8xt
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
@@ -34264,7 +34264,7 @@ msgstr "Jenis konten selain teks yang dapat diproses model ini"
 #. js-lingui-id: zUhxh2
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "Types of records in your workspace"
-msgstr "Jenis rekaman di ruang kerja Anda"
+msgstr "Jenis catatan di ruang kerja Anda"
 
 #. js-lingui-id: V9+2pH
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -34429,7 +34429,7 @@ msgstr "satuan"
 #. js-lingui-id: aSwfbR
 #: src/modules/settings/billing/components/SettingsBillingLimitForm.tsx
 msgid "Unit"
-msgstr "Unit"
+msgstr "Satuan"
 
 #. js-lingui-id: phPGy4
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
@@ -34655,7 +34655,7 @@ msgstr "Tidak terdaftar"
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Unlock premium features like SSO, row-level security, and audit logs."
-msgstr "Buka fitur premium seperti SSO, keamanan tingkat baris, dan log audit."
+msgstr "Buka kunci fitur premium seperti SSO, keamanan tingkat baris, dan log audit."
 
 #. js-lingui-id: Te2H8x
 #: src/modules/settings/developers/components/SettingsApiKeysFieldItemTableRow.tsx
@@ -34677,7 +34677,7 @@ msgstr "tidak berurutan"
 #. js-lingui-id: 9dX/SD
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "Unordered list with bullets"
-msgstr "Daftar tidak berurutan dengan butir"
+msgstr "Daftar tidak berurutan dengan tanda butir"
 
 #. js-lingui-id: 7yiFvZ
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -34862,7 +34862,7 @@ msgstr "Kredit yang tidak digunakan dari paket kredit Anda akan dibawa ke period
 #. js-lingui-id: 9Wwdnk
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "Unused credits roll over, up to 2× your plan's credits (max {rolloverCapDisplay})."
-msgstr "Kredit yang tidak digunakan akan di-rollover, hingga 2× kredit paket Anda (maks. {rolloverCapDisplay})."
+msgstr "Kredit yang tidak digunakan akan dibawa ke periode berikutnya, hingga 2× kredit paket Anda (maks. {rolloverCapDisplay})."
 
 #. js-lingui-id: j5CWO4
 #: src/modules/settings/admin-panel/utils/getUpgradeHealthStatusBadge.ts
@@ -35001,7 +35001,7 @@ msgstr "Diperbarui (pada bidang tertentu)"
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Updated {objectLabel}"
-msgstr "Memperbarui {objectLabel}"
+msgstr "{objectLabel} diperbarui"
 
 #. js-lingui-id: RbjBfe
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -35032,35 +35032,35 @@ msgstr "Memperbarui..."
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 #: src/modules/settings/billing/hooks/useCreditUpgradeDialog.tsx
 msgid "Upgrade"
-msgstr "Tingkatkan paket"
+msgstr "Tingkatkan"
 
 #. js-lingui-id: IEtN5Y
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminWorkspacesStatusSummaryCard.tsx
 msgid "Upgrade health"
-msgstr "Kesehatan peningkatan"
+msgstr "Kesehatan peningkatan versi"
 
 #. js-lingui-id: 88ZkNH
 #: src/pages/settings/admin-panel/SettingsAdminWorkspacesStatus.tsx
 msgid "Upgrade health across all workspaces"
-msgstr "Kesehatan peningkatan di seluruh ruang kerja"
+msgstr "Kesehatan peningkatan versi di seluruh ruang kerja"
 
 #. js-lingui-id: +awaFr
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatus.tsx
 msgid "Upgrade health across instance and workspaces"
-msgstr "Kesehatan peningkatan di seluruh instans dan ruang kerja"
+msgstr "Kesehatan peningkatan versi di seluruh instans dan ruang kerja"
 
 #. js-lingui-id: 5UfQvA
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatus.tsx
 msgid "Upgrade Status"
-msgstr "Status Peningkatan"
+msgstr "Status Peningkatan Versi"
 
 #. js-lingui-id: /l59TO
 #: src/pages/settings/admin-panel/SettingsAdminInferredVersion.tsx
 #: src/pages/settings/admin-panel/SettingsAdminInstanceStatus.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspacesStatus.tsx
 msgid "Upgrade status refreshed"
-msgstr "Status peningkatan disegarkan"
+msgstr "Status peningkatan versi disegarkan"
 
 #. js-lingui-id: doMiaH
 #. placeholder {0}: latestAvailableVersion ?? ''
@@ -35880,7 +35880,7 @@ msgstr "Tutorial video"
 #. js-lingui-id: fROFIL
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Vietnamese"
-msgstr "Vietnam"
+msgstr "Bahasa Vietnam"
 
 #. js-lingui-id: jUNY/d
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -35922,12 +35922,12 @@ msgstr "Lihat detail penagihan"
 #. js-lingui-id: SXCuo2
 #: src/modules/ai-chat/components/AiChatApiKeyNotConfiguredMessage.tsx
 msgid "View Docs"
-msgstr "Lihat Dokumen"
+msgstr "Lihat Dokumentasi"
 
 #. js-lingui-id: Mv1YVf
 #: src/modules/error-handler/utils/getToastOptionsFromError.tsx
 msgid "View existing record"
-msgstr "Lihat rekaman yang ada"
+msgstr "Lihat catatan yang ada"
 
 #. js-lingui-id: AdeX9A
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -36043,7 +36043,7 @@ msgstr "Lihat ruang kerja"
 #. js-lingui-id: M/TIv1
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
 msgid "Viewer"
-msgstr "Penonton"
+msgstr "Pelihat"
 
 #. js-lingui-id: 1I6UoR
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -36775,7 +36775,7 @@ msgstr "Apakah model ini mendukung penalaran chain-of-thought"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Which {objectLabelPlural} this record-level permission applies to. Me is the person viewing."
-msgstr "{objectLabelPlural} mana yang menerapkan izin tingkat rekaman ini. Saya adalah orang yang melihat."
+msgstr "Kepada {objectLabelPlural} mana izin tingkat rekaman ini berlaku. \"Me\" adalah orang yang sedang melihat."
 
 #. js-lingui-id: UbN9B0
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
@@ -36856,7 +36856,7 @@ msgstr "Akan menerima email ini"
 #. js-lingui-id: BQiUZ6
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Windows can block {browserLabel} even when Twenty is allowed. Open Notifications, turn on {settingsEntryLabel} and turn off Do not disturb. Then send a test."
-msgstr "Windows dapat memblokir {browserLabel} bahkan saat Twenty diizinkan. Buka Notifikasi, aktifkan {settingsEntryLabel}, lalu nonaktifkan Jangan ganggu. Kemudian kirim uji."
+msgstr "Windows dapat memblokir {browserLabel} bahkan saat Twenty diizinkan. Buka Notifikasi, aktifkan {settingsEntryLabel}, dan matikan Jangan ganggu. Lalu kirim notifikasi uji."
 
 #. js-lingui-id: UcBL9G
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -36995,7 +36995,7 @@ msgstr "Versi alur kerja"
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflows"
-msgstr "Workflows"
+msgstr "Alur kerja"
 
 #. js-lingui-id: H2Xc6F
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -37874,7 +37874,7 @@ msgstr "Status langganan Anda adalah: {statusLabel}"
 #. js-lingui-id: nH1nrf
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Your system can block {browserLabel} even when Twenty is allowed. Allow notifications for {browserLabel} in your system settings, then send a test."
-msgstr "Sistem Anda dapat memblokir {browserLabel} bahkan saat Twenty diizinkan. Izinkan notifikasi untuk {browserLabel} di pengaturan sistem Anda, lalu kirim uji."
+msgstr "Sistem Anda dapat memblokir {browserLabel} bahkan saat Twenty diizinkan. Izinkan notifikasi untuk {browserLabel} di pengaturan sistem Anda, lalu kirim notifikasi pengujian."
 
 #. js-lingui-id: RMyx+h
 #: src/modules/getting-started/utils/getGettingStartedKeepPlanDescription.ts

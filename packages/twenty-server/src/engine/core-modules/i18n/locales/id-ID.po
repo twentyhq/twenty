@@ -22,7 +22,7 @@ msgstr ""
 #. placeholder {0}: flatField.label
 #: src/engine/metadata-modules/index-metadata/services/index-metadata.service.ts
 msgid "\"{0}\" is a one-to-many relation and can't be indexed directly. Index the foreign-key side instead."
-msgstr "\"{0}\" adalah relasi satu-ke-banyak dan tidak dapat diindeks secara langsung. Indeks sisi kunci asing sebagai gantinya."
+msgstr "\"{0}\" adalah relasi satu-ke-banyak dan tidak dapat diindeks secara langsung. Buat indeks pada sisi kunci asing sebagai gantinya."
 
 #. js-lingui-id: bxSgKk
 #. placeholder {0}: flatField.label
@@ -213,7 +213,7 @@ msgstr "Pengiriman email massal ke audiens, dengan statistik pengiriman"
 #. js-lingui-id: o0VLtQ
 #: src/engine/core-modules/cache-lock/exceptions/cache-lock.exception.ts
 msgid "A cache lock error occurred."
-msgstr "Terjadi kesalahan kunci cache."
+msgstr "Terjadi kesalahan penguncian cache."
 
 #. js-lingui-id: BGPUw0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -545,13 +545,13 @@ msgstr "Widget relasi bertingkat harus menggunakan tata letak tabel."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
 msgid "A nested unreadable field cannot be tied to a row level permission rule"
-msgstr "Bidang tidak dapat dibaca bersarang tidak dapat dikaitkan dengan aturan izin tingkat baris"
+msgstr "Bidang bersarang yang tidak dapat dibaca tidak dapat dikaitkan dengan aturan izin tingkat baris"
 
 #. js-lingui-id: +cMY8o
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-unreadable-nested-source.util.ts
 msgid "A nested unreadable field cannot use itself as its source"
-msgstr "Bidang tidak dapat dibaca bersarang tidak dapat menggunakan dirinya sendiri sebagai sumbernya"
+msgstr "Bidang bersarang yang tidak dapat dibaca tidak dapat menggunakan dirinya sendiri sebagai sumbernya"
 
 #. js-lingui-id: ChJFls
 #: src/modules/calendar/calendar-event-import-manager/drivers/exceptions/calendar-event-import-driver.exception.ts
