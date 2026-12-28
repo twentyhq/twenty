@@ -82,34 +82,27 @@ describe('validateFlatTriggerTargetSettings', () => {
     ).toHaveLength(1);
   });
 
-  it('should accept a workflow trigger naming the version it was read from', () => {
+  it('should accept a workflow trigger without target settings', () => {
     expect(
       validateFlatTriggerTargetSettings({
         flatTrigger: {
           agentUniversalIdentifier: null,
           workflowUniversalIdentifier: 'workflow',
-          targetSettings: {
-            workflowVersionUniversalIdentifier:
-              '11111111-1111-4111-8111-111111111111',
-          },
+          targetSettings: null,
         },
       }),
     ).toEqual([]);
   });
 
-  it.each([null, {}, { workflowVersionUniversalIdentifier: 'not-a-uuid' }])(
-    'should reject a workflow trigger with target settings %j',
-    (targetSettings) => {
-      expect(
-        validateFlatTriggerTargetSettings({
-          flatTrigger: {
-            agentUniversalIdentifier: null,
-            workflowUniversalIdentifier: 'workflow',
-            // @ts-expect-error what a stored row may hold
-            targetSettings,
-          },
-        }),
-      ).toHaveLength(1);
-    },
-  );
+  it('should reject a workflow trigger with target settings', () => {
+    expect(
+      validateFlatTriggerTargetSettings({
+        flatTrigger: {
+          agentUniversalIdentifier: null,
+          workflowUniversalIdentifier: 'workflow',
+          targetSettings: { instructions: 'Enrich the new company' },
+        },
+      }),
+    ).toHaveLength(1);
+  });
 });

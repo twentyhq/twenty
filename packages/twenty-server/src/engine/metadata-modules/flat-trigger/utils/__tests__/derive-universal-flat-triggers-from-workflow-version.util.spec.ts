@@ -17,7 +17,6 @@ import { deriveUniversalFlatTriggersFromWorkflowVersion } from 'src/engine/metad
 import { type UniversalFlatWorkflowVersion } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-workflow-version.type';
 
 const WORKFLOW = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const WORKFLOW_VERSION = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const CONNECTED_ACCOUNT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const CREATED_AT = '2026-01-01T00:00:00.000Z';
 
@@ -51,7 +50,6 @@ const derive = ({
       applicationUniversalIdentifier: APPLICATION,
     },
     universalFlatWorkflowVersion: {
-      universalIdentifier: WORKFLOW_VERSION,
       applicationUniversalIdentifier: APPLICATION,
       status: WorkflowVersionStatus.ACTIVE,
       triggers: toStoredTriggers(trigger),
@@ -104,9 +102,7 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
           logicFunctionUniversalIdentifier: null,
           agentUniversalIdentifier: null,
           workflowUniversalIdentifier: WORKFLOW,
-          targetSettings: {
-            workflowVersionUniversalIdentifier: WORKFLOW_VERSION,
-          },
+          targetSettings: null,
           createdAt: CREATED_AT,
           updatedAt: CREATED_AT,
         },

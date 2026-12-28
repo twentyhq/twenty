@@ -439,7 +439,6 @@ export type {
   TriggerSettings,
   UniversalTriggerSettings,
   AgentTriggerTargetSettings,
-  WorkflowTriggerTargetSettings,
   TriggerTargetSettingsByTarget,
   TriggerTargetSettings,
 } from './triggerType';

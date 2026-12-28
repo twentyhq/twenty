@@ -4,7 +4,7 @@ import {
   AGENT_TRIGGER_CONVERSATION_SCOPES,
   AGENT_TRIGGER_LIMITS,
 } from 'twenty-shared/application';
-import { isDefined, isPlainObject, isValidUuid } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigger.exception';
 import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
@@ -69,26 +69,6 @@ const validateAgentTargetSettings = (
   return errors;
 };
 
-const validateWorkflowTargetSettings = (
-  targetSettings: unknown,
-): TriggerTargetSettingsValidationError[] => {
-  if (
-    isPlainObject(targetSettings) &&
-    isString(targetSettings.workflowVersionUniversalIdentifier) &&
-    isValidUuid(targetSettings.workflowVersionUniversalIdentifier)
-  ) {
-    return [];
-  }
-
-  return [
-    {
-      code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-      message: t`A trigger that starts a workflow needs the version it was read from`,
-      userFriendlyMessage: msg`A trigger that starts a workflow needs the version it was read from`,
-    },
-  ];
-};
-
 export const validateFlatTriggerTargetSettings = ({
   flatTrigger: {
     agentUniversalIdentifier,
@@ -107,12 +87,18 @@ export const validateFlatTriggerTargetSettings = ({
     return validateAgentTargetSettings(targetSettings);
   }
 
-  if (isDefined(workflowUniversalIdentifier)) {
-    return validateWorkflowTargetSettings(targetSettings);
-  }
-
   if (!isDefined(targetSettings)) {
     return [];
+  }
+
+  if (isDefined(workflowUniversalIdentifier)) {
+    return [
+      {
+        code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+        message: t`A trigger that starts a workflow takes no target settings`,
+        userFriendlyMessage: msg`A trigger that starts a workflow takes no target settings`,
+      },
+    ];
   }
 
   return [
