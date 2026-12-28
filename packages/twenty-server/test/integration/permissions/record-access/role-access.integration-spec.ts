@@ -13,7 +13,7 @@ import { type RecordAccessService } from 'src/engine/permissions/internal/record
 import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 
 const REACHES_EVERY_OPERATION: PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: true,
     canUpdate: true,
     canSoftDelete: true,
@@ -24,7 +24,7 @@ const REACHES_EVERY_OPERATION: PermissionTestExpectedAnswers = {
 };
 
 const REACHES_NOTHING: PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: false,
     canUpdate: false,
     canSoftDelete: false,
@@ -35,7 +35,7 @@ const REACHES_NOTHING: PermissionTestExpectedAnswers = {
 };
 
 const REACHES_READ_AND_UPDATE: PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: true,
     canUpdate: true,
     canSoftDelete: false,
