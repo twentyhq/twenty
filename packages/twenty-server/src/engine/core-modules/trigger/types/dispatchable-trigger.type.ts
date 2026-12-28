@@ -12,7 +12,7 @@ type DispatchableTriggerBase<TTarget extends TriggerTarget> = {
   target: TTarget;
 };
 
-// TODO: workflows keep their step filter until it is converted to a condition tree
+// TODO(@FelixMalfait): workflows keep their step filter until it is converted to a condition tree
 type WorkflowStepFilter = { filter?: TriggerFilterSettings };
 
 // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. A trigger read from a legacy store keeps the settings stored there

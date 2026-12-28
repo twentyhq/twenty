@@ -19,7 +19,6 @@ export const isLogicFunctionAndAgentTriggersReconcileRecorded = () =>
     workspaceId: null,
   });
 
-// Runs and records the reconcile as the upgrade does, or drops its record as if the upgrade had not run yet
 export const setLogicFunctionAndAgentTriggersReconcileRecorded = async (
   isRecorded: boolean,
 ) => {
