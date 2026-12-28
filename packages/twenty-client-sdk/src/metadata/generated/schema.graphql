@@ -421,6 +421,7 @@ enum AllMetadataName {
   settingsMenuItem
   skill
   timelineActivityType
+  trigger
   validationRule
   view
   viewField
