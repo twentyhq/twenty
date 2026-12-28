@@ -205,39 +205,6 @@ export class ApplicationSyncService {
     }
   }
 
-  private async assertApplicationIsNotRequiredByOtherApplicationsOrThrow({
-    workspaceId,
-    application,
-  }: {
-    workspaceId: string;
-    application: ApplicationEntity;
-  }): Promise<void> {
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatApplicationMaps',
-      ]);
-
-    const dependentApplicationNames = Object.values(flatApplicationMaps.byId)
-      .filter(isDefined)
-      .filter(
-        (flatApplication) =>
-          !isDefined(flatApplication.deletedAt) &&
-          flatApplication.id !== application.id &&
-          (flatApplication.requiredApplications ?? []).some(
-            ({ universalIdentifier }) =>
-              universalIdentifier === application.universalIdentifier,
-          ),
-      )
-      .map(({ name }) => `"${name}"`);
-
-    if (dependentApplicationNames.length > 0) {
-      throw new ApplicationException(
-        `Application "${application.name}" is required by ${dependentApplicationNames.join(', ')}`,
-        ApplicationExceptionCode.APPLICATION_REQUIRED_BY_OTHER_APPLICATIONS,
-      );
-    }
-  }
-
   private async resolveDryRunOwnerFlatApplication({
     workspaceId,
     manifest,
@@ -286,11 +253,6 @@ export class ApplicationSyncService {
       billing: manifest.application.billing ?? {},
       acceptedBillingPrices: null,
       acceptedBillingOperationAmounts: null,
-      requiredApplications: toRequiredApplicationsOrThrow({
-        requiredApplications: manifest.application.requiredApplications,
-        applicationUniversalIdentifier:
-          manifest.application.universalIdentifier,
-      }),
       grantedCapabilities: toApplicationCapabilities(
         manifest.application.requestedCapabilities,
       ),
@@ -412,11 +374,6 @@ export class ApplicationSyncService {
         packageJsonChecksum: storedFilesChecksums.packageJsonChecksum,
         yarnLockChecksum: storedFilesChecksums.yarnLockChecksum,
         billing: manifest.application.billing ?? {},
-        requiredApplications: toRequiredApplicationsOrThrow({
-          requiredApplications: manifest.application.requiredApplications,
-          applicationUniversalIdentifier:
-            manifest.application.universalIdentifier,
-        }),
         grantedCapabilities: resolveSyncedApplicationCapabilities({
           sourceType: application.sourceType,
           grantedCapabilities: application.grantedCapabilities,
@@ -481,11 +438,6 @@ export class ApplicationSyncService {
         ApplicationExceptionCode.FORBIDDEN,
       );
     }
-
-    await this.assertApplicationIsNotRequiredByOtherApplicationsOrThrow({
-      workspaceId,
-      application,
-    });
 
     return await this.runUninstall({
       application,

@@ -22,7 +22,6 @@ import {
   ViewSortDirection,
   ViewType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 
 import { WORKSPACE_CUSTOM_APPLICATION_NAME } from 'src/engine/core-modules/application/constants/workspace-custom-application.constant';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
@@ -48,31 +47,20 @@ const dependencyPersonField: FieldManifest = {
   objectUniversalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person,
 };
 
-const withDisplayName = (
-  manifest: Manifest,
-  displayName: string,
-): Manifest => ({
-  ...manifest,
-  application: { ...manifest.application, displayName },
+const dependencyManifest = buildBaseManifest({
+  appId: DEPENDENCY_APP_ID,
+  roleId: DEPENDENCY_ROLE_ID,
+  overrides: {
+    roles: [
+      {
+        universalIdentifier: DEPENDENCY_ROLE_ID,
+        label: 'Cross App Dependency Role',
+        description: 'Role owned by the dependency application',
+      },
+    ],
+    fields: [dependencyPersonField],
+  },
 });
-
-const dependencyManifest = withDisplayName(
-  buildBaseManifest({
-    appId: DEPENDENCY_APP_ID,
-    roleId: DEPENDENCY_ROLE_ID,
-    overrides: {
-      roles: [
-        {
-          universalIdentifier: DEPENDENCY_ROLE_ID,
-          label: 'Cross App Dependency Role',
-          description: 'Role owned by the dependency application',
-        },
-      ],
-      fields: [dependencyPersonField],
-    },
-  }),
-  'Cross App Dependency',
-);
 
 const consumerView: ViewManifest = {
   universalIdentifier: CONSUMER_VIEW_ID,
@@ -98,23 +86,20 @@ const consumerView: ViewManifest = {
   ],
 };
 
-const consumerManifest = withDisplayName(
-  buildBaseManifest({
-    appId: CONSUMER_APP_ID,
-    roleId: CONSUMER_ROLE_ID,
-    overrides: {
-      roles: [
-        {
-          universalIdentifier: CONSUMER_ROLE_ID,
-          label: 'Cross App Consumer Role',
-          description: 'Role owned by the consumer application',
-        },
-      ],
-      views: [consumerView],
-    },
-  }),
-  'Cross App Consumer',
-);
+const consumerManifest: Manifest = buildBaseManifest({
+  appId: CONSUMER_APP_ID,
+  roleId: CONSUMER_ROLE_ID,
+  overrides: {
+    roles: [
+      {
+        universalIdentifier: CONSUMER_ROLE_ID,
+        label: 'Cross App Consumer Role',
+        description: 'Role owned by the consumer application',
+      },
+    ],
+    views: [consumerView],
+  },
+});
 
 const findCustomApplicationUniversalIdentifier = async () => {
   const { data } = await findManyApplications({ expectToFail: false });
@@ -165,7 +150,7 @@ const exportManifest = async (universalIdentifier: string) => {
   return data.exportApplication;
 };
 
-describe('Application export - undeclared field references to another application', () => {
+describe('Application export - field references to another application', () => {
   let customApplicationViewId: string | undefined;
 
   beforeAll(async () => {
@@ -197,7 +182,7 @@ describe('Application export - undeclared field references to another applicatio
   }, 120000);
 
   afterAll(async () => {
-    if (isDefined(customApplicationViewId)) {
+    if (customApplicationViewId !== undefined) {
       await destroyOneView({
         expectToFail: false,
         viewId: customApplicationViewId,
@@ -212,7 +197,7 @@ describe('Application export - undeclared field references to another applicatio
     });
   });
 
-  it('exports the view field and sort targeting the other application field and derives that application as required', async () => {
+  it('exports the view field and sort targeting the other application field, without declaring that application', async () => {
     const exported = await exportManifest(CONSUMER_APP_ID);
 
     const exportedView = exported.manifest.views.find(
@@ -250,9 +235,9 @@ describe('Application export - undeclared field references to another applicatio
         ({ universalIdentifier }) => universalIdentifier,
       ),
     ).not.toContain(DEPENDENCY_FIELD_ID);
-    expect(exported.manifest.application.requiredApplications).toEqual([
-      { universalIdentifier: DEPENDENCY_APP_ID, versionRange: '^1.0.0' },
-    ]);
+    expect(JSON.stringify(exported.manifest.application)).not.toContain(
+      DEPENDENCY_APP_ID,
+    );
   }, 60000);
 
   it('round-trips the export through an additive dry-run sync without any action', async () => {
@@ -326,7 +311,7 @@ describe('Application export - undeclared field references to another applicatio
     expect(dryRun.data.syncApplication.actions).toEqual([]);
   }, 60000);
 
-  it('removes the view fields and sorts of other applications when an application nobody declared as required is uninstalled', async () => {
+  it('removes the view fields and sorts of other applications when the referenced application is uninstalled', async () => {
     const { errors } = await uninstallApplication({
       universalIdentifier: DEPENDENCY_APP_ID,
       expectToFail: false,
@@ -363,7 +348,7 @@ describe('Application export - undeclared field references to another applicatio
     );
   }, 60000);
 
-  it('fails with a generic error to sync an undeclared reference to a field of an application that is not installed', async () => {
+  it('fails to sync a manifest that references a field of an application that is not installed', async () => {
     const { errors } = await syncApplication({
       manifest: consumerManifest,
       expectToFail: true,

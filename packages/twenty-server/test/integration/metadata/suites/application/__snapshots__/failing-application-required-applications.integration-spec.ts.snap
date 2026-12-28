@@ -191,15 +191,3 @@ exports[`Required applications should fail to sync a manifest requiring the same
   "name": "UserInputError",
 }
 `;
-
-exports[`Required applications should fail to uninstall an application that another installed application requires 1`] = `
-{
-  "extensions": {
-    "code": "BAD_USER_INPUT",
-    "subCode": "APPLICATION_REQUIRED_BY_OTHER_APPLICATIONS",
-    "userFriendlyMessage": "Other installed applications require this application. Uninstall them first.",
-  },
-  "message": "Application "Required Applications Dependency" is required by "Required Applications Consumer"",
-  "name": "UserInputError",
-}
-`;

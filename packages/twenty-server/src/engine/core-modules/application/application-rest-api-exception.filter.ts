@@ -41,7 +41,6 @@ const applicationExceptionCodeToHttpStatus = (
     case ApplicationExceptionCode.STANDARD_APPLICATION_NOT_EXPORTABLE:
     case ApplicationExceptionCode.APPLICATION_CHARGE_DECLINED:
     case ApplicationExceptionCode.REQUIRED_APPLICATION_NOT_SATISFIED:
-    case ApplicationExceptionCode.APPLICATION_REQUIRED_BY_OTHER_APPLICATIONS:
       return 400;
     case ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED:
     case ApplicationExceptionCode.POST_INSTALL_ERROR:

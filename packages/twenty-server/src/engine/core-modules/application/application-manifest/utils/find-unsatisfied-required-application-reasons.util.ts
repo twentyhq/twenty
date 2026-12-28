@@ -25,15 +25,15 @@ export const findUnsatisfiedRequiredApplicationReasons = ({
       ];
     }
 
-    const isSatisfied = isDefined(installedFlatApplication.version)
-      ? semver.satisfies(installedFlatApplication.version, versionRange, {
-          includePrerelease: true,
-        })
-      : semver.validRange(versionRange) === '*';
+    const { name, version } = installedFlatApplication;
+    const isSatisfied =
+      isDefined(version) && isDefined(semver.valid(version))
+        ? semver.satisfies(version, versionRange, { includePrerelease: true })
+        : semver.validRange(versionRange) === '*';
 
     return isSatisfied
       ? []
       : [
-          `application "${installedFlatApplication.name}" (${universalIdentifier}) is installed at version ${installedFlatApplication.version ?? 'unknown'}, which does not satisfy ${versionRange}`,
+          `application "${name}" (${universalIdentifier}) is installed at version ${version ?? 'unknown'}, which does not satisfy ${versionRange}`,
         ];
   });

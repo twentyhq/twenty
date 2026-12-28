@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`Application export - undeclared field references to another application fails with a generic error to sync an undeclared reference to a field of an application that is not installed 1`] = `
+exports[`Application export - field references to another application fails to sync a manifest that references a field of an application that is not installed 1`] = `
 {
   "extensions": {
     "code": "METADATA_VALIDATION_FAILED",

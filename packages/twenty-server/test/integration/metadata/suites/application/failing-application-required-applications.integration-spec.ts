@@ -1,16 +1,12 @@
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { buildManifestWithRequiredApplications } from 'test/integration/metadata/suites/application/utils/build-manifest-with-required-applications.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
-import { findStoredApplicationRequiredApplications } from 'test/integration/metadata/suites/application/utils/find-stored-application-required-applications.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
-import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
-
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const DEPENDENCY_APP_ID = 'e7b1c2d3-0001-4000-a000-000000000001';
 const DEPENDENCY_ROLE_ID = 'e7b1c2d3-0002-4000-a000-000000000002';
@@ -18,10 +14,6 @@ const CONSUMER_APP_ID = 'e7b1c2d3-0003-4000-a000-000000000003';
 const CONSUMER_ROLE_ID = 'e7b1c2d3-0004-4000-a000-000000000004';
 const VERSIONLESS_APP_ID = 'e7b1c2d3-0005-4000-a000-000000000005';
 const NOT_INSTALLED_APP_ID = 'e7b1c2d3-0006-4000-a000-000000000006';
-
-const BASELINE_REQUIRED_APPLICATIONS = [
-  { universalIdentifier: DEPENDENCY_APP_ID, versionRange: '^1.0.0' },
-];
 
 const testCases: EachTestingContext<{ requiredApplications: unknown }>[] = [
   {
@@ -179,24 +171,9 @@ const setupApplications = async () => {
 };
 
 describe('Required applications should fail', () => {
-  beforeAll(async () => {
-    await setupApplications();
-    await syncApplication({
-      manifest: buildConsumerManifest(BASELINE_REQUIRED_APPLICATIONS),
-      expectToFail: false,
-    });
-  }, 120000);
+  beforeAll(setupApplications, 120000);
 
   afterAll(cleanupApplications, 60000);
-
-  afterEach(async () => {
-    expect(
-      await findStoredApplicationRequiredApplications({
-        applicationUniversalIdentifier: CONSUMER_APP_ID,
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-      }),
-    ).toEqual(BASELINE_REQUIRED_APPLICATIONS);
-  });
 
   it.each(eachTestingContextFilter(testCases))(
     'to sync a manifest requiring $title',
@@ -217,15 +194,6 @@ describe('Required applications should fail', () => {
         { universalIdentifier: NOT_INSTALLED_APP_ID, versionRange: '*' },
       ]),
       dryRun: true,
-      expectToFail: true,
-    });
-
-    expectOneNotInternalServerErrorSnapshot({ errors });
-  }, 60000);
-
-  it('to uninstall an application that another installed application requires', async () => {
-    const { errors } = await uninstallApplication({
-      universalIdentifier: DEPENDENCY_APP_ID,
       expectToFail: true,
     });
 

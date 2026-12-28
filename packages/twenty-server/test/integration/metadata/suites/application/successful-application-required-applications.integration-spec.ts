@@ -1,17 +1,18 @@
 import { buildManifestWithRequiredApplications } from 'test/integration/metadata/suites/application/utils/build-manifest-with-required-applications.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { findExportedRequiredApplications } from 'test/integration/metadata/suites/application/utils/find-exported-required-applications.util';
-import { findStoredApplicationRequiredApplications } from 'test/integration/metadata/suites/application/utils/find-stored-application-required-applications.util';
+import { findWorkspaceCustomApplicationUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-workspace-custom-application-universal-identifier.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
-import { type RequiredApplicationManifest } from 'twenty-shared/application';
+import {
+  type RequiredApplicationManifest,
+  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/application';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
-
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const DEPENDENCY_APP_ID = 'e7b1c2d4-0001-4000-a000-000000000001';
 const DEPENDENCY_ROLE_ID = 'e7b1c2d4-0002-4000-a000-000000000002';
@@ -21,7 +22,6 @@ const VERSIONLESS_APP_ID = 'e7b1c2d4-0005-4000-a000-000000000005';
 
 type TestContext = {
   requiredApplications: RequiredApplicationManifest[] | undefined;
-  expectedRequiredApplications: RequiredApplicationManifest[] | undefined;
 };
 
 const testCases: EachTestingContext<TestContext>[] = [
@@ -31,22 +31,12 @@ const testCases: EachTestingContext<TestContext>[] = [
       requiredApplications: [
         { universalIdentifier: DEPENDENCY_APP_ID, versionRange: '^1.0.0' },
       ],
-      expectedRequiredApplications: [
-        { universalIdentifier: DEPENDENCY_APP_ID, versionRange: '^1.0.0' },
-      ],
     },
   },
   {
     title: 'several applications, one of them without a version',
     context: {
       requiredApplications: [
-        {
-          universalIdentifier: DEPENDENCY_APP_ID,
-          versionRange: '>=1.0.0 <2.0.0',
-        },
-        { universalIdentifier: VERSIONLESS_APP_ID, versionRange: '*' },
-      ],
-      expectedRequiredApplications: [
         {
           universalIdentifier: DEPENDENCY_APP_ID,
           versionRange: '>=1.0.0 <2.0.0',
@@ -64,25 +54,10 @@ const testCases: EachTestingContext<TestContext>[] = [
           versionRange: '*',
         },
       ],
-      expectedRequiredApplications: [
-        { universalIdentifier: DEPENDENCY_APP_ID, versionRange: '*' },
-      ],
     },
   },
-  {
-    title: 'an empty list',
-    context: {
-      requiredApplications: [],
-      expectedRequiredApplications: undefined,
-    },
-  },
-  {
-    title: 'no list',
-    context: {
-      requiredApplications: undefined,
-      expectedRequiredApplications: undefined,
-    },
-  },
+  { title: 'an empty list', context: { requiredApplications: [] } },
+  { title: 'no list', context: { requiredApplications: undefined } },
 ];
 
 const cleanupApplications = async () => {
@@ -138,67 +113,64 @@ describe('Required applications should succeed', () => {
   afterAll(cleanupApplications, 60000);
 
   it.each(eachTestingContextFilter(testCases))(
-    'to sync and export a manifest requiring $title',
+    'to plan and sync a manifest requiring $title',
     async ({ context }) => {
-      // Lets the cases declaring nothing prove that they clear a previous list
-      await syncApplication({
-        manifest: buildConsumerManifest([
-          { universalIdentifier: DEPENDENCY_APP_ID, versionRange: '1.0.0' },
-        ]),
-        expectToFail: false,
-      });
+      for (const dryRun of [true, false]) {
+        const { errors } = await syncApplication({
+          manifest: buildConsumerManifest(context.requiredApplications),
+          dryRun,
+          expectToFail: false,
+        });
 
-      const { errors } = await syncApplication({
-        manifest: buildConsumerManifest(context.requiredApplications),
-        expectToFail: false,
-      });
-
-      expect(errors).toBeUndefined();
-      expect(await findExportedRequiredApplications(CONSUMER_APP_ID)).toEqual(
-        context.expectedRequiredApplications,
-      );
+        expect(errors).toBeUndefined();
+      }
     },
     60000,
   );
 
-  it('to plan a satisfied requirement without storing it', async () => {
-    await syncApplication({
-      manifest: buildConsumerManifest(),
-      expectToFail: false,
-    });
-
-    const { errors } = await syncApplication({
-      manifest: buildConsumerManifest([
-        { universalIdentifier: DEPENDENCY_APP_ID, versionRange: '^1.0.0' },
-      ]),
-      dryRun: true,
-      expectToFail: false,
-    });
-
-    expect(errors).toBeUndefined();
+  it('to leave the list out of the export of another application', async () => {
     expect(
-      await findStoredApplicationRequiredApplications({
-        applicationUniversalIdentifier: CONSUMER_APP_ID,
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-      }),
-    ).toEqual([]);
+      await findExportedRequiredApplications(CONSUMER_APP_ID),
+    ).toBeUndefined();
   }, 60000);
 
-  it('to uninstall a required application once the application requiring it is uninstalled', async () => {
-    await syncApplication({
-      manifest: buildConsumerManifest([
+  it('to export the installed applications as required by the workspace custom application', async () => {
+    const customApplicationUniversalIdentifier =
+      await findWorkspaceCustomApplicationUniversalIdentifier();
+
+    const requiredApplications = await findExportedRequiredApplications(
+      customApplicationUniversalIdentifier,
+    );
+
+    expect(requiredApplications).toEqual(
+      expect.arrayContaining([
         { universalIdentifier: DEPENDENCY_APP_ID, versionRange: '^1.0.0' },
+        { universalIdentifier: VERSIONLESS_APP_ID, versionRange: '*' },
       ]),
+    );
+
+    const requiredUniversalIdentifiers = requiredApplications?.map(
+      ({ universalIdentifier }) => universalIdentifier,
+    );
+
+    expect(requiredUniversalIdentifiers).not.toContain(
+      customApplicationUniversalIdentifier,
+    );
+    expect(requiredUniversalIdentifiers).not.toContain(
+      TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+    );
+
+    await uninstallApplication({
+      universalIdentifier: DEPENDENCY_APP_ID,
       expectToFail: false,
     });
 
-    for (const universalIdentifier of [CONSUMER_APP_ID, DEPENDENCY_APP_ID]) {
-      const { errors } = await uninstallApplication({
-        universalIdentifier,
-        expectToFail: false,
-      });
-
-      expect(errors).toBeUndefined();
-    }
+    expect(
+      (
+        await findExportedRequiredApplications(
+          customApplicationUniversalIdentifier,
+        )
+      )?.map(({ universalIdentifier }) => universalIdentifier),
+    ).not.toContain(DEPENDENCY_APP_ID);
   }, 60000);
 });
