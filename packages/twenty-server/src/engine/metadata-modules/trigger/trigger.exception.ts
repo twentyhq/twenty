@@ -30,11 +30,15 @@ const getTriggerExceptionUserFriendlyMessage = (code: TriggerExceptionCode) => {
 };
 
 export class TriggerException extends CustomException<TriggerExceptionCode> {
-  constructor(
-    message: string,
-    code: TriggerExceptionCode,
-    { userFriendlyMessage }: { userFriendlyMessage?: MessageDescriptor } = {},
-  ) {
+  constructor({
+    message,
+    code,
+    userFriendlyMessage,
+  }: {
+    message: string;
+    code: TriggerExceptionCode;
+    userFriendlyMessage?: MessageDescriptor;
+  }) {
     super(message, code, {
       userFriendlyMessage:
         userFriendlyMessage ?? getTriggerExceptionUserFriendlyMessage(code),

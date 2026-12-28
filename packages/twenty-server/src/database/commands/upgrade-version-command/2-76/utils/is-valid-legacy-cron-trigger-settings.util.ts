@@ -3,7 +3,6 @@ import { CronExpressionParser } from 'cron-parser';
 import { isValidCronTriggerSpreadMs } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 
-// What the trigger validator accepts as cron settings, frozen here
 export const isValidLegacyCronTriggerSettings = ({
   pattern,
   spreadMs,

@@ -1,4 +1,4 @@
-import { isBoolean, isNumber, isString } from '@sniptt/guards';
+import { isBoolean, isNull, isNumber, isString } from '@sniptt/guards';
 import { type Temporal } from 'temporal-polyfill';
 
 import { EXPRESSION_NOW_VARIABLE_NAME } from '@/constants/ExpressionNowVariableName';
@@ -14,14 +14,12 @@ import { parseToInstantOrThrow } from '@/utils/date/parseToInstantOrThrow';
 import { dateRangeFilterValueSchema } from '@/utils/filter/utils/validation-schemas/dateRangeFilterValueSchema';
 import { parseJson } from '@/utils/parseJson';
 import { safeParseRelativeDateFilterJsonStringified } from '@/utils/safeParseRelativeDateFilterJsonStringified';
-import {
-  toComparisonNode,
-  toFunctionCallNode,
-  toGroupNode,
-  toInListNode,
-  toLiteralNode,
-  toNegatedNode,
-} from '@/workflow/step-filter-expression/internal/stepFilterExpressionNodes';
+import { toComparisonNode } from '@/workflow/step-filter-expression/internal/toComparisonNode';
+import { toFunctionCallNode } from '@/workflow/step-filter-expression/internal/toFunctionCallNode';
+import { toGroupNode } from '@/workflow/step-filter-expression/internal/toGroupNode';
+import { toInListNode } from '@/workflow/step-filter-expression/internal/toInListNode';
+import { toLiteralNode } from '@/workflow/step-filter-expression/internal/toLiteralNode';
+import { toNegatedNode } from '@/workflow/step-filter-expression/internal/toNegatedNode';
 import { type StepFilterOperand } from '@/workflow/step-filter-expression/internal/StepFilterOperand';
 import { type StepFilterValue } from '@/workflow/step-filter-expression/internal/StepFilterValue';
 import { throwStepFilterConversionError } from '@/workflow/step-filter-expression/internal/throwStepFilterConversionError';
@@ -53,7 +51,6 @@ const COMPARISON_OPERATOR_BY_OPERAND: Partial<
   [ViewFilterOperand.IS_AFTER]: 'GREATER_THAN',
 };
 
-// Lists and composite values, which two reads never share and an equality cannot compare
 const FIELD_TYPES_WITHOUT_EQUALITY: FieldMetadataType[] = [
   FieldMetadataType.MULTI_SELECT,
   FieldMetadataType.ARRAY,
@@ -64,20 +61,41 @@ const FIELD_TYPES_WITHOUT_EQUALITY: FieldMetadataType[] = [
 
 const NEVER = toLiteralNode(false);
 
-const throwUnsupportedOperand = ({ type, operand }: StepFilterCondition) =>
-  throwStepFilterConversionError(
-    'UNSUPPORTED_OPERAND',
-    `"${operand}" is not a comparison a "${type}" filter can make`,
-  );
+const throwUnsupportedOperand = ({
+  type,
+  operand,
+}: Pick<StepFilterCondition, 'type' | 'operand'>) =>
+  throwStepFilterConversionError({
+    reason: 'UNSUPPORTED_OPERAND',
+    message: `"${operand}" is not a comparison a "${type}" filter can make`,
+  });
 
 const throwUnsupportedValue = (message: string) =>
-  throwStepFilterConversionError('UNSUPPORTED_VALUE', message);
+  throwStepFilterConversionError({ reason: 'UNSUPPORTED_VALUE', message });
 
-const isEmptyNode = (node: ExpressionNode) =>
-  toFunctionCallNode('isEmpty', node);
+const toEmptinessNode = (node: ExpressionNode) =>
+  toFunctionCallNode({ functionName: 'isEmpty', functionArguments: [node] });
 
-const isDefinedNode = (node: ExpressionNode) =>
-  toFunctionCallNode('isDefined', node);
+const toDefinedValueNode = (node: ExpressionNode) =>
+  toFunctionCallNode({ functionName: 'isDefined', functionArguments: [node] });
+
+const toIncludesNode = ({
+  container,
+  item,
+}: {
+  container: ExpressionNode;
+  item: ExpressionNode;
+}) =>
+  toFunctionCallNode({
+    functionName: 'includes',
+    functionArguments: [container, item],
+  });
+
+const toAllOfNode = (children: ExpressionNode[]) =>
+  toGroupNode({ logicalOperator: 'AND', children });
+
+const toAnyOfNode = (children: ExpressionNode[]) =>
+  toGroupNode({ logicalOperator: 'OR', children });
 
 const toDefinednessNode = ({ node, definednessNode }: StepFilterOperand) =>
   definednessNode ?? node;
@@ -89,14 +107,27 @@ const toValueNode = (value: StepFilterValue): ExpressionNode => {
 
   const { node, fieldType } = value.operand;
 
-  return isDefined(fieldType) &&
+  if (
+    isDefined(fieldType) &&
     FIELD_TYPES_WITHOUT_EQUALITY.includes(fieldType)
-    ? throwUnsupportedValue('A list or a composite value cannot be compared to')
-    : node;
+  ) {
+    return throwUnsupportedValue(
+      'A list or a composite value cannot be compared to',
+    );
+  }
+
+  return node;
 };
 
-const toEqualityNode = ({ left, value }: StepFilterCondition) =>
-  toComparisonNode(left.node, 'EQUAL', toValueNode(value));
+const toEqualityNode = ({
+  left,
+  value,
+}: Pick<StepFilterCondition, 'left' | 'value'>) =>
+  toComparisonNode({
+    left: left.node,
+    operator: 'EQUAL',
+    right: toValueNode(value),
+  });
 
 const parseList = (text: string): unknown[] | undefined => {
   const items = parseJson<unknown>(text);
@@ -111,9 +142,11 @@ const parseTextList = (text: string): string[] | undefined => {
     return undefined;
   }
 
-  return items.every(isString)
-    ? items
-    : throwUnsupportedValue('A list of values that are not texts');
+  if (!items.every(isString)) {
+    return throwUnsupportedValue('A list of values that are not texts');
+  }
+
+  return items;
 };
 
 const toNumberNode = (value: StepFilterValue): ExpressionNode | undefined => {
@@ -127,9 +160,11 @@ const toNumberNode = (value: StepFilterValue): ExpressionNode | undefined => {
     return undefined;
   }
 
-  return Number.isFinite(number)
-    ? toLiteralNode(number)
-    : throwUnsupportedValue('An infinite number');
+  if (!Number.isFinite(number)) {
+    return throwUnsupportedValue('An infinite number');
+  }
+
+  return toLiteralNode(number);
 };
 
 const buildNumberCondition = (condition: StepFilterCondition) => {
@@ -138,7 +173,7 @@ const buildNumberCondition = (condition: StepFilterCondition) => {
   const comparisonOperator = COMPARISON_OPERATOR_BY_OPERAND[operand];
 
   if (operand === ViewFilterOperand.IS_EMPTY) {
-    return isEmptyNode(left.node);
+    return toEmptinessNode(left.node);
   }
 
   if (
@@ -157,31 +192,37 @@ const buildNumberCondition = (condition: StepFilterCondition) => {
   }
 
   if (isDefined(comparisonOperator)) {
-    const comparisonNode = toComparisonNode(
-      left.node,
-      comparisonOperator,
-      numberNode,
-    );
+    const comparisonNode = toComparisonNode({
+      left: left.node,
+      operator: comparisonOperator,
+      right: numberNode,
+    });
 
     // An ordering already fails on nothing, and reads a text as its number, but takes an empty text for zero
     return isNumber
       ? comparisonNode
-      : toGroupNode('AND', [
-          toNegatedNode(isEmptyNode(left.node)),
+      : toAllOfNode([
+          toNegatedNode(toEmptinessNode(left.node)),
           comparisonNode,
         ]);
   }
 
-  return isNumber
-    ? toComparisonNode(left.node, 'EQUAL', numberNode)
-    : toGroupNode('AND', [
-        toNegatedNode(isEmptyNode(left.node)),
-        toComparisonNode(
-          { type: 'UNARY', operator: 'PLUS', operand: left.node },
-          'EQUAL',
-          numberNode,
-        ),
-      ]);
+  if (isNumber) {
+    return toComparisonNode({
+      left: left.node,
+      operator: 'EQUAL',
+      right: numberNode,
+    });
+  }
+
+  return toAllOfNode([
+    toNegatedNode(toEmptinessNode(left.node)),
+    toComparisonNode({
+      left: { type: 'UNARY', operator: 'PLUS', operand: left.node },
+      operator: 'EQUAL',
+      right: numberNode,
+    }),
+  ]);
 };
 
 const parseInstant = (text: string): Temporal.Instant | undefined => {
@@ -202,11 +243,15 @@ const buildDateOrderingCondition = ({
   condition: { type, left, value },
   comparisonOperator,
 }: {
-  condition: StepFilterCondition;
+  condition: Pick<StepFilterCondition, 'type' | 'left' | 'value'>;
   comparisonOperator: ExpressionComparisonOperator;
 }) => {
   if (value.kind === 'VARIABLE') {
-    return toComparisonNode(left.node, comparisonOperator, toValueNode(value));
+    return toComparisonNode({
+      left: left.node,
+      operator: comparisonOperator,
+      right: toValueNode(value),
+    });
   }
 
   const instant = parseInstant(value.text);
@@ -216,24 +261,28 @@ const buildDateOrderingCondition = ({
   }
 
   if (type !== FieldMetadataType.DATE) {
-    return toComparisonNode(
-      left.node,
-      comparisonOperator,
-      toLiteralNode(instant.toString()),
-    );
+    return toComparisonNode({
+      left: left.node,
+      operator: comparisonOperator,
+      right: toLiteralNode(instant.toString()),
+    });
   }
 
   // A date is its midnight, which comes before any later moment of the same day
-  return toComparisonNode(
-    left.node,
-    comparisonOperator === 'LESS_THAN' && !isUtcMidnight(instant)
-      ? 'LESS_THAN_OR_EQUAL'
-      : comparisonOperator,
-    toLiteralNode(toUtcDateText(instant)),
-  );
+  return toComparisonNode({
+    left: left.node,
+    operator:
+      comparisonOperator === 'LESS_THAN' && !isUtcMidnight(instant)
+        ? 'LESS_THAN_OR_EQUAL'
+        : comparisonOperator,
+    right: toLiteralNode(toUtcDateText(instant)),
+  });
 };
 
-const buildRelativeDateCondition = ({ left, value }: StepFilterCondition) => {
+const buildRelativeDateCondition = ({
+  left,
+  value,
+}: Pick<StepFilterCondition, 'left' | 'value'>) => {
   if (value.kind === 'VARIABLE') {
     return throwUnsupportedValue('A period read from a variable');
   }
@@ -252,38 +301,53 @@ const buildRelativeDateCondition = ({ left, value }: StepFilterCondition) => {
 
   const { direction, amount, unit, firstDayOfTheWeek } = relativeDateFilter;
 
-  return toFunctionCallNode(
-    'isInRelativeDateRange',
-    left.node,
-    toLiteralNode(direction),
-    toLiteralNode(amount ?? 1),
-    toLiteralNode(unit),
-    ...(isDefined(firstDayOfTheWeek) ? [toLiteralNode(firstDayOfTheWeek)] : []),
-  );
+  return toFunctionCallNode({
+    functionName: 'isInRelativeDateRange',
+    functionArguments: [
+      left.node,
+      toLiteralNode(direction),
+      toLiteralNode(amount ?? 1),
+      toLiteralNode(unit),
+      ...(isDefined(firstDayOfTheWeek)
+        ? [toLiteralNode(firstDayOfTheWeek)]
+        : []),
+    ],
+  });
 };
 
-const buildDateRangeCondition = ({ left, value }: StepFilterCondition) => {
+const buildDateRangeCondition = ({
+  left,
+  value,
+}: Pick<StepFilterCondition, 'left' | 'value'>) => {
   if (value.kind === 'VARIABLE') {
     return throwUnsupportedValue('A range of dates read from a variable');
   }
 
   const dateRange = dateRangeFilterValueSchema.safeParse(value.text);
 
-  return dateRange.success
-    ? toGroupNode('AND', [
-        toComparisonNode(
-          left.node,
-          'GREATER_THAN_OR_EQUAL',
-          toLiteralNode(dateRange.data.start.toString()),
-        ),
-        toComparisonNode(
-          left.node,
-          'LESS_THAN_OR_EQUAL',
-          toLiteralNode(dateRange.data.end.toString()),
-        ),
-      ])
-    : NEVER;
+  if (!dateRange.success) {
+    return NEVER;
+  }
+
+  return toAllOfNode([
+    toComparisonNode({
+      left: left.node,
+      operator: 'GREATER_THAN_OR_EQUAL',
+      right: toLiteralNode(dateRange.data.start.toString()),
+    }),
+    toComparisonNode({
+      left: left.node,
+      operator: 'LESS_THAN_OR_EQUAL',
+      right: toLiteralNode(dateRange.data.end.toString()),
+    }),
+  ]);
 };
+
+const toDayNode = (node: ExpressionNode) =>
+  toFunctionCallNode({
+    functionName: 'dateTrunc',
+    functionArguments: [node, toLiteralNode('DAY')],
+  });
 
 const buildDateCondition = (condition: StepFilterCondition) => {
   const { type, operand, left, value } = condition;
@@ -294,51 +358,56 @@ const buildDateCondition = (condition: StepFilterCondition) => {
 
   switch (operand) {
     case ViewFilterOperand.IS_EMPTY:
-      return isEmptyNode(left.node);
+      return toEmptinessNode(left.node);
     case ViewFilterOperand.IS: {
       if (condition.isNegated === true) {
         return throwUnsupportedOperand(condition);
       }
 
       if (value.kind === 'VARIABLE') {
-        return toComparisonNode(
-          toFunctionCallNode('dateTrunc', left.node, toLiteralNode('DAY')),
-          'EQUAL',
-          toFunctionCallNode(
-            'dateTrunc',
-            toValueNode(value),
-            toLiteralNode('DAY'),
-          ),
-        );
+        return toComparisonNode({
+          left: toDayNode(left.node),
+          operator: 'EQUAL',
+          right: toDayNode(toValueNode(value)),
+        });
       }
 
       const instant = parseInstant(value.text);
 
-      return isDefined(instant)
-        ? toComparisonNode(
-            left.node,
-            'EQUAL',
-            toLiteralNode(toUtcDateText(instant)),
-          )
-        : NEVER;
+      if (!isDefined(instant)) {
+        return NEVER;
+      }
+
+      return toComparisonNode({
+        left: left.node,
+        operator: 'EQUAL',
+        right: toLiteralNode(toUtcDateText(instant)),
+      });
     }
     case ViewFilterOperand.IS_IN_PAST:
       // A date is in the past from its first moment, today included
-      return toComparisonNode(
-        left.node,
-        type === FieldMetadataType.DATE ? 'LESS_THAN_OR_EQUAL' : 'LESS_THAN',
-        nowNode,
-      );
+      return toComparisonNode({
+        left: left.node,
+        operator:
+          type === FieldMetadataType.DATE ? 'LESS_THAN_OR_EQUAL' : 'LESS_THAN',
+        right: nowNode,
+      });
     case ViewFilterOperand.IS_IN_FUTURE:
-      return toComparisonNode(left.node, 'GREATER_THAN', nowNode);
+      return toComparisonNode({
+        left: left.node,
+        operator: 'GREATER_THAN',
+        right: nowNode,
+      });
     case ViewFilterOperand.IS_TODAY:
-      return toFunctionCallNode(
-        'isInRelativeDateRange',
-        left.node,
-        toLiteralNode('THIS'),
-        toLiteralNode(1),
-        toLiteralNode('DAY'),
-      );
+      return toFunctionCallNode({
+        functionName: 'isInRelativeDateRange',
+        functionArguments: [
+          left.node,
+          toLiteralNode('THIS'),
+          toLiteralNode(1),
+          toLiteralNode('DAY'),
+        ],
+      });
     case ViewFilterOperand.IS_BEFORE:
       return buildDateOrderingCondition({
         condition,
@@ -358,8 +427,11 @@ const buildDateCondition = (condition: StepFilterCondition) => {
   }
 };
 
-const isTextNode = (node: ExpressionNode) =>
-  toFunctionCallNode('isNonEmptyString', node);
+const toNonEmptyTextNode = (node: ExpressionNode) =>
+  toFunctionCallNode({
+    functionName: 'isNonEmptyString',
+    functionArguments: [node],
+  });
 
 // A text is searched for the text of an item, a list for the item itself
 const buildContainsItemCondition = ({
@@ -370,73 +442,84 @@ const buildContainsItemCondition = ({
   item: unknown;
 }): ExpressionNode => {
   if (isString(item)) {
-    return toFunctionCallNode('includes', left.node, toLiteralNode(item));
+    return toIncludesNode({ container: left.node, item: toLiteralNode(item) });
   }
 
   // Only a list that is not a field's can hold an empty item, which no literal writes
-  if (item === null && !isDefined(left.fieldType)) {
+  if (isNull(item) && !isDefined(left.fieldType)) {
     return throwUnsupportedValue('A list holding an empty value');
   }
 
-  return toGroupNode('OR', [
+  return toAnyOfNode([
     isNumber(item) || isBoolean(item)
-      ? toFunctionCallNode('includes', left.node, toLiteralNode(item))
+      ? toIncludesNode({ container: left.node, item: toLiteralNode(item) })
       : NEVER,
-    toGroupNode('AND', [
-      isTextNode(left.node),
-      toFunctionCallNode('includes', left.node, toLiteralNode(String(item))),
+    toAllOfNode([
+      toNonEmptyTextNode(left.node),
+      toIncludesNode({
+        container: left.node,
+        item: toLiteralNode(String(item)),
+      }),
     ]),
   ]);
 };
 
-const buildContainsCondition = ({ left, value }: StepFilterCondition) => {
+const buildContainsCondition = ({
+  left,
+  value,
+}: Pick<StepFilterCondition, 'left' | 'value'>) => {
   const items = value.kind === 'LITERAL' ? parseList(value.text) : undefined;
 
-  return isDefined(items)
-    ? toGroupNode(
-        'OR',
-        items.map((item) => buildContainsItemCondition({ left, item })),
-      )
-    : toFunctionCallNode('includes', left.node, toValueNode(value));
+  if (!isDefined(items)) {
+    return toIncludesNode({ container: left.node, item: toValueNode(value) });
+  }
+
+  return toAnyOfNode(
+    items.map((item) => buildContainsItemCondition({ left, item })),
+  );
 };
 
 // With nothing to look for, a text filter asks whether the text is empty
-const buildTextContainsCondition = (condition: StepFilterCondition) => {
+const buildTextContainsCondition = (
+  condition: Pick<StepFilterCondition, 'left' | 'value'>,
+) => {
   const { left, value } = condition;
   const containsNode = buildContainsCondition(condition);
 
   if (value.kind === 'LITERAL') {
     return value.text === ''
-      ? toGroupNode('OR', [isEmptyNode(left.node), containsNode])
+      ? toAnyOfNode([toEmptinessNode(left.node), containsNode])
       : containsNode;
   }
 
-  return toGroupNode('OR', [
+  return toAnyOfNode([
     containsNode,
-    toGroupNode('AND', [
-      isEmptyNode(value.operand.node),
-      isEmptyNode(left.node),
+    toAllOfNode([
+      toEmptinessNode(value.operand.node),
+      toEmptinessNode(left.node),
     ]),
   ]);
 };
 
-const buildTextDoesNotContainCondition = (condition: StepFilterCondition) => {
+const buildTextDoesNotContainCondition = (
+  condition: Pick<StepFilterCondition, 'left' | 'value'>,
+) => {
   const { left, value } = condition;
   const containsNode = buildContainsCondition(condition);
 
   if (value.kind === 'LITERAL') {
     return value.text === ''
-      ? toNegatedNode(isEmptyNode(left.node))
+      ? toNegatedNode(toEmptinessNode(left.node))
       : toNegatedNode(containsNode);
   }
 
-  return toGroupNode('OR', [
-    toGroupNode('AND', [
-      isEmptyNode(value.operand.node),
-      toNegatedNode(isEmptyNode(left.node)),
+  return toAnyOfNode([
+    toAllOfNode([
+      toEmptinessNode(value.operand.node),
+      toNegatedNode(toEmptinessNode(left.node)),
     ]),
-    toGroupNode('AND', [
-      toNegatedNode(isEmptyNode(value.operand.node)),
+    toAllOfNode([
+      toNegatedNode(toEmptinessNode(value.operand.node)),
       toNegatedNode(containsNode),
     ]),
   ]);
@@ -453,7 +536,7 @@ const buildTextCondition = ({
     case ViewFilterOperand.IS:
       return toEqualityNode(condition);
     case ViewFilterOperand.IS_EMPTY:
-      return isEmptyNode(condition.left.node);
+      return toEmptinessNode(condition.left.node);
     case ViewFilterOperand.CONTAINS:
       if (!hasEmptyTextEquivalent) {
         return buildContainsCondition(condition);
@@ -473,17 +556,22 @@ const buildJsonCondition = (condition: StepFilterCondition) => {
 
   switch (operand) {
     case ViewFilterOperand.CONTAINS:
-      return toFunctionCallNode(
-        'jsonIncludes',
-        left.node,
-        value.kind === 'LITERAL'
-          ? toLiteralNode(value.text)
-          : value.operand.node,
-      );
+      return toFunctionCallNode({
+        functionName: 'jsonIncludes',
+        functionArguments: [
+          left.node,
+          value.kind === 'LITERAL'
+            ? toLiteralNode(value.text)
+            : value.operand.node,
+        ],
+      });
     case ViewFilterOperand.IS_EMPTY:
       // Any JSON that holds something includes the empty text
       return toNegatedNode(
-        toFunctionCallNode('jsonIncludes', left.node, toLiteralNode('')),
+        toFunctionCallNode({
+          functionName: 'jsonIncludes',
+          functionArguments: [left.node, toLiteralNode('')],
+        }),
       );
     default:
       return throwUnsupportedOperand(condition);
@@ -494,7 +582,7 @@ const buildSelectCondition = (condition: StepFilterCondition) => {
   const { operand, left, value } = condition;
 
   if (operand === ViewFilterOperand.IS_EMPTY) {
-    return isEmptyNode(left.node);
+    return toEmptinessNode(left.node);
   }
 
   if (operand !== ViewFilterOperand.IS) {
@@ -511,12 +599,12 @@ const buildSelectCondition = (condition: StepFilterCondition) => {
     : [value.text];
 
   // The empty option stands for no option selected
-  return toGroupNode('OR', [
-    toInListNode(
-      left.node,
-      options.filter((option) => option !== ''),
-    ),
-    options.includes('') ? toNegatedNode(isDefinedNode(left.node)) : NEVER,
+  return toAnyOfNode([
+    toInListNode({
+      value: left.node,
+      items: options.filter((option) => option !== ''),
+    }),
+    options.includes('') ? toNegatedNode(toDefinedValueNode(left.node)) : NEVER,
   ]);
 };
 
@@ -529,9 +617,9 @@ const buildBooleanCondition = (condition: StepFilterCondition) => {
 
   if (value.kind === 'VARIABLE') {
     // The caller already keeps a variable holding nothing out of this comparison
-    return toGroupNode('AND', [
+    return toAllOfNode([
       ...(isDefined(left.definednessNode)
-        ? [isDefinedNode(left.definednessNode)]
+        ? [toDefinedValueNode(left.definednessNode)]
         : []),
       toEqualityNode(condition),
     ]);
@@ -541,19 +629,19 @@ const buildBooleanCondition = (condition: StepFilterCondition) => {
     return toEqualityNode(condition);
   }
 
-  const booleanNode = toComparisonNode(
-    left.node,
-    'EQUAL',
-    toLiteralNode(value.text === 'true'),
-  );
+  const booleanNode = toComparisonNode({
+    left: left.node,
+    operator: 'EQUAL',
+    right: toLiteralNode(value.text === 'true'),
+  });
 
   if (left.fieldType !== FieldMetadataType.BOOLEAN) {
-    return toGroupNode('OR', [booleanNode, toEqualityNode(condition)]);
+    return toAnyOfNode([booleanNode, toEqualityNode(condition)]);
   }
 
   // A condition reads a boolean field without value as false, which a filter on false does not match
   return value.text === 'false' && isDefined(left.definednessNode)
-    ? toGroupNode('AND', [booleanNode, isDefinedNode(left.definednessNode)])
+    ? toAllOfNode([booleanNode, toDefinedValueNode(left.definednessNode)])
     : booleanNode;
 };
 
@@ -562,7 +650,7 @@ const buildIdentifierCondition = (condition: StepFilterCondition) => {
     case ViewFilterOperand.IS:
       return toEqualityNode(condition);
     case ViewFilterOperand.IS_EMPTY:
-      return isEmptyNode(condition.left.node);
+      return toEmptinessNode(condition.left.node);
     default:
       return throwUnsupportedOperand(condition);
   }
@@ -577,13 +665,33 @@ const parseRatingRank = (text: string): number | undefined => {
 const getRatingRank = (ratingValue: string) =>
   RATING_VALUES.findIndex((value) => value === ratingValue) + 1;
 
+const isRatingRankMatching = ({
+  operand,
+  ratingRank,
+  rank,
+}: {
+  operand: ViewFilterOperand;
+  ratingRank: number;
+  rank: number;
+}): boolean => {
+  if (operand === ViewFilterOperand.IS) {
+    return ratingRank === rank;
+  }
+
+  if (operand === ViewFilterOperand.GREATER_THAN_OR_EQUAL) {
+    return ratingRank >= rank;
+  }
+
+  return ratingRank <= rank;
+};
+
 // Ratings are ordered by rank, which their values do not carry: the matching values are listed
 const buildRatingCondition = (condition: StepFilterCondition) => {
   const { operand, left, value } = condition;
   const comparisonOperator = COMPARISON_OPERATOR_BY_OPERAND[operand];
 
   if (operand === ViewFilterOperand.IS_EMPTY) {
-    return isEmptyNode(left.node);
+    return toEmptinessNode(left.node);
   }
 
   if (
@@ -595,11 +703,11 @@ const buildRatingCondition = (condition: StepFilterCondition) => {
   }
 
   if (value.kind === 'VARIABLE') {
-    return toComparisonNode(
-      left.node,
-      comparisonOperator ?? 'EQUAL',
-      toValueNode(value),
-    );
+    return toComparisonNode({
+      left: left.node,
+      operator: comparisonOperator ?? 'EQUAL',
+      right: toValueNode(value),
+    });
   }
 
   const rank = parseRatingRank(value.text);
@@ -608,25 +716,23 @@ const buildRatingCondition = (condition: StepFilterCondition) => {
     return NEVER;
   }
 
-  return toInListNode(
-    left.node,
-    RATING_VALUES.filter((ratingValue) => {
-      const ratingRank = getRatingRank(ratingValue);
-
-      return operand === ViewFilterOperand.IS
-        ? ratingRank === rank
-        : operand === ViewFilterOperand.GREATER_THAN_OR_EQUAL
-          ? ratingRank >= rank
-          : ratingRank <= rank;
-    }),
-  );
+  return toInListNode({
+    value: left.node,
+    items: RATING_VALUES.filter((ratingValue) =>
+      isRatingRankMatching({
+        operand,
+        ratingRank: getRatingRank(ratingValue),
+        rank,
+      }),
+    ),
+  });
 };
 
 const buildCurrencyCodeCondition = (condition: StepFilterCondition) => {
   const { operand, left, value } = condition;
 
   if (operand === ViewFilterOperand.IS_EMPTY) {
-    return isEmptyNode(left.node);
+    return toEmptinessNode(left.node);
   }
 
   if (operand !== ViewFilterOperand.IS) {
@@ -642,7 +748,7 @@ const buildCurrencyCodeCondition = (condition: StepFilterCondition) => {
   // Every code includes the empty text, so an empty code matches them all
   return currencyCodes.includes('')
     ? toLiteralNode(true)
-    : toInListNode(left.node, currencyCodes);
+    : toInListNode({ value: left.node, items: currencyCodes });
 };
 
 const buildUntypedCondition = (condition: StepFilterCondition) => {
@@ -651,25 +757,37 @@ const buildUntypedCondition = (condition: StepFilterCondition) => {
 
   switch (operand) {
     case ViewFilterOperand.IS:
-      return toFunctionCallNode('looseEquals', left.node, toValueNode(value));
+      return toFunctionCallNode({
+        functionName: 'looseEquals',
+        functionArguments: [left.node, toValueNode(value)],
+      });
     case ViewFilterOperand.IS_EMPTY:
-      return isEmptyNode(left.node);
+      return toEmptinessNode(left.node);
     case ViewFilterOperand.CONTAINS:
       return buildContainsCondition(condition);
     case ViewFilterOperand.GREATER_THAN_OR_EQUAL:
     case ViewFilterOperand.LESS_THAN_OR_EQUAL: {
       const numberNode = toNumberNode(value);
 
-      return isDefined(numberNode) && isDefined(comparisonOperator)
-        ? toComparisonNode(left.node, comparisonOperator, numberNode)
-        : NEVER;
+      if (!isDefined(numberNode) || !isDefined(comparisonOperator)) {
+        return NEVER;
+      }
+
+      return toComparisonNode({
+        left: left.node,
+        operator: comparisonOperator,
+        right: numberNode,
+      });
     }
     default:
       return throwUnsupportedOperand(condition);
   }
 };
 
-const hasTextSubField = ({ type, subFieldName }: StepFilterCondition) =>
+const hasTextSubField = ({
+  type,
+  subFieldName,
+}: Pick<StepFilterCondition, 'type' | 'subFieldName'>) =>
   [...compositeTypeDefinitions.values()].some(
     (compositeType) =>
       compositeType.type === type &&
@@ -679,6 +797,18 @@ const hasTextSubField = ({ type, subFieldName }: StepFilterCondition) =>
           property.type === FieldMetadataType.TEXT,
       ),
   );
+
+const buildActorCondition = (condition: StepFilterCondition) => {
+  if (condition.subFieldName === 'source') {
+    return buildSelectCondition(condition);
+  }
+
+  if (condition.subFieldName === 'workspaceMemberId') {
+    return buildIdentifierCondition(condition);
+  }
+
+  return buildTextCondition({ condition, hasEmptyTextEquivalent: true });
+};
 
 const buildPositiveCondition = (
   condition: StepFilterCondition,
@@ -725,11 +855,7 @@ const buildPositiveCondition = (
         ? buildCurrencyCodeCondition(condition)
         : buildNumberCondition(condition);
     case FieldMetadataType.ACTOR:
-      return subFieldName === 'source'
-        ? buildSelectCondition(condition)
-        : subFieldName === 'workspaceMemberId'
-          ? buildIdentifierCondition(condition)
-          : buildTextCondition({ condition, hasEmptyTextEquivalent: true });
+      return buildActorCondition(condition);
     default:
       return buildUntypedCondition(condition);
   }
@@ -738,15 +864,17 @@ const buildPositiveCondition = (
 const buildCondition = (condition: StepFilterCondition): ExpressionNode => {
   const negatedOperand = NEGATED_OPERANDS[condition.operand];
 
-  return isDefined(negatedOperand)
-    ? toNegatedNode(
-        buildPositiveCondition({
-          ...condition,
-          operand: negatedOperand,
-          isNegated: true,
-        }),
-      )
-    : buildPositiveCondition(condition);
+  if (!isDefined(negatedOperand)) {
+    return buildPositiveCondition(condition);
+  }
+
+  return toNegatedNode(
+    buildPositiveCondition({
+      ...condition,
+      operand: negatedOperand,
+      isNegated: true,
+    }),
+  );
 };
 
 const buildConditionOrUndefined = (condition: StepFilterCondition) => {
@@ -761,7 +889,6 @@ const buildConditionOrUndefined = (condition: StepFilterCondition) => {
   }
 };
 
-// One filter as the condition it stands for, each filter type keeping the way it compares
 export const buildStepFilterConditionNode = (
   condition: StepFilterCondition,
 ): ExpressionNode => {
@@ -782,14 +909,14 @@ export const buildStepFilterConditionNode = (
     ...condition,
     operand: emptinessOperand,
   });
-  const hasValueNode = isDefinedNode(toDefinednessNode(value.operand));
+  const hasValueNode = toDefinedValueNode(toDefinednessNode(value.operand));
 
   if (!isDefined(conditionNode) && !isDefined(emptinessNode)) {
     return throwUnsupportedOperand(condition);
   }
 
-  return toGroupNode('OR', [
-    toGroupNode('AND', [hasValueNode, conditionNode ?? NEVER]),
-    toGroupNode('AND', [toNegatedNode(hasValueNode), emptinessNode ?? NEVER]),
+  return toAnyOfNode([
+    toAllOfNode([hasValueNode, conditionNode ?? NEVER]),
+    toAllOfNode([toNegatedNode(hasValueNode), emptinessNode ?? NEVER]),
   ]);
 };

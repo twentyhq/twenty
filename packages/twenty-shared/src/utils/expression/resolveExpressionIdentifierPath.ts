@@ -110,26 +110,30 @@ const resolvePreviousValuePath = ({
     const previousRelationPath = `${EXPRESSION_PREVIOUS_VARIABLE_NAME}.${fieldSegment}`;
 
     // The previous record still holds the id it pointed to, but nothing of the record behind it
-    return shouldAllowPreviousRelationId &&
-      field.type === FieldMetadataType.RELATION &&
-      field.relationType === RelationType.MANY_TO_ONE &&
-      isDefined(targetIdField) &&
-      targetFieldSegment === RELATION_TARGET_ID_FIELD_NAME &&
-      targetSubfieldSegments.length === 0
-      ? {
-          isResolved: true,
-          bindings: {
-            [previousRelationPath]: field.universalIdentifier,
-            [`${previousRelationPath}.${RELATION_TARGET_ID_FIELD_NAME}`]:
-              targetIdField.universalIdentifier,
-          },
-        }
-      : {
-          isResolved: false,
-          errorMessage: `"${path}" reads a relation, but previous values only cover this record's own fields`,
-          errorCode: 'PREVIOUS_VALUE_OF_RELATION',
-          errorParams: { path },
-        };
+    if (
+      !shouldAllowPreviousRelationId ||
+      field.type !== FieldMetadataType.RELATION ||
+      field.relationType !== RelationType.MANY_TO_ONE ||
+      !isDefined(targetIdField) ||
+      targetFieldSegment !== RELATION_TARGET_ID_FIELD_NAME ||
+      targetSubfieldSegments.length > 0
+    ) {
+      return {
+        isResolved: false,
+        errorMessage: `"${path}" reads a relation, but previous values only cover this record's own fields`,
+        errorCode: 'PREVIOUS_VALUE_OF_RELATION',
+        errorParams: { path },
+      };
+    }
+
+    return {
+      isResolved: true,
+      bindings: {
+        [previousRelationPath]: field.universalIdentifier,
+        [`${previousRelationPath}.${RELATION_TARGET_ID_FIELD_NAME}`]:
+          targetIdField.universalIdentifier,
+      },
+    };
   }
 
   const subfieldError = resolveSubfieldSegments({

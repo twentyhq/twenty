@@ -649,18 +649,19 @@ export class AuthResolver {
       workspaceId: signUpInput.workspaceId,
     });
 
-    const invitation =
-      currentWorkspace && signUpInput.workspacePersonalInviteToken
-        ? await this.authService.findInvitationForSignInUp({
-            currentWorkspace,
-            workspacePersonalInviteToken:
-              signUpInput.workspacePersonalInviteToken,
-          })
-        : undefined;
-
-    const existingUser = await this.userService.findUserByEmail(
+    const existingUser = await this.userService.findUserByEmailWithWorkspaces(
       signUpInput.email,
     );
+
+    const invitation = isDefined(currentWorkspace)
+      ? await this.authService.findPersonalInvitationForSignInUp({
+          currentWorkspace,
+          email: signUpInput.email,
+          workspacePersonalInviteToken:
+            signUpInput.workspacePersonalInviteToken,
+          isEmailVerified: existingUser?.isEmailVerified ?? false,
+        })
+      : undefined;
 
     const { userData } = this.authService.formatUserDataPayload(
       {

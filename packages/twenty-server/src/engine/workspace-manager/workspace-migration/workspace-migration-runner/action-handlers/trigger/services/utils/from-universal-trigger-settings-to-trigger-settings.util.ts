@@ -2,10 +2,28 @@ import {
   type TriggerSettings,
   type UniversalTriggerSettings,
 } from 'twenty-shared/application';
+import { isNull, isUndefined } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
+import {
+  FlatEntityMapsException,
+  FlatEntityMapsExceptionCode,
+} from 'src/engine/metadata-modules/flat-entity/exceptions/flat-entity-maps.exception';
 import { type MetadataFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-maps.type';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
+
+const getResolvedUniversalIdentifierOrThrow = (
+  universalIdentifier: string | null,
+): string => {
+  if (isNull(universalIdentifier)) {
+    throw new FlatEntityMapsException(
+      'Trigger settings reference an object or field that no longer exists',
+      FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
+    );
+  }
+
+  return universalIdentifier;
+};
 
 export const fromUniversalTriggerSettingsToTriggerSettings = ({
   universalSettings,
@@ -31,11 +49,12 @@ export const fromUniversalTriggerSettingsToTriggerSettings = ({
 
   return {
     ...settings,
-    // An unresolved (null) reference never matches, so it throws like a missing one
-    ...(objectMetadataUniversalIdentifier !== undefined && {
+    ...(!isUndefined(objectMetadataUniversalIdentifier) && {
       objectMetadataId: findFlatEntityByUniversalIdentifierOrThrow({
         flatEntityMaps: flatObjectMetadataMaps,
-        universalIdentifier: objectMetadataUniversalIdentifier ?? '',
+        universalIdentifier: getResolvedUniversalIdentifierOrThrow(
+          objectMetadataUniversalIdentifier,
+        ),
       }).id,
     }),
     ...(isDefined(watchedFieldMetadataUniversalIdentifiers) && {
@@ -43,7 +62,9 @@ export const fromUniversalTriggerSettingsToTriggerSettings = ({
         (fieldMetadataUniversalIdentifier) =>
           findFlatEntityByUniversalIdentifierOrThrow({
             flatEntityMaps: flatFieldMetadataMaps,
-            universalIdentifier: fieldMetadataUniversalIdentifier ?? '',
+            universalIdentifier: getResolvedUniversalIdentifierOrThrow(
+              fieldMetadataUniversalIdentifier,
+            ),
           }).id,
       ),
     }),

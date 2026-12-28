@@ -11,13 +11,18 @@ type ExpressionInternalFunctionError = {
   errorParams: ExpressionErrorParams;
 };
 
-const findInternalFunctionName = (node: ExpressionNode): string | undefined =>
-  node.type === 'FUNCTION_CALL' &&
-  isExpressionInternalFunctionName(node.functionName)
-    ? node.functionName
-    : getExpressionNodeChildren(node)
-        .map(findInternalFunctionName)
-        .find(isDefined);
+const findInternalFunctionName = (node: ExpressionNode): string | undefined => {
+  if (
+    node.type === 'FUNCTION_CALL' &&
+    isExpressionInternalFunctionName(node.functionName)
+  ) {
+    return node.functionName;
+  }
+
+  return getExpressionNodeChildren(node)
+    .map(findInternalFunctionName)
+    .find(isDefined);
+};
 
 // Reported as a name no function carries, which is what an internal function is to whoever writes an expression
 export const findExpressionInternalFunctionError = (
@@ -25,11 +30,13 @@ export const findExpressionInternalFunctionError = (
 ): ExpressionInternalFunctionError | undefined => {
   const functionName = findInternalFunctionName(node);
 
-  return isDefined(functionName)
-    ? {
-        errorMessage: `Unknown field "${functionName}"`,
-        errorCode: 'UNKNOWN_FIELD',
-        errorParams: { fieldName: functionName },
-      }
-    : undefined;
+  if (!isDefined(functionName)) {
+    return undefined;
+  }
+
+  return {
+    errorMessage: `Unknown field "${functionName}"`,
+    errorCode: 'UNKNOWN_FIELD',
+    errorParams: { fieldName: functionName },
+  };
 };

@@ -1,4 +1,4 @@
-import { isBoolean, isNonEmptyString } from '@sniptt/guards';
+import { isBoolean, isNonEmptyString, isUndefined } from '@sniptt/guards';
 import {
   type DatabaseEventTriggerSettings,
   TRIGGER_DATABASE_EVENT_ACTIONS,
@@ -34,10 +34,13 @@ export const deriveUniversalTriggerDatabaseEventSettings = ({
   settings: { eventName, updatedFields, batchMode, condition, conditionTree },
   lookup,
 }: {
-  settings: DatabaseEventTriggerSettings;
+  // Settings reach here before their owner is validated, so only the stored tree has a known shape
+  settings: Partial<
+    Record<'eventName' | 'updatedFields' | 'batchMode' | 'condition', unknown>
+  > &
+    Pick<DatabaseEventTriggerSettings, 'conditionTree'>;
   lookup: DatabaseEventTriggerManifestLookup;
 }): UniversalTriggerSettings<'DATABASE_EVENT'> | undefined => {
-  // Settings reach here before their owner is validated
   if (!isNonEmptyString(eventName)) {
     return undefined;
   }
@@ -69,7 +72,6 @@ export const deriveUniversalTriggerDatabaseEventSettings = ({
       : [];
   const hasCondition = isDefined(conditionTree) || isNonEmptyString(condition);
 
-  // Watched fields and conditions name the fields of one object
   if (
     isListeningToEveryObject &&
     (isNonEmptyArray(watchedFieldNames) || hasCondition)
@@ -109,7 +111,6 @@ export const deriveUniversalTriggerDatabaseEventSettings = ({
   const derivedConditionTree =
     conditionTree ?? (compilation?.isValid ? compilation.tree : undefined);
 
-  // A tree that cannot be read matches nothing, like a condition that could not be kept
   if (
     hasCondition &&
     (!isDefined(derivedConditionTree) ||
@@ -119,7 +120,7 @@ export const deriveUniversalTriggerDatabaseEventSettings = ({
   }
 
   return {
-    ...(objectMetadataUniversalIdentifier !== undefined && {
+    ...(!isUndefined(objectMetadataUniversalIdentifier) && {
       objectMetadataUniversalIdentifier,
     }),
     ...(action !== WILDCARD && { action }),

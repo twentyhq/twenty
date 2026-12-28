@@ -455,6 +455,7 @@ export enum AllMetadataName {
   settingsMenuItem = 'settingsMenuItem',
   skill = 'skill',
   timelineActivityType = 'timelineActivityType',
+  trigger = 'trigger',
   validationRule = 'validationRule',
   view = 'view',
   viewField = 'viewField',
@@ -4318,6 +4319,7 @@ export type Mutation = {
   sendInvitations: SendInvitations;
   sendMessageCampaign: SendMessageCampaignOutputDto;
   sendMessageCampaignTest: SendEmailViaDomainOutput;
+  sendQueuedChatMessagesNow: Scalars['Boolean']['output'];
   setAppKeyValue: AppKeyValue;
   setApplicationPrimaryPublicDomain: PublicDomain;
   setBillingPartnerCode: BillingPartnerCode;
@@ -5490,6 +5492,11 @@ export type MutationSendMessageCampaignArgs = {
 
 export type MutationSendMessageCampaignTestArgs = {
   input: SendMessageCampaignTestInput;
+};
+
+
+export type MutationSendQueuedChatMessagesNowArgs = {
+  threadId: Scalars['UUID']['input'];
 };
 
 

@@ -15,7 +15,6 @@ type ExpressionNodeEvaluator = (params: {
   record?: Record<string, unknown>;
   previousRecord?: Record<string, unknown>;
   now: string;
-  // The value of each context root, such as { event } for a trigger
   variables?: Record<string, unknown>;
 }) => ExpressionEvaluationResult;
 

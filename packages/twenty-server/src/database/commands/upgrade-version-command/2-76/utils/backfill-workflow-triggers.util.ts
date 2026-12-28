@@ -2,6 +2,7 @@ import {
   getWorkflowTriggerUniversalIdentifier,
   type TriggerSettings,
 } from 'twenty-shared/application';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
@@ -19,8 +20,8 @@ import {
   type LegacyWorkflowTriggerObject,
   type LegacyWorkflowTriggerSettingsDerivation,
   type LegacyWorkflowTriggerType,
-  readLegacyStepFilters,
 } from 'src/database/commands/upgrade-version-command/2-76/utils/derive-legacy-workflow-trigger-settings.util';
+import { readLegacyStepFilters } from 'src/database/commands/upgrade-version-command/2-76/utils/read-legacy-step-filters.util';
 
 const WORKFLOW_VERSIONS_PAGE_SIZE = 500;
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
@@ -69,9 +70,9 @@ const toPairKey = ({
 }) => `${workspaceId}:${name}`;
 
 const readObjectNameSingular = ({
-  settings,
-}: Pick<ActiveWorkflowVersionRow, 'settings'>) =>
-  String(settings.eventName).split('.')[0] ?? '';
+  settings: { eventName },
+}: Pick<ActiveWorkflowVersionRow, 'settings'>): string | undefined =>
+  isNonEmptyString(eventName) ? eventName.split('.')[0] : undefined;
 
 const hasFilter = ({
   settings: { filter },
@@ -85,14 +86,19 @@ const groupFieldRowsByObjectMetadataId = async ({
   queryable: Queryable;
   objectMetadataIds: string[];
 }): Promise<Map<string, LegacyWorkflowTriggerFieldRow[]>> => {
-  const fieldRows: LegacyWorkflowTriggerFieldRow[] =
-    objectMetadataIds.length > 0
-      ? await queryable.query(FIND_FIELDS_OF_OBJECTS_QUERY, [objectMetadataIds])
-      : [];
   const fieldRowsByObjectMetadataId = new Map<
     string,
     LegacyWorkflowTriggerFieldRow[]
   >();
+
+  if (!isNonEmptyArray(objectMetadataIds)) {
+    return fieldRowsByObjectMetadataId;
+  }
+
+  const fieldRows: LegacyWorkflowTriggerFieldRow[] = await queryable.query(
+    FIND_FIELDS_OF_OBJECTS_QUERY,
+    [objectMetadataIds],
+  );
 
   for (const fieldRow of fieldRows) {
     fieldRowsByObjectMetadataId.set(fieldRow.objectMetadataId, [
@@ -111,26 +117,43 @@ const findObjectsOfPage = async ({
   queryable: Queryable;
   page: ActiveWorkflowVersionRow[];
 }): Promise<Map<string, LegacyWorkflowTriggerObject>> => {
-  const recordEventRows = page.filter(({ type }) => type === 'DATABASE_EVENT');
-  const objectRows: ObjectRow[] =
-    recordEventRows.length > 0
-      ? await queryable.query(FIND_OBJECTS_BY_WORKSPACE_AND_NAME_QUERY, [
-          recordEventRows.map(({ workspaceId }) => workspaceId),
-          recordEventRows.map(readObjectNameSingular),
-        ])
-      : [];
+  // A row without an event name names no object, and its derivation is skipped
+  const listenedObjects = page
+    .filter(({ type }) => type === 'DATABASE_EVENT')
+    .flatMap((row) => {
+      const objectNameSingular = readObjectNameSingular(row);
+
+      return isDefined(objectNameSingular)
+        ? [
+            {
+              workspaceId: row.workspaceId,
+              objectNameSingular,
+              hasFilter: hasFilter(row),
+            },
+          ]
+        : [];
+    });
+
+  if (!isNonEmptyArray(listenedObjects)) {
+    return new Map();
+  }
+
+  const objectRows: ObjectRow[] = await queryable.query(
+    FIND_OBJECTS_BY_WORKSPACE_AND_NAME_QUERY,
+    [
+      listenedObjects.map(({ workspaceId }) => workspaceId),
+      listenedObjects.map(({ objectNameSingular }) => objectNameSingular),
+    ],
+  );
   const fieldRowsOfObjects = await groupFieldRowsByObjectMetadataId({
     queryable,
     objectMetadataIds: objectRows.map(({ id }) => id),
   });
   const filteredObjectKeys = new Set(
-    recordEventRows
-      .filter(hasFilter)
-      .map((row) =>
-        toPairKey({
-          workspaceId: row.workspaceId,
-          name: readObjectNameSingular(row),
-        }),
+    listenedObjects
+      .filter((listenedObject) => listenedObject.hasFilter)
+      .map(({ workspaceId, objectNameSingular }) =>
+        toPairKey({ workspaceId, name: objectNameSingular }),
       ),
   );
   // Only a condition reads the fields of the record a relation points to
@@ -189,18 +212,20 @@ const findEventKeysOfPage = async ({
   page: ActiveWorkflowVersionRow[];
 }): Promise<Set<string>> => {
   const appEventRows = page.filter(({ type }) => type === 'APP_EVENT');
-  const eventRows: EventRow[] =
-    appEventRows.length > 0
-      ? await queryable.query(
-          FIND_EVENTS_BY_WORKSPACE_AND_UNIVERSAL_IDENTIFIER_QUERY,
-          [
-            appEventRows.map(({ workspaceId }) => workspaceId),
-            appEventRows.map(({ settings }) =>
-              String(settings.eventUniversalIdentifier),
-            ),
-          ],
-        )
-      : [];
+
+  if (!isNonEmptyArray(appEventRows)) {
+    return new Set();
+  }
+
+  const eventRows: EventRow[] = await queryable.query(
+    FIND_EVENTS_BY_WORKSPACE_AND_UNIVERSAL_IDENTIFIER_QUERY,
+    [
+      appEventRows.map(({ workspaceId }) => workspaceId),
+      appEventRows.map(({ settings }) =>
+        String(settings.eventUniversalIdentifier),
+      ),
+    ],
+  );
 
   return new Set(
     eventRows.map(({ workspaceId, universalIdentifier }) =>
@@ -238,6 +263,22 @@ const deriveTriggerSettingsOfWorkflowVersion = ({
     isExistingEvent: (eventUniversalIdentifier) =>
       eventKeys.has(toPairKey({ workspaceId, name: eventUniversalIdentifier })),
   });
+};
+
+const insertWorkflowTriggerRows = async ({
+  queryable,
+  rowsToInsert,
+}: {
+  queryable: Queryable;
+  rowsToInsert: WorkflowTriggerRowToInsert[];
+}): Promise<{ workspaceId: string; triggerCount: number }[]> => {
+  if (!isNonEmptyArray(rowsToInsert)) {
+    return [];
+  }
+
+  return queryable.query(INSERT_WORKFLOW_TRIGGERS_QUERY, [
+    JSON.stringify(rowsToInsert),
+  ]);
 };
 
 export const backfillWorkflowTriggers = async (
@@ -310,12 +351,10 @@ export const backfillWorkflowTriggers = async (
       });
     }
 
-    const insertedRows: { workspaceId: string; triggerCount: number }[] =
-      rowsToInsert.length > 0
-        ? await queryable.query(INSERT_WORKFLOW_TRIGGERS_QUERY, [
-            JSON.stringify(rowsToInsert),
-          ])
-        : [];
+    const insertedRows = await insertWorkflowTriggerRows({
+      queryable,
+      rowsToInsert,
+    });
 
     for (const { workspaceId, triggerCount } of insertedRows) {
       insertedTriggerCountByWorkspaceId.set(

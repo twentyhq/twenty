@@ -24,7 +24,6 @@ const toScalarConditionField = ({
   universalIdentifier,
 });
 
-// The fields a condition on an object can name: its own, and those of the record a relation points to
 export const buildLegacyTriggerConditionFields = ({
   objectMetadataId,
   fieldRowsByObjectMetadataId,

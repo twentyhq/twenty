@@ -14,7 +14,6 @@ type ShouldTransformToUniversalIdentifier<T, P extends keyof T> = [P] extends [
     : true
   : false;
 
-// A list of serialized relations (fieldMetadataIds) is renamed too (fieldMetadataUniversalIdentifiers)
 type IsSerializedRelationList<T> = [NonNullable<T>] extends [never]
   ? false
   : [NonNullable<T>] extends [(infer U)[]]

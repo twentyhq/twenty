@@ -18,6 +18,7 @@ import {
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
+import { findFlatTriggerTargetApplicationUniversalIdentifier } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-flat-trigger-target-application-universal-identifier.util';
 import { validateFlatTriggerAppEventSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util';
 import { validateFlatTriggerCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util';
 import { validateFlatTriggerCronSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util';
@@ -53,37 +54,6 @@ const buildInvalidTriggerError = (
   userFriendlyMessage: msg`A trigger is invalid`,
 });
 
-const findTargetApplicationUniversalIdentifier = ({
-  flatTrigger,
-  maps: { flatLogicFunctionMaps, flatAgentMaps, flatWorkflowMaps },
-}: {
-  flatTrigger: ValidatedFlatTrigger;
-  maps: TriggerValidationMaps;
-}): string | undefined => {
-  if (isDefined(flatTrigger.logicFunctionUniversalIdentifier)) {
-    return findFlatEntityByUniversalIdentifier({
-      flatEntityMaps: flatLogicFunctionMaps,
-      universalIdentifier: flatTrigger.logicFunctionUniversalIdentifier,
-    })?.applicationUniversalIdentifier;
-  }
-
-  if (isDefined(flatTrigger.agentUniversalIdentifier)) {
-    return findFlatEntityByUniversalIdentifier({
-      flatEntityMaps: flatAgentMaps,
-      universalIdentifier: flatTrigger.agentUniversalIdentifier,
-    })?.applicationUniversalIdentifier;
-  }
-
-  if (isDefined(flatTrigger.workflowUniversalIdentifier)) {
-    return findFlatEntityByUniversalIdentifier({
-      flatEntityMaps: flatWorkflowMaps,
-      universalIdentifier: flatTrigger.workflowUniversalIdentifier,
-    })?.applicationUniversalIdentifier;
-  }
-
-  return undefined;
-};
-
 const validateTriggerTarget = ({
   flatTrigger,
   maps,
@@ -100,7 +70,7 @@ const validateTriggerTarget = ({
   }
 
   const targetApplicationUniversalIdentifier =
-    findTargetApplicationUniversalIdentifier({ flatTrigger, maps });
+    findFlatTriggerTargetApplicationUniversalIdentifier({ flatTrigger, maps });
 
   if (!isDefined(targetApplicationUniversalIdentifier)) {
     return [
@@ -173,7 +143,7 @@ const validateTriggerSettings = ({
   if (isFlatTriggerOfType(flatTrigger, 'DATABASE_EVENT')) {
     return validateFlatTriggerDatabaseEventSettings({
       universalSettings: flatTrigger.universalSettings,
-      mustListenToOneObjectAndAction: isDefined(
+      shouldListenToOneObjectAndAction: isDefined(
         flatTrigger.agentUniversalIdentifier,
       ),
       flatObjectMetadataMaps,
@@ -329,12 +299,11 @@ export class FlatTriggerValidatorService {
     const workspaceOwnedProperties: string[] =
       WORKSPACE_OWNED_PROPERTIES_BY_METADATA_NAME.trigger ?? [];
 
-    // A workspace may pause a trigger an application ships, and change nothing else of it
-    if (
-      Object.keys(flatEntityUpdate).every((property) =>
-        workspaceOwnedProperties.includes(property),
-      )
-    ) {
+    const isWorkspaceOwnedUpdateOnly = Object.keys(flatEntityUpdate).every(
+      (property) => workspaceOwnedProperties.includes(property),
+    );
+
+    if (isWorkspaceOwnedUpdateOnly) {
       return validationResult;
     }
 

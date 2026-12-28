@@ -1,4 +1,11 @@
-import { isBoolean, isNumber, isObject, isString } from '@sniptt/guards';
+import {
+  isBoolean,
+  isNull,
+  isNumber,
+  isObject,
+  isString,
+  isUndefined,
+} from '@sniptt/guards';
 import { type EventOccurrence } from 'twenty-shared/application';
 import { EXPRESSION_EVENT_VARIABLE_NAME } from 'twenty-shared/constants';
 import { type ObjectRecordBaseEvent } from 'twenty-shared/database-events';
@@ -29,42 +36,66 @@ import { evaluateStepFilters } from 'src/modules/workflow/workflow-executor/work
 
 const NOW = '2026-09-23T10:00:00.000Z';
 
-const scalarField = (
-  name: string,
-  type: FieldMetadataType,
+const scalarField = ({
+  name,
+  type,
   universalIdentifier = `person-${name}`,
-): ExpressionFieldDescriptor => ({ name, type, universalIdentifier });
+}: {
+  name: string;
+  type: FieldMetadataType;
+  universalIdentifier?: string;
+}): ExpressionFieldDescriptor => ({ name, type, universalIdentifier });
 
 const FIELDS: ExpressionFieldDescriptor[] = [
-  scalarField('name', FieldMetadataType.TEXT),
-  scalarField('employees', FieldMetadataType.NUMBER),
-  scalarField('score', FieldMetadataType.NUMERIC),
-  scalarField('isActive', FieldMetadataType.BOOLEAN),
-  scalarField('closeDate', FieldMetadataType.DATE),
-  scalarField('createdAt', FieldMetadataType.DATE_TIME),
-  scalarField('stage', FieldMetadataType.SELECT),
-  scalarField('tags', FieldMetadataType.MULTI_SELECT),
-  scalarField('aliases', FieldMetadataType.ARRAY),
-  scalarField('rating', FieldMetadataType.RATING),
-  scalarField('payload', FieldMetadataType.RAW_JSON),
-  scalarField('externalId', FieldMetadataType.UUID),
-  scalarField('fullName', FieldMetadataType.FULL_NAME),
-  scalarField('amount', FieldMetadataType.CURRENCY),
-  scalarField('emails', FieldMetadataType.EMAILS),
-  scalarField('phones', FieldMetadataType.PHONES),
-  scalarField('links', FieldMetadataType.LINKS),
-  scalarField('address', FieldMetadataType.ADDRESS),
-  scalarField('createdBy', FieldMetadataType.ACTOR),
-  scalarField('owner', FieldMetadataType.MORPH_RELATION),
+  scalarField({ name: 'name', type: FieldMetadataType.TEXT }),
+  scalarField({ name: 'employees', type: FieldMetadataType.NUMBER }),
+  scalarField({ name: 'score', type: FieldMetadataType.NUMERIC }),
+  scalarField({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),
+  scalarField({ name: 'closeDate', type: FieldMetadataType.DATE }),
+  scalarField({ name: 'createdAt', type: FieldMetadataType.DATE_TIME }),
+  scalarField({ name: 'stage', type: FieldMetadataType.SELECT }),
+  scalarField({ name: 'tags', type: FieldMetadataType.MULTI_SELECT }),
+  scalarField({ name: 'aliases', type: FieldMetadataType.ARRAY }),
+  scalarField({ name: 'rating', type: FieldMetadataType.RATING }),
+  scalarField({ name: 'payload', type: FieldMetadataType.RAW_JSON }),
+  scalarField({ name: 'externalId', type: FieldMetadataType.UUID }),
+  scalarField({ name: 'fullName', type: FieldMetadataType.FULL_NAME }),
+  scalarField({ name: 'amount', type: FieldMetadataType.CURRENCY }),
+  scalarField({ name: 'emails', type: FieldMetadataType.EMAILS }),
+  scalarField({ name: 'phones', type: FieldMetadataType.PHONES }),
+  scalarField({ name: 'links', type: FieldMetadataType.LINKS }),
+  scalarField({ name: 'address', type: FieldMetadataType.ADDRESS }),
+  scalarField({ name: 'createdBy', type: FieldMetadataType.ACTOR }),
+  scalarField({ name: 'owner', type: FieldMetadataType.MORPH_RELATION }),
   {
-    ...scalarField('company', FieldMetadataType.RELATION),
+    ...scalarField({ name: 'company', type: FieldMetadataType.RELATION }),
     relationType: RelationType.MANY_TO_ONE,
     relationTargetFields: [
-      scalarField('id', FieldMetadataType.UUID, 'company-id'),
-      scalarField('name', FieldMetadataType.TEXT, 'company-name'),
-      scalarField('employees', FieldMetadataType.NUMBER, 'company-employees'),
-      scalarField('isPublic', FieldMetadataType.BOOLEAN, 'company-isPublic'),
-      scalarField('address', FieldMetadataType.ADDRESS, 'company-address'),
+      scalarField({
+        name: 'id',
+        type: FieldMetadataType.UUID,
+        universalIdentifier: 'company-id',
+      }),
+      scalarField({
+        name: 'name',
+        type: FieldMetadataType.TEXT,
+        universalIdentifier: 'company-name',
+      }),
+      scalarField({
+        name: 'employees',
+        type: FieldMetadataType.NUMBER,
+        universalIdentifier: 'company-employees',
+      }),
+      scalarField({
+        name: 'isPublic',
+        type: FieldMetadataType.BOOLEAN,
+        universalIdentifier: 'company-isPublic',
+      }),
+      scalarField({
+        name: 'address',
+        type: FieldMetadataType.ADDRESS,
+        universalIdentifier: 'company-address',
+      }),
     ],
   },
 ];
@@ -110,13 +141,11 @@ const BASE_RECORD: Record<string, unknown> = {
 };
 
 type Subject = {
-  // What the filter is declared on: its type decides how the workflow filter compares
   type: string;
   path: string;
   subFieldName?: string;
   leftValues: unknown[];
   values: string[];
-  // Kept out of the list of the operands tried when a type refuses most of them the same way
   operands?: ViewFilterOperand[];
 };
 
@@ -565,19 +594,21 @@ const withFieldValue = ({
   const [fieldName = '', subFieldName] = path.split('.');
 
   if (fieldName === 'company') {
-    // Each record points to its own company, so the related records can differ within a batch
-    const company = isObject(value)
-      ? {
-          ...(isObject(record.company) ? record.company : {}),
-          ...value,
-          id:
-            'id' in value && value.id !== 'company-0'
-              ? value.id
-              : `company-${recordIndex}`,
-        }
-      : null;
+    if (!isObject(value)) {
+      return { ...record, company: null, companyId: null };
+    }
 
-    return { ...record, company, companyId: company?.id ?? null };
+    // Each record points to its own company, so the related records can differ within a batch
+    const company = {
+      ...(isObject(record.company) ? record.company : {}),
+      ...value,
+      id:
+        'id' in value && value.id !== 'company-0'
+          ? value.id
+          : `company-${recordIndex}`,
+    };
+
+    return { ...record, company, companyId: company.id ?? null };
   }
 
   if (fieldName === 'companyId') {
@@ -616,7 +647,7 @@ const buildRecordEvent = ({
 }): RecordEvent => ({
   eventId: `event-${recordId}`,
   recordId,
-  ...(userId !== null && { userId }),
+  ...(isDefined(userId) && { userId }),
   workspaceMemberId: 'member-1',
   properties,
 });
@@ -647,14 +678,10 @@ type FilterCase = {
   type: string;
   subFieldName?: string;
   operand: ViewFilterOperand;
-  // The value as the filter stores it, a text or a variable
   value: string;
   leftValue: unknown;
-  // What a variable value resolves to
   variableValue?: unknown;
-  // What a filter saved before its schema was checked holds in place of a text
   storedValue?: unknown;
-  // Set when the filter tests a text and no variable
   isOnPlainText?: boolean;
 };
 
@@ -687,16 +714,20 @@ const isLoneVariableValue = ({ value }: Pick<FilterCase, 'value'>) =>
 // Compared to a variable holding nothing, a filter asks whether its own value is empty
 const getAskedOperand = (
   filterCase: Pick<FilterCase, 'operand' | 'value' | 'variableValue'>,
-) =>
-  isLoneVariableValue(filterCase) && filterCase.variableValue === null
-    ? (STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND[filterCase.operand] ??
-      filterCase.operand)
-    : filterCase.operand;
+) => {
+  if (!isLoneVariableValue(filterCase) || !isNull(filterCase.variableValue)) {
+    return filterCase.operand;
+  }
+
+  return (
+    STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND[filterCase.operand] ??
+    filterCase.operand
+  );
+};
 
 const isEmptyListOrObject = (value: unknown) =>
   isObject(value) && Object.keys(value).length === 0;
 
-// Every way a converted condition is allowed to match differently from its step filter
 const DELIBERATE_DIFFERENCES: DeliberateDifference[] = [
   {
     // "Contains" turned what is not a text into one, nothing into "null", and looked for any item of a list variable
@@ -755,7 +786,7 @@ const DELIBERATE_DIFFERENCES: DeliberateDifference[] = [
     isExplaining: ({ type, operand, leftValue }) =>
       UNTYPED_TYPES.includes(type) &&
       ORDERING_OPERANDS.includes(operand) &&
-      leftValue === null,
+      isNull(leftValue),
   },
   {
     name: 'an empty list or object is no number',
@@ -781,7 +812,7 @@ const DELIBERATE_DIFFERENCES: DeliberateDifference[] = [
   {
     name: 'a variable missing from the event reads as one holding nothing',
     isExplaining: (filterCase) =>
-      isLoneVariableValue(filterCase) && filterCase.variableValue === undefined,
+      isLoneVariableValue(filterCase) && isUndefined(filterCase.variableValue),
   },
   {
     name: 'a text with variables leaves out the ones holding nothing',
@@ -801,7 +832,7 @@ const DELIBERATE_REFUSALS: DeliberateDifference[] = [
   },
   {
     name: 'a value that is not a text converts only where the filter read it as its text',
-    isExplaining: ({ storedValue }) => storedValue !== undefined,
+    isExplaining: ({ storedValue }) => !isUndefined(storedValue),
   },
   {
     name: 'a list holding an empty value is not searched in what is not a field',
@@ -828,7 +859,10 @@ type Comparison = {
 };
 
 // A filter that fails lets nothing through, as a condition that fails, matches nothing or cannot be written
-const isSameOutcome = ({ stepFilterOutcome, conditionOutcome }: Comparison) =>
+const isSameOutcome = ({
+  stepFilterOutcome,
+  conditionOutcome,
+}: Pick<Comparison, 'stepFilterOutcome' | 'conditionOutcome'>) =>
   (stepFilterOutcome === 'MATCH') === (conditionOutcome === 'MATCH');
 
 const listUnexplainedDifferences = (comparisons: Comparison[]): string[] =>
@@ -881,6 +915,20 @@ const evaluateWithStepFilters = ({
   }
 };
 
+const toConditionOutcome = ({
+  hasFailed,
+  isMatching,
+}: {
+  hasFailed: boolean;
+  isMatching: boolean;
+}): ConditionOutcome => {
+  if (isMatching) {
+    return 'MATCH';
+  }
+
+  return hasFailed ? 'FAILURE' : 'NO_MATCH';
+};
+
 const findRelatedRecordsAmong =
   (events: RecordEvent[]) =>
   async ({ recordIds }: { recordIds: string[] }) => ({
@@ -923,31 +971,40 @@ const evaluateOnRecordEvents = async ({
     event: { kind: 'RECORD_EVENT', action },
     mode,
   });
-  const matchingEvents =
-    conversion.isConverted && isDefined(conversion.node)
-      ? await filterEventsMatchingDatabaseEventTrigger({
-          events,
-          eventName: `person.${action}`,
-          conditionTree: conversion.node,
-          fields: FIELDS,
-          findRelatedRecords: findRelatedRecordsAmong(events),
-        })
-      : { events, conditionErrorMessage: undefined };
+  const toComparedOutcomes = (
+    toEventConditionOutcome: (event: RecordEvent) => ConditionOutcome,
+  ) =>
+    events.map((event) => ({
+      stepFilterOutcome: evaluateWithStepFilters({
+        stepFilters,
+        stepFilterGroups,
+        payload: event,
+      }),
+      conditionOutcome: toEventConditionOutcome(event),
+    }));
 
-  return events.map((event) => ({
-    stepFilterOutcome: evaluateWithStepFilters({
-      stepFilters,
-      stepFilterGroups,
-      payload: event,
+  if (!conversion.isConverted) {
+    return toComparedOutcomes(() => 'NOT_CONVERTED');
+  }
+
+  if (!isDefined(conversion.node)) {
+    return toComparedOutcomes(() => 'MATCH');
+  }
+
+  const matchingEvents = await filterEventsMatchingDatabaseEventTrigger({
+    events,
+    eventName: `person.${action}`,
+    conditionTree: conversion.node,
+    fields: FIELDS,
+    findRelatedRecords: findRelatedRecordsAmong(events),
+  });
+
+  return toComparedOutcomes((event) =>
+    toConditionOutcome({
+      hasFailed: isDefined(matchingEvents.conditionErrorMessage),
+      isMatching: matchingEvents.events.includes(event),
     }),
-    conditionOutcome: !conversion.isConverted
-      ? 'NOT_CONVERTED'
-      : matchingEvents.events.includes(event)
-        ? 'MATCH'
-        : isDefined(matchingEvents.conditionErrorMessage)
-          ? 'FAILURE'
-          : 'NO_MATCH',
-  }));
+  );
 };
 
 const evaluateOnAppEvent = ({
@@ -1000,12 +1057,10 @@ const evaluateOnAppEvent = ({
 
   return {
     stepFilterOutcome,
-    conditionOutcome:
-      !compilation.isValid || evaluation.status === 'errored'
-        ? 'FAILURE'
-        : evaluation.status === 'passed'
-          ? 'MATCH'
-          : 'NO_MATCH',
+    conditionOutcome: toConditionOutcome({
+      hasFailed: !compilation.isValid || evaluation.status === 'errored',
+      isMatching: compilation.isValid && evaluation.status === 'passed',
+    }),
   };
 };
 
@@ -1089,7 +1144,7 @@ const compareSubjectOnUpdates = async ({
       });
       const outcomes = await evaluateOnRecordEvents({
         stepFilters: [
-          storedValue === undefined
+          isUndefined(storedValue)
             ? stepFilter
             : toStoredFilter({ ...stepFilter, value: storedValue }),
         ],
@@ -1106,7 +1161,7 @@ const compareSubjectOnUpdates = async ({
             value,
             leftValue: eventCases[eventIndex]?.leftValue,
             variableValue: eventCases[eventIndex]?.variableValue,
-            ...(storedValue !== undefined && { storedValue }),
+            ...(!isUndefined(storedValue) && { storedValue }),
           };
 
           return {
@@ -1468,8 +1523,8 @@ describe('a step filter and the condition it converts to', () => {
                     type: 'subscription.changed',
                     occurredAt: NOW,
                     properties: {
-                      ...(leftValue !== undefined && { plan: leftValue }),
-                      ...(variableValue !== undefined && {
+                      ...(!isUndefined(leftValue) && { plan: leftValue }),
+                      ...(!isUndefined(variableValue) && {
                         other: variableValue,
                       }),
                     },
@@ -1491,17 +1546,30 @@ describe('a step filter and the condition it converts to', () => {
   });
 
   it('should match the same records for filters combined in groups', async () => {
-    const orGroup = (id: string, parentStepFilterGroupId?: string) => ({
+    type GroupDefinition = { id: string; parentStepFilterGroupId?: string };
+    const buildOrGroup = ({
+      id,
+      parentStepFilterGroupId,
+    }: GroupDefinition) => ({
       id,
       logicalOperator: StepLogicalOperator.OR,
       ...(isDefined(parentStepFilterGroupId) && { parentStepFilterGroupId }),
     });
-    const andGroup = (id: string, parentStepFilterGroupId?: string) => ({
+    const buildAndGroup = ({
+      id,
+      parentStepFilterGroupId,
+    }: GroupDefinition) => ({
       id,
       logicalOperator: StepLogicalOperator.AND,
       ...(isDefined(parentStepFilterGroupId) && { parentStepFilterGroupId }),
     });
-    const isNamed = (name: string, stepFilterGroupId: string) =>
+    const buildNameFilter = ({
+      name,
+      stepFilterGroupId,
+    }: {
+      name: string;
+      stepFilterGroupId: string;
+    }) =>
       buildStepFilter({
         id: `name-${name}-${stepFilterGroupId}`,
         type: 'TEXT',
@@ -1510,7 +1578,13 @@ describe('a step filter and the condition it converts to', () => {
         value: name,
         stepFilterGroupId,
       });
-    const hasEmployees = (minimum: string, stepFilterGroupId: string) =>
+    const buildEmployeesFilter = ({
+      minimum,
+      stepFilterGroupId,
+    }: {
+      minimum: string;
+      stepFilterGroupId: string;
+    }) =>
       buildStepFilter({
         id: `employees-${minimum}-${stepFilterGroupId}`,
         type: 'NUMBER',
@@ -1519,7 +1593,13 @@ describe('a step filter and the condition it converts to', () => {
         value: minimum,
         stepFilterGroupId,
       });
-    const isStage = (stage: string, stepFilterGroupId: string) =>
+    const buildStageFilter = ({
+      stage,
+      stepFilterGroupId,
+    }: {
+      stage: string;
+      stepFilterGroupId: string;
+    }) =>
       buildStepFilter({
         id: `stage-${stage}-${stepFilterGroupId}`,
         type: 'SELECT',
@@ -1533,73 +1613,115 @@ describe('a step filter and the condition it converts to', () => {
       stepFilterGroups: StepFilterGroup[];
     }[] = [
       { stepFilters: [], stepFilterGroups: [] },
-      { stepFilters: [], stepFilterGroups: [andGroup('root')] },
-      { stepFilters: [], stepFilterGroups: [orGroup('root')] },
+      { stepFilters: [], stepFilterGroups: [buildAndGroup({ id: 'root' })] },
+      { stepFilters: [], stepFilterGroups: [buildOrGroup({ id: 'root' })] },
       {
-        stepFilters: [isNamed('Acme', 'gone'), hasEmployees('100', 'gone')],
+        stepFilters: [
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'gone' }),
+          buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'gone' }),
+        ],
         stepFilterGroups: [],
       },
       {
-        stepFilters: [isNamed('Acme', 'root'), hasEmployees('100', 'root')],
-        stepFilterGroups: [andGroup('root')],
-      },
-      {
-        stepFilters: [isNamed('Acme', 'root'), hasEmployees('100', 'root')],
-        stepFilterGroups: [orGroup('root')],
-      },
-      {
-        stepFilters: [isNamed('Acme', 'first'), hasEmployees('100', 'second')],
-        stepFilterGroups: [orGroup('first'), orGroup('second')],
+        stepFilters: [
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
+          buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'root' }),
+        ],
+        stepFilterGroups: [buildAndGroup({ id: 'root' })],
       },
       {
         stepFilters: [
-          isNamed('Acme', 'root'),
-          hasEmployees('100', 'either'),
-          isStage('WON', 'either'),
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
+          buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'root' }),
         ],
-        stepFilterGroups: [andGroup('root'), orGroup('either', 'root')],
+        stepFilterGroups: [buildOrGroup({ id: 'root' })],
       },
       {
         stepFilters: [
-          isStage('WON', 'root'),
-          isNamed('Acme', 'both'),
-          hasEmployees('100', 'both'),
-          isNamed('Zed', 'deep'),
-          isStage('NEW', 'deep'),
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'first' }),
+          buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'second' }),
         ],
         stepFilterGroups: [
-          orGroup('root'),
-          andGroup('both', 'root'),
-          orGroup('deep', 'both'),
+          buildOrGroup({ id: 'first' }),
+          buildOrGroup({ id: 'second' }),
         ],
       },
       {
-        stepFilters: [isNamed('Acme', 'root')],
+        stepFilters: [
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
+          buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'either' }),
+          buildStageFilter({ stage: 'WON', stepFilterGroupId: 'either' }),
+        ],
         stepFilterGroups: [
-          andGroup('root'),
-          orGroup('empty', 'root'),
-          andGroup('emptyToo', 'empty'),
+          buildAndGroup({ id: 'root' }),
+          buildOrGroup({ id: 'either', parentStepFilterGroupId: 'root' }),
         ],
       },
       {
-        stepFilters: [isNamed('Acme', 'root')],
-        stepFilterGroups: [orGroup('root'), andGroup('empty', 'root')],
+        stepFilters: [
+          buildStageFilter({ stage: 'WON', stepFilterGroupId: 'root' }),
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'both' }),
+          buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'both' }),
+          buildNameFilter({ name: 'Zed', stepFilterGroupId: 'deep' }),
+          buildStageFilter({ stage: 'NEW', stepFilterGroupId: 'deep' }),
+        ],
+        stepFilterGroups: [
+          buildOrGroup({ id: 'root' }),
+          buildAndGroup({ id: 'both', parentStepFilterGroupId: 'root' }),
+          buildOrGroup({ id: 'deep', parentStepFilterGroupId: 'both' }),
+        ],
       },
       {
-        stepFilters: [isNamed('Acme', 'root'), hasEmployees('100', 'orphan')],
-        stepFilterGroups: [andGroup('root'), andGroup('orphan', 'gone')],
+        stepFilters: [
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
+        ],
+        stepFilterGroups: [
+          buildAndGroup({ id: 'root' }),
+          buildOrGroup({ id: 'empty', parentStepFilterGroupId: 'root' }),
+          buildAndGroup({ id: 'emptyToo', parentStepFilterGroupId: 'empty' }),
+        ],
       },
       {
-        stepFilters: [isNamed('Acme', 'loop')],
-        stepFilterGroups: [andGroup('loop', 'loop')],
+        stepFilters: [
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
+        ],
+        stepFilterGroups: [
+          buildOrGroup({ id: 'root' }),
+          buildAndGroup({ id: 'empty', parentStepFilterGroupId: 'root' }),
+        ],
       },
       {
-        stepFilters: [isNamed('Acme', 'root')],
-        stepFilterGroups: [andGroup('root'), andGroup('root')],
+        stepFilters: [
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
+          buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'orphan' }),
+        ],
+        stepFilterGroups: [
+          buildAndGroup({ id: 'root' }),
+          buildAndGroup({ id: 'orphan', parentStepFilterGroupId: 'gone' }),
+        ],
       },
       {
-        stepFilters: [isNamed('Acme', 'gone')],
-        stepFilterGroups: [andGroup('root')],
+        stepFilters: [
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'loop' }),
+        ],
+        stepFilterGroups: [
+          buildAndGroup({ id: 'loop', parentStepFilterGroupId: 'loop' }),
+        ],
+      },
+      {
+        stepFilters: [
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
+        ],
+        stepFilterGroups: [
+          buildAndGroup({ id: 'root' }),
+          buildAndGroup({ id: 'root' }),
+        ],
+      },
+      {
+        stepFilters: [
+          buildNameFilter({ name: 'Acme', stepFilterGroupId: 'gone' }),
+        ],
+        stepFilterGroups: [buildAndGroup({ id: 'root' })],
       },
     ];
     const records = ['Acme', 'Zed'].flatMap((name) =>

@@ -31,19 +31,35 @@ const VALUES = [
 
 describe('areExpressionValuesLooselyEqual', () => {
   it('should read a number or a boolean and the text that writes it alike', () => {
-    expect(areExpressionValuesLooselyEqual(5, '5')).toBe(true);
-    expect(areExpressionValuesLooselyEqual('5.0', 5)).toBe(true);
-    expect(areExpressionValuesLooselyEqual(true, '1')).toBe(true);
-    expect(areExpressionValuesLooselyEqual(0, '')).toBe(true);
-    expect(areExpressionValuesLooselyEqual(5, '6')).toBe(false);
-    expect(areExpressionValuesLooselyEqual(true, 'true')).toBe(false);
+    expect(areExpressionValuesLooselyEqual({ left: 5, right: '5' })).toBe(true);
+    expect(areExpressionValuesLooselyEqual({ left: '5.0', right: 5 })).toBe(
+      true,
+    );
+    expect(areExpressionValuesLooselyEqual({ left: true, right: '1' })).toBe(
+      true,
+    );
+    expect(areExpressionValuesLooselyEqual({ left: 0, right: '' })).toBe(true);
+    expect(areExpressionValuesLooselyEqual({ left: 5, right: '6' })).toBe(
+      false,
+    );
+    expect(areExpressionValuesLooselyEqual({ left: true, right: 'true' })).toBe(
+      false,
+    );
   });
 
   it('should keep two texts, and nothing, strict', () => {
-    expect(areExpressionValuesLooselyEqual('5', '5.0')).toBe(false);
-    expect(areExpressionValuesLooselyEqual(null, undefined)).toBe(true);
-    expect(areExpressionValuesLooselyEqual(null, 0)).toBe(false);
-    expect(areExpressionValuesLooselyEqual(null, '')).toBe(false);
+    expect(areExpressionValuesLooselyEqual({ left: '5', right: '5.0' })).toBe(
+      false,
+    );
+    expect(
+      areExpressionValuesLooselyEqual({ left: null, right: undefined }),
+    ).toBe(true);
+    expect(areExpressionValuesLooselyEqual({ left: null, right: 0 })).toBe(
+      false,
+    );
+    expect(areExpressionValuesLooselyEqual({ left: null, right: '' })).toBe(
+      false,
+    );
   });
 
   it('should agree with the loose equality of JavaScript on every pair of values', () => {
@@ -52,7 +68,7 @@ describe('areExpressionValuesLooselyEqual', () => {
         expect({
           left,
           right,
-          areEqual: areExpressionValuesLooselyEqual(left, right),
+          areEqual: areExpressionValuesLooselyEqual({ left, right }),
         }).toEqual({
           left,
           right,
