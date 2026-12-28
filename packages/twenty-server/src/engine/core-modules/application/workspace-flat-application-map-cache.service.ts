@@ -7,9 +7,11 @@ import { fromApplicationEntityToFlatApplication } from 'src/engine/core-modules/
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { type WorkspaceCacheProviderContext } from 'src/engine/workspace-cache/types/workspace-cache-provider-context.type';
 import { type WorkspaceCacheRowsRequirement } from 'src/engine/workspace-cache/types/workspace-cache-rows-requirement.type';
+import { createIdToUniversalIdentifierMap } from 'src/engine/workspace-cache/utils/create-id-to-universal-identifier-map.util';
 
 const FLAT_APPLICATION_ROWS_REQUIREMENT = {
   application: true,
+  role: ['id', 'universalIdentifier'],
 } as const satisfies WorkspaceCacheRowsRequirement;
 
 @Injectable()
@@ -22,7 +24,10 @@ export class WorkspaceFlatApplicationMapCacheService extends WorkspaceCacheProvi
   }: WorkspaceCacheProviderContext<
     typeof FLAT_APPLICATION_ROWS_REQUIREMENT
   >): FlatApplicationCacheMaps {
-    const { application: applicationEntities } = rows;
+    const { application: applicationEntities, role: roles } = rows;
+
+    const roleIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(roles);
 
     const flatApplicationMaps: FlatApplicationCacheMaps = {
       byId: {},
@@ -30,8 +35,10 @@ export class WorkspaceFlatApplicationMapCacheService extends WorkspaceCacheProvi
     };
 
     for (const applicationEntity of applicationEntities) {
-      const flatApplication =
-        fromApplicationEntityToFlatApplication(applicationEntity);
+      const flatApplication = fromApplicationEntityToFlatApplication({
+        applicationEntity,
+        roleIdToUniversalIdentifierMap,
+      });
 
       flatApplicationMaps.byId[flatApplication.id] = flatApplication;
       flatApplicationMaps.idByUniversalIdentifier[
