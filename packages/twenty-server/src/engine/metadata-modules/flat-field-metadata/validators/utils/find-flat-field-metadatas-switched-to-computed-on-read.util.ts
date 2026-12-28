@@ -13,9 +13,15 @@ export const findFlatFieldMetadatasSwitchedToComputedOnRead = ({
   orchestratorActionsReport,
 }: {
   fromFlatFieldMetadataMaps:
-    | MetadataUniversalFlatEntityMaps<'fieldMetadata'>
+    | Pick<
+        MetadataUniversalFlatEntityMaps<'fieldMetadata'>,
+        'byUniversalIdentifier'
+      >
     | undefined;
-  flatFieldMetadataMaps: MetadataUniversalFlatEntityMaps<'fieldMetadata'>;
+  flatFieldMetadataMaps: Pick<
+    MetadataUniversalFlatEntityMaps<'fieldMetadata'>,
+    'byUniversalIdentifier'
+  >;
   orchestratorActionsReport: Pick<OrchestratorActionsReport, 'fieldMetadata'>;
 }): UniversalFlatFieldMetadata[] =>
   orchestratorActionsReport.fieldMetadata.update
