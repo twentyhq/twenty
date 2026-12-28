@@ -281,6 +281,7 @@ export const PicksAnIconFromTheCommand: Story = {
         expect.objectContaining({ iconName: 'IconRocket', emoji: null }),
       ),
     );
+    expect(updatePersonAvatar).toHaveBeenCalledTimes(1);
     await waitFor(() =>
       expect(body.getByRole('button', { name: 'Icon Rocket' })).toHaveAttribute(
         'aria-pressed',
@@ -358,6 +359,7 @@ export const DropsAnImage: Story = {
         }),
       ),
     );
+    expect(updatePersonAvatar).toHaveBeenCalledTimes(1);
   },
 };
 
