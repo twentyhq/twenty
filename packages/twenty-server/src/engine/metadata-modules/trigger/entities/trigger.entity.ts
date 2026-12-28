@@ -117,8 +117,9 @@ export class TriggerEntity<TTriggerType extends TriggerType = TriggerType>
   @Column({ type: 'uuid', nullable: true })
   createdByUserWorkspaceId: string | null;
 
+  // A private trigger acts as its member, so it goes with them instead of passing to a successor
   @ManyToOne(() => UserWorkspaceEntity, {
-    onDelete: 'SET NULL',
+    onDelete: 'CASCADE',
     nullable: true,
   })
   @JoinColumn({

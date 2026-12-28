@@ -22,10 +22,13 @@ type ConversationFlatTrigger = Pick<
   | 'createdByUserWorkspaceId'
 >;
 
-const buildError = (
-  message: string,
-  userFriendlyMessage: FlatEntityValidationError['userFriendlyMessage'],
-): FlatEntityValidationError<TriggerExceptionCode> => ({
+const buildError = ({
+  message,
+  userFriendlyMessage,
+}: Pick<
+  FlatEntityValidationError,
+  'message' | 'userFriendlyMessage'
+>): FlatEntityValidationError<TriggerExceptionCode> => ({
   code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
   message,
   userFriendlyMessage,
@@ -43,10 +46,10 @@ const validateTargetSettings = (
     targetSettings.instructions.length > maxLength
   ) {
     return [
-      buildError(
-        t`A trigger that posts into a conversation needs instructions of at most ${maxLength} characters`,
-        msg`A trigger that posts into a conversation needs instructions of at most ${maxLength} characters`,
-      ),
+      buildError({
+        message: t`A trigger that posts into a conversation needs instructions of at most ${maxLength} characters`,
+        userFriendlyMessage: msg`A trigger that posts into a conversation needs instructions of at most ${maxLength} characters`,
+      }),
     ];
   }
 
@@ -54,10 +57,10 @@ const validateTargetSettings = (
     isNonEmptyString(targetSettings.applicationId)
     ? []
     : [
-        buildError(
-          t`A trigger that posts into a conversation must state the application it was created through, or null`,
-          msg`A trigger that posts into a conversation is invalid`,
-        ),
+        buildError({
+          message: t`A trigger that posts into a conversation must state the application it was created through, or null`,
+          userFriendlyMessage: msg`A trigger that posts into a conversation is invalid`,
+        }),
       ];
 };
 
@@ -67,20 +70,20 @@ const validateSchedule = (
   if (isFlatTriggerOfType(flatTrigger, 'ONCE')) {
     return isDefined(flatTrigger.expiresAt)
       ? [
-          buildError(
-            t`A trigger that fires once takes no expiry`,
-            msg`A trigger that fires once takes no expiry`,
-          ),
+          buildError({
+            message: t`A trigger that fires once takes no expiry`,
+            userFriendlyMessage: msg`A trigger that fires once takes no expiry`,
+          }),
         ]
       : [];
   }
 
   if (!isFlatTriggerOfType(flatTrigger, 'CRON')) {
     return [
-      buildError(
-        t`A trigger that posts into a conversation must be of type CRON or ONCE`,
-        msg`A trigger that posts into a conversation must follow a schedule`,
-      ),
+      buildError({
+        message: t`A trigger that posts into a conversation must be of type CRON or ONCE`,
+        userFriendlyMessage: msg`A trigger that posts into a conversation must follow a schedule`,
+      }),
     ];
   }
 
@@ -95,10 +98,10 @@ const validateSchedule = (
     )
   ) {
     errors.push(
-      buildError(
-        t`A repeating trigger that posts into a conversation must expire within 30 days`,
-        msg`A repeating trigger that posts into a conversation must expire within 30 days`,
-      ),
+      buildError({
+        message: t`A repeating trigger that posts into a conversation must expire within 30 days`,
+        userFriendlyMessage: msg`A repeating trigger that posts into a conversation must expire within 30 days`,
+      }),
     );
   }
 
@@ -110,10 +113,10 @@ const validateSchedule = (
     })
   ) {
     errors.push(
-      buildError(
-        t`A trigger that posts into a conversation cannot fire more than once an hour`,
-        msg`A trigger that posts into a conversation cannot fire more than once an hour`,
-      ),
+      buildError({
+        message: t`A trigger that posts into a conversation cannot fire more than once an hour`,
+        userFriendlyMessage: msg`A trigger that posts into a conversation cannot fire more than once an hour`,
+      }),
     );
   }
 
@@ -144,10 +147,10 @@ export const validateFlatTriggerConversationTarget = ({
     !isDefined(flatTrigger.createdByUserWorkspaceId)
   ) {
     errors.push(
-      buildError(
-        t`A trigger that posts into a conversation must be private to a member`,
-        msg`A trigger that posts into a conversation must be private to a member`,
-      ),
+      buildError({
+        message: t`A trigger that posts into a conversation must be private to a member`,
+        userFriendlyMessage: msg`A trigger that posts into a conversation must be private to a member`,
+      }),
     );
   }
 
@@ -163,10 +166,10 @@ export const validateFlatTriggerConversationTarget = ({
 
   if (otherConversationTriggerCount >= maxTriggers) {
     errors.push(
-      buildError(
-        t`A conversation cannot have more than ${maxTriggers} triggers`,
-        msg`A conversation cannot have more than ${maxTriggers} triggers`,
-      ),
+      buildError({
+        message: t`A conversation cannot have more than ${maxTriggers} triggers`,
+        userFriendlyMessage: msg`A conversation cannot have more than ${maxTriggers} triggers`,
+      }),
     );
   }
 

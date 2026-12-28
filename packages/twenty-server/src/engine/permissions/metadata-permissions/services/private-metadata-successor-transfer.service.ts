@@ -8,7 +8,6 @@ import { DataSource, In } from 'typeorm';
 import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
 import { UserWorkspaceSuccessorService } from 'src/engine/core-modules/user-workspace/services/user-workspace-successor.service';
 import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
-import { TriggerEntity } from 'src/engine/metadata-modules/trigger/entities/trigger.entity';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
@@ -34,8 +33,7 @@ export class PrivateMetadataSuccessorTransferService {
   }): Promise<void> {
     const { workspaceId } = removedUserWorkspace;
 
-    await this.deletePrivateTriggers(removedUserWorkspace);
-
+    // A private trigger is deleted with its member
     const privatableMetadataNames = typedObjectEntries(
       PRIVATABLE_METADATA_NAMES,
     )
@@ -112,21 +110,5 @@ export class PrivateMetadataSuccessorTransferService {
         getMetadataFlatEntityMapsKey(metadataName),
       ),
     );
-  }
-
-  // A private trigger acts as its member, so nobody can take it over
-  private async deletePrivateTriggers({
-    id: createdByUserWorkspaceId,
-    workspaceId,
-  }: UserWorkspaceEntity): Promise<void> {
-    const { affected } = await new WorkspaceScopedRepository(
-      this.coreDataSource.getRepository(TriggerEntity),
-    ).delete(workspaceId, { createdByUserWorkspaceId, isPrivate: true });
-
-    if (isDefined(affected) && affected > 0) {
-      await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-        'flatTriggerMaps',
-      ]);
-    }
   }
 }

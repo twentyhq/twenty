@@ -23,7 +23,7 @@ export class AddConversationTargetToTriggerFastInstanceCommand implements FastIn
       'ALTER TABLE "core"."trigger" ADD CONSTRAINT "CHK_trigger_single_target" CHECK ((("logicFunctionId" IS NOT NULL)::int + ("agentId" IS NOT NULL)::int + ("workflowId" IS NOT NULL)::int + ("inboxThreadId" IS NOT NULL)::int) = 1)',
     );
     await queryRunner.query(
-      'ALTER TABLE "core"."trigger" ADD CONSTRAINT "FK_TRIGGER_CREATED_BY_USER_WORKSPACE" FOREIGN KEY ("createdByUserWorkspaceId") REFERENCES "core"."userWorkspace"("id") ON DELETE SET NULL ON UPDATE NO ACTION',
+      'ALTER TABLE "core"."trigger" ADD CONSTRAINT "FK_TRIGGER_CREATED_BY_USER_WORKSPACE" FOREIGN KEY ("createdByUserWorkspaceId") REFERENCES "core"."userWorkspace"("id") ON DELETE CASCADE ON UPDATE NO ACTION',
     );
     await queryRunner.query(
       'CREATE INDEX "IDX_TRIGGER_INBOX_THREAD_ID" ON "core"."trigger" ("inboxThreadId") ',
