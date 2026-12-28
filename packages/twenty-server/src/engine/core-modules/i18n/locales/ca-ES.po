@@ -16015,10 +16015,10 @@ msgstr "A l'exportació li falten dades i no s'ha pogut completar."
 msgid "The export query cannot use fragments or directives."
 msgstr "La consulta d'exportació no pot utilitzar fragments ni directives."
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "La consulta d'exportació ha de ser una única consulta findMany, com ara { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr ""
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
