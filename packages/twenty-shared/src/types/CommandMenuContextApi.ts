@@ -15,6 +15,7 @@ export type CommandMenuCurrentView = {
 export type CommandMenuContextApi = {
   pageType: ContextStorePageType;
   isInSidePanel: boolean;
+  isInSplitView: boolean;
   isDashboardPageLayoutInEditMode: boolean;
   isLayoutCustomizationModeEnabled: boolean;
   favoriteRecordIds: string[];

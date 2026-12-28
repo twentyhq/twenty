@@ -91,6 +91,7 @@ const isNewChatPinned = (
       objectMetadataItem: { nameSingular: 'inboxThread' },
       pageType: 'INDEX_PAGE',
       isInSidePanel: false,
+      isInSplitView: false,
       numberOfSelectedRecords: 0,
       isSelectAll: false,
       ...context,
@@ -100,14 +101,20 @@ const isNewChatPinned = (
 describe('AI chat inbox command menu items', () => {
   it('pins New chat on inbox lists until threads are selected', () => {
     expect(isNewChatPinned({})).toBe(true);
+    expect(isNewChatPinned({ isInSplitView: true })).toBe(true);
     expect(isNewChatPinned({ numberOfSelectedRecords: 1 })).toBe(false);
     expect(isNewChatPinned({ isSelectAll: true })).toBe(false);
   });
 
-  it('keeps New chat pinned on threads and off other objects and side panels', () => {
-    expect(
-      isNewChatPinned({ pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 }),
-    ).toBe(true);
+  it('pins New chat on a thread only when it is open on its own', () => {
+    const thread = { pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 };
+
+    expect(isNewChatPinned(thread)).toBe(true);
+    expect(isNewChatPinned({ ...thread, isInSplitView: true })).toBe(false);
+    expect(isNewChatPinned({ ...thread, isInSidePanel: true })).toBe(false);
+  });
+
+  it('keeps New chat off other objects and side panels', () => {
     expect(isNewChatPinned({ isInSidePanel: true })).toBe(false);
     expect(
       isNewChatPinned({ objectMetadataItem: { nameSingular: 'person' } }),

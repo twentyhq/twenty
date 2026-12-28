@@ -24,6 +24,8 @@ import { recordStoreRecordsSelector } from '@/object-record/record-store/states/
 import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -33,6 +35,7 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNonEmptyArray } from '@sniptt/guards';
 import { useAtomValue } from 'jotai';
+import { useContext } from 'react';
 import {
   ContextStorePageType,
   DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS,
@@ -47,6 +50,8 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
   const isInSidePanel = workspaceSurface.type === 'side-panel';
+  const pane = useContext(PaneContext);
+  const isSplitViewOpen = useAtomStateValue(isSplitViewOpenSelector);
   const contextStoreInstanceId = useContextStoreInstanceId();
 
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
@@ -218,6 +223,7 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   return {
     pageType,
     isInSidePanel,
+    isInSplitView: isDefined(pane) && isSplitViewOpen,
     isDashboardPageLayoutInEditMode: isDashboardInEditMode,
     isLayoutCustomizationModeEnabled,
     favoriteRecordIds,

@@ -7,6 +7,7 @@ export const COMMAND_MENU_ITEM_CONDITIONAL_EVALUATION_CONFIGURATION = {
   variables: {
     pageType: true,
     isInSidePanel: true,
+    isInSplitView: true,
     isDashboardPageLayoutInEditMode: true,
     isLayoutCustomizationModeEnabled: true,
     favoriteRecordIds: true,
