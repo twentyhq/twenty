@@ -33,6 +33,9 @@ const buildFragmentChainQuery = ({
   return `${fragmentDefinitions}\n${buildOperation('...Fragment0')}`;
 };
 
+const buildAliasedFields = (length: number) =>
+  Array.from({ length }, (_, index) => `alias${index}: id`).join(' ');
+
 const sendFragmentChain = async ({
   path,
   token,
@@ -249,10 +252,7 @@ describe('Query Complexity - Fragment chain cost', () => {
     });
 
     it('should reject fragments adding more fields than the limit', async () => {
-      const aliasedFields = Array.from(
-        { length: 1001 },
-        (_, index) => `alias${index}: id`,
-      ).join(' ');
+      const aliasedFields = buildAliasedFields(1001);
 
       const response = await sendRecordQuery(`
         fragment CompanyFields on Company { ${aliasedFields} }
@@ -285,10 +285,7 @@ describe('Query Complexity - Fragment chain cost', () => {
     ])(
       'should still answer a query writing more fields than the limit as %s',
       async (_, buildQuery) => {
-        const aliasedFields = Array.from(
-          { length: 2001 },
-          (_, index) => `alias${index}: id`,
-        ).join(' ');
+        const aliasedFields = buildAliasedFields(2001);
 
         const response = await sendRecordQuery(buildQuery(aliasedFields));
 
@@ -298,10 +295,7 @@ describe('Query Complexity - Fragment chain cost', () => {
     );
 
     it('should only count the fields of the executed operation', async () => {
-      const aliasedFields = Array.from(
-        { length: 1001 },
-        (_, index) => `alias${index}: id`,
-      ).join(' ');
+      const aliasedFields = buildAliasedFields(1001);
       const otherOperations = Array.from(
         { length: 5 },
         (_, index) =>

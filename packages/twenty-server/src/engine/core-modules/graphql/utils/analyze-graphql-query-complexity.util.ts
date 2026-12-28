@@ -105,7 +105,7 @@ const analyzeSelectionSet = ({
 
         maxDepth = Math.max(maxDepth, fieldDepth);
 
-        if (selection.selectionSet) {
+        if (isDefined(selection.selectionSet)) {
           const nestedResult = analyzeSelectionSet({
             selections: selection.selectionSet.selections,
             fragmentAnalysisContext,
@@ -119,7 +119,7 @@ const analyzeSelectionSet = ({
       }
 
       case Kind.INLINE_FRAGMENT: {
-        if (selection.selectionSet) {
+        if (isDefined(selection.selectionSet)) {
           const nestedResult = analyzeSelectionSet({
             selections: selection.selectionSet.selections,
             fragmentAnalysisContext,
