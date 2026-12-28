@@ -1,3 +1,4 @@
+import { COMPANION_TRIGGER_DEFAULT_PROPERTIES } from 'src/engine/metadata-modules/flat-trigger/constants/companion-trigger-default-properties.constant';
 import { getWorkflowTriggerUniversalIdentifier } from 'twenty-shared/application';
 
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
@@ -94,6 +95,7 @@ const buildStoredTrigger = ({ pattern = '0 9 * * 1' } = {}): FlatTrigger => ({
   agentUniversalIdentifier: null,
   workflowId: WORKFLOW,
   workflowUniversalIdentifier: WORKFLOW,
+  ...COMPANION_TRIGGER_DEFAULT_PROPERTIES,
   targetSettings: null,
   createdAt: CREATED_AT,
   updatedAt: CREATED_AT,

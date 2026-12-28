@@ -3,4 +3,5 @@ export const TRIGGER_TYPES = [
   'DATABASE_EVENT',
   'APP_EVENT',
   'ROUTE',
+  'ONCE',
 ] as const;

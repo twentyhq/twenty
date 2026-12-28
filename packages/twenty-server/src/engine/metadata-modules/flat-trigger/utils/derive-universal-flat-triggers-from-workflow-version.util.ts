@@ -27,6 +27,7 @@ import {
 import { findDatabaseEventTriggerManifestObjectUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/find-database-event-trigger-manifest-object-universal-identifier.util';
 import { listDatabaseEventTriggerManifestConditionFields } from 'src/engine/core-modules/application/application-manifest/utils/list-database-event-trigger-manifest-condition-fields.util';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
+import { COMPANION_TRIGGER_DEFAULT_PROPERTIES } from 'src/engine/metadata-modules/flat-trigger/constants/companion-trigger-default-properties.constant';
 import { type FlatTriggerDerivationLookup } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger-derivation-lookup.type';
 import {
   type WorkflowAutomatedTrigger,
@@ -411,6 +412,7 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
         logicFunctionUniversalIdentifier: null,
         agentUniversalIdentifier: null,
         workflowUniversalIdentifier,
+        ...COMPANION_TRIGGER_DEFAULT_PROPERTIES,
         targetSettings: null,
         createdAt,
         updatedAt,

@@ -17,6 +17,7 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { AiAgentTriggerModule } from 'src/engine/metadata-modules/ai/ai-agent-trigger/ai-agent-trigger.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
+import { ConversationTriggerModule } from 'src/engine/metadata-modules/trigger/conversation-trigger.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { DatabaseEventTriggerConditionModule } from 'src/engine/workspace-event-emitter/database-event-trigger-condition.module';
 import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/automated-trigger/automated-trigger.module';
@@ -32,6 +33,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     LogicFunctionTriggerModule,
     AiAgentTriggerModule,
     AutomatedTriggerModule,
+    ConversationTriggerModule,
   ],
   providers: [
     TriggerDispatchWorkspaceService,

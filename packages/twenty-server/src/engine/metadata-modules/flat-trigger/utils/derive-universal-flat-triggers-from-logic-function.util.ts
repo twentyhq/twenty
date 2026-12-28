@@ -1,6 +1,7 @@
 import { getLogicFunctionTriggerUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { COMPANION_TRIGGER_DEFAULT_PROPERTIES } from 'src/engine/metadata-modules/flat-trigger/constants/companion-trigger-default-properties.constant';
 import { type FlatTriggerDerivationLookup } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger-derivation-lookup.type';
 import {
   deriveUniversalTriggerSettings,
@@ -104,6 +105,7 @@ export const deriveUniversalFlatTriggersFromLogicFunction = ({
         logicFunctionUniversalIdentifier,
         agentUniversalIdentifier: null,
         workflowUniversalIdentifier: null,
+        ...COMPANION_TRIGGER_DEFAULT_PROPERTIES,
         targetSettings: null,
         createdAt,
         updatedAt,
