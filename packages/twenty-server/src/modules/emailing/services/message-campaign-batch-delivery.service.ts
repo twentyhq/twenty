@@ -6,6 +6,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { CampaignDeliveryWorkspaceEntity } from 'src/modules/emailing/standard-objects/campaign-delivery.workspace-entity';
+import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { SEND_CAMPAIGN_EMAIL_BATCH_JOB } from 'src/engine/core-modules/emailing-domain/constants/send-campaign-email-batch-job.constant';
 import { CAMPAIGN_DELIVERY_CLAIM_TTL_MS } from 'src/engine/core-modules/emailing-domain/constants/campaign-delivery-claim-ttl-ms.constant';
 import { CAMPAIGN_DELIVERY_STATE } from 'src/engine/core-modules/emailing-domain/constants/campaign-delivery-state.constant';
@@ -21,6 +23,7 @@ import { applyReplacementTags } from 'src/engine/core-modules/emailing-domain/ut
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { MessageChannelMetadataService } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.service';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -80,6 +83,7 @@ export class MessageCampaignBatchDeliveryService {
     private readonly messageCampaignLifecycleService: MessageCampaignLifecycleService,
     private readonly messageCampaignStatisticsService: MessageCampaignStatisticsService,
     private readonly campaignSendSlotService: CampaignSendSlotService,
+    private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
   ) {}
 
   async processSendBatchJob(
@@ -381,15 +385,10 @@ export class MessageCampaignBatchDeliveryService {
         bodyTemplate: campaign.bodyTemplate ?? '',
       });
 
-    const personRepository =
-      this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
-        PersonWorkspaceEntity,
-      );
-
-    const people = await personRepository.find({
-      where: {
-        id: In(claimedRecipients.map((recipient) => recipient.personId)),
-      },
+    const people = await this.findPeopleAsSender({
+      workspaceId,
+      userWorkspaceId: data.userWorkspaceId,
+      personIds: claimedRecipients.map((recipient) => recipient.personId),
     });
     const personById = new Map(people.map((person) => [person.id, person]));
 
@@ -518,6 +517,51 @@ export class MessageCampaignBatchDeliveryService {
       });
 
       throw error;
+    }
+  }
+
+  private async findPeopleAsSender({
+    workspaceId,
+    userWorkspaceId,
+    personIds,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+    personIds: string[];
+  }): Promise<PersonWorkspaceEntity[]> {
+    const senderAuthContext = await this.resolveSenderAuthContext({
+      workspaceId,
+      userWorkspaceId,
+    });
+
+    return this.workspaceOrmManager.executeInWorkspaceContext(
+      () =>
+        this.workspaceOrmManager
+          .getRepositoryWithoutPermissionChecks(PersonWorkspaceEntity)
+          .find({ where: { id: In(personIds) } }),
+      senderAuthContext,
+      { lite: true },
+    );
+  }
+
+  private async resolveSenderAuthContext({
+    workspaceId,
+    userWorkspaceId,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+  }): Promise<WorkspaceAuthContext> {
+    try {
+      return await this.userWorkspaceAuthContextService.resolve({
+        workspaceId,
+        userWorkspaceId,
+      });
+    } catch (error) {
+      if (!(error instanceof AuthException)) {
+        throw error;
+      }
+
+      return buildSystemAuthContext(workspaceId);
     }
   }
 
