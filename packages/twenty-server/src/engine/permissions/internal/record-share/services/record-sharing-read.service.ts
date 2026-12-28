@@ -395,7 +395,10 @@ export class RecordSharingReadService {
     args,
     flatObjectMetadata,
   }: {
-    args: RecordSharingArgsWithPrincipals;
+    args: Pick<
+      RecordSharingArgsWithPrincipals,
+      'recordId' | 'transactionScope' | 'principals'
+    >;
     flatObjectMetadata: Pick<FlatObjectMetadata, 'id'>;
   }): Promise<RecordPermissionsDTO> {
     const permissionsByRecordId =
