@@ -11,9 +11,8 @@ const getApplicationIds = (
 ) =>
   getTriggerSettingsApplicationIds({
     triggerOperations: {
-      flatEntityToCreate: { trigger: flatTrigger as UniversalFlatTrigger },
+      flatEntityToCreate: { trigger: flatTrigger },
       flatEntityToUpdate: {},
-      flatEntityToDelete: {},
     },
     flatObjectMetadataMaps: {
       byUniversalIdentifier: {

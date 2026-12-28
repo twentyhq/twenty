@@ -1,10 +1,6 @@
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
-import {
-  type AgentTriggerTargetSettings,
-  getAgentTriggerUniversalIdentifier,
-} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -28,8 +24,10 @@ import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-e
 import { buildAgentTriggerThreadKey } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-thread-key.util';
 import { AGENT_TRIGGER_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-base-system-prompt.constant';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
+import { type RunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/runnable-agent-trigger.type';
 import { buildAgentTriggerMessages } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-messages.util';
 import { buildAgentTriggerPromptDetails } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-prompt-details.util';
+import { findRunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-runnable-agent-trigger.util';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import {
@@ -55,9 +53,6 @@ const agentTriggerCallerRefSchema = z.object({
 });
 
 type AgentTriggerCallerRef = z.infer<typeof agentTriggerCallerRefSchema>;
-
-// The id is the one the agent gives the trigger: run threads are keyed on it
-type RunnableAgentTrigger = AgentTriggerTargetSettings & { id: string };
 
 type TriggeredRun = {
   agent: AgentEntity;
@@ -248,34 +243,15 @@ export class AgentTriggerRunnerService
         'flatTriggerMaps',
         'flatApplicationMaps',
       ]);
-    const application = flatApplicationMaps.byId[agent.applicationId];
-
-    // Jobs and suspended runs name the trigger by the id its agent gives it, which the row's identifier hashes
-    const flatTrigger = isDefined(application)
-      ? flatTriggerMaps.byUniversalIdentifier[
-          getAgentTriggerUniversalIdentifier({
-            applicationUniversalIdentifier: application.universalIdentifier,
-            agentUniversalIdentifier: agent.universalIdentifier,
-            agentTriggerId: triggerId,
-          })
-        ]
-      : undefined;
-
-    if (
-      !agent.isActive ||
-      !isDefined(flatTrigger) ||
-      !flatTrigger.isActive ||
-      flatTrigger.agentId !== agent.id ||
-      !isDefined(flatTrigger.targetSettings) ||
-      !('instructions' in flatTrigger.targetSettings)
-    ) {
-      return null;
-    }
-
-    return {
+    const trigger = findRunnableAgentTrigger({
       agent,
-      trigger: { ...flatTrigger.targetSettings, id: triggerId },
-    };
+      agentTriggerId: triggerId,
+      applicationUniversalIdentifier:
+        flatApplicationMaps.byId[agent.applicationId]?.universalIdentifier,
+      flatTriggerMaps,
+    });
+
+    return isDefined(trigger) ? { agent, trigger } : null;
   }
 
   // The trigger may have been turned off or removed, or the agent's role changed, since the run was queued

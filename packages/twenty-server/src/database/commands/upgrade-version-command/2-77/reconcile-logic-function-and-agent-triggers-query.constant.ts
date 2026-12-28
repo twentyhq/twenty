@@ -1,5 +1,4 @@
-// The legacy triggers of logic functions and agents, and the row each one resolves to, frozen here as in 2-76.
-// What SQL cannot decide comes in as parameters: cron settings, stored trees and text conditions are checked by the command.
+// Frozen here as in 2-76; cron settings, stored trees and text conditions, which SQL cannot check, come in as parameters
 const LEGACY_TRIGGER_CTES = `
 "legacyTrigger" AS (
   SELECT
@@ -152,7 +151,6 @@ FROM "keyedLegacyTrigger"
 WHERE type = 'CRON'
 `;
 
-// $1 is the last key of the previous page, $2 the page size
 export const FIND_LEGACY_TRIGGER_CONDITION_TREES_PAGE_QUERY = `
 WITH ${LEGACY_TRIGGER_CTES}
 SELECT "triggerKey", settings -> 'conditionTree' AS "conditionTree"
@@ -172,7 +170,7 @@ FROM "databaseEventTrigger"
 WHERE "textCondition" IS NOT NULL
 `;
 
-// $1 lists object ids. A condition names active fields only
+// A condition names active fields only
 export const FIND_CONDITION_FIELDS_OF_OBJECTS_QUERY = `
 SELECT
   "fieldMetadata"."objectMetadataId",
@@ -186,10 +184,7 @@ WHERE "fieldMetadata"."objectMetadataId" = ANY($1::uuid[])
   AND "fieldMetadata"."isActive" IS NOT FALSE
 `;
 
-// $1: keys of invalid cron settings, $2: keys of triggers whose stored tree cannot be read,
-// $3: the triggers whose text condition compiled, with their tree.
-// A row older than the last change of its function or agent missed that change, so it takes what the legacy store gives now.
-// Any other row is left alone: it may hold the id of an object or a field renamed since, which the legacy names lost.
+// Only a row older than its function or agent is rewritten: any other may hold ids of objects or fields renamed since
 export const RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_QUERY = `
 WITH ${LEGACY_TRIGGER_CTES},
 "newTrigger" AS (
@@ -327,7 +322,6 @@ UNION ALL
 SELECT "workspaceId", 'deleted', COUNT(*)::int FROM deleted GROUP BY "workspaceId"
 `;
 
-// $1 caps the workspace ids listed per reason
 export const FIND_LEGACY_TRIGGERS_WITHOUT_ROW_QUERY = `
 WITH ${LEGACY_TRIGGER_CTES},
 "legacyTriggerWithoutRow" AS (

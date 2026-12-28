@@ -146,6 +146,8 @@ const compileConditionTreeOrThrow = (expression: string) => {
   return compilation.tree;
 };
 
+const APPLICATION = { id: 'application-id' } as FlatApplication;
+
 const BIG_COMPANY_EVENT: ObjectRecordEvent = {
   eventId: 'event-1',
   recordId: 'opportunity-1',
@@ -159,7 +161,7 @@ const filterBigCompanyEvent = (service: DatabaseEventTriggerConditionService) =>
     events: [BIG_COMPANY_EVENT],
     eventName: 'opportunity.created',
     conditionTree: compileConditionTreeOrThrow('company.employees > 100'),
-    application: { id: 'application-id' } as FlatApplication,
+    application: APPLICATION,
     agentId: 'agent-id',
   });
 
@@ -193,7 +195,7 @@ describe('DatabaseEventTriggerConditionService', () => {
         objectMetadata: OPPORTUNITY,
         events: [BIG_COMPANY_EVENT],
         eventName: 'opportunity.created',
-        application: { id: 'application-id' } as FlatApplication,
+        application: APPLICATION,
       }),
     ).toEqual({ events: [BIG_COMPANY_EVENT] });
   });
@@ -216,7 +218,7 @@ describe('DatabaseEventTriggerConditionService', () => {
         events,
         eventName: 'opportunity.updated',
         watchedFieldMetadataIds,
-        application: { id: 'application-id' } as FlatApplication,
+        application: APPLICATION,
       });
     };
 
@@ -300,7 +302,7 @@ describe('DatabaseEventTriggerConditionService', () => {
         objectMetadata: OPPORTUNITY,
         events: [NAME_UPDATE, COMPANY_UPDATE],
         eventName: 'opportunity.updated',
-        application: { id: 'application-id' } as FlatApplication,
+        application: APPLICATION,
       });
     };
 

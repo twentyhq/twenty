@@ -559,7 +559,6 @@ export abstract class WorkspaceEntityMigrationBuilderService<
     };
   }
 
-  // The entities this one is derived from: when one of them failed in the build, its failure is the one to report
   protected getSourceUniversalIdentifiers(
     _universalFlatEntity: MetadataUniversalFlatEntity<T>,
   ): string[] {

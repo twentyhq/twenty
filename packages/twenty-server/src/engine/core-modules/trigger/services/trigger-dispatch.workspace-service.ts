@@ -91,10 +91,11 @@ export class TriggerDispatchWorkspaceService {
       run: async (targetService, triggers) => {
         const listeningTriggers = triggers.flatMap(
           ({ trigger, application }) =>
-            isDispatchableTriggerListeningToRecordEvent(
+            trigger.type === 'DATABASE_EVENT' &&
+            isDispatchableTriggerListeningToRecordEvent({
               trigger,
               workspaceEventBatch,
-            )
+            })
               ? [{ trigger, application }]
               : [],
         );
@@ -179,7 +180,6 @@ export class TriggerDispatchWorkspaceService {
     });
   }
 
-  // The tick only fans out: each workspace matches its own triggers in its own job
   async enqueueDueCronTriggerDispatches({
     targetTypes,
   }: {

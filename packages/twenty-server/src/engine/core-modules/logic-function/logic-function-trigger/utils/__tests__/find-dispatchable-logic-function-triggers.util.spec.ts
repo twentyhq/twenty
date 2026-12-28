@@ -1,14 +1,23 @@
 import { findDispatchableLogicFunctionTriggers } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/find-dispatchable-logic-function-triggers.util';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
-import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 
-const LOGIC_FUNCTION = {
+type FindDispatchableLogicFunctionTriggersArgs = Parameters<
+  typeof findDispatchableLogicFunctionTriggers
+>[0];
+
+type FlatTriggerToDispatch = NonNullable<
+  FindDispatchableLogicFunctionTriggersArgs['flatTriggerMaps']['byUniversalIdentifier'][string]
+>;
+
+type FlatLogicFunctionToTarget = NonNullable<
+  FindDispatchableLogicFunctionTriggersArgs['flatLogicFunctionMaps']['byUniversalIdentifier'][string]
+>;
+
+const LOGIC_FUNCTION: FlatLogicFunctionToTarget = {
   id: 'logic-function-id',
   universalIdentifier: 'logic-function-universal-identifier',
   retryLimit: 5,
   deletedAt: null,
-} as FlatLogicFunction;
+};
 
 const TARGET = {
   type: 'LOGIC_FUNCTION',
@@ -17,27 +26,25 @@ const TARGET = {
   retryLimit: 5,
 };
 
-const buildFlatTrigger = (overrides: Partial<FlatTrigger>) =>
-  ({
-    universalIdentifier: 'trigger-universal-identifier',
-    applicationId: 'application-id',
-    type: 'CRON',
-    settings: { pattern: '0 9 * * 1' },
-    universalSettings: { pattern: '0 9 * * 1' },
-    isActive: true,
-    logicFunctionId: 'logic-function-id',
-    agentId: null,
-    workflowId: null,
-    targetSettings: null,
-    ...overrides,
-  }) as FlatTrigger;
+const buildFlatTrigger = (
+  overrides: Partial<FlatTriggerToDispatch>,
+): FlatTriggerToDispatch => ({
+  universalIdentifier: 'trigger-universal-identifier',
+  applicationId: 'application-id',
+  type: 'CRON',
+  settings: { pattern: '0 9 * * 1' },
+  universalSettings: { pattern: '0 9 * * 1' },
+  isActive: true,
+  logicFunctionId: 'logic-function-id',
+  ...overrides,
+});
 
 const findTriggers = ({
   flatTriggers,
   logicFunction = LOGIC_FUNCTION,
 }: {
-  flatTriggers: FlatTrigger[];
-  logicFunction?: FlatLogicFunction;
+  flatTriggers: FlatTriggerToDispatch[];
+  logicFunction?: FlatLogicFunctionToTarget;
 }) =>
   findDispatchableLogicFunctionTriggers({
     flatTriggerMaps: {
@@ -52,10 +59,7 @@ const findTriggers = ({
       byUniversalIdentifier: {
         [logicFunction.universalIdentifier]: logicFunction,
       },
-      universalIdentifierById: {
-        [logicFunction.id]: logicFunction.universalIdentifier,
-      },
-    } as FlatEntityMaps<FlatLogicFunction>,
+    },
   });
 
 describe('findDispatchableLogicFunctionTriggers', () => {
@@ -139,10 +143,7 @@ describe('findDispatchableLogicFunctionTriggers', () => {
         },
       }),
     ],
-    [
-      'targets an agent',
-      buildFlatTrigger({ logicFunctionId: null, agentId: 'agent-id' }),
-    ],
+    ['targets an agent', buildFlatTrigger({ logicFunctionId: null })],
     [
       'targets a logic function that is not there',
       buildFlatTrigger({ logicFunctionId: 'unknown-logic-function-id' }),

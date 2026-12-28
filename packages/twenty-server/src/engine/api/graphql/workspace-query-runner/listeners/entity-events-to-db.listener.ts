@@ -89,8 +89,7 @@ export class EntityEventsToDbListener {
     return this.handleEvent(batchEvent, DatabaseEventAction.DESTROYED);
   }
 
-  // Upserts are emitted next to the matching created or updated event, so only
-  // triggers, which can watch `upserted` on its own, consume them here
+  // An upsert comes next to its created or updated event, so only triggers, which can watch it alone, consume it
   @OnDatabaseBatchEvent('*', DatabaseEventAction.UPSERTED)
   async handleUpsert(batchEvent: WorkspaceEventBatch<ObjectRecordUpsertEvent>) {
     if (
@@ -206,9 +205,11 @@ export class EntityEventsToDbListener {
   >(batchEvent: WorkspaceEventBatch<T>) {
     const targetTypes = await this.findTriggerTargetTypesListeningTo(
       batchEvent,
-    ).catch((error) => {
+    ).catch((error: unknown) => {
+      // A failed read must not drop a firing: the job reads the triggers again and matches them itself
       this.logger.error(
-        `Failed to read the triggers of workspace ${batchEvent.workspaceId}, dispatching to every target: ${error}`,
+        `Failed to read the triggers listening to ${batchEvent.name} in workspace ${batchEvent.workspaceId}, dispatching to every target: ${error}`,
+        error instanceof Error ? error.stack : undefined,
       );
 
       return TRIGGER_TARGET_TYPES;

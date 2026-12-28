@@ -27,7 +27,6 @@ type WorkflowDatabaseEventSettings = {
   fields?: string[];
 };
 
-// Undefined when the stored names resolve to nothing, which never matched an event either
 const resolveDatabaseEventSettings = ({
   settings: { eventName, fields },
   objectIdByNameSingular,
@@ -52,7 +51,6 @@ const resolveDatabaseEventSettings = ({
     return undefined;
   }
 
-  // Only an update lists the fields it changed
   const isReadingWatchedFields =
     !isDefined(action) || action === 'updated' || action === 'upserted';
 
@@ -81,7 +79,6 @@ const resolveDatabaseEventSettings = ({
           .map(({ id }) => id) ?? [])
       : undefined;
 
-  // No update lists a name no field has: other names still match, and alone it matches nothing
   if (
     isDefined(watchedFieldMetadataIds) &&
     watchedFieldMetadataIds.length === 0

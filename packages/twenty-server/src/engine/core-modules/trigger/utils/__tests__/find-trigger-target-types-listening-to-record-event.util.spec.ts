@@ -1,20 +1,28 @@
 import { findTriggerTargetTypesListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/find-trigger-target-types-listening-to-record-event.util';
-import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 
-const PERSON_CREATED = { objectMetadataId: 'person-id', action: 'created' };
+const PERSON_CREATED = {
+  objectMetadataId: 'person-id',
+  action: 'created' as const,
+};
 
-const buildFlatTrigger = (overrides: Partial<FlatTrigger>) =>
-  ({
-    type: 'DATABASE_EVENT',
-    settings: PERSON_CREATED,
-    isActive: true,
-    logicFunctionId: null,
-    agentId: null,
-    workflowId: null,
-    ...overrides,
-  }) as FlatTrigger;
+type FlatTriggerToMatch = NonNullable<
+  Parameters<
+    typeof findTriggerTargetTypesListeningToRecordEvent
+  >[0]['flatTriggerMaps']['byUniversalIdentifier'][string]
+>;
 
-const findTargetTypes = (flatTriggers: FlatTrigger[]) =>
+const buildFlatTrigger = (
+  overrides: Partial<FlatTriggerToMatch>,
+): FlatTriggerToMatch => ({
+  type: 'DATABASE_EVENT',
+  settings: PERSON_CREATED,
+  isActive: true,
+  logicFunctionId: null,
+  agentId: null,
+  ...overrides,
+});
+
+const findTargetTypes = (flatTriggers: FlatTriggerToMatch[]) =>
   findTriggerTargetTypesListeningToRecordEvent({
     flatTriggerMaps: {
       byUniversalIdentifier: Object.fromEntries(

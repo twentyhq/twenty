@@ -202,7 +202,6 @@ const compileTextConditions = async (
 
 const MAX_REPORTED_WORKSPACE_IDS = 50;
 
-// A second run changes nothing: what the first one wrote is newer than its target and equal to what is expected
 export const reconcileLogicFunctionAndAgentTriggers = async (
   queryable: Queryable,
 ): Promise<LogicFunctionAndAgentTriggerReconciliationResult> => {

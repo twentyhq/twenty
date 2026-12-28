@@ -10,7 +10,6 @@ import {
   resolveExpressionFieldReferences,
 } from 'twenty-shared/utils';
 
-// How the engine turns a text condition into the tree a trigger row stores, frozen here
 export const compileLegacyTriggerConditionTree = ({
   condition,
   fields,

@@ -109,7 +109,6 @@ export class DatabaseEventTriggerConditionService {
         'flatFieldMetadataMaps',
       ]);
 
-    // Events list the fields they changed by name, triggers watch them by id
     const watchedFields = isNonEmptyArray(watchedFieldMetadataIds)
       ? findDatabaseEventWatchedFieldNames({
           watchedFieldMetadataIds,

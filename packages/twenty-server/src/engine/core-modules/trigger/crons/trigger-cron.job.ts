@@ -5,7 +5,6 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { TRIGGER_CRON_PATTERN } from 'src/engine/core-modules/trigger/crons/trigger-cron-pattern.constant';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 
-// One tick a minute for every trigger: it only enqueues a job per workspace that has cron triggers
 @Processor(MessageQueue.cronQueue)
 export class TriggerCronJob {
   constructor(

@@ -3,9 +3,15 @@ import {
   getAgentTriggerUniversalIdentifier,
 } from 'twenty-shared/application';
 
+import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
 import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
-import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
+
+type FlatTriggerToDispatch = NonNullable<
+  Parameters<
+    typeof findDispatchableAgentTriggers
+  >[0]['flatTriggerMaps']['byUniversalIdentifier'][string]
+>;
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const AGENT_UNIVERSAL_IDENTIFIER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -17,7 +23,6 @@ const TRIGGER_UNIVERSAL_IDENTIFIER = getAgentTriggerUniversalIdentifier({
   agentTriggerId: AGENT_TRIGGER_ID,
 });
 
-// What the agent still stores is stale on purpose: only the id is read from it
 const STALE_AGENT_TRIGGER: AgentTrigger = {
   id: AGENT_TRIGGER_ID,
   type: 'CRON',
@@ -26,38 +31,46 @@ const STALE_AGENT_TRIGGER: AgentTrigger = {
   instructions: 'Stale instructions',
 };
 
-const buildFlatAgent = (overrides: Partial<FlatAgent> = {}) =>
-  ({
-    id: 'agent-id',
-    universalIdentifier: AGENT_UNIVERSAL_IDENTIFIER,
+const buildFlatAgent = (overrides: Partial<FlatAgent> = {}): FlatAgent => ({
+  ...fromAgentManifestToUniversalFlatAgent({
+    agentManifest: {
+      universalIdentifier: AGENT_UNIVERSAL_IDENTIFIER,
+      name: 'agent',
+      label: 'Agent',
+      prompt: 'Help the user.',
+    },
     applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
-    isActive: true,
-    deletedAt: null,
-    triggers: [STALE_AGENT_TRIGGER],
-    ...overrides,
-  }) as FlatAgent;
+    now: '2026-11-30T10:00:00.000Z',
+  }),
+  id: 'agent-id',
+  workspaceId: 'workspace-id',
+  applicationId: 'application-id',
+  navigationMenuItemIds: [],
+  isActive: true,
+  overrides: null,
+  triggers: [STALE_AGENT_TRIGGER],
+  ...overrides,
+});
 
-const buildFlatTrigger = (overrides: Partial<FlatTrigger> = {}) =>
-  ({
-    universalIdentifier: TRIGGER_UNIVERSAL_IDENTIFIER,
-    applicationId: 'application-id',
-    type: 'CRON',
-    settings: { pattern: '0 9 * * 1', spreadMs: 600_000 },
-    universalSettings: { pattern: '0 9 * * 1', spreadMs: 600_000 },
-    isActive: true,
-    logicFunctionId: null,
-    agentId: 'agent-id',
-    workflowId: null,
-    targetSettings: { instructions: 'Summarize the week' },
-    ...overrides,
-  }) as FlatTrigger;
+const buildFlatTrigger = (
+  overrides: Partial<FlatTriggerToDispatch> = {},
+): FlatTriggerToDispatch => ({
+  universalIdentifier: TRIGGER_UNIVERSAL_IDENTIFIER,
+  applicationId: 'application-id',
+  type: 'CRON',
+  settings: { pattern: '0 9 * * 1', spreadMs: 600_000 },
+  universalSettings: { pattern: '0 9 * * 1', spreadMs: 600_000 },
+  isActive: true,
+  agentId: 'agent-id',
+  ...overrides,
+});
 
 const findTriggers = ({
   flatAgent = buildFlatAgent(),
   flatTrigger = buildFlatTrigger(),
 }: {
   flatAgent?: FlatAgent;
-  flatTrigger?: FlatTrigger;
+  flatTrigger?: FlatTriggerToDispatch;
 }) =>
   findDispatchableAgentTriggers({
     flatAgentMaps: {

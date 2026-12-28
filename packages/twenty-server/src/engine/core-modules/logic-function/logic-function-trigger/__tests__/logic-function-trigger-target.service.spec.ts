@@ -166,7 +166,6 @@ describe('LogicFunctionTriggerTargetService', () => {
   let messageQueueService: { bulkAdd: jest.Mock };
   let throttler: { throttleOrThrow: jest.Mock };
   let recorder: { record: jest.Mock };
-  let getOrRecompute: jest.Mock;
   let areTriggerRowsReady: jest.Mock;
   let query: jest.Mock;
   let service: LogicFunctionTriggerTargetService;
@@ -181,7 +180,6 @@ describe('LogicFunctionTriggerTargetService', () => {
     messageQueueService = { bulkAdd: jest.fn().mockResolvedValue(undefined) };
     throttler = { throttleOrThrow: jest.fn().mockResolvedValue(undefined) };
     recorder = { record: jest.fn() };
-    getOrRecompute = jest.fn();
     areTriggerRowsReady = jest.fn().mockResolvedValue(true);
     query = jest.fn();
 
@@ -209,7 +207,7 @@ describe('LogicFunctionTriggerTargetService', () => {
         },
         {
           provide: WorkspaceCacheService,
-          useValue: { getOrRecompute },
+          useValue: { getOrRecompute: jest.fn() },
         },
         {
           provide: ApplicationJobEnqueueThrottlerService,
@@ -244,99 +242,6 @@ describe('LogicFunctionTriggerTargetService', () => {
           }),
         ),
       ).toBe(false);
-    });
-  });
-
-  describe('findTriggers', () => {
-    it('should read the trigger rows of the logic functions', async () => {
-      getOrRecompute.mockResolvedValue({
-        flatTriggerMaps: {
-          byUniversalIdentifier: {
-            'trigger-universal-identifier': {
-              universalIdentifier: 'trigger-universal-identifier',
-              applicationId: FIRST_APPLICATION.id,
-              type: 'CRON',
-              settings: { pattern: '0 9 * * 1' },
-              isActive: true,
-              logicFunctionId: 'function-1',
-            },
-          },
-        },
-        flatLogicFunctionMaps: {
-          byUniversalIdentifier: {
-            'function-1-universal-identifier': {
-              id: 'function-1',
-              universalIdentifier: 'function-1-universal-identifier',
-              retryLimit: null,
-              deletedAt: null,
-            },
-          },
-          universalIdentifierById: {
-            'function-1': 'function-1-universal-identifier',
-          },
-        },
-      });
-
-      await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
-        {
-          universalIdentifier: 'trigger-universal-identifier',
-          applicationId: FIRST_APPLICATION.id,
-          target: {
-            type: 'LOGIC_FUNCTION',
-            logicFunctionId: 'function-1',
-            logicFunctionUniversalIdentifier: 'function-1-universal-identifier',
-            retryLimit: null,
-          },
-          type: 'CRON',
-          settings: { pattern: '0 9 * * 1' },
-        },
-      ]);
-      expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
-        'flatTriggerMaps',
-        'flatLogicFunctionMaps',
-      ]);
-      expect(areTriggerRowsReady).toHaveBeenCalledWith('LOGIC_FUNCTION');
-    });
-
-    it('should read the settings stored on the logic functions until their trigger rows are ready', async () => {
-      areTriggerRowsReady.mockResolvedValue(false);
-      getOrRecompute.mockResolvedValue({
-        flatLogicFunctionMaps: {
-          byUniversalIdentifier: {
-            'function-1-universal-identifier': {
-              id: 'function-1',
-              universalIdentifier: 'function-1-universal-identifier',
-              applicationId: FIRST_APPLICATION.id,
-              retryLimit: null,
-              deletedAt: null,
-              cronTriggerSettings: null,
-              databaseEventTriggerSettings: {
-                eventName: 'company.updated',
-                updatedFields: ['name'],
-              },
-              appEventTriggerSettings: null,
-            },
-          },
-        },
-      });
-
-      await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
-        {
-          universalIdentifier: 'function-1-universal-identifier',
-          applicationId: FIRST_APPLICATION.id,
-          target: {
-            type: 'LOGIC_FUNCTION',
-            logicFunctionId: 'function-1',
-            logicFunctionUniversalIdentifier: 'function-1-universal-identifier',
-            retryLimit: null,
-          },
-          type: 'DATABASE_EVENT',
-          settings: { eventName: 'company.updated', updatedFields: ['name'] },
-        },
-      ]);
-      expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
-        'flatLogicFunctionMaps',
-      ]);
     });
   });
 
