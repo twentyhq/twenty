@@ -2,6 +2,7 @@ import {
   type AppEventTriggerSettings,
   type CronTriggerSettings,
   type DatabaseEventTriggerSettings,
+  type TriggerOnceSettings,
 } from 'twenty-shared/application';
 
 import { type TriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
@@ -19,6 +20,13 @@ export type DispatchableCronTrigger<
 > = DispatchableTriggerBase<TTarget> & {
   type: 'CRON';
   settings: CronTriggerSettings;
+};
+
+export type DispatchableOnceTrigger<
+  TTarget extends TriggerTarget = TriggerTarget,
+> = DispatchableTriggerBase<TTarget> & {
+  type: 'ONCE';
+  settings: TriggerOnceSettings;
 };
 
 export type DispatchableDatabaseEventTrigger<
@@ -42,5 +50,6 @@ export type DispatchableTrigger<
   TTarget extends TriggerTarget = TriggerTarget,
 > =
   | DispatchableCronTrigger<TTarget>
+  | DispatchableOnceTrigger<TTarget>
   | DispatchableDatabaseEventTrigger<TTarget>
   | DispatchableAppEventTrigger<TTarget>;

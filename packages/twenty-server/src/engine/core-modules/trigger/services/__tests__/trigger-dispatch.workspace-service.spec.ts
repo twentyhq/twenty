@@ -190,6 +190,7 @@ const buildTargetService = (type: TriggerTarget['type']) => ({
       `deduplication-key:${trigger.universalIdentifier}`,
   ),
   enqueueCronRun: jest.fn().mockResolvedValue(undefined),
+  enqueueOnceRun: jest.fn().mockResolvedValue(undefined),
   isListeningToAppEventEmitter: jest.fn().mockReturnValue(true),
   enqueueAppEventRuns: jest.fn().mockResolvedValue(undefined),
 });
@@ -198,6 +199,7 @@ describe('TriggerDispatchWorkspaceService', () => {
   let logicFunctionTargetService: ReturnType<typeof buildTargetService>;
   let agentTargetService: ReturnType<typeof buildTargetService>;
   let workflowTargetService: ReturnType<typeof buildTargetService>;
+  let conversationTargetService: ReturnType<typeof buildTargetService>;
   let findWorkspaces: jest.Mock;
   let getOrRecompute: jest.Mock;
   let filterReadableEvents: jest.Mock;
@@ -215,6 +217,7 @@ describe('TriggerDispatchWorkspaceService', () => {
     logicFunctionTargetService = buildTargetService('LOGIC_FUNCTION');
     agentTargetService = buildTargetService('AGENT');
     workflowTargetService = buildTargetService('WORKFLOW');
+    conversationTargetService = buildTargetService('CONVERSATION');
 
     findWorkspaces = jest.fn().mockResolvedValue([{ id: WORKSPACE_ID }]);
     getOrRecompute = jest.fn().mockResolvedValue({
@@ -251,6 +254,7 @@ describe('TriggerDispatchWorkspaceService', () => {
       logicFunctionTargetService as never,
       agentTargetService as never,
       workflowTargetService as never,
+      conversationTargetService as never,
     );
   });
 
@@ -916,6 +920,45 @@ describe('TriggerDispatchWorkspaceService', () => {
           },
         ],
       ]);
+    });
+
+    it('should enqueue a trigger that fires once from its date on, even when another one fails', async () => {
+      const buildOnceTrigger = (
+        universalIdentifier: string,
+        at: Date,
+      ): DispatchableTrigger => ({
+        universalIdentifier,
+        applicationId: APPLICATION_ID,
+        target: { type: 'CONVERSATION', inboxThreadId: 'thread-id' },
+        type: 'ONCE',
+        settings: { at: at.toISOString() },
+      });
+      const failingTrigger = buildOnceTrigger('failing', NOW);
+      const lateTrigger = buildOnceTrigger(
+        'late',
+        new Date(NOW.getTime() - 60 * 60_000),
+      );
+
+      conversationTargetService.findTriggers.mockResolvedValue([
+        failingTrigger,
+        lateTrigger,
+        buildOnceTrigger('not-due', new Date(NOW.getTime() + 1)),
+      ]);
+      conversationTargetService.enqueueOnceRun.mockRejectedValueOnce(
+        new Error('queue unavailable'),
+      );
+
+      await service.dispatchDueCronTriggers({
+        workspaceId: WORKSPACE_ID,
+        firedAt: NOW,
+      });
+
+      expect(
+        conversationTargetService.enqueueOnceRun.mock.calls.map(
+          ([{ trigger }]) => trigger,
+        ),
+      ).toEqual([failingTrigger, lateTrigger]);
+      expect(captureExceptions).toHaveBeenCalledTimes(1);
     });
 
     it('should not enqueue a cron trigger that is not due', async () => {
