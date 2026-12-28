@@ -9208,10 +9208,10 @@ msgstr "Là Người tổ chức"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED là false trên máy chủ của bạn. Vui lòng thêm ENTERPRISE_KEY vào tệp .env theo cách thủ công."
 
-#. js-lingui-id: DE2In0
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member or a role of this workspace."
-msgstr "Chỉ có thể chia sẻ với một thành viên khác hoặc một vai trò trong không gian làm việc này."
+#. js-lingui-id: FN7+Ri
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "It is already yours."
+msgstr ""
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10952,6 +10952,11 @@ msgstr "Không tìm thấy định danh để tìm kiếm."
 msgid "No mailbox is connected for this action. Connect one in Settings."
 msgstr "Không có hộp thư nào được kết nối cho thao tác này. Hãy kết nối một hộp thư trong Cài đặt."
 
+#. js-lingui-id: ACbmVn
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "No member can have this role."
+msgstr ""
+
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -11042,7 +11047,7 @@ msgid "Not found"
 msgstr "Không tìm thấy"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Not found."
 msgstr "Không tìm thấy."
 
@@ -11631,7 +11636,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Chỉ cho phép một tiện ích có chiều cao đầy đủ trên mỗi tab"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Only private items can be shared."
 msgstr "Chỉ có thể chia sẻ các mục riêng tư."
 
@@ -14697,12 +14702,12 @@ msgid "Shared record"
 msgstr "Hồ sơ được chia sẻ"
 
 #. js-lingui-id: 4FadYd
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a role that does not belong to this workspace"
 msgstr "shareWith chỉ định một vai trò không thuộc không gian làm việc này"
 
 #. js-lingui-id: 4PQnEW
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a workspace member that does not belong to this workspace"
 msgstr "shareWith chỉ định một thành viên không gian làm việc không thuộc không gian làm việc này"
 

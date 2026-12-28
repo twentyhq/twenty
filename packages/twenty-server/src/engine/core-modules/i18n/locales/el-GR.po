@@ -9208,10 +9208,10 @@ msgstr "Είναι Διοργανωτής"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "Το IS_CONFIG_VARIABLES_IN_DB_ENABLED είναι false στον διακομιστή σας. Προσθέστε το ENTERPRISE_KEY στο αρχείο .env χειροκίνητα."
 
-#. js-lingui-id: DE2In0
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member or a role of this workspace."
-msgstr "Μπορεί να κοινοποιηθεί μόνο με ένα άλλο μέλος ή έναν ρόλο αυτού του χώρου εργασίας."
+#. js-lingui-id: FN7+Ri
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "It is already yours."
+msgstr ""
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10952,6 +10952,11 @@ msgstr "Δεν βρέθηκε αναγνωριστικό για αναζήτησ
 msgid "No mailbox is connected for this action. Connect one in Settings."
 msgstr "Δεν είναι συνδεδεμένο κανένα γραμματοκιβώτιο για αυτήν την ενέργεια. Συνδέστε ένα στις Ρυθμίσεις."
 
+#. js-lingui-id: ACbmVn
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "No member can have this role."
+msgstr ""
+
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -11042,7 +11047,7 @@ msgid "Not found"
 msgstr "Δεν βρέθηκε"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Not found."
 msgstr "Δεν βρέθηκε."
 
@@ -11631,7 +11636,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Επιτρέπεται μόνο ένα widget πλήρους ύψους ανά καρτέλα"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Only private items can be shared."
 msgstr "Μόνο ιδιωτικά στοιχεία μπορούν να κοινοποιηθούν."
 
@@ -14697,12 +14702,12 @@ msgid "Shared record"
 msgstr "Κοινόχρηστη εγγραφή"
 
 #. js-lingui-id: 4FadYd
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a role that does not belong to this workspace"
 msgstr "Το shareWith ορίζει έναν ρόλο που δεν ανήκει σε αυτόν τον χώρο εργασίας"
 
 #. js-lingui-id: 4PQnEW
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a workspace member that does not belong to this workspace"
 msgstr "Το shareWith ορίζει ένα μέλος χώρου εργασίας που δεν ανήκει σε αυτόν τον χώρο εργασίας"
 
