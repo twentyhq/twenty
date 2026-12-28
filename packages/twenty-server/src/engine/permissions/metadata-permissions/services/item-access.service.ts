@@ -8,7 +8,7 @@ import { SHAREABLE_ITEM_PERMISSION_FLAGS } from 'src/engine/permissions/metadata
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 @Injectable()
@@ -32,16 +32,41 @@ export class ItemAccessService {
     >;
     authContext?: WorkspaceAuthContext;
   }): Promise<(item: VisibilityCandidate) => boolean> {
-    const isPermittedByRole =
-      await this.settingPermissionsService.hasPermissionFlag({
-        authContext,
-        permissionFlag,
-      });
+    const [isPermittedByRole, isWithinLimits, isReachedByCaller] =
+      await Promise.all([
+        this.settingPermissionsService.hasPermissionFlag({
+          authContext,
+          permissionFlag,
+        }),
+        this.settingPermissionsService.isPermissionFlagWithinLimits({
+          authContext,
+          permissionFlag,
+        }),
+        this.buildIsReachedByCaller({
+          workspaceId,
+          metadataName,
+          permissionFlag,
+          authContext,
+        }),
+      ]);
 
-    if (!isPermittedByRole) {
-      return () => false;
-    }
+    return (item) =>
+      item.isPrivate
+        ? isWithinLimits && isReachedByCaller(item)
+        : isPermittedByRole;
+  }
 
+  private async buildIsReachedByCaller({
+    workspaceId,
+    metadataName,
+    permissionFlag,
+    authContext,
+  }: {
+    workspaceId: string;
+    metadataName: PrivatableMetadataName;
+    permissionFlag: ItemPermissionFlagType;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<(item: VisibilityCandidate) => boolean> {
     if (SHAREABLE_ITEM_PERMISSION_FLAGS.includes(permissionFlag)) {
       return this.metadataVisibilityService.buildIsVisibleToCaller({
         workspaceId,
@@ -51,10 +76,6 @@ export class ItemAccessService {
     }
 
     return (item) =>
-      isPrivatableEntityVisibleToCaller({
-        privatableEntity: item,
-        authContext,
-        universalIdentifiersSharedWithCaller: new Set(),
-      });
+      isPrivatableEntityOwnedByCaller({ privatableEntity: item, authContext });
   }
 }

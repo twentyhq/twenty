@@ -123,6 +123,7 @@ type SavedWorkflowVersion = {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
     requiredPermissionFlags: [
       ItemPermissionFlag.WORKFLOW_CREATE,
+      ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE,
       ItemPermissionFlag.WORKFLOW_UPDATE,
     ],
   },

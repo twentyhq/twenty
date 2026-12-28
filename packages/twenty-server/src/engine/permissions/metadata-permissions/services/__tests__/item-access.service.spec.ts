@@ -31,57 +31,69 @@ const SHARED_ITEM = {
   createdByUserWorkspaceId: 'someone-else',
 };
 
-const buildService = ({ hasPermissionFlag }: { hasPermissionFlag: boolean }) =>
-  new ItemAccessService(
+const findPermittedItems = async ({
+  permissionFlag = ItemPermissionFlag.WORKFLOW_UPDATE,
+  isGrantedByRole,
+  isWithinLimits,
+}: {
+  permissionFlag?: Parameters<
+    typeof ItemAccessService.prototype.buildIsPermittedToCaller<'workflow'>
+  >[0]['permissionFlag'];
+  isGrantedByRole: boolean;
+  isWithinLimits: boolean;
+}) => {
+  const service = new ItemAccessService(
     {
       buildIsVisibleToCaller: jest.fn().mockResolvedValue(() => true),
     } as unknown as MetadataVisibilityService,
     {
-      hasPermissionFlag: jest.fn().mockResolvedValue(hasPermissionFlag),
+      hasPermissionFlag: jest.fn().mockResolvedValue(isGrantedByRole),
+      isPermissionFlagWithinLimits: jest.fn().mockResolvedValue(isWithinLimits),
     } as unknown as SettingPermissionsService,
   );
 
-describe('ItemAccessService', () => {
-  it('should refuse every item when the role lacks the permission flag', async () => {
-    const isPermittedToCaller = await buildService({
-      hasPermissionFlag: false,
-    }).buildIsPermittedToCaller({
-      workspaceId: WORKSPACE_ID,
-      metadataName: 'workflow',
-      permissionFlag: ItemPermissionFlag.WORKFLOW_RUN,
-      authContext,
-    });
-
-    expect(
-      [PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM].map(isPermittedToCaller),
-    ).toEqual([false, false, false]);
+  const isPermittedToCaller = await service.buildIsPermittedToCaller({
+    workspaceId: WORKSPACE_ID,
+    metadataName: 'workflow',
+    permissionFlag,
+    authContext,
   });
 
-  it('should let a share carry a shareable permission flag', async () => {
-    const isPermittedToCaller = await buildService({
-      hasPermissionFlag: true,
-    }).buildIsPermittedToCaller({
-      workspaceId: WORKSPACE_ID,
-      metadataName: 'workflow',
-      permissionFlag: ItemPermissionFlag.WORKFLOW_UPDATE,
-      authContext,
-    });
+  return [PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM].filter(isPermittedToCaller);
+};
 
-    expect(isPermittedToCaller(SHARED_ITEM)).toBe(true);
+describe('ItemAccessService', () => {
+  it('should permit every item when the role grants the flag', async () => {
+    expect(
+      await findPermittedItems({ isGrantedByRole: true, isWithinLimits: true }),
+    ).toEqual([PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM]);
+  });
+
+  it('should permit owned and shared items without the role flag', async () => {
+    expect(
+      await findPermittedItems({
+        isGrantedByRole: false,
+        isWithinLimits: true,
+      }),
+    ).toEqual([OWNED_ITEM, SHARED_ITEM]);
+  });
+
+  it('should refuse every item outside the caller limits', async () => {
+    expect(
+      await findPermittedItems({
+        isGrantedByRole: false,
+        isWithinLimits: false,
+      }),
+    ).toEqual([]);
   });
 
   it('should not let a share carry deletion', async () => {
-    const isPermittedToCaller = await buildService({
-      hasPermissionFlag: true,
-    }).buildIsPermittedToCaller({
-      workspaceId: WORKSPACE_ID,
-      metadataName: 'workflow',
-      permissionFlag: ItemPermissionFlag.WORKFLOW_DELETE,
-      authContext,
-    });
-
     expect(
-      [PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM].map(isPermittedToCaller),
-    ).toEqual([true, true, false]);
+      await findPermittedItems({
+        permissionFlag: ItemPermissionFlag.WORKFLOW_DELETE,
+        isGrantedByRole: true,
+        isWithinLimits: true,
+      }),
+    ).toEqual([PUBLIC_ITEM, OWNED_ITEM]);
   });
 });
