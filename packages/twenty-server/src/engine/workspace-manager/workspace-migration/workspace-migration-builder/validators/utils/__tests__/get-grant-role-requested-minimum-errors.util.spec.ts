@@ -4,7 +4,6 @@ import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 import { getGrantRoleRequestedMinimumErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util';
 
-const REQUESTED_ROLE_ID = 'requested-role-id';
 const PETS = 'pets-universal-identifier';
 
 const NO_RECORDS = {
@@ -31,7 +30,6 @@ const PETS_CLEARED = { ...PETS_READ, canReadObjectRecords: null };
 const flatRoleMaps = {
   byUniversalIdentifier: {
     'requested-role': {
-      id: REQUESTED_ROLE_ID,
       universalIdentifier: 'requested-role',
       objectPermissionUniversalIdentifiers: ['requested-pets'],
       ...NO_RECORDS,
@@ -53,7 +51,7 @@ const getErrorCodes = (
   args: Partial<Parameters<typeof getGrantRoleRequestedMinimumErrors>[0]>,
 ) =>
   getGrantRoleRequestedMinimumErrors({
-    grantApplication: { requestedRoleId: REQUESTED_ROLE_ID },
+    requestedRoleUniversalIdentifier: 'requested-role',
     flatRoleMaps,
     flatObjectPermissionMaps,
     fromRoleRecordsSwitches: NO_RECORDS,

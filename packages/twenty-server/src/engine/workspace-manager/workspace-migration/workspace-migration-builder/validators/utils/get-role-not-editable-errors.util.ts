@@ -11,7 +11,6 @@ import {
   type WorkspaceMigrationBuilderOptions,
   type WorkspaceMigrationValidationBuildOptions,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
-import { findEditableGrantRoleApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-grant-role-application.util';
 import { isAdminRoleChangedByCustomApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/is-admin-role-changed-by-custom-application.util';
 
 export const getRoleNotEditableErrors = ({
@@ -29,8 +28,7 @@ export const getRoleNotEditableErrors = ({
       Pick<
         WorkspaceMigrationValidationBuildOptions,
         | 'workspaceCustomApplicationUniversalIdentifier'
-        | 'flatApplicationMaps'
-        | 'featureFlagsMap'
+        | 'requestedRoleByEditableGrant'
       >
     >;
   isRecordPermissionsChange?: boolean;
@@ -40,7 +38,9 @@ export const getRoleNotEditableErrors = ({
 
   if (
     isGrantRecordPermissionsChange &&
-    isDefined(findEditableGrantRoleApplication({ flatRole, buildOptions }))
+    isDefined(
+      buildOptions.requestedRoleByEditableGrant?.[flatRole.universalIdentifier],
+    )
   ) {
     return errors;
   }

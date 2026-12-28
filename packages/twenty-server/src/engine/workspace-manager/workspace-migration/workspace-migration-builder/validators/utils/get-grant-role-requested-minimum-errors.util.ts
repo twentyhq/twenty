@@ -1,13 +1,12 @@
 import { msg, t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
 import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
-import { findEditableGrantRoleApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-grant-role-application.util';
+import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 
 const ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN = {
   canReadObjectRecords: 'canReadAllObjectRecords',
@@ -40,23 +39,8 @@ const getRequestedPermissionRemovedError = (): FlatEntityValidationError => ({
   userFriendlyMessage: msg`The app asks for this permission, so it can't be turned off.`,
 });
 
-// Universal maps come from the cache, so roles still carry their id
-const findRequestedFlatRole = ({
-  grantApplication,
-  flatRoleMaps,
-}: {
-  grantApplication: Pick<FlatApplication, 'requestedRoleId'>;
-  flatRoleMaps: UniversalFlatEntityMaps<UniversalFlatRole>;
-}): UniversalFlatRole | undefined =>
-  Object.values(flatRoleMaps.byUniversalIdentifier).find(
-    (flatRole) =>
-      isDefined(flatRole) &&
-      'id' in flatRole &&
-      flatRole.id === grantApplication.requestedRoleId,
-  );
-
 export const getGrantRoleRequestedMinimumErrors = ({
-  grantApplication,
+  requestedRoleUniversalIdentifier,
   flatRoleMaps,
   flatObjectPermissionMaps,
   fromRoleRecordsSwitches,
@@ -65,7 +49,7 @@ export const getGrantRoleRequestedMinimumErrors = ({
   fromObjectRecordsPermissions,
   toObjectRecordsPermissions,
 }: {
-  grantApplication: Pick<FlatApplication, 'requestedRoleId'>;
+  requestedRoleUniversalIdentifier: string;
   flatRoleMaps: UniversalFlatEntityMaps<UniversalFlatRole>;
   flatObjectPermissionMaps?: UniversalFlatEntityMaps<UniversalFlatObjectPermission>;
   fromRoleRecordsSwitches: RoleRecordsSwitches;
@@ -74,10 +58,8 @@ export const getGrantRoleRequestedMinimumErrors = ({
   fromObjectRecordsPermissions?: ObjectRecordsPermissions;
   toObjectRecordsPermissions?: ObjectRecordsPermissions;
 }): FlatEntityValidationError[] => {
-  const requestedFlatRole = findRequestedFlatRole({
-    grantApplication,
-    flatRoleMaps,
-  });
+  const requestedFlatRole =
+    flatRoleMaps.byUniversalIdentifier[requestedRoleUniversalIdentifier];
 
   if (!isDefined(requestedFlatRole)) {
     return [];
@@ -149,7 +131,11 @@ export const getGrantObjectPermissionRequestedMinimumErrors = ({
   objectUniversalIdentifier,
   fromObjectRecordsPermissions,
   toObjectRecordsPermissions,
-}: Parameters<typeof findEditableGrantRoleApplication>[0] & {
+}: {
+  buildOptions: Pick<
+    WorkspaceMigrationValidationBuildOptions,
+    'requestedRoleByEditableGrant'
+  >;
   flatRole: UniversalFlatRole;
   flatRoleMaps: UniversalFlatEntityMaps<UniversalFlatRole>;
   flatObjectPermissionMaps: UniversalFlatEntityMaps<UniversalFlatObjectPermission>;
@@ -157,14 +143,12 @@ export const getGrantObjectPermissionRequestedMinimumErrors = ({
   fromObjectRecordsPermissions: ObjectRecordsPermissions | undefined;
   toObjectRecordsPermissions: ObjectRecordsPermissions | undefined;
 }): FlatEntityValidationError[] => {
-  const grantApplication = findEditableGrantRoleApplication({
-    flatRole,
-    buildOptions,
-  });
+  const requestedRoleUniversalIdentifier =
+    buildOptions.requestedRoleByEditableGrant?.[flatRole.universalIdentifier];
 
-  return isDefined(grantApplication)
+  return isDefined(requestedRoleUniversalIdentifier)
     ? getGrantRoleRequestedMinimumErrors({
-        grantApplication,
+        requestedRoleUniversalIdentifier,
         flatRoleMaps,
         flatObjectPermissionMaps,
         fromRoleRecordsSwitches: flatRole,
