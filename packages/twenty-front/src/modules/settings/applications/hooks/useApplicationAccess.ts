@@ -6,19 +6,12 @@ import { useToast } from 'twenty-ui/components/feedback';
 
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
-import { isDraftRoleDirty } from '@/settings/roles/role/utils/isDraftRoleDirty';
-import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
-import { settingsInitialDraftRoleFamilyState } from '@/settings/roles/states/settingsInitialDraftRoleFamilyState';
-import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
+import { useSettingsRoleDraft } from '@/settings/roles/role/hooks/useSettingsRoleDraft';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
   ApplicationRegistrationSourceType,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
-import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const useApplicationAccess = ({
   grantRoleId,
@@ -38,29 +31,15 @@ export const useApplicationAccess = ({
     FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
   );
 
-  const roleId = grantRoleId ?? '';
-
-  const settingsDraftRole = useAtomFamilyStateValue(
-    settingsDraftRoleFamilyState,
-    roleId,
-  );
-  const setSettingsDraftRole = useSetAtomFamilyState(
-    settingsDraftRoleFamilyState,
-    roleId,
-  );
-  const setSettingsInitialDraftRole = useSetAtomFamilyState(
-    settingsInitialDraftRoleFamilyState,
-    roleId,
-  );
-  const settingsPersistedRole = useAtomFamilyStateValue(
-    settingsPersistedRoleFamilyState,
-    roleId,
-  );
-
-  const { saveDraftRoleToDB } = useSaveDraftRoleToDB({
-    roleId,
+  const {
+    settingsDraftRole,
+    settingsPersistedRole,
+    isDraftDirty,
+    saveDraftRole,
+    resetDraftRole,
+  } = useSettingsRoleDraft({
+    roleId: grantRoleId ?? '',
     isCreateMode: false,
-    draftRole: settingsDraftRole,
     newRoleTargets: {},
   });
 
@@ -72,27 +51,18 @@ export const useApplicationAccess = ({
     canManageApplications &&
     canManageRoles;
 
+  // The draft is only seeded from the saved grant once the tab is open
   const isDirty =
     hasAccessTab &&
     settingsDraftRole.universalIdentifier ===
       settingsPersistedRole?.manifest.universalIdentifier &&
-    isDraftRoleDirty({
-      draftRole: settingsDraftRole,
-      savedRole: settingsPersistedRole.manifest,
-    });
+    isDraftDirty;
 
   const saveAccess = async () => {
     setIsSaving(true);
 
     try {
-      const savedRole = await saveDraftRoleToDB();
-
-      setSettingsInitialDraftRole(savedRole.manifest);
-      setSettingsDraftRole((currentDraftRole) =>
-        isDeeplyEqual(currentDraftRole, settingsDraftRole)
-          ? savedRole.manifest
-          : currentDraftRole,
-      );
+      await saveDraftRole();
       enqueueToast({ status: 'success', children: t`Access saved` });
     } catch (error) {
       enqueueToast(getToastOptionsFromError({ error }));
@@ -101,11 +71,11 @@ export const useApplicationAccess = ({
     }
   };
 
-  const cancelAccess = () => {
-    if (isDefined(settingsPersistedRole)) {
-      setSettingsDraftRole(settingsPersistedRole.manifest);
-    }
+  return {
+    hasAccessTab,
+    isDirty,
+    isSaving,
+    saveAccess,
+    cancelAccess: resetDraftRole,
   };
-
-  return { hasAccessTab, isDirty, isSaving, saveAccess, cancelAccess };
 };
