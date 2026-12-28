@@ -4110,6 +4110,8 @@ export type Mutation = {
   approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
+  /** Assigns matching threads and returns the number skipped. */
+  assignInboxThreadsByFilter: Scalars['Int']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
   assignRoleToApiKey: Scalars['Boolean']['output'];
   attachRecordToInboxThread: Scalars['Boolean']['output'];
@@ -4491,6 +4493,12 @@ export type MutationArchiveInboxThreadArgs = {
 export type MutationAssignAgentChatThreadArgs = {
   assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
   threadId: Scalars['UUID']['input'];
+};
+
+
+export type MutationAssignInboxThreadsByFilterArgs = {
+  assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
+  filter: Scalars['JSON']['input'];
 };
 
 
