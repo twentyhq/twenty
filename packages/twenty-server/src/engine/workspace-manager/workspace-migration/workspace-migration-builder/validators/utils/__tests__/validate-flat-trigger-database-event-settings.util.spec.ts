@@ -50,10 +50,10 @@ const flatFieldMetadataMaps = {
 
 const validate = ({
   universalSettings,
-  mustListenToOneObjectAndAction = false,
+  shouldListenToOneObjectAndAction = false,
 }: {
   universalSettings: Partial<UniversalTriggerSettings<'DATABASE_EVENT'>>;
-  mustListenToOneObjectAndAction?: boolean;
+  shouldListenToOneObjectAndAction?: boolean;
 }) =>
   validateFlatTriggerDatabaseEventSettings({
     universalSettings: {
@@ -61,7 +61,7 @@ const validate = ({
       action: 'updated',
       ...universalSettings,
     },
-    mustListenToOneObjectAndAction,
+    shouldListenToOneObjectAndAction,
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
   });
@@ -99,7 +99,7 @@ describe('validateFlatTriggerDatabaseEventSettings', () => {
     expect(
       validate({
         universalSettings: { action: undefined },
-        mustListenToOneObjectAndAction: true,
+        shouldListenToOneObjectAndAction: true,
       }),
     ).toHaveLength(1);
   });

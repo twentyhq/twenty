@@ -9,7 +9,6 @@ import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-
 import { CronModule } from 'src/engine/core-modules/cron/cron.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
-import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkflowCommonModule } from 'src/modules/workflow/common/workflow-common.module';
 import { WorkflowRecordEventRelationEnricherWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-record-event-relation-enricher.workspace-service';
@@ -26,7 +25,6 @@ import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/wo
     TypeOrmModule.forFeature([WorkspaceEntity]),
     CronModule,
     PermissionsModule,
-    RecordShareModule,
     WorkflowCommonModule,
     WorkflowRunnerModule,
     WorkspaceCacheModule,

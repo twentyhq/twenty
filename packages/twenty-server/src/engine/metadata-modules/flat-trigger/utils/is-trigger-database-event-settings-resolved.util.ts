@@ -1,3 +1,4 @@
+import { isNull } from '@sniptt/guards';
 import { type UniversalTriggerSettings } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -10,5 +11,5 @@ export const isTriggerDatabaseEventSettingsResolved = ({
   | 'objectMetadataUniversalIdentifier'
   | 'watchedFieldMetadataUniversalIdentifiers'
 >): boolean =>
-  objectMetadataUniversalIdentifier !== null &&
+  !isNull(objectMetadataUniversalIdentifier) &&
   (watchedFieldMetadataUniversalIdentifiers ?? []).every(isDefined);

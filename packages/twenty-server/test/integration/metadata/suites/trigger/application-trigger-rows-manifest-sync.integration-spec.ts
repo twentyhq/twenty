@@ -9,10 +9,8 @@ import { uploadApplicationFile } from 'test/integration/metadata/suites/applicat
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
-import {
-  backfillDeletedTriggerRows,
-  expectBackfillToRestoreTriggerRows,
-} from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
+import { backfillDeletedTriggerRows } from 'test/integration/metadata/suites/trigger/utils/backfill-deleted-trigger-rows.util';
+import { expectBackfillToRestoreTriggerRows } from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
 import { findTriggerRowsOfApplication } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
@@ -106,10 +104,13 @@ const AGENT: AgentManifest = {
   ],
 };
 
-const logicFunctionTriggerIdentifier = (
-  logicFunctionUniversalIdentifier: string,
-  triggerType: 'CRON' | 'DATABASE_EVENT' | 'APP_EVENT',
-) =>
+const logicFunctionTriggerIdentifier = ({
+  logicFunctionUniversalIdentifier,
+  triggerType,
+}: {
+  logicFunctionUniversalIdentifier: string;
+  triggerType: 'CRON' | 'DATABASE_EVENT' | 'APP_EVENT';
+}) =>
   getLogicFunctionTriggerUniversalIdentifier({
     applicationUniversalIdentifier: TEST_APP_ID,
     logicFunctionUniversalIdentifier,
@@ -252,10 +253,10 @@ describe('trigger rows of an application (e2e)', () => {
     ).toMatchObject(
       [
         {
-          universalIdentifier: logicFunctionTriggerIdentifier(
-            SCHEDULED_FUNCTION_ID,
-            'CRON',
-          ),
+          universalIdentifier: logicFunctionTriggerIdentifier({
+            logicFunctionUniversalIdentifier: SCHEDULED_FUNCTION_ID,
+            triggerType: 'CRON',
+          }),
           targetUniversalIdentifier: SCHEDULED_FUNCTION_ID,
           type: 'CRON',
           settings: { pattern: '0 9 * * 1' },
@@ -263,10 +264,10 @@ describe('trigger rows of an application (e2e)', () => {
           targetSettings: null,
         },
         {
-          universalIdentifier: logicFunctionTriggerIdentifier(
-            SCHEDULED_FUNCTION_ID,
-            'DATABASE_EVENT',
-          ),
+          universalIdentifier: logicFunctionTriggerIdentifier({
+            logicFunctionUniversalIdentifier: SCHEDULED_FUNCTION_ID,
+            triggerType: 'DATABASE_EVENT',
+          }),
           targetUniversalIdentifier: SCHEDULED_FUNCTION_ID,
           type: 'DATABASE_EVENT',
           settings: {
@@ -279,10 +280,10 @@ describe('trigger rows of an application (e2e)', () => {
           targetSettings: null,
         },
         {
-          universalIdentifier: logicFunctionTriggerIdentifier(
-            ON_MESSAGE_ADDED_FUNCTION_ID,
-            'APP_EVENT',
-          ),
+          universalIdentifier: logicFunctionTriggerIdentifier({
+            logicFunctionUniversalIdentifier: ON_MESSAGE_ADDED_FUNCTION_ID,
+            triggerType: 'APP_EVENT',
+          }),
           targetUniversalIdentifier: ON_MESSAGE_ADDED_FUNCTION_ID,
           type: 'APP_EVENT',
           settings: { eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID },
@@ -388,10 +389,10 @@ describe('trigger rows of an application (e2e)', () => {
       engineRows.filter(
         ({ universalIdentifier }) =>
           universalIdentifier ===
-          logicFunctionTriggerIdentifier(
-            ON_MESSAGE_ADDED_FUNCTION_ID,
-            'APP_EVENT',
-          ),
+          logicFunctionTriggerIdentifier({
+            logicFunctionUniversalIdentifier: ON_MESSAGE_ADDED_FUNCTION_ID,
+            triggerType: 'APP_EVENT',
+          }),
       ),
     );
     expect(backfillResult.workspaceIdsOfUncompiledConditions).toEqual([
@@ -656,10 +657,10 @@ describe('trigger rows of an application (e2e)', () => {
 
     expect(errors).toBeUndefined();
     expect(await findRowSummaries()).not.toContainEqual({
-      universalIdentifier: logicFunctionTriggerIdentifier(
-        SCHEDULED_FUNCTION_ID,
-        'CRON',
-      ),
+      universalIdentifier: logicFunctionTriggerIdentifier({
+        logicFunctionUniversalIdentifier: SCHEDULED_FUNCTION_ID,
+        triggerType: 'CRON',
+      }),
       type: 'CRON',
     });
     expect(await findRows()).toHaveLength(3);
@@ -690,17 +691,17 @@ describe('trigger rows of an application (e2e)', () => {
       })),
     ).toEqual([
       {
-        universalIdentifier: logicFunctionTriggerIdentifier(
-          SCHEDULED_FUNCTION_ID,
-          'CRON',
-        ),
+        universalIdentifier: logicFunctionTriggerIdentifier({
+          logicFunctionUniversalIdentifier: SCHEDULED_FUNCTION_ID,
+          triggerType: 'CRON',
+        }),
         type: 'CRON',
       },
       {
-        universalIdentifier: logicFunctionTriggerIdentifier(
-          SCHEDULED_FUNCTION_ID,
-          'APP_EVENT',
-        ),
+        universalIdentifier: logicFunctionTriggerIdentifier({
+          logicFunctionUniversalIdentifier: SCHEDULED_FUNCTION_ID,
+          triggerType: 'APP_EVENT',
+        }),
         type: 'APP_EVENT',
       },
     ]);
@@ -715,10 +716,10 @@ describe('trigger rows of an application (e2e)', () => {
     expect(errors).toBeUndefined();
     expect(await findRowSummaries()).toEqual([
       {
-        universalIdentifier: logicFunctionTriggerIdentifier(
-          ON_MESSAGE_ADDED_FUNCTION_ID,
-          'APP_EVENT',
-        ),
+        universalIdentifier: logicFunctionTriggerIdentifier({
+          logicFunctionUniversalIdentifier: ON_MESSAGE_ADDED_FUNCTION_ID,
+          triggerType: 'APP_EVENT',
+        }),
         type: 'APP_EVENT',
       },
     ]);
@@ -821,10 +822,10 @@ describe('trigger rows of an application (e2e)', () => {
 
     expect(errors).toBeUndefined();
     expect(await findRowSummaries()).toContainEqual({
-      universalIdentifier: logicFunctionTriggerIdentifier(
-        PRE_INSTALL_FUNCTION_ID,
-        'CRON',
-      ),
+      universalIdentifier: logicFunctionTriggerIdentifier({
+        logicFunctionUniversalIdentifier: PRE_INSTALL_FUNCTION_ID,
+        triggerType: 'CRON',
+      }),
       type: 'CRON',
     });
   });

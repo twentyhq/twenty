@@ -69,7 +69,6 @@ const validateAgentTargetSettings = (
   return errors;
 };
 
-// Only an agent takes settings: instructions and how its runs share a conversation
 export const validateFlatTriggerTargetSettings = ({
   flatTrigger: { agentUniversalIdentifier, targetSettings },
 }: {

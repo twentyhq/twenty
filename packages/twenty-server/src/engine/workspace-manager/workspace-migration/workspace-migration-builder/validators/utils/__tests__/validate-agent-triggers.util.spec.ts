@@ -129,6 +129,34 @@ describe('validateAgentTriggers', () => {
     expect(errors).toHaveLength(1);
   });
 
+  it('should reject a blank cron pattern', () => {
+    const errors = validateAgentTriggers({
+      triggers: [{ ...CRON_TRIGGER, type: 'CRON', settings: { pattern: ' ' } }],
+    });
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0].message).toContain('cron pattern');
+  });
+
+  it('should keep accepting null for an optional key', () => {
+    expect(
+      validateAgentTriggers({
+        triggers: [
+          { ...CRON_TRIGGER, conversation: null },
+          {
+            ...DATABASE_EVENT_TRIGGER,
+            settings: {
+              eventName: 'company.updated',
+              updatedFields: null,
+              condition: null,
+              batchMode: null,
+            },
+          },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
   it('should accept an app event trigger and reject one without an event', () => {
     const appEventTrigger: AgentTrigger = {
       ...CRON_TRIGGER,

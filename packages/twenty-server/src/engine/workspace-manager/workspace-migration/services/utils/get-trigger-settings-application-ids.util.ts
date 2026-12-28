@@ -1,7 +1,11 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
+import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
+
+type TriggerSettingsByUniversalIdentifier = Partial<
+  Record<string, Pick<UniversalFlatTrigger, 'type' | 'universalSettings'>>
+>;
 
 type ApplicationIdByUniversalIdentifierMaps =
   | {
@@ -15,7 +19,12 @@ export const getTriggerSettingsApplicationIds = ({
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
 }: {
-  triggerOperations: AllFlatEntityOperationRecordByMetadataName['trigger'];
+  triggerOperations:
+    | {
+        flatEntityToCreate: TriggerSettingsByUniversalIdentifier;
+        flatEntityToUpdate: TriggerSettingsByUniversalIdentifier;
+      }
+    | undefined;
   flatObjectMetadataMaps: ApplicationIdByUniversalIdentifierMaps;
   flatFieldMetadataMaps: ApplicationIdByUniversalIdentifierMaps;
 }): string[] => {
