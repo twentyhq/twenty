@@ -5,6 +5,7 @@ import {
 } from 'twenty-shared/ai';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { AI_CHAT_INSTRUCTION_SECTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-instruction-sections.constant';
+import { CHAT_SYSTEM_PROMPTS } from 'src/engine/metadata-modules/ai/ai-chat/constants/chat-system-prompts.constant';
 import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
 import { type ReferencedSkill } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-referenced-skills-section.util';
 
@@ -114,9 +115,7 @@ describe('buildFullSystemPrompt', () => {
   it('should keep the standard composition for regular threads', () => {
     const prompt = buildPrompt();
 
-    expect(prompt).toContain(
-      'You are a helpful AI assistant integrated into Twenty',
-    );
+    expect(prompt).toContain(CHAT_SYSTEM_PROMPTS.BASE);
     expect(prompt).toContain('A <browsing_context> tag may appear');
     expect(prompt).toContain('## Workspace Instructions');
     expect(prompt).toContain('Always answer in bullet points.');
@@ -142,9 +141,7 @@ describe('buildFullSystemPrompt', () => {
     expect(prompt).toMatch(/^Your display name .*\nSet this workspace up\.\n/);
     expect(prompt).toContain('Record References - IMPORTANT');
     expect(prompt).toContain('Job title: COO');
-    expect(prompt).not.toContain(
-      'You are a helpful AI assistant integrated into Twenty',
-    );
+    expect(prompt).not.toContain(CHAT_SYSTEM_PROMPTS.BASE);
     expect(prompt).not.toContain('## Workspace Instructions');
   });
 
@@ -249,7 +246,8 @@ describe('buildFullSystemPrompt', () => {
       instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     });
 
-    expect(prompt).toContain('Record tools are always loaded');
+    expect(prompt).toContain('Use record tools directly');
+    expect(prompt).toContain('`find_records`');
     expect(prompt).not.toContain('`find_many_{object}`');
   });
 
