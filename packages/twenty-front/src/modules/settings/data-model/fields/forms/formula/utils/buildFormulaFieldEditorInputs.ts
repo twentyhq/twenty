@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
-  buildCurrentWorkspaceMemberExpressionField,
+  buildCurrentWorkspaceMemberExpressionFields,
   getFieldMetadataFormulaEvaluation,
   isDefined,
   isQueryTimeFormulaFieldMetadata,
@@ -85,16 +85,13 @@ export const buildFormulaFieldEditorInputs = ({
       STANDARD_OBJECTS.workspaceMember.universalIdentifier,
   );
 
-  if (
-    !isDefined(workspaceMemberObjectMetadataItem) ||
-    workspaceMemberObjectMetadataItem.universalIdentifier ===
-      objectMetadataItem.universalIdentifier
-  ) {
+  if (!isDefined(workspaceMemberObjectMetadataItem)) {
     return { fields, editorFields };
   }
 
-  const currentWorkspaceMemberField =
-    buildCurrentWorkspaceMemberExpressionField({
+  const currentWorkspaceMemberFields =
+    buildCurrentWorkspaceMemberExpressionFields({
+      objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
       workspaceMemberFields: buildValidationRuleFieldDescriptors({
         objectMetadataItem: workspaceMemberObjectMetadataItem,
         objectMetadataItems: [],
@@ -102,17 +99,16 @@ export const buildFormulaFieldEditorInputs = ({
     });
 
   return {
-    fields: [...fields, currentWorkspaceMemberField],
+    fields: [...fields, ...currentWorkspaceMemberFields],
     editorFields: [
       ...editorFields,
-      ...buildValidationRuleRelationEditorFields({
-        relation: {
-          name: currentWorkspaceMemberField.name,
-          label: t`Current workspace member`,
-        },
-        objectMetadataItem: storedObjectMetadataItem,
-        targetObjectMetadataItem: workspaceMemberObjectMetadataItem,
-      }),
+      ...currentWorkspaceMemberFields.flatMap(({ name }) =>
+        buildValidationRuleRelationEditorFields({
+          relation: { name, label: t`Current workspace member` },
+          objectMetadataItem: storedObjectMetadataItem,
+          targetObjectMetadataItem: workspaceMemberObjectMetadataItem,
+        }),
+      ),
     ],
   };
 };

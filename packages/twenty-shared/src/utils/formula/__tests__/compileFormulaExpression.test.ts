@@ -2,7 +2,7 @@ import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER } from '@/constants/ExpressionCurrentWorkspaceMemberFieldUniversalIdentifier';
-import { buildCurrentWorkspaceMemberExpressionField } from '@/utils/formula/buildCurrentWorkspaceMemberExpressionField';
+import { buildCurrentWorkspaceMemberExpressionFields } from '@/utils/formula/buildCurrentWorkspaceMemberExpressionFields';
 import { compileFormulaExpression } from '@/utils/formula/compileFormulaExpression';
 
 const COMPANY_FIELDS: ExpressionFieldDescriptor[] = [
@@ -86,7 +86,8 @@ const WORKSPACE_MEMBER_FIELDS: ExpressionFieldDescriptor[] = [
 
 const FIELDS_WITH_CURRENT_WORKSPACE_MEMBER: ExpressionFieldDescriptor[] = [
   ...OPPORTUNITY_FIELDS,
-  buildCurrentWorkspaceMemberExpressionField({
+  ...buildCurrentWorkspaceMemberExpressionFields({
+    objectUniversalIdentifier: 'opportunity',
     workspaceMemberFields: WORKSPACE_MEMBER_FIELDS,
   }),
 ];

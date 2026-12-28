@@ -4,7 +4,7 @@ import {
   RelationType,
   type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
-import { buildCurrentWorkspaceMemberExpressionField } from 'twenty-shared/utils';
+import { buildCurrentWorkspaceMemberExpressionFields } from 'twenty-shared/utils';
 
 import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-reference-resolver-from-descriptors.util';
 import { compileFormulaFieldToSql } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-field-to-sql.util';
@@ -48,7 +48,10 @@ const FIELDS: ExpressionFieldDescriptor[] = [
       toDescriptor({ name: 'dueDate', type: FieldMetadataType.DATE }),
     ],
   },
-  buildCurrentWorkspaceMemberExpressionField({ workspaceMemberFields: [] }),
+  ...buildCurrentWorkspaceMemberExpressionFields({
+    objectUniversalIdentifier: 'gadget',
+    workspaceMemberFields: [],
+  }),
 ];
 
 const LINES_FROM_SQL =

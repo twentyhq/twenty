@@ -6,7 +6,7 @@ import {
   type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
-  buildCurrentWorkspaceMemberExpressionField,
+  buildCurrentWorkspaceMemberExpressionFields,
   getFieldMetadataFormulaEvaluation,
   isDefined,
   isQueryTimeFormulaFieldMetadata,
@@ -111,17 +111,14 @@ export const buildFormulaFieldDescriptors = <
       STANDARD_OBJECTS.workspaceMember.universalIdentifier
     ];
 
-  if (
-    !isDefined(workspaceMemberFlatObjectMetadata) ||
-    workspaceMemberFlatObjectMetadata.universalIdentifier ===
-      flatObjectMetadata.universalIdentifier
-  ) {
+  if (!isDefined(workspaceMemberFlatObjectMetadata)) {
     return fields;
   }
 
   return [
     ...fields,
-    buildCurrentWorkspaceMemberExpressionField({
+    ...buildCurrentWorkspaceMemberExpressionFields({
+      objectUniversalIdentifier: flatObjectMetadata.universalIdentifier,
       workspaceMemberFields: buildRelationTargetFields(
         workspaceMemberFlatObjectMetadata,
       ),
