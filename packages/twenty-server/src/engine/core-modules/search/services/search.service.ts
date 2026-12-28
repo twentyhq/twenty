@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import chunk from 'lodash.chunk';
 import { OBJECTS_WITH_CHANNEL_VISIBILITY_CONSTRAINTS } from 'twenty-shared/constants';
 import {
@@ -377,7 +377,8 @@ export class SearchService {
 
     queryParser.applyDeletedAtToBuilder({ queryBuilder, recordFilter: filter });
 
-    const imageIdentifierColumns = this.getImageIdentifierColumns(
+    const imageIdentifierColumns = await this.getReadableImageIdentifierColumns(
+      entityManager,
       flatObjectMetadata,
       flatFieldMetadataMaps,
     );
@@ -525,10 +526,12 @@ export class SearchService {
             recordFilter: filter,
           });
 
-          const imageIdentifierColumns = this.getImageIdentifierColumns(
-            flatObjectMetadata,
-            flatFieldMetadataMaps,
-          );
+          const imageIdentifierColumns =
+            await this.getReadableImageIdentifierColumns(
+              repository,
+              flatObjectMetadata,
+              flatFieldMetadataMaps,
+            );
 
           const fieldsToSelect = [
             'id',
@@ -776,6 +779,28 @@ export class SearchService {
     }
 
     return [imageIdentifierField.name];
+  }
+
+  private async getReadableImageIdentifierColumns<Entity extends ObjectLiteral>(
+    repository: WorkspaceRepository<Entity>,
+    flatObjectMetadata: FlatObjectMetadata,
+    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
+  ): Promise<string[]> {
+    const imageIdentifierColumns = this.getImageIdentifierColumns(
+      flatObjectMetadata,
+      flatFieldMetadataMaps,
+    );
+
+    if (!isNonEmptyArray(imageIdentifierColumns)) {
+      return [];
+    }
+
+    const readableColumnsSelect = await repository.findReadableColumnsSelect();
+
+    return imageIdentifierColumns.filter(
+      (imageIdentifierColumn) =>
+        readableColumnsSelect[imageIdentifierColumn] === true,
+    );
   }
 
   private nestAvatarImageIdentifierColumns(

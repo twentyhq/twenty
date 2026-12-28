@@ -6,6 +6,7 @@ import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destr
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { groupByOperationFactory } from 'test/integration/graphql/utils/group-by-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { search } from 'test/integration/graphql/utils/search.util';
 import { type ApiKeyWithObjectRecordGrants } from 'test/integration/permissions/utils/create-api-key-with-object-record-grants.util';
 import { createApiKeyWithFieldPermission } from 'test/integration/permissions/utils/create-api-key-with-field-permission.util';
 import { deleteApiKeysWithObjectRecordGrants } from 'test/integration/permissions/utils/delete-api-keys-with-object-record-grants.util';
@@ -45,6 +46,7 @@ describe('field permissions on person', () => {
   let updateRestricted: ApiKeyWithObjectRecordGrants;
   let updateRestrictedInPredicate: ApiKeyWithObjectRecordGrants;
   let relationReadRestricted: ApiKeyWithObjectRecordGrants;
+  let recordImageReadRestricted: ApiKeyWithObjectRecordGrants;
   const companyId = randomUUID();
 
   beforeAll(async () => {
@@ -77,6 +79,7 @@ describe('field permissions on person', () => {
       updateRestricted,
       updateRestrictedInPredicate,
       relationReadRestricted,
+      recordImageReadRestricted,
     ] = await Promise.all([
       createApiKeyWithFieldPermission({
         objectNameSingular: 'person',
@@ -99,6 +102,11 @@ describe('field permissions on person', () => {
         fieldName: 'company',
         canReadFieldValue: false,
       }),
+      createApiKeyWithFieldPermission({
+        objectNameSingular: 'company',
+        fieldName: 'domainName',
+        canReadFieldValue: false,
+      }),
     ]);
   });
 
@@ -109,6 +117,7 @@ describe('field permissions on person', () => {
         updateRestricted,
         updateRestrictedInPredicate,
         relationReadRestricted,
+        recordImageReadRestricted,
       ]),
       destroyPersonRecordsByFirstName(PERSON_RECORD_FIXTURE.firstName),
       makeGraphqlApiRequest(
@@ -433,6 +442,22 @@ describe('field permissions on person', () => {
       expectPermissionGrantedResponse({ api: 'rest', response });
       expect(response.body.data.updatePerson.intro).toBeUndefined();
       expect(await findPersonRecordStates([id])).toEqual([ACTIVE_UPDATED]);
+    });
+  });
+
+  describe('read-restricted record image field', () => {
+    it('keeps the record in search results', async () => {
+      const { data, errors } = await search({
+        searchInput: PERSON_RECORD_FIXTURE.firstName,
+        limit: 10,
+        includedObjectNameSingulars: ['company'],
+        accessToken: recordImageReadRestricted.token,
+      });
+
+      expect(errors).toBeUndefined();
+      expect(data.search.edges.map(({ node }) => node.recordId)).toContain(
+        companyId,
+      );
     });
   });
 
