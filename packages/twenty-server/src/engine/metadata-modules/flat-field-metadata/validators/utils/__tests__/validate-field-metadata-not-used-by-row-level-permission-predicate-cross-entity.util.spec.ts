@@ -9,6 +9,7 @@ import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-me
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util';
 import { getUniversalFlatRowLevelPermissionPredicateMock } from 'src/engine/metadata-modules/flat-row-level-permission-predicate/__mocks__/get-universal-flat-row-level-permission-predicate.mock';
+import { type OrchestratorActionsReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { WORKSPACE_MIGRATION_ACTION_TYPE } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/constants/workspace-migration-action-type.constant';
 
 const COMPANY_OBJECT_UNIVERSAL_IDENTIFIER = 'company-object';
@@ -57,27 +58,66 @@ const buildPredicateMaps = ({
   hasPredicate: boolean;
   comparedFieldUniversalIdentifier?: string;
   workspaceMemberReferenceProperty: WorkspaceMemberReferenceProperty | null;
-}) => ({
-  ...createEmptyFlatEntityMaps(),
-  byUniversalIdentifier: hasPredicate
-    ? {
-        [PREDICATE_UNIVERSAL_IDENTIFIER]:
-          getUniversalFlatRowLevelPermissionPredicateMock({
-            universalIdentifier: PREDICATE_UNIVERSAL_IDENTIFIER,
-            roleUniversalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
-            objectMetadataUniversalIdentifier:
-              COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
-            fieldMetadataUniversalIdentifier: comparedFieldUniversalIdentifier,
-            ...(isDefined(workspaceMemberReferenceProperty)
-              ? {
-                  [workspaceMemberReferenceProperty]:
-                    TERRITORY_FIELD_UNIVERSAL_IDENTIFIER,
-                }
-              : {}),
-          }),
-      }
-    : {},
-});
+}) => {
+  if (!hasPredicate) {
+    return createEmptyFlatEntityMaps();
+  }
+
+  const predicate = getUniversalFlatRowLevelPermissionPredicateMock({
+    universalIdentifier: PREDICATE_UNIVERSAL_IDENTIFIER,
+    roleUniversalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
+    objectMetadataUniversalIdentifier: COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
+    fieldMetadataUniversalIdentifier: comparedFieldUniversalIdentifier,
+  });
+
+  if (isDefined(workspaceMemberReferenceProperty)) {
+    predicate[workspaceMemberReferenceProperty] =
+      TERRITORY_FIELD_UNIVERSAL_IDENTIFIER;
+  }
+
+  return {
+    ...createEmptyFlatEntityMaps(),
+    byUniversalIdentifier: { [PREDICATE_UNIVERSAL_IDENTIFIER]: predicate },
+  };
+};
+
+const buildFieldActions = ({
+  action,
+  fromTerritoryField,
+  toTerritoryField,
+}: {
+  action: 'delete' | 'computeOnRead';
+  fromTerritoryField: ReturnType<typeof buildTerritoryField>;
+  toTerritoryField: ReturnType<typeof buildTerritoryField>;
+}): OrchestratorActionsReport['fieldMetadata'] => {
+  if (action === 'delete') {
+    return {
+      create: [],
+      update: [],
+      delete: [
+        {
+          type: WORKSPACE_MIGRATION_ACTION_TYPE.delete,
+          metadataName: 'fieldMetadata',
+          universalIdentifier: TERRITORY_FIELD_UNIVERSAL_IDENTIFIER,
+          flatEntity: fromTerritoryField,
+        },
+      ],
+    };
+  }
+
+  return {
+    create: [],
+    delete: [],
+    update: [
+      {
+        type: WORKSPACE_MIGRATION_ACTION_TYPE.update,
+        metadataName: 'fieldMetadata',
+        universalIdentifier: TERRITORY_FIELD_UNIVERSAL_IDENTIFIER,
+        update: { formula: toTerritoryField.formula },
+      },
+    ],
+  };
+};
 
 const buildDeleteActions = (universalIdentifiers: string[]) =>
   universalIdentifiers.map((universalIdentifier) => ({ universalIdentifier }));
@@ -126,31 +166,11 @@ const validate = ({
       }),
     },
     orchestratorActionsReport: {
-      fieldMetadata: {
-        create: [],
-        delete:
-          action === 'delete'
-            ? [
-                {
-                  type: WORKSPACE_MIGRATION_ACTION_TYPE.delete,
-                  metadataName: 'fieldMetadata',
-                  universalIdentifier: TERRITORY_FIELD_UNIVERSAL_IDENTIFIER,
-                  flatEntity: fromTerritoryField,
-                },
-              ]
-            : [],
-        update:
-          action === 'computeOnRead'
-            ? [
-                {
-                  type: WORKSPACE_MIGRATION_ACTION_TYPE.update,
-                  metadataName: 'fieldMetadata',
-                  universalIdentifier: TERRITORY_FIELD_UNIVERSAL_IDENTIFIER,
-                  update: { formula: toTerritoryField.formula },
-                },
-              ]
-            : [],
-      },
+      fieldMetadata: buildFieldActions({
+        action,
+        fromTerritoryField,
+        toTerritoryField,
+      }),
       rowLevelPermissionPredicate: {
         delete: buildDeleteActions(deletedPredicateUniversalIdentifiers),
       },
