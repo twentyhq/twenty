@@ -12379,7 +12379,7 @@ msgstr "Editar la forma de pago, ver sus facturas y más"
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Edit permissions"
-msgstr ""
+msgstr "Editar permisos"
 
 #. js-lingui-id: bQBJjz
 #. placeholder {0}: pinnedTab.title
@@ -22459,7 +22459,7 @@ msgstr "No se encontró ningún método de pago. Por favor, actualice sus datos 
 #. js-lingui-id: 14WYuV
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 msgid "No permissions match your search"
-msgstr ""
+msgstr "No hay permisos que coincidan con tu búsqueda"
 
 #. js-lingui-id: pRxlf6
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
@@ -26523,7 +26523,7 @@ msgstr "Registros seleccionados"
 #. js-lingui-id: 3mWDWi
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Records this agent can see and change, and tools it can use"
-msgstr ""
+msgstr "Registros que este agente puede ver y modificar, y herramientas que puede usar"
 
 #. js-lingui-id: sE6EHz
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -28611,7 +28611,7 @@ msgstr "Buscar o preguntar..."
 #. js-lingui-id: T1qpIu
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 msgid "Search permissions"
-msgstr ""
+msgstr "Buscar permisos"
 
 #. js-lingui-id: IMeaSJ
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
@@ -32694,12 +32694,12 @@ msgstr "Esta dirección ya está en uso"
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
 msgid "This agent comes from an app, so its permissions can't be changed here."
-msgstr ""
+msgstr "Este agente proviene de una aplicación, por lo que sus permisos no se pueden cambiar aquí."
 
 #. js-lingui-id: ktP2O5
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "This agent has no permissions yet."
-msgstr ""
+msgstr "Este agente aún no tiene permisos."
 
 #. js-lingui-id: h1DyDq
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
@@ -32724,7 +32724,7 @@ msgstr "Este agente solo se ejecuta cuando lo llama un flujo de trabajo, una apl
 #. js-lingui-id: tj/H/Z
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
 msgid "This agent shares its role with other members or agents. Change its permissions in Settings > Roles."
-msgstr ""
+msgstr "Este agente comparte su rol con otros miembros o agentes. Cambia sus permisos en Configuración > Roles."
 
 #. js-lingui-id: Debhph
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
@@ -33805,6 +33805,11 @@ msgstr "Plan de prueba"
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Trialing"
 msgstr "En período de prueba"
+
+#. js-lingui-id: w9eMXw
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "trigger"
+msgstr "disparador"
 
 #. js-lingui-id: H2Sfhg
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
