@@ -65,7 +65,6 @@ const hasEmptyGroup = (node: ExpressionNode): boolean =>
   (node.type === 'GROUP' && node.children.length === 0) ||
   getExpressionNodeChildren(node).some(hasEmptyGroup);
 
-// What the parser would refuse in the printed text: a tree can hold names and shapes no text can write
 export const getExpressionNodeStructureError = ({
   node,
   fields,
@@ -87,11 +86,12 @@ export const getExpressionNodeStructureError = ({
   const fieldByUniversalIdentifier = new Map(
     fields.map((field) => [field.universalIdentifier, field]),
   );
-  const recordFieldNodes = listExpressionFieldNodes(node).filter((fieldNode) =>
-    isDefined(fieldNode.record),
+  const recordFieldNodes = listExpressionFieldNodes(node).filter(
+    (fieldNode): fieldNode is ExpressionFieldNode & { record: string } =>
+      isDefined(fieldNode.record),
   );
   const unknownRecordRootName = recordFieldNodes
-    .map((fieldNode) => fieldNode.record?.split('.')[0] ?? '')
+    .map((fieldNode) => fieldNode.record.split('.')[0] ?? '')
     .find((rootName) => !variableRootNames.includes(rootName));
 
   if (isDefined(unknownRecordRootName)) {
@@ -105,9 +105,7 @@ export const getExpressionNodeStructureError = ({
   const invalidRecordFieldNode = recordFieldNodes.find(
     (fieldNode) =>
       fieldNode.isPreviousValue === true ||
-      !CONDITIONAL_EVALUATION_VARIABLE_PATH_PATTERN.test(
-        fieldNode.record ?? '',
-      ) ||
+      !CONDITIONAL_EVALUATION_VARIABLE_PATH_PATTERN.test(fieldNode.record) ||
       !fieldByUniversalIdentifier.has(
         fieldNode.relationFieldUniversalIdentifier ??
           fieldNode.fieldUniversalIdentifier,

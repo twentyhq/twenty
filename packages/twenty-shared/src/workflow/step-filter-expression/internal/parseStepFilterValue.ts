@@ -3,11 +3,11 @@ import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescripto
 import { type StepFilterConversionEvent } from '@/workflow/types/StepFilterConversionEvent';
 import { type StepFilterConversionMode } from '@/workflow/types/StepFilterConversionMode';
 import { resolveStepFilterOperand } from '@/workflow/step-filter-expression/internal/resolveStepFilterOperand';
-import { toLiteralNode } from '@/workflow/step-filter-expression/internal/stepFilterExpressionNodes';
+import { toLiteralNode } from '@/workflow/step-filter-expression/internal/toLiteralNode';
 import { type StepFilterValue } from '@/workflow/step-filter-expression/internal/StepFilterValue';
+import { isDefined } from '@/utils/validation/isDefined';
 import { CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX } from '@/workflow/constants/CaptureAllVariableTagInnerRegex';
 
-// A lone variable keeps the type of what it reads, a text with variables in it is always a text
 export const parseStepFilterValue = ({
   value,
   fields,
@@ -24,7 +24,7 @@ export const parseStepFilterValue = ({
   ];
   const [firstVariableTag] = variableTags;
 
-  if (firstVariableTag === undefined) {
+  if (!isDefined(firstVariableTag)) {
     return { kind: 'LITERAL', text: value };
   }
 
@@ -64,7 +64,7 @@ export const parseStepFilterValue = ({
 
   const [firstPart, ...otherParts] = parts;
 
-  if (firstPart === undefined) {
+  if (!isDefined(firstPart)) {
     return { kind: 'LITERAL', text: value };
   }
 

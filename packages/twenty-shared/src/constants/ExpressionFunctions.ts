@@ -135,6 +135,19 @@ export const EXPRESSION_FUNCTIONS = {
     maximumArgumentCount: 5,
     signature:
       'isInRelativeDateRange(date, direction, amount, unit, firstDayOfWeek)',
-    evaluate: isExpressionDateInRelativeRange,
+    evaluate: (
+      value: unknown,
+      direction: unknown,
+      amount: unknown,
+      unit: unknown,
+      firstDayOfTheWeek?: unknown,
+    ) =>
+      isExpressionDateInRelativeRange({
+        value,
+        direction,
+        amount,
+        unit,
+        firstDayOfTheWeek,
+      }),
   },
 } as const;

@@ -11,7 +11,6 @@ import {
   type ExpressionFieldDescriptor,
   FieldMetadataType,
   RelationType,
-  type StepFilter,
   type StepFilterGroup,
 } from 'twenty-shared/types';
 import {
@@ -31,6 +30,7 @@ import {
 import { type LegacyTriggerConditionFieldRow } from 'src/database/commands/upgrade-version-command/2-76/utils/build-legacy-trigger-condition-fields.util';
 import { computeLegacyWorkflowCronPattern } from 'src/database/commands/upgrade-version-command/2-76/utils/compute-legacy-workflow-cron-pattern.util';
 import { isValidLegacyCronTriggerSettings } from 'src/database/commands/upgrade-version-command/2-76/utils/is-valid-legacy-cron-trigger-settings.util';
+import { readLegacyStepFilters } from 'src/database/commands/upgrade-version-command/2-76/utils/read-legacy-step-filters.util';
 
 const WILDCARD = '*';
 
@@ -73,11 +73,6 @@ export type LegacyWorkflowTriggerSettingsDerivation =
 type LegacyConditionTreeConversion =
   | { conditionTree?: ExpressionNode }
   | Extract<LegacyWorkflowTriggerSettingsDerivation, { skipReason: string }>;
-
-export const readLegacyStepFilters = (filter: unknown): StepFilter[] =>
-  isPlainObject(filter) && Array.isArray(filter.stepFilters)
-    ? filter.stepFilters
-    : [];
 
 const convertLegacyFilterToConditionTree = ({
   filter,
@@ -133,13 +128,15 @@ const convertLegacyFilterToConditionTree = ({
   return { conditionTree: conversion.node };
 };
 
-// Update events list a relation to one record by its join column
 const computeLegacyWatchedFieldName = ({
   name,
   type,
   relationType,
   relationTargetObjectMetadataId,
-}: LegacyWorkflowTriggerFieldRow): string | undefined => {
+}: Pick<
+  LegacyWorkflowTriggerFieldRow,
+  'name' | 'type' | 'relationType' | 'relationTargetObjectMetadataId'
+>): string | undefined => {
   if (
     type !== FieldMetadataType.RELATION &&
     type !== FieldMetadataType.MORPH_RELATION
@@ -155,6 +152,44 @@ const computeLegacyWatchedFieldName = ({
   }
 
   return computeRelationGqlFieldJoinColumnName({ name });
+};
+
+const convertLegacyRecordEventFilterToConditionTree = ({
+  filter,
+  action,
+  object,
+}: {
+  filter: unknown;
+  action: (typeof TRIGGER_DATABASE_EVENT_ACTIONS)[number] | undefined;
+  object: Pick<LegacyWorkflowTriggerObject, 'conditionFields'> | undefined;
+}): LegacyConditionTreeConversion => {
+  if (!isDefined(action) || !isDefined(object)) {
+    return {};
+  }
+
+  return convertLegacyFilterToConditionTree({
+    filter,
+    fields: object.conditionFields,
+    event: { kind: 'RECORD_EVENT', action },
+  });
+};
+
+const readLegacyWatchedFields = ({
+  fields,
+  actionName,
+}: {
+  fields: unknown;
+  actionName: string | undefined;
+}): unknown[] => {
+  if (
+    !Array.isArray(fields) ||
+    !isDefined(actionName) ||
+    !ACTIONS_WITH_UPDATED_FIELDS.has(actionName)
+  ) {
+    return [];
+  }
+
+  return fields;
 };
 
 const deriveLegacyDatabaseEventSettings = ({
@@ -183,27 +218,21 @@ const deriveLegacyDatabaseEventSettings = ({
     return { skipReason: 'FILTER_WITHOUT_ONE_OBJECT_AND_ACTION' };
   }
 
-  const conversion: LegacyConditionTreeConversion =
-    isDefined(action) && isDefined(object)
-      ? convertLegacyFilterToConditionTree({
-          filter,
-          fields: object.conditionFields,
-          event: { kind: 'RECORD_EVENT', action },
-        })
-      : {};
+  const conversion = convertLegacyRecordEventFilterToConditionTree({
+    filter,
+    action,
+    object,
+  });
 
   if ('skipReason' in conversion) {
     return conversion;
   }
 
   const isListeningToEveryObject = objectNameSingular === WILDCARD;
-  const watchedFieldNames: unknown[] =
-    Array.isArray(fields) &&
-    isDefined(actionName) &&
-    ACTIONS_WITH_UPDATED_FIELDS.has(actionName)
-      ? fields
-      : [];
-  const watchedFieldMetadataIds = watchedFieldNames
+  const watchedFields = readLegacyWatchedFields({ fields, actionName });
+  const hasWatchedFields = isNonEmptyArray(watchedFields);
+  const watchedFieldMetadataIds = watchedFields
+    .filter(isString)
     .map(
       (watchedFieldName) =>
         object?.fieldRows.find(
@@ -218,10 +247,9 @@ const deriveLegacyDatabaseEventSettings = ({
     !isNonEmptyString(objectNameSingular) ||
     isNonEmptyArray(extraSegments) ||
     (!isDefined(action) && actionName !== WILDCARD) ||
-    (isListeningToEveryObject && isNonEmptyArray(watchedFieldNames)) ||
+    (isListeningToEveryObject && hasWatchedFields) ||
     (!isListeningToEveryObject && !isDefined(object)) ||
-    (isNonEmptyArray(watchedFieldNames) &&
-      !isNonEmptyArray(watchedFieldMetadataIds))
+    (hasWatchedFields && !isNonEmptyArray(watchedFieldMetadataIds))
   ) {
     return { skipReason: 'UNRESOLVED_SETTINGS' };
   }

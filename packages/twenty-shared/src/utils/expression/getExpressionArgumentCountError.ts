@@ -12,6 +12,36 @@ type ArgumentCountError = {
   errorParams: ExpressionErrorParams;
 };
 
+const findExpressionFunction = (functionName: string) => {
+  if (isExpressionFunctionName(functionName)) {
+    return EXPRESSION_FUNCTIONS[functionName];
+  }
+
+  if (isExpressionInternalFunctionName(functionName)) {
+    return EXPRESSION_INTERNAL_FUNCTIONS[functionName];
+  }
+
+  return undefined;
+};
+
+const printExpectedArgumentCount = ({
+  minimumArgumentCount,
+  maximumArgumentCount,
+}: {
+  minimumArgumentCount: number;
+  maximumArgumentCount: number;
+}): string => {
+  if (minimumArgumentCount === maximumArgumentCount) {
+    return `${minimumArgumentCount}`;
+  }
+
+  if (!Number.isFinite(maximumArgumentCount)) {
+    return `at least ${minimumArgumentCount}`;
+  }
+
+  return `${minimumArgumentCount} to ${maximumArgumentCount}`;
+};
+
 const getFunctionCallArgumentCountError = ({
   functionName,
   argumentCount,
@@ -19,11 +49,7 @@ const getFunctionCallArgumentCountError = ({
   functionName: string;
   argumentCount: number;
 }): ArgumentCountError | undefined => {
-  const expressionFunction = isExpressionFunctionName(functionName)
-    ? EXPRESSION_FUNCTIONS[functionName]
-    : isExpressionInternalFunctionName(functionName)
-      ? EXPRESSION_INTERNAL_FUNCTIONS[functionName]
-      : undefined;
+  const expressionFunction = findExpressionFunction(functionName);
 
   if (!isDefined(expressionFunction)) {
     return undefined;
@@ -38,12 +64,10 @@ const getFunctionCallArgumentCountError = ({
     return undefined;
   }
 
-  const expectedArgumentCount =
-    minimumArgumentCount === maximumArgumentCount
-      ? `${minimumArgumentCount}`
-      : Number.isFinite(maximumArgumentCount)
-        ? `${minimumArgumentCount} to ${maximumArgumentCount}`
-        : `at least ${minimumArgumentCount}`;
+  const expectedArgumentCount = printExpectedArgumentCount({
+    minimumArgumentCount,
+    maximumArgumentCount,
+  });
 
   return {
     errorMessage: `${functionName} takes ${expectedArgumentCount} argument(s), but got ${argumentCount}`,

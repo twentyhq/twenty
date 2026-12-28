@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -9,6 +9,8 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 
 @Injectable()
 export class PrefillWorkflowTriggerService {
+  private readonly logger = new Logger(PrefillWorkflowTriggerService.name);
+
   constructor(
     private readonly applicationService: ApplicationService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
@@ -55,6 +57,12 @@ export class PrefillWorkflowTriggerService {
         allFlatEntityOperationRecordByMetadataName: {},
         relatedFlatEntityMaps,
       });
+
+      if (sideEffects.status === 'fail') {
+        this.logger.error(
+          `Trigger of prefilled workflow ${workflowUniversalIdentifier} was not published for workspace ${workspaceId}, workflow version ${sideEffects.flatEntityMinimalInformation.universalIdentifier}: ${sideEffects.errors.map(({ message }) => message).join(', ')}`,
+        );
+      }
 
       if (sideEffects.status !== 'success') {
         continue;

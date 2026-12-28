@@ -2,6 +2,7 @@ import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
+import { CustomError } from '@/utils/errors/CustomError';
 import { parseExpressionNode } from '@/utils/expression/parseExpressionNode';
 import { resolveExpressionFieldReferences } from '@/utils/expression/resolveExpressionFieldReferences';
 import { compileValidationRuleExpression } from '@/utils/validation-rule/compileValidationRuleExpression';
@@ -45,7 +46,7 @@ const toNode = (expression: string): ExpressionNode => {
   const parsing = parseExpressionNode(expression);
 
   if (!parsing.isValid) {
-    throw new Error(parsing.errorMessage);
+    throw new CustomError(parsing.errorMessage, parsing.errorCode);
   }
 
   return resolveExpressionFieldReferences({
@@ -54,23 +55,26 @@ const toNode = (expression: string): ExpressionNode => {
   });
 };
 
-const evaluate = (
-  node: ExpressionNode,
-  context: {
-    record?: Record<string, unknown>;
-    previousRecord?: Record<string, unknown>;
-    event?: unknown;
-  },
-) =>
+const evaluate = ({
+  node,
+  record,
+  previousRecord,
+  event,
+}: {
+  node: ExpressionNode;
+  record?: Record<string, unknown>;
+  previousRecord?: Record<string, unknown>;
+  event?: unknown;
+}) =>
   createValidationRuleExpressionNodeEvaluator({
     node,
     fields: FIELDS,
     variableRootNames: ['event'],
   })({
-    record: context.record,
-    previousRecord: context.previousRecord,
+    record,
+    previousRecord,
     now: NOW,
-    variables: { event: context.event },
+    variables: { event },
   });
 
 describe('createValidationRuleExpressionNodeEvaluator', () => {
@@ -100,20 +104,24 @@ describe('createValidationRuleExpressionNodeEvaluator', () => {
       },
     };
 
-    expect(evaluate(node, { event })).toEqual({ status: 'passed' });
-    expect(evaluate(node, { event: { ...event, userId: 'user-2' } })).toEqual({
+    expect(evaluate({ node, event })).toEqual({ status: 'passed' });
+    expect(evaluate({ node, event: { ...event, userId: 'user-2' } })).toEqual({
       status: 'failed',
     });
   });
 
   it('should read a path the event does not carry as nothing', () => {
     expect(
-      evaluate(toNode('not isDefined(event.properties.plan.name)'), {
+      evaluate({
+        node: toNode('not isDefined(event.properties.plan.name)'),
         event: { properties: {} },
       }),
     ).toEqual({ status: 'passed' });
     expect(
-      evaluate(toNode('event.properties.seats >= 3'), { event: 'a text' }),
+      evaluate({
+        node: toNode('event.properties.seats >= 3'),
+        event: 'a text',
+      }),
     ).toEqual({ status: 'failed' });
   });
 
@@ -126,15 +134,18 @@ describe('createValidationRuleExpressionNodeEvaluator', () => {
     };
 
     expect(
-      evaluate(
-        toNode(
+      evaluate({
+        node: toNode(
           'event.type == "invoice.paid" and looseEquals(event.properties.amount, 120) and event.properties.customer.tier in ["GOLD"] and dateDiff(event.occurredAt, now, "HOUR") == 1',
         ),
-        { event },
-      ),
+        event,
+      }),
     ).toEqual({ status: 'passed' });
     expect(
-      evaluate(toNode('jsonIncludes(event.properties, "gold")'), { event }),
+      evaluate({
+        node: toNode('jsonIncludes(event.properties, "gold")'),
+        event,
+      }),
     ).toEqual({ status: 'passed' });
   });
 
@@ -162,12 +173,35 @@ describe('createValidationRuleExpressionNodeEvaluator', () => {
     const event = { properties: {} };
 
     expect(
-      evaluate(isDefinedNode('event.properties.constructor'), { event }).status,
-    ).toBe('errored');
-    expect(
-      evaluate(isDefinedNode('event.properties.hasOwnProperty'), { event })
+      evaluate({ node: isDefinedNode('event.properties.constructor'), event })
         .status,
     ).toBe('errored');
+    expect(
+      evaluate({
+        node: isDefinedNode('event.properties.hasOwnProperty'),
+        event,
+      }).status,
+    ).toBe('errored');
+  });
+
+  it('should refuse a key of a read path that is not a text', () => {
+    const event = { properties: { plan: 'Pro' } };
+
+    expect(
+      evaluate({
+        node: toNode('readPath(event, "properties", "plan") == "Pro"'),
+        event,
+      }),
+    ).toEqual({ status: 'passed' });
+    expect(
+      evaluate({
+        node: toNode('readPath(event, 0, "properties", "plan") == "Pro"'),
+        event,
+      }),
+    ).toEqual({
+      status: 'errored',
+      errorMessage: 'readPath takes the keys of its path as texts',
+    });
   });
 
   it('should read a field from a record of the event by its identifier, missing or not', () => {
@@ -183,9 +217,9 @@ describe('createValidationRuleExpressionNodeEvaluator', () => {
     };
 
     expect(
-      evaluate(node, { event: { properties: { before: { name: 'Ada' } } } }),
+      evaluate({ node, event: { properties: { before: { name: 'Ada' } } } }),
     ).toEqual({ status: 'passed' });
-    expect(evaluate(node, { event: { properties: {} } })).toEqual({
+    expect(evaluate({ node, event: { properties: {} } })).toEqual({
       status: 'failed',
     });
   });
@@ -233,16 +267,18 @@ describe('createValidationRuleExpressionNodeEvaluator', () => {
       const record = { company: { id: 'company-2' } };
 
       expect(
-        evaluate(node, {
+        evaluate({
+          node,
           record,
           previousRecord: { company: { id: 'company-1' } },
         }),
       ).toEqual({ status: 'passed' });
-      expect(evaluate(node, { record, previousRecord: record })).toEqual({
+      expect(evaluate({ node, record, previousRecord: record })).toEqual({
         status: 'failed',
       });
       expect(
-        evaluate(toNode('isEmpty(previous.company.id)'), {
+        evaluate({
+          node: toNode('isEmpty(previous.company.id)'),
           record,
           previousRecord: { company: null },
         }),

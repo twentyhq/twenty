@@ -10,11 +10,13 @@ const toComparableNumber = (value: unknown): number =>
     ? Number(value)
     : Number.NaN;
 
-// How untyped values of an event payload are matched: a number, a boolean and the text that writes them are equal
-export const areExpressionValuesLooselyEqual = (
-  left: unknown,
-  right: unknown,
-): boolean => {
+export const areExpressionValuesLooselyEqual = ({
+  left,
+  right,
+}: {
+  left: unknown;
+  right: unknown;
+}): boolean => {
   if (!isExpressionValueDefined(left) || !isExpressionValueDefined(right)) {
     return !isExpressionValueDefined(left) && !isExpressionValueDefined(right);
   }
