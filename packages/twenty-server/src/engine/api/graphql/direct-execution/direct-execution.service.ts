@@ -8,6 +8,7 @@ import * as Sentry from '@sentry/node';
 import { type Request } from 'express';
 import {
   GraphQLError,
+  Kind,
   buildSchema,
   execute,
   type DocumentNode,
@@ -34,6 +35,8 @@ import { workspaceQueryRunnerGraphqlApiExceptionHandler } from 'src/engine/api/g
 import { WorkspaceResolverRunnerService } from 'src/engine/api/graphql/direct-execution/services/workspace-resolver-runner.service';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { getGraphqlOperationMetricKeyFromErrorCode } from 'src/engine/core-modules/graphql/utils/get-graphql-operation-metric-key-from-error-code.util';
+import { analyzeGraphqlQueryComplexity } from 'src/engine/core-modules/graphql/utils/analyze-graphql-query-complexity.util';
+import { assertRequestedFieldsCountOrThrow } from 'src/engine/core-modules/graphql/utils/assert-requested-fields-count-or-throw.util';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -146,6 +149,7 @@ export class DirectExecutionService {
       );
 
       this.checkRootResolverLimitsOrThrow(topLevelFields);
+      this.checkFragmentExpansionLimitOrThrow(document);
 
       const fragmentMap = graphQLBuildFragmentMap(document);
       const variables = applyGraphqlVariableDefaults(
@@ -389,6 +393,26 @@ export class DirectExecutionService {
         queryCost.requestedRowCount,
       'graphql.direct_execution.selected_leaf_field_count':
         queryCost.selectedLeafFieldCount,
+    });
+  }
+
+  private checkFragmentExpansionLimitOrThrow(document: DocumentNode): void {
+    const hasFragments = document.definitions.some(
+      ({ kind }) => kind === Kind.FRAGMENT_DEFINITION,
+    );
+
+    // Only fragments can request more fields than the document spells out
+    if (!hasFragments) {
+      return;
+    }
+
+    const { requestedFieldsCount } = analyzeGraphqlQueryComplexity({
+      document,
+    });
+
+    assertRequestedFieldsCountOrThrow({
+      requestedFieldsCount,
+      maximumAllowedFields: this.twentyConfigService.get('GRAPHQL_MAX_FIELDS'),
     });
   }
 
