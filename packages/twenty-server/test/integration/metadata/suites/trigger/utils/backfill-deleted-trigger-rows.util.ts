@@ -21,7 +21,6 @@ const toComparableRow = ({
   targetSettings,
 });
 
-// seedLegacyStores changes what the backfill reads and returns how to undo it
 export const backfillDeletedTriggerRows = async <
   TBackfillResult extends TriggerRowsBackfillResult,
 >({
