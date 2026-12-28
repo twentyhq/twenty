@@ -277,9 +277,11 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
     await expect(historyItems).toHaveLength(2);
     const [deal, followUp] = historyItems;
     await expect(deal).toHaveAccessibleName('Deal');
-    await expect(within(deal).getByText('D')).toBeVisible();
     await expect(followUp).toHaveAccessibleName('Follow up');
-    await expect(within(followUp).getByText('F')).toBeVisible();
+    await waitFor(() => {
+      expect(within(deal).getByText('D')).toBeVisible();
+      expect(within(followUp).getByText('F')).toBeVisible();
+    });
     await userEvent.click(followUp);
     await expectBreadcrumb('Follow up');
     await waitFor(() =>
