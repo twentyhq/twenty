@@ -56,6 +56,7 @@ export class MetadataSharingResolver {
     @Args('principal') principal: RecordSharePrincipalInput,
     @Args('accessLevel', {
       type: () => RecordShareAccessLevel,
+      nullable: true,
       defaultValue: RecordShareAccessLevel.READ_WRITE,
     })
     accessLevel: RecordShareAccessLevel,

@@ -4107,7 +4107,7 @@ type Mutation {
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
   setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
-  setMetadataShare(accessLevel: RecordShareAccessLevel! = READ_WRITE, metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
+  setMetadataShare(accessLevel: RecordShareAccessLevel = READ_WRITE, metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!
