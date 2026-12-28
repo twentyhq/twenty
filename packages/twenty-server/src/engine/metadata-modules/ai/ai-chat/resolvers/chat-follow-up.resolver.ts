@@ -9,8 +9,8 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { Args, Mutation, Query } from '@nestjs/graphql';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
-import { ConversationSubscriptionDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/conversation-subscription.dto';
-import { fromFlatTriggerToConversationSubscriptionDto } from 'src/engine/metadata-modules/ai/ai-chat/utils/from-flat-trigger-to-conversation-subscription-dto.util';
+import { ChatFollowUpDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/chat-follow-up.dto';
+import { fromFlatTriggerToChatFollowUpDto } from 'src/engine/metadata-modules/ai/ai-chat/utils/from-flat-trigger-to-chat-follow-up-dto.util';
 import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
 import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
 
@@ -32,18 +32,18 @@ import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/
 )
 @UseInterceptors(AiGraphqlApiExceptionInterceptor)
 @UseFilters(AuthGraphqlApiExceptionFilter)
-@MetadataResolver(() => ConversationSubscriptionDTO)
-export class ConversationSubscriptionResolver {
+@MetadataResolver(() => ChatFollowUpDTO)
+export class ChatFollowUpResolver {
   constructor(
     private readonly conversationTriggerService: ConversationTriggerService,
   ) {}
 
-  @Query(() => [ConversationSubscriptionDTO])
-  async chatSubscriptions(
+  @Query(() => [ChatFollowUpDTO])
+  async chatFollowUps(
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
     @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-  ): Promise<ConversationSubscriptionDTO[]> {
+  ): Promise<ChatFollowUpDTO[]> {
     const flatTriggers =
       await this.conversationTriggerService.findOwnConversationTriggers({
         workspaceId,
@@ -51,11 +51,11 @@ export class ConversationSubscriptionResolver {
         userWorkspaceId,
       });
 
-    return flatTriggers.map(fromFlatTriggerToConversationSubscriptionDto);
+    return flatTriggers.map(fromFlatTriggerToChatFollowUpDto);
   }
 
   @Mutation(() => Boolean)
-  async deleteChatSubscription(
+  async deleteChatFollowUp(
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
     @Args('id', { type: () => UUIDScalarType }) id: string,
     @AuthUserWorkspaceId() userWorkspaceId: string,

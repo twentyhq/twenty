@@ -107,8 +107,8 @@ const findListedSubscriptions = async (threadId: string, token: string) => {
   const { body } = await makeMetadataApiRequest(
     {
       query: gql`
-        query ChatSubscriptions($threadId: UUID!) {
-          chatSubscriptions(threadId: $threadId) {
+        query ChatFollowUps($threadId: UUID!) {
+          chatFollowUps(threadId: $threadId) {
             id
             instructions
             cronPattern
@@ -121,7 +121,7 @@ const findListedSubscriptions = async (threadId: string, token: string) => {
     token,
   );
 
-  return body.data.chatSubscriptions;
+  return body.data.chatFollowUps;
 };
 
 const deleteListedSubscription = async (
@@ -131,8 +131,8 @@ const deleteListedSubscription = async (
   const { body } = await makeMetadataApiRequest(
     {
       query: gql`
-        mutation DeleteChatSubscription($threadId: UUID!, $id: UUID!) {
-          deleteChatSubscription(threadId: $threadId, id: $id)
+        mutation DeleteChatFollowUp($threadId: UUID!, $id: UUID!) {
+          deleteChatFollowUp(threadId: $threadId, id: $id)
         }
       `,
       variables,
@@ -140,7 +140,7 @@ const deleteListedSubscription = async (
     token,
   );
 
-  return body.data.deleteChatSubscription;
+  return body.data.deleteChatFollowUp;
 };
 
 const fireSubscriptions = (firedAt: Date) =>

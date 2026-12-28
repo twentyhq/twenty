@@ -8,18 +8,19 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import { AiChatFollowUpsButton } from '@/ai-chat/follow-ups/components/AiChatFollowUpsButton';
 import { aiChatThreadFollowUpsFamilyState } from '@/ai-chat/states/server/aiChatThreadFollowUpsFamilyState';
 import { AiChatTestInstance } from '@/ai-chat/testing/AiChatTestInstance';
+import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import {
-  DeleteChatSubscriptionDocument,
+  DeleteChatFollowUpDocument,
   type GetChatMessagesQuery,
 } from '~/generated-metadata/graphql';
 
-type FollowUp = GetChatMessagesQuery['chatSubscriptions'][number];
+type FollowUp = GetChatMessagesQuery['chatFollowUps'][number];
 
 const THREAD_ID = 'story-thread';
 
 const FOLLOW_UPS: FollowUp[] = [
   {
-    __typename: 'ChatSubscription',
+    __typename: 'ChatFollowUp',
     id: 'once',
     instructions: 'Check whether Acme replied to the proposal',
     runsOnceAt: '2030-03-04T09:00:00.000Z',
@@ -27,7 +28,7 @@ const FOLLOW_UPS: FollowUp[] = [
     expiresAt: null,
   },
   {
-    __typename: 'ChatSubscription',
+    __typename: 'ChatFollowUp',
     id: 'weekly',
     instructions:
       'Review the open opportunities and list the ones without activity for two weeks',
@@ -60,12 +61,12 @@ const FollowUpsStory = ({
           mocks={[
             {
               request: {
-                query: DeleteChatSubscriptionDocument,
+                query: DeleteChatFollowUpDocument,
                 variables: { threadId: THREAD_ID, id: 'weekly' },
               },
               result: () => {
                 onRemove?.('weekly');
-                return { data: { deleteChatSubscription: true } };
+                return { data: { deleteChatFollowUp: true } };
               },
             },
           ]}
@@ -80,7 +81,7 @@ const FollowUpsStory = ({
 const meta = {
   title: 'Modules/AI/AiChatFollowUpsButton',
   component: FollowUpsStory,
-  decorators: [ComponentDecorator],
+  decorators: [ToastDecorator, ComponentDecorator],
   args: { followUps: FOLLOW_UPS, onRemove: fn() },
 } satisfies Meta<typeof FollowUpsStory>;
 
@@ -112,6 +113,7 @@ export const Default: Story = {
       body.getAllByRole('button', { name: 'Remove follow-up' })[1],
     );
     await waitFor(() => expect(args.onRemove).toHaveBeenCalledWith('weekly'));
+    expect(args.onRemove).toHaveBeenCalledTimes(1);
   },
 };
 
