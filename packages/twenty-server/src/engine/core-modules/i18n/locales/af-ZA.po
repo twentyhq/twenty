@@ -293,12 +293,12 @@ msgstr "’n Voorwaarde benodig ’n sneller op een voorwerp"
 #. js-lingui-id: buyAt/
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
-msgstr ""
+msgstr "’n Voorwaarde van die snellerveld vergelyk die teks \"{stepOutputKey}\" in plaas van ’n veld. Kies ’n veld of verwyder die voorwaarde."
 
 #. js-lingui-id: YYW/3I
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
-msgstr ""
+msgstr "’n Voorwaarde van die snellerveld het geen veld nie. Kies ’n veld of verwyder die voorwaarde."
 
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
@@ -869,13 +869,13 @@ msgstr "’n Sneller verwys na ’n objek wat nie bestaan nie"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts a logic function takes no target settings"
-msgstr ""
+msgstr "’n Sneller wat ’n logikafunksie begin, neem geen teikeninstellings nie"
 
 #. js-lingui-id: N3XATU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts a workflow takes no target settings"
-msgstr ""
+msgstr "’n Sneller wat ’n werkvloei begin, het geen teikeninstellings nie"
 
 #. js-lingui-id: pLJDmp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
@@ -891,7 +891,7 @@ msgstr "’n Sneller wat ’n agent begin, benodig teikeninstellings"
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "A trigger with a filter must listen to one object and one action."
-msgstr ""
+msgstr "’n Sneller met ’n filter moet na een voorwerp en een aksie luister."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -9238,7 +9238,7 @@ msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false op jou bediener. Voeg ENTERPR
 #. js-lingui-id: FN7+Ri
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "It is already yours."
-msgstr ""
+msgstr "Dit is reeds joune."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10982,7 +10982,7 @@ msgstr "Geen posbus is vir hierdie aksie gekoppel nie. Koppel een in Instellings
 #. js-lingui-id: ACbmVn
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "No member can have this role."
-msgstr ""
+msgstr "Geen lid kan hierdie rol hê nie."
 
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -15737,7 +15737,7 @@ msgstr "Die {reservedViewKey}-aansigsleutel is vir die enjin se verstekaansig vo
 #. js-lingui-id: AAHKSO
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The account of the trigger is not valid. Choose the account again."
-msgstr ""
+msgstr "Die rekening van die sneller is nie geldig nie. Kies die rekening weer."
 
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
@@ -15796,7 +15796,7 @@ msgstr "Die toepassing se aangevraagde toestemmings het verander. Hersien dit we
 #. js-lingui-id: aznqMs
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr ""
+msgstr "Die toepassings wat in hierdie werkruimte geïnstalleer is, stem nie ooreen met dié wat in die kode verklaar is nie. Haal die nuutste weergawe, installeer die ontbrekende toepassings, of skrap die lêers van dié wat jy nie meer gebruik nie."
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -16049,7 +16049,7 @@ msgstr "Die uitvoernavraag kan nie fragmente of riglyne gebruik nie."
 #. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
-msgstr ""
+msgstr "Die uitvoernavraag moet ’n enkele findMany-navraag wees, soos {EXAMPLE_EXPORT_QUERY}."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16173,7 +16173,7 @@ msgstr "Die voorkantkomponent wat deur hierdie tydlynaktiwiteitstipe gebruik wor
 #. js-lingui-id: ILvC0y
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The groups of the trigger filter are not valid. Rebuild the filter."
-msgstr ""
+msgstr "Die groepe van die snellerfilter is nie geldig nie. Bou die filter weer."
 
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -16541,7 +16541,7 @@ msgstr "Die gestoorde komponent verskil van hierdie konsep."
 #. js-lingui-id: XQg5eZ
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The schedule of the trigger is not valid."
-msgstr ""
+msgstr "Die skedule van die sneller is nie geldig nie."
 
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -16626,32 +16626,32 @@ msgstr "Die snellervelde wat deur hierdie tydlynaktiwiteitstipe gebruik word, is
 #. js-lingui-id: kyKsHh
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter cannot be read. Rebuild the filter."
-msgstr ""
+msgstr "Die snellerfilter kan nie gelees word nie. Bou die filter weer."
 
 #. js-lingui-id: E5rie/
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
-msgstr ""
+msgstr "Die snellerfilter kan nie \"{fieldPath}\" lees nie. Kies ’n ander veld of verwyder die voorwaarde."
 
 #. js-lingui-id: owdzPx
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
-msgstr ""
+msgstr "Die snellerfilter vergelyk \"{fieldPath}\" op ’n manier wat sy tipe nie ondersteun nie. Verander die voorwaarde of verwyder dit."
 
 #. js-lingui-id: Z9zoR5
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
-msgstr ""
+msgstr "Die snellerfilter vergelyk \"{fieldPath}\" met ’n waarde wat dit nie kan gebruik nie. Verander die waarde of verwyder die voorwaarde."
 
 #. js-lingui-id: FIqKum
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
-msgstr ""
+msgstr "Die snellerfilter gebruik die veld \"{fieldPath}\", wat nie bestaan nie of gedeaktiveer is. Kies ’n ander veld of verwyder die voorwaarde."
 
 #. js-lingui-id: u5frNj
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
-msgstr ""
+msgstr "Die sneller verwys na ’n voorwerp, ’n veld of ’n gebeurtenis wat nie bestaan nie. Stel die sneller weer op."
 
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
@@ -17803,7 +17803,7 @@ msgstr "Hierdie werkvloeiweergawe bestaan reeds."
 #. js-lingui-id: bYSFw+
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "This workflow version belongs to another application than its workflow."
-msgstr ""
+msgstr "Hierdie werkvloeiweergawe behoort aan ’n ander toepassing as sy werkvloei."
 
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts

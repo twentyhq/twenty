@@ -293,12 +293,12 @@ msgstr "Una condizione richiede un trigger su un oggetto"
 #. js-lingui-id: buyAt/
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
-msgstr ""
+msgstr "Una condizione del filtro del trigger confronta il testo \"{stepOutputKey}\" anziché un campo. Seleziona un campo o rimuovi la condizione."
 
 #. js-lingui-id: YYW/3I
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
-msgstr ""
+msgstr "Una condizione del filtro del trigger non ha alcun campo. Seleziona un campo o rimuovi la condizione."
 
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
@@ -842,56 +842,56 @@ msgstr "Una scheda strumento di questa app non può rispondere alle approvazioni
 #. js-lingui-id: SzdLg9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "A trigger is invalid"
-msgstr ""
+msgstr "Un trigger non è valido"
 
 #. js-lingui-id: bqgxw/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 msgid "A trigger must belong to the application that owns its target"
-msgstr ""
+msgstr "Un trigger deve appartenere all'applicazione proprietaria della relativa destinazione"
 
 #. js-lingui-id: CZQq8C
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "A trigger must start exactly one logic function, agent or workflow"
-msgstr ""
+msgstr "Un trigger deve avviare esattamente una funzione logica, un agente o un workflow"
 
 #. js-lingui-id: rivIYT
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "A trigger must start exactly one logic function, agent or workflow."
-msgstr ""
+msgstr "Un trigger deve avviare esattamente una funzione logica, un agente o un workflow."
 
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger references an object that does not exist"
-msgstr ""
+msgstr "Un trigger fa riferimento a un oggetto che non esiste"
 
 #. js-lingui-id: P8nKn1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts a logic function takes no target settings"
-msgstr ""
+msgstr "Un trigger che avvia una funzione logica non accetta impostazioni di destinazione"
 
 #. js-lingui-id: N3XATU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts a workflow takes no target settings"
-msgstr ""
+msgstr "Un trigger che avvia un workflow non accetta impostazioni di destinazione"
 
 #. js-lingui-id: pLJDmp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger that starts an agent needs one object and one action"
-msgstr ""
+msgstr "Un trigger che avvia un agente richiede un oggetto e un'azione"
 
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
-msgstr ""
+msgstr "Un trigger che avvia un agente richiede impostazioni della destinazione"
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "A trigger with a filter must listen to one object and one action."
-msgstr ""
+msgstr "Un trigger con un filtro deve ascoltare un oggetto e un'azione."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -1044,7 +1044,7 @@ msgstr "visibleItemLimit deve essere un numero intero compreso tra {NAVIGATION_M
 #. js-lingui-id: +vjT8D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A watched field is not on the object of its trigger"
-msgstr ""
+msgstr "Un campo monitorato non è presente nell'oggetto del relativo trigger"
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -1636,17 +1636,17 @@ msgstr "Esiste già un agente con questo nome."
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
-msgstr ""
+msgstr "Un trigger di evento dell'app può ascoltare solo gli eventi della propria applicazione"
 
 #. js-lingui-id: CTDav5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger names an invalid connected account"
-msgstr ""
+msgstr "Un trigger di evento dell'app indica un account connesso non valido"
 
 #. js-lingui-id: F5IF6/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger references an event that does not exist"
-msgstr ""
+msgstr "Un trigger di evento dell'app fa riferimento a un evento che non esiste"
 
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
@@ -1936,17 +1936,17 @@ msgstr "Apostrofo e punto"
 #. js-lingui-id: UO/0Fr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger connectedAccountId must be a UUID"
-msgstr ""
+msgstr "Il connectedAccountId del trigger dell'evento app deve essere un UUID"
 
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
-msgstr ""
+msgstr "Il trigger di evento dell'app fa riferimento all'evento \"{eventUniversalIdentifier}\", che la sua applicazione non dichiara"
 
 #. js-lingui-id: 1XRWxV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which was not found"
-msgstr ""
+msgstr "Il trigger di evento dell'app fa riferimento all'evento \"{eventUniversalIdentifier}\", che non è stato trovato"
 
 #. js-lingui-id: oABUXG
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -2540,7 +2540,7 @@ msgstr "La modalità batch di un trigger di evento del database deve essere true
 #. js-lingui-id: 7e+Ez0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a trigger must be true or false"
-msgstr ""
+msgstr "La modalità batch di un trigger deve essere true o false"
 
 #. js-lingui-id: Cei2D0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
@@ -5185,12 +5185,12 @@ msgstr "La configurazione del database è disabilitata."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger action must be one of: {supportedActions}"
-msgstr ""
+msgstr "L'azione del trigger di evento del database deve essere una delle seguenti: {supportedActions}"
 
 #. js-lingui-id: mB/5af
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger references object \"{objectReference}\", which was not found"
-msgstr ""
+msgstr "Il trigger di evento del database fa riferimento all'oggetto \"{objectReference}\", che non è stato trovato"
 
 #. js-lingui-id: EMLSIx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -6733,12 +6733,12 @@ msgstr "Il campo \"{fieldName}\" non può essere confrontato con il campo membro
 #. js-lingui-id: TJLqTo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched by a trigger"
-msgstr ""
+msgstr "Il campo \"{fieldName}\" non può essere monitorato da un trigger"
 
 #. js-lingui-id: DwCdNh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update"
-msgstr ""
+msgstr "Il campo \"{fieldName}\" non può essere monitorato: durante un aggiornamento cambia solo una relazione a un singolo record o una destinazione di una relazione morph"
 
 #. js-lingui-id: V1MVzr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -8901,7 +8901,7 @@ msgstr "Input del tipo di attività della cronologia non valido."
 #. js-lingui-id: eIyKQF
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Invalid trigger."
-msgstr ""
+msgstr "Trigger non valido."
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9238,7 +9238,7 @@ msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED è impostato su false sul tuo server. 
 #. js-lingui-id: FN7+Ri
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "It is already yours."
-msgstr ""
+msgstr "È già tuo."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10982,7 +10982,7 @@ msgstr "Nessuna casella di posta è connessa per questa azione. Collegane una ne
 #. js-lingui-id: ACbmVn
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "No member can have this role."
-msgstr ""
+msgstr "Nessun membro può avere questo ruolo."
 
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -11664,7 +11664,7 @@ msgstr "Solo gli elementi privati possono essere condivisi."
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
-msgstr ""
+msgstr "Solo l'applicazione proprietaria della destinazione può modificarne i trigger."
 
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
@@ -11676,7 +11676,7 @@ msgstr "Solo l'applicazione proprietaria di questo agente può modificarne i tri
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 msgid "Only the application that owns this trigger can change it"
-msgstr ""
+msgstr "Solo l'applicazione proprietaria di questo trigger può modificarlo"
 
 #. js-lingui-id: xCGjjr
 #: src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util.ts
@@ -15737,7 +15737,7 @@ msgstr "La chiave della vista {reservedViewKey} è riservata alla vista predefin
 #. js-lingui-id: AAHKSO
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The account of the trigger is not valid. Choose the account again."
-msgstr ""
+msgstr "L'account del trigger non è valido. Scegli nuovamente l'account."
 
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
@@ -15796,7 +15796,7 @@ msgstr "Le autorizzazioni richieste dall'applicazione sono cambiate. Riesaminale
 #. js-lingui-id: aznqMs
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr ""
+msgstr "Le applicazioni installate in questo spazio di lavoro non corrispondono a quelle dichiarate nel codice. Scarica l'ultima versione, installa le applicazioni mancanti oppure elimina i file di quelle che non utilizzi più."
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -15862,7 +15862,7 @@ msgstr "Impossibile verificare le dipendenze del componente. Prova a creare nuov
 #. js-lingui-id: gJqJMf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a database event trigger is not a valid expression tree"
-msgstr ""
+msgstr "La condizione di un trigger di evento del database non è un albero di espressioni valido"
 
 #. js-lingui-id: Ebgiv3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -15873,7 +15873,7 @@ msgstr "La condizione di un trigger di evento del database deve essere testo"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a trigger is invalid"
-msgstr ""
+msgstr "La condizione di un trigger non è valida"
 
 #. js-lingui-id: kxzWhP
 #: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
@@ -15883,7 +15883,7 @@ msgstr "La condizione di un trigger dell'agente non è valida"
 #. js-lingui-id: Tq73Q8
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "The condition of an app event trigger is not a valid expression tree"
-msgstr ""
+msgstr "La condizione di un trigger di evento dell'app non è un albero di espressioni valido"
 
 #. js-lingui-id: 2l+SMV
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -16049,7 +16049,7 @@ msgstr "La query di esportazione non può usare frammenti o direttive."
 #. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
-msgstr ""
+msgstr "La query di esportazione deve essere una singola query findMany, ad esempio {EXAMPLE_EXPORT_QUERY}."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16173,7 +16173,7 @@ msgstr "Il componente front-end usato da questo tipo di attività della cronolog
 #. js-lingui-id: ILvC0y
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The groups of the trigger filter are not valid. Rebuild the filter."
-msgstr ""
+msgstr "I gruppi del filtro del trigger non sono validi. Ricrea il filtro."
 
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -16262,7 +16262,7 @@ msgstr "La funzione logica da eseguire alla disconnessione non è stata trovata.
 #. js-lingui-id: T+K6C4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The logic function, agent or workflow of a trigger was not found"
-msgstr ""
+msgstr "La funzione logica, l'agente o il workflow di un trigger non è stato trovato"
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16541,7 +16541,7 @@ msgstr "Il componente salvato differisce da questa bozza."
 #. js-lingui-id: XQg5eZ
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The schedule of the trigger is not valid."
-msgstr ""
+msgstr "La pianificazione del trigger non è valida."
 
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -16626,32 +16626,32 @@ msgstr "I campi di attivazione usati da questo tipo di attività della cronologi
 #. js-lingui-id: kyKsHh
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter cannot be read. Rebuild the filter."
-msgstr ""
+msgstr "Impossibile leggere il filtro del trigger. Ricrea il filtro."
 
 #. js-lingui-id: E5rie/
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
-msgstr ""
+msgstr "Il filtro del trigger non può leggere \"{fieldPath}\". Seleziona un altro campo o rimuovi la condizione."
 
 #. js-lingui-id: owdzPx
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
-msgstr ""
+msgstr "Il filtro del trigger confronta \"{fieldPath}\" in un modo non supportato dal suo tipo. Modifica la condizione o rimuovila."
 
 #. js-lingui-id: Z9zoR5
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
-msgstr ""
+msgstr "Il filtro del trigger confronta \"{fieldPath}\" con un valore che non può utilizzare. Modifica il valore o rimuovi la condizione."
 
 #. js-lingui-id: FIqKum
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
-msgstr ""
+msgstr "Il filtro del trigger utilizza il campo \"{fieldPath}\", che non esiste o è disattivato. Seleziona un altro campo o rimuovi la condizione."
 
 #. js-lingui-id: u5frNj
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
-msgstr ""
+msgstr "Il trigger fa riferimento a un oggetto, un campo o un evento che non esiste. Configura nuovamente il trigger."
 
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
@@ -17803,7 +17803,7 @@ msgstr "Questa versione del flusso di lavoro esiste già."
 #. js-lingui-id: bYSFw+
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "This workflow version belongs to another application than its workflow."
-msgstr ""
+msgstr "Questa versione del workflow appartiene a un'applicazione diversa dal relativo workflow."
 
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts
@@ -18337,44 +18337,44 @@ msgstr "Trasformazione non riuscita."
 #. js-lingui-id: nqyghY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger already exists"
-msgstr ""
+msgstr "Il trigger esiste già"
 
 #. js-lingui-id: rJe163
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Trigger already exists."
-msgstr ""
+msgstr "Il trigger esiste già."
 
 #. js-lingui-id: MeOoFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr ""
+msgstr "L'ambito della conversazione del trigger deve essere \"RUN\" o \"TRIGGER\""
 
 #. js-lingui-id: twkbso
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions cannot exceed {maxLength} characters"
-msgstr ""
+msgstr "Le istruzioni del trigger non possono superare {maxLength} caratteri"
 
 #. js-lingui-id: cxxnii
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text"
-msgstr ""
+msgstr "Le istruzioni del trigger devono essere testo"
 
 #. js-lingui-id: K/yZCI
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text or null"
-msgstr ""
+msgstr "Le istruzioni del trigger devono essere testo o null"
 
 #. js-lingui-id: cdbFVr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger isActive must be true or false"
-msgstr ""
+msgstr "Il valore isActive del trigger deve essere true o false"
 
 #. js-lingui-id: XLfk9G
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier"
-msgstr ""
+msgstr "Il trigger deve avere esattamente uno dei seguenti: logicFunctionUniversalIdentifier, agentUniversalIdentifier o workflowUniversalIdentifier"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -18393,22 +18393,22 @@ msgstr "Trigger non trovato."
 #. js-lingui-id: bFlZK6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger settings must be an object"
-msgstr ""
+msgstr "Le impostazioni del trigger devono essere un oggetto"
 
 #. js-lingui-id: Ibmr2j
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger target not found"
-msgstr ""
+msgstr "Destinazione del trigger non trovata"
 
 #. js-lingui-id: Zy+//w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger type must be one of: {supportedTypes}"
-msgstr ""
+msgstr "Il tipo di trigger deve essere uno dei seguenti: {supportedTypes}"
 
 #. js-lingui-id: 8eUlo9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger with this universal identifier already exists"
-msgstr ""
+msgstr "Esiste già un trigger con questo identificatore universale"
 
 #. js-lingui-id: iZ+j0D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
@@ -19695,12 +19695,12 @@ msgstr "è stato scollegato da"
 #. js-lingui-id: s4VuYm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched field \"{watchedField}\" is not on the trigger's object"
-msgstr ""
+msgstr "Il campo monitorato \"{watchedField}\" non è presente nell'oggetto del trigger"
 
 #. js-lingui-id: Q7orFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a database event trigger must be a list of fields"
-msgstr ""
+msgstr "I campi monitorati di un trigger di evento del database devono essere un elenco di campi"
 
 #. js-lingui-id: aIwQPa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -19710,7 +19710,7 @@ msgstr "I campi monitorati di un trigger di evento del database devono essere no
 #. js-lingui-id: gV5AWD
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a trigger must be a list of fields"
-msgstr ""
+msgstr "I campi monitorati di un trigger devono essere un elenco di campi"
 
 #. js-lingui-id: 0ngZ7S
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -19721,7 +19721,7 @@ msgstr "I campi monitorati si applicano solo ai trigger di evento del database \
 #. js-lingui-id: 6XiiqY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to triggers on updated or upserted records"
-msgstr ""
+msgstr "I campi monitorati si applicano solo ai trigger su record aggiornati o inseriti/aggiornati"
 
 #. js-lingui-id: xvV2NJ
 #: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
