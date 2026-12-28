@@ -21,6 +21,7 @@ describe('deriveLegacyLogicFunctionRouteTriggerSettings', () => {
     [undefined, false],
     [null, false],
     [false, false],
+    [true, true],
     ['yes', true],
   ])(
     'reads isAuthRequired %j as the route service does: %j',

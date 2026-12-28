@@ -1,4 +1,3 @@
-// The route of each logic function that has no route trigger row yet, frozen here.
 // $1 is the last logic function id of the previous page, $2 the page size
 export const FIND_LOGIC_FUNCTION_ROUTES_WITHOUT_TRIGGER_ROW_PAGE_QUERY = `
 SELECT
@@ -21,7 +20,6 @@ ORDER BY "logicFunction".id
 LIMIT $2
 `;
 
-// Each active workflow version started by a webhook whose workflow has no trigger row yet, frozen here.
 // $1 is the last version id of the previous page, $2 the page size
 export const FIND_ACTIVE_WEBHOOK_WORKFLOW_VERSIONS_WITHOUT_TRIGGER_ROW_PAGE_QUERY = `
 SELECT

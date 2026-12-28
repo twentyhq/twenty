@@ -29,8 +29,10 @@ const isMatchableLegacyRoutePath = (path: string): boolean => {
   }
 };
 
-// How the engine turns the route of a logic function into the settings of its trigger row, frozen here.
-// Undefined for a route no request can match, which gets no row
+// The route service authenticates on any flag but a missing or false one
+const isLegacyRouteAuthRequired = (isAuthRequired: unknown): boolean =>
+  isDefined(isAuthRequired) && isAuthRequired !== false;
+
 export const deriveLegacyLogicFunctionRouteTriggerSettings = ({
   path,
   httpMethod,
@@ -50,20 +52,19 @@ export const deriveLegacyLogicFunctionRouteTriggerSettings = ({
     return undefined;
   }
 
+  const settings: TriggerSettings<'ROUTE'> = {
+    path,
+    httpMethods: [routeHttpMethod],
+    isAuthRequired: isLegacyRouteAuthRequired(isAuthRequired),
+  };
+
   if (!isDefined(forwardedRequestHeaders)) {
-    return {
-      path,
-      httpMethods: [routeHttpMethod],
-      isAuthRequired: Boolean(isAuthRequired),
-    };
+    return settings;
   }
 
-  return isArrayOfStrings(forwardedRequestHeaders)
-    ? {
-        path,
-        httpMethods: [routeHttpMethod],
-        isAuthRequired: Boolean(isAuthRequired),
-        forwardedRequestHeaders,
-      }
-    : undefined;
+  if (!isArrayOfStrings(forwardedRequestHeaders)) {
+    return undefined;
+  }
+
+  return { ...settings, forwardedRequestHeaders };
 };

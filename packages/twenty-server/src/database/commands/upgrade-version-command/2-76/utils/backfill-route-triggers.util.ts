@@ -137,7 +137,6 @@ const deriveWorkflowWebhookRouteTrigger = ({
   };
 };
 
-// Fills the logic functions and the workflows that have no route row; a row already there is never rewritten
 export const backfillRouteTriggers = async (
   queryable: Queryable,
 ): Promise<RouteTriggerBackfillResult> => {

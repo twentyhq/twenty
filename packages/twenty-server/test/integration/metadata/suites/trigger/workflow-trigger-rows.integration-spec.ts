@@ -347,15 +347,21 @@ describe('trigger rows of a workflow', () => {
     },
     {
       type: 'ROUTE',
-      trigger: buildTrigger('WEBHOOK', {
-        httpMethod: 'GET',
-        authentication: null,
+      trigger: buildTrigger({
+        type: 'WEBHOOK',
+        settings: {
+          httpMethod: 'GET',
+          authentication: null,
+        },
       }),
       expectedSettings: () => WEBHOOK_ROUTE_SETTINGS,
-      nextTrigger: buildTrigger('WEBHOOK', {
-        httpMethod: 'POST',
-        authentication: null,
-        expectedBody: { name: 'Acme' },
+      nextTrigger: buildTrigger({
+        type: 'WEBHOOK',
+        settings: {
+          httpMethod: 'POST',
+          authentication: null,
+          expectedBody: { name: 'Acme' },
+        },
       }),
       expectedNextSettings: () => WEBHOOK_ROUTE_SETTINGS,
       backfill: backfillRouteTriggers,
@@ -592,9 +598,12 @@ describe('trigger rows of a workflow', () => {
 
     await replaceDraftTrigger({
       coreWorkflowVersionId: draft.id,
-      trigger: buildTrigger('WEBHOOK', {
-        httpMethod: 'GET',
-        authentication: null,
+      trigger: buildTrigger({
+        type: 'WEBHOOK',
+        settings: {
+          httpMethod: 'GET',
+          authentication: null,
+        },
       }),
     });
     await activateCoreWorkflowVersion({ coreWorkflowVersionId: draft.id });

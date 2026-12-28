@@ -63,8 +63,10 @@ export const deriveUniversalFlatTriggersFromLogicFunction = ({
             settings: {
               path: httpRouteTriggerSettings.path,
               httpMethods: [httpRouteTriggerSettings.httpMethod],
-              // A function that does not ask for authentication is called without one
-              isAuthRequired: Boolean(httpRouteTriggerSettings.isAuthRequired),
+              // The route service authenticates on any flag but a missing or false one
+              isAuthRequired:
+                isDefined(httpRouteTriggerSettings.isAuthRequired) &&
+                httpRouteTriggerSettings.isAuthRequired !== false,
               ...(isDefined(
                 httpRouteTriggerSettings.forwardedRequestHeaders,
               ) && {

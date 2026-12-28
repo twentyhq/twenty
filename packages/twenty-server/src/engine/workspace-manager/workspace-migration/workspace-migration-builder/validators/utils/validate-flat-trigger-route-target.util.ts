@@ -6,7 +6,6 @@ import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigge
 import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 
-// A logic function is called at the path it declares, a workflow at its own address, an agent at neither
 export const validateFlatTriggerRouteTarget = ({
   flatTrigger: {
     logicFunctionUniversalIdentifier,

@@ -5,10 +5,8 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uploadApplicationFile } from 'test/integration/metadata/suites/application/utils/upload-application-file.util';
-import {
-  backfillDeletedTriggerRows,
-  expectBackfillToRestoreTriggerRows,
-} from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
+import { backfillDeletedTriggerRows } from 'test/integration/metadata/suites/trigger/utils/backfill-deleted-trigger-rows.util';
+import { expectBackfillToRestoreTriggerRows } from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
 import { findTriggerRowsOfApplication } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 import {
   getLogicFunctionTriggerUniversalIdentifier,
@@ -107,7 +105,6 @@ const findRow = async (universalIdentifier: string) =>
     (row) => row.universalIdentifier === universalIdentifier,
   );
 
-// Writes the route column as an older release left it, and returns how to put it back
 const seedLegacyRouteColumn = async (httpRouteTriggerSettings: object) => {
   const writeColumn = (settings: object) =>
     globalThis.testDataSource.query(

@@ -11,7 +11,6 @@ import { type FlatEntityValidationError } from 'src/engine/workspace-manager/wor
 const ROUTE_HTTP_METHODS: string[] = Object.values(HTTPMethod);
 
 const isMatchableRoutePath = (path: unknown): boolean => {
-  // A request path always starts with a slash
   if (!isString(path) || !path.startsWith('/')) {
     return false;
   }

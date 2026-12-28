@@ -49,6 +49,7 @@ import {
   type WorkflowAppEventTrigger,
   type WorkflowCronTrigger,
   WorkflowTriggerType,
+  type WorkflowWebhookTrigger,
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 
@@ -309,6 +310,29 @@ const WORKFLOW_WEBHOOK_ROUTE_SETTINGS: TriggerRouteSettings = {
   isAuthRequired: false,
 };
 
+const deriveWorkflowVersionTriggerRowSettings = ({
+  trigger,
+  applicationUniversalIdentifier,
+  lookup,
+}: {
+  trigger: WorkflowAutomatedTrigger | WorkflowWebhookTrigger;
+  applicationUniversalIdentifier: string;
+  lookup: FlatTriggerDerivationLookup;
+}): WorkflowTriggerRowSettingsDerivation => {
+  if (trigger.type === WorkflowTriggerType.WEBHOOK) {
+    return {
+      type: 'ROUTE',
+      universalSettings: WORKFLOW_WEBHOOK_ROUTE_SETTINGS,
+    };
+  }
+
+  return deriveWorkflowTriggerRowSettings({
+    trigger,
+    applicationUniversalIdentifier,
+    lookup,
+  });
+};
+
 export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
   universalFlatWorkflow: {
     universalIdentifier: workflowUniversalIdentifier,
@@ -346,9 +370,10 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
     return NOTHING_TO_DERIVE;
   }
 
-  const isWebhookTrigger = trigger.type === WorkflowTriggerType.WEBHOOK;
-
-  if (!isWebhookTrigger && !isWorkflowAutomatedTrigger(trigger)) {
+  if (
+    trigger.type !== WorkflowTriggerType.WEBHOOK &&
+    !isWorkflowAutomatedTrigger(trigger)
+  ) {
     return NOTHING_TO_DERIVE;
   }
 
@@ -363,13 +388,11 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
     };
   }
 
-  const rowSettings: WorkflowTriggerRowSettingsDerivation = isWebhookTrigger
-    ? { type: 'ROUTE', universalSettings: WORKFLOW_WEBHOOK_ROUTE_SETTINGS }
-    : deriveWorkflowTriggerRowSettings({
-        trigger,
-        applicationUniversalIdentifier,
-        lookup,
-      });
+  const rowSettings = deriveWorkflowVersionTriggerRowSettings({
+    trigger,
+    applicationUniversalIdentifier,
+    lookup,
+  });
 
   if ('failure' in rowSettings) {
     return { universalFlatTriggers: [], failure: rowSettings.failure };
