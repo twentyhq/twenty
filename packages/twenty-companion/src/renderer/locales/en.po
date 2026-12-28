@@ -14,633 +14,52 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:75
-msgid "Meeting options"
-msgstr "Meeting options"
+#: src/shared/utils/getMeetingUrl.ts:6
+msgid "Meeting links must use HTTPS."
+msgstr "Meeting links must use HTTPS."
 
 #. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:101
-msgid "Restore auto-join"
-msgstr "Restore auto-join"
-
-#. js-lingui-explicit-id
-#: src/renderer/notice-message.ts:9
+#: src/renderer/utils/noticeMessage.ts:9
 msgid "Opening {title}. Complete any meeting provider confirmation to enter."
 msgstr "Opening {title}. Complete any meeting provider confirmation to enter."
 
 #. js-lingui-explicit-id
-#: src/renderer/notice-message.ts:14
+#: src/renderer/utils/noticeMessage.ts:14
 msgid "Recording ended. Twenty is processing your conversation."
 msgstr "Recording ended. Twenty is processing your conversation."
 
 #. js-lingui-explicit-id
-#: src/renderer/notice-message.ts:16
+#: src/main/services/RecordingController.ts:455
+#: src/renderer/utils/noticeMessage.ts:16
 msgid "Network connection lost. Stopping this recording. Reconnect before starting a new recording."
 msgstr "Network connection lost. Stopping this recording. Reconnect before starting a new recording."
 
 #. js-lingui-explicit-id
-#: src/renderer/notice-message.ts:20
+#: src/renderer/utils/noticeMessage.ts:20
 msgid "Connection restored. Finish the interrupted recording before starting another."
 msgstr "Connection restored. Finish the interrupted recording before starting another."
 
 #. js-lingui-explicit-id
-#: src/renderer/notice-message.ts:24
+#: src/renderer/utils/noticeMessage.ts:24
 msgid "Connection restored. Start a new recording to continue capturing."
 msgstr "Connection restored. Start a new recording to continue capturing."
 
 #. js-lingui-explicit-id
-#: src/renderer/notice-message.ts:28
+#: src/renderer/utils/noticeMessage.ts:28
 msgid "Audio capture was interrupted. Check your microphone and speaker settings."
 msgstr "Audio capture was interrupted. Check your microphone and speaker settings."
 
 #. js-lingui-explicit-id
-#: src/renderer/notice-message.ts:32
+#: src/renderer/utils/noticeMessage.ts:32
 msgid "Recording stopped after the connection was lost. Reconnect to check its processing status."
 msgstr "Recording stopped after the connection was lost. Reconnect to check its processing status."
 
 #. js-lingui-explicit-id
-#: src/renderer/format.ts:13
-msgid "Saved to Twenty"
-msgstr "Saved to Twenty"
-
-#. js-lingui-explicit-id
-#: src/renderer/format.ts:14
-msgid "Processing"
-msgstr "Processing"
-
-#. js-lingui-explicit-id
-#: src/renderer/format.ts:15
-msgid "Recording failed"
-msgstr "Recording failed"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:145
-#: src/renderer/format.ts:16
-msgid "Recording"
-msgstr "Recording"
-
-#. js-lingui-explicit-id
-#: src/renderer/format.ts:17
-#: src/renderer/format.ts:18
-msgid "Preparing"
-msgstr "Preparing"
-
-#. js-lingui-explicit-id
-#: src/renderer/useCompanion.ts:59
-msgid "Could not connect to the app. Reopen Twenty."
-msgstr "Could not connect to the app. Reopen Twenty."
-
-#. js-lingui-explicit-id
-#: src/renderer/useCompanion.ts:89
-msgid "The app could not complete this action. Please try again."
-msgstr "The app could not complete this action. Please try again."
-
-#. js-lingui-explicit-id
-#: src/renderer/ShortcutSetting.tsx:16
-msgid "Open companion shortcut"
-msgstr "Open companion shortcut"
-
-#. js-lingui-explicit-id
-#: src/renderer/ShortcutSetting.tsx:19
-msgid "Press Control, Option / Alt, or Command with a key. Escape cancels."
-msgstr "Press Control, Option / Alt, or Command with a key. Escape cancels."
-
-#. js-lingui-explicit-id
-#: src/renderer/ShortcutSetting.tsx:22
-msgid "Open Twenty from anywhere on your computer."
-msgstr "Open Twenty from anywhere on your computer."
-
-#. js-lingui-explicit-id
-#: src/renderer/ShortcutSetting.tsx:29
-msgid "Reset shortcut"
-msgstr "Reset shortcut"
-
-#. js-lingui-explicit-id
-#: src/renderer/ShortcutSetting.tsx:61
-msgid "Change open companion shortcut"
-msgstr "Change open companion shortcut"
-
-#. js-lingui-explicit-id
-#: src/renderer/ShortcutSetting.tsx:68
-msgid "Press shortcut…"
-msgstr "Press shortcut…"
-
-#. js-lingui-explicit-id
-#: src/renderer/Recordings.tsx:32
-msgid "Open in Twenty"
-msgstr "Open in Twenty"
-
-#. js-lingui-explicit-id
-#: src/renderer/Recordings.tsx:47
-msgid "Unknown participant"
-msgstr "Unknown participant"
-
-#. js-lingui-explicit-id
-#: src/renderer/Recordings.tsx:56
-msgid "Recent conversation"
-msgstr "Recent conversation"
-
-#. js-lingui-explicit-id
-#: src/renderer/Recordings.tsx:71
-msgid "No matching recordings"
-msgstr "No matching recordings"
-
-#. js-lingui-explicit-id
-#: src/renderer/Recordings.tsx:72
-msgid "A place for every conversation"
-msgstr "A place for every conversation"
-
-#. js-lingui-explicit-id
-#: src/renderer/Recordings.tsx:77
-msgid "Try another meeting title."
-msgstr "Try another meeting title."
-
-#. js-lingui-explicit-id
-#: src/renderer/Recordings.tsx:78
-msgid "Your recorded conversations will appear here and in your Twenty workspace."
-msgstr "Your recorded conversations will appear here and in your Twenty workspace."
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:64
-#: src/renderer/components.tsx:88
-msgid "Dismiss message"
-msgstr "Dismiss message"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:77
-msgid "Install Desktop Recorder"
-msgstr "Install Desktop Recorder"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:144
-msgid "Starting recording…"
-msgstr "Starting recording…"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:146
-msgid "Pausing…"
-msgstr "Pausing…"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:147
-msgid "Recording paused"
-msgstr "Recording paused"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:148
-msgid "Resuming…"
-msgstr "Resuming…"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:149
-msgid "Finishing recording…"
-msgstr "Finishing recording…"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:154
-msgid "Current recording"
-msgstr "Current recording"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:184
-msgid "Resume"
-msgstr "Resume"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:184
-msgid "Pause"
-msgstr "Pause"
-
-#. js-lingui-explicit-id
-#: src/renderer/components.tsx:195
-msgid "Finish recording"
-msgstr "Finish recording"
-
-#. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:44
-#: src/renderer/MeetingRow.tsx:58
-msgid "Auto-join skipped"
-msgstr "Auto-join skipped"
-
-#. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:46
-msgid "Calendar bot recording"
-msgstr "Calendar bot recording"
-
-#. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:48
-msgid "Desktop recording available"
-msgstr "Desktop recording available"
-
-#. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:49
-msgid "Recording is off"
-msgstr "Recording is off"
-
-#. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:60
-msgid "Calendar bot"
-msgstr "Calendar bot"
-
-#. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:61
-msgid "Recording off"
-msgstr "Recording off"
-
-#. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:102
-msgid "Skip auto-join"
-msgstr "Skip auto-join"
-
-#. js-lingui-explicit-id
-#: src/renderer/MeetingRow.tsx:122
-msgid "Join"
-msgstr "Join"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:24
-msgid "Record your voice"
-msgstr "Record your voice"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:25
-msgid "Enable microphone"
-msgstr "Enable microphone"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:30
-msgid "Record call audio"
-msgstr "Record call audio"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:31
-msgid "Enable system audio"
-msgstr "Enable system audio"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:36
-msgid "Detect calls and speakers"
-msgstr "Detect calls and speakers"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:37
-msgid "Enable accessibility"
-msgstr "Enable accessibility"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:57
-#: src/renderer/Settings.tsx:166
-msgid "Enabled"
-msgstr "Enabled"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:73
-#: src/renderer/Settings.tsx:188
-msgid "Open settings"
-msgstr "Open settings"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:96
-msgid "Set up recording"
-msgstr "Set up recording"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:97
-msgid "Enable audio access to transcribe your conversations and save them in Twenty."
-msgstr "Enable audio access to transcribe your conversations and save them in Twenty."
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:119
-msgid "Start recording"
-msgstr "Start recording"
-
-#. js-lingui-explicit-id
-#: src/renderer/Permissions.tsx:119
-msgid "Finish"
-msgstr "Finish"
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:90
-msgid "Show less"
-msgstr "Show less"
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:90
-msgid "See more"
-msgstr "See more"
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:105
-msgid "Your calendar is clear"
-msgstr "Your calendar is clear"
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:106
-msgid "Bring your calendar along"
-msgstr "Bring your calendar along"
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:110
-msgid "Start a recording for an unscheduled conversation."
-msgstr "Start a recording for an unscheduled conversation."
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:111
-msgid "Connect a calendar in Twenty to see your upcoming meetings."
-msgstr "Connect a calendar in Twenty to see your upcoming meetings."
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:121
-msgid "Connect calendar"
-msgstr "Connect calendar"
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:139
-#: src/renderer/Home.tsx:142
-msgid "Recordings"
-msgstr "Recordings"
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:146
-msgid "Search recordings"
-msgstr "Search recordings"
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:147
-msgid "Search recordings…"
-msgstr "Search recordings…"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:65
-msgid "General"
-msgstr "General"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:73
-#: src/renderer/Settings.tsx:78
-msgid "Appearance"
-msgstr "Appearance"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:74
-msgid "Choose how Twenty looks on this computer."
-msgstr "Choose how Twenty looks on this computer."
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:82
-msgid "System"
-msgstr "System"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:83
-msgid "Light"
-msgstr "Light"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:84
-msgid "Dark"
-msgstr "Dark"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:98
-msgid "Launch at login"
-msgstr "Launch at login"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:99
-msgid "Keep Twenty ready in the background when you sign in."
-msgstr "Keep Twenty ready in the background when you sign in."
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:109
-msgid "Meeting countdown"
-msgstr "Meeting countdown"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:110
-msgid "Show time until your next meeting beside the tray icon."
-msgstr "Show time until your next meeting beside the tray icon."
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:115
-msgid "Meetings"
-msgstr "Meetings"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:125
-msgid "Auto-join meetings"
-msgstr "Auto-join meetings"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:126
-msgid "Open the meeting link when your calendar event starts."
-msgstr "Open the meeting link when your calendar event starts."
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:133
-msgid "Record unscheduled calls automatically"
-msgstr "Record unscheduled calls automatically"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:134
-msgid "Start recording detected calls outside your calendar."
-msgstr "Start recording detected calls outside your calendar."
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:141
-msgid "Call detection notifications"
-msgstr "Call detection notifications"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:142
-msgid "Notify you when a call is detected and needs manual recording."
-msgstr "Notify you when a call is detected and needs manual recording."
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:161
-msgid "Speaker tags"
-msgstr "Speaker tags"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:162
-msgid "Identify who is speaking in supported calls."
-msgstr "Identify who is speaking in supported calls."
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:189
-msgid "Enable"
-msgstr "Enable"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:203
-msgid "Recording permissions"
-msgstr "Recording permissions"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:204
-msgid "Manage microphone, system audio, and call detection access."
-msgstr "Manage microphone, system audio, and call detection access."
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:212
-msgid "Workspace"
-msgstr "Workspace"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:226
-msgid "Calendar settings"
-msgstr "Calendar settings"
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:227
-msgid "Manage your connected calendars in Twenty."
-msgstr "Manage your connected calendars in Twenty."
-
-#. js-lingui-explicit-id
-#: src/renderer/Settings.tsx:242
-msgid "Disconnect"
-msgstr "Disconnect"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:17
-msgid "Connect your workspace"
-msgstr "Connect your workspace"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:18
-msgid "Enter your workspace URL to sign in through your browser."
-msgstr "Enter your workspace URL to sign in through your browser."
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:29
-#: src/renderer/Onboarding.tsx:32
-msgid "Workspace URL"
-msgstr "Workspace URL"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:55
-msgid "Waiting for your browser…"
-msgstr "Waiting for your browser…"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:56
-msgid "Connect to Twenty"
-msgstr "Connect to Twenty"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:64
-msgid "Set up Desktop Recorder in Twenty"
-msgstr "Set up Desktop Recorder in Twenty"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:75
-msgid "You are ready"
-msgstr "You are ready"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:76
-msgid "for your next conversation"
-msgstr "for your next conversation"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:83
-msgid "Open my workspace"
-msgstr "Open my workspace"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:118
-msgid "Your workspace needs attention"
-msgstr "Your workspace needs attention"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:119
-msgid "Connecting your workspace"
-msgstr "Connecting your workspace"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:127
-msgid "Try again"
-msgstr "Try again"
-
-#. js-lingui-explicit-id
-#: src/renderer/Onboarding.tsx:132
-msgid "Your calendar and recording integration need to finish loading before setup can continue."
-msgstr "Your calendar and recording integration need to finish loading before setup can continue."
-
-#. js-lingui-explicit-id
-#: src/renderer/CompanionApp.tsx:41
-msgid "Navigation modes"
-msgstr "Navigation modes"
-
-#. js-lingui-explicit-id
-#: src/renderer/CompanionApp.tsx:47
-msgid "Home"
-msgstr "Home"
-
-#. js-lingui-explicit-id
-#: src/renderer/CompanionApp.tsx:53
-msgid "Settings"
-msgstr "Settings"
-
-#. js-lingui-explicit-id
-#: src/renderer/CompanionApp.tsx:74
-msgid "New recording"
-msgstr "New recording"
-
-#. js-lingui-explicit-id
-#: src/renderer/CompanionApp.tsx:81
-msgid "Interactive preview · sample data · no audio is captured"
-msgstr "Interactive preview · sample data · no audio is captured"
-
-#. js-lingui-explicit-id
-#: src/renderer/CompanionApp.tsx:93
-msgid "Opening your workspace"
-msgstr "Opening your workspace"
-
-#. js-lingui-explicit-id
-#: src/renderer/CompanionApp.tsx:95
-msgid "Loading your calendar and conversations…"
-msgstr "Loading your calendar and conversations…"
-
-#. js-lingui-explicit-id
-#: src/renderer/Home.tsx:43
-#: src/renderer/Home.tsx:44
-
-#. js-lingui-explicit-id
-#: src/renderer/utils/previewState.ts:37
-msgid "Design sync"
-msgstr "Design sync"
-
-#. js-lingui-explicit-id
-#: src/renderer/utils/previewState.ts:46
-#: src/renderer/utils/previewState.ts:149
-msgid "Customer conversation"
-msgstr "Customer conversation"
-
-#. js-lingui-explicit-id
-#: src/renderer/utils/previewState.ts:55
-msgid "Weekly team check-in"
-msgstr "Weekly team check-in"
-
-#. js-lingui-explicit-id
-#: src/renderer/utils/previewState.ts:64
-msgid "Project planning"
-msgstr "Project planning"
-
-#. js-lingui-explicit-id
-#: src/renderer/utils/previewState.ts:73
-msgid "Customer onboarding"
-msgstr "Customer onboarding"
-
-#. js-lingui-explicit-id
-#: src/renderer/utils/previewState.ts:84
-msgid "A new way to organize your day"
-msgstr "A new way to organize your day"
-
-#. js-lingui-explicit-id
-#: src/renderer/utils/previewState.ts:100
-msgid "Product catch-up"
-msgstr "Product catch-up"
+#: src/main/services/RecordingController.ts:298
+#: src/renderer/utils/previewCommand.ts:59
+#: src/renderer/utils/previewState.ts:111
+msgid "Unscheduled conversation"
+msgstr "Unscheduled conversation"
 
 #. js-lingui-explicit-id
 #: src/renderer/utils/previewCommand.ts:93
@@ -668,20 +87,803 @@ msgid "Preview only. This opens calendar settings in Twenty."
 msgstr "Preview only. This opens calendar settings in Twenty."
 
 #. js-lingui-explicit-id
-#: src/renderer/components/Home.tsx:153
+#: src/renderer/utils/previewState.ts:36
+msgid "Design sync"
+msgstr "Design sync"
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/previewState.ts:45
+#: src/renderer/utils/previewState.ts:150
+msgid "Customer conversation"
+msgstr "Customer conversation"
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/previewState.ts:54
+msgid "Weekly team check-in"
+msgstr "Weekly team check-in"
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/previewState.ts:63
+msgid "Project planning"
+msgstr "Project planning"
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/previewState.ts:72
+msgid "Customer onboarding"
+msgstr "Customer onboarding"
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/previewState.ts:83
+msgid "A new way to organize your day"
+msgstr "A new way to organize your day"
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/previewState.ts:98
+msgid "Product catch-up"
+msgstr "Product catch-up"
+
+#. js-lingui-explicit-id
+#: src/main/services/SecureStore.ts:38
+#: src/renderer/utils/previewState.ts:126
+msgid "Could not unlock your Twenty connection. Reconnect to Twenty."
+msgstr "Could not unlock your Twenty connection. Reconnect to Twenty."
+
+#. js-lingui-explicit-id
+#: src/main/errors/DesktopRecorderUnavailableError.ts:6
+#: src/renderer/utils/previewState.ts:133
+msgid "Desktop Recorder is unavailable in this workspace. Install it to continue."
+msgstr "Desktop Recorder is unavailable in this workspace. Install it to continue."
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/recordingLabel.ts:5
+msgid "Saved to Twenty"
+msgstr "Saved to Twenty"
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/recordingLabel.ts:6
+msgid "Processing"
+msgstr "Processing"
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/recordingLabel.ts:7
+msgid "Recording failed"
+msgstr "Recording failed"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:260
+#: src/renderer/components/RecordingControls.tsx:25
+#: src/renderer/utils/recordingLabel.ts:8
+msgid "Recording"
+msgstr "Recording"
+
+#. js-lingui-explicit-id
+#: src/renderer/utils/recordingLabel.ts:9
+#: src/renderer/utils/recordingLabel.ts:10
+msgid "Preparing"
+msgstr "Preparing"
+
+#. js-lingui-explicit-id
+#: src/renderer/hooks/useCompanion.ts:45
+msgid "Could not connect to the app. Reopen Twenty."
+msgstr "Could not connect to the app. Reopen Twenty."
+
+#. js-lingui-explicit-id
+#: src/renderer/hooks/useCompanion.ts:75
+msgid "The app could not complete this action. Please try again."
+msgstr "The app could not complete this action. Please try again."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/CompanionApp.tsx:45
+msgid "Navigation modes"
+msgstr "Navigation modes"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/CompanionApp.tsx:51
+msgid "Home"
+msgstr "Home"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/CompanionApp.tsx:57
+msgid "Settings"
+msgstr "Settings"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:107
+#: src/renderer/components/CompanionApp.tsx:80
+msgid "New recording"
+msgstr "New recording"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/CompanionApp.tsx:87
+msgid "Interactive preview · sample data · no audio is captured"
+msgstr "Interactive preview · sample data · no audio is captured"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/CompanionApp.tsx:102
+msgid "Opening your workspace"
+msgstr "Opening your workspace"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/CompanionApp.tsx:104
+msgid "Loading your calendar and conversations…"
+msgstr "Loading your calendar and conversations…"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Home.tsx:96
+msgid "Show less"
+msgstr "Show less"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Home.tsx:96
+msgid "See more"
+msgstr "See more"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Home.tsx:112
+msgid "Your calendar is clear"
+msgstr "Your calendar is clear"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Home.tsx:113
+msgid "Bring your calendar along"
+msgstr "Bring your calendar along"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Home.tsx:117
+msgid "Start a recording for an unscheduled conversation."
+msgstr "Start a recording for an unscheduled conversation."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Home.tsx:118
+msgid "Connect a calendar in Twenty to see your upcoming meetings."
+msgstr "Connect a calendar in Twenty to see your upcoming meetings."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Home.tsx:130
+msgid "Connect calendar"
+msgstr "Connect calendar"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Home.tsx:146
+#: src/renderer/components/Home.tsx:149
+msgid "Recordings"
+msgstr "Recordings"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Home.tsx:157
 msgid "View all in Twenty"
 msgstr "View all in Twenty"
 
 #. js-lingui-explicit-id
-#: src/main/utils/validateServerUrl.ts:15
-msgid "Enter your Twenty workspace URL, using HTTPS or localhost."
-msgstr "Enter your Twenty workspace URL, using HTTPS or localhost."
+#: src/main/utils/createTrayMenuTemplate.ts:177
+#: src/renderer/components/MeetingRow.tsx:41
+#: src/renderer/components/MeetingRow.tsx:55
+msgid "Auto-join skipped"
+msgstr "Auto-join skipped"
 
 #. js-lingui-explicit-id
-#: src/main/main.ts:269
+#: src/renderer/components/MeetingRow.tsx:43
+msgid "Calendar bot recording"
+msgstr "Calendar bot recording"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:219
+#: src/renderer/components/MeetingRow.tsx:45
+msgid "Desktop recording available"
+msgstr "Desktop recording available"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/MeetingRow.tsx:46
+msgid "Recording is off"
+msgstr "Recording is off"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/MeetingRow.tsx:57
+msgid "Calendar bot"
+msgstr "Calendar bot"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:216
+#: src/renderer/components/MeetingRow.tsx:58
+msgid "Recording off"
+msgstr "Recording off"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/MeetingRow.tsx:71
+msgid "Meeting options"
+msgstr "Meeting options"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:200
+#: src/renderer/components/MeetingRow.tsx:95
+msgid "Restore auto-join"
+msgstr "Restore auto-join"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:201
+#: src/renderer/components/MeetingRow.tsx:96
+msgid "Skip auto-join"
+msgstr "Skip auto-join"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/MeetingRow.tsx:114
+msgid "Join"
+msgstr "Join"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Notice.tsx:25
+#: src/renderer/components/Notice.tsx:36
+msgid "Dismiss message"
+msgstr "Dismiss message"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Notice.tsx:40
+msgid "Install Desktop Recorder"
+msgstr "Install Desktop Recorder"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Onboarding.tsx:19
+msgid "Connect your workspace"
+msgstr "Connect your workspace"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Onboarding.tsx:20
+msgid "Enter your workspace URL to sign in through your browser."
+msgstr "Enter your workspace URL to sign in through your browser."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Onboarding.tsx:33
+msgid "Workspace URL"
+msgstr "Workspace URL"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Onboarding.tsx:54
+msgid "Waiting for your browser…"
+msgstr "Waiting for your browser…"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Onboarding.tsx:55
+msgid "Connect to Twenty"
+msgstr "Connect to Twenty"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Onboarding.tsx:83
+msgid "Your workspace needs attention"
+msgstr "Your workspace needs attention"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Onboarding.tsx:84
+msgid "Connecting your workspace"
+msgstr "Connecting your workspace"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Onboarding.tsx:93
+msgid "Try again"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Onboarding.tsx:98
+msgid "Your calendar and recording integration need to finish loading before setup can continue."
+msgstr "Your calendar and recording integration need to finish loading before setup can continue."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:21
+msgid "Record your voice"
+msgstr "Record your voice"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:22
+msgid "Enable microphone"
+msgstr "Enable microphone"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:27
+msgid "Record call audio"
+msgstr "Record call audio"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:28
+msgid "Enable system audio"
+msgstr "Enable system audio"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:33
+msgid "Detect calls and speakers"
+msgstr "Detect calls and speakers"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:34
+msgid "Enable accessibility"
+msgstr "Enable accessibility"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:60
+#: src/renderer/components/Settings.tsx:195
+msgid "Enabled"
+msgstr "Enabled"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:75
+#: src/renderer/components/Settings.tsx:214
+msgid "Open settings"
+msgstr "Open settings"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:98
+msgid "Set up recording"
+msgstr "Set up recording"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:99
+msgid "Enable audio access to transcribe your conversations and save them in Twenty."
+msgstr "Enable audio access to transcribe your conversations and save them in Twenty."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:121
+msgid "Start recording"
+msgstr "Start recording"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Permissions.tsx:121
+msgid "Finish"
+msgstr "Finish"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:81
+#: src/renderer/components/RecordingControls.tsx:24
+msgid "Starting recording…"
+msgstr "Starting recording…"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:83
+#: src/renderer/components/RecordingControls.tsx:26
+msgid "Pausing…"
+msgstr "Pausing…"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/RecordingControls.tsx:27
+msgid "Recording paused"
+msgstr "Recording paused"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:85
+#: src/renderer/components/RecordingControls.tsx:28
+msgid "Resuming…"
+msgstr "Resuming…"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:86
+#: src/renderer/components/RecordingControls.tsx:29
+msgid "Finishing recording…"
+msgstr "Finishing recording…"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/RecordingControls.tsx:34
+msgid "Current recording"
+msgstr "Current recording"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/RecordingControls.tsx:64
+msgid "Resume"
+msgstr "Resume"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/RecordingControls.tsx:64
+msgid "Pause"
+msgstr "Pause"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:92
+#: src/renderer/components/RecordingControls.tsx:76
+msgid "Finish recording"
+msgstr "Finish recording"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/RecordingList.tsx:27
+msgid "Open in Twenty"
+msgstr "Open in Twenty"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/RecordingList.tsx:47
+msgid "Unknown participant"
+msgstr "Unknown participant"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/RecordingList.tsx:56
+msgid "Recent conversation"
+msgstr "Recent conversation"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/RecordingList.tsx:74
+msgid "A place for every conversation"
+msgstr "A place for every conversation"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/RecordingList.tsx:77
+msgid "Your recorded conversations will appear here and in your Twenty workspace."
+msgstr "Your recorded conversations will appear here and in your Twenty workspace."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:71
+msgid "General"
+msgstr "General"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:82
+#: src/renderer/components/Settings.tsx:87
+msgid "Appearance"
+msgstr "Appearance"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:83
+msgid "Choose how Twenty looks on this computer."
+msgstr "Choose how Twenty looks on this computer."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:92
+msgid "System"
+msgstr "System"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:93
+msgid "Light"
+msgstr "Light"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:94
+msgid "Dark"
+msgstr "Dark"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:113
+msgid "Launch at login"
+msgstr "Launch at login"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:114
+msgid "Keep Twenty ready in the background when you sign in."
+msgstr "Keep Twenty ready in the background when you sign in."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:130
+msgid "Meeting countdown"
+msgstr "Meeting countdown"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:131
+msgid "Show time until your next meeting beside the tray icon."
+msgstr "Show time until your next meeting beside the tray icon."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:136
+msgid "Meetings"
+msgstr "Meetings"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:143
+msgid "Auto-join meetings"
+msgstr "Auto-join meetings"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:144
+msgid "Open the meeting link when your calendar event starts."
+msgstr "Open the meeting link when your calendar event starts."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:151
+msgid "Record unscheduled calls automatically"
+msgstr "Record unscheduled calls automatically"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:152
+msgid "Start recording detected calls outside your calendar."
+msgstr "Start recording detected calls outside your calendar."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:159
+msgid "Call detection notifications"
+msgstr "Call detection notifications"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:160
+msgid "Notify you when a call is detected and needs manual recording."
+msgstr "Notify you when a call is detected and needs manual recording."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:190
+msgid "Speaker tags"
+msgstr "Speaker tags"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:191
+msgid "Identify who is speaking in supported calls."
+msgstr "Identify who is speaking in supported calls."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:215
+msgid "Enable"
+msgstr "Enable"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:235
+msgid "Recording permissions"
+msgstr "Recording permissions"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:236
+msgid "Manage microphone, system audio, and call detection access."
+msgstr "Manage microphone, system audio, and call detection access."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:246
+msgid "Workspace"
+msgstr "Workspace"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:262
+msgid "Calendar settings"
+msgstr "Calendar settings"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:263
+msgid "Manage your connected calendars in Twenty."
+msgstr "Manage your connected calendars in Twenty."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/Settings.tsx:281
+msgid "Disconnect"
+msgstr "Disconnect"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/ShortcutSetting.tsx:24
+msgid "Open companion shortcut"
+msgstr "Open companion shortcut"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/ShortcutSetting.tsx:27
+msgid "Press Control, Option / Alt, or Command with a key. Escape cancels."
+msgstr "Press Control, Option / Alt, or Command with a key. Escape cancels."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/ShortcutSetting.tsx:30
+msgid "Open Twenty from anywhere on your computer."
+msgstr "Open Twenty from anywhere on your computer."
+
+#. js-lingui-explicit-id
+#: src/renderer/components/ShortcutSetting.tsx:37
+msgid "Reset shortcut"
+msgstr "Reset shortcut"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/ShortcutSetting.tsx:70
+msgid "Change open companion shortcut"
+msgstr "Change open companion shortcut"
+
+#. js-lingui-explicit-id
+#: src/renderer/components/ShortcutSetting.tsx:77
+msgid "Press shortcut…"
+msgstr "Press shortcut…"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:213
+msgid "File"
+msgstr "File"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:217
+#: src/main/utils/createTrayMenuTemplate.ts:65
+msgid "Open app"
+msgstr "Open app"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:222
+msgid "Meeting menu"
+msgstr "Meeting menu"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:230
+#: src/main/utils/createTrayMenuTemplate.ts:251
+msgid "Settings…"
+msgstr "Settings…"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:259
 #: src/main/utils/getTrayTitle.ts:10
 msgid "Paused"
 msgstr "Paused"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:264
+msgid "Twenty · {title}"
+msgstr "Twenty · {title}"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:276
+msgid "This shortcut is invalid. Choose another key combination."
+msgstr "This shortcut is invalid. Choose another key combination."
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:283
+msgid "This shortcut is already in use. Choose another key combination."
+msgstr "This shortcut is already in use. Choose another key combination."
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:360
+msgid "Twenty could not start"
+msgstr "Twenty could not start"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:363
+msgid "Restart the app to try again."
+msgstr "Restart the app to try again."
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:397
+msgid "Stop recording and quit?"
+msgstr "Stop recording and quit?"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:398
+msgid "The recording will finish processing in Twenty."
+msgstr "The recording will finish processing in Twenty."
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:399
+msgid "Keep recording"
+msgstr "Keep recording"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:399
+msgid "Stop and quit"
+msgstr "Stop and quit"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:411
+msgid "Twenty could not finish quitting"
+msgstr "Twenty could not finish quitting"
+
+#. js-lingui-explicit-id
+#: src/main/main.ts:414
+msgid "Try quitting again."
+msgstr "Try quitting again."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:22
+#: src/main/utils/connectOAuth.ts:65
+#: src/main/utils/getDesktopInstallationUrl.ts:14
+msgid "Twenty returned a different OAuth issuer."
+msgstr "Twenty returned a different OAuth issuer."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:25
+msgid "This Twenty server does not support CLI sign-in. Update Twenty to connect."
+msgstr "This Twenty server does not support CLI sign-in. Update Twenty to connect."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:55
+msgid "Invalid authorization state."
+msgstr "Invalid authorization state."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:63
+msgid "Invalid authorization issuer."
+msgstr "Invalid authorization issuer."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:77
+msgid "Returning to Twenty… You can close this tab."
+msgstr "Returning to Twenty… You can close this tab."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:78
+msgid "Connection canceled. Return to Twenty."
+msgstr "Connection canceled. Return to Twenty."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:81
+msgid "Twenty connection was canceled."
+msgstr "Twenty connection was canceled."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:90
+msgid "Connection timed out. Try connecting again."
+msgstr "Connection timed out. Try connecting again."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:94
+msgid "Connection canceled."
+msgstr "Connection canceled."
+
+#. js-lingui-explicit-id
+#: src/main/utils/connectOAuth.ts:100
+msgid "Could not start the OAuth callback."
+msgstr "Could not start the OAuth callback."
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:40
+msgid "Today"
+msgstr "Today"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:42
+msgid "Tomorrow"
+msgstr "Tomorrow"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:82
+msgid "Pause recording"
+msgstr "Pause recording"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:84
+msgid "Resume recording"
+msgstr "Resume recording"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:100
+msgid "Continue setup…"
+msgstr "Continue setup…"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:101
+msgid "Connect workspace…"
+msgstr "Connect workspace…"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:134
+msgid "Join {title}"
+msgstr "Join {title}"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:170
+msgid "Now"
+msgstr "Now"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:172
+msgid "In {minutes} min"
+msgstr "In {minutes} min"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:178
+#: src/main/utils/createTrayMenuTemplate.ts:193
+msgid "No meeting link"
+msgstr "No meeting link"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:192
+msgid "Join meeting"
+msgstr "Join meeting"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:218
+msgid "Calendar bot scheduled"
+msgstr "Calendar bot scheduled"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:226
+msgid "No upcoming meetings"
+msgstr "No upcoming meetings"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:230
+msgid "Connect a calendar…"
+msgstr "Connect a calendar…"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:237
+msgid "Something needs your attention…"
+msgstr "Something needs your attention…"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:244
+msgid "Automatically join meetings"
+msgstr "Automatically join meetings"
+
+#. js-lingui-explicit-id
+#: src/main/utils/createTrayMenuTemplate.ts:257
+msgid "Quit"
+msgstr "Quit"
 
 #. js-lingui-explicit-id
 #: src/main/utils/getTrayTitle.ts:18
@@ -699,241 +901,130 @@ msgid "{hours}h"
 msgstr "{hours}h"
 
 #. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:21
-#: src/main/utils/connectOAuth.ts:64
-#: src/main/utils/getDesktopInstallationUrl.ts:14
-msgid "Twenty returned a different OAuth issuer."
-msgstr "Twenty returned a different OAuth issuer."
+#: src/main/utils/validateServerUrl.ts:15
+msgid "Enter your Twenty workspace URL, using HTTPS or localhost."
+msgstr "Enter your Twenty workspace URL, using HTTPS or localhost."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:39
-msgid "Today"
-msgstr "Today"
+#: src/main/services/Companion.ts:163
+msgid "Stop the recording before disconnecting your workspace."
+msgstr "Stop the recording before disconnecting your workspace."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:41
-msgid "Tomorrow"
-msgstr "Tomorrow"
+#: src/main/services/Companion.ts:196
+msgid "Enable microphone, system audio, and meeting detection to continue."
+msgstr "Enable microphone, system audio, and meeting detection to continue."
 
 #. js-lingui-explicit-id
-#: src/main/main.ts:221
-#: src/main/utils/createTrayMenuTemplate.ts:64
-msgid "Open app"
-msgstr "Open app"
+#: src/main/services/Companion.ts:220
+#: src/main/services/Companion.ts:455
+msgid "This meeting is no longer available."
+msgstr "This meeting is no longer available."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:81
-msgid "Pause recording"
-msgstr "Pause recording"
+#: src/main/services/Companion.ts:248
+msgid "Recording is unavailable. Refresh and try again."
+msgstr "Recording is unavailable. Refresh and try again."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:83
-msgid "Resume recording"
-msgstr "Resume recording"
+#: src/main/services/Companion.ts:417
+msgid "Your next meeting is starting"
+msgstr "Your next meeting is starting"
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:99
-msgid "Continue setup…"
-msgstr "Continue setup…"
+#: src/main/services/Companion.ts:418
+msgid "{title}. Open Twenty to join when you are ready."
+msgstr "{title}. Open Twenty to join when you are ready."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:100
-msgid "Connect workspace…"
-msgstr "Connect workspace…"
+#: src/main/services/Companion.ts:431
+msgid "This meeting has no join link."
+msgstr "This meeting has no join link."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:133
-msgid "Join {title}"
-msgstr "Join {title}"
+#: src/main/services/Companion.ts:478
+msgid "Something went wrong. Please try again."
+msgstr "Something went wrong. Please try again."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:169
-msgid "Now"
-msgstr "Now"
+#: src/main/services/RecordingController.ts:169
+msgid "Recording requires an Apple Silicon Mac."
+msgstr "Recording requires an Apple Silicon Mac."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:171
-msgid "In {minutes} min"
-msgstr "In {minutes} min"
+#: src/main/services/RecordingController.ts:172
+msgid "Audio recording requires macOS 14.2 or later."
+msgstr "Audio recording requires macOS 14.2 or later."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:177
-#: src/main/utils/createTrayMenuTemplate.ts:192
-msgid "No meeting link"
-msgstr "No meeting link"
+#: src/main/services/RecordingController.ts:182
+msgid "The workspace returned an unsupported Recall region."
+msgstr "The workspace returned an unsupported Recall region."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:191
-msgid "Join meeting"
-msgstr "Join meeting"
+#: src/main/services/RecordingController.ts:244
+msgid "Connect your workspace before recording."
+msgstr "Connect your workspace before recording."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:217
-msgid "Calendar bot scheduled"
-msgstr "Calendar bot scheduled"
+#: src/main/services/RecordingController.ts:246
+msgid "Reconnect to the internet before recording."
+msgstr "Reconnect to the internet before recording."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:225
-msgid "No upcoming meetings"
-msgstr "No upcoming meetings"
+#: src/main/services/RecordingController.ts:275
+msgid "This call has ended. Refresh and try again."
+msgstr "This call has ended. Refresh and try again."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:229
-msgid "Connect a calendar…"
-msgstr "Connect a calendar…"
+#: src/main/services/RecordingController.ts:280
+msgid "Refresh your agenda before recording."
+msgstr "Refresh your agenda before recording."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:236
-msgid "Something needs your attention…"
-msgstr "Something needs your attention…"
+#: src/main/services/RecordingController.ts:291
+msgid "This meeting uses its calendar bot. Desktop recording is available for unscheduled calls."
+msgstr "This meeting uses its calendar bot. Desktop recording is available for unscheduled calls."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:243
-msgid "Automatically join meetings"
-msgstr "Automatically join meetings"
+#: src/main/services/RecordingController.ts:312
+msgid "Recording setup was interrupted. Try again."
+msgstr "Recording setup was interrupted. Try again."
 
 #. js-lingui-explicit-id
-#: src/main/main.ts:236
-#: src/main/utils/createTrayMenuTemplate.ts:250
-msgid "Settings…"
-msgstr "Settings…"
+#: src/main/services/RecordingController.ts:337
+msgid "Capture may still be running. Use Stop recording or quit the app to stop it."
+msgstr "Capture may still be running. Use Stop recording or quit the app to stop it."
 
 #. js-lingui-explicit-id
-#: src/main/utils/createTrayMenuTemplate.ts:258
-msgid "Quit"
-msgstr "Quit"
+#: src/main/services/RecordingController.ts:370
+msgid "Detected call"
+msgstr "Detected call"
 
 #. js-lingui-explicit-id
-#: src/main/errors/TwentyRequestError.ts:11
-msgid "Twenty returned {status} for {path}. Reconnect your workspace."
-msgstr "Twenty returned {status} for {path}. Reconnect your workspace."
+#: src/main/services/RecordingController.ts:416
+msgid "Call detected"
+msgstr "Call detected"
 
 #. js-lingui-explicit-id
-#: src/main/errors/TwentyRequestError.ts:15
-msgid "Twenty returned {status} for {path}. Please try again."
-msgstr "Twenty returned {status} for {path}. Please try again."
+#: src/main/services/RecordingController.ts:417
+msgid "Open Twenty to record this conversation."
+msgstr "Open Twenty to record this conversation."
 
 #. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:24
-msgid "This Twenty server does not support CLI sign-in. Update Twenty to connect."
-msgstr "This Twenty server does not support CLI sign-in. Update Twenty to connect."
+#: src/main/services/RecordingController.ts:454
+msgid "Recording interrupted"
+msgstr "Recording interrupted"
 
 #. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:54
-msgid "Invalid authorization state."
-msgstr "Invalid authorization state."
+#: src/main/services/RecordingController.ts:472
+msgid "Recall reported a capture error. Stop this recording before starting another."
+msgstr "Recall reported a capture error. Stop this recording before starting another."
 
 #. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:62
-msgid "Invalid authorization issuer."
-msgstr "Invalid authorization issuer."
-
-#. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:76
-msgid "Returning to Twenty… You can close this tab."
-msgstr "Returning to Twenty… You can close this tab."
-
-#. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:77
-msgid "Connection canceled. Return to Twenty."
-msgstr "Connection canceled. Return to Twenty."
-
-#. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:80
-msgid "Twenty connection was canceled."
-msgstr "Twenty connection was canceled."
-
-#. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:89
-msgid "Connection timed out. Try connecting again."
-msgstr "Connection timed out. Try connecting again."
-
-#. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:93
-msgid "Connection canceled."
-msgstr "Connection canceled."
-
-#. js-lingui-explicit-id
-#: src/main/utils/connectOAuth.ts:99
-msgid "Could not start the OAuth callback."
-msgstr "Could not start the OAuth callback."
-
-#. js-lingui-explicit-id
-#: src/main/errors/DesktopRecorderUnavailableError.ts:6
-#: src/renderer/utils/previewState.ts:132
-msgid "Desktop Recorder is unavailable in this workspace. Install it to continue."
-msgstr "Desktop Recorder is unavailable in this workspace. Install it to continue."
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:217
-msgid "File"
-msgstr "File"
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:226
-msgid "Meeting menu"
-msgstr "Meeting menu"
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:274
-msgid "Twenty · {title}"
-msgstr "Twenty · {title}"
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:286
-msgid "This shortcut is invalid. Choose another key combination."
-msgstr "This shortcut is invalid. Choose another key combination."
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:293
-msgid "This shortcut is already in use. Choose another key combination."
-msgstr "This shortcut is already in use. Choose another key combination."
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:372
-msgid "Twenty could not start"
-msgstr "Twenty could not start"
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:375
-msgid "Restart the app to try again."
-msgstr "Restart the app to try again."
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:409
-msgid "Stop recording and quit?"
-msgstr "Stop recording and quit?"
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:410
-msgid "The recording will finish processing in Twenty."
-msgstr "The recording will finish processing in Twenty."
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:411
-msgid "Keep recording"
-msgstr "Keep recording"
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:411
-msgid "Stop and quit"
-msgstr "Stop and quit"
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:423
-msgid "Twenty could not finish quitting"
-msgstr "Twenty could not finish quitting"
-
-#. js-lingui-explicit-id
-#: src/main/main.ts:426
-msgid "Try quitting again."
-msgstr "Try quitting again."
-
-#. js-lingui-explicit-id
-#: src/main/services/SecureStore.ts:38
-#: src/renderer/utils/previewState.ts:125
-msgid "Could not unlock your Twenty connection. Reconnect to Twenty."
-msgstr "Could not unlock your Twenty connection. Reconnect to Twenty."
+#: src/main/services/RecordingController.ts:475
+msgid "Recording is unavailable. Check permissions and try again."
+msgstr "Recording is unavailable. Check permissions and try again."
 
 #. js-lingui-explicit-id
 #: src/main/services/SecureStore.ts:46
@@ -978,134 +1069,51 @@ msgid "Twenty could not load your workspace. Try refreshing, or reconnect in Set
 msgstr "Twenty could not load your workspace. Try refreshing, or reconnect in Settings if this continues."
 
 #. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:300
-#: src/renderer/utils/previewCommand.ts:59
-#: src/renderer/utils/previewState.ts:110
-msgid "Unscheduled conversation"
-msgstr "Unscheduled conversation"
+#: src/main/errors/TwentyRequestError.ts:11
+msgid "Twenty returned {status} for {path}. Reconnect your workspace."
+msgstr "Twenty returned {status} for {path}. Reconnect your workspace."
 
 #. js-lingui-explicit-id
-#: src/main/services/Companion.ts:163
-msgid "Stop the recording before disconnecting your workspace."
-msgstr "Stop the recording before disconnecting your workspace."
+#: src/main/errors/TwentyRequestError.ts:15
+msgid "Twenty returned {status} for {path}. Please try again."
+msgstr "Twenty returned {status} for {path}. Please try again."
 
 #. js-lingui-explicit-id
-#: src/main/services/Companion.ts:196
-msgid "Enable microphone, system audio, and meeting detection to continue."
-msgstr "Enable microphone, system audio, and meeting detection to continue."
+#: src/renderer/Recordings.tsx:71
+#~ msgid "No matching recordings"
+#~ msgstr "No matching recordings"
 
 #. js-lingui-explicit-id
-#: src/main/services/Companion.ts:220
-#: src/main/services/Companion.ts:455
-msgid "This meeting is no longer available."
-msgstr "This meeting is no longer available."
+#: src/renderer/Recordings.tsx:77
+#~ msgid "Try another meeting title."
+#~ msgstr "Try another meeting title."
 
 #. js-lingui-explicit-id
-#: src/main/services/Companion.ts:248
-msgid "Recording is unavailable. Refresh and try again."
-msgstr "Recording is unavailable. Refresh and try again."
+#: src/renderer/Home.tsx:146
+#~ msgid "Search recordings"
+#~ msgstr "Search recordings"
 
 #. js-lingui-explicit-id
-#: src/main/services/Companion.ts:417
-msgid "Your next meeting is starting"
-msgstr "Your next meeting is starting"
+#: src/renderer/Home.tsx:147
+#~ msgid "Search recordings…"
+#~ msgstr "Search recordings…"
 
 #. js-lingui-explicit-id
-#: src/main/services/Companion.ts:418
-msgid "{title}. Open Twenty to join when you are ready."
-msgstr "{title}. Open Twenty to join when you are ready."
+#: src/renderer/Onboarding.tsx:64
+#~ msgid "Set up Desktop Recorder in Twenty"
+#~ msgstr "Set up Desktop Recorder in Twenty"
 
 #. js-lingui-explicit-id
-#: src/main/services/Companion.ts:431
-msgid "This meeting has no join link."
-msgstr "This meeting has no join link."
+#: src/renderer/Onboarding.tsx:75
+#~ msgid "You are ready"
+#~ msgstr "You are ready"
 
 #. js-lingui-explicit-id
-#: src/main/services/Companion.ts:478
-msgid "Something went wrong. Please try again."
-msgstr "Something went wrong. Please try again."
+#: src/renderer/Onboarding.tsx:76
+#~ msgid "for your next conversation"
+#~ msgstr "for your next conversation"
 
 #. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:168
-msgid "Recording requires an Apple Silicon Mac."
-msgstr "Recording requires an Apple Silicon Mac."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:171
-msgid "Audio recording requires macOS 14.2 or later."
-msgstr "Audio recording requires macOS 14.2 or later."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:181
-msgid "The workspace returned an unsupported Recall region."
-msgstr "The workspace returned an unsupported Recall region."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:246
-msgid "Connect your workspace before recording."
-msgstr "Connect your workspace before recording."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:248
-msgid "Reconnect to the internet before recording."
-msgstr "Reconnect to the internet before recording."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:277
-msgid "This call has ended. Refresh and try again."
-msgstr "This call has ended. Refresh and try again."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:282
-msgid "Refresh your agenda before recording."
-msgstr "Refresh your agenda before recording."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:293
-msgid "This meeting uses its calendar bot. Desktop recording is available for unscheduled calls."
-msgstr "This meeting uses its calendar bot. Desktop recording is available for unscheduled calls."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:314
-msgid "Recording setup was interrupted. Try again."
-msgstr "Recording setup was interrupted. Try again."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:339
-msgid "Capture may still be running. Use Stop recording or quit the app to stop it."
-msgstr "Capture may still be running. Use Stop recording or quit the app to stop it."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:372
-msgid "Detected call"
-msgstr "Detected call"
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:420
-msgid "Call detected"
-msgstr "Call detected"
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:421
-msgid "Open Twenty to record this conversation."
-msgstr "Open Twenty to record this conversation."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:458
-msgid "Recording interrupted"
-msgstr "Recording interrupted"
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:476
-msgid "Recall reported a capture error. Stop this recording before starting another."
-msgstr "Recall reported a capture error. Stop this recording before starting another."
-
-#. js-lingui-explicit-id
-#: src/main/services/RecordingController.ts:479
-msgid "Recording is unavailable. Check permissions and try again."
-msgstr "Recording is unavailable. Check permissions and try again."
-
-#. js-lingui-explicit-id
-#: src/shared/utils/getMeetingUrl.ts:6
-msgid "Meeting links must use HTTPS."
-msgstr "Meeting links must use HTTPS."
+#: src/renderer/Onboarding.tsx:83
+#~ msgid "Open my workspace"
+#~ msgstr "Open my workspace"
