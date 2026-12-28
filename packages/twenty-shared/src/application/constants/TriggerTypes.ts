@@ -1,1 +1,6 @@
-export const TRIGGER_TYPES = ['CRON', 'DATABASE_EVENT', 'APP_EVENT'] as const;
+export const TRIGGER_TYPES = [
+  'CRON',
+  'DATABASE_EVENT',
+  'APP_EVENT',
+  'ROUTE',
+] as const;

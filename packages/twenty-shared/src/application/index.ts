@@ -435,6 +435,7 @@ export type {
   TriggerDatabaseEventAction,
   TriggerDatabaseEventSettings,
   TriggerAppEventSettings,
+  TriggerRouteSettings,
   TriggerSettingsByType,
   TriggerSettings,
   UniversalTriggerSettings,
