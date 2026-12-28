@@ -38,6 +38,7 @@ import {
   FindApplicationRegistrationByClientIdDocument,
 } from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
+import { getErrorMessageFromApolloError } from '~/utils/get-error-message-from-apollo-error.util';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const StyledCardWrapper = styled.div`
@@ -248,9 +249,7 @@ export const Authorize = () => {
         },
         onError: (error) => {
           setIsAuthorizing(false);
-          setAuthorizeError(
-            error.message || t`Authorization failed. Please try again.`,
-          );
+          setAuthorizeError(getErrorMessageFromApolloError(error));
         },
       });
     }
