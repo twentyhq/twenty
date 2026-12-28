@@ -1,3 +1,4 @@
+import { COMPANION_TRIGGER_DEFAULT_PROPERTIES } from 'src/engine/metadata-modules/flat-trigger/constants/companion-trigger-default-properties.constant';
 import {
   getWorkflowTriggerUniversalIdentifier,
   type TriggerType,
@@ -105,6 +106,7 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
           logicFunctionUniversalIdentifier: null,
           agentUniversalIdentifier: null,
           workflowUniversalIdentifier: WORKFLOW,
+          ...COMPANION_TRIGGER_DEFAULT_PROPERTIES,
           targetSettings: null,
           createdAt: CREATED_AT,
           updatedAt: CREATED_AT,
@@ -157,6 +159,7 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
             logicFunctionUniversalIdentifier: null,
             agentUniversalIdentifier: null,
             workflowUniversalIdentifier: WORKFLOW,
+            ...COMPANION_TRIGGER_DEFAULT_PROPERTIES,
             targetSettings: null,
             createdAt: CREATED_AT,
             updatedAt: CREATED_AT,

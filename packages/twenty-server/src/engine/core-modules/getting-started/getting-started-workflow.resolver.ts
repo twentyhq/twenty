@@ -40,7 +40,10 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
       oauthClient: false,
       application: false,
     },
-    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE],
+    requiredPermissionFlags: [
+      ItemPermissionFlag.WORKFLOW_CREATE,
+      ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE,
+    ],
     requiredFeatureFlags: [],
   }),
   BillingEnabledGuard,

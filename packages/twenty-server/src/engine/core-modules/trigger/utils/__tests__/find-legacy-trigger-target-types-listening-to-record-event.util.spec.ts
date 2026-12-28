@@ -2,7 +2,7 @@ import { type AgentTrigger } from 'twenty-shared/application';
 
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
 import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
-import { type TriggerTargetType } from 'src/engine/core-modules/trigger/types/trigger-target.type';
+import { type LegacyTriggerTargetType } from 'src/engine/core-modules/trigger/types/legacy-trigger-target-type.type';
 import { findLegacyTriggerTargetTypesListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/find-legacy-trigger-target-types-listening-to-record-event.util';
 import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
 import { type WorkflowAutomatedTriggerMaps } from 'src/engine/core-modules/workflow/types/workflow-automated-trigger-maps.type';
@@ -94,7 +94,7 @@ const findTargetTypes = ({
   workflowEventNames = [],
   eventName = 'person.created',
 }: {
-  targetTypes?: TriggerTargetType[];
+  targetTypes?: LegacyTriggerTargetType[];
   logicFunctionEventNames?: string[];
   agentEventNames?: string[];
   workflowEventNames?: string[];

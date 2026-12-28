@@ -2,10 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { LEGACY_TRIGGER_TARGET_TYPES } from 'src/engine/core-modules/trigger/constants/legacy-trigger-target-types.constant';
 import { TRIGGER_ROWS_READINESS_RECHECK_INTERVAL_MS } from 'src/engine/core-modules/trigger/constants/trigger-rows-readiness-recheck-interval-ms.constant';
 import { TRIGGER_ROWS_RECONCILE_UPGRADE_COMMAND_NAME_BY_TARGET_TYPE } from 'src/engine/core-modules/trigger/constants/trigger-rows-reconcile-upgrade-command-name-by-target-type.constant';
-import { type TriggerTargetType } from 'src/engine/core-modules/trigger/types/trigger-target.type';
-import { TRIGGER_TARGET_TYPES } from 'src/engine/core-modules/trigger/utils/find-trigger-target-types-listening-to-record-event.util';
+import { type LegacyTriggerTargetType } from 'src/engine/core-modules/trigger/types/legacy-trigger-target-type.type';
 import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
 
 type ReadinessCheck = {
@@ -29,7 +29,9 @@ export class TriggerRowsReadinessService {
     private readonly upgradeMigrationService: UpgradeMigrationService,
   ) {}
 
-  async areTriggerRowsReady(targetType: TriggerTargetType): Promise<boolean> {
+  async areTriggerRowsReady(
+    targetType: LegacyTriggerTargetType,
+  ): Promise<boolean> {
     const upgradeCommandName =
       TRIGGER_ROWS_RECONCILE_UPGRADE_COMMAND_NAME_BY_TARGET_TYPE[targetType];
 
@@ -58,14 +60,16 @@ export class TriggerRowsReadinessService {
     return isReady;
   }
 
-  async findTargetTypesWithoutReadyTriggerRows(): Promise<TriggerTargetType[]> {
+  async findTargetTypesWithoutReadyTriggerRows(): Promise<
+    LegacyTriggerTargetType[]
+  > {
     const areTriggerRowsReady = await Promise.all(
-      TRIGGER_TARGET_TYPES.map((targetType) =>
+      LEGACY_TRIGGER_TARGET_TYPES.map((targetType) =>
         this.areTriggerRowsReady(targetType),
       ),
     );
 
-    return TRIGGER_TARGET_TYPES.filter(
+    return LEGACY_TRIGGER_TARGET_TYPES.filter(
       (_, index) => !areTriggerRowsReady[index],
     );
   }

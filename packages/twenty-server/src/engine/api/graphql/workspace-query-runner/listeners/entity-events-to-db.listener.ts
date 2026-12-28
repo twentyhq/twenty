@@ -269,12 +269,18 @@ export class EntityEventsToDbListener {
         workspaceEventBatch: batchEvent,
       });
 
-    return TRIGGER_TARGET_TYPES.filter((targetType) => {
-      if (targetTypesReadFromLegacyStores.includes(targetType)) {
-        return targetTypesListeningInLegacyStores.includes(targetType);
-      }
+    const listeningTargetTypes = new Set<TriggerTargetType>([
+      ...targetTypesListeningInTriggerRows.filter(
+        (targetType) =>
+          !targetTypesReadFromLegacyStores.some(
+            (legacyTargetType) => legacyTargetType === targetType,
+          ),
+      ),
+      ...targetTypesListeningInLegacyStores,
+    ]);
 
-      return targetTypesListeningInTriggerRows.includes(targetType);
-    });
+    return TRIGGER_TARGET_TYPES.filter((targetType) =>
+      listeningTargetTypes.has(targetType),
+    );
   }
 }

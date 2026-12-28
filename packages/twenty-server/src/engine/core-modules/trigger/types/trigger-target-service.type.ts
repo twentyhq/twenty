@@ -6,6 +6,7 @@ import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
   type DispatchableDatabaseEventTrigger,
+  type DispatchableOnceTrigger,
   type DispatchableTrigger,
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type TriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
@@ -70,6 +71,14 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
 
   enqueueCronRun: (
     args: TriggerWithApplication<DispatchableCronTrigger<TTarget>> & {
+      workspaceId: string;
+      firedAt: Date;
+    },
+  ) => Promise<void>;
+
+  // The run removes the trigger, which is due on every tick until then
+  enqueueOnceRun?: (
+    args: TriggerWithApplication<DispatchableOnceTrigger<TTarget>> & {
       workspaceId: string;
       firedAt: Date;
     },

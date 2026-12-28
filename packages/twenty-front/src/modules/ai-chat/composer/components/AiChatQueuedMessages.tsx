@@ -3,6 +3,7 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { isAiChatMessageOwn } from '@/ai-chat/messages/utils/isAiChatMessageOwn';
+import { getAiChatAgentTriggerPromptDetails } from '@/ai-chat/messages/utils/getAiChatAgentTriggerPromptDetails';
 import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
 import { isAiChatQueuedMessageRemovable } from '@/ai-chat/composer/utils/isAiChatQueuedMessageRemovable';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -65,7 +66,9 @@ export const AiChatQueuedMessages = () => {
     const queuedMessage = {
       id: message.id,
       text: getInboxPreviewPlainText({
-        markdown: getAiChatMessageText(message),
+        markdown:
+          getAiChatAgentTriggerPromptDetails(message)?.instructions ??
+          getAiChatMessageText(message),
         assistantDisplayName,
       }),
       isRemovable: isAiChatQueuedMessageRemovable({
