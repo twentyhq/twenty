@@ -1,4 +1,10 @@
-import { Kind, parse, type FragmentDefinitionNode } from 'graphql';
+import {
+  Kind,
+  parse,
+  type FieldNode,
+  type FragmentDefinitionNode,
+  type OperationDefinitionNode,
+} from 'graphql';
 
 import { getGraphqlFieldSelections } from 'src/engine/api/graphql/workspace-resolver-builder/utils/get-graphql-field-selections.util';
 
@@ -153,20 +159,39 @@ describe('getGraphqlFieldSelections', () => {
   });
 
   it('collects a fragment spread several times into the same selection once', () => {
-    const doubledChain = Array.from({ length: 22 }, (_, index) =>
-      index === 21
-        ? `fragment Fields${index} on Company { name id }`
-        : `fragment Fields${index} on Company { ...Fields${index + 1} ...Fields${index + 1} }`,
-    ).join('\n');
+    const [operation, ...fragments] = parse(`
+      query { companies { id ...Fields0 ...Fields0 } }
+      fragment Fields0 on Company { ...Fields1 ...Fields1 }
+      fragment Fields1 on Company { ...Fields2 ...Fields2 }
+      fragment Fields2 on Company { name id }
+    `).definitions;
+    const collectedFragmentNames: string[] = [];
+    const fragmentsByName = Object.fromEntries(
+      (fragments as FragmentDefinitionNode[]).map((fragment) => [
+        fragment.name.value,
+        {
+          ...fragment,
+          get selectionSet() {
+            collectedFragmentNames.push(fragment.name.value);
 
-    expect(
-      getNodeSelections({
-        query: `
-          query { companies { edges { node { id ...Fields0 ...Fields0 } } } }
-          ${doubledChain}
-        `,
-      }).map(({ responseKey }) => responseKey),
-    ).toEqual(['id', 'name']);
+            return fragment.selectionSet;
+          },
+        },
+      ]),
+    );
+
+    const selections = getGraphqlFieldSelections({
+      fieldNodes: (operation as OperationDefinitionNode).selectionSet
+        .selections as FieldNode[],
+      fragments: fragmentsByName,
+      variableValues: {},
+    });
+
+    expect(selections.map(({ responseKey }) => responseKey)).toEqual([
+      'id',
+      'name',
+    ]);
+    expect(collectedFragmentNames).toEqual(['Fields0', 'Fields1', 'Fields2']);
   });
 
   it('collects a fragment again under each alias', () => {
