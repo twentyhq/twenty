@@ -319,7 +319,7 @@ msgstr "Um provedor de conexão sem uma URL de recurso só pode ser vinculado qu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A conversation cannot have more than {maxTriggers} triggers"
-msgstr ""
+msgstr "Uma conversa não pode ter mais de {maxTriggers} gatilhos"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -740,7 +740,7 @@ msgstr "Um campo de registro relacionado do escopo de relação só pode ser usa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A repeating trigger that posts into a conversation must expire within 30 days"
-msgstr ""
+msgstr "Um gatilho recorrente que publica em uma conversa deve expirar em até 30 dias"
 
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -767,19 +767,19 @@ msgstr "Já existe um papel com este rótulo."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger cannot start an agent"
-msgstr ""
+msgstr "Um gatilho de rota não pode iniciar um agente"
 
 #. js-lingui-id: h6OCXW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a logic function needs a path"
-msgstr ""
+msgstr "Um gatilho de rota que inicia uma função lógica precisa de um caminho"
 
 #. js-lingui-id: CSI539
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a workflow takes no path"
-msgstr ""
+msgstr "Um gatilho de rota que inicia um workflow não aceita caminho"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -888,7 +888,7 @@ msgstr "Um gatilho deve iniciar exatamente uma função lógica, agente ou workf
 #. js-lingui-id: HqACSr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
-msgstr ""
+msgstr "Um gatilho deve iniciar exatamente uma função lógica, agente, Workflow ou conversa"
 
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
@@ -898,56 +898,56 @@ msgstr "Um gatilho faz referência a um objeto que não existe"
 #. js-lingui-id: o4bvRY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
 msgid "A trigger that fires once needs a date and time"
-msgstr ""
+msgstr "Um gatilho que é acionado uma vez precisa de uma data e hora"
 
 #. js-lingui-id: bexOnE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
 msgid "A trigger that fires once needs an ISO date and time"
-msgstr ""
+msgstr "Um gatilho que é acionado uma vez precisa de uma data e hora ISO"
 
 #. js-lingui-id: fF9TCX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that fires once takes no expiry"
-msgstr ""
+msgstr "Um gatilho que é acionado uma vez não aceita expiração"
 
 #. js-lingui-id: p0437w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation cannot fire more than once an hour"
-msgstr ""
+msgstr "Um gatilho que publica em uma conversa não pode ser acionado mais de uma vez por hora"
 
 #. js-lingui-id: sweQP2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation is invalid"
-msgstr ""
+msgstr "Um gatilho que publica em uma conversa é inválido"
 
 #. js-lingui-id: gsPsqO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
-msgstr ""
+msgstr "Um gatilho que publica em uma conversa deve ser do tipo CRON ou ONCE"
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must be private to a member"
-msgstr ""
+msgstr "Um gatilho que publica em uma conversa deve ser privado para um membro"
 
 #. js-lingui-id: W7t5Hp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must follow a schedule"
-msgstr ""
+msgstr "Um gatilho que publica em uma conversa deve seguir uma programação"
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must state the application it was created through, or null"
-msgstr ""
+msgstr "Um gatilho que publica em uma conversa deve informar o aplicativo por meio do qual foi criado, ou null"
 
 #. js-lingui-id: iFsrJg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
-msgstr ""
+msgstr "Um gatilho que publica em uma conversa precisa de instruções com no máximo {maxLength} caracteres"
 
 #. js-lingui-id: P8nKn1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
@@ -11669,7 +11669,7 @@ msgstr "Apenas um administrador do servidor pode gerir os códigos de recuperaç
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
-msgstr ""
+msgstr "Somente um gatilho que publica em uma conversa pode ser acionado uma vez, expirar ou ser privado"
 
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
@@ -14105,22 +14105,22 @@ msgstr "Caminho de rota já existe."
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
-msgstr ""
+msgstr "O gatilho de rota forwardedRequestHeaders deve ser uma matriz de strings"
 
 #. js-lingui-id: 27XgeR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
-msgstr ""
+msgstr "O gatilho de rota httpMethods deve listar pelo menos um de: {supportedHttpMethods}"
 
 #. js-lingui-id: wq9KyC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger isAuthRequired must be true or false"
-msgstr ""
+msgstr "O gatilho de rota isAuthRequired deve ser true ou false"
 
 #. js-lingui-id: Ka+CKk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "O caminho do gatilho de rota deve ser um padrão de rota que começa com \"/\", como \"/orders/:id\""
 
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14130,17 +14130,17 @@ msgstr "Os acionadores de rota não podem reencaminhar cabeçalhos de credenciai
 #. js-lingui-id: 6MzpgH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers must say whether they require authentication"
-msgstr ""
+msgstr "Os gatilhos de rota devem indicar se exigem autenticação"
 
 #. js-lingui-id: E6WBNx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "Os gatilhos de rota precisam de um caminho que comece com \"/\", como \"/orders/:id\""
 
 #. js-lingui-id: mfCnfO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need at least one supported HTTP method"
-msgstr ""
+msgstr "Os gatilhos de rota precisam de pelo menos um método HTTP compatível"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18499,7 +18499,7 @@ msgstr "O isActive do gatilho deve ser verdadeiro ou falso"
 #. js-lingui-id: kIVKja
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
-msgstr ""
+msgstr "O gatilho deve ter exatamente um dos seguintes: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier ou inboxThreadId"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -20941,7 +20941,7 @@ msgstr "Você não pode alterar seu próprio papel. Por favor, peça a outro adm
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot create this workflow"
-msgstr ""
+msgstr "Você não pode criar este fluxo de trabalho"
 
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
@@ -20951,7 +20951,7 @@ msgstr "Você não pode excluir uma função à qual está atribuído. Peça a o
 #. js-lingui-id: oS1gzN
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot edit this workflow"
-msgstr ""
+msgstr "Você não pode editar este fluxo de trabalho"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20978,7 +20978,7 @@ msgstr "Não pode revogar o acesso ao painel de administração do último admin
 #. js-lingui-id: wwpjaW
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot run this workflow"
-msgstr ""
+msgstr "Você não pode executar este fluxo de trabalho"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts

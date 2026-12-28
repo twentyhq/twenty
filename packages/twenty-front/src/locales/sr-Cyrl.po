@@ -1548,7 +1548,7 @@ msgstr "{runCount, plural, one {# потез} few {# потеза} other {# по
 #. js-lingui-id: vKM1XC
 #: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
 msgid "{schedule} · Until {expirationDay}"
-msgstr ""
+msgstr "{schedule} · До {expirationDay}"
 
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -15505,12 +15505,12 @@ msgstr "Пратите шта се дешава у вашем радном пр�
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 msgid "Follow-ups"
-msgstr ""
+msgstr "Праћења"
 
 #. js-lingui-id: 78Wckr
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 msgid "Follow-ups, {followUpCount} active"
-msgstr ""
+msgstr "Праћења, активно: {followUpCount}"
 
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
@@ -26937,7 +26937,7 @@ msgstr "Уклони филтер"
 #. js-lingui-id: pSfqzq
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
 msgid "Remove follow-up"
-msgstr ""
+msgstr "Уклони праћење"
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx

@@ -319,7 +319,7 @@ msgstr "Un fournisseur de connexion sans URL de ressource ne peut être lié que
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A conversation cannot have more than {maxTriggers} triggers"
-msgstr ""
+msgstr "Une conversation ne peut pas comporter plus de {maxTriggers} déclencheurs"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -740,7 +740,7 @@ msgstr "Un champ d'enregistrement lié de portée de relation ne peut être util
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A repeating trigger that posts into a conversation must expire within 30 days"
-msgstr ""
+msgstr "Un déclencheur récurrent qui publie dans une conversation doit expirer dans un délai de 30 jours"
 
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -767,19 +767,19 @@ msgstr "Un rôle avec ce libellé existe déjà."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger cannot start an agent"
-msgstr ""
+msgstr "Un déclencheur de route ne peut pas démarrer un agent"
 
 #. js-lingui-id: h6OCXW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a logic function needs a path"
-msgstr ""
+msgstr "Un déclencheur de route qui démarre une fonction logique nécessite un chemin"
 
 #. js-lingui-id: CSI539
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a workflow takes no path"
-msgstr ""
+msgstr "Un déclencheur de route qui démarre un workflow ne nécessite aucun chemin"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -888,7 +888,7 @@ msgstr "Un déclencheur doit démarrer exactement une fonction logique, un agent
 #. js-lingui-id: HqACSr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
-msgstr ""
+msgstr "Un déclencheur doit démarrer exactement une fonction logique, un agent, un Workflow ou une conversation"
 
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
@@ -898,56 +898,56 @@ msgstr "Un déclencheur référence un objet qui n'existe pas"
 #. js-lingui-id: o4bvRY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
 msgid "A trigger that fires once needs a date and time"
-msgstr ""
+msgstr "Un déclencheur qui se déclenche une seule fois nécessite une date et une heure"
 
 #. js-lingui-id: bexOnE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
 msgid "A trigger that fires once needs an ISO date and time"
-msgstr ""
+msgstr "Un déclencheur qui se déclenche une seule fois nécessite une date et une heure ISO"
 
 #. js-lingui-id: fF9TCX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that fires once takes no expiry"
-msgstr ""
+msgstr "Un déclencheur qui se déclenche une seule fois ne peut pas avoir d'expiration"
 
 #. js-lingui-id: p0437w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation cannot fire more than once an hour"
-msgstr ""
+msgstr "Un déclencheur qui publie dans une conversation ne peut pas se déclencher plus d'une fois par heure"
 
 #. js-lingui-id: sweQP2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation is invalid"
-msgstr ""
+msgstr "Un déclencheur qui publie dans une conversation n'est pas valide"
 
 #. js-lingui-id: gsPsqO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
-msgstr ""
+msgstr "Un déclencheur qui publie dans une conversation doit être de type CRON ou ONCE"
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must be private to a member"
-msgstr ""
+msgstr "Un déclencheur qui publie dans une conversation doit être privé pour un membre"
 
 #. js-lingui-id: W7t5Hp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must follow a schedule"
-msgstr ""
+msgstr "Un déclencheur qui publie dans une conversation doit suivre une planification"
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must state the application it was created through, or null"
-msgstr ""
+msgstr "Un déclencheur qui publie dans une conversation doit indiquer l'application par laquelle il a été créé, ou null"
 
 #. js-lingui-id: iFsrJg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
-msgstr ""
+msgstr "Un déclencheur qui publie dans une conversation nécessite des instructions d'au plus {maxLength} caractères"
 
 #. js-lingui-id: P8nKn1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
@@ -11669,7 +11669,7 @@ msgstr "Seul un administrateur du serveur peut gérer les codes de récupératio
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
-msgstr ""
+msgstr "Seul un déclencheur qui publie dans une conversation peut se déclencher une fois, expirer ou être privé"
 
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
@@ -14105,22 +14105,22 @@ msgstr "Le chemin de l'itinéraire existe déjà."
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
-msgstr ""
+msgstr "Le champ forwardedRequestHeaders du déclencheur de route doit être un tableau de chaînes de caractères"
 
 #. js-lingui-id: 27XgeR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
-msgstr ""
+msgstr "Le champ httpMethods du déclencheur de route doit répertorier au moins l'un des éléments suivants : {supportedHttpMethods}"
 
 #. js-lingui-id: wq9KyC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger isAuthRequired must be true or false"
-msgstr ""
+msgstr "Le champ isAuthRequired du déclencheur de route doit être vrai ou faux"
 
 #. js-lingui-id: Ka+CKk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "Le chemin du déclencheur de route doit être un modèle de route commençant par \"/\", tel que \"/orders/:id\""
 
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14130,17 +14130,17 @@ msgstr "Les déclencheurs de route ne peuvent pas transférer les en-têtes d'id
 #. js-lingui-id: 6MzpgH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers must say whether they require authentication"
-msgstr ""
+msgstr "Les déclencheurs de route doivent indiquer s'ils nécessitent une authentification"
 
 #. js-lingui-id: E6WBNx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "Les déclencheurs de route nécessitent un chemin commençant par \"/\", tel que \"/orders/:id\""
 
 #. js-lingui-id: mfCnfO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need at least one supported HTTP method"
-msgstr ""
+msgstr "Les déclencheurs de route nécessitent au moins une méthode HTTP prise en charge"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18499,7 +18499,7 @@ msgstr "Le isActive du déclencheur doit être true ou false"
 #. js-lingui-id: kIVKja
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
-msgstr ""
+msgstr "Le déclencheur doit avoir exactement l'un des éléments suivants : logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier ou inboxThreadId"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -20941,7 +20941,7 @@ msgstr "Vous ne pouvez pas changer votre propre rôle. Veuillez demander à un a
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot create this workflow"
-msgstr ""
+msgstr "Vous ne pouvez pas créer ce workflow"
 
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
@@ -20951,7 +20951,7 @@ msgstr "Vous ne pouvez pas supprimer un rôle qui vous est attribué. Demandez �
 #. js-lingui-id: oS1gzN
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot edit this workflow"
-msgstr ""
+msgstr "Vous ne pouvez pas modifier ce workflow"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20978,7 +20978,7 @@ msgstr "Vous ne pouvez pas révoquer l'accès au panneau d'administration du der
 #. js-lingui-id: wwpjaW
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot run this workflow"
-msgstr ""
+msgstr "Vous ne pouvez pas exécuter ce workflow"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts

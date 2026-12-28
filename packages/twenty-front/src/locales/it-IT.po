@@ -1548,7 +1548,7 @@ msgstr "{runCount, plural, one {# turno} other {# turni}}"
 #. js-lingui-id: vKM1XC
 #: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
 msgid "{schedule} · Until {expirationDay}"
-msgstr ""
+msgstr "{schedule} · Fino al {expirationDay}"
 
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -15505,12 +15505,12 @@ msgstr "Segui ciò che accade nella tua area di lavoro: modifiche ai record, log
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 msgid "Follow-ups"
-msgstr ""
+msgstr "Follow-up"
 
 #. js-lingui-id: 78Wckr
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 msgid "Follow-ups, {followUpCount} active"
-msgstr ""
+msgstr "Follow-up, {followUpCount} attivi"
 
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
@@ -26937,7 +26937,7 @@ msgstr "Rimuovi filtro"
 #. js-lingui-id: pSfqzq
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
 msgid "Remove follow-up"
-msgstr ""
+msgstr "Rimuovi follow-up"
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx

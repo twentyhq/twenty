@@ -1548,7 +1548,7 @@ msgstr "{runCount, plural, zero {# أدوار} one {# دور} two {# دوران}
 #. js-lingui-id: vKM1XC
 #: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
 msgid "{schedule} · Until {expirationDay}"
-msgstr ""
+msgstr "{schedule} · حتى {expirationDay}"
 
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -15505,12 +15505,12 @@ msgstr "تابع ما يحدث في مساحة عملك: تغييرات السج
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 msgid "Follow-ups"
-msgstr ""
+msgstr "المتابعات"
 
 #. js-lingui-id: 78Wckr
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 msgid "Follow-ups, {followUpCount} active"
-msgstr ""
+msgstr "المتابعات، {followUpCount} نشطة"
 
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
@@ -26937,7 +26937,7 @@ msgstr "إزالة الفلتر"
 #. js-lingui-id: pSfqzq
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
 msgid "Remove follow-up"
-msgstr ""
+msgstr "إزالة المتابعة"
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx

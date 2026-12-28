@@ -319,7 +319,7 @@ msgstr "ارائه‌دهنده اتصال بدون URL منبع فقط هنگا
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A conversation cannot have more than {maxTriggers} triggers"
-msgstr ""
+msgstr "یک گفتگو نمی‌تواند بیش از {maxTriggers} راه‌انداز داشته باشد"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -740,7 +740,7 @@ msgstr "فیلد رکورد مرتبطِ دامنه رابطه فقط می‌ت�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A repeating trigger that posts into a conversation must expire within 30 days"
-msgstr ""
+msgstr "یک راه‌انداز تکرارشونده که در یک گفتگو ارسال می‌کند، باید ظرف ۳۰ روز منقضی شود"
 
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -767,19 +767,19 @@ msgstr "نقشی با این برچسب از قبل وجود دارد."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger cannot start an agent"
-msgstr ""
+msgstr "یک راه‌انداز مسیر نمی‌تواند یک عامل را شروع کند"
 
 #. js-lingui-id: h6OCXW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a logic function needs a path"
-msgstr ""
+msgstr "یک راه‌انداز مسیر که یک تابع منطقی را شروع می‌کند، به مسیر نیاز دارد"
 
 #. js-lingui-id: CSI539
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a workflow takes no path"
-msgstr ""
+msgstr "یک راه‌انداز مسیر که یک گردش‌کار را شروع می‌کند، مسیری نمی‌پذیرد"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -888,7 +888,7 @@ msgstr "یک محرک باید دقیقاً یک تابع منطقی، عامل 
 #. js-lingui-id: HqACSr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
-msgstr ""
+msgstr "یک راه‌انداز باید دقیقاً یک تابع منطقی، عامل، گردش کار یا گفتگو را آغاز کند"
 
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
@@ -898,56 +898,56 @@ msgstr "یک محرک به شیئی ارجاع می‌دهد که وجود ند�
 #. js-lingui-id: o4bvRY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
 msgid "A trigger that fires once needs a date and time"
-msgstr ""
+msgstr "تریگری که یک‌بار اجرا می‌شود به تاریخ و زمان نیاز دارد"
 
 #. js-lingui-id: bexOnE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
 msgid "A trigger that fires once needs an ISO date and time"
-msgstr ""
+msgstr "تریگری که یک‌بار اجرا می‌شود به تاریخ و زمان ISO نیاز دارد"
 
 #. js-lingui-id: fF9TCX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that fires once takes no expiry"
-msgstr ""
+msgstr "تریگری که یک‌بار اجرا می‌شود نباید انقضا داشته باشد"
 
 #. js-lingui-id: p0437w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation cannot fire more than once an hour"
-msgstr ""
+msgstr "تریگری که در یک گفت‌وگو ارسال می‌کند نمی‌تواند بیش از یک‌بار در ساعت اجرا شود"
 
 #. js-lingui-id: sweQP2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation is invalid"
-msgstr ""
+msgstr "تریگری که در یک گفت‌وگو ارسال می‌کند نامعتبر است"
 
 #. js-lingui-id: gsPsqO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
-msgstr ""
+msgstr "تریگری که در یک گفت‌وگو ارسال می‌کند باید از نوع CRON یا ONCE باشد"
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must be private to a member"
-msgstr ""
+msgstr "تریگری که در یک گفت‌وگو ارسال می‌کند باید برای یک عضو خصوصی باشد"
 
 #. js-lingui-id: W7t5Hp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must follow a schedule"
-msgstr ""
+msgstr "تریگری که در یک گفت‌وگو ارسال می‌کند باید از یک زمان‌بندی پیروی کند"
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must state the application it was created through, or null"
-msgstr ""
+msgstr "تریگری که در یک گفت‌وگو ارسال می‌کند باید برنامه‌ای را که از طریق آن ایجاد شده است، یا null، مشخص کند"
 
 #. js-lingui-id: iFsrJg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
-msgstr ""
+msgstr "تریگری که در یک گفت‌وگو ارسال می‌کند به دستورالعمل‌هایی با حداکثر {maxLength} نویسه نیاز دارد"
 
 #. js-lingui-id: P8nKn1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
@@ -11669,7 +11669,7 @@ msgstr "فقط یک مدیر سرور می تواند کدهای بازیابی 
 #. js-lingui-id: /XTwTq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
-msgstr ""
+msgstr "فقط تریگری که در یک گفت‌وگو ارسال می‌کند می‌تواند یک‌بار اجرا شود، منقضی شود یا خصوصی باشد"
 
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
@@ -14105,22 +14105,22 @@ msgstr "مسیر Route از قبل وجود دارد."
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
-msgstr ""
+msgstr "forwardedRequestHeaders تریگر مسیر باید آرایه‌ای از رشته‌ها باشد"
 
 #. js-lingui-id: 27XgeR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
-msgstr ""
+msgstr "httpMethods تریگر مسیر باید دست‌کم یکی از موارد زیر را فهرست کند: {supportedHttpMethods}"
 
 #. js-lingui-id: wq9KyC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger isAuthRequired must be true or false"
-msgstr ""
+msgstr "isAuthRequired تریگر مسیر باید true یا false باشد"
 
 #. js-lingui-id: Ka+CKk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "مسیر تریگر مسیر باید یک الگوی مسیر باشد که با \"/\" آغاز می‌شود، مانند \"/orders/:id\""
 
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14130,17 +14130,17 @@ msgstr "ماشه های مسیر نمی توانند سرآیندهای اعتب
 #. js-lingui-id: 6MzpgH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers must say whether they require authentication"
-msgstr ""
+msgstr "تریگرهای مسیر باید مشخص کنند که آیا به احراز هویت نیاز دارند"
 
 #. js-lingui-id: E6WBNx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "تریگرهای مسیر به مسیری نیاز دارند که با \"/\" آغاز می‌شود، مانند \"/orders/:id\""
 
 #. js-lingui-id: mfCnfO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need at least one supported HTTP method"
-msgstr ""
+msgstr "تریگرهای مسیر به دست‌کم یک روش HTTP پشتیبانی‌شده نیاز دارند"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18499,7 +18499,7 @@ msgstr "مقدار isActive محرک باید true یا false باشد"
 #. js-lingui-id: kIVKja
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
-msgstr ""
+msgstr "تریگر باید دقیقاً یکی از موارد زیر را داشته باشد: logicFunctionUniversalIdentifier، agentUniversalIdentifier، workflowUniversalIdentifier یا inboxThreadId"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -20941,7 +20941,7 @@ msgstr "نمی‌توانید نقش خودتان را تغییر دهید. لط
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot create this workflow"
-msgstr ""
+msgstr "نمی‌توانید این گردش کار را ایجاد کنید"
 
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
@@ -20951,7 +20951,7 @@ msgstr "نمی‌توانید نقشی را که به آن اختصاص داده
 #. js-lingui-id: oS1gzN
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot edit this workflow"
-msgstr ""
+msgstr "نمی‌توانید این گردش کار را ویرایش کنید"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20978,7 +20978,7 @@ msgstr "نمی‌توانید دسترسی پنل مدیریت را از آخر�
 #. js-lingui-id: wwpjaW
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot run this workflow"
-msgstr ""
+msgstr "نمی‌توانید این گردش کار را اجرا کنید"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts

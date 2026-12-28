@@ -1548,7 +1548,7 @@ msgstr "{runCount, plural, one {# tura} few {# tury} many {# tur} other {# tury}
 #. js-lingui-id: vKM1XC
 #: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
 msgid "{schedule} · Until {expirationDay}"
-msgstr ""
+msgstr "{schedule} · Do {expirationDay}"
 
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -15505,12 +15505,12 @@ msgstr "Śledź, co dzieje się w Twoim obszarze roboczym: zmiany rekordów, log
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 msgid "Follow-ups"
-msgstr ""
+msgstr "Dalsze kroki"
 
 #. js-lingui-id: 78Wckr
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
 msgid "Follow-ups, {followUpCount} active"
-msgstr ""
+msgstr "Dalsze kroki, aktywne: {followUpCount}"
 
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
@@ -26937,7 +26937,7 @@ msgstr "Usuń filtr"
 #. js-lingui-id: pSfqzq
 #: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
 msgid "Remove follow-up"
-msgstr ""
+msgstr "Usuń działanie następcze"
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx
