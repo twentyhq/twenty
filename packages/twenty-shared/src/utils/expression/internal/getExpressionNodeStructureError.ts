@@ -102,14 +102,29 @@ export const getExpressionNodeStructureError = ({
     };
   }
 
+  const isKnownField = ({
+    fieldUniversalIdentifier,
+    relationFieldUniversalIdentifier,
+  }: ExpressionFieldNode): boolean => {
+    if (!isDefined(relationFieldUniversalIdentifier)) {
+      return fieldByUniversalIdentifier.has(fieldUniversalIdentifier);
+    }
+
+    const relationTargetFields =
+      fieldByUniversalIdentifier.get(relationFieldUniversalIdentifier)
+        ?.relationTargetFields ?? [];
+
+    return relationTargetFields.some(
+      ({ universalIdentifier }) =>
+        universalIdentifier === fieldUniversalIdentifier,
+    );
+  };
+
   const invalidRecordFieldNode = recordFieldNodes.find(
     (fieldNode) =>
       fieldNode.isPreviousValue === true ||
       !CONDITIONAL_EVALUATION_VARIABLE_PATH_PATTERN.test(fieldNode.record) ||
-      !fieldByUniversalIdentifier.has(
-        fieldNode.relationFieldUniversalIdentifier ??
-          fieldNode.fieldUniversalIdentifier,
-      ),
+      !isKnownField(fieldNode),
   );
 
   if (isDefined(invalidRecordFieldNode)) {

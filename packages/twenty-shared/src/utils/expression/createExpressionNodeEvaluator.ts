@@ -1,5 +1,6 @@
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { type ExpressionEvaluationResult } from '@/types/ExpressionEvaluationResult';
+import { type ExpressionExtraFunctions } from '@/types/ExpressionExtraFunctions';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { buildExpressionEvaluationContext } from '@/utils/expression/buildExpressionEvaluationContext';
 import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
@@ -23,10 +24,13 @@ export const createExpressionNodeEvaluator = ({
   node,
   fields,
   variableRootNames = [],
+  extraFunctions = {},
 }: {
   node: ExpressionNode;
   fields: ExpressionFieldDescriptor[];
   variableRootNames?: string[];
+  // Functions only this surface may call: no other surface compiles or evaluates them
+  extraFunctions?: ExpressionExtraFunctions;
 }): ExpressionNodeEvaluator => {
   const printField = buildExpressionFieldPrinter({ fields });
   const structureError = getExpressionNodeStructureError({
@@ -48,6 +52,7 @@ export const createExpressionNodeEvaluator = ({
     (path) => !variableRootNameSet.has(path.split('.')[0] ?? ''),
   );
   const fieldByName = new Map(fields.map((field) => [field.name, field]));
+  const extraFunctionByName = new Map(Object.entries(extraFunctions));
 
   return ({ record = {}, previousRecord, now, variables = {} }) => {
     try {
@@ -66,6 +71,7 @@ export const createExpressionNodeEvaluator = ({
               }),
               variables,
               variableRootNames: variableRootNameSet,
+              extraFunctionByName,
               printField,
             },
           }),

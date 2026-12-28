@@ -6,8 +6,7 @@ import { EXPRESSION_SYMBOL_BY_COMPARISON_OPERATOR } from '@/expression/constants
 import { EXPRESSION_SYMBOL_BY_UNARY_OPERATOR } from '@/expression/constants/ExpressionSymbolByUnaryOperator';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
-import { type ExpressionNodeEvaluationRules } from '@/expression/types/ExpressionNodeEvaluationRules';
-import { evaluateExpressionNodeWithRules } from '@/expression/utils/internal/evaluateExpressionNodeWithRules';
+import { type ExpressionExtraFunctions } from '@/types/ExpressionExtraFunctions';
 import { CustomError } from '@/utils/errors/CustomError';
 import { expressionParser } from '@/utils/expression/expressionParser';
 import { isExpressionReservedName } from '@/utils/expression/isExpressionReservedName';
@@ -20,6 +19,7 @@ type NamedExpressionNodeScope = {
   recordContext: Record<string, unknown>;
   variables: Record<string, unknown>;
   variableRootNames: ReadonlySet<string>;
+  extraFunctionByName: ReadonlyMap<string, ExpressionExtraFunctions[string]>;
   printField: (fieldNode: ExpressionFieldNode) => string;
 };
 
@@ -131,7 +131,10 @@ const callFunctionOrThrow = ({
 }: {
   functionName: string;
   functionArguments: unknown[];
-  scope: Pick<NamedExpressionNodeScope, 'recordContext'>;
+  scope: Pick<
+    NamedExpressionNodeScope,
+    'recordContext' | 'extraFunctionByName'
+  >;
 }): unknown => {
   if (isExpressionPrefixFunctionName(functionName)) {
     const prefixOperator = unaryOperators[functionName];
@@ -146,10 +149,19 @@ const callFunctionOrThrow = ({
     return prefixOperator(functionArguments[0]);
   }
 
-  const callee = readRecordPathOrThrow({
-    path: functionName,
-    recordContext: scope.recordContext,
-  });
+  // The language's own function wins on a name a surface also brings
+  const extraFunction = Object.prototype.hasOwnProperty.call(
+    expressionFunctions,
+    functionName,
+  )
+    ? undefined
+    : scope.extraFunctionByName.get(functionName);
+  const callee =
+    extraFunction ??
+    readRecordPathOrThrow({
+      path: functionName,
+      recordContext: scope.recordContext,
+    });
 
   if (!isFunction(callee)) {
     throw new CustomError(
@@ -182,6 +194,64 @@ const applyOperatorOrThrow = ({
   return operator(...operands);
 };
 
+const applyBinaryOrThrow = ({
+  symbol,
+  left,
+  right,
+}: {
+  symbol: string;
+  left: unknown;
+  right: unknown;
+}) =>
+  applyOperatorOrThrow({
+    operators: binaryOperators,
+    symbol,
+    operands: [left, right],
+  });
+
+const readVariableOrThrow = ({
+  path,
+  scope,
+}: {
+  path: string;
+  scope: NamedExpressionNodeScope;
+}): unknown => {
+  const [rootName = '', ...segments] = path.split('.');
+
+  if (scope.variableRootNames.has(rootName)) {
+    return readExpressionVariablePathOrThrow({
+      value: scope.variables[rootName],
+      segments,
+    });
+  }
+
+  return readRecordPathOrThrow({ path, recordContext: scope.recordContext });
+};
+
+const readFieldOrThrow = ({
+  fieldNode,
+  scope,
+}: {
+  fieldNode: ExpressionFieldNode;
+  scope: NamedExpressionNodeScope;
+}): unknown => {
+  const [rootName = '', ...recordSegments] = (fieldNode.record ?? '').split(
+    '.',
+  );
+
+  if (!scope.variableRootNames.has(rootName)) {
+    throw new CustomError(
+      `undefined variable: ${rootName}`,
+      EVALUATION_ERROR_CODE,
+    );
+  }
+
+  return readExpressionVariablePathOrThrow({
+    value: scope.variables[rootName],
+    segments: [...recordSegments, ...scope.printField(fieldNode).split('.')],
+  });
+};
+
 // Evaluates a tree as the text parser evaluates its printed text
 export const evaluateNamedExpressionNode = ({
   node,
@@ -190,65 +260,24 @@ export const evaluateNamedExpressionNode = ({
   node: ExpressionNode;
   scope: NamedExpressionNodeScope;
 }): unknown => {
-  const applyBinary = ({
-    symbol,
-    left,
-    right,
-  }: {
-    symbol: string;
-    left: unknown;
-    right: unknown;
-  }) =>
-    applyOperatorOrThrow({
-      operators: binaryOperators,
-      symbol,
-      operands: [left, right],
-    });
+  const evaluate = (childNode: ExpressionNode) =>
+    evaluateNamedExpressionNode({ node: childNode, scope });
 
-  const rules: ExpressionNodeEvaluationRules = {
-    readVariable: ({ path }) => {
-      const [rootName = '', ...segments] = path.split('.');
-
-      if (scope.variableRootNames.has(rootName)) {
-        return readExpressionVariablePathOrThrow({
-          value: scope.variables[rootName],
-          segments,
-        });
-      }
-
-      return readRecordPathOrThrow({
-        path,
-        recordContext: scope.recordContext,
+  switch (node.type) {
+    case 'LITERAL':
+      return node.value;
+    case 'VARIABLE':
+      return readVariableOrThrow({ path: node.path, scope });
+    case 'FIELD':
+      return readFieldOrThrow({ fieldNode: node, scope });
+    case 'COMPARISON':
+      return applyBinaryOrThrow({
+        symbol: EXPRESSION_SYMBOL_BY_COMPARISON_OPERATOR[node.operator],
+        left: evaluate(node.left),
+        right: evaluate(node.right),
       });
-    },
-    readField: (fieldNode) => {
-      const [rootName = '', ...recordSegments] = (fieldNode.record ?? '').split(
-        '.',
-      );
-
-      if (!scope.variableRootNames.has(rootName)) {
-        throw new CustomError(
-          `undefined variable: ${rootName}`,
-          EVALUATION_ERROR_CODE,
-        );
-      }
-
-      return readExpressionVariablePathOrThrow({
-        value: scope.variables[rootName],
-        segments: [
-          ...recordSegments,
-          ...scope.printField(fieldNode).split('.'),
-        ],
-      });
-    },
-    compare: ({ operator, left, right }) =>
-      applyBinary({
-        symbol: EXPRESSION_SYMBOL_BY_COMPARISON_OPERATOR[operator],
-        left,
-        right,
-      }),
-    combineGroup: ({ logicalOperator, children, evaluate }) => {
-      const [firstChild, ...otherChildren] = children;
+    case 'GROUP': {
+      const [firstChild, ...otherChildren] = node.children;
 
       if (!isDefined(firstChild)) {
         throw new CustomError(
@@ -262,38 +291,52 @@ export const evaluateNamedExpressionNode = ({
         return evaluate(firstChild);
       }
 
-      return logicalOperator === 'AND'
-        ? children.every(evaluate)
-        : children.some(evaluate);
-    },
-    negate: (value) =>
-      applyOperatorOrThrow({
+      return node.logicalOperator === 'AND'
+        ? node.children.every(evaluate)
+        : node.children.some(evaluate);
+    }
+    case 'NOT':
+      return applyOperatorOrThrow({
         operators: unaryOperators,
         symbol: 'not',
-        operands: [value],
-      }),
-    callFunction: ({ functionName, functionArguments }) =>
-      callFunctionOrThrow({ functionName, functionArguments, scope }),
-    extended: {
-      applyArithmetic: ({ operator, left, right }) =>
-        applyBinary({
-          symbol: EXPRESSION_SYMBOL_BY_ARITHMETIC_OPERATOR[operator],
-          left,
-          right,
-        }),
-      concatenate: ({ left, right }) =>
-        applyBinary({ symbol: '||', left, right }),
-      applyUnary: ({ operator, operand }) =>
-        applyOperatorOrThrow({
-          operators: unaryOperators,
-          symbol: EXPRESSION_SYMBOL_BY_UNARY_OPERATOR[operator],
-          operands: [operand],
-        }),
-      isIn: ({ value, list }) =>
-        applyBinary({ symbol: 'in', left: value, right: list }),
-      readMember: readMemberOrThrow,
-    },
-  };
-
-  return evaluateExpressionNodeWithRules({ node, rules });
+        operands: [evaluate(node.child)],
+      });
+    case 'FUNCTION_CALL':
+      return callFunctionOrThrow({
+        functionName: node.functionName,
+        functionArguments: node.arguments.map(evaluate),
+        scope,
+      });
+    case 'ARITHMETIC':
+      return applyBinaryOrThrow({
+        symbol: EXPRESSION_SYMBOL_BY_ARITHMETIC_OPERATOR[node.operator],
+        left: evaluate(node.left),
+        right: evaluate(node.right),
+      });
+    case 'CONCATENATION':
+      return applyBinaryOrThrow({
+        symbol: '||',
+        left: evaluate(node.left),
+        right: evaluate(node.right),
+      });
+    case 'UNARY':
+      return applyOperatorOrThrow({
+        operators: unaryOperators,
+        symbol: EXPRESSION_SYMBOL_BY_UNARY_OPERATOR[node.operator],
+        operands: [evaluate(node.operand)],
+      });
+    case 'IN':
+      return applyBinaryOrThrow({
+        symbol: 'in',
+        left: evaluate(node.value),
+        right: evaluate(node.list),
+      });
+    case 'LIST':
+      return node.items.map(evaluate);
+    case 'MEMBER':
+      return readMemberOrThrow({
+        value: evaluate(node.object),
+        property: node.property,
+      });
+  }
 };

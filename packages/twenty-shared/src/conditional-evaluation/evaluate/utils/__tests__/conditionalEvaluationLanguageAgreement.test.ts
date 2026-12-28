@@ -35,7 +35,7 @@ type LanguageCase = {
   expression: ExpressionEvaluationResult;
 };
 
-const SAME_ANSWER_CASES: LanguageCase[] = [
+const LANGUAGE_CASES: LanguageCase[] = [
   {
     name: 'equal strings',
     node: {
@@ -85,9 +85,6 @@ const SAME_ANSWER_CASES: LanguageCase[] = [
     conditionalEvaluation: true,
     expression: evaluated(true),
   },
-];
-
-const DIFFERENT_ANSWER_CASES: LanguageCase[] = [
   {
     name: 'one date written two ways',
     node: {
@@ -96,7 +93,7 @@ const DIFFERENT_ANSWER_CASES: LanguageCase[] = [
       left: variable('user.joinedAt'),
       right: literal('2024-01-01T00:00:00.000Z'),
     },
-    conditionalEvaluation: false,
+    conditionalEvaluation: true,
     expression: evaluated(true),
   },
   {
@@ -107,31 +104,31 @@ const DIFFERENT_ANSWER_CASES: LanguageCase[] = [
       left: variable('user.missing'),
       right: variable('user.nickname'),
     },
-    conditionalEvaluation: false,
+    conditionalEvaluation: true,
     expression: evaluated(true),
   },
   {
     name: 'a read through a missing property',
     node: { type: 'NOT', child: variable('user.missing.deep') },
-    conditionalEvaluation: false,
+    conditionalEvaluation: true,
     expression: evaluated(true),
   },
   {
     name: 'a variable nobody provided',
     node: { type: 'NOT', child: variable('unknownVariable') },
-    conditionalEvaluation: false,
+    conditionalEvaluation: true,
     expression: evaluated(true),
   },
   {
     name: 'an empty all-of group',
     node: { type: 'GROUP', logicalOperator: 'AND', children: [] },
-    conditionalEvaluation: true,
+    conditionalEvaluation: false,
     expression: { status: 'errored', errorMessage: 'Expression is incomplete' },
   },
   {
     name: 'a group of one value that is not a boolean',
     node: { type: 'GROUP', logicalOperator: 'AND', children: [literal('x')] },
-    conditionalEvaluation: true,
+    conditionalEvaluation: false,
     expression: evaluated('x'),
   },
 ];
@@ -144,12 +141,12 @@ const evaluateWithBothLanguages = (node: ConditionalEvaluationNode) => ({
   expression: createExpressionNodeEvaluator({
     node,
     fields: [],
-    variableRootNames: ['user'],
+    variableRootNames: ['user', 'unknownVariable'],
   })({ now: '2025-01-01T00:00:00.000Z', variables: CONTEXT }),
 });
 
 describe('conditional evaluation against the expression language', () => {
-  it.each(SAME_ANSWER_CASES)(
+  it.each(LANGUAGE_CASES)(
     'should agree on $name',
     ({ node, conditionalEvaluation, expression }) => {
       expect(evaluateWithBothLanguages(node)).toEqual({
@@ -159,13 +156,19 @@ describe('conditional evaluation against the expression language', () => {
     },
   );
 
-  it.each(DIFFERENT_ANSWER_CASES)(
-    'should keep its own answer on $name',
-    ({ node, conditionalEvaluation, expression }) => {
-      expect(evaluateWithBothLanguages(node)).toEqual({
-        conditionalEvaluation,
-        expression,
-      });
-    },
-  );
+  it('should keep the array property functions out of the expression language', () => {
+    const node: ConditionalEvaluationNode = {
+      type: 'FUNCTION_CALL',
+      functionName: 'someEquals',
+      arguments: [variable('user.pets'), literal('name'), literal('Rex')],
+    };
+
+    expect(
+      evaluateConditionalEvaluationNode({
+        node,
+        context: { user: { pets: [{ name: 'Rex' }] } },
+      }),
+    ).toBe(true);
+    expect(evaluateWithBothLanguages(node).expression.status).toBe('errored');
+  });
 });
