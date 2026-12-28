@@ -87,6 +87,7 @@ These represent the current state of the page:
 | `pageType` | `string` | Current page type (e.g. `'RecordIndexPage'`, `'RecordShowPage'`) |
 | `isInSidePanel` | `boolean` | Whether the component is rendered in a side panel |
 | `isInSplitView` | `boolean` | Whether the page is in either pane of a split view. Use this variable in string expressions only, such as `conditionalPinnedExpression: 'not isInSplitView'`. |
+| `panePosition` | `string \| null` | The command's pane in split view (`'first'` or `'second'`), otherwise `null`. The command menu uses the focused pane. Use this variable in string expressions only, such as `conditionalPinnedExpression: 'not isInSplitView or panePosition == "first"'`. |
 | `numberOfSelectedRecords` | `number` | Number of currently selected records |
 | `isSelectAll` | `boolean` | Whether "select all" is active |
 | `selectedRecords` | `array` | The selected record objects |

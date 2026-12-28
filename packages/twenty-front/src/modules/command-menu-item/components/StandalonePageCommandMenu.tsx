@@ -46,6 +46,7 @@ export const StandalonePageCommandMenu = () => {
       pageType: ContextStorePageType.Standalone,
       isInSidePanel: false,
       isInSplitView: false,
+      panePosition: null,
       isDashboardPageLayoutInEditMode: false,
       isLayoutCustomizationModeEnabled,
       favoriteRecordIds: [],

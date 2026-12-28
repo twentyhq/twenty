@@ -92,6 +92,7 @@ const isNewChatPinned = (
       pageType: 'INDEX_PAGE',
       isInSidePanel: false,
       isInSplitView: false,
+      panePosition: null,
       numberOfSelectedRecords: 0,
       isSelectAll: false,
       ...context,
@@ -99,23 +100,31 @@ const isNewChatPinned = (
   );
 
 describe('AI chat inbox command menu items', () => {
-  it('pins New chat on inbox lists until threads are selected', () => {
-    expect(isNewChatPinned({})).toBe(true);
-    expect(isNewChatPinned({ isInSplitView: true })).toBe(true);
+  it.each([
+    { pageType: 'INDEX_PAGE', numberOfSelectedRecords: 0 },
+    { pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 },
+  ])(
+    'pins New chat on $pageType in full page and the first pane only',
+    (page) => {
+      const splitPage = { ...page, isInSplitView: true };
+
+      expect(isNewChatPinned(page)).toBe(true);
+      expect(isNewChatPinned({ ...splitPage, panePosition: 'first' })).toBe(
+        true,
+      );
+      expect(isNewChatPinned({ ...splitPage, panePosition: 'second' })).toBe(
+        false,
+      );
+      expect(isNewChatPinned({ ...page, isInSidePanel: true })).toBe(false);
+    },
+  );
+
+  it('hides New chat when threads are selected on an inbox list', () => {
     expect(isNewChatPinned({ numberOfSelectedRecords: 1 })).toBe(false);
     expect(isNewChatPinned({ isSelectAll: true })).toBe(false);
   });
 
-  it('pins New chat on a thread only when it is open on its own', () => {
-    const thread = { pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 };
-
-    expect(isNewChatPinned(thread)).toBe(true);
-    expect(isNewChatPinned({ ...thread, isInSplitView: true })).toBe(false);
-    expect(isNewChatPinned({ ...thread, isInSidePanel: true })).toBe(false);
-  });
-
-  it('keeps New chat off other objects and side panels', () => {
-    expect(isNewChatPinned({ isInSidePanel: true })).toBe(false);
+  it('keeps New chat off other objects', () => {
     expect(
       isNewChatPinned({ objectMetadataItem: { nameSingular: 'person' } }),
     ).toBe(false);

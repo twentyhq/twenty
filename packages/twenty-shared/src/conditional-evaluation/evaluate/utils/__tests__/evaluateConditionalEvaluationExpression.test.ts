@@ -7,6 +7,7 @@ const buildContext = (
   pageType: ContextStorePageType.Index,
   isInSidePanel: false,
   isInSplitView: false,
+  panePosition: null,
   isDashboardPageLayoutInEditMode: false,
   isLayoutCustomizationModeEnabled: false,
   favoriteRecordIds: [],

@@ -13,10 +13,10 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 
 @RegisteredWorkspaceCommand('2.76.0', 1798465333219)
 @Command({
-  name: 'upgrade:2-76:unpin-new-chat-on-split-inbox-records',
-  description: 'Unpin New chat on Inbox thread records in split view',
+  name: 'upgrade:2-76:pin-new-chat-in-first-pane',
+  description: 'Pin New chat only in the first Inbox pane in split view',
 })
-export class UnpinNewChatOnSplitInboxRecordsCommand extends ProvisionedWorkspaceCommandRunner {
+export class PinNewChatInFirstPaneCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -45,7 +45,7 @@ export class UnpinNewChatOnSplitInboxRecordsCommand extends ProvisionedWorkspace
 
     if (options.dryRun) {
       this.logger.log(
-        `[DRY RUN] Workspace ${workspaceId}: unpin New chat on Inbox thread records in split view`,
+        `[DRY RUN] Workspace ${workspaceId}: pin New chat only in the first Inbox pane in split view`,
       );
 
       return;

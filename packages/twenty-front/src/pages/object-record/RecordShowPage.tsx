@@ -9,12 +9,12 @@ import {
   RecordShowPageContent,
 } from '@/object-record/record-show/components/RecordShowPageContent';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
-import { useIsInSplitView } from '@/pane-page/hooks/useIsInSplitView';
+import { useSplitViewPane } from '@/pane-page/hooks/useSplitViewPane';
 
 export const RecordShowPage = () => {
   const parameters = useParams<RecordShowPageParameters>();
   const workspaceSurface = useWorkspaceSurface();
-  const isInSplitView = useIsInSplitView();
+  const { isInSplitView } = useSplitViewPane();
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const isInSidePanel = workspaceSurface.type === 'side-panel';
