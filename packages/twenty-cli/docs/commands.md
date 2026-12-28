@@ -980,7 +980,7 @@ dependencies automatically.
   `twenty-sdk/define` and `twenty-sdk/front-component` exports.
 - The SDK must also expose the authoring APIs used by the generated files.
   Missing APIs fail with `SDK_SOURCE_UNSUPPORTED`; install a compatible version
-  (2.50.0 or later).
+  (2.76.0 or later).
 - Pull does not need a project TypeScript compiler. Run `twenty app typecheck`
   afterwards to validate generated definitions against the installed SDK.
 
@@ -990,6 +990,7 @@ dependencies automatically.
 | ----------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Supported metadata and translations | App definitions and locale catalogs                                    | Unsupported metadata is reported, not regenerated                                                 |
 | Workflows                           | `defineWorkflow` files in `src/workflows`                              | Unsupported steps or references leave the local file intact                                       |
+| Installed applications              | `defineInstalledApplication` files in `src/installed-applications`     | Workspace custom application only; the standard application and OAuth clients are left out        |
 | Skills and agents                   | `defineSkill` and `defineAgent` files in `src/skills` and `src/agents` | Definitions the server cannot reproduce become coverage gaps                                      |
 | Front component source              | Original TSX, preserving identifiers and supported widget references   | Inventoried local imports, configs and assets are restored; missing source becomes a coverage gap |
 | Logic function source               | Original definitions, handlers and inventoried local imports           | Requires a source inventory from the current CLI; missing or stale sources become coverage gaps   |
