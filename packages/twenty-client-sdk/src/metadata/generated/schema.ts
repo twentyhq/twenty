@@ -3768,12 +3768,13 @@ export interface RatioAggregateConfig {
     __typename: 'RatioAggregateConfig'
 }
 
-export interface RecordAvatarGlyph {
+export interface RecordAvatar {
     backgroundColor?: Scalars['String']
     emoji?: Scalars['String']
     iconColor?: Scalars['String']
     iconName?: Scalars['String']
-    __typename: 'RecordAvatarGlyph'
+    url?: Scalars['String']
+    __typename: 'RecordAvatar'
 }
 
 export interface RecordExport {
@@ -3786,8 +3787,9 @@ export interface RecordExport {
 }
 
 export interface RecordIdentifier {
-    avatarGlyph?: RecordAvatarGlyph
+    avatar?: RecordAvatar
     id: Scalars['UUID']
+    /** @deprecated Use avatar.url instead. */
     imageIdentifier?: Scalars['String']
     labelIdentifier: Scalars['String']
     __typename: 'RecordIdentifier'
@@ -9217,11 +9219,12 @@ export interface RatioAggregateConfigGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface RecordAvatarGlyphGenqlSelection{
+export interface RecordAvatarGenqlSelection{
     backgroundColor?: boolean | number
     emoji?: boolean | number
     iconColor?: boolean | number
     iconName?: boolean | number
+    url?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -9237,8 +9240,9 @@ export interface RecordExportGenqlSelection{
 }
 
 export interface RecordIdentifierGenqlSelection{
-    avatarGlyph?: RecordAvatarGlyphGenqlSelection
+    avatar?: RecordAvatarGenqlSelection
     id?: boolean | number
+    /** @deprecated Use avatar.url instead. */
     imageIdentifier?: boolean | number
     labelIdentifier?: boolean | number
     __typename?: boolean | number
@@ -13273,10 +13277,10 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
-    const RecordAvatarGlyph_possibleTypes: string[] = ['RecordAvatarGlyph']
-    export const isRecordAvatarGlyph = (obj?: { __typename?: any } | null): obj is RecordAvatarGlyph => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isRecordAvatarGlyph"')
-      return RecordAvatarGlyph_possibleTypes.includes(obj.__typename)
+    const RecordAvatar_possibleTypes: string[] = ['RecordAvatar']
+    export const isRecordAvatar = (obj?: { __typename?: any } | null): obj is RecordAvatar => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isRecordAvatar"')
+      return RecordAvatar_possibleTypes.includes(obj.__typename)
     }
     
 

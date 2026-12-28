@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
+import { buildRecordAvatar } from 'src/engine/core-modules/record-crud/utils/build-record-avatar.util';
 import { getRecordAvatarGlyph } from 'src/engine/core-modules/record-crud/utils/get-record-avatar-glyph.util';
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { getRecordImageIdentifier } from 'src/engine/core-modules/record-crud/utils/get-record-image-identifier.util';
@@ -128,7 +129,7 @@ export class NavigationMenuItemRecordIdentifierService {
     }
 
     if (isDefined(identifierResolver)) {
-      return identifierResolver.resolve({
+      const recordIdentifier = await identifierResolver.resolve({
         workspaceId,
         userWorkspaceId:
           authContext?.type === 'user'
@@ -136,6 +137,18 @@ export class NavigationMenuItemRecordIdentifierService {
             : userWorkspaceId,
         record,
       });
+
+      if (!isDefined(recordIdentifier)) {
+        return null;
+      }
+
+      return {
+        ...recordIdentifier,
+        avatar: buildRecordAvatar({
+          url: recordIdentifier.imageIdentifier,
+          avatarGlyph: null,
+        }),
+      };
     }
 
     const labelIdentifier = getRecordDisplayName(
@@ -163,10 +176,13 @@ export class NavigationMenuItemRecordIdentifierService {
       id: record.id,
       labelIdentifier,
       imageIdentifier,
-      avatarGlyph: getRecordAvatarGlyph({
-        record,
-        flatObjectMetadata: objectMetadata,
-        flatFieldMetadataMaps,
+      avatar: buildRecordAvatar({
+        url: imageIdentifier,
+        avatarGlyph: getRecordAvatarGlyph({
+          record,
+          flatObjectMetadata: objectMetadata,
+          flatFieldMetadataMaps,
+        }),
       }),
     };
   }

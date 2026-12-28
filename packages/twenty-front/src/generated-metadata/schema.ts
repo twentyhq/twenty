@@ -7567,12 +7567,13 @@ export type RatioAggregateConfig = {
   optionValue: Scalars['String']['output'];
 };
 
-export type RecordAvatarGlyph = {
-  __typename?: 'RecordAvatarGlyph';
+export type RecordAvatar = {
+  __typename?: 'RecordAvatar';
   backgroundColor?: Maybe<Scalars['String']['output']>;
   emoji?: Maybe<Scalars['String']['output']>;
   iconColor?: Maybe<Scalars['String']['output']>;
   iconName?: Maybe<Scalars['String']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
 };
 
 export type RecordExport = {
@@ -7586,8 +7587,9 @@ export type RecordExport = {
 
 export type RecordIdentifier = {
   __typename?: 'RecordIdentifier';
-  avatarGlyph?: Maybe<RecordAvatarGlyph>;
+  avatar?: Maybe<RecordAvatar>;
   id: Scalars['UUID']['output'];
+  /** @deprecated Use avatar.url instead. */
   imageIdentifier?: Maybe<Scalars['String']['output']>;
   labelIdentifier: Scalars['String']['output'];
 };

@@ -5050,11 +5050,12 @@ type RatioAggregateConfig {
   optionValue: String!
 }
 
-type RecordAvatarGlyph {
+type RecordAvatar {
   backgroundColor: String
   emoji: String
   iconColor: String
   iconName: String
+  url: String
 }
 
 type RecordExport {
@@ -5066,9 +5067,9 @@ type RecordExport {
 }
 
 type RecordIdentifier {
-  avatarGlyph: RecordAvatarGlyph
+  avatar: RecordAvatar
   id: UUID!
-  imageIdentifier: String
+  imageIdentifier: String @deprecated(reason: "Use avatar.url instead.")
   labelIdentifier: String!
 }
 

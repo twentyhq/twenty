@@ -2,7 +2,7 @@ import { useDebounce } from 'use-debounce';
 
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { useObjectRecordSearchRecords } from '@/object-record/hooks/useObjectRecordSearchRecords';
-import { type RecordSummaryAvatarGlyph } from '@/object-record/types/RecordSummaryAvatarGlyph';
+import { type RecordSummaryAvatar } from '@/object-record/types/RecordSummaryAvatar';
 import { useSearchableObjectNameSingulars } from '@/side-panel/hooks/useSearchableObjectNameSingulars';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -14,8 +14,7 @@ export type NavigationMenuItemSearchRecord = {
   isAlreadyInSidebar: boolean;
   objectNameSingular: string;
   label: string;
-  imageUrl?: string | null;
-  avatarGlyph?: RecordSummaryAvatarGlyph | null;
+  avatar?: RecordSummaryAvatar | null;
 };
 
 type UseNavigationMenuItemSearchRecordsParams = {
@@ -70,8 +69,7 @@ export const useNavigationMenuItemSearchRecords = ({
       isAlreadyInSidebar: recordIdsAlreadyAdded.has(record.recordId),
       objectNameSingular: record.objectNameSingular,
       label: record.label,
-      imageUrl: record.imageUrl,
-      avatarGlyph: record.avatarGlyph,
+      avatar: record.avatar,
     }),
   );
 

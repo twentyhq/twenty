@@ -9,8 +9,8 @@ export const NAVIGATION_MENU_ITEM_QUERY_FRAGMENT = gql`
     targetRecordIdentifier {
       id
       labelIdentifier
-      imageIdentifier
-      avatarGlyph {
+      avatar {
+        url
         iconName
         iconColor
         emoji

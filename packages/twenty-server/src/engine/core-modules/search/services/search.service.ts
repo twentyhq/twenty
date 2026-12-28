@@ -26,6 +26,7 @@ import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-run
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
 import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
+import { buildRecordAvatar } from 'src/engine/core-modules/record-crud/utils/build-record-avatar.util';
 import { getRecordAvatarGlyph } from 'src/engine/core-modules/record-crud/utils/get-record-avatar-glyph.util';
 import { OTHER_STANDARD_OBJECT_SEARCH_RANK } from 'src/engine/core-modules/search/constants/standard-objects-search-rank.constant';
 import { type ObjectRecordFilterInput } from 'src/engine/core-modules/search/dtos/object-record-filter-input';
@@ -994,6 +995,13 @@ export class SearchService {
             flatFieldMetadataMaps,
           );
 
+          const imageUrl = await this.getImageIdentifierValue(
+            record,
+            objectMetadataItem,
+            flatFieldMetadataMaps,
+            workspaceId,
+          );
+
           return {
             recordId: record.id,
             objectNameSingular: objectMetadataItem.nameSingular,
@@ -1006,16 +1014,14 @@ export class SearchService {
               objectMetadataItem,
               flatFieldMetadataMaps,
             ),
-            imageUrl: await this.getImageIdentifierValue(
-              record,
-              objectMetadataItem,
-              flatFieldMetadataMaps,
-              workspaceId,
-            ),
-            avatarGlyph: getRecordAvatarGlyph({
-              record,
-              flatObjectMetadata: objectMetadataItem,
-              flatFieldMetadataMaps,
+            imageUrl,
+            avatar: buildRecordAvatar({
+              url: imageUrl,
+              avatarGlyph: getRecordAvatarGlyph({
+                record,
+                flatObjectMetadata: objectMetadataItem,
+                flatFieldMetadataMaps,
+              }),
             }),
             tsRankCD: record.tsRankCD,
             tsRank: record.tsRank,

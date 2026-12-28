@@ -67,8 +67,8 @@ export const useMentionSearch = () => {
           objectLabelPluralByNameSingular[searchRecord.objectNameSingular] ??
           searchRecord.objectLabelSingular,
         label: searchRecord.label,
-        imageUrl: searchRecord.imageUrl ?? '',
-        avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord.avatarGlyph),
+        imageUrl: searchRecord.avatar?.url ?? '',
+        avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord.avatar),
       }));
     },
     [apolloCoreClient, objectsToSearch, objectLabelPluralByNameSingular],

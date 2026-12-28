@@ -3,7 +3,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import { IsNotEmpty, IsNumber, IsString, IsUUID } from 'class-validator';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
-import { RecordAvatarGlyphDTO } from 'src/engine/core-modules/record-crud/dtos/record-avatar-glyph.dto';
+import { RecordAvatarDTO } from 'src/engine/core-modules/record-crud/dtos/record-avatar.dto';
 
 @ObjectType('SearchRecord')
 export class SearchRecordDTO {
@@ -27,11 +27,14 @@ export class SearchRecordDTO {
   @IsNotEmpty()
   label: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String, {
+    nullable: true,
+    deprecationReason: 'Use avatar.url instead.',
+  })
   imageUrl: string;
 
-  @Field(() => RecordAvatarGlyphDTO, { nullable: true })
-  avatarGlyph?: RecordAvatarGlyphDTO | null;
+  @Field(() => RecordAvatarDTO, { nullable: true })
+  avatar?: RecordAvatarDTO | null;
 
   @Field(() => Number)
   @IsNumber()

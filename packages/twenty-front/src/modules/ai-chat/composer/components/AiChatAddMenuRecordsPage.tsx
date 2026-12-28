@@ -77,8 +77,8 @@ export const AiChatAddMenuRecordsPage = ({
                       record.objectNameSingular,
                     ),
                   ),
-                  avatarUrl: record.imageUrl ?? '',
-                  avatarGlyph: getRecordSummaryAvatarGlyph(record.avatarGlyph),
+                  avatarUrl: record.avatar?.url ?? '',
+                  avatarGlyph: getRecordSummaryAvatarGlyph(record.avatar),
                 }}
                 size="sm"
               />
