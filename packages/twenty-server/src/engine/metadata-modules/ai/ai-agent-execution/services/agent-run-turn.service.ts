@@ -149,11 +149,13 @@ export class AgentRunTurnService {
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
 
-  async startTurn(
-    input: AgentRunTurnInput,
+  async startTurn({
+    turnStarter,
+    ...input
+  }: AgentRunTurnInput & {
     // a run answered within its caller's request has its caller at hand, where a queued one finds it registered
-    turnStarter?: AgentRunTurnStarter,
-  ): Promise<StartedAgentRunTurn> {
+    turnStarter?: AgentRunTurnStarter;
+  }): Promise<StartedAgentRunTurn> {
     const { persona } = input;
 
     return persona.type === 'assistant'

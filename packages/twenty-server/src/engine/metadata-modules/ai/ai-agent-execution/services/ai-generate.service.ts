@@ -81,7 +81,6 @@ export class AiGenerateService {
       );
     }
 
-    // only a followed run has an id its caller knows before it ends, so only it can be stopped
     const streamChannelId = isDefined(requestedRunId)
       ? resolveOwnAgentRunStreamChannelIdOrThrow({
           callerApplication,

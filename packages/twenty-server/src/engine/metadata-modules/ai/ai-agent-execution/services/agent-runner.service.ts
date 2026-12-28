@@ -459,10 +459,11 @@ export class AgentRunnerService {
         isBuiltInAssistant: isAssistant,
         abortSignal,
         startTurn: (writer) =>
-          this.agentRunTurnService.startTurn(
-            { ...turnInput, writer },
+          this.agentRunTurnService.startTurn({
+            ...turnInput,
+            writer,
             turnStarter,
-          ),
+          }),
         completeTurn: async (streamed) => {
           if (isDefined(streamed.streamError)) {
             throw streamed.streamError;
