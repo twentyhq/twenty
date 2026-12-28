@@ -214,7 +214,10 @@ const readVariableOrThrow = ({
   scope,
 }: {
   path: string;
-  scope: NamedExpressionNodeScope;
+  scope: Pick<
+    NamedExpressionNodeScope,
+    'variables' | 'variableRootNames' | 'recordContext'
+  >;
 }): unknown => {
   const [rootName = '', ...segments] = path.split('.');
 
@@ -233,7 +236,10 @@ const readFieldOrThrow = ({
   scope,
 }: {
   fieldNode: ExpressionFieldNode;
-  scope: NamedExpressionNodeScope;
+  scope: Pick<
+    NamedExpressionNodeScope,
+    'variables' | 'variableRootNames' | 'printField'
+  >;
 }): unknown => {
   const [rootName = '', ...recordSegments] = (fieldNode.record ?? '').split(
     '.',

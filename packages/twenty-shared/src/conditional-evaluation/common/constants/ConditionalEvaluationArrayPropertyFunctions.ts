@@ -3,17 +3,13 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { createArrayPropertyCheck } from '@/conditional-evaluation/common/utils/createArrayPropertyCheck';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// What conditional evaluation adds to the functions of the expression language
 export const CONDITIONAL_EVALUATION_ARRAY_PROPERTY_FUNCTIONS = {
   every: createArrayPropertyCheck('every', Boolean),
   everyDefined: createArrayPropertyCheck('every', isDefined),
   some: createArrayPropertyCheck('some', Boolean),
   someDefined: createArrayPropertyCheck('some', isDefined),
   someNonEmptyString: createArrayPropertyCheck('some', isNonEmptyString),
-  none: createArrayPropertyCheck(
-    'every',
-    (propertyValue) => !Boolean(propertyValue),
-  ),
+  none: createArrayPropertyCheck('every', (propertyValue) => !propertyValue),
   noneDefined: createArrayPropertyCheck(
     'every',
     (propertyValue) => !isDefined(propertyValue),

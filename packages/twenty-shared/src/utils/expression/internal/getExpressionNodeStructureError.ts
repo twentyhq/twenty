@@ -105,7 +105,10 @@ export const getExpressionNodeStructureError = ({
   const isKnownField = ({
     fieldUniversalIdentifier,
     relationFieldUniversalIdentifier,
-  }: ExpressionFieldNode): boolean => {
+  }: Pick<
+    ExpressionFieldNode,
+    'fieldUniversalIdentifier' | 'relationFieldUniversalIdentifier'
+  >): boolean => {
     if (!isDefined(relationFieldUniversalIdentifier)) {
       return fieldByUniversalIdentifier.has(fieldUniversalIdentifier);
     }
