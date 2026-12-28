@@ -13,6 +13,8 @@ import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build
 import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/build-application-auth-context.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { fromWorkspaceEntityToFlat } from 'src/engine/core-modules/workspace/utils/from-workspace-entity-to-flat.util';
+import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
+import { createIdToUniversalIdentifierMap } from 'src/engine/workspace-cache/utils/create-id-to-universal-identifier-map.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 type ApplicationPrincipalQuestion = {
@@ -28,11 +30,14 @@ const findApplicationOrThrow = async ({
   workspace,
 }: ApplicationPrincipalQuestion) => {
   const findApplicationById = async (id: string) =>
-    fromApplicationEntityToFlatApplication(
-      await getCoreRepository<ApplicationEntity>(
+    fromApplicationEntityToFlatApplication({
+      applicationEntity: await getCoreRepository<ApplicationEntity>(
         ApplicationEntity,
       ).findOneByOrFail({ id }),
-    );
+      roleIdToUniversalIdentifierMap: createIdToUniversalIdentifierMap(
+        await getCoreRepository<RoleEntity>(RoleEntity).find(),
+      ),
+    });
 
   switch (applicationPrincipal.type) {
     case 'application':

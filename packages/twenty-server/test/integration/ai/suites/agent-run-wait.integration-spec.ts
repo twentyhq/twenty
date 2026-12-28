@@ -22,7 +22,7 @@ import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/
 import { type AgentTrigger } from 'twenty-shared/application';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
-import { type ApplicationLookupService } from 'src/engine/core-modules/application/application-lookup/application-lookup.service';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
@@ -276,10 +276,11 @@ describe('agent runs that wait (integration)', () => {
         { id: workspaceId },
       ),
     );
-    const callerApplication =
-      await getAppProviderByClassName<ApplicationLookupService>(
-        'ApplicationLookupService',
-      ).findById({ id: agentApplicationId, workspaceId });
+    const { flatApplicationMaps } =
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).getOrRecompute(workspaceId, ['flatApplicationMaps']);
+    const callerApplication = flatApplicationMaps.byId[agentApplicationId];
 
     assertIsDefinedOrThrow(callerApplication);
 
