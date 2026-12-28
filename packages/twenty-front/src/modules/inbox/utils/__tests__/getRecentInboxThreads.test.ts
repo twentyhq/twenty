@@ -4,7 +4,13 @@ import { getRecentInboxThreads } from '@/inbox/utils/getRecentInboxThreads';
 
 const LAST_ACTIVITY_AT = '2026-11-02T10:00:00.000Z';
 
-const buildThread = (id: string, channelId: string | null) => ({
+const buildThread = ({
+  id,
+  channelId = null,
+}: {
+  id: string;
+  channelId?: string | null;
+}) => ({
   __typename: 'InboxThread',
   id,
   channelId,
@@ -32,9 +38,9 @@ it('hides the channel threads the member does not follow and carries the unread 
   expect(
     getRecentInboxThreads({
       records: [
-        buildThread('unfollowed', 'channel'),
-        buildThread('followed', 'channel'),
-        buildThread('personal', null),
+        buildThread({ id: 'unfollowed', channelId: 'channel' }),
+        buildThread({ id: 'followed', channelId: 'channel' }),
+        buildThread({ id: 'personal' }),
       ],
       threadStatusByThreadId: {
         unfollowed: buildStatus({ scope: 'NONE', isSubscribed: false }),
@@ -52,7 +58,7 @@ it('leaves out deleted threads', () => {
   expect(
     getRecentInboxThreads({
       records: [
-        { ...buildThread('deleted', null), deletedAt: LAST_ACTIVITY_AT },
+        { ...buildThread({ id: 'deleted' }), deletedAt: LAST_ACTIVITY_AT },
       ],
       threadStatusByThreadId: { deleted: buildStatus({}) },
     }),

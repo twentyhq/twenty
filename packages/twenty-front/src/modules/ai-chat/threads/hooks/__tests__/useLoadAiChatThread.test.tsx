@@ -9,7 +9,13 @@ import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selec
 import { type LoadedAiChatThread } from '@/ai-chat/threads/types/LoadedAiChatThread';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
+import {
+  mockedUserData,
+  mockedWorkspaceMemberData,
+} from '~/testing/mock-data/users';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const queryMock = jest.fn();
 const mockApolloCoreClient = { query: queryMock };
@@ -18,12 +24,10 @@ jest.mock('@/object-metadata/hooks/useApolloCoreClient', () => ({
   useApolloCoreClient: () => mockApolloCoreClient,
 }));
 
-const chatObjectMetadataItemAtom = atom<unknown>({
-  id: 'chat-object',
+const chatObjectMetadataItemAtom = atom<EnrichedObjectMetadataItem>({
+  ...getMockObjectMetadataItemOrThrow('person'),
   nameSingular: 'inboxThread',
   namePlural: 'inboxThreads',
-  fields: [{ name: 'title' }, { name: 'lastActivityAt' }],
-  readableFields: [{ name: 'title' }],
 });
 
 jest.mock('@/object-metadata/states/objectMetadataItemFamilySelector', () => ({
@@ -48,10 +52,16 @@ jest.mock('@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions', () => ({
   }),
 }));
 
-const MEMBER_ID = 'member-id';
+const MEMBER_ID = mockedWorkspaceMemberData.id;
 const LOADED_AT = '2026-10-01T10:00:00.000Z';
 
-const buildParticipant = (threadId: string, workspaceMemberId: string) => ({
+const buildParticipant = ({
+  threadId,
+  workspaceMemberId,
+}: {
+  threadId: string;
+  workspaceMemberId: string;
+}) => ({
   __typename: 'InboxThreadParticipant',
   id: `${threadId}-${workspaceMemberId}`,
   threadId,
@@ -73,8 +83,8 @@ const buildThread = (id: string): LoadedAiChatThread => ({
   createdAt: LOADED_AT,
   updatedAt: LOADED_AT,
   participants: [
-    buildParticipant(id, MEMBER_ID),
-    buildParticipant(id, 'other-member-id'),
+    buildParticipant({ threadId: id, workspaceMemberId: MEMBER_ID }),
+    buildParticipant({ threadId: id, workspaceMemberId: 'other-member-id' }),
   ],
 });
 
@@ -96,9 +106,10 @@ const buildStore = () => {
   const store = createStore();
 
   store.set(currentUserWorkspaceState.atom, {
+    ...mockedUserData.currentUserWorkspace,
     permissionFlags: [PermissionFlagType.AI],
-  } as never);
-  store.set(currentWorkspaceMemberState.atom, { id: MEMBER_ID } as never);
+  });
+  store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
 
   return store;
 };

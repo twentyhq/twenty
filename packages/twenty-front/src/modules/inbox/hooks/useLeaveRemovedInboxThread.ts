@@ -39,8 +39,19 @@ export const useLeaveRemovedInboxThread = () => {
 
       store.set(isWorkspaceSetupChatActiveState.atom, false);
 
-      const nextThreadId =
-        recentThreads.find(({ id }) => id !== currentThreadId)?.id ?? null;
+      // The list was rendered before the removal, so it can still hold removed threads
+      let nextThreadId: string | null = null;
+
+      for (const { id } of recentThreads) {
+        if (id !== currentThreadId && (await loadAiChatThread(id)) !== null) {
+          nextThreadId = id;
+          break;
+        }
+      }
+
+      if (getCurrentAiChatPageThreadId(store) !== currentThreadId) {
+        return;
+      }
 
       navigateToAiChatRoute({
         isInbox: !isAiChatPath(window.location.pathname),

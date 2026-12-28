@@ -1,13 +1,11 @@
 import { useCallback } from 'react';
 
 import { useApplyAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyAiChatThreadUpdate';
-import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpdate';
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
 import { getInboxThreadUpdateFromRecordUpdate } from '@/inbox/utils/getInboxThreadUpdateFromRecordUpdate';
 
-// The thread list follows these operations through its query. This keeps the
-// record store current for threads no loaded list holds, like the open one
+// Keeps the record store current for threads no loaded list holds, like the open one
 export const useHandleInboxThreadRecordOperation = () => {
   const { applyAiChatThreadUpdate } = useApplyAiChatThreadUpdate();
 
@@ -21,7 +19,7 @@ export const useHandleInboxThreadRecordOperation = () => {
 
       switch (operation.type) {
         case 'create-one': {
-          applyUpdates([operation.createdRecord as AiChatThreadRecord]);
+          applyUpdates([operation.createdRecord]);
           return;
         }
         case 'update-one':

@@ -29,8 +29,7 @@ export const InboxThreadSyncEffect = () => {
     { threadId: aiChatPageThreadId ?? null },
   );
 
-  // Mounted for the whole session so the member's read state is loaded
-  // whether or not a thread list is on screen
+  // Loads the member's read state even when no thread list is on screen
   const { threads, refreshThreads } = useRecentInboxThreads();
   const { leaveRemovedInboxThread } = useLeaveRemovedInboxThread();
   const { refreshInboxAttention } = useRefreshInboxAttention();

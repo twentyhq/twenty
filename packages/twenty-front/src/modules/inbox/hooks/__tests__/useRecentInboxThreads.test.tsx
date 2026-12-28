@@ -7,8 +7,9 @@ import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selec
 import { type LoadedAiChatThread } from '@/ai-chat/threads/types/LoadedAiChatThread';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
-const MEMBER_ID = 'member-id';
+const MEMBER_ID = mockedWorkspaceMemberData.id;
 const LAST_ACTIVITY_AT = '2026-11-02T10:00:00.000Z';
 
 let mockRecords: LoadedAiChatThread[] = [];
@@ -39,11 +40,15 @@ jest.mock('@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions', () => ({
   }),
 }));
 
-const buildParticipant = (
-  threadId: string,
-  workspaceMemberId: string,
-  lastReadAt: string | null,
-) => ({
+const buildParticipant = ({
+  threadId,
+  workspaceMemberId,
+  lastReadAt,
+}: {
+  threadId: string;
+  workspaceMemberId: string;
+  lastReadAt: string | null;
+}) => ({
   __typename: 'InboxThreadParticipant',
   id: `${threadId}-${workspaceMemberId}`,
   threadId,
@@ -80,7 +85,7 @@ const buildThread = ({
 const renderRecentThreads = () => {
   const store = createStore();
 
-  store.set(currentWorkspaceMemberState.atom, { id: MEMBER_ID } as never);
+  store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
 
   const { result } = renderHook(() => useRecentInboxThreads(), {
     wrapper: ({ children }: { children: ReactNode }) => (
@@ -97,24 +102,34 @@ describe('useRecentInboxThreads', () => {
     mockRecords = [
       buildThread({
         id: 'unread',
-        participants: [buildParticipant('unread', MEMBER_ID, null)],
+        participants: [
+          buildParticipant({
+            threadId: 'unread',
+            workspaceMemberId: MEMBER_ID,
+            lastReadAt: null,
+          }),
+        ],
       }),
       buildThread({
         id: 'followed-channel-thread',
         channelId: 'channel',
         participants: [
-          buildParticipant(
-            'followed-channel-thread',
-            MEMBER_ID,
-            LAST_ACTIVITY_AT,
-          ),
+          buildParticipant({
+            threadId: 'followed-channel-thread',
+            workspaceMemberId: MEMBER_ID,
+            lastReadAt: LAST_ACTIVITY_AT,
+          }),
         ],
       }),
       buildThread({
         id: 'unfollowed-channel-thread',
         channelId: 'channel',
         participants: [
-          buildParticipant('unfollowed-channel-thread', 'other-member', null),
+          buildParticipant({
+            threadId: 'unfollowed-channel-thread',
+            workspaceMemberId: 'other-member',
+            lastReadAt: null,
+          }),
         ],
       }),
     ];

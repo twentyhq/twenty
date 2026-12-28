@@ -25,8 +25,7 @@ import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFla
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
 
-// Runs above the routes, where the object metadata the record hooks require
-// may not be loaded yet, and reads a missing thread as null rather than an error
+// Runs above the routes, where the metadata the record hooks require may be missing
 export const useLoadAiChatThread = () => {
   const store = useStore();
   const apolloCoreClient = useApolloCoreClient();

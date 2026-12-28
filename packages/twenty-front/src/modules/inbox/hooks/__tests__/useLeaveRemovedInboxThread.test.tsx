@@ -62,6 +62,10 @@ describe('useLeaveRemovedInboxThread', () => {
   });
 
   it('moves to the most recent chat when the current one is gone', async () => {
+    loadAiChatThread.mockImplementation(async (threadId: string) =>
+      threadId === REMOVED_CHAT_ID ? null : { id: threadId },
+    );
+
     await leave([
       buildChat(REMOVED_CHAT_ID),
       buildChat(RECENT_CHAT_ID),
@@ -70,6 +74,24 @@ describe('useLeaveRemovedInboxThread', () => {
 
     expect(appNavigator.replace).toHaveBeenCalledWith(
       `/object/inboxThread/${RECENT_CHAT_ID}`,
+      null,
+      { replace: true, state: null },
+    );
+  });
+
+  it('skips a listed chat that was removed along with the current one', async () => {
+    loadAiChatThread.mockImplementation(async (threadId: string) =>
+      threadId === OLDER_CHAT_ID ? { id: OLDER_CHAT_ID } : null,
+    );
+
+    await leave([
+      buildChat(REMOVED_CHAT_ID),
+      buildChat(RECENT_CHAT_ID),
+      buildChat(OLDER_CHAT_ID),
+    ]);
+
+    expect(appNavigator.replace).toHaveBeenCalledWith(
+      `/object/inboxThread/${OLDER_CHAT_ID}`,
       null,
       { replace: true, state: null },
     );

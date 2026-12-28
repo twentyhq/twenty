@@ -1,9 +1,9 @@
-import { isAfter } from 'date-fns';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
+import { getNewerAiChatThreadParticipants } from '@/ai-chat/threads/utils/getNewerAiChatThreadParticipants';
 import { mergeAiChatThreadParticipants } from '@/ai-chat/threads/utils/mergeAiChatThreadParticipants';
 import { type AgentChatThreadParticipantFieldsFragment } from '~/generated-metadata/graphql';
 
@@ -14,14 +14,9 @@ export const useAddAiChatThreadParticipants = () => {
     (participants: AgentChatThreadParticipantFieldsFragment[]) => {
       store.set(aiChatThreadParticipantsState.atom, (currentParticipants) => {
         // A load can replay cached rows, which trail a row changed optimistically
-        const newerParticipants = participants.filter((participant) => {
-          const heldParticipant =
-            currentParticipants.rowsByThreadId[participant.threadId];
-
-          return (
-            !isDefined(heldParticipant?.updatedAt) ||
-            isAfter(participant.updatedAt, heldParticipant.updatedAt)
-          );
+        const newerParticipants = getNewerAiChatThreadParticipants({
+          heldParticipantsByThreadId: currentParticipants.rowsByThreadId,
+          participants,
         });
 
         if (
