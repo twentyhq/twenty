@@ -6,10 +6,12 @@ import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/typ
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { buildWorkflowTriggerSideEffects } from 'src/engine/metadata-modules/metadata-side-effect/handlers/utils/build-workflow-trigger-side-effects.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
-import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigger.exception';
 import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { type UniversalFlatWorkflow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-workflow.type';
-import { type MetadataSideEffectResult } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
+import {
+  type MetadataSideEffectResult,
+  type MetadataSideEffectWarning,
+} from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
 
 const APPLICATION = '11111111-1111-4111-8111-111111111111';
 const WORKFLOW = '22222222-2222-4222-8222-222222222222';
@@ -76,10 +78,7 @@ const buildVersion = ({
   updatedAt: CREATED_AT,
 });
 
-const buildStoredTrigger = ({
-  versionUniversalIdentifier = FIRST_VERSION,
-  pattern = '0 9 * * 1',
-} = {}): FlatTrigger => ({
+const buildStoredTrigger = ({ pattern = '0 9 * * 1' } = {}): FlatTrigger => ({
   id: CRON_IDENTIFIER,
   universalIdentifier: CRON_IDENTIFIER,
   workspaceId: WORKSPACE,
@@ -95,9 +94,7 @@ const buildStoredTrigger = ({
   agentUniversalIdentifier: null,
   workflowId: WORKFLOW,
   workflowUniversalIdentifier: WORKFLOW,
-  targetSettings: {
-    workflowVersionUniversalIdentifier: versionUniversalIdentifier,
-  },
+  targetSettings: null,
   createdAt: CREATED_AT,
   updatedAt: CREATED_AT,
 });
@@ -163,6 +160,12 @@ const buildWithUpdatedVersions = ({
     }),
   });
 
+const UNPUBLISHED_SCHEDULE_WARNING: MetadataSideEffectWarning = {
+  metadataName: 'workflowVersion',
+  universalIdentifier: FIRST_VERSION,
+  message: `Trigger of workflow ${WORKFLOW} is not published as a row (INVALID_CRON_SCHEDULE): The schedule of the trigger is not valid.`,
+};
+
 const triggerOperations = (result: MetadataSideEffectResult) => {
   if (result.status !== 'success') {
     throw new Error('Expected a successful side effect');
@@ -188,9 +191,7 @@ describe('buildWorkflowTriggerSideEffects', () => {
           [CRON_IDENTIFIER]: {
             workflowUniversalIdentifier: WORKFLOW,
             universalSettings: { pattern: '0 9 * * 1' },
-            targetSettings: {
-              workflowVersionUniversalIdentifier: FIRST_VERSION,
-            },
+            targetSettings: null,
           },
         },
         flatEntityToUpdate: {},
@@ -216,7 +217,7 @@ describe('buildWorkflowTriggerSideEffects', () => {
       });
     });
 
-    it('should move the row to the version that replaces the active one', () => {
+    it('should update the row to the trigger of the version that replaces the active one', () => {
       expect(
         triggerOperations(
           buildWithUpdatedVersions({
@@ -243,16 +244,13 @@ describe('buildWorkflowTriggerSideEffects', () => {
         flatEntityToUpdate: {
           [CRON_IDENTIFIER]: {
             universalSettings: { pattern: '0 10 * * 1' },
-            targetSettings: {
-              workflowVersionUniversalIdentifier: SECOND_VERSION,
-            },
           },
         },
         flatEntityToDelete: {},
       });
     });
 
-    it('should refuse a version activated with a trigger that cannot be published', () => {
+    it('should let a version activate with a trigger that cannot be published, without a row and with a warning', () => {
       expect(
         buildWithUpdatedVersions({
           updatedVersions: [buildVersion({ pattern: 'every monday' })],
@@ -263,28 +261,57 @@ describe('buildWorkflowTriggerSideEffects', () => {
             }),
           ],
         }),
-      ).toMatchObject({
-        status: 'fail',
-        type: 'update',
-        metadataName: 'workflowVersion',
-        flatEntityMinimalInformation: { universalIdentifier: FIRST_VERSION },
-        errors: [
+      ).toEqual({ status: 'noop', warnings: [UNPUBLISHED_SCHEDULE_WARNING] });
+    });
+
+    it('should remove the row when the version that replaces the active one cannot be published', () => {
+      const result = buildWithUpdatedVersions({
+        updatedVersions: [
+          buildVersion({ status: WorkflowVersionStatus.ARCHIVED }),
+          buildVersion({
+            universalIdentifier: SECOND_VERSION,
+            pattern: 'every monday',
+          }),
+        ],
+        storedVersions: [
+          buildVersion(),
+          buildVersion({
+            universalIdentifier: SECOND_VERSION,
+            status: WorkflowVersionStatus.DRAFT,
+            pattern: 'every monday',
+          }),
+        ],
+        storedTriggers: [buildStoredTrigger()],
+      });
+
+      expect(triggerOperations(result)).toMatchObject({
+        flatEntityToCreate: {},
+        flatEntityToUpdate: {},
+        flatEntityToDelete: { [CRON_IDENTIFIER]: {} },
+      });
+      expect(result).toMatchObject({
+        warnings: [
           {
-            code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-            message: 'The schedule of the trigger is not valid.',
+            ...UNPUBLISHED_SCHEDULE_WARNING,
+            universalIdentifier: SECOND_VERSION,
           },
         ],
       });
     });
 
-    it('should refuse an active version whose trigger changes to one that cannot be published', () => {
-      expect(
-        buildWithUpdatedVersions({
-          updatedVersions: [buildVersion({ pattern: 'every monday' })],
-          storedVersions: [buildVersion()],
-          storedTriggers: [buildStoredTrigger()],
-        }),
-      ).toMatchObject({ status: 'fail', type: 'update' });
+    it('should remove the row of an active version whose trigger changes to one that cannot be published', () => {
+      const result = buildWithUpdatedVersions({
+        updatedVersions: [buildVersion({ pattern: 'every monday' })],
+        storedVersions: [buildVersion()],
+        storedTriggers: [buildStoredTrigger()],
+      });
+
+      expect(triggerOperations(result)?.flatEntityToDelete).toHaveProperty(
+        CRON_IDENTIFIER,
+      );
+      expect(result).toMatchObject({
+        warnings: [UNPUBLISHED_SCHEDULE_WARNING],
+      });
     });
   });
 
@@ -331,7 +358,7 @@ describe('buildWorkflowTriggerSideEffects', () => {
       ).toEqual({ status: 'noop' });
     });
 
-    it('should refuse a version created active with a trigger that cannot be published', () => {
+    it('should let a version be created active with a trigger that cannot be published, with a warning', () => {
       const version = buildVersion({ pattern: 'every monday' });
 
       expect(
@@ -345,7 +372,7 @@ describe('buildWorkflowTriggerSideEffects', () => {
           },
           relatedFlatEntityMaps: buildRelatedFlatEntityMaps({}),
         }),
-      ).toMatchObject({ status: 'fail', type: 'create' });
+      ).toEqual({ status: 'noop', warnings: [UNPUBLISHED_SCHEDULE_WARNING] });
     });
 
     it('should remove the row of an active version that gets deleted', () => {

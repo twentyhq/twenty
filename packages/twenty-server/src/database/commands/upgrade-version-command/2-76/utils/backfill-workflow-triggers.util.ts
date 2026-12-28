@@ -29,7 +29,6 @@ const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 type ActiveWorkflowVersionRow = {
   workflowVersionId: string;
   workspaceId: string;
-  workflowVersionUniversalIdentifier: string;
   isOwnedByWorkflowApplication: boolean;
   workflowId: string;
   workflowUniversalIdentifier: string;
@@ -50,7 +49,6 @@ type WorkflowTriggerRowToInsert = {
   type: LegacyWorkflowTriggerType;
   settings: TriggerSettings;
   workflowId: string;
-  targetSettings: { workflowVersionUniversalIdentifier: string };
 };
 
 export type WorkflowTriggerBackfillResult = {
@@ -344,10 +342,6 @@ export const backfillWorkflowTriggers = async (
         type,
         settings: derivation.settings,
         workflowId: workflowVersionRow.workflowId,
-        targetSettings: {
-          workflowVersionUniversalIdentifier:
-            workflowVersionRow.workflowVersionUniversalIdentifier,
-        },
       });
     }
 

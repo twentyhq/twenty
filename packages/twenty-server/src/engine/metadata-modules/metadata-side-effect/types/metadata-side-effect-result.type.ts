@@ -11,6 +11,13 @@ export type MetadataSideEffectFailure = {
   status: 'fail';
 } & FailedFlatEntityValidation<AllMetadataName, WorkspaceMigrationActionType>;
 
+// What a handler gave up on without refusing the migration, logged once the migration ran
+export type MetadataSideEffectWarning = {
+  metadataName: AllMetadataName;
+  universalIdentifier: string;
+  message: string;
+};
+
 // Discriminated union of the three handler outcomes: `noop` when there is
 // nothing to do, `success` when it produced companion operations to merge, or
 // `fail` (fail-slow) with a validation failure the engine aggregates instead of
@@ -19,9 +26,11 @@ export type MetadataSideEffectFailure = {
 export type MetadataSideEffectResult =
   | {
       status: 'noop';
+      warnings?: MetadataSideEffectWarning[];
     }
   | {
       status: 'success';
       operations: MetadataSideEffectOperationsByMetadataName;
+      warnings?: MetadataSideEffectWarning[];
     }
   | MetadataSideEffectFailure;

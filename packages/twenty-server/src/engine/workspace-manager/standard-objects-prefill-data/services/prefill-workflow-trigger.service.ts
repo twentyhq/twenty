@@ -62,6 +62,14 @@ export class PrefillWorkflowTriggerService {
         this.logger.error(
           `Trigger of prefilled workflow ${workflowUniversalIdentifier} was not published for workspace ${workspaceId}, workflow version ${sideEffects.flatEntityMinimalInformation.universalIdentifier}: ${sideEffects.errors.map(({ message }) => message).join(', ')}`,
         );
+        continue;
+      }
+
+      for (const { universalIdentifier, message } of sideEffects.warnings ??
+        []) {
+        this.logger.warn(
+          `Workspace ${workspaceId}, workflow version ${universalIdentifier}: ${message}`,
+        );
       }
 
       if (sideEffects.status !== 'success') {
