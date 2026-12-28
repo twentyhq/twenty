@@ -16015,10 +16015,10 @@ msgstr "导出缺少数据，无法完成。"
 msgid "The export query cannot use fragments or directives."
 msgstr "导出查询不能使用片段或指令。"
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "导出查询必须是单个 findMany 查询，例如 { companies { edges { node { name } } } }。"
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr ""
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts

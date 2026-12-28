@@ -22,6 +22,7 @@ import {
   type ConnectionProviderManifest,
   type FieldManifest,
   type InboxChannelManifest,
+  type InstalledApplicationManifest,
   type McpServerManifest,
   type MessagingProviderManifest,
   type NavigationMenuItemManifest,
@@ -60,6 +61,7 @@ export type DefinableEntity =
   | WithTextConditionalAvailability<StandaloneViewFieldManifest>
   | WithTextConditionalAvailability<NavigationMenuItemManifest>
   | InboxChannelManifest
+  | InstalledApplicationManifest
   | RelatedRecordPathManifest
   | PageLayoutConfig
   | PageLayoutTabConfig

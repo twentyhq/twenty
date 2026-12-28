@@ -73,4 +73,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`All views`,
     description: msg`Show views as pills with an All views menu, and edit a view as a draft until it is saved.`,
   },
+  [FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED]: {
+    label: msg`Installed apps as code`,
+    description: msg`Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code.`,
+  },
 };

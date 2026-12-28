@@ -16015,10 +16015,10 @@ msgstr "Data ekspor tidak lengkap dan tidak dapat diselesaikan."
 msgid "The export query cannot use fragments or directives."
 msgstr "Kueri ekspor tidak dapat menggunakan fragmen atau direktif."
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "Kueri ekspor harus berupa satu kueri findMany, seperti { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr ""
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
