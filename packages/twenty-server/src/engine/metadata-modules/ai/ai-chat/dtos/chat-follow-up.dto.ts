@@ -2,8 +2,8 @@ import { Field, ObjectType } from '@nestjs/graphql';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 
-@ObjectType('ChatSubscription')
-export class ConversationSubscriptionDTO {
+@ObjectType('ChatFollowUp')
+export class ChatFollowUpDTO {
   @Field(() => UUIDScalarType)
   id: string;
 

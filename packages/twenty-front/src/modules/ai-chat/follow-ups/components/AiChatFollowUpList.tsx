@@ -11,7 +11,7 @@ import { type GetChatMessagesQuery } from '~/generated-metadata/graphql';
 
 type AiChatFollowUpListProps = {
   threadId: string;
-  followUps: GetChatMessagesQuery['chatSubscriptions'];
+  followUps: GetChatMessagesQuery['chatFollowUps'];
 };
 
 export const AiChatFollowUpList = ({

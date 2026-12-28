@@ -6,7 +6,7 @@ import { TimeFormat } from '@/localization/constants/TimeFormat';
 import { useDateTimeFormat } from '@/localization/hooks/useDateTimeFormat';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { type ChatSubscription } from '~/generated-metadata/graphql';
+import { type ChatFollowUp } from '~/generated-metadata/graphql';
 import { describeCronExpression } from '~/utils/cron-to-human/describeCronExpression';
 
 export const useGetAiChatFollowUpSchedule = () => {
@@ -32,7 +32,7 @@ export const useGetAiChatFollowUpSchedule = () => {
     runsOnceAt,
     cronPattern,
     expiresAt,
-  }: Pick<ChatSubscription, 'runsOnceAt' | 'cronPattern' | 'expiresAt'>) => {
+  }: Pick<ChatFollowUp, 'runsOnceAt' | 'cronPattern' | 'expiresAt'>) => {
     if (isDefined(runsOnceAt)) {
       return formatAiChatThreadDateTime(new Date(runsOnceAt));
     }

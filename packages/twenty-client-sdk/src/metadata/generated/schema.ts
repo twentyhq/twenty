@@ -1350,6 +1350,15 @@ export interface ChatConfiguration {
     __typename: 'ChatConfiguration'
 }
 
+export interface ChatFollowUp {
+    cronPattern?: Scalars['String']
+    expiresAt?: Scalars['DateTime']
+    id: Scalars['UUID']
+    instructions: Scalars['String']
+    runsOnceAt?: Scalars['DateTime']
+    __typename: 'ChatFollowUp'
+}
+
 export interface ChatStreamCatchupChunks {
     chunks: Scalars['JSON'][]
     error?: ChatStreamError
@@ -1361,15 +1370,6 @@ export interface ChatStreamError {
     code: Scalars['String']
     message: Scalars['String']
     __typename: 'ChatStreamError'
-}
-
-export interface ChatSubscription {
-    cronPattern?: Scalars['String']
-    expiresAt?: Scalars['DateTime']
-    id: Scalars['UUID']
-    instructions: Scalars['String']
-    runsOnceAt?: Scalars['DateTime']
-    __typename: 'ChatSubscription'
 }
 
 export interface ChatThreadsConfiguration {
@@ -2815,7 +2815,7 @@ export interface Mutation {
     deleteApplicationRegistration: Scalars['Boolean']
     deleteApplicationRegistrationBillingPrice: ApplicationRegistration
     deleteApprovedAccessDomain: Scalars['Boolean']
-    deleteChatSubscription: Scalars['Boolean']
+    deleteChatFollowUp: Scalars['Boolean']
     deleteCommandMenuItem: CommandMenuItem
     deleteConnectedAccount: ConnectedAccountPublicDTO
     deleteCurrentWorkspace: Workspace
@@ -3616,9 +3616,9 @@ export interface Query {
     calendarChannels: PublicCalendarChannel[]
     callRecordingIdForCalendarEvent?: Scalars['UUID']
     callRecordingIdForCall?: Scalars['UUID']
+    chatFollowUps: ChatFollowUp[]
     chatMessages: AgentMessage[]
     chatStreamCatchupChunks: ChatStreamCatchupChunks
-    chatSubscriptions: ChatSubscription[]
     chatThread: AgentChatThread
     checkUserExists: CheckUserExist
     checkWorkspaceInviteHashIsValid: WorkspaceInviteHashValid
@@ -6453,6 +6453,16 @@ export interface ChatConfigurationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ChatFollowUpGenqlSelection{
+    cronPattern?: boolean | number
+    expiresAt?: boolean | number
+    id?: boolean | number
+    instructions?: boolean | number
+    runsOnceAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ChatStreamCatchupChunksGenqlSelection{
     chunks?: boolean | number
     error?: ChatStreamErrorGenqlSelection
@@ -6464,16 +6474,6 @@ export interface ChatStreamCatchupChunksGenqlSelection{
 export interface ChatStreamErrorGenqlSelection{
     code?: boolean | number
     message?: boolean | number
-    __typename?: boolean | number
-    __scalar?: boolean | number
-}
-
-export interface ChatSubscriptionGenqlSelection{
-    cronPattern?: boolean | number
-    expiresAt?: boolean | number
-    id?: boolean | number
-    instructions?: boolean | number
-    runsOnceAt?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8194,7 +8194,7 @@ export interface MutationGenqlSelection{
     deleteApplicationRegistration?: { __args: {id: Scalars['String']} }
     deleteApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: DeleteApplicationRegistrationBillingPriceInput} })
     deleteApprovedAccessDomain?: { __args: {input: DeleteApprovedAccessDomainInput} }
-    deleteChatSubscription?: { __args: {id: Scalars['UUID'], threadId: Scalars['UUID']} }
+    deleteChatFollowUp?: { __args: {id: Scalars['UUID'], threadId: Scalars['UUID']} }
     deleteCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteConnectedAccount?: (ConnectedAccountPublicDTOGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteCurrentWorkspace?: WorkspaceGenqlSelection
@@ -9042,9 +9042,9 @@ export interface QueryGenqlSelection{
     calendarChannels?: PublicCalendarChannelGenqlSelection
     callRecordingIdForCalendarEvent?: { __args: {calendarEventId: Scalars['UUID']} }
     callRecordingIdForCall?: { __args: {callId: Scalars['UUID']} }
+    chatFollowUps?: (ChatFollowUpGenqlSelection & { __args: {threadId: Scalars['UUID']} })
     chatMessages?: (AgentMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatStreamCatchupChunks?: (ChatStreamCatchupChunksGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
-    chatSubscriptions?: (ChatSubscriptionGenqlSelection & { __args: {threadId: Scalars['UUID']} })
     chatThread?: (AgentChatThreadGenqlSelection & { __args: {id: Scalars['UUID']} })
     checkUserExists?: (CheckUserExistGenqlSelection & { __args: {captchaToken?: (Scalars['String'] | null), email: Scalars['String']} })
     checkWorkspaceInviteHashIsValid?: (WorkspaceInviteHashValidGenqlSelection & { __args: {inviteHash: Scalars['String']} })
@@ -11846,6 +11846,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ChatFollowUp_possibleTypes: string[] = ['ChatFollowUp']
+    export const isChatFollowUp = (obj?: { __typename?: any } | null): obj is ChatFollowUp => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isChatFollowUp"')
+      return ChatFollowUp_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ChatStreamCatchupChunks_possibleTypes: string[] = ['ChatStreamCatchupChunks']
     export const isChatStreamCatchupChunks = (obj?: { __typename?: any } | null): obj is ChatStreamCatchupChunks => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isChatStreamCatchupChunks"')
@@ -11858,14 +11866,6 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isChatStreamError = (obj?: { __typename?: any } | null): obj is ChatStreamError => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isChatStreamError"')
       return ChatStreamError_possibleTypes.includes(obj.__typename)
-    }
-    
-
-
-    const ChatSubscription_possibleTypes: string[] = ['ChatSubscription']
-    export const isChatSubscription = (obj?: { __typename?: any } | null): obj is ChatSubscription => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isChatSubscription"')
-      return ChatSubscription_possibleTypes.includes(obj.__typename)
     }
     
 

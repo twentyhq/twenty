@@ -1,10 +1,12 @@
-import { type ConversationSubscriptionDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/conversation-subscription.dto';
+import { isDefined } from 'twenty-shared/utils';
+
+import { type ChatFollowUpDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/chat-follow-up.dto';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 
-export const fromFlatTriggerToConversationSubscriptionDto = (
+export const fromFlatTriggerToChatFollowUpDto = (
   flatTrigger: FlatTrigger,
-): ConversationSubscriptionDTO => ({
+): ChatFollowUpDTO => ({
   id: flatTrigger.id,
   instructions: flatTrigger.targetSettings?.instructions ?? '',
   runsOnceAt: isFlatTriggerOfType(flatTrigger, 'ONCE')
@@ -13,5 +15,7 @@ export const fromFlatTriggerToConversationSubscriptionDto = (
   cronPattern: isFlatTriggerOfType(flatTrigger, 'CRON')
     ? flatTrigger.universalSettings.pattern
     : null,
-  expiresAt: flatTrigger.expiresAt ? new Date(flatTrigger.expiresAt) : null,
+  expiresAt: isDefined(flatTrigger.expiresAt)
+    ? new Date(flatTrigger.expiresAt)
+    : null,
 });
