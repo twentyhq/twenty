@@ -28,6 +28,7 @@ import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/uti
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
+import { isFormulaSwitchedToComputedOnRead } from '@/settings/data-model/fields/forms/formula/utils/isFormulaSwitchedToComputedOnRead';
 import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
 import { usePageLayoutWidgetsReadingField } from '@/page-layout/hooks/usePageLayoutWidgetsReadingField';
 import { getFieldRemovalPageLayoutWidgetsWarning } from '@/page-layout/utils/getFieldRemovalPageLayoutWidgetsWarning';
@@ -55,7 +56,6 @@ import {
   isDefined,
   isEmptyObject,
   isMorphRelationHead,
-  isQueryTimeFormulaFieldMetadata,
   getFieldMetadataFormulaEvaluation,
   printFieldMetadataFormula,
 } from 'twenty-shared/utils';
@@ -291,12 +291,10 @@ export const SettingsObjectFieldEdit = () => {
   const handleSave = async (
     formValues: SettingsDataModelFieldEditFormValues,
   ) => {
-    const isSwitchedToComputedOnRead =
-      isQueryTimeFormulaFieldMetadata(
-        formatFieldMetadataItemInput(formValues),
-      ) && !isQueryTimeFormulaFieldMetadata(fieldMetadataItem);
-
-    if (isSwitchedToComputedOnRead && isDefined(validationRulesWarning)) {
+    if (
+      isDefined(validationRulesWarning) &&
+      isFormulaSwitchedToComputedOnRead({ fieldMetadataItem, formValues })
+    ) {
       openDialog(computeOnReadModalId);
 
       return;
