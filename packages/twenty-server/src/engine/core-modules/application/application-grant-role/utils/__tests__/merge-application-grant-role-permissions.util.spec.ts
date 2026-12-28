@@ -119,13 +119,13 @@ describe('mergeApplicationGrantRolePermissions', () => {
     expect(canRead(merged, OWN_INVOICE)).toBe(true);
   });
 
-  it('keeps an object the admin set explicitly when the app drops the role-wide switch', () => {
+  it('removes every object the app reached through a role-wide switch it drops', () => {
     const merged = merge({
       previousRequestedPermissions: {
         recordsPermissions: { canReadAllRecords: true },
       },
       requestedPermissions: {
-        recordsPermissions: { canReadAllRecords: false },
+        recordsPermissions: { objects: readObjects(COMPANY) },
       },
       grantPermissions: {
         recordsPermissions: {
@@ -136,8 +136,48 @@ describe('mergeApplicationGrantRolePermissions', () => {
     });
 
     expect(canRead(merged)).toBe(false);
-    expect(canRead(merged, COMPANY)).toBe(false);
-    expect(canRead(merged, CUSTOM_PET)).toBe(true);
+    expect(canRead(merged, COMPANY)).toBe(true);
+    expect(canRead(merged, CUSTOM_PET)).toBe(false);
+  });
+
+  it('removes the edit access the admin added on an object the app stops reading', () => {
+    const merged = merge({
+      previousRequestedPermissions: {
+        recordsPermissions: { objects: readObjects(COMPANY) },
+      },
+      requestedPermissions: {},
+      grantPermissions: {
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: COMPANY,
+              canReadAllRecords: true,
+              canUpdateAllRecords: true,
+            },
+          ],
+        },
+      },
+    });
+
+    expect(merged.recordsPermissions?.objects).toEqual([]);
+  });
+
+  it('removes the role-wide edit access the admin added when the app stops reading all objects', () => {
+    const merged = merge({
+      previousRequestedPermissions: {
+        recordsPermissions: { canReadAllRecords: true },
+      },
+      requestedPermissions: {},
+      grantPermissions: {
+        recordsPermissions: {
+          canReadAllRecords: true,
+          canUpdateAllRecords: true,
+        },
+      },
+    });
+
+    expect(canRead(merged)).toBe(false);
+    expect(canUpdateAll(merged)).toBe(false);
   });
 
   it('keeps a value the app still requests even if the admin also added it', () => {
