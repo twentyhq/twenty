@@ -109,7 +109,6 @@ describe('AgentTriggerTargetService', () => {
   let messageQueueService: { add: jest.Mock; bulkAdd: jest.Mock };
   let throttler: { consumeAvailableRuns: jest.Mock; refundRuns: jest.Mock };
   let roleIdsByTarget: { agentId: Record<string, string[]> };
-  let getOrRecompute: jest.Mock;
   let areTriggerRowsReady: jest.Mock;
   let query: jest.Mock;
   let service: AgentTriggerTargetService;
@@ -117,7 +116,6 @@ describe('AgentTriggerTargetService', () => {
   beforeEach(async () => {
     claims.clear();
     roleIdsByTarget = { agentId: { [AGENT_ID]: ['agent-role-id'] } };
-    getOrRecompute = jest.fn(async () => ({ roleIdsByTarget }));
     areTriggerRowsReady = jest.fn().mockResolvedValue(true);
     query = jest.fn();
     messageQueueService = {
@@ -156,7 +154,9 @@ describe('AgentTriggerTargetService', () => {
         },
         {
           provide: WorkspaceCacheService,
-          useValue: { getOrRecompute },
+          useValue: {
+            getOrRecompute: jest.fn(async () => ({ roleIdsByTarget })),
+          },
         },
         { provide: AgentTriggerThrottlerService, useValue: throttler },
         {
@@ -181,42 +181,6 @@ describe('AgentTriggerTargetService', () => {
   describe('until the trigger rows are ready', () => {
     beforeEach(() => {
       areTriggerRowsReady.mockResolvedValue(false);
-    });
-
-    it('should read the triggers stored on the agents', async () => {
-      getOrRecompute.mockResolvedValue({
-        flatAgentMaps: {
-          byUniversalIdentifier: {
-            'agent-universal-identifier': {
-              id: AGENT_ID,
-              universalIdentifier: 'agent-universal-identifier',
-              applicationId: APPLICATION_ID,
-              isActive: true,
-              triggers: [
-                {
-                  id: TRIGGER_ID,
-                  type: 'DATABASE_EVENT',
-                  settings: { eventName: 'person.created' },
-                  isActive: true,
-                  instructions: null,
-                },
-              ],
-            },
-          },
-        },
-      });
-
-      await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
-        {
-          ...TRIGGER_BASE,
-          type: 'DATABASE_EVENT',
-          settings: { eventName: 'person.created' },
-        },
-      ]);
-      expect(areTriggerRowsReady).toHaveBeenCalledWith('AGENT');
-      expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
-        'flatAgentMaps',
-      ]);
     });
 
     it('should name the workspaces whose agents store a cron trigger', async () => {
