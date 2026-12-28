@@ -23,6 +23,7 @@ import {
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
+import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
 
 @Injectable()
 export class ViewAccessService {
@@ -84,25 +85,12 @@ export class ViewAccessService {
     isPrivate: boolean;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<boolean> {
-    // Only a user can own a private view; API keys and applications cannot
-    if (
-      isPrivate &&
-      !isDefined(getUserWorkspaceIdFromAuthContext(authContext))
-    ) {
-      this.throwCreatePermissionDenied();
-    }
-
-    const createPermissionCheck = {
-      authContext,
-      permissionFlag: ItemPermissionFlag.VIEW_CREATE,
-    };
     const hasPermission = isPrivate
-      ? await this.settingPermissionsService.isPermissionFlagWithinLimits(
-          createPermissionCheck,
-        )
-      : await this.settingPermissionsService.hasPermissionFlag(
-          createPermissionCheck,
-        );
+      ? await this.canOwnPrivateView(authContext)
+      : await this.settingPermissionsService.hasPermissionFlag({
+          authContext,
+          permissionFlag: ItemPermissionFlag.VIEW_CREATE,
+        });
 
     if (!hasPermission) {
       this.throwCreatePermissionDenied();
@@ -203,13 +191,26 @@ export class ViewAccessService {
     });
   }
 
+  // Only a user can own a private view; API keys and applications cannot
+  private async canOwnPrivateView(
+    authContext: WorkspaceAuthContext | undefined,
+  ): Promise<boolean> {
+    return (
+      isDefined(getUserWorkspaceIdFromAuthContext(authContext)) &&
+      (await this.settingPermissionsService.isPermissionFlagWithinLimits({
+        authContext,
+        permissionFlag: ItemPermissionFlag.VIEW_CREATE,
+      }))
+    );
+  }
+
   private async assertCanModifyViewOrThrow({
     view,
     authContext,
     permissionFlag,
     nextIsPrivate,
   }: {
-    view: ViewDTO;
+    view: VisibilityCandidate;
     authContext: WorkspaceAuthContext;
     permissionFlag: ViewPermissionFlag;
     nextIsPrivate?: boolean;
