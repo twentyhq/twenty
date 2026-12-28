@@ -55,6 +55,7 @@ import {
   isDefined,
   isEmptyObject,
   isMorphRelationHead,
+  isQueryTimeFormulaFieldMetadata,
   getFieldMetadataFormulaEvaluation,
   printFieldMetadataFormula,
 } from 'twenty-shared/utils';
@@ -72,6 +73,7 @@ import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/for
 
 const DELETE_FIELD_MODAL_ID = 'delete-field-confirmation-modal';
 const DEACTIVATE_FIELD_MODAL_ID = 'deactivate-field-confirmation-modal';
+const COMPUTE_ON_READ_MODAL_ID = 'compute-field-on-read-confirmation-modal';
 const StyledDangerButtons = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
@@ -137,6 +139,7 @@ export const SettingsObjectFieldEdit = () => {
   );
 
   const deactivateFieldModalId = `${DEACTIVATE_FIELD_MODAL_ID}-${workspaceSurface.type}`;
+  const computeOnReadModalId = `${COMPUTE_ON_READ_MODAL_ID}-${workspaceSurface.type}`;
 
   const {
     validationRulesReadingField,
@@ -286,6 +289,23 @@ export const SettingsObjectFieldEdit = () => {
   );
 
   const handleSave = async (
+    formValues: SettingsDataModelFieldEditFormValues,
+  ) => {
+    const isSwitchedToComputedOnRead =
+      isQueryTimeFormulaFieldMetadata(
+        formatFieldMetadataItemInput(formValues),
+      ) && !isQueryTimeFormulaFieldMetadata(fieldMetadataItem);
+
+    if (isSwitchedToComputedOnRead && isDefined(validationRulesWarning)) {
+      openDialog(computeOnReadModalId);
+
+      return;
+    }
+
+    await confirmSave(formValues);
+  };
+
+  const confirmSave = async (
     formValues: SettingsDataModelFieldEditFormValues,
   ) => {
     if (isFieldPropertiesReadonly) {
@@ -463,7 +483,11 @@ export const SettingsObjectFieldEdit = () => {
           actionButton={
             <SaveAndCancelButtons
               isLoading={isSubmitting}
-              isSaveDisabled={!canSave || isFieldPropertiesReadonly}
+              isSaveDisabled={
+                !canSave ||
+                isFieldPropertiesReadonly ||
+                isLoadingValidationRules
+              }
               isCancelDisabled={isSubmitting || readonly}
               onCancel={handleCancel}
               onSave={formConfig.handleSubmit(handleSave)}
@@ -635,6 +659,14 @@ export const SettingsObjectFieldEdit = () => {
         confirmButtonText={t`Deactivate`}
         onConfirmClick={confirmDeactivate}
         onClose={() => closeDialog(deactivateFieldModalId)}
+      />
+      <ConfirmationDialog
+        dialogId={computeOnReadModalId}
+        title={t`Compute ${fieldLabel} on read?`}
+        subtitle={validationRulesWarning}
+        confirmButtonText={t`Compute on read`}
+        onConfirmClick={formConfig.handleSubmit(confirmSave)}
+        onClose={() => closeDialog(computeOnReadModalId)}
       />
       {isCustomField && (
         <ConfirmationDialog
