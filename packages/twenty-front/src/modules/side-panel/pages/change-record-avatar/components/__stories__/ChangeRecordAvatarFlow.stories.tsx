@@ -5,8 +5,11 @@ import { CommandRunner } from '@/command-menu-item/engine-command/components/Com
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
+import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
+import { contextStoreNumberOfSelectedRecordsComponentState } from '@/context-store/states/contextStoreNumberOfSelectedRecordsComponentState';
+import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
-import { targetRecordInContextStore } from '@/context-store/utils/targetRecordInContextStore';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
@@ -21,7 +24,7 @@ import { useStore } from 'jotai';
 import { graphql, http, HttpResponse } from 'msw';
 import { useContext, useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { SidePanelPages } from 'twenty-shared/types';
+import { ContextStorePageType, SidePanelPages } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   CommandMenuItemAvailabilityType,
@@ -39,6 +42,9 @@ import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMet
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const COMMAND_MENU_INSTANCE_ID = 'change-record-avatar-story-menu';
+const MAIN_CONTEXT_STORE_INSTANCE_KEY = {
+  instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+};
 const PERSON_AVATAR_FIELD_METADATA_ID = '20202020-6e1b-4c0d-9a51-3f7d2c8b9e10';
 
 const personObjectMetadataItem = getMockObjectMetadataItemOrThrow('person');
@@ -164,12 +170,30 @@ const ChangeRecordAvatarFlowSetupEffect = ({
       ...personRecord,
       mark: EMPTY_PERSON_AVATAR,
     });
-    targetRecordInContextStore({
-      store,
-      contextStoreInstanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
-      objectMetadataItemId: personObjectMetadataItem.id,
-      recordId: personRecord.id,
-    });
+    store.set(
+      contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily(
+        MAIN_CONTEXT_STORE_INSTANCE_KEY,
+      ),
+      personObjectMetadataItem.id,
+    );
+    store.set(
+      contextStoreCurrentPageTypeComponentState.atomFamily(
+        MAIN_CONTEXT_STORE_INSTANCE_KEY,
+      ),
+      ContextStorePageType.Record,
+    );
+    store.set(
+      contextStoreTargetedRecordsRuleComponentState.atomFamily(
+        MAIN_CONTEXT_STORE_INSTANCE_KEY,
+      ),
+      { mode: 'selection', selectedRecordIds: [personRecord.id] },
+    );
+    store.set(
+      contextStoreNumberOfSelectedRecordsComponentState.atomFamily(
+        MAIN_CONTEXT_STORE_INSTANCE_KEY,
+      ),
+      1,
+    );
     onSetupDone();
   }, [
     addToDraft,

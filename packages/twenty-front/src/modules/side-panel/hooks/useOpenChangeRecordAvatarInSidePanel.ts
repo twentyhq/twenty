@@ -5,7 +5,8 @@ import { SidePanelPages } from 'twenty-shared/types';
 import { IconUserCircle } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
 
-import { targetRecordInContextStore } from '@/context-store/utils/targetRecordInContextStore';
+import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
+import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 
 export const useOpenChangeRecordAvatarInSidePanel = () => {
@@ -22,13 +23,20 @@ export const useOpenChangeRecordAvatarInSidePanel = () => {
       recordId: string;
     }) => {
       const pageId = v4();
+      const pageContextStoreInstanceKey = { instanceId: pageId };
 
-      targetRecordInContextStore({
-        store,
-        contextStoreInstanceId: pageId,
+      store.set(
+        contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily(
+          pageContextStoreInstanceKey,
+        ),
         objectMetadataItemId,
-        recordId,
-      });
+      );
+      store.set(
+        contextStoreTargetedRecordsRuleComponentState.atomFamily(
+          pageContextStoreInstanceKey,
+        ),
+        { mode: 'selection', selectedRecordIds: [recordId] },
+      );
 
       navigateSidePanelMenu({
         page: SidePanelPages.ChangeRecordAvatar,
