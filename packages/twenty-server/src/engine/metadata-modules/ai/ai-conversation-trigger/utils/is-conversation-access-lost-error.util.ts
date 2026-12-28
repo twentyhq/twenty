@@ -5,7 +5,6 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { PermissionsException } from 'src/engine/permissions/permissions.exception';
 
-// The conversation is gone, or the member can no longer write in it
 export const isConversationAccessLostError = (error: unknown): boolean =>
   error instanceof AuthException ||
   error instanceof PermissionsException ||
