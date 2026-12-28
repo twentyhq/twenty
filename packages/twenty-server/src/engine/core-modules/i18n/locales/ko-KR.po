@@ -16015,10 +16015,10 @@ msgstr "내보내기에 데이터가 누락되어 완료할 수 없습니다."
 msgid "The export query cannot use fragments or directives."
 msgstr "내보내기 쿼리에는 프래그먼트 또는 디렉티브를 사용할 수 없습니다."
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "내보내기 쿼리는 { companies { edges { node { name } } } }와 같은 단일 findMany 쿼리여야 합니다."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr ""
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
