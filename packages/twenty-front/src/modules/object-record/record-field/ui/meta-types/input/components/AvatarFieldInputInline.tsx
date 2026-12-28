@@ -48,14 +48,11 @@ export const AvatarFieldInputInline = ({
   const { t } = useLingui();
   const {
     currentAvatarValue,
-    isUploading,
     selectIcon,
     selectEmoji,
     removeAvatar,
     changeIconColor,
     changeBackgroundColor,
-    uploadImage,
-    openImageUpload,
   } = useAvatarFieldInput();
 
   const [activeKind, setActiveKind] = useState<AvatarFieldInputKind>(
@@ -131,15 +128,7 @@ export const AvatarFieldInputInline = ({
           onEmojiSelect={selectEmoji}
         />
       )}
-      {activeKind === 'image' && (
-        <AvatarFieldInputInlineImage
-          imageUrl={currentAvatarValue.files?.[0]?.url}
-          isUploading={isUploading}
-          onUploadClick={openImageUpload}
-          onRemoveClick={removeAvatar}
-          onDrop={uploadImage}
-        />
-      )}
+      {activeKind === 'image' && <AvatarFieldInputInlineImage />}
       {activeKind !== 'image' && <Separator />}
     </StyledContainer>
   );
