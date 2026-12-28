@@ -107,6 +107,8 @@ export interface AgentChatEvent {
 
 export type AgentChatInboxAction = 'ARCHIVE' | 'MOVE_TO_INBOX' | 'READ' | 'SNOOZE' | 'SUBSCRIBE' | 'UNREAD' | 'UNSUBSCRIBE'
 
+export type AgentChatInboxActionTarget = 'CHANNEL' | 'PERSONAL'
+
 export interface AgentChatThread {
     contextWindowTokens?: Scalars['Int']
     conversationSize: Scalars['Int']
@@ -2983,6 +2985,8 @@ export interface Mutation {
     updateAgentChatChannel: AgentChatChannel
     updateAgentChatThreadChannelInboxState: Scalars['Boolean']
     updateAgentChatThreadInboxState: AgentChatThreadParticipant[]
+    /** Updates matching threads and returns the number skipped. */
+    updateAgentChatThreadInboxStateByFilter: Scalars['Int']
     updateApiKey?: ApiKey
     updateAppMessageChannel: MessageChannel
     updateApplication: Application
@@ -8352,6 +8356,8 @@ export interface MutationGenqlSelection{
     updateAgentChatChannel?: (AgentChatChannelGenqlSelection & { __args: {channelId: Scalars['UUID'], input: UpdateAgentChatChannelInput} })
     updateAgentChatThreadChannelInboxState?: { __args: {action: AgentChatInboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} }
     updateAgentChatThreadInboxState?: (AgentChatThreadParticipantGenqlSelection & { __args: {action: AgentChatInboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} })
+    /** Updates matching threads and returns the number skipped. */
+    updateAgentChatThreadInboxStateByFilter?: { __args: {action: AgentChatInboxAction, filter: Scalars['JSON'], snoozedUntil?: (Scalars['DateTime'] | null), target: AgentChatInboxActionTarget} }
     updateApiKey?: (ApiKeyGenqlSelection & { __args: {input: UpdateApiKeyInput} })
     updateAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {input: UpdateAppMessageChannelInput} })
     updateApplication?: (ApplicationGenqlSelection & { __args: {id: Scalars['UUID'], input: UpdateApplicationInput} })
@@ -14189,6 +14195,11 @@ export const enumAgentChatInboxAction = {
    SUBSCRIBE: 'SUBSCRIBE' as const,
    UNREAD: 'UNREAD' as const,
    UNSUBSCRIBE: 'UNSUBSCRIBE' as const
+}
+
+export const enumAgentChatInboxActionTarget = {
+   CHANNEL: 'CHANNEL' as const,
+   PERSONAL: 'PERSONAL' as const
 }
 
 export const enumAgentTurnStatus = {

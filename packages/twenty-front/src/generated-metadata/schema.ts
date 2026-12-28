@@ -147,6 +147,11 @@ export enum AgentChatInboxAction {
   UNSUBSCRIBE = 'UNSUBSCRIBE'
 }
 
+export enum AgentChatInboxActionTarget {
+  CHANNEL = 'CHANNEL',
+  PERSONAL = 'PERSONAL'
+}
+
 export type AgentChatThread = {
   __typename?: 'AgentChatThread';
   contextWindowTokens?: Maybe<Scalars['Int']['output']>;
@@ -4364,6 +4369,8 @@ export type Mutation = {
   updateAgentChatChannel: AgentChatChannel;
   updateAgentChatThreadChannelInboxState: Scalars['Boolean']['output'];
   updateAgentChatThreadInboxState: Array<AgentChatThreadParticipant>;
+  /** Updates matching threads and returns the number skipped. */
+  updateAgentChatThreadInboxStateByFilter: Scalars['Int']['output'];
   updateApiKey?: Maybe<ApiKey>;
   updateAppMessageChannel: MessageChannel;
   updateApplication: Application;
@@ -5717,6 +5724,14 @@ export type MutationUpdateAgentChatThreadInboxStateArgs = {
   action: AgentChatInboxAction;
   snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
   threadIds: Array<Scalars['UUID']['input']>;
+};
+
+
+export type MutationUpdateAgentChatThreadInboxStateByFilterArgs = {
+  action: AgentChatInboxAction;
+  filter: Scalars['JSON']['input'];
+  snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
+  target: AgentChatInboxActionTarget;
 };
 
 
