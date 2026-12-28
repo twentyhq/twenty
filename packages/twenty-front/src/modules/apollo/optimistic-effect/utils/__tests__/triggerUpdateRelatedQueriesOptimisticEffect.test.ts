@@ -2,6 +2,7 @@ import { gql, InMemoryCache } from '@apollo/client';
 
 import { triggerUpdateRecordOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRecordOptimisticEffect';
 import { triggerUpdateRelatedQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRelatedQueriesOptimisticEffect';
+import { trackLatestRecordUpdate } from '@/object-record/utils/trackLatestRecordUpdate';
 import { generateMockRecordConnection } from '~/testing/utils/generateMockRecordConnection';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -147,6 +148,55 @@ describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
 
     expect(cache.readQuery(companiesQuery)).toMatchObject({
       companies: { edges: [{ node: { id: companyId } }], totalCount: 1 },
+    });
+  });
+
+  it('keeps a company while the move of its other matching person is not saved', () => {
+    const cache = new InMemoryCache();
+    const otherPerson = { ...person, id: 'person-2' };
+    const people = generateMockRecordConnection({
+      objectNameSingular: 'person',
+      records: [
+        { ...person, city: 'London' },
+        { ...otherPerson, city: 'London' },
+      ],
+    });
+    const companies = {
+      __typename: 'CompanyConnection',
+      edges: [
+        {
+          __typename: 'CompanyEdge',
+          node: { __typename: 'Company', id: companyId, people },
+        },
+      ],
+      pageInfo: { endCursor: 'server-cursor', hasNextPage: false },
+      totalCount: 1,
+    };
+    cache.writeQuery({ ...companiesQuery, data: { companies } });
+    const otherPersonUpdate = trackLatestRecordUpdate({
+      recordId: otherPerson.id,
+      recordBeforeUpdate: otherPerson,
+    });
+
+    triggerUpdateRelatedQueriesOptimisticEffect({
+      cache,
+      objectMetadataItems,
+      objectNameSingular: 'person',
+      recordsBeforeUpdate: [person],
+    });
+    expect(cache.readQuery(companiesQuery)).toMatchObject({
+      companies: { edges: [{ node: { id: companyId } }], totalCount: 1 },
+    });
+
+    triggerUpdateRelatedQueriesOptimisticEffect({
+      cache,
+      objectMetadataItems,
+      objectNameSingular: 'person',
+      recordsBeforeUpdate: [otherPerson],
+    });
+    otherPersonUpdate.settle();
+    expect(cache.readQuery(companiesQuery)).toMatchObject({
+      companies: { edges: [], totalCount: 0 },
     });
   });
 

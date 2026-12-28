@@ -13,6 +13,7 @@ import { isObjectRecordConnectionWithRefs } from '@/object-record/cache/utils/is
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { getRecordFilterRelationDependencies } from '@/object-record/record-filter/utils/getRecordFilterRelationDependencies';
 import { isRecordMatchingFilter } from '@/object-record/record-filter/utils/isRecordMatchingFilter';
+import { pendingRecordUpdateByRecordId } from '@/object-record/utils/pendingRecordUpdateByRecordId';
 import { parseApolloStoreFieldName } from '~/utils/parseApolloStoreFieldName';
 
 export const triggerUpdateRelatedQueriesOptimisticEffect = ({
@@ -32,12 +33,28 @@ export const triggerUpdateRelatedQueriesOptimisticEffect = ({
     return;
   }
 
-  const recordsBeforeUpdateByReference = new Map(
-    recordsBeforeUpdate.map((record) => [
+  const updatedReferences = new Set(
+    recordsBeforeUpdate.map(({ id }) => getRefName(objectNameSingular, id)),
+  );
+  const pendingRecordUpdates = isDefined(optimisticId)
+    ? []
+    : [...pendingRecordUpdateByRecordId.values()];
+  const otherConfirmedRecords = pendingRecordUpdates
+    .map(({ recordBeforePendingUpdates }) => recordBeforePendingUpdates)
+    .filter(isDefined)
+    .map((record): [string, RecordGqlNode] => [
+      `${record.__typename}:${record.id}`,
+      record,
+    ])
+    .filter(([reference]) => !updatedReferences.has(reference));
+  const overridesAfterUpdate = new Map(otherConfirmedRecords);
+  const overridesBeforeUpdate = new Map([
+    ...otherConfirmedRecords,
+    ...recordsBeforeUpdate.map((record): [string, RecordGqlNode] => [
       getRefName(objectNameSingular, record.id),
       record,
     ]),
-  );
+  ]);
   const objectMetadataItemsByIdMap = new Map(
     objectMetadataItems.map((item) => [item.id, item]),
   );
@@ -89,17 +106,17 @@ export const triggerUpdateRelatedQueriesOptimisticEffect = ({
 
         const isMatchingFilter = ({
           node,
-          shouldReadValuesBeforeUpdate,
+          recordOverridesByReference,
         }: {
           node: Reference;
-          shouldReadValuesBeforeUpdate: boolean;
+          recordOverridesByReference: ReadonlyMap<string, RecordGqlNode>;
         }) => {
           const record = readCachedFilterRecord({
             node,
             fields: filterFields,
             readField,
-            recordsBeforeUpdateByReference,
-            shouldReadValuesBeforeUpdate,
+            updatedReferences,
+            recordOverridesByReference,
           });
 
           return isDefined(record)
@@ -114,10 +131,14 @@ export const triggerUpdateRelatedQueriesOptimisticEffect = ({
 
         const edges = connection.edges.filter(
           ({ node }) =>
-            isMatchingFilter({ node, shouldReadValuesBeforeUpdate: true }) !==
-              true ||
-            isMatchingFilter({ node, shouldReadValuesBeforeUpdate: false }) !==
-              false,
+            isMatchingFilter({
+              node,
+              recordOverridesByReference: overridesBeforeUpdate,
+            }) !== true ||
+            isMatchingFilter({
+              node,
+              recordOverridesByReference: overridesAfterUpdate,
+            }) !== false,
         );
 
         const removed = connection.edges.length - edges.length;

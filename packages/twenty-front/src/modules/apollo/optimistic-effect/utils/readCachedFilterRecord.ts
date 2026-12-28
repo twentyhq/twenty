@@ -16,31 +16,37 @@ export const readCachedFilterRecord = ({
   node,
   fields,
   readField,
-  recordsBeforeUpdateByReference,
-  shouldReadValuesBeforeUpdate,
+  updatedReferences,
+  recordOverridesByReference,
 }: {
   node: Reference;
   fields: RecordGqlFields;
   readField: FieldFunctionOptions['readField'];
-  recordsBeforeUpdateByReference: ReadonlyMap<string, RecordGqlNode>;
-  shouldReadValuesBeforeUpdate: boolean;
+  updatedReferences: ReadonlySet<string>;
+  recordOverridesByReference: ReadonlyMap<string, RecordGqlNode>;
 }) => {
-  const readValue = (fieldName: string, reference: Reference) => {
-    const valueBeforeUpdate = shouldReadValuesBeforeUpdate
-      ? recordsBeforeUpdateByReference.get(reference.__ref)?.[fieldName]
-      : undefined;
+  const readValue = ({
+    fieldName,
+    reference,
+  }: {
+    fieldName: string;
+    reference: Reference;
+  }) => {
+    const overriddenValue = recordOverridesByReference.get(reference.__ref)?.[
+      fieldName
+    ];
 
-    return isUndefined(valueBeforeUpdate)
+    return isUndefined(overriddenValue)
       ? readField(fieldName, reference)
-      : valueBeforeUpdate;
+      : overriddenValue;
   };
 
   const record: Record<string, unknown> = {};
-  let isAffected = recordsBeforeUpdateByReference.has(node.__ref);
+  let isAffected = updatedReferences.has(node.__ref);
 
   for (const [name, selection] of Object.entries(fields)) {
     if (!isRecordGqlFieldsNode(selection)) {
-      const value = readValue(name, node);
+      const value = readValue({ fieldName: name, reference: node });
       if (isUndefined(value)) {
         return;
       }
@@ -88,10 +94,10 @@ export const readCachedFilterRecord = ({
     const fieldNames = Object.keys(selection);
     const relatedRecords = [];
     for (const reference of references) {
-      isAffected ||= recordsBeforeUpdateByReference.has(reference.__ref);
+      isAffected ||= updatedReferences.has(reference.__ref);
       const relatedRecord: Record<string, unknown> = {};
       for (const fieldName of fieldNames) {
-        const fieldValue = readValue(fieldName, reference);
+        const fieldValue = readValue({ fieldName, reference });
         if (isUndefined(fieldValue)) {
           return;
         }
