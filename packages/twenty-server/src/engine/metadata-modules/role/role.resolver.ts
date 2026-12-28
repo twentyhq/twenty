@@ -28,6 +28,9 @@ import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { APPLICATION_LIFECYCLE_LOCK_OPTIONS } from 'src/engine/core-modules/application/application-install/constants/application-lifecycle-lock-options.constant';
+import { buildApplicationLifecycleLockKey } from 'src/engine/core-modules/application/application-install/utils/build-application-lifecycle-lock-key.util';
+import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { WorkspaceMemberDTO } from 'src/engine/core-modules/user/dtos/workspace-member.dto';
@@ -113,18 +116,22 @@ export class RoleResolver {
     private readonly accessGroupPropagationProgressReadService: AccessGroupPropagationProgressReadService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly featureFlagService: FeatureFlagService,
+    private readonly cacheLockService: CacheLockService,
   ) {}
 
-  // An application grant also gates what an app can reach, so editing it needs APPLICATIONS on top of ROLES
-  private async assertCanEditApplicationGrantRole({
+  // An application grant also gates what an app can reach, so editing it needs APPLICATIONS on top of ROLES.
+  // The edit takes the app's lifecycle lock so it can't interleave with an upgrade or an approve.
+  private async editRoleAsApplicationGrantIfNeeded<TResult>({
     workspace,
     authContext,
     isRole,
+    edit,
   }: {
     workspace: WorkspaceEntity;
     authContext: WorkspaceAuthContext;
     isRole: (flatRole: FlatRole) => boolean;
-  }): Promise<void> {
+    edit: () => Promise<TResult>;
+  }): Promise<TResult> {
     // With the flag off, the validators refuse every grant edit on their own
     if (
       !(await this.featureFlagService.isFeatureEnabled(
@@ -132,12 +139,15 @@ export class RoleResolver {
         workspace.id,
       ))
     ) {
-      return;
+      return edit();
     }
 
-    const { flatRoleMaps } =
+    const { flatRoleMaps, flatRoleTargetMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId: workspace.id, flatMapsKeys: ['flatRoleMaps'] },
+        {
+          workspaceId: workspace.id,
+          flatMapsKeys: ['flatRoleMaps', 'flatRoleTargetMaps'],
+        },
       );
 
     const flatRole = Object.values(flatRoleMaps.byUniversalIdentifier).find(
@@ -145,12 +155,21 @@ export class RoleResolver {
         isDefined(candidate) && isRole(candidate),
     );
 
+    const grantedApplicationId = isDefined(flatRole)
+      ? Object.values(flatRoleTargetMaps.byUniversalIdentifier).find(
+          (flatRoleTarget) =>
+            flatRoleTarget?.roleUniversalIdentifier ===
+            flatRole.universalIdentifier,
+        )?.targetApplicationId
+      : undefined;
+
     if (
       !isDefined(flatRole) ||
+      !isDefined(grantedApplicationId) ||
       !flatRole.canBeAssignedToApplications ||
       flatRole.applicationId !== workspace.workspaceCustomApplicationId
     ) {
-      return;
+      return edit();
     }
 
     const hasApplicationsPermission =
@@ -168,6 +187,21 @@ export class RoleResolver {
         },
       );
     }
+
+    const { universalIdentifier } =
+      await this.applicationService.findOneApplicationOrThrow({
+        id: grantedApplicationId,
+        workspaceId: workspace.id,
+      });
+
+    return this.cacheLockService.withLock(
+      edit,
+      buildApplicationLifecycleLockKey({
+        workspaceId: workspace.id,
+        universalIdentifier,
+      }),
+      APPLICATION_LIFECYCLE_LOCK_OPTIONS,
+    );
   }
 
   @Query(() => [RoleDTO])
@@ -271,22 +305,22 @@ export class RoleResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
-    await this.assertCanEditApplicationGrantRole({
+    const actingRoleIds = await this.getActingRoleIds({
+      workspaceId: workspace.id,
+      actingUserWorkspaceId,
+    });
+
+    return this.editRoleAsApplicationGrantIfNeeded({
       workspace,
       authContext,
       isRole: ({ id }) => id === updateRoleInput.id,
+      edit: () =>
+        this.roleService.updateRole({
+          input: updateRoleInput,
+          workspaceId: workspace.id,
+          actingRoleIds,
+        }),
     });
-
-    const role = await this.roleService.updateRole({
-      input: updateRoleInput,
-      workspaceId: workspace.id,
-      actingRoleIds: await this.getActingRoleIds({
-        workspaceId: workspace.id,
-        actingUserWorkspaceId,
-      }),
-    });
-
-    return role;
   }
 
   @Mutation(() => RoleDTO)
@@ -298,20 +332,22 @@ export class RoleResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
-    await this.assertCanEditApplicationGrantRole({
+    const actingRoleIds = await this.getActingRoleIds({
+      workspaceId: workspace.id,
+      actingUserWorkspaceId,
+    });
+
+    return this.editRoleAsApplicationGrantIfNeeded({
       workspace,
       authContext,
       isRole: ({ universalIdentifier }) =>
         universalIdentifier === role.universalIdentifier,
-    });
-
-    return this.roleService.saveRole({
-      roleManifest: role,
-      workspaceId: workspace.id,
-      actingRoleIds: await this.getActingRoleIds({
-        workspaceId: workspace.id,
-        actingUserWorkspaceId,
-      }),
+      edit: () =>
+        this.roleService.saveRole({
+          roleManifest: role,
+          workspaceId: workspace.id,
+          actingRoleIds,
+        }),
     });
   }
 
@@ -361,17 +397,19 @@ export class RoleResolver {
     upsertObjectPermissionsInput: UpsertObjectPermissionsInput,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ObjectPermissionDTO[]> {
-    await this.assertCanEditApplicationGrantRole({
-      workspace,
-      authContext,
-      isRole: ({ id }) => id === upsertObjectPermissionsInput.roleId,
-    });
+    const flatObjectPermissions = await this.editRoleAsApplicationGrantIfNeeded(
+      {
+        workspace,
+        authContext,
+        isRole: ({ id }) => id === upsertObjectPermissionsInput.roleId,
+        edit: () =>
+          this.objectPermissionService.upsertObjectPermissions({
+            workspaceId: workspace.id,
+            input: upsertObjectPermissionsInput,
+          }),
+      },
+    );
 
-    const flatObjectPermissions =
-      await this.objectPermissionService.upsertObjectPermissions({
-        workspaceId: workspace.id,
-        input: upsertObjectPermissionsInput,
-      });
     return flatObjectPermissions.map(
       fromFlatObjectPermissionToObjectPermissionDto,
     );

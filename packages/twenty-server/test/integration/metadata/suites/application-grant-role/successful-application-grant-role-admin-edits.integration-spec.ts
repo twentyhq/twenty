@@ -171,4 +171,25 @@ describe('Application grant role admin edits', () => {
     expect(canRead(grantRole, OPPORTUNITY)).toBe(true);
     expect(canRead(grantRole, PERSON)).toBe(true);
   });
+
+  it('keeps the admin additions on upgrade while the flag is off', async () => {
+    await updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+      value: false,
+      expectToFail: false,
+    });
+
+    await installVersion('4.0.0', [read(OPPORTUNITY)]);
+
+    const grantRole = await findRoleManifest(grantRoleId);
+
+    await updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+      value: true,
+      expectToFail: false,
+    });
+
+    expect(canRead(grantRole, OPPORTUNITY)).toBe(true);
+    expect(canRead(grantRole, PERSON)).toBe(true);
+  });
 });
