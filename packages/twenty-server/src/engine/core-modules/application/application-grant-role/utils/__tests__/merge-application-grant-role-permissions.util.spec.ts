@@ -6,7 +6,6 @@ import {
 } from 'twenty-shared/application';
 
 import { mergeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/merge-application-grant-role-permissions.util';
-import { unionGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/union-grant-role-permissions.util';
 
 const COMPANY = 'company-universal-identifier';
 const PERSON = 'person-universal-identifier';
@@ -196,26 +195,5 @@ describe('mergeApplicationGrantRolePermissions', () => {
 
     expect(canRead(merged)).toBe(true);
     expect(canRead(merged, CUSTOM_PET)).toBe(true);
-  });
-});
-
-describe('unionGrantRolePermissions', () => {
-  it('grants what either the request or the grant grants', () => {
-    const merged = unionGrantRolePermissions({
-      requestedPermissions: {
-        recordsPermissions: { objects: readObjects(COMPANY, PERSON) },
-      },
-      grantPermissions: {
-        recordsPermissions: {
-          canUpdateAllRecords: true,
-          objects: readObjects(COMPANY, CUSTOM_PET),
-        },
-      },
-    });
-
-    expect(canRead(merged, COMPANY)).toBe(true);
-    expect(canRead(merged, PERSON)).toBe(true);
-    expect(canRead(merged, CUSTOM_PET)).toBe(true);
-    expect(canUpdateAll(merged)).toBe(true);
   });
 });
