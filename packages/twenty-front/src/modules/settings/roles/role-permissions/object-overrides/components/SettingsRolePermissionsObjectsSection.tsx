@@ -132,7 +132,7 @@ export const SettingsRolePermissionsObjectsSection = ({
         requiredOperations={getRequiredObjectOperations({
           applicationGrantConstraints,
         })}
-        requiredOperationReason={applicationGrantConstraints?.requiredReason}
+        requestingApplicationName={applicationGrantConstraints?.applicationName}
       />
       <StyledOverridesTable>
         <StyledSearchContainer>
@@ -168,8 +168,8 @@ export const SettingsRolePermissionsObjectsSection = ({
                   objectUniversalIdentifier:
                     objectMetadataItem.universalIdentifier,
                 })}
-                requiredOperationReason={
-                  applicationGrantConstraints?.requiredReason
+                requestingApplicationName={
+                  applicationGrantConstraints?.applicationName
                 }
                 isRequestedByApplication={isObjectRequestedByApplication({
                   applicationGrantConstraints,
@@ -196,8 +196,8 @@ export const SettingsRolePermissionsObjectsSection = ({
                   objectUniversalIdentifier:
                     objectMetadataItem.universalIdentifier,
                 })}
-                requiredOperationReason={
-                  applicationGrantConstraints?.requiredReason
+                requestingApplicationName={
+                  applicationGrantConstraints?.applicationName
                 }
                 isRequestedByApplication={isObjectRequestedByApplication({
                   applicationGrantConstraints,

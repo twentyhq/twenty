@@ -53,7 +53,7 @@ type SettingsRolePermissionsObjectOverridePanelProps = {
   isEditable: boolean;
   onResetToDefault?: () => void;
   requiredOperations?: SettingsRoleObjectPermissionKey[];
-  requiredOperationReason?: string;
+  requestingApplicationName?: string;
   isRequestedByApplication?: boolean;
   isRecordAccessOnly?: boolean;
 };
@@ -64,7 +64,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
   isEditable,
   onResetToDefault,
   requiredOperations = [],
-  requiredOperationReason,
+  requestingApplicationName,
   isRequestedByApplication = false,
   isRecordAccessOnly = false,
 }: SettingsRolePermissionsObjectOverridePanelProps) => {
@@ -183,12 +183,11 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                       hint={
                         disabledReason ??
                         (requiredOperations.includes(operation)
-                          ? requiredOperationReason
+                          ? t`Requested by ${requestingApplicationName}`
                           : getRuleOnlyHint(operation))
                       }
                       isEditable={isEditable}
                       isOperationEnabled={!isDefined(disabledReason)}
-                      isRequired={requiredOperations.includes(operation)}
                       requiredOperations={requiredOperations}
                       areFieldsHidden={isRecordAccessOnly}
                     />

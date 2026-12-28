@@ -18,14 +18,14 @@ type SettingsRolePermissionsAllObjectsCardProps = {
   roleId: string;
   isEditable: boolean;
   requiredOperations?: SettingsRoleObjectPermissionKey[];
-  requiredOperationReason?: string;
+  requestingApplicationName?: string;
 };
 
 export const SettingsRolePermissionsAllObjectsCard = ({
   roleId,
   isEditable,
   requiredOperations,
-  requiredOperationReason,
+  requestingApplicationName,
 }: SettingsRolePermissionsAllObjectsCardProps) => {
   const { t } = useLingui();
   const settingsDraftRole = useAtomFamilyStateValue(
@@ -65,7 +65,7 @@ export const SettingsRolePermissionsAllObjectsCard = ({
             onChange={handleChange}
             disabled={!isEditable}
             requiredOperations={requiredOperations}
-            requiredOperationReason={requiredOperationReason}
+            requestingApplicationName={requestingApplicationName}
           />
         </SettingsOptionCardContentSelect>
       </Card.Root>

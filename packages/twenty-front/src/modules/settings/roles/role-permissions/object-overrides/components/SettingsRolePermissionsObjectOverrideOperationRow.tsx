@@ -37,7 +37,6 @@ type SettingsRolePermissionsObjectOverrideOperationRowProps = {
   hint?: string | null;
   isEditable: boolean;
   isOperationEnabled: boolean;
-  isRequired?: boolean;
   requiredOperations?: SettingsRoleObjectPermissionKey[];
   areFieldsHidden?: boolean;
 };
@@ -49,7 +48,6 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   hint,
   isEditable,
   isOperationEnabled,
-  isRequired = false,
   requiredOperations = [],
   areFieldsHidden = false,
 }: SettingsRolePermissionsObjectOverrideOperationRowProps) => {
@@ -139,7 +137,11 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
           <Checkbox
             aria-label={t(label)}
             checked={isChecked}
-            disabled={!isEditable || !isOperationEnabled || isRequired}
+            disabled={
+              !isEditable ||
+              !isOperationEnabled ||
+              requiredOperations.includes(operation)
+            }
             onCheckedChange={handleToggle}
           />
         </SettingsRolePermissionsObjectOverrideActionContainer>

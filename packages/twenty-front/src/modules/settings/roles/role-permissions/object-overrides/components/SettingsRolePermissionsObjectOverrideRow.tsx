@@ -46,7 +46,7 @@ type SettingsRolePermissionsObjectOverrideRowProps = {
   isChangedFromDefault?: boolean;
   onResetToDefault?: () => void;
   requiredOperations?: SettingsRoleObjectPermissionKey[];
-  requiredOperationReason?: string;
+  requestingApplicationName?: string;
   isRequestedByApplication?: boolean;
   isRecordAccessOnly?: boolean;
 };
@@ -58,7 +58,7 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
   isChangedFromDefault = false,
   onResetToDefault,
   requiredOperations = [],
-  requiredOperationReason,
+  requestingApplicationName,
   isRequestedByApplication = false,
   isRecordAccessOnly = false,
 }: SettingsRolePermissionsObjectOverrideRowProps) => {
@@ -138,7 +138,9 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
   };
 
   const requiredHint =
-    requiredOperations.length > 0 ? requiredOperationReason : undefined;
+    requiredOperations.length > 0
+      ? t`Requested by ${requestingApplicationName}`
+      : undefined;
   const rulesHint = getRulesHint() ?? requiredHint;
 
   const handleToggleExpanded = () =>
@@ -196,7 +198,7 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
           isEditable={isEditable}
           onResetToDefault={isChangedFromDefault ? onResetToDefault : undefined}
           requiredOperations={requiredOperations}
-          requiredOperationReason={requiredOperationReason}
+          requestingApplicationName={requestingApplicationName}
           isRequestedByApplication={isRequestedByApplication}
           isRecordAccessOnly={isRecordAccessOnly}
         />

@@ -1,4 +1,3 @@
-import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
@@ -18,8 +17,6 @@ export const SettingsApplicationAccessTab = ({
   grantRoleId,
   requestedRoleId,
 }: SettingsApplicationAccessTabProps) => {
-  const { t } = useLingui();
-
   const grantRoleManifest = useSettingsPersistedRoleManifest(grantRoleId);
   const requestedRoleManifest = useSettingsPersistedRoleManifest(
     requestedRoleId ?? '',
@@ -37,7 +34,7 @@ export const SettingsApplicationAccessTab = ({
           applicationGrantConstraints={{
             requestedRole: requestedRoleManifest ?? {},
             grantedRole: grantRoleManifest,
-            requiredReason: t`Requested by ${applicationName}`,
+            applicationName,
           }}
         />
       ) : (

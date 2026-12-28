@@ -30,7 +30,7 @@ const OperationsPicker = () => {
         setOperations(nextOperations);
       }}
       requiredOperations={['canReadAllRecords']}
-      requiredOperationReason="Requested by Lead enricher"
+      requestingApplicationName="Lead enricher"
     />
   );
 };

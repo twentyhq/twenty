@@ -22,7 +22,7 @@ const applicationGrantConstraints = {
       ],
     },
   },
-  requiredReason: 'Requested by Lead enricher',
+  applicationName: 'Lead enricher',
 };
 
 describe('getRequiredObjectOperations', () => {

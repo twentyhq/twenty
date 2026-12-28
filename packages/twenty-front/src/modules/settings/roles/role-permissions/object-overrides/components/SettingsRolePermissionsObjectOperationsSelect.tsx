@@ -22,7 +22,7 @@ type SettingsRolePermissionsObjectOperationsSelectProps = {
     Record<SettingsRoleObjectPermissionKey, string>
   >;
   requiredOperations?: SettingsRoleObjectPermissionKey[];
-  requiredOperationReason?: string;
+  requestingApplicationName?: string;
 };
 
 export const SettingsRolePermissionsObjectOperationsSelect = ({
@@ -32,7 +32,7 @@ export const SettingsRolePermissionsObjectOperationsSelect = ({
   disabled = false,
   disabledOperationReasons = {},
   requiredOperations = [],
-  requiredOperationReason,
+  requestingApplicationName,
 }: SettingsRolePermissionsObjectOperationsSelectProps) => {
   const { t } = useLingui();
 
@@ -111,7 +111,7 @@ export const SettingsRolePermissionsObjectOperationsSelect = ({
                 description={
                   disabledOperationReasons[key] ??
                   (requiredOperations.includes(key)
-                    ? requiredOperationReason
+                    ? t`Requested by ${requestingApplicationName}`
                     : undefined)
                 }
                 startIcon={
