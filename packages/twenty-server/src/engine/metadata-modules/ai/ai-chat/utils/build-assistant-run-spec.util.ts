@@ -1,6 +1,5 @@
 import { type AgentRunSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
 
-// The chat builds the assistant's prompt and tools itself, so its spec only says which model it was asked for
 export const buildAssistantRunSpec = ({
   title,
   modelId,
@@ -13,5 +12,5 @@ export const buildAssistantRunSpec = ({
   title,
   baseSystemPrompt: '',
   instructions: null,
-  capabilities: { canAskHumans: true },
+  capabilities: { canAskHumans: true, canDelegate: true },
 });

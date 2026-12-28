@@ -25,7 +25,12 @@ export class WorkspaceMigrationTriggerActionsBuilderService extends WorkspaceEnt
     logicFunctionUniversalIdentifier,
     agentUniversalIdentifier,
     workflowUniversalIdentifier,
-  }: UniversalFlatTrigger): string[] {
+  }: Pick<
+    UniversalFlatTrigger,
+    | 'logicFunctionUniversalIdentifier'
+    | 'agentUniversalIdentifier'
+    | 'workflowUniversalIdentifier'
+  >): string[] {
     return [
       logicFunctionUniversalIdentifier,
       agentUniversalIdentifier,

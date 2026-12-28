@@ -11,10 +11,8 @@ import { buildBaseManifest } from 'test/integration/metadata/suites/application/
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
-import {
-  backfillDeletedTriggerRows,
-  expectBackfillToRestoreTriggerRows,
-} from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
+import { backfillDeletedTriggerRows } from 'test/integration/metadata/suites/trigger/utils/backfill-deleted-trigger-rows.util';
+import { expectBackfillToRestoreTriggerRows } from 'test/integration/metadata/suites/trigger/utils/expect-backfill-to-restore-trigger-rows.util';
 import { findTriggerRowsOfWorkflow } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 import {
   type EventManifest,

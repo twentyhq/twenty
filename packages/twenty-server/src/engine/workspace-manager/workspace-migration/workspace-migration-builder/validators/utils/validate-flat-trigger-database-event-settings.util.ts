@@ -1,5 +1,5 @@
 import { msg, t } from '@lingui/core/macro';
-import { isBoolean } from '@sniptt/guards';
+import { isBoolean, isNull, isUndefined } from '@sniptt/guards';
 import {
   TRIGGER_DATABASE_EVENT_ACTIONS,
   type UniversalTriggerSettings,
@@ -107,6 +107,40 @@ const validateWatchedFields = ({
   return errors;
 };
 
+const validateConditionTree = ({
+  conditionTree,
+  objectMetadataUniversalIdentifier,
+}: Pick<
+  UniversalTriggerSettings<'DATABASE_EVENT'>,
+  'conditionTree' | 'objectMetadataUniversalIdentifier'
+>): DatabaseEventSettingsValidationError[] => {
+  if (!isDefined(conditionTree)) {
+    return [];
+  }
+
+  if (!isDefined(objectMetadataUniversalIdentifier)) {
+    return [
+      {
+        code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+        message: t`A condition needs a database event trigger on one known object`,
+        userFriendlyMessage: msg`A condition needs a trigger on one object`,
+      },
+    ];
+  }
+
+  if (isDefined(parseStoredExpressionTree({ tree: conditionTree }))) {
+    return [];
+  }
+
+  return [
+    {
+      code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+      message: t`The condition of a database event trigger is not a valid expression tree`,
+      userFriendlyMessage: msg`The condition of a trigger is invalid`,
+    },
+  ];
+};
+
 export const validateFlatTriggerDatabaseEventSettings = ({
   universalSettings: {
     objectMetadataUniversalIdentifier,
@@ -115,13 +149,13 @@ export const validateFlatTriggerDatabaseEventSettings = ({
     batchMode,
     conditionTree,
   },
-  mustListenToOneObjectAndAction,
+  shouldListenToOneObjectAndAction,
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
 }: {
   universalSettings: UniversalTriggerSettings<'DATABASE_EVENT'>;
   // Agents only react to a concrete object and action: wildcards would start a paid run on every write
-  mustListenToOneObjectAndAction: boolean;
+  shouldListenToOneObjectAndAction: boolean;
   flatObjectMetadataMaps: MetadataUniversalFlatEntityMaps<'objectMetadata'>;
   flatFieldMetadataMaps: MetadataUniversalFlatEntityMaps<'fieldMetadata'>;
 }): DatabaseEventSettingsValidationError[] => {
@@ -129,8 +163,8 @@ export const validateFlatTriggerDatabaseEventSettings = ({
 
   // null is an unresolved reference; only an absent object listens to every object
   if (
-    objectMetadataUniversalIdentifier !== undefined &&
-    (objectMetadataUniversalIdentifier === null ||
+    !isUndefined(objectMetadataUniversalIdentifier) &&
+    (isNull(objectMetadataUniversalIdentifier) ||
       !isDefined(
         findFlatEntityByUniversalIdentifier({
           flatEntityMaps: flatObjectMetadataMaps,
@@ -149,7 +183,7 @@ export const validateFlatTriggerDatabaseEventSettings = ({
   }
 
   if (
-    action !== undefined &&
+    !isUndefined(action) &&
     !TRIGGER_DATABASE_EVENT_ACTIONS.some(
       (supportedAction) => supportedAction === action,
     )
@@ -165,7 +199,7 @@ export const validateFlatTriggerDatabaseEventSettings = ({
   }
 
   if (
-    mustListenToOneObjectAndAction &&
+    shouldListenToOneObjectAndAction &&
     (!isDefined(objectMetadataUniversalIdentifier) || !isDefined(action))
   ) {
     errors.push({
@@ -192,21 +226,12 @@ export const validateFlatTriggerDatabaseEventSettings = ({
     });
   }
 
-  if (isDefined(conditionTree)) {
-    if (!isDefined(objectMetadataUniversalIdentifier)) {
-      errors.push({
-        code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-        message: t`A condition needs a database event trigger on one known object`,
-        userFriendlyMessage: msg`A condition needs a trigger on one object`,
-      });
-    } else if (!isDefined(parseStoredExpressionTree({ tree: conditionTree }))) {
-      errors.push({
-        code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-        message: t`The condition of a database event trigger is not a valid expression tree`,
-        userFriendlyMessage: msg`The condition of a trigger is invalid`,
-      });
-    }
-  }
+  errors.push(
+    ...validateConditionTree({
+      conditionTree,
+      objectMetadataUniversalIdentifier,
+    }),
+  );
 
   return errors;
 };

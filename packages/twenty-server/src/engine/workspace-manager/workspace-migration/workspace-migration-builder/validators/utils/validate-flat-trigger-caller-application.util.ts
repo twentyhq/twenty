@@ -4,7 +4,6 @@ import { TriggerExceptionCode } from 'src/engine/metadata-modules/trigger/trigge
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 
-// Triggers start runs on their own, so only their application may schedule them
 export const validateFlatTriggerCallerApplication = ({
   callerApplicationUniversalIdentifier,
   triggerApplicationUniversalIdentifier,
