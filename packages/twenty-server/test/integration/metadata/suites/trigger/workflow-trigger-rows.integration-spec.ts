@@ -132,7 +132,13 @@ const COMPANY_CREATED_EVENTS: ObjectRecordCreateEvent<{
   properties: { after: { id: `company-${index}`, name } },
 }));
 
-const buildTrigger = (type: string, settings: Record<string, unknown>) => ({
+const buildTrigger = ({
+  type,
+  settings,
+}: {
+  type: string;
+  settings: Record<string, unknown>;
+}) => ({
   name: 'Trigger',
   type,
   settings: { outputSchema: {}, ...settings },
@@ -207,7 +213,10 @@ describe('trigger rows of a workflow', () => {
   }) => {
     const { coreWorkflowId, coreWorkflowVersionId } =
       await createWorkflowWithTrigger(
-        buildTrigger('DATABASE_EVENT', { eventName: 'company.created' }),
+        buildTrigger({
+          type: 'DATABASE_EVENT',
+          settings: { eventName: 'company.created' },
+        }),
       );
 
     await activateCoreWorkflowVersion({ coreWorkflowVersionId });
@@ -240,28 +249,37 @@ describe('trigger rows of a workflow', () => {
   const TRIGGER_CASES: TriggerCase[] = [
     {
       type: 'CRON',
-      trigger: buildTrigger('CRON', {
-        type: 'HOURS',
-        schedule: { hour: 2, minute: 15 },
+      trigger: buildTrigger({
+        type: 'CRON',
+        settings: {
+          type: 'HOURS',
+          schedule: { hour: 2, minute: 15 },
+        },
       }),
       expectedSettings: () => ({ pattern: '15 */2 * * *' }),
-      nextTrigger: buildTrigger('CRON', {
-        type: 'CUSTOM',
-        pattern: '0 9 * * 1',
+      nextTrigger: buildTrigger({
+        type: 'CRON',
+        settings: {
+          type: 'CUSTOM',
+          pattern: '0 9 * * 1',
+        },
       }),
       expectedNextSettings: () => ({ pattern: '0 9 * * 1' }),
     },
     {
       type: 'DATABASE_EVENT',
-      trigger: buildTrigger('DATABASE_EVENT', {
-        eventName: 'company.updated',
-        fields: ['employees', 'accountOwnerId'],
-        filter: buildFilter({
-          type: 'NUMBER',
-          operand: 'GREATER_THAN_OR_EQUAL',
-          value: '100',
-          stepOutputKey: '{{trigger.properties.after.employees}}',
-        }),
+      trigger: buildTrigger({
+        type: 'DATABASE_EVENT',
+        settings: {
+          eventName: 'company.updated',
+          fields: ['employees', 'accountOwnerId'],
+          filter: buildFilter({
+            type: 'NUMBER',
+            operand: 'GREATER_THAN_OR_EQUAL',
+            value: '100',
+            stepOutputKey: '{{trigger.properties.after.employees}}',
+          }),
+        },
       }),
       expectedSettings: () => ({
         objectMetadataId: companyObjectMetadataId,
@@ -272,9 +290,12 @@ describe('trigger rows of a workflow', () => {
         ],
         conditionTree: expect.objectContaining({ type: expect.any(String) }),
       }),
-      nextTrigger: buildTrigger('DATABASE_EVENT', {
-        eventName: 'company.upserted',
-        fields: ['name'],
+      nextTrigger: buildTrigger({
+        type: 'DATABASE_EVENT',
+        settings: {
+          eventName: 'company.upserted',
+          fields: ['name'],
+        },
       }),
       expectedNextSettings: () => ({
         objectMetadataId: companyObjectMetadataId,
@@ -284,20 +305,26 @@ describe('trigger rows of a workflow', () => {
     },
     {
       type: 'APP_EVENT',
-      trigger: buildTrigger('APP_EVENT', {
-        eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID,
+      trigger: buildTrigger({
+        type: 'APP_EVENT',
+        settings: {
+          eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID,
+        },
       }),
       expectedSettings: () => ({
         eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID,
       }),
-      nextTrigger: buildTrigger('APP_EVENT', {
-        eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID,
-        filter: buildFilter({
-          type: 'TEXT',
-          operand: 'CONTAINS',
-          value: 'hello',
-          stepOutputKey: '{{trigger.text}}',
-        }),
+      nextTrigger: buildTrigger({
+        type: 'APP_EVENT',
+        settings: {
+          eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID,
+          filter: buildFilter({
+            type: 'TEXT',
+            operand: 'CONTAINS',
+            value: 'hello',
+            stepOutputKey: '{{trigger.text}}',
+          }),
+        },
       }),
       expectedNextSettings: () => ({
         eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID,
@@ -504,7 +531,10 @@ describe('trigger rows of a workflow', () => {
 
     await replaceDraftTrigger({
       coreWorkflowVersionId: draft.id,
-      trigger: buildTrigger('DATABASE_EVENT', { eventName: 'company.created' }),
+      trigger: buildTrigger({
+        type: 'DATABASE_EVENT',
+        settings: { eventName: 'company.created' },
+      }),
     });
     await activateCoreWorkflowVersion({ coreWorkflowVersionId: draft.id });
 
@@ -522,7 +552,7 @@ describe('trigger rows of a workflow', () => {
   it('publishes no row for a manual trigger', async () => {
     const { coreWorkflowId, coreWorkflowVersionId } =
       await createWorkflowWithTrigger(
-        buildTrigger('MANUAL', { objectType: 'company' }),
+        buildTrigger({ type: 'MANUAL', settings: { objectType: 'company' } }),
       );
 
     await activateCoreWorkflowVersion({ coreWorkflowVersionId });
@@ -547,9 +577,12 @@ describe('trigger rows of a workflow', () => {
     it('is refused at activation and leaves the version a draft without a row', async () => {
       const { coreWorkflowId, coreWorkflowVersionId } =
         await createWorkflowWithTrigger(
-          buildTrigger('DATABASE_EVENT', {
-            eventName: 'company.created',
-            filter: buildFilter(stepFilter),
+          buildTrigger({
+            type: 'DATABASE_EVENT',
+            settings: {
+              eventName: 'company.created',
+              filter: buildFilter(stepFilter),
+            },
           }),
         );
 

@@ -73,7 +73,6 @@ const getTriggerIssues = ({
     return triggerRuleIssues;
   }
 
-  // Derived last so that a trigger another check refuses is reported once, by that check
   return [
     ...triggerRuleIssues,
     ...getTriggerRowIssues({ trigger, ...context }),

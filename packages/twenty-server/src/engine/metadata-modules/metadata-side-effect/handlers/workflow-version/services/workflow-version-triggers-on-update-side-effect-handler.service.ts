@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
-import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { buildWorkflowTriggerSideEffects } from 'src/engine/metadata-modules/metadata-side-effect/handlers/utils/build-workflow-trigger-side-effects.util';
+import { hasWorkflowVersionTriggerPublicationChanged } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow-version/utils/has-workflow-version-trigger-publication-changed.util';
 import {
   type BuildSideEffectsArgs,
   MetadataSideEffectHandler,
@@ -25,25 +25,17 @@ export class WorkflowVersionTriggersOnUpdateSideEffectHandlerService extends Met
     allFlatEntityOperationRecordByMetadataName,
     relatedFlatEntityMaps,
   }: BuildSideEffectsArgs<'workflowVersion'>): MetadataSideEffectResult {
-    const existingWorkflowVersion =
-      relatedFlatEntityMaps.flatWorkflowVersionMaps.byUniversalIdentifier[
-        universalFlatWorkflowVersion.universalIdentifier
-      ];
-
     const { coreWorkflowUniversalIdentifier } = universalFlatWorkflowVersion;
-
-    const hasStatusChanged =
-      existingWorkflowVersion?.status !== universalFlatWorkflowVersion.status;
-    const hasActiveTriggerChanged =
-      universalFlatWorkflowVersion.status === WorkflowVersionStatus.ACTIVE &&
-      !fastDeepEqual(
-        existingWorkflowVersion?.triggers,
-        universalFlatWorkflowVersion.triggers,
-      );
 
     if (
       !isDefined(coreWorkflowUniversalIdentifier) ||
-      (!hasStatusChanged && !hasActiveTriggerChanged)
+      !hasWorkflowVersionTriggerPublicationChanged({
+        existingWorkflowVersion:
+          relatedFlatEntityMaps.flatWorkflowVersionMaps.byUniversalIdentifier[
+            universalFlatWorkflowVersion.universalIdentifier
+          ],
+        updatedWorkflowVersion: universalFlatWorkflowVersion,
+      })
     ) {
       return { status: 'noop' };
     }

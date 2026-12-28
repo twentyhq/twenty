@@ -23,17 +23,25 @@ type WorkflowVersion = Parameters<
 >[0]['universalFlatWorkflowVersion'];
 
 // Stored triggers are not checked against their type when read
+type StoredTrigger = {
+  type: string;
+  settings: Record<string, unknown> | null;
+};
+
 const toStoredTriggers = (
-  trigger: { type: string; settings: Record<string, unknown> } | undefined,
+  trigger: StoredTrigger | undefined,
 ): UniversalFlatWorkflowVersion['triggers'] =>
   JSON.parse(
     JSON.stringify(trigger ? [{ name: 'Trigger', ...trigger }] : null),
   );
 
-const derive = (
-  trigger: { type: string; settings: Record<string, unknown> } | undefined,
-  overrides: Partial<WorkflowVersion> = {},
-) =>
+const derive = ({
+  trigger,
+  overrides = {},
+}: {
+  trigger: StoredTrigger | undefined;
+  overrides?: Partial<WorkflowVersion>;
+}) =>
   deriveUniversalFlatTriggersFromWorkflowVersion({
     universalFlatWorkflow: {
       universalIdentifier: WORKFLOW,
@@ -77,8 +85,10 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
   it('derives the whole row of a schedule, under an identifier that never changes', () => {
     expect(
       derive({
-        type: 'CRON',
-        settings: { type: 'HOURS', schedule: { hour: 2, minute: 15 } },
+        trigger: {
+          type: 'CRON',
+          settings: { type: 'HOURS', schedule: { hour: 2, minute: 15 } },
+        },
       }),
     ).toEqual({
       universalFlatTriggers: [
@@ -107,10 +117,13 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     WorkflowVersionStatus.ARCHIVED,
   ])('derives nothing from a version that is %s', (status) => {
     expect(
-      derive(
-        { type: 'CRON', settings: { type: 'CUSTOM', pattern: '0 9 * * 1' } },
-        { status },
-      ),
+      derive({
+        trigger: {
+          type: 'CRON',
+          settings: { type: 'CUSTOM', pattern: '0 9 * * 1' },
+        },
+        overrides: { status },
+      }),
     ).toEqual({ universalFlatTriggers: [] });
   });
 
@@ -119,7 +132,7 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     { type: 'MANUAL', settings: {} },
     { type: 'WEBHOOK', settings: { httpMethod: 'GET' } },
   ])('derives nothing from a trigger nothing fires: %j', (trigger) => {
-    expect(derive(trigger)).toEqual({ universalFlatTriggers: [] });
+    expect(derive({ trigger })).toEqual({ universalFlatTriggers: [] });
   });
 
   it.each([
@@ -127,7 +140,7 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     { type: 'DAYS' },
     { type: 'YEARS', schedule: { year: 1 } },
   ])('writes no row for the schedule %j', (settings) => {
-    expect(derive({ type: 'CRON', settings })).toEqual({
+    expect(derive({ trigger: { type: 'CRON', settings } })).toEqual({
       universalFlatTriggers: [],
       failure: { reason: 'INVALID_CRON_SCHEDULE' },
     });
@@ -137,8 +150,10 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     expect(
       settingsOf(
         derive({
-          type: 'DATABASE_EVENT',
-          settings: { eventName: 'company.created' },
+          trigger: {
+            type: 'DATABASE_EVENT',
+            settings: { eventName: 'company.created' },
+          },
         }),
       ),
     ).toEqual({
@@ -151,10 +166,12 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     expect(
       settingsOf(
         derive({
-          type: 'DATABASE_EVENT',
-          settings: {
-            eventName: 'company.updated',
-            fields: ['employees', 'accountOwnerId'],
+          trigger: {
+            type: 'DATABASE_EVENT',
+            settings: {
+              eventName: 'company.updated',
+              fields: ['employees', 'accountOwnerId'],
+            },
           },
         }),
       ),
@@ -172,8 +189,10 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     expect(
       settingsOf(
         derive({
-          type: 'DATABASE_EVENT',
-          settings: { eventName: 'company.updated', fields: [] },
+          trigger: {
+            type: 'DATABASE_EVENT',
+            settings: { eventName: 'company.updated', fields: [] },
+          },
         }),
       ),
     ).toEqual({
@@ -186,8 +205,10 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     expect(
       settingsOf(
         derive({
-          type: 'DATABASE_EVENT',
-          settings: { eventName: 'company.*' },
+          trigger: {
+            type: 'DATABASE_EVENT',
+            settings: { eventName: 'company.*' },
+          },
         }),
       ),
     ).toEqual({ objectMetadataUniversalIdentifier: COMPANY });
@@ -197,8 +218,10 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     expect(
       settingsOf(
         derive({
-          type: 'DATABASE_EVENT',
-          settings: { eventName: 'company.upserted', fields: ['employees'] },
+          trigger: {
+            type: 'DATABASE_EVENT',
+            settings: { eventName: 'company.upserted', fields: ['employees'] },
+          },
         }),
       ),
     ).toEqual({
@@ -210,8 +233,10 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
 
   it('converts the filter of a record event to a condition tree', () => {
     const derivation = derive({
-      type: 'DATABASE_EVENT',
-      settings: { eventName: 'company.created', filter: EMPLOYEES_FILTER },
+      trigger: {
+        type: 'DATABASE_EVENT',
+        settings: { eventName: 'company.created', filter: EMPLOYEES_FILTER },
+      },
     });
 
     expect(derivation.failure).toBeUndefined();
@@ -226,10 +251,12 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     expect(
       settingsOf(
         derive({
-          type: 'DATABASE_EVENT',
-          settings: {
-            eventName: 'company.created',
-            filter: { stepFilterGroups: [], stepFilters: [] },
+          trigger: {
+            type: 'DATABASE_EVENT',
+            settings: {
+              eventName: 'company.created',
+              filter: { stepFilterGroups: [], stepFilters: [] },
+            },
           },
         }),
       ),
@@ -242,15 +269,17 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
   it('writes no row rather than drop a filter it cannot convert', () => {
     expect(
       derive({
-        type: 'DATABASE_EVENT',
-        settings: {
-          eventName: 'company.created',
-          filter: buildFilter({
-            type: 'TEXT',
-            operand: 'CONTAINS',
-            value: 'acme',
-            stepOutputKey: '{{trigger.properties.after.unknownField}}',
-          }),
+        trigger: {
+          type: 'DATABASE_EVENT',
+          settings: {
+            eventName: 'company.created',
+            filter: buildFilter({
+              type: 'TEXT',
+              operand: 'CONTAINS',
+              value: 'acme',
+              stepOutputKey: '{{trigger.properties.after.unknownField}}',
+            }),
+          },
         },
       }),
     ).toEqual({
@@ -267,10 +296,12 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
   it('writes no row rather than throw on a filter the converter cannot read', () => {
     expect(
       derive({
-        type: 'DATABASE_EVENT',
-        settings: {
-          eventName: 'company.created',
-          filter: { stepFilterGroups: [], stepFilters: [null] },
+        trigger: {
+          type: 'DATABASE_EVENT',
+          settings: {
+            eventName: 'company.created',
+            filter: { stepFilterGroups: [], stepFilters: [null] },
+          },
         },
       }),
     ).toEqual({
@@ -280,7 +311,7 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
   });
 
   it('writes no row for an automated trigger stored without settings', () => {
-    expect(derive({ type: 'CRON', settings: null as never })).toEqual({
+    expect(derive({ trigger: { type: 'CRON', settings: null } })).toEqual({
       universalFlatTriggers: [],
       failure: { reason: 'UNRESOLVED_SETTINGS' },
     });
@@ -291,8 +322,10 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     (eventName) => {
       expect(
         derive({
-          type: 'DATABASE_EVENT',
-          settings: { eventName, filter: EMPLOYEES_FILTER },
+          trigger: {
+            type: 'DATABASE_EVENT',
+            settings: { eventName, filter: EMPLOYEES_FILTER },
+          },
         }),
       ).toEqual({
         universalFlatTriggers: [],
@@ -308,7 +341,7 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
     { eventName: '*.updated', fields: ['employees'] },
     {},
   ])('writes no row for record event settings %j', (settings) => {
-    expect(derive({ type: 'DATABASE_EVENT', settings })).toEqual({
+    expect(derive({ trigger: { type: 'DATABASE_EVENT', settings } })).toEqual({
       universalFlatTriggers: [],
       failure: { reason: 'UNRESOLVED_SETTINGS' },
     });
@@ -316,16 +349,18 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
 
   it('listens to the event of another application, with its account and its filter', () => {
     const derivation = derive({
-      type: 'APP_EVENT',
-      settings: {
-        eventUniversalIdentifier: FOREIGN_EVENT,
-        connectedAccountId: CONNECTED_ACCOUNT,
-        filter: buildFilter({
-          type: 'TEXT',
-          operand: 'CONTAINS',
-          value: 'hello',
-          stepOutputKey: '{{trigger.text}}',
-        }),
+      trigger: {
+        type: 'APP_EVENT',
+        settings: {
+          eventUniversalIdentifier: FOREIGN_EVENT,
+          connectedAccountId: CONNECTED_ACCOUNT,
+          filter: buildFilter({
+            type: 'TEXT',
+            operand: 'CONTAINS',
+            value: 'hello',
+            stepOutputKey: '{{trigger.text}}',
+          }),
+        },
       },
     });
 
@@ -344,8 +379,10 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
   it('writes no row for an event that does not exist', () => {
     expect(
       derive({
-        type: 'APP_EVENT',
-        settings: { eventUniversalIdentifier: WORKFLOW },
+        trigger: {
+          type: 'APP_EVENT',
+          settings: { eventUniversalIdentifier: WORKFLOW },
+        },
       }),
     ).toEqual({
       universalFlatTriggers: [],
@@ -356,10 +393,12 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
   it('writes no row for a connected account that is no identifier', () => {
     expect(
       derive({
-        type: 'APP_EVENT',
-        settings: {
-          eventUniversalIdentifier: FOREIGN_EVENT,
-          connectedAccountId: 'my-account',
+        trigger: {
+          type: 'APP_EVENT',
+          settings: {
+            eventUniversalIdentifier: FOREIGN_EVENT,
+            connectedAccountId: 'my-account',
+          },
         },
       }),
     ).toEqual({
@@ -370,10 +409,13 @@ describe('deriveUniversalFlatTriggersFromWorkflowVersion', () => {
 
   it('writes no row for a version another application owns', () => {
     expect(
-      derive(
-        { type: 'CRON', settings: { type: 'CUSTOM', pattern: '0 9 * * 1' } },
-        { applicationUniversalIdentifier: OTHER_APPLICATION },
-      ),
+      derive({
+        trigger: {
+          type: 'CRON',
+          settings: { type: 'CUSTOM', pattern: '0 9 * * 1' },
+        },
+        overrides: { applicationUniversalIdentifier: OTHER_APPLICATION },
+      }),
     ).toEqual({
       universalFlatTriggers: [],
       failure: { reason: 'APPLICATION_MISMATCH' },
