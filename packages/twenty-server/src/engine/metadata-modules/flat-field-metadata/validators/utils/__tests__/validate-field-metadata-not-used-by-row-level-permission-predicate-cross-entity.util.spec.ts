@@ -81,7 +81,6 @@ const buildPredicateMaps = ({
 const buildDeleteActions = (universalIdentifiers: string[]) =>
   universalIdentifiers.map((universalIdentifier) => ({ universalIdentifier }));
 
-// 'build' is a predicate the building application owns, 'workspace' one only the unnarrowed workspace maps hold
 const validate = ({
   action = 'delete',
   referenceProperty = 'rowLevelPermissionPredicateUniversalIdentifiers',
@@ -97,7 +96,7 @@ const validate = ({
   deletedPredicateUniversalIdentifiers?: string[];
   deletedRoleUniversalIdentifiers?: string[];
   deletedObjectUniversalIdentifiers?: string[];
-  predicateLocation?: 'none' | 'build' | 'workspace';
+  predicateLocation?: 'none' | 'migrationMaps' | 'workspaceMapsOnly';
   comparedFieldUniversalIdentifierAfterMigration?: string;
   workspaceMemberReferenceProperty?: WorkspaceMemberReferenceProperty | null;
 }) =>
@@ -114,7 +113,7 @@ const validate = ({
         buildTerritoryField({ referenceProperty, evaluation: 'QUERY_TIME' }),
       ),
       flatRowLevelPermissionPredicateMaps: buildPredicateMaps({
-        hasPredicate: predicateLocation === 'build',
+        hasPredicate: predicateLocation === 'migrationMaps',
         comparedFieldUniversalIdentifier:
           comparedFieldUniversalIdentifierAfterMigration,
         workspaceMemberReferenceProperty,
@@ -177,7 +176,7 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
       expect(
         validate({
           referenceProperty: null,
-          predicateLocation: 'build',
+          predicateLocation: 'migrationMaps',
           workspaceMemberReferenceProperty,
         }),
       ).toHaveLength(1);
@@ -188,7 +187,7 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
     expect(
       validate({
         referenceProperty: null,
-        predicateLocation: 'workspace',
+        predicateLocation: 'workspaceMapsOnly',
         workspaceMemberReferenceProperty:
           'workspaceMemberRelationFieldMetadataUniversalIdentifier',
       }),
@@ -216,7 +215,7 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
   it('accepts the deletion when the predicate role is deleted in the same migration', () => {
     expect(
       validate({
-        predicateLocation: 'build',
+        predicateLocation: 'migrationMaps',
         deletedRoleUniversalIdentifiers: [ROLE_UNIVERSAL_IDENTIFIER],
       }),
     ).toEqual([]);
@@ -233,7 +232,7 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
   it('rejects computing on read a formula a predicate uses', () => {
     const errors = validate({
       action: 'computeOnRead',
-      predicateLocation: 'build',
+      predicateLocation: 'migrationMaps',
     });
 
     expect(errors).toHaveLength(1);
@@ -247,7 +246,7 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
     expect(
       validate({
         action: 'computeOnRead',
-        predicateLocation: 'build',
+        predicateLocation: 'migrationMaps',
         comparedFieldUniversalIdentifierAfterMigration: 'stored-field',
       }),
     ).toEqual([]);
@@ -256,7 +255,7 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
   it('rejects the deletion when the predicate moves to another field in the same migration, as the database drops it with the field first', () => {
     expect(
       validate({
-        predicateLocation: 'build',
+        predicateLocation: 'migrationMaps',
         comparedFieldUniversalIdentifierAfterMigration: 'stored-field',
       }),
     ).toHaveLength(1);
