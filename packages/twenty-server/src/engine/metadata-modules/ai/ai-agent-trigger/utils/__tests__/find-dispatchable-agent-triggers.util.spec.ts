@@ -6,12 +6,7 @@ import {
 import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
 import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
-
-type FlatTriggerToDispatch = NonNullable<
-  Parameters<
-    typeof findDispatchableAgentTriggers
-  >[0]['flatTriggerMaps']['byUniversalIdentifier'][string]
->;
+import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const AGENT_UNIVERSAL_IDENTIFIER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -53,15 +48,26 @@ const buildFlatAgent = (overrides: Partial<FlatAgent> = {}): FlatAgent => ({
 });
 
 const buildFlatTrigger = (
-  overrides: Partial<FlatTriggerToDispatch> = {},
-): FlatTriggerToDispatch => ({
+  overrides: Partial<FlatTrigger> = {},
+): FlatTrigger => ({
+  id: 'trigger-id',
   universalIdentifier: TRIGGER_UNIVERSAL_IDENTIFIER,
+  workspaceId: 'workspace-id',
   applicationId: 'application-id',
+  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   type: 'CRON',
   settings: { pattern: '0 9 * * 1', spreadMs: 600_000 },
   universalSettings: { pattern: '0 9 * * 1', spreadMs: 600_000 },
   isActive: true,
+  logicFunctionId: null,
+  logicFunctionUniversalIdentifier: null,
   agentId: 'agent-id',
+  agentUniversalIdentifier: AGENT_UNIVERSAL_IDENTIFIER,
+  workflowId: null,
+  workflowUniversalIdentifier: null,
+  targetSettings: null,
+  createdAt: '2026-11-30T10:00:00.000Z',
+  updatedAt: '2026-11-30T10:00:00.000Z',
   ...overrides,
 });
 
@@ -70,7 +76,7 @@ const findTriggers = ({
   flatTrigger = buildFlatTrigger(),
 }: {
   flatAgent?: FlatAgent;
-  flatTrigger?: FlatTriggerToDispatch;
+  flatTrigger?: FlatTrigger;
 }) =>
   findDispatchableAgentTriggers({
     flatAgentMaps: {

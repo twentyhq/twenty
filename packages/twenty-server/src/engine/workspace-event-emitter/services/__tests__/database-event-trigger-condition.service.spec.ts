@@ -6,7 +6,7 @@ import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { getFlatApplicationMock } from 'src/engine/core-modules/application/__mocks__/get-flat-application.mock';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
@@ -146,7 +146,7 @@ const compileConditionTreeOrThrow = (expression: string) => {
   return compilation.tree;
 };
 
-const APPLICATION = { id: 'application-id' } as FlatApplication;
+const APPLICATION = getFlatApplicationMock({ id: 'application-id' });
 
 const BIG_COMPANY_EVENT: ObjectRecordEvent = {
   eventId: 'event-1',
@@ -180,7 +180,7 @@ describe('DatabaseEventTriggerConditionService', () => {
       expect.any(Function),
       expect.objectContaining({
         type: 'application',
-        application: { id: 'application-id' },
+        application: APPLICATION,
         agentId: 'agent-id',
       }),
     );
@@ -206,10 +206,13 @@ describe('DatabaseEventTriggerConditionService', () => {
       recordId: 'opportunity-1',
       properties: { updatedFields, before: {}, after: {}, diff: {} },
     });
-    const filterUpdateEvents = async (
-      watchedFieldMetadataIds: string[],
-      events: ObjectRecordEvent[],
-    ) => {
+    const filterUpdateEvents = async ({
+      watchedFieldMetadataIds,
+      events,
+    }: {
+      watchedFieldMetadataIds: string[];
+      events: ObjectRecordEvent[];
+    }) => {
       const { service } = await buildService({});
 
       return service.filterMatchingEvents({
@@ -226,10 +229,10 @@ describe('DatabaseEventTriggerConditionService', () => {
       const companyUpdate = buildUpdateEvent(['companyId']);
 
       expect(
-        await filterUpdateEvents(
-          [COMPANY_FIELD.id],
-          [companyUpdate, buildUpdateEvent(['name'])],
-        ),
+        await filterUpdateEvents({
+          watchedFieldMetadataIds: [COMPANY_FIELD.id],
+          events: [companyUpdate, buildUpdateEvent(['name'])],
+        }),
       ).toEqual({ events: [companyUpdate], conditionErrorMessage: undefined });
     });
 
@@ -244,10 +247,10 @@ describe('DatabaseEventTriggerConditionService', () => {
         const companyUpdate = buildUpdateEvent(['companyId']);
 
         expect(
-          await filterUpdateEvents(
-            [COMPANY_FIELD.id, fieldMetadataId],
-            [companyUpdate, buildUpdateEvent(['name'])],
-          ),
+          await filterUpdateEvents({
+            watchedFieldMetadataIds: [COMPANY_FIELD.id, fieldMetadataId],
+            events: [companyUpdate, buildUpdateEvent(['name'])],
+          }),
         ).toEqual({
           events: [companyUpdate],
           conditionErrorMessage: undefined,
@@ -259,10 +262,10 @@ describe('DatabaseEventTriggerConditionService', () => {
       'matches nothing when it only watches %s',
       async (_, fieldMetadataId) => {
         expect(
-          await filterUpdateEvents(
-            [fieldMetadataId],
-            [buildUpdateEvent(['companyId'])],
-          ),
+          await filterUpdateEvents({
+            watchedFieldMetadataIds: [fieldMetadataId],
+            events: [buildUpdateEvent(['companyId'])],
+          }),
         ).toEqual({ events: [] });
       },
     );

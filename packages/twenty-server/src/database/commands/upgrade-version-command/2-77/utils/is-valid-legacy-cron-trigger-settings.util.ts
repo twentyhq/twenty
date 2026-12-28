@@ -3,7 +3,7 @@ import { CronExpressionParser } from 'cron-parser';
 import { isValidCronTriggerSpreadMs } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 
-// What the trigger validator accepts as cron settings, frozen here
+// A copy of the runtime validator, so this reconcile keeps writing what it wrote when it shipped, whatever the validator becomes
 export const isValidLegacyCronTriggerSettings = ({
   pattern,
   spreadMs,
