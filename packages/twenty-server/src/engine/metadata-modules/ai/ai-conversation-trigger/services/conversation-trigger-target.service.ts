@@ -1,10 +1,10 @@
-import { fromFlatTriggerToDispatchableTrigger } from 'src/engine/core-modules/trigger/utils/from-flat-trigger-to-dispatchable-trigger.util';
 import { Injectable } from '@nestjs/common';
 
 import { type ConversationTriggerTargetSettings } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { fromFlatTriggerToDispatchableTrigger } from 'src/engine/core-modules/trigger/utils/from-flat-trigger-to-dispatchable-trigger.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
@@ -108,9 +108,7 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
 
   // Masking can drop the actor fields, so the assistant's own writes are skipped before permissions apply
   prepareRecordEventBatch: ConversationTriggerTargetServiceContract['prepareRecordEventBatch'] =
-    async ({
-      workspaceEventBatch: { workspaceId, name: eventName, events },
-    }) => {
+    async ({ workspaceEventBatch: { workspaceId, events } }) => {
       const { flatWorkspaceMemberMaps } =
         await this.workspaceCacheService.getOrRecompute(workspaceId, [
           'flatWorkspaceMemberMaps',
@@ -134,7 +132,6 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
               (event) =>
                 !isDatabaseEventCausedByAssistantOfMember({
                   event,
-                  eventName,
                   workspaceMemberId,
                 }),
             )
