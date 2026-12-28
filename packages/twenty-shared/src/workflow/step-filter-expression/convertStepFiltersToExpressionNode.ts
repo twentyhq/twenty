@@ -16,10 +16,8 @@ import { CustomError } from '@/utils/errors/CustomError';
 import { convertViewFilterOperandToCoreOperand } from '@/utils/filter/utils/convert-view-filter-operand-to-core-operand.util';
 import { buildStepFilterConditionNode } from '@/workflow/step-filter-expression/internal/buildStepFilterConditionNode';
 import { parseStepFilterValue } from '@/workflow/step-filter-expression/internal/parseStepFilterValue';
-import {
-  toGroupNode,
-  toLiteralNode,
-} from '@/workflow/step-filter-expression/internal/stepFilterExpressionNodes';
+import { toGroupNode } from '@/workflow/step-filter-expression/internal/toGroupNode';
+import { toLiteralNode } from '@/workflow/step-filter-expression/internal/toLiteralNode';
 import { throwStepFilterConversionError } from '@/workflow/step-filter-expression/internal/throwStepFilterConversionError';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -37,7 +35,6 @@ const FAILURE_REASONS: StepFilterConversionFailure['reason'][] = [
   'UNSUPPORTED_FIELD_PATH',
 ];
 
-// The filter types whose evaluation reads a number or a boolean value through its text
 const TYPES_READING_VALUES_AS_TEXT = ['DATE', 'DATE_TIME', 'RAW_JSON'];
 const TYPES_READING_NUMBERS_AS_TEXT = ['NUMBER', 'NUMERIC', 'number', 'RATING'];
 const TYPES_READING_BOOLEANS_AS_TEXT = ['BOOLEAN', 'boolean'];
@@ -48,6 +45,35 @@ const OPERANDS_WITHOUT_VALUE = [
   ViewFilterOperand.IS_IN_FUTURE,
   ViewFilterOperand.IS_TODAY,
 ];
+
+const isValueReadAsText = ({
+  type,
+  value,
+  compositeFieldSubFieldName,
+}: Pick<
+  StepFilterWithPotentiallyDeprecatedOperand,
+  'type' | 'compositeFieldSubFieldName'
+> & { value: unknown }): boolean => {
+  if (isBoolean(value)) {
+    return [
+      ...TYPES_READING_VALUES_AS_TEXT,
+      ...TYPES_READING_BOOLEANS_AS_TEXT,
+    ].includes(type);
+  }
+
+  if (!isNumber(value)) {
+    return false;
+  }
+
+  if (type === 'CURRENCY') {
+    return compositeFieldSubFieldName !== 'currencyCode';
+  }
+
+  return [
+    ...TYPES_READING_VALUES_AS_TEXT,
+    ...TYPES_READING_NUMBERS_AS_TEXT,
+  ].includes(type);
+};
 
 const readValueTextOrThrow = ({
   stepFilter: { type, value, compositeFieldSubFieldName },
@@ -70,30 +96,17 @@ const readValueTextOrThrow = ({
       return '';
     }
 
-    const typesReadingValueAsText = [
-      ...TYPES_READING_VALUES_AS_TEXT,
-      ...(isNumber(value) ? TYPES_READING_NUMBERS_AS_TEXT : []),
-      ...(isNumber(value) && compositeFieldSubFieldName !== 'currencyCode'
-        ? ['CURRENCY']
-        : []),
-      ...(isBoolean(value) ? TYPES_READING_BOOLEANS_AS_TEXT : []),
-    ];
-
-    if (
-      (isNumber(value) || isBoolean(value)) &&
-      typesReadingValueAsText.includes(type)
-    ) {
+    if (isValueReadAsText({ type, value, compositeFieldSubFieldName })) {
       return String(value);
     }
   }
 
-  return throwStepFilterConversionError(
-    'UNSUPPORTED_VALUE',
-    'The value is not a text',
-  );
+  return throwStepFilterConversionError({
+    reason: 'UNSUPPORTED_VALUE',
+    message: 'The value is not a text',
+  });
 };
 
-// The filter types whose evaluation reads a date or a rank in the filtered value, which a condition does not do on a text
 const TYPES_PARSING_THE_FILTERED_VALUE = ['DATE', 'DATE_TIME', 'RATING'];
 
 const readLeftOperandOrThrow = ({
@@ -117,14 +130,18 @@ const readLeftOperandOrThrow = ({
     return left.operand;
   }
 
-  return left?.kind === 'LITERAL' &&
+  if (
+    left?.kind === 'LITERAL' &&
     mode === 'AS_WORKFLOW_FILTERS_READ' &&
     !TYPES_PARSING_THE_FILTERED_VALUE.includes(type)
-    ? { node: toLiteralNode(left.text) }
-    : throwStepFilterConversionError(
-        'UNSUPPORTED_LEFT_VALUE',
-        'The filtered value is not a variable of the trigger',
-      );
+  ) {
+    return { node: toLiteralNode(left.text) };
+  }
+
+  return throwStepFilterConversionError({
+    reason: 'UNSUPPORTED_LEFT_VALUE',
+    message: 'The filtered value is not a variable of the trigger',
+  });
 };
 
 const convertStepFilter = ({
@@ -200,16 +217,17 @@ const findFilterGroupFailure = ({
     ({ stepFilterGroupId }) => !groupIds.has(stepFilterGroupId),
   );
 
-  return isDefined(filterWithoutGroup)
-    ? {
-        stepFilterId: filterWithoutGroup.id,
-        reason: 'INVALID_FILTER_GROUPS',
-        message: `Filter group with id ${filterWithoutGroup.stepFilterGroupId} not found`,
-      }
-    : undefined;
+  if (!isDefined(filterWithoutGroup)) {
+    return undefined;
+  }
+
+  return {
+    stepFilterId: filterWithoutGroup.id,
+    reason: 'INVALID_FILTER_GROUPS',
+    message: `Filter group with id ${filterWithoutGroup.stepFilterGroupId} not found`,
+  };
 };
 
-// Reads filters and groups as the workflow filter evaluation does: root groups all have to match, and a group that holds nothing matches
 export const convertStepFiltersToExpressionNode = ({
   stepFilters = [],
   stepFilterGroups = [],
@@ -269,18 +287,19 @@ export const convertStepFiltersToExpressionNode = ({
 
     return children.length === 0
       ? toLiteralNode(true)
-      : toGroupNode(group.logicalOperator, children);
+      : toGroupNode({ logicalOperator: group.logicalOperator, children });
   };
 
   const rootGroups = stepFilterGroups.filter(
     ({ parentStepFilterGroupId }) => !parentStepFilterGroupId,
   );
-  const node = toGroupNode(
-    'AND',
-    rootGroups.length === 0
-      ? toFilterNodes(stepFilters)
-      : rootGroups.map(toGroupConditionNode),
-  );
+  const node = toGroupNode({
+    logicalOperator: 'AND',
+    children:
+      rootGroups.length === 0
+        ? toFilterNodes(stepFilters)
+        : rootGroups.map(toGroupConditionNode),
+  });
 
   return node.type === 'LITERAL' && node.value === true
     ? { isConverted: true }

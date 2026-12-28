@@ -3,7 +3,21 @@ import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { getExpressionNodeChildren } from '@/expression/utils/internal/getExpressionNodeChildren';
 import { expressionParser } from '@/utils/expression/expressionParser';
 
-// The names the parser reports as variables: every path it reads, and a called name it knows no function for
+const listOwnPaths = (node: ExpressionNode): string[] => {
+  if (node.type === 'VARIABLE') {
+    return [node.path];
+  }
+
+  if (
+    node.type === 'FUNCTION_CALL' &&
+    !isExpressionPrefixFunctionName(node.functionName)
+  ) {
+    return [node.functionName];
+  }
+
+  return [];
+};
+
 export const listNamedExpressionNodePaths = (
   node: ExpressionNode,
 ): string[] => {
@@ -11,15 +25,7 @@ export const listNamedExpressionNodePaths = (
     listNamedExpressionNodePaths,
   );
 
-  const ownPaths =
-    node.type === 'VARIABLE'
-      ? [node.path]
-      : node.type === 'FUNCTION_CALL' &&
-          !isExpressionPrefixFunctionName(node.functionName)
-        ? [node.functionName]
-        : [];
-
-  return [...new Set([...ownPaths, ...childPaths])].filter(
+  return [...new Set([...listOwnPaths(node), ...childPaths])].filter(
     (path) =>
       !Object.prototype.hasOwnProperty.call(expressionParser.functions, path),
   );

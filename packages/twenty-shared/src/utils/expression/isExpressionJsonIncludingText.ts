@@ -15,11 +15,13 @@ const readJsonValue = (value: unknown): unknown => {
   return parseJson<unknown>(value) ?? value;
 };
 
-// The workflow filter's JSON search: any letter case, over keys and values alike, and nothing is found in an empty value
-export const isExpressionJsonIncludingText = (
-  value: unknown,
-  text: unknown,
-): boolean => {
+export const isExpressionJsonIncludingText = ({
+  value,
+  text,
+}: {
+  value: unknown;
+  text: unknown;
+}): boolean => {
   const jsonValue = readJsonValue(value);
 
   if (!isExpressionValueDefined(jsonValue) || jsonValue === '') {

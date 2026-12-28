@@ -1,8 +1,9 @@
 import { FORBIDDEN_PROPERTY_NAMES } from '@/constants/ForbiddenPropertyNames';
+import { CustomError } from '@/utils/errors/CustomError';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// A path with no value reads as null rather than failing, as an event payload carries only the properties it was given
-export const readExpressionVariablePath = ({
+// An event payload carries only the properties it was given, so a missing one reads as null
+export const readExpressionVariablePathOrThrow = ({
   value,
   segments,
 }: {
@@ -13,7 +14,10 @@ export const readExpressionVariablePath = ({
 
   for (const segment of segments) {
     if (FORBIDDEN_PROPERTY_NAMES.has(segment)) {
-      throw new Error(`Cannot read "${segment}"`);
+      throw new CustomError(
+        `Cannot read "${segment}"`,
+        'FORBIDDEN_PATH_SEGMENT',
+      );
     }
 
     if (!isDefined(currentValue)) {

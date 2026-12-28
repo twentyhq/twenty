@@ -1,4 +1,4 @@
-import { isFunction, isObject } from '@sniptt/guards';
+import { isFunction, isObject, isUndefined } from '@sniptt/guards';
 
 import { isExpressionPrefixFunctionName } from '@/expression/utils/internal/isExpressionPrefixFunctionName';
 import { EXPRESSION_SYMBOL_BY_ARITHMETIC_OPERATOR } from '@/expression/constants/ExpressionSymbolByArithmeticOperator';
@@ -6,15 +6,15 @@ import { EXPRESSION_SYMBOL_BY_COMPARISON_OPERATOR } from '@/expression/constants
 import { EXPRESSION_SYMBOL_BY_UNARY_OPERATOR } from '@/expression/constants/ExpressionSymbolByUnaryOperator';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
+import { CustomError } from '@/utils/errors/CustomError';
 import { expressionParser } from '@/utils/expression/expressionParser';
 import { isExpressionReservedName } from '@/utils/expression/isExpressionReservedName';
-import { readExpressionVariablePath } from '@/utils/expression/internal/readExpressionVariablePath';
+import { readExpressionVariablePathOrThrow } from '@/utils/expression/internal/readExpressionVariablePathOrThrow';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type ExpressionOperator = (...operands: unknown[]) => unknown;
 
 type NamedExpressionNodeScope = {
-  // What buildExpressionEvaluationContext made of the evaluated record
   recordContext: Record<string, unknown>;
   variables: Record<string, unknown>;
   variableRootNames: ReadonlySet<string>;
@@ -28,27 +28,54 @@ const unaryOperators: Record<string, ExpressionOperator> =
   expressionParser.unaryOps;
 const expressionFunctions: Record<string, unknown> = expressionParser.functions;
 
-// The parser's own guard, kept as it writes it
+const EVALUATION_ERROR_CODE = 'EXPRESSION_EVALUATION_ERROR';
+
+// Copied from the parser with its loose anchors, so both paths refuse the same names
 const PROTOTYPE_ACCESS_PATTERN = /^__proto__|prototype|constructor$/;
 
-const readMemberOrThrow = (value: unknown, property: string): unknown => {
-  if (PROTOTYPE_ACCESS_PATTERN.test(property)) {
-    throw new Error('prototype access detected in MEMBER');
+const assertIsNotPrototypeAccessOrThrow = ({
+  name,
+  errorMessage,
+}: {
+  name: string;
+  errorMessage: string;
+}): void => {
+  if (PROTOTYPE_ACCESS_PATTERN.test(name)) {
+    throw new CustomError(errorMessage, EVALUATION_ERROR_CODE);
   }
+};
+
+const readMemberOrThrow = ({
+  value,
+  property,
+}: {
+  value: unknown;
+  property: string;
+}): unknown => {
+  assertIsNotPrototypeAccessOrThrow({
+    name: property,
+    errorMessage: 'prototype access detected in MEMBER',
+  });
 
   // The parser reads an operator name after a dot as the operator, never as a member
   if (isExpressionReservedName({ name: property, isMember: true })) {
-    throw new Error(`Unexpected "${property}"`);
+    throw new CustomError(`Unexpected "${property}"`, EVALUATION_ERROR_CODE);
   }
 
   if (!isDefined(value)) {
-    throw new Error(`Cannot read "${property}" of an empty value`);
+    throw new CustomError(
+      `Cannot read "${property}" of an empty value`,
+      EVALUATION_ERROR_CODE,
+    );
   }
 
   const memberValue: unknown = Reflect.get(Object(value), property);
 
   if (isObject(value) && isFunction(memberValue)) {
-    throw new Error('Is not an allowed function in MEMBER.');
+    throw new CustomError(
+      'Is not an allowed function in MEMBER.',
+      EVALUATION_ERROR_CODE,
+    );
   }
 
   return memberValue;
@@ -63,12 +90,16 @@ const readRecordPathOrThrow = ({
 }): unknown => {
   const [rootName = '', ...memberNames] = path.split('.');
 
-  if (PROTOTYPE_ACCESS_PATTERN.test(rootName)) {
-    throw new Error('prototype access detected');
-  }
+  assertIsNotPrototypeAccessOrThrow({
+    name: rootName,
+    errorMessage: 'prototype access detected',
+  });
 
   if (Object.prototype.hasOwnProperty.call(unaryOperators, rootName)) {
-    throw new Error(`"${rootName}" is not a value`);
+    throw new CustomError(
+      `"${rootName}" is not a value`,
+      EVALUATION_ERROR_CODE,
+    );
   }
 
   const rootValue = Object.prototype.hasOwnProperty.call(
@@ -78,11 +109,17 @@ const readRecordPathOrThrow = ({
     ? expressionFunctions[rootName]
     : recordContext[rootName];
 
-  if (rootValue === undefined) {
-    throw new Error(`undefined variable: ${rootName}`);
+  if (isUndefined(rootValue)) {
+    throw new CustomError(
+      `undefined variable: ${rootName}`,
+      EVALUATION_ERROR_CODE,
+    );
   }
 
-  return memberNames.reduce<unknown>(readMemberOrThrow, rootValue);
+  return memberNames.reduce<unknown>(
+    (value, property) => readMemberOrThrow({ value, property }),
+    rootValue,
+  );
 };
 
 const callFunctionOrThrow = ({
@@ -92,13 +129,16 @@ const callFunctionOrThrow = ({
 }: {
   functionName: string;
   functionArguments: unknown[];
-  scope: NamedExpressionNodeScope;
+  scope: Pick<NamedExpressionNodeScope, 'recordContext'>;
 }): unknown => {
   if (isExpressionPrefixFunctionName(functionName)) {
     const prefixOperator = unaryOperators[functionName];
 
     if (functionArguments.length !== 1 || !isDefined(prefixOperator)) {
-      throw new Error(`${functionName} takes 1 argument`);
+      throw new CustomError(
+        `${functionName} takes 1 argument`,
+        EVALUATION_ERROR_CODE,
+      );
     }
 
     return prefixOperator(functionArguments[0]);
@@ -110,7 +150,10 @@ const callFunctionOrThrow = ({
   });
 
   if (!isFunction(callee)) {
-    throw new Error(`${String(callee)} is not a function`);
+    throw new CustomError(
+      `${String(callee)} is not a function`,
+      EVALUATION_ERROR_CODE,
+    );
   }
 
   return Reflect.apply(callee, undefined, functionArguments);
@@ -128,7 +171,10 @@ const applyOperatorOrThrow = ({
   const operator = operators[symbol];
 
   if (!isDefined(operator)) {
-    throw new Error(`Unknown operator "${symbol}"`);
+    throw new CustomError(
+      `Unknown operator "${symbol}"`,
+      EVALUATION_ERROR_CODE,
+    );
   }
 
   return operator(...operands);
@@ -166,7 +212,7 @@ export const evaluateNamedExpressionNode = ({
       const [rootName = '', ...segments] = node.path.split('.');
 
       return scope.variableRootNames.has(rootName)
-        ? readExpressionVariablePath({
+        ? readExpressionVariablePathOrThrow({
             value: scope.variables[rootName],
             segments,
           })
@@ -179,10 +225,13 @@ export const evaluateNamedExpressionNode = ({
       const [rootName = '', ...recordSegments] = (node.record ?? '').split('.');
 
       if (!scope.variableRootNames.has(rootName)) {
-        throw new Error(`undefined variable: ${rootName}`);
+        throw new CustomError(
+          `undefined variable: ${rootName}`,
+          EVALUATION_ERROR_CODE,
+        );
       }
 
-      return readExpressionVariablePath({
+      return readExpressionVariablePathOrThrow({
         value: scope.variables[rootName],
         segments: [...recordSegments, ...scope.printField(node).split('.')],
       });
@@ -207,17 +256,20 @@ export const evaluateNamedExpressionNode = ({
       const [firstChild, ...otherChildren] = node.children;
 
       if (!isDefined(firstChild)) {
-        throw new Error('Expression is incomplete');
+        throw new CustomError(
+          'Expression is incomplete',
+          EVALUATION_ERROR_CODE,
+        );
       }
 
-      // One child is that child's own value; more are folded as the parser chains "and" and "or", stopping at the first decisive one
-      return otherChildren.reduce<unknown>(
-        (result, childNode) =>
-          node.logicalOperator === 'AND'
-            ? Boolean(result) && Boolean(evaluate(childNode))
-            : Boolean(result) || Boolean(evaluate(childNode)),
-        evaluate(firstChild),
-      );
+      // A lone child keeps its own value, as the parser only makes a boolean of what "and" and "or" chain
+      if (otherChildren.length === 0) {
+        return evaluate(firstChild);
+      }
+
+      return node.logicalOperator === 'AND'
+        ? node.children.every(evaluate)
+        : node.children.some(evaluate);
     }
     case 'NOT':
       return applyOperatorOrThrow({
@@ -234,7 +286,10 @@ export const evaluateNamedExpressionNode = ({
     case 'LIST':
       return node.items.map(evaluate);
     case 'MEMBER':
-      return readMemberOrThrow(evaluate(node.object), node.property);
+      return readMemberOrThrow({
+        value: evaluate(node.object),
+        property: node.property,
+      });
     case 'FUNCTION_CALL':
       return callFunctionOrThrow({
         functionName: node.functionName,

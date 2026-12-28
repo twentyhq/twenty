@@ -1,3 +1,5 @@
+import { isFunction, isNumber } from '@sniptt/guards';
+
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { printExpressionNode } from '@/expression/utils/printExpressionNode';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
@@ -10,6 +12,7 @@ import { createExpressionEvaluator } from '@/utils/expression/createExpressionEv
 import { createExpressionNodeEvaluator } from '@/utils/expression/createExpressionNodeEvaluator';
 import { parseExpressionNode } from '@/utils/expression/parseExpressionNode';
 import { resolveExpressionFieldReferences } from '@/utils/expression/resolveExpressionFieldReferences';
+import { isDefined } from '@/utils/validation/isDefined';
 import { compileValidationRuleExpression } from '@/utils/validation-rule/compileValidationRuleExpression';
 import { compileValidationRuleExpressionNode } from '@/utils/validation-rule/compileValidationRuleExpressionNode';
 import { createValidationRuleEvaluator } from '@/utils/validation-rule/createValidationRuleEvaluator';
@@ -17,47 +20,79 @@ import { createValidationRuleExpressionNodeEvaluator } from '@/utils/validation-
 
 const NOW = '2026-09-23T10:00:00.000Z';
 
-const scalarField = (
-  name: string,
-  type: FieldMetadataType,
+const scalarField = ({
+  name,
+  type,
   universalIdentifier = `uid-${name}`,
-): ExpressionFieldDescriptor => ({ name, type, universalIdentifier });
+}: {
+  name: string;
+  type: FieldMetadataType;
+  universalIdentifier?: string;
+}): ExpressionFieldDescriptor => ({ name, type, universalIdentifier });
 
 const FIELDS: ExpressionFieldDescriptor[] = [
-  scalarField('name', FieldMetadataType.TEXT),
-  scalarField('nickname', FieldMetadataType.TEXT),
-  scalarField('employees', FieldMetadataType.NUMBER),
-  scalarField('score', FieldMetadataType.NUMERIC),
-  scalarField('isActive', FieldMetadataType.BOOLEAN),
-  scalarField('closeDate', FieldMetadataType.DATE),
-  scalarField('createdAt', FieldMetadataType.DATE_TIME),
-  scalarField('stage', FieldMetadataType.SELECT),
-  scalarField('tags', FieldMetadataType.MULTI_SELECT),
-  scalarField('rating', FieldMetadataType.RATING),
-  scalarField('payload', FieldMetadataType.RAW_JSON),
-  scalarField('fullName', FieldMetadataType.FULL_NAME),
-  scalarField('amount', FieldMetadataType.CURRENCY),
-  scalarField('emails', FieldMetadataType.EMAILS),
-  scalarField('body', FieldMetadataType.RICH_TEXT),
-  scalarField('createdBy', FieldMetadataType.ACTOR),
-  scalarField('owner', FieldMetadataType.MORPH_RELATION),
+  scalarField({ name: 'name', type: FieldMetadataType.TEXT }),
+  scalarField({ name: 'nickname', type: FieldMetadataType.TEXT }),
+  scalarField({ name: 'employees', type: FieldMetadataType.NUMBER }),
+  scalarField({ name: 'score', type: FieldMetadataType.NUMERIC }),
+  scalarField({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),
+  scalarField({ name: 'closeDate', type: FieldMetadataType.DATE }),
+  scalarField({ name: 'createdAt', type: FieldMetadataType.DATE_TIME }),
+  scalarField({ name: 'stage', type: FieldMetadataType.SELECT }),
+  scalarField({ name: 'tags', type: FieldMetadataType.MULTI_SELECT }),
+  scalarField({ name: 'rating', type: FieldMetadataType.RATING }),
+  scalarField({ name: 'payload', type: FieldMetadataType.RAW_JSON }),
+  scalarField({ name: 'fullName', type: FieldMetadataType.FULL_NAME }),
+  scalarField({ name: 'amount', type: FieldMetadataType.CURRENCY }),
+  scalarField({ name: 'emails', type: FieldMetadataType.EMAILS }),
+  scalarField({ name: 'body', type: FieldMetadataType.RICH_TEXT }),
+  scalarField({ name: 'createdBy', type: FieldMetadataType.ACTOR }),
+  scalarField({ name: 'owner', type: FieldMetadataType.MORPH_RELATION }),
   {
-    ...scalarField('company', FieldMetadataType.RELATION),
+    ...scalarField({ name: 'company', type: FieldMetadataType.RELATION }),
     relationType: RelationType.MANY_TO_ONE,
     relationTargetFields: [
-      scalarField('id', FieldMetadataType.UUID, 'uid-company-id'),
-      scalarField('name', FieldMetadataType.TEXT, 'uid-company-name'),
-      scalarField('employees', FieldMetadataType.NUMBER, 'uid-company-size'),
-      scalarField('isPublic', FieldMetadataType.BOOLEAN, 'uid-company-public'),
-      scalarField('address', FieldMetadataType.ADDRESS, 'uid-company-address'),
-      scalarField('parent', FieldMetadataType.RELATION, 'uid-company-parent'),
+      scalarField({
+        name: 'id',
+        type: FieldMetadataType.UUID,
+        universalIdentifier: 'uid-company-id',
+      }),
+      scalarField({
+        name: 'name',
+        type: FieldMetadataType.TEXT,
+        universalIdentifier: 'uid-company-name',
+      }),
+      scalarField({
+        name: 'employees',
+        type: FieldMetadataType.NUMBER,
+        universalIdentifier: 'uid-company-size',
+      }),
+      scalarField({
+        name: 'isPublic',
+        type: FieldMetadataType.BOOLEAN,
+        universalIdentifier: 'uid-company-public',
+      }),
+      scalarField({
+        name: 'address',
+        type: FieldMetadataType.ADDRESS,
+        universalIdentifier: 'uid-company-address',
+      }),
+      scalarField({
+        name: 'parent',
+        type: FieldMetadataType.RELATION,
+        universalIdentifier: 'uid-company-parent',
+      }),
     ],
   },
   {
-    ...scalarField('tasks', FieldMetadataType.RELATION),
+    ...scalarField({ name: 'tasks', type: FieldMetadataType.RELATION }),
     relationType: RelationType.ONE_TO_MANY,
     relationTargetFields: [
-      scalarField('title', FieldMetadataType.TEXT, 'uid-task-title'),
+      scalarField({
+        name: 'title',
+        type: FieldMetadataType.TEXT,
+        universalIdentifier: 'uid-task-title',
+      }),
     ],
   },
 ];
@@ -505,18 +540,21 @@ const createRandom = (seed: number) => {
 
 const RANDOM_LEAVES = [...VALUE_EXPRESSIONS, ...INVALID_EXPRESSIONS];
 
-const buildRandomExpression = (
-  random: (bound: number) => number,
-  depth: number,
-): string => {
-  const pick = <TItem>(items: TItem[]): TItem =>
-    items[random(items.length)] as TItem;
+const buildRandomExpression = ({
+  random,
+  depth,
+}: {
+  random: (bound: number) => number;
+  depth: number;
+}): string => {
+  const pick = (items: string[]): string => items[random(items.length)] ?? '';
 
   if (depth === 0 || random(4) === 0) {
     return pick(RANDOM_LEAVES);
   }
 
-  const operand = () => `(${buildRandomExpression(random, depth - 1)})`;
+  const operand = () =>
+    `(${buildRandomExpression({ random, depth: depth - 1 })})`;
 
   return random(3) === 0
     ? pick(UNARY_TEMPLATES).replace(/VALUE/g, operand)
@@ -529,7 +567,7 @@ const buildRandomExpressions = (): string[] => {
   const random = createRandom(20260923);
 
   return Array.from({ length: RANDOM_EXPRESSION_COUNT }, () =>
-    buildRandomExpression(random, 3),
+    buildRandomExpression({ random, depth: 3 }),
   );
 };
 
@@ -539,18 +577,26 @@ const printTree = (node: ExpressionNode): string =>
     printField: buildExpressionFieldPrinter({ fields: FIELDS }),
   });
 
-const toComparable = (value: unknown): unknown =>
-  typeof value === 'function'
-    ? 'function'
-    : typeof value === 'number' && Number.isNaN(value)
-      ? 'NaN'
-      : value;
+const toComparable = (value: unknown): unknown => {
+  if (isFunction(value)) {
+    return 'function';
+  }
 
-const compareTreeWithItsPrintedText = (
-  node: ExpressionNode,
-  // A refused tree is never evaluated; trees parsed from text are compared all the same, to cover unknown names
+  if (isNumber(value) && Number.isNaN(value)) {
+    return 'NaN';
+  }
+
+  return value;
+};
+
+const compareTreeWithItsPrintedText = ({
+  node,
   shouldEvaluateRefusedTree = true,
-) => {
+}: {
+  node: ExpressionNode;
+  // A refused tree is never evaluated; trees parsed from text are compared all the same, to cover unknown names
+  shouldEvaluateRefusedTree?: boolean;
+}) => {
   const expression = printTree(node);
   const textCompilation = compileExpression({
     expression,
@@ -624,14 +670,12 @@ describe('evaluating an expression tree directly', () => {
   });
 
   it('should give what evaluating the printed text gives, for every operator and function over every kind of value', () => {
-    const trees = TABLE_EXPRESSIONS.map(toTree).filter(
-      (tree): tree is ExpressionNode => tree !== undefined,
-    );
+    const trees = TABLE_EXPRESSIONS.map(toTree).filter(isDefined);
 
     expect(trees.length).toBeGreaterThan(9000);
 
     const comparisonCount = trees.reduce(
-      (count, tree) => count + compareTreeWithItsPrintedText(tree),
+      (count, node) => count + compareTreeWithItsPrintedText({ node }),
       0,
     );
 
@@ -659,7 +703,6 @@ describe('evaluating an expression tree directly', () => {
 
   it('should give what evaluating the printed text gives for trees no text parses to', () => {
     for (const tree of HAND_BUILT_TREES) {
-      // The text path stops at printing, a failure the tree path reports as an invalid tree
       const isPrintable = (() => {
         try {
           return printTree(tree).length > 0;
@@ -669,7 +712,10 @@ describe('evaluating an expression tree directly', () => {
       })();
 
       if (isPrintable) {
-        compareTreeWithItsPrintedText(tree, false);
+        compareTreeWithItsPrintedText({
+          node: tree,
+          shouldEvaluateRefusedTree: false,
+        });
       } else {
         expect(compileExpressionNode({ node: tree, fields: FIELDS })).toEqual(
           expect.objectContaining({ isValid: false }),
@@ -679,14 +725,12 @@ describe('evaluating an expression tree directly', () => {
   });
 
   it('should give what evaluating the printed text gives for randomly nested trees', () => {
-    const trees = buildRandomExpressions()
-      .map(toTree)
-      .filter((tree): tree is ExpressionNode => tree !== undefined);
+    const trees = buildRandomExpressions().map(toTree).filter(isDefined);
 
     expect(trees.length).toBeGreaterThan(1400);
 
-    for (const tree of trees) {
-      compareTreeWithItsPrintedText(tree);
+    for (const node of trees) {
+      compareTreeWithItsPrintedText({ node });
     }
   });
 
@@ -696,7 +740,7 @@ describe('evaluating an expression tree directly', () => {
       ...INVALID_EXPRESSIONS,
     ]
       .map(toTree)
-      .filter((tree): tree is ExpressionNode => tree !== undefined);
+      .filter(isDefined);
 
     for (const node of conditions) {
       const expression = printTree(node);
