@@ -1,0 +1,205 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Required applications should fail to plan a manifest requiring an application that is not installed 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "REQUIRED_APPLICATION_NOT_SATISFIED",
+    "userFriendlyMessage": "This application requires another application that is not installed in this workspace, or not at a compatible version.",
+  },
+  "message": "Application "Required Applications Consumer" cannot be synced: application e7b1c2d3-0006-4000-a000-000000000006 (*) is not installed",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring a list that is not an array 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "requiredApplications must be an array",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring a missing universal identifier 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Required application "undefined" must be identified by a UUID",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring a missing version range 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Required application "e7b1c2d3-0001-4000-a000-000000000001" has an invalid versionRange: "undefined"",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring a null entry 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Each required application must be an object with a universalIdentifier and a versionRange",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring a string entry 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Each required application must be an object with a universalIdentifier and a versionRange",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring a universal identifier that is not a UUID 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Required application "last-contact" must be identified by a UUID",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring a version of an installed application that has none 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "REQUIRED_APPLICATION_NOT_SATISFIED",
+    "userFriendlyMessage": "This application requires another application that is not installed in this workspace, or not at a compatible version.",
+  },
+  "message": "Application "Required Applications Consumer" cannot be synced: application "Required Applications Versionless" (e7b1c2d3-0005-4000-a000-000000000005) is installed at version unknown, which does not satisfy ^1.0.0",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring a version range that is not semver 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Required application "e7b1c2d3-0001-4000-a000-000000000001" has an invalid versionRange: "latest"",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring an application that is not installed 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "REQUIRED_APPLICATION_NOT_SATISFIED",
+    "userFriendlyMessage": "This application requires another application that is not installed in this workspace, or not at a compatible version.",
+  },
+  "message": "Application "Required Applications Consumer" cannot be synced: application e7b1c2d3-0006-4000-a000-000000000006 (*) is not installed",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring an empty version range 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Required application "e7b1c2d3-0001-4000-a000-000000000001" has an invalid versionRange: """,
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring an installed application at an incompatible version 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "REQUIRED_APPLICATION_NOT_SATISFIED",
+    "userFriendlyMessage": "This application requires another application that is not installed in this workspace, or not at a compatible version.",
+  },
+  "message": "Application "Required Applications Consumer" cannot be synced: application "Required Applications Dependency" (e7b1c2d3-0001-4000-a000-000000000001) is installed at version 1.0.0, which does not satisfy ^2.0.0",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring several unsatisfied applications 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "REQUIRED_APPLICATION_NOT_SATISFIED",
+    "userFriendlyMessage": "This application requires another application that is not installed in this workspace, or not at a compatible version.",
+  },
+  "message": "Application "Required Applications Consumer" cannot be synced: application "Required Applications Dependency" (e7b1c2d3-0001-4000-a000-000000000001) is installed at version 1.0.0, which does not satisfy ^2.0.0; application e7b1c2d3-0006-4000-a000-000000000006 (*) is not installed",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring the application itself 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Application cannot require itself",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring the same application twice 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Required application "e7b1c2d3-0001-4000-a000-000000000001" is declared more than once",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to sync a manifest requiring the same application twice with a different case 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Required application "e7b1c2d3-0001-4000-a000-000000000001" is declared more than once",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Required applications should fail to uninstall an application that another installed application requires 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "APPLICATION_REQUIRED_BY_OTHER_APPLICATIONS",
+    "userFriendlyMessage": "Other installed applications require this application. Uninstall them first.",
+  },
+  "message": "Application "Required Applications Dependency" is required by "Required Applications Consumer"",
+  "name": "UserInputError",
+}
+`;

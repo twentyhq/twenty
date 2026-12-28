@@ -20,6 +20,7 @@ import { resolveSyncedApplicationCapabilities } from 'src/engine/core-modules/ap
 import { resolveSyncedApplicationIframeMediaPermissions } from 'src/engine/core-modules/application/utils/resolve-synced-application-iframe-media-permissions.util';
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toApplicationBillingPricesOrThrow } from 'src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util';
+import { toRequiredApplicationsOrThrow } from 'src/engine/core-modules/application/utils/to-required-applications-or-throw.util';
 import { toAllowedOutboundHostsOrThrow } from 'src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
 import { ApplicationManifestMigrationService } from 'src/engine/core-modules/application/application-manifest/application-manifest-migration.service';
@@ -177,7 +178,12 @@ export class ApplicationSyncService {
     workspaceId: string;
     manifest: Manifest;
   }): Promise<void> {
-    if (!isNonEmptyArray(manifest.application.requiredApplications)) {
+    const requiredApplications = toRequiredApplicationsOrThrow({
+      requiredApplications: manifest.application.requiredApplications,
+      applicationUniversalIdentifier: manifest.application.universalIdentifier,
+    });
+
+    if (!isNonEmptyArray(requiredApplications)) {
       return;
     }
 
@@ -187,7 +193,7 @@ export class ApplicationSyncService {
       ]);
 
     const unsatisfiedReasons = findUnsatisfiedRequiredApplicationReasons({
-      requiredApplications: manifest.application.requiredApplications,
+      requiredApplications,
       flatApplicationMaps,
     });
 
@@ -280,7 +286,11 @@ export class ApplicationSyncService {
       billing: manifest.application.billing ?? {},
       acceptedBillingPrices: null,
       acceptedBillingOperationAmounts: null,
-      requiredApplications: manifest.application.requiredApplications ?? [],
+      requiredApplications: toRequiredApplicationsOrThrow({
+        requiredApplications: manifest.application.requiredApplications,
+        applicationUniversalIdentifier:
+          manifest.application.universalIdentifier,
+      }),
       grantedCapabilities: toApplicationCapabilities(
         manifest.application.requestedCapabilities,
       ),
@@ -402,7 +412,11 @@ export class ApplicationSyncService {
         packageJsonChecksum: storedFilesChecksums.packageJsonChecksum,
         yarnLockChecksum: storedFilesChecksums.yarnLockChecksum,
         billing: manifest.application.billing ?? {},
-        requiredApplications: manifest.application.requiredApplications ?? [],
+        requiredApplications: toRequiredApplicationsOrThrow({
+          requiredApplications: manifest.application.requiredApplications,
+          applicationUniversalIdentifier:
+            manifest.application.universalIdentifier,
+        }),
         grantedCapabilities: resolveSyncedApplicationCapabilities({
           sourceType: application.sourceType,
           grantedCapabilities: application.grantedCapabilities,

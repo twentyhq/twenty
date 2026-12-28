@@ -13,14 +13,6 @@ export const findUnsatisfiedRequiredApplicationReasons = ({
   flatApplicationMaps: FlatApplicationCacheMaps;
 }): string[] =>
   requiredApplications.flatMap(({ universalIdentifier, versionRange }) => {
-    const normalizedVersionRange = semver.validRange(versionRange);
-
-    if (!isDefined(normalizedVersionRange)) {
-      return [
-        `"${versionRange}" is not a valid version range for application ${universalIdentifier}`,
-      ];
-    }
-
     const installedFlatApplication =
       findActiveFlatApplicationByUniversalIdentifier(
         flatApplicationMaps,
@@ -37,7 +29,7 @@ export const findUnsatisfiedRequiredApplicationReasons = ({
       ? semver.satisfies(installedFlatApplication.version, versionRange, {
           includePrerelease: true,
         })
-      : normalizedVersionRange === '*';
+      : semver.validRange(versionRange) === '*';
 
     return isSatisfied
       ? []
