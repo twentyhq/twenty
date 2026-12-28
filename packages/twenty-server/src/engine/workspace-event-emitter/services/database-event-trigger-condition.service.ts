@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
 import {
   compositeTypeDefinitions,
   type StoredExpressionTree,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
@@ -22,6 +23,7 @@ import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type FindDatabaseEventRelatedRecords } from 'src/engine/workspace-event-emitter/types/find-database-event-related-records.type';
+import { findDatabaseEventWatchedFieldNames } from 'src/engine/workspace-event-emitter/utils/find-database-event-watched-field-names.util';
 import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
 
 @Injectable()
@@ -77,6 +79,87 @@ export class DatabaseEventTriggerConditionService {
   }
 
   async filterMatchingEvents<TEvent extends ObjectRecordEvent>({
+    workspaceId,
+    objectMetadata,
+    events,
+    eventName,
+    watchedFieldMetadataIds,
+    conditionTree,
+    application,
+    agentId,
+  }: {
+    workspaceId: string;
+    objectMetadata: FlatObjectMetadata;
+    events: TEvent[];
+    eventName: string;
+    watchedFieldMetadataIds?: string[];
+    conditionTree?: StoredExpressionTree;
+    application: FlatApplication;
+    agentId?: string;
+  }) {
+    if (
+      !isNonEmptyArray(watchedFieldMetadataIds) &&
+      !isDefined(conditionTree)
+    ) {
+      return { events };
+    }
+
+    const { flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldMetadataMaps',
+      ]);
+
+    const watchedFields = isNonEmptyArray(watchedFieldMetadataIds)
+      ? findDatabaseEventWatchedFieldNames({
+          watchedFieldMetadataIds,
+          objectMetadataId: objectMetadata.id,
+          flatFieldMetadataMaps,
+        })
+      : [];
+
+    if (!isDefined(watchedFields)) {
+      return { events: [] };
+    }
+
+    return this.filterEventsMatchingWatchedFieldsAndCondition({
+      workspaceId,
+      objectMetadata,
+      events,
+      eventName,
+      watchedFields,
+      conditionTree,
+      application,
+      agentId,
+    });
+  }
+
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Legacy settings name their watched fields and may hold a condition as text
+  async filterEventsMatchingLegacySettings<TEvent extends ObjectRecordEvent>({
+    settings: { updatedFields, condition, conditionTree },
+    ...eventsToFilter
+  }: {
+    settings: Pick<
+      DatabaseEventTriggerSettings,
+      'updatedFields' | 'condition' | 'conditionTree'
+    >;
+    workspaceId: string;
+    objectMetadata: FlatObjectMetadata;
+    events: TEvent[];
+    eventName: string;
+    application: FlatApplication;
+    agentId?: string;
+  }) {
+    return this.filterEventsMatchingWatchedFieldsAndCondition({
+      ...eventsToFilter,
+      watchedFields: updatedFields,
+      condition,
+      conditionTree,
+    });
+  }
+
+  private async filterEventsMatchingWatchedFieldsAndCondition<
+    TEvent extends ObjectRecordEvent,
+  >({
     workspaceId,
     objectMetadata,
     events,

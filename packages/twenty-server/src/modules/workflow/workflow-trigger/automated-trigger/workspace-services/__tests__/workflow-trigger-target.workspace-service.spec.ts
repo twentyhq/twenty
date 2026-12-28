@@ -13,6 +13,7 @@ import {
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type WorkflowTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { WorkflowTriggerTargetWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-trigger-target.workspace-service';
@@ -58,7 +59,7 @@ const buildDatabaseEventTrigger = ({
   applicationId,
   target: buildTarget(workflowId),
   type: 'DATABASE_EVENT',
-  settings: { eventName: 'person.created' },
+  settings: { objectMetadataId: 'person-id', action: 'created' },
 });
 
 const buildCronTrigger = (
@@ -219,6 +220,8 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
             },
           },
         },
+        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+        flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
       });
 
       await expect(service.findTriggers(WORKSPACE_ID)).resolves.toEqual([
@@ -226,6 +229,8 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
       ]);
       expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
         'workflowAutomatedTriggerMaps',
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
       ]);
     });
   });
