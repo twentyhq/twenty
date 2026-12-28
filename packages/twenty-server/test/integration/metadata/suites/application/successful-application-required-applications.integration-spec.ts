@@ -136,7 +136,9 @@ describe('Required applications should succeed', () => {
 
   it('to export the installed applications as required by the workspace custom application', async () => {
     const customApplicationUniversalIdentifier =
-      await findWorkspaceCustomApplicationUniversalIdentifier();
+      await findWorkspaceCustomApplicationUniversalIdentifier(
+        APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      );
 
     const requiredApplications = await findExportedRequiredApplications(
       customApplicationUniversalIdentifier,
