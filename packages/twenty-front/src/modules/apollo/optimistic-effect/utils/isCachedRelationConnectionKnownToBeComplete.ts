@@ -5,13 +5,15 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { type RecordGqlRefConnection } from '@/object-record/cache/types/RecordGqlRefConnection';
+import { type RecordGqlConnection } from '@/object-record/graphql/types/RecordGqlConnection';
 
 export const isCachedRelationConnectionKnownToBeComplete = ({
   edges,
   pageInfo,
   totalCount,
-}: RecordGqlRefConnection) => {
-  if (pageInfo?.hasNextPage === true) {
+}: Pick<RecordGqlRefConnection, 'edges'> &
+  Pick<RecordGqlConnection, 'pageInfo' | 'totalCount'>) => {
+  if (pageInfo?.hasNextPage) {
     return false;
   }
 
