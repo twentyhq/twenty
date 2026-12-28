@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useDropzone } from 'react-dropzone';
+import { ErrorCode, useDropzone } from 'react-dropzone';
 import { CORE_PICTURE_MIME_TYPES } from 'twenty-shared/constants';
 import { useToast } from 'twenty-ui/components/feedback';
 import { IconTrash, IconUpload } from 'twenty-ui/icon';
@@ -96,10 +96,16 @@ export const AvatarFieldInputInlineImage = ({
     accept: ACCEPTED_IMAGE_TYPES,
     disabled: isUploading,
     onDropAccepted: onDrop,
-    onDropRejected: () => {
+    onDropRejected: (fileRejections) => {
+      const hasTooManyFiles = fileRejections.some(({ errors }) =>
+        errors.some(({ code }) => code === ErrorCode.TooManyFiles),
+      );
+
       enqueueToast({
         status: 'error',
-        children: t`Only one image can be used as an avatar`,
+        children: hasTooManyFiles
+          ? t`Only one image can be used as an avatar`
+          : t`Unsupported image format`,
       });
     },
   });
