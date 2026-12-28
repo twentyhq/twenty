@@ -131,6 +131,7 @@ const validate = ({
   predicateLocation = 'none',
   comparedFieldUniversalIdentifierAfterMigration,
   workspaceMemberReferenceProperty = null,
+  workspaceMemberReferencePropertyAfterMigration = workspaceMemberReferenceProperty,
 }: {
   action?: 'delete' | 'computeOnRead';
   referenceProperty?: PredicateReferenceProperty | null;
@@ -140,6 +141,7 @@ const validate = ({
   predicateLocation?: 'none' | 'migrationMaps' | 'workspaceMapsOnly';
   comparedFieldUniversalIdentifierAfterMigration?: string;
   workspaceMemberReferenceProperty?: WorkspaceMemberReferenceProperty | null;
+  workspaceMemberReferencePropertyAfterMigration?: WorkspaceMemberReferenceProperty | null;
 }) => {
   const fromTerritoryField = buildTerritoryField({
     referenceProperty,
@@ -162,7 +164,8 @@ const validate = ({
         hasPredicate: predicateLocation === 'migrationMaps',
         comparedFieldUniversalIdentifier:
           comparedFieldUniversalIdentifierAfterMigration,
-        workspaceMemberReferenceProperty,
+        workspaceMemberReferenceProperty:
+          workspaceMemberReferencePropertyAfterMigration,
       }),
     },
     orchestratorActionsReport: {
@@ -216,6 +219,23 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
           referenceProperty: null,
           predicateLocation: 'migrationMaps',
           workspaceMemberReferenceProperty,
+        }),
+      ).toHaveLength(1);
+    },
+  );
+
+  it.each([
+    'workspaceMemberRelationFieldMetadataUniversalIdentifier',
+    'workspaceMemberRelationFilterFieldMetadataUniversalIdentifier',
+  ] as const)(
+    'rejects the deletion when the predicate stops reading the field through %s in the same migration, as the database drops it with the field first',
+    (workspaceMemberReferenceProperty) => {
+      expect(
+        validate({
+          referenceProperty: null,
+          predicateLocation: 'migrationMaps',
+          workspaceMemberReferenceProperty,
+          workspaceMemberReferencePropertyAfterMigration: null,
         }),
       ).toHaveLength(1);
     },

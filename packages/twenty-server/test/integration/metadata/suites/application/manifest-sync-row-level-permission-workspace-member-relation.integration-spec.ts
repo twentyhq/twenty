@@ -154,10 +154,12 @@ const buildManifest = ({
   workspace,
   universalIdentifiers,
   memberSidePredicate,
+  seatFields = SEAT_FIELDS,
 }: {
   workspace: WorkspaceCustomApplicationSyncWorkspace;
   universalIdentifiers: RoleUniversalIdentifiers;
   memberSidePredicate: MemberSidePredicate;
+  seatFields?: ObjectManifest['fields'];
 }): Manifest => ({
   ...workspace.manifest,
   objects: [
@@ -172,7 +174,7 @@ const buildManifest = ({
       labelPlural: 'Member relation seats',
       labelIdentifierFieldMetadataUniversalIdentifier:
         SEAT_NAME_FIELD_UNIVERSAL_IDENTIFIER,
-      additionalFields: SEAT_FIELDS,
+      additionalFields: seatFields,
     }),
   ],
   fields: [...workspace.manifest.fields, ...SEATS_FIELDS],
@@ -349,6 +351,35 @@ describe('Manifest sync - row level permission predicate reading member values t
       },
     ]);
   }, 120000);
+
+  it('refuses a release deleting the filter field its predicate stops reading, as the database would drop the predicate with the field', async () => {
+    const universalIdentifiers = buildRoleUniversalIdentifiers();
+
+    await sync({
+      universalIdentifiers,
+      memberSidePredicate: THROUGH_MEMBER_LEAD_SEATS,
+    });
+
+    const { errors } = await syncApplication({
+      manifest: buildManifest({
+        workspace,
+        universalIdentifiers,
+        memberSidePredicate: THROUGH_MEMBER_SEATS,
+        seatFields: SEAT_FIELDS.filter(
+          ({ universalIdentifier }) =>
+            universalIdentifier !== SEAT_ROLE_FIELD_UNIVERSAL_IDENTIFIER,
+        ),
+      }),
+      inferDeletionFromMissingEntities: true,
+      expectToFail: true,
+      token: workspace.accessToken,
+    });
+
+    expect(JSON.stringify(errors)).toContain(
+      'Field seatRole is used by 1 row-level permission predicate(s)',
+    );
+    expect(await findPredicateRowsOfRole(universalIdentifiers)).toHaveLength(1);
+  }, 60000);
 
   it.each<{
     title: string;

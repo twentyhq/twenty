@@ -39,7 +39,9 @@ export const crossEntityTransversalValidation = ({
     | MetadataUniversalFlatEntityMaps<'fieldMetadataOption'>
     | undefined;
   workspaceFlatIndexMaps?: MetadataUniversalFlatEntityMaps<'index'>;
-  workspaceFlatRowLevelPermissionPredicateMaps?: MetadataUniversalFlatEntityMaps<'rowLevelPermissionPredicate'>;
+  workspaceFlatRowLevelPermissionPredicateMaps:
+    | MetadataUniversalFlatEntityMaps<'rowLevelPermissionPredicate'>
+    | undefined;
 }): OrchestratorFailureReport => {
   const crossEntityFailureReport = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
 
