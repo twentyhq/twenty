@@ -293,12 +293,12 @@ msgstr "Shart bitta obyekt uchun triggerni talab qiladi"
 #. js-lingui-id: buyAt/
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
-msgstr ""
+msgstr "Trigger filtridagi shart maydon o‘rniga \"{stepOutputKey}\" matnini taqqoslaydi. Maydonni tanlang yoki shartni olib tashlang."
 
 #. js-lingui-id: YYW/3I
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
-msgstr ""
+msgstr "Trigger filtridagi shartda maydon yo‘q. Maydonni tanlang yoki shartni olib tashlang."
 
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
@@ -842,56 +842,56 @@ msgstr "Ushbu ilovaning vosita kartasi tasdiqlashlarga javob bera olmaydi, shu s
 #. js-lingui-id: SzdLg9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "A trigger is invalid"
-msgstr ""
+msgstr "Tetiklagich yaroqsiz"
 
 #. js-lingui-id: bqgxw/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 msgid "A trigger must belong to the application that owns its target"
-msgstr ""
+msgstr "Tetiklagich o‘z nishoniga egalik qiluvchi ilovaga tegishli bo‘lishi kerak"
 
 #. js-lingui-id: CZQq8C
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "A trigger must start exactly one logic function, agent or workflow"
-msgstr ""
+msgstr "Tetiklagich aynan bitta mantiqiy funksiya, agent yoki workflowni ishga tushirishi kerak"
 
 #. js-lingui-id: rivIYT
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "A trigger must start exactly one logic function, agent or workflow."
-msgstr ""
+msgstr "Tetiklagich aynan bitta mantiqiy funksiya, agent yoki workflowni ishga tushirishi kerak."
 
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger references an object that does not exist"
-msgstr ""
+msgstr "Tetiklagich mavjud bo‘lmagan obyektga murojaat qiladi"
 
 #. js-lingui-id: P8nKn1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts a logic function takes no target settings"
-msgstr ""
+msgstr "Mantiqiy funksiyani ishga tushiradigan trigger maqsad sozlamalarini qabul qilmaydi"
 
 #. js-lingui-id: N3XATU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts a workflow takes no target settings"
-msgstr ""
+msgstr "Ish jarayonini boshlaydigan trigger maqsad sozlamalarini qabul qilmaydi"
 
 #. js-lingui-id: pLJDmp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger that starts an agent needs one object and one action"
-msgstr ""
+msgstr "Agentni ishga tushiradigan tetiklagich uchun bitta obyekt va bitta amal kerak"
 
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
-msgstr ""
+msgstr "Agentni ishga tushiradigan tetiklagich uchun nishon sozlamalari kerak"
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "A trigger with a filter must listen to one object and one action."
-msgstr ""
+msgstr "Filtrli trigger bitta obyekt va bitta amalni kuzatishi kerak."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -1044,7 +1044,7 @@ msgstr "visibleItemLimit {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} va {NAVIG
 #. js-lingui-id: +vjT8D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A watched field is not on the object of its trigger"
-msgstr ""
+msgstr "Kuzatilayotgan maydon o‘z tetiklagichining obyektida emas"
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -1636,17 +1636,17 @@ msgstr "Bu nomga ega agent allaqachon mavjud."
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
-msgstr ""
+msgstr "Ilova hodisasi tetiklagichi faqat o‘z ilovasining hodisalarini tinglashi mumkin"
 
 #. js-lingui-id: CTDav5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger names an invalid connected account"
-msgstr ""
+msgstr "Ilova hodisasi tetiklagichi yaroqsiz ulangan hisobni ko‘rsatadi"
 
 #. js-lingui-id: F5IF6/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger references an event that does not exist"
-msgstr ""
+msgstr "Ilova hodisasi tetiklagichi mavjud bo‘lmagan hodisaga murojaat qiladi"
 
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
@@ -1936,17 +1936,17 @@ msgstr "Apostrof va nuqta"
 #. js-lingui-id: UO/0Fr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger connectedAccountId must be a UUID"
-msgstr ""
+msgstr "Ilova hodisasi tetiklagichining connectedAccountId qiymati UUID bo‘lishi kerak"
 
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
-msgstr ""
+msgstr "Ilova hodisasi tetiklagichi uning ilovasi e’lon qilmagan \"{eventUniversalIdentifier}\" hodisasiga murojaat qiladi"
 
 #. js-lingui-id: 1XRWxV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which was not found"
-msgstr ""
+msgstr "Ilova hodisasi tetiklagichi topilmagan \"{eventUniversalIdentifier}\" hodisasiga murojaat qiladi"
 
 #. js-lingui-id: oABUXG
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -2540,7 +2540,7 @@ msgstr "Ma’lumotlar bazasi hodisasi tetiklagichining paketli rejimi true yoki 
 #. js-lingui-id: 7e+Ez0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a trigger must be true or false"
-msgstr ""
+msgstr "Tetiklagichning paketli rejimi true yoki false bo‘lishi kerak"
 
 #. js-lingui-id: Cei2D0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
@@ -5185,12 +5185,12 @@ msgstr "Ma’lumotlar bazasi konfiguratsiyasi o‘chirib qo‘yilgan."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger action must be one of: {supportedActions}"
-msgstr ""
+msgstr "Ma’lumotlar bazasi hodisasi tetiklagichi amali quyidagilardan biri bo‘lishi kerak: {supportedActions}"
 
 #. js-lingui-id: mB/5af
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger references object \"{objectReference}\", which was not found"
-msgstr ""
+msgstr "Ma’lumotlar bazasi hodisasi tetiklagichi topilmagan \"{objectReference}\" obyektiga murojaat qiladi"
 
 #. js-lingui-id: EMLSIx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -6733,12 +6733,12 @@ msgstr "\"{fieldName}\" maydonini \"{workspaceMemberFieldName}\" ish maydoni a�
 #. js-lingui-id: TJLqTo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched by a trigger"
-msgstr ""
+msgstr "\"{fieldName}\" maydonini tetiklagich kuzata olmaydi"
 
 #. js-lingui-id: DwCdNh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update"
-msgstr ""
+msgstr "\"{fieldName}\" maydonini kuzatib bo‘lmaydi: yangilashda faqat bitta yozuvga bo‘lgan munosabat yoki morf munosabatining bitta nishoni o‘zgaradi"
 
 #. js-lingui-id: V1MVzr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -8901,7 +8901,7 @@ msgstr "Vaqt jadvali faoliyati turi uchun kiritilgan ma’lumot noto‘g‘ri."
 #. js-lingui-id: eIyKQF
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Invalid trigger."
-msgstr ""
+msgstr "Yaroqsiz tetiklagich."
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9238,7 +9238,7 @@ msgstr "Serveringizda IS_CONFIG_VARIABLES_IN_DB_ENABLED qiymati false. Iltimos, 
 #. js-lingui-id: FN7+Ri
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "It is already yours."
-msgstr ""
+msgstr "U allaqachon sizniki."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10982,7 +10982,7 @@ msgstr "Bu amal uchun hech qanday pochta qutisi ulanmagan. Sozlamalarda birini u
 #. js-lingui-id: ACbmVn
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "No member can have this role."
-msgstr ""
+msgstr "Hech bir a'zo bu rolga ega bo‘la olmaydi."
 
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -11664,7 +11664,7 @@ msgstr "Faqat shaxsiy elementlarni ulashish mumkin."
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
-msgstr ""
+msgstr "Faqat nishonga egalik qiluvchi ilova uning tetiklagichlarini o‘zgartirishi mumkin."
 
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
@@ -11676,7 +11676,7 @@ msgstr "Faqat ushbu agentga egalik qiluvchi ilova uning tetiklagichlarini o‘zg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 msgid "Only the application that owns this trigger can change it"
-msgstr ""
+msgstr "Faqat ushbu tetiklagichga egalik qiluvchi ilova uni o‘zgartirishi mumkin"
 
 #. js-lingui-id: xCGjjr
 #: src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util.ts
@@ -15737,7 +15737,7 @@ msgstr "{reservedViewKey} ko‘rinish kaliti tizimga tegishli standart ko‘rini
 #. js-lingui-id: AAHKSO
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The account of the trigger is not valid. Choose the account again."
-msgstr ""
+msgstr "Trigger hisobi yaroqsiz. Hisobni qayta tanlang."
 
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
@@ -15796,7 +15796,7 @@ msgstr "Ilova so‘ragan ruxsatlar o‘zgardi. Tasdiqlashdan oldin ularni yana b
 #. js-lingui-id: aznqMs
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr ""
+msgstr "Ushbu ish maydonida o‘rnatilgan ilovalar kodda e’lon qilingan ilovalarga mos kelmaydi. Eng so‘nggi versiyani yuklab oling, yetishmayotgan ilovalarni o‘rnating yoki endi foydalanmaydigan ilovalarning fayllarini o‘chirib tashlang."
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -15862,7 +15862,7 @@ msgstr "Komponent bog‘liqliklarini tekshirib bo‘lmadi. Komponentni yana yara
 #. js-lingui-id: gJqJMf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a database event trigger is not a valid expression tree"
-msgstr ""
+msgstr "Ma’lumotlar bazasi hodisasi tetiklagichining sharti yaroqli ifoda daraxti emas"
 
 #. js-lingui-id: Ebgiv3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -15873,7 +15873,7 @@ msgstr "Ma’lumotlar bazasi hodisasi triggerining sharti matn bo‘lishi kerak"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a trigger is invalid"
-msgstr ""
+msgstr "Tetiklagich sharti yaroqsiz"
 
 #. js-lingui-id: kxzWhP
 #: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
@@ -15883,7 +15883,7 @@ msgstr "Agent triggerining sharti yaroqsiz"
 #. js-lingui-id: Tq73Q8
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "The condition of an app event trigger is not a valid expression tree"
-msgstr ""
+msgstr "Ilova hodisasi tetiklagichining sharti yaroqli ifoda daraxti emas"
 
 #. js-lingui-id: 2l+SMV
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -16049,7 +16049,7 @@ msgstr "Eksport so‘rovida fragmentlar yoki direktivalardan foydalanib bo‘lma
 #. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
-msgstr ""
+msgstr "Eksport so‘rovi {EXAMPLE_EXPORT_QUERY} kabi bitta findMany so‘rovi bo‘lishi kerak."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16173,7 +16173,7 @@ msgstr "Ushbu vaqt jadvali faoliyati turi foydalanadigan frontend komponenti mav
 #. js-lingui-id: ILvC0y
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The groups of the trigger filter are not valid. Rebuild the filter."
-msgstr ""
+msgstr "Trigger filtri guruhlari yaroqsiz. Filtrni qayta yarating."
 
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -16262,7 +16262,7 @@ msgstr "Uzilish vaqtida ishga tushirilishi kerak bo‘lgan mantiqiy funksiya top
 #. js-lingui-id: T+K6C4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The logic function, agent or workflow of a trigger was not found"
-msgstr ""
+msgstr "Tetiklagichning mantiqiy funksiyasi, agenti yoki workflowi topilmadi"
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16541,7 +16541,7 @@ msgstr "Saqlangan komponent ushbu qoralamadan farq qiladi."
 #. js-lingui-id: XQg5eZ
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The schedule of the trigger is not valid."
-msgstr ""
+msgstr "Trigger jadvali yaroqsiz."
 
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -16626,32 +16626,32 @@ msgstr "Ushbu vaqt jadvali faoliyati turi foydalanadigan trigger maydonlari mavj
 #. js-lingui-id: kyKsHh
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter cannot be read. Rebuild the filter."
-msgstr ""
+msgstr "Trigger filtrini o‘qib bo‘lmaydi. Filtrni qayta yarating."
 
 #. js-lingui-id: E5rie/
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
-msgstr ""
+msgstr "Trigger filtri \"{fieldPath}\" maydonini o‘qiy olmaydi. Boshqa maydonni tanlang yoki shartni olib tashlang."
 
 #. js-lingui-id: owdzPx
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
-msgstr ""
+msgstr "Trigger filtri \"{fieldPath}\" maydonini uning turi qo‘llab-quvvatlamaydigan usulda solishtiradi. Shartni o‘zgartiring yoki olib tashlang."
 
 #. js-lingui-id: Z9zoR5
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
-msgstr ""
+msgstr "Trigger filtri \"{fieldPath}\" maydonini foydalana olmaydigan qiymat bilan solishtiradi. Qiymatni o‘zgartiring yoki shartni olib tashlang."
 
 #. js-lingui-id: FIqKum
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
-msgstr ""
+msgstr "Trigger filtri mavjud bo‘lmagan yoki faolsizlantirilgan \"{fieldPath}\" maydonidan foydalanadi. Boshqa maydonni tanlang yoki shartni olib tashlang."
 
 #. js-lingui-id: u5frNj
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
-msgstr ""
+msgstr "Trigger mavjud bo‘lmagan obyekt, maydon yoki hodisaga murojaat qiladi. Triggerni qayta sozlang."
 
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
@@ -17803,7 +17803,7 @@ msgstr "Bu ish jarayoni versiyasi allaqachon mavjud."
 #. js-lingui-id: bYSFw+
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
 msgid "This workflow version belongs to another application than its workflow."
-msgstr ""
+msgstr "Ushbu ish jarayoni versiyasi o‘z ish jarayoninikidan boshqa ilovaga tegishli."
 
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts
@@ -18337,44 +18337,44 @@ msgstr "Transformatsiya muvaffaqiyatsiz tugadi."
 #. js-lingui-id: nqyghY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger already exists"
-msgstr ""
+msgstr "Tetiklagich allaqachon mavjud"
 
 #. js-lingui-id: rJe163
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Trigger already exists."
-msgstr ""
+msgstr "Tetiklagich allaqachon mavjud."
 
 #. js-lingui-id: MeOoFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr ""
+msgstr "Tetiklagich suhbat doirasi \"RUN\" yoki \"TRIGGER\" bo‘lishi kerak"
 
 #. js-lingui-id: twkbso
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions cannot exceed {maxLength} characters"
-msgstr ""
+msgstr "Tetiklagich yo‘riqnomalari {maxLength} belgidan oshmasligi kerak"
 
 #. js-lingui-id: cxxnii
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text"
-msgstr ""
+msgstr "Tetiklagich yo‘riqnomalari matn bo‘lishi kerak"
 
 #. js-lingui-id: K/yZCI
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text or null"
-msgstr ""
+msgstr "Tetiklagich yo‘riqnomalari matn yoki null bo‘lishi kerak"
 
 #. js-lingui-id: cdbFVr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger isActive must be true or false"
-msgstr ""
+msgstr "Tetiklagichning isActive qiymati true yoki false bo‘lishi kerak"
 
 #. js-lingui-id: XLfk9G
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
 msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier"
-msgstr ""
+msgstr "Tetiklagich quyidagilardan aynan bittasiga ega bo‘lishi kerak: logicFunctionUniversalIdentifier, agentUniversalIdentifier yoki workflowUniversalIdentifier"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -18393,22 +18393,22 @@ msgstr "Trigger topilmadi."
 #. js-lingui-id: bFlZK6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger settings must be an object"
-msgstr ""
+msgstr "Tetiklagich sozlamalari obyekt bo‘lishi kerak"
 
 #. js-lingui-id: Ibmr2j
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger target not found"
-msgstr ""
+msgstr "Tetiklagich nishoni topilmadi"
 
 #. js-lingui-id: Zy+//w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger type must be one of: {supportedTypes}"
-msgstr ""
+msgstr "Tetiklagich turi quyidagilardan biri bo‘lishi kerak: {supportedTypes}"
 
 #. js-lingui-id: 8eUlo9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger with this universal identifier already exists"
-msgstr ""
+msgstr "Ushbu universal identifikatorli tetiklagich allaqachon mavjud"
 
 #. js-lingui-id: iZ+j0D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
@@ -19695,12 +19695,12 @@ msgstr "tomonidan bog‘lanishi olib tashlangan"
 #. js-lingui-id: s4VuYm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched field \"{watchedField}\" is not on the trigger's object"
-msgstr ""
+msgstr "Kuzatilayotgan \"{watchedField}\" maydoni tetiklagich obyektida emas"
 
 #. js-lingui-id: Q7orFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a database event trigger must be a list of fields"
-msgstr ""
+msgstr "Ma’lumotlar bazasi hodisasi tetiklagichining kuzatilayotgan maydonlari maydonlar ro‘yxati bo‘lishi kerak"
 
 #. js-lingui-id: aIwQPa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -19710,7 +19710,7 @@ msgstr "Ma’lumotlar bazasi hodisasi triggerining kuzatiladigan maydonlari mayd
 #. js-lingui-id: gV5AWD
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a trigger must be a list of fields"
-msgstr ""
+msgstr "Tetiklagichning kuzatilayotgan maydonlari maydonlar ro‘yxati bo‘lishi kerak"
 
 #. js-lingui-id: 0ngZ7S
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -19721,7 +19721,7 @@ msgstr "Kuzatiladigan maydonlar faqat \"updated\" va \"upserted\" ma’lumotlar 
 #. js-lingui-id: 6XiiqY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to triggers on updated or upserted records"
-msgstr ""
+msgstr "Kuzatilayotgan maydonlar faqat yangilangan yoki upsert qilingan yozuvlardagi tetiklagichlarga qo‘llaniladi"
 
 #. js-lingui-id: xvV2NJ
 #: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts

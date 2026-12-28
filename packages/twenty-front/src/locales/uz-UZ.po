@@ -4226,7 +4226,7 @@ msgstr "Ruxsat beradi"
 #. js-lingui-id: MMCGJ4
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-msgstr ""
+msgstr "Alpha. O‘rnatilgan ilovalarni ish maydonining maxsus ilovasi yordamida eksport qiling va ular kod orqali qo‘llanilganda tekshiring."
 
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -17495,7 +17495,7 @@ msgstr "Indekslar"
 #. js-lingui-id: BQukYF
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Indonesian"
-msgstr ""
+msgstr "Indonezcha"
 
 #. js-lingui-id: hG711D
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -17700,7 +17700,7 @@ msgstr "O‘rnatilgan ilovalar"
 #. js-lingui-id: eh8UVP
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Installed apps as code"
-msgstr ""
+msgstr "O‘rnatilgan ilovalar kod sifatida"
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -33924,7 +33924,7 @@ msgstr "Har ikki tomoni true bo‘lsa, true bo‘ladi."
 #. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
-msgstr ""
+msgstr "Sana UTC bo‘yicha bugundan hisoblangan davrga: PAST, NEXT yoki THIS, miqdor va DAY, WEEK yoki MONTH kabi birlikka to‘g‘ri kelganda rost bo‘ladi. PAST va NEXT joriy davrni hisobga olmaydi. Beshinchi qiymatda SUNDAY yoki SATURDAY ko‘rsatilmagan bo‘lsa, haftalar dushanba kuni boshlanadi."
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
