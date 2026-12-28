@@ -171,7 +171,7 @@ export class ApplicationSyncService {
     return syncResult;
   }
 
-  private async assertInstalledApplicationsMatchOrThrow({
+  public async assertInstalledApplicationsMatchOrThrow({
     workspaceId,
     manifest,
   }: {
