@@ -119,6 +119,56 @@ describe('saveRole', () => {
     });
   });
 
+  it('leaves a permission on one item out of the role, and in place when the role is saved', async () => {
+    const buildDocumentWithFlags = (flags: string[]): RoleManifest => ({
+      ...buildRoleDocument(roleUniversalIdentifier),
+      permissionFlagUniversalIdentifiers: flags,
+    });
+    const workflowsFlag = SystemPermissionFlag[PermissionFlagType.WORKFLOWS];
+    const findScopes = async () =>
+      (
+        await globalThis.testDataSource.query(
+          `SELECT "scope" FROM core."rolePermissionFlag" WHERE "roleId" = $1 ORDER BY "scope"`,
+          [roleUniversalIdentifier],
+        )
+      ).map(({ scope }: { scope: string }) => scope);
+
+    await saveRole({
+      expectToFail: false,
+      input: buildDocumentWithFlags([]),
+    });
+    await globalThis.testDataSource.query(
+      `INSERT INTO core."rolePermissionFlag"
+         ("roleId", "permissionFlagId", "workspaceId", "applicationId", "universalIdentifier", "scope", "workflowId")
+       SELECT role.id, flag.id, role."workspaceId", role."applicationId", gen_random_uuid(), 'ONE_ITEM', workflow.id
+       FROM core."role" role
+       JOIN core."permissionFlag" flag
+         ON flag."workspaceId" = role."workspaceId" AND flag."universalIdentifier" = $2
+       JOIN core."workflow" workflow ON workflow."workspaceId" = role."workspaceId"
+       WHERE role.id = $1
+       LIMIT 1`,
+      [roleUniversalIdentifier, workflowsFlag],
+    );
+
+    expect(await findScopes()).toEqual(['ONE_ITEM']);
+
+    const { data: dataWithFlag } = await saveRole({
+      expectToFail: false,
+      input: buildDocumentWithFlags([workflowsFlag]),
+    });
+
+    expect(dataWithFlag.saveRole.permissionFlags).toHaveLength(1);
+    expect(await findScopes()).toEqual(['ALL_ITEMS', 'ONE_ITEM']);
+
+    const { data: dataWithoutFlag } = await saveRole({
+      expectToFail: false,
+      input: buildDocumentWithFlags([]),
+    });
+
+    expect(dataWithoutFlag.saveRole.permissionFlags).toEqual([]);
+    expect(await findScopes()).toEqual(['ONE_ITEM']);
+  });
+
   it('keeps the identity of row level rules across saves and drops the ones removed', async () => {
     const ruleUniversalIdentifier = v4();
     const predicateGroupUniversalIdentifier = v4();
