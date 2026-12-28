@@ -1,6 +1,7 @@
-import { type AgentTrigger } from 'twenty-shared/application';
-
-import { coreAgentTriggerSchema } from '@/object-core/agents/validation-schemas/coreAgentTriggerSchema';
+import {
+  type AgentTrigger,
+  agentTriggerSchema,
+} from 'twenty-shared/application';
 
 export const replaceCoreAgentTrigger = ({
   triggers,
@@ -10,7 +11,7 @@ export const replaceCoreAgentTrigger = ({
   nextTrigger: AgentTrigger;
 }): unknown[] =>
   triggers.map((trigger) => {
-    const parsedTrigger = coreAgentTriggerSchema.safeParse(trigger);
+    const parsedTrigger = agentTriggerSchema.safeParse(trigger);
 
     return parsedTrigger.success && parsedTrigger.data.id === nextTrigger.id
       ? nextTrigger

@@ -1,4 +1,7 @@
-import { coreAgentTriggerSchema } from '@/object-core/agents/validation-schemas/coreAgentTriggerSchema';
+import {
+  agentTriggerSchema,
+  agentTriggersSchema,
+} from '@/application/agentTriggerSchema';
 
 const CRON_TRIGGER = {
   id: '6f1b5a3e-3c3f-4f4a-9a43-0a7f5d6c2b11',
@@ -26,13 +29,11 @@ const APP_EVENT_TRIGGER = {
   },
 };
 
-describe('coreAgentTriggerSchema', () => {
+describe('agentTriggerSchema', () => {
   it('accepts an app event trigger and rejects one whose event is not a UUID', () => {
-    expect(coreAgentTriggerSchema.safeParse(APP_EVENT_TRIGGER).success).toBe(
-      true,
-    );
+    expect(agentTriggerSchema.safeParse(APP_EVENT_TRIGGER).success).toBe(true);
     expect(
-      coreAgentTriggerSchema.safeParse({
+      agentTriggerSchema.safeParse({
         ...APP_EVENT_TRIGGER,
         settings: { eventUniversalIdentifier: 'messageAdded' },
       }).success,
@@ -40,15 +41,15 @@ describe('coreAgentTriggerSchema', () => {
   });
 
   it('accepts valid cron and database event triggers', () => {
-    expect(coreAgentTriggerSchema.safeParse(CRON_TRIGGER).success).toBe(true);
-    expect(
-      coreAgentTriggerSchema.safeParse(DATABASE_EVENT_TRIGGER).success,
-    ).toBe(true);
+    expect(agentTriggerSchema.safeParse(CRON_TRIGGER).success).toBe(true);
+    expect(agentTriggerSchema.safeParse(DATABASE_EVENT_TRIGGER).success).toBe(
+      true,
+    );
   });
 
   it('rejects a cron pattern that is still being typed', () => {
     expect(
-      coreAgentTriggerSchema.safeParse({
+      agentTriggerSchema.safeParse({
         ...CRON_TRIGGER,
         settings: { pattern: '0 9 *' },
       }).success,
@@ -57,7 +58,7 @@ describe('coreAgentTriggerSchema', () => {
 
   it('rejects a cleared cron pattern', () => {
     expect(
-      coreAgentTriggerSchema.safeParse({
+      agentTriggerSchema.safeParse({
         ...CRON_TRIGGER,
         settings: { pattern: '  ' },
       }).success,
@@ -66,7 +67,7 @@ describe('coreAgentTriggerSchema', () => {
 
   it('rejects an event name without an action', () => {
     expect(
-      coreAgentTriggerSchema.safeParse({
+      agentTriggerSchema.safeParse({
         ...DATABASE_EVENT_TRIGGER,
         settings: { eventName: 'company' },
       }).success,
@@ -75,7 +76,7 @@ describe('coreAgentTriggerSchema', () => {
 
   it('rejects instructions longer than the server accepts', () => {
     expect(
-      coreAgentTriggerSchema.safeParse({
+      agentTriggerSchema.safeParse({
         ...CRON_TRIGGER,
         instructions: 'a'.repeat(10_001),
       }).success,
@@ -84,22 +85,62 @@ describe('coreAgentTriggerSchema', () => {
 
   it('rejects watched fields outside of an updated event or with empty names', () => {
     expect(
-      coreAgentTriggerSchema.safeParse({
+      agentTriggerSchema.safeParse({
         ...DATABASE_EVENT_TRIGGER,
         settings: { eventName: 'company.created', updatedFields: ['name'] },
       }).success,
     ).toBe(false);
     expect(
-      coreAgentTriggerSchema.safeParse({
+      agentTriggerSchema.safeParse({
         ...DATABASE_EVENT_TRIGGER,
         settings: { eventName: 'company.updated', updatedFields: [''] },
       }).success,
     ).toBe(false);
     expect(
-      coreAgentTriggerSchema.safeParse({
+      agentTriggerSchema.safeParse({
         ...DATABASE_EVENT_TRIGGER,
         settings: { eventName: 'company.updated', updatedFields: ['name'] },
       }).success,
     ).toBe(true);
+  });
+
+  it('rejects the nil UUID as a trigger id', () => {
+    expect(
+      agentTriggerSchema.safeParse({
+        ...CRON_TRIGGER,
+        id: '00000000-0000-0000-0000-000000000000',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('rejects null for an optional key', () => {
+    expect(
+      agentTriggerSchema.safeParse({ ...CRON_TRIGGER, conversation: null })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe('agentTriggersSchema', () => {
+  it('accepts a list of triggers with distinct ids', () => {
+    expect(
+      agentTriggersSchema.safeParse([CRON_TRIGGER, DATABASE_EVENT_TRIGGER])
+        .success,
+    ).toBe(true);
+  });
+
+  it('rejects two triggers sharing an id', () => {
+    expect(
+      agentTriggersSchema.safeParse([CRON_TRIGGER, CRON_TRIGGER]).success,
+    ).toBe(false);
+  });
+
+  it('rejects more triggers than an agent can have', () => {
+    const triggers = Array.from({ length: 21 }, (_, index) => ({
+      ...CRON_TRIGGER,
+      id: `0d2b1a8c-77a4-4e2e-8f0c-${String(index).padStart(12, '0')}`,
+    }));
+
+    expect(agentTriggersSchema.safeParse(triggers).success).toBe(false);
   });
 });
