@@ -9,7 +9,6 @@ import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenu
 import { doesCommandMenuItemMatchNativePageKey } from '@/command-menu-item/utils/doesCommandMenuItemMatchNativePageKey';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
-import { canChangeRecordAvatar } from '@/command-menu-item/utils/canChangeRecordAvatar';
 import { evaluateCommandMenuItemRule } from '@/command-menu-item/utils/evaluateCommandMenuItemRule';
 import { resolveCommandMenuItemPinning } from '@/command-menu-item/utils/resolveCommandMenuItemPinning';
 import { doesCommandMenuItemMatchObjectContext } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectContext';
@@ -19,7 +18,6 @@ import { getCommandMenuContextApiForContainerType } from '@/command-menu-item/ut
 import { mergeGlobalRecordCreationCommandMenuItems } from '@/command-menu-item/utils/mergeGlobalRecordCreationCommandMenuItems';
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { objectPermissionsByObjectMetadataIdSelector } from '@/object-metadata/states/objectPermissionsByObjectMetadataIdSelector';
 import {
   currentPageLayoutIdState,
   PageLayoutIdContext,
@@ -87,9 +85,6 @@ export const CommandMenuContextProviderContent = ({
     useIsLayoutCustomizationAllowedOnCurrentPage();
   const commandMenuItemsDraft = useAtomStateValue(commandMenuItemsDraftState);
   const { objectMetadataItems } = useObjectMetadataItems();
-  const objectPermissionsByObjectMetadataId = useAtomStateValue(
-    objectPermissionsByObjectMetadataIdSelector,
-  );
   const currentPageLayoutId = useAtomStateValue(currentPageLayoutIdState);
   const pageLayoutIdFromContext = useContext(PageLayoutIdContext);
   const effectivePageLayoutId =
@@ -109,26 +104,19 @@ export const CommandMenuContextProviderContent = ({
   const currentObjectMetadataItemId =
     commandMenuContextApi.objectMetadataItem.id;
 
-  const currentObjectMetadataItem = objectMetadataItems.find(
-    (objectMetadataItem) =>
-      objectMetadataItem.id === currentObjectMetadataItemId,
-  );
-
-  const canChangeCurrentRecordAvatar = canChangeRecordAvatar({
-    objectMetadataItem: currentObjectMetadataItem,
-    objectPermissionsByObjectMetadataId,
-    isLayoutCustomizationModeEnabled:
-      commandMenuContextApi.isLayoutCustomizationModeEnabled,
-  });
-
   const currentObjectFields = useMemo(() => {
+    const currentObjectMetadataItem = objectMetadataItems.find(
+      (objectMetadataItem) =>
+        objectMetadataItem.id === currentObjectMetadataItemId,
+    );
+
     return isDefined(currentObjectMetadataItem)
       ? buildValidationRuleFieldDescriptors({
           objectMetadataItem: currentObjectMetadataItem,
           objectMetadataItems,
         })
       : [];
-  }, [objectMetadataItems, currentObjectMetadataItem]);
+  }, [objectMetadataItems, currentObjectMetadataItemId]);
 
   const filteredCommandMenuItems = useMemo(() => {
     const hasSelectedRecords =
@@ -159,11 +147,6 @@ export const CommandMenuContextProviderContent = ({
           item.engineComponentKey !==
             EngineComponentKey.EDIT_RECORD_PAGE_LAYOUT ||
           isLayoutCustomizationAllowedOnCurrentPage,
-      )
-      .filter(
-        (item) =>
-          item.engineComponentKey !== EngineComponentKey.CHANGE_RECORD_AVATAR ||
-          canChangeCurrentRecordAvatar,
       )
       .filter(
         doesCommandMenuItemMatchObjectMetadataId(currentObjectMetadataItemId),
@@ -223,7 +206,6 @@ export const CommandMenuContextProviderContent = ({
     isInPreviewMode,
     isLayoutCustomizationAllowedOnCurrentPage,
     isCoreWorkflowIndex,
-    canChangeCurrentRecordAvatar,
     currentObjectMetadataItemId,
     currentObjectFields,
   ]);

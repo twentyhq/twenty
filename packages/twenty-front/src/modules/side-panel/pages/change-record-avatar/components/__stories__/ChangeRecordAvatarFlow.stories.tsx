@@ -90,7 +90,7 @@ const changeRecordAvatarCommandMenuItem = {
   engineComponentKey: EngineComponentKey.CHANGE_RECORD_AVATAR,
   availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
   conditionalAvailabilityExpression:
-    'numberOfSelectedRecords == 1 and not isSelectAll and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+    'numberOfSelectedRecords == 1 and not isSelectAll and not isLayoutCustomizationModeEnabled and objectMetadataItem.imageIdentifierFieldMetadataItem.type == "AVATAR" and objectMetadataItem.imageIdentifierFieldMetadataItem.isUIEditable != false and objectMetadataItem.isUIEditable and not objectMetadataItem.isRemote and objectPermissions.canUpdateObjectRecords and not includes(objectPermissions.uneditableFields, objectMetadataItem.imageIdentifierFieldMetadataId) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
   isPinned: false,
   label: 'Change avatar',
   icon: 'IconUserCircle',
