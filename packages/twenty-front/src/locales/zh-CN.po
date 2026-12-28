@@ -4226,7 +4226,7 @@ msgstr "允许"
 #. js-lingui-id: MMCGJ4
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-msgstr ""
+msgstr "Alpha。使用工作区自定义应用导出已安装的应用，并在从代码应用时检查它们。"
 
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -17495,7 +17495,7 @@ msgstr "索引"
 #. js-lingui-id: BQukYF
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Indonesian"
-msgstr ""
+msgstr "印度尼西亚语"
 
 #. js-lingui-id: hG711D
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -17700,7 +17700,7 @@ msgstr "已安装的应用"
 #. js-lingui-id: eh8UVP
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Installed apps as code"
-msgstr ""
+msgstr "已安装的应用即代码"
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -33924,7 +33924,7 @@ msgstr "当两侧均为 true 时为 true。"
 #. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
-msgstr ""
+msgstr "当日期按 UTC 计，从今天起算的某个时间段内时为 True：PAST、NEXT 或 THIS，加上一个数量和单位，例如 DAY、WEEK 或 MONTH。PAST 和 NEXT 不包括当前时间段。除非第五个值指定为 SUNDAY 或 SATURDAY，否则一周从星期一开始。"
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts

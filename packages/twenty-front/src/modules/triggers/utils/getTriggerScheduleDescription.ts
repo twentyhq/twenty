@@ -1,15 +1,15 @@
 import { type Locale } from 'date-fns';
 
-import { type WorkflowCronTrigger } from '@/workflow/types/Workflow';
+import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 import { describeCronExpression } from '~/utils/cron-to-human/describeCronExpression';
-import { convertScheduleToCronExpression } from '@/workflow/workflow-trigger/utils/convertScheduleToCronExpression';
+import { convertScheduleToCronExpression } from '@/triggers/utils/convertScheduleToCronExpression';
 import { t } from '@lingui/core/macro';
 
 export const getTriggerScheduleDescription = (
-  trigger: WorkflowCronTrigger,
+  triggerSchedule: TriggerSchedule,
   localeCatalog?: Locale,
 ): string | null => {
-  const cronExpression = convertScheduleToCronExpression(trigger);
+  const cronExpression = convertScheduleToCronExpression(triggerSchedule);
 
   if (!cronExpression) {
     return null;

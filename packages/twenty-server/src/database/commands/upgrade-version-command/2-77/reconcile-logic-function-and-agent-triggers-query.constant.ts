@@ -1,4 +1,4 @@
-// Frozen here as in 2-76; cron settings, stored trees and text conditions, which SQL cannot check, come in as parameters
+// Frozen here as in 2-76; cron settings, stored trees, text conditions and routes, which SQL cannot check, come in as parameters
 const LEGACY_TRIGGER_CTES = `
 "legacyTrigger" AS (
   SELECT
@@ -16,7 +16,8 @@ const LEGACY_TRIGGER_CTES = `
     VALUES
       ('CRON', "logicFunction"."cronTriggerSettings"),
       ('DATABASE_EVENT', "logicFunction"."databaseEventTriggerSettings"),
-      ('APP_EVENT', "logicFunction"."appEventTriggerSettings")
+      ('APP_EVENT', "logicFunction"."appEventTriggerSettings"),
+      ('ROUTE', "logicFunction"."httpRouteTriggerSettings")
   ) AS kind(type, settings)
   WHERE "logicFunction"."deletedAt" IS NULL
     AND jsonb_typeof(kind.settings) = 'object'
@@ -170,6 +171,15 @@ FROM "databaseEventTrigger"
 WHERE "textCondition" IS NOT NULL
 `;
 
+export const FIND_LEGACY_ROUTE_TRIGGERS_QUERY = `
+WITH ${LEGACY_TRIGGER_CTES}
+SELECT
+  "workspaceId", "applicationId", "logicFunctionId", "agentId", "identifierValue",
+  type, "isActive", "targetSettings", settings
+FROM "keyedLegacyTrigger"
+WHERE type = 'ROUTE' AND "logicFunctionId" IS NOT NULL
+`;
+
 // A condition names active fields only
 export const FIND_CONDITION_FIELDS_OF_OBJECTS_QUERY = `
 SELECT
@@ -218,7 +228,7 @@ WITH ${LEGACY_TRIGGER_CTES},
   SELECT
     "workspaceId", "applicationId", "logicFunctionId", "agentId", "identifierValue",
     type, "isActive", "targetSettings", settings
-  FROM jsonb_to_recordset($3::jsonb) AS compiled(
+  FROM jsonb_to_recordset($3::jsonb) AS derived(
     "workspaceId" uuid, "applicationId" uuid, "logicFunctionId" uuid, "agentId" uuid,
     "identifierValue" text, type text, "isActive" boolean, "targetSettings" jsonb, settings jsonb
   )
@@ -330,6 +340,8 @@ WITH ${LEGACY_TRIGGER_CTES},
     CASE
       WHEN "keyedLegacyTrigger".type = 'CRON' THEN 'its cron settings are invalid'
       WHEN "keyedLegacyTrigger".type = 'APP_EVENT' THEN 'its application declares no such event'
+      WHEN "keyedLegacyTrigger".type = 'ROUTE' AND "keyedLegacyTrigger"."logicFunctionId" IS NOT NULL
+      THEN 'no request can match its route'
       WHEN "keyedLegacyTrigger".type <> 'DATABASE_EVENT' THEN 'its type is unknown'
       WHEN COALESCE(jsonb_typeof("keyedLegacyTrigger".settings -> 'conditionTree'), 'null') = 'null'
         AND COALESCE("keyedLegacyTrigger".settings ->> 'condition', '') <> ''

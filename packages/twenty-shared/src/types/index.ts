@@ -105,6 +105,7 @@ export type { ExpressionDateUnit } from './ExpressionDateUnit';
 export type { ExpressionErrorCode } from './ExpressionErrorCode';
 export type { ExpressionErrorParams } from './ExpressionErrorParams';
 export type { ExpressionEvaluationResult } from './ExpressionEvaluationResult';
+export type { ExpressionExtraFunctions } from './ExpressionExtraFunctions';
 export type { ExpressionFieldDescriptor } from './ExpressionFieldDescriptor';
 export type { ExpressionFunctionName } from './ExpressionFunctionName';
 export type { ExpressionInternalFunctionName } from './ExpressionInternalFunctionName';

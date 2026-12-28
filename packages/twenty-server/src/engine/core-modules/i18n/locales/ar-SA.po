@@ -290,6 +290,16 @@ msgstr "يتطلب الشرط مُشغِّل حدث قاعدة بيانات عل
 msgid "A condition needs a trigger on one object"
 msgstr "يتطلب الشرط مُشغِّلًا على كائن واحد"
 
+#. js-lingui-id: buyAt/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
+msgstr "يقارن شرط في عامل تصفية المُشغِّل النص \"{stepOutputKey}\" بدلاً من حقل. حدِّد حقلاً أو أزِل الشرط."
+
+#. js-lingui-id: YYW/3I
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
+msgstr "لا يحتوي شرط في عامل تصفية المُشغِّل على حقل. حدِّد حقلاً أو أزِل الشرط."
+
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "A connection provider with this name already exists for this application"
@@ -855,6 +865,18 @@ msgstr "يجب أن يبدأ المشغّل دالة منطقية واحدة أ�
 msgid "A trigger references an object that does not exist"
 msgstr "يشير المشغّل إلى كائن غير موجود"
 
+#. js-lingui-id: P8nKn1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a logic function takes no target settings"
+msgstr "لا يأخذ المُشغِّل الذي يبدأ دالة منطقية أي إعدادات للهدف"
+
+#. js-lingui-id: N3XATU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a workflow takes no target settings"
+msgstr "المشغّل الذي يبدأ سير عمل لا يحتوي على إعدادات هدف"
+
 #. js-lingui-id: pLJDmp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger that starts an agent needs one object and one action"
@@ -865,6 +887,11 @@ msgstr "يحتاج المشغّل الذي يبدأ وكيلاً إلى كائن
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
 msgstr "يحتاج المشغّل الذي يبدأ وكيلاً إلى إعدادات الهدف"
+
+#. js-lingui-id: szti6l
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A trigger with a filter must listen to one object and one action."
+msgstr "يجب أن يستمع المشغّل المزوّد بعامل تصفية إلى كائن واحد وإجراء واحد."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -9211,7 +9238,7 @@ msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED هو false على الخادم لدي�
 #. js-lingui-id: FN7+Ri
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "It is already yours."
-msgstr ""
+msgstr "إنه لك بالفعل."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10955,7 +10982,7 @@ msgstr "لا توجد علبة بريد متصلة لهذا الإجراء. صِ
 #. js-lingui-id: ACbmVn
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "No member can have this role."
-msgstr ""
+msgstr "لا يمكن لأي عضو أن يكون له هذا الدور."
 
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -11553,12 +11580,6 @@ msgstr "يمكن أن يكون لعامل تصفية التحديد فقط حق�
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "لا يمكن سوى لمسؤول الخادم إدارة رموز الاسترداد لهذا العضو."
-
-#. js-lingui-id: PXpqV+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
-msgid "Only a trigger that starts an agent takes target settings"
-msgstr "لا يقبل إعدادات الهدف إلا المشغّل الذي يبدأ وكيلاً"
 
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
@@ -15713,6 +15734,11 @@ msgstr "مفتاح طريقة العرض {reservedViewKey} محجوز لطريق
 msgid "The {reservedViewKey} view key is reserved for the engine-owned default view; remove the key from the view definition"
 msgstr "مفتاح طريقة العرض {reservedViewKey} محجوز لطريقة العرض الافتراضية المملوكة للمحرّك؛ أزِل المفتاح من تعريف طريقة العرض"
 
+#. js-lingui-id: AAHKSO
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The account of the trigger is not valid. Choose the account again."
+msgstr "حساب المشغّل غير صالح. اختر الحساب مرة أخرى."
+
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "The agent this step should run was not found."
@@ -15770,7 +15796,7 @@ msgstr "تغيّرت الأذونات التي طلبها التطبيق. راج
 #. js-lingui-id: aznqMs
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
-msgstr ""
+msgstr "لا تتطابق التطبيقات المثبّتة في مساحة العمل هذه مع التطبيقات المعلنة في الكود. اسحب أحدث إصدار، وثبّت التطبيقات المفقودة، أو احذف ملفات التطبيقات التي لم تعد تستخدمها."
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -16023,7 +16049,7 @@ msgstr "لا يمكن أن يستخدم استعلام التصدير الأجز
 #. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
-msgstr ""
+msgstr "يجب أن يكون استعلام التصدير استعلام findMany واحدًا، مثل {EXAMPLE_EXPORT_QUERY}."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16143,6 +16169,11 @@ msgstr "لم يتم العثور على المكوّن الأمامي الذي �
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The front component used by this timeline activity type is not available"
 msgstr "مكوّن الواجهة الأمامية الذي يستخدمه نوع نشاط المخطط الزمني هذا غير متاح"
+
+#. js-lingui-id: ILvC0y
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The groups of the trigger filter are not valid. Rebuild the filter."
+msgstr "مجموعات عامل تصفية المشغّل غير صالحة. أعد إنشاء عامل التصفية."
 
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -16507,6 +16538,11 @@ msgstr "لا يمكن أن يظهر نفس العمود مرتين في فهرس
 msgid "The saved component differs from this draft."
 msgstr "يختلف المكون المحفوظ عن هذه المسودة."
 
+#. js-lingui-id: XQg5eZ
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The schedule of the trigger is not valid."
+msgstr "جدول المشغّل غير صالح."
+
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16586,6 +16622,36 @@ msgstr "تجاوز نوع نشاط المخطط الزمني غير متوافق
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "حقول التشغيل التي يستخدمها نوع نشاط المخطط الزمني هذا غير متاحة"
+
+#. js-lingui-id: kyKsHh
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot be read. Rebuild the filter."
+msgstr "تعذّرت قراءة عامل تصفية المشغّل. أعد إنشاء عامل التصفية."
+
+#. js-lingui-id: E5rie/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
+msgstr "يتعذّر على عامل تصفية المشغّل قراءة \"{fieldPath}\". اختر حقلاً آخر أو أزل الشرط."
+
+#. js-lingui-id: owdzPx
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
+msgstr "يقارن عامل تصفية المشغّل \"{fieldPath}\" بطريقة لا يدعمها نوعه. غيّر الشرط أو أزله."
+
+#. js-lingui-id: Z9zoR5
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
+msgstr "يقارن عامل تصفية المشغّل \"{fieldPath}\" بقيمة لا يمكنه استخدامها. غيّر القيمة أو أزل الشرط."
+
+#. js-lingui-id: FIqKum
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
+msgstr "يستخدم عامل تصفية المشغّل الحقل \"{fieldPath}\"، وهو غير موجود أو معطّل. اختر حقلاً آخر أو أزل الشرط."
+
+#. js-lingui-id: u5frNj
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
+msgstr "يشير المشغّل إلى كائن أو حقل أو حدث غير موجود. أعد إعداد المشغّل."
 
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
@@ -17733,6 +17799,11 @@ msgstr "إصدار سير العمل هذا موجود بالفعل"
 #: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
 msgid "This workflow version already exists."
 msgstr "إصدار سير العمل هذا موجود بالفعل."
+
+#. js-lingui-id: bYSFw+
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "This workflow version belongs to another application than its workflow."
+msgstr "ينتمي إصدار سير العمل هذا إلى تطبيق مختلف عن سير العمل الخاص به."
 
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts

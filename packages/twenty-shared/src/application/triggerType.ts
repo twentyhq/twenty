@@ -6,6 +6,7 @@ import { type AppEventTriggerSettings } from '@/application/appEventTriggerSetti
 import { type TRIGGER_DATABASE_EVENT_ACTIONS } from '@/application/constants/TriggerDatabaseEventActions';
 import { type TRIGGER_TYPES } from '@/application/constants/TriggerTypes';
 import { type CronTriggerSettings } from '@/application/logicFunctionManifestType';
+import { type HTTPMethod } from '@/types/HttpMethod';
 import { type FormatRecordSerializedRelationProperties } from '@/types/FormatRecordSerializedRelationProperties';
 import { type SerializedRelation } from '@/types/SerializedRelation';
 import { type StoredExpressionTree } from '@/types/StoredExpressionTree';
@@ -29,10 +30,19 @@ export type TriggerAppEventSettings = AppEventTriggerSettings & {
   conditionTree?: StoredExpressionTree;
 };
 
+export type TriggerRouteSettings = {
+  // Absent for a route called at the address of its target
+  path?: string;
+  httpMethods: HTTPMethod[];
+  isAuthRequired: boolean;
+  forwardedRequestHeaders?: string[];
+};
+
 export type TriggerSettingsByType = {
   CRON: CronTriggerSettings;
   DATABASE_EVENT: TriggerDatabaseEventSettings;
   APP_EVENT: TriggerAppEventSettings;
+  ROUTE: TriggerRouteSettings;
 };
 
 export type TriggerSettings<TTriggerType extends TriggerType = TriggerType> =

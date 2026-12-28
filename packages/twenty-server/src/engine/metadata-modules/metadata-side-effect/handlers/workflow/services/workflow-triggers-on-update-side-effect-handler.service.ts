@@ -16,7 +16,7 @@ export class WorkflowTriggersOnUpdateSideEffectHandlerService extends MetadataSi
     metadataName: 'workflow',
     name: 'workflowTriggersOnUpdate',
     description:
-      'Keep the trigger row of an application workflow equal to the automated trigger of the version it carries.',
+      'Keep the trigger row of an application workflow equal to the trigger of the version it carries.',
   },
 ) {
   buildSideEffects({

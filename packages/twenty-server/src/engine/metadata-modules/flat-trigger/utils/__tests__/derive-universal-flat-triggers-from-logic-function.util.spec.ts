@@ -1,4 +1,8 @@
-import { getLogicFunctionTriggerUniversalIdentifier } from 'twenty-shared/application';
+import {
+  getLogicFunctionTriggerUniversalIdentifier,
+  type TriggerType,
+} from 'twenty-shared/application';
+import { HTTPMethod } from 'twenty-shared/types';
 
 import {
   APPLICATION,
@@ -25,6 +29,7 @@ const derive = (overrides: Partial<LogicFunction>) =>
       cronTriggerSettings: null,
       databaseEventTriggerSettings: null,
       appEventTriggerSettings: null,
+      httpRouteTriggerSettings: null,
       createdAt: CREATED_AT,
       updatedAt: CREATED_AT,
       ...overrides,
@@ -32,7 +37,7 @@ const derive = (overrides: Partial<LogicFunction>) =>
     lookup: buildFlatTriggerDerivationLookup(),
   });
 
-const identifierOf = (triggerType: 'CRON' | 'DATABASE_EVENT' | 'APP_EVENT') =>
+const identifierOf = (triggerType: TriggerType) =>
   getLogicFunctionTriggerUniversalIdentifier({
     applicationUniversalIdentifier: APPLICATION,
     logicFunctionUniversalIdentifier: LOGIC_FUNCTION,
@@ -89,6 +94,53 @@ describe('deriveUniversalFlatTriggersFromLogicFunction', () => {
       derive({ cronTriggerSettings: { pattern: '0 9 * * 1', spreadMs: 1 } }),
     ).toEqual([]);
   });
+
+  it('derives the route a function is called at', () => {
+    expect(
+      derive({
+        httpRouteTriggerSettings: {
+          path: '/orders/:id',
+          httpMethod: HTTPMethod.POST,
+          isAuthRequired: true,
+          forwardedRequestHeaders: ['x-signature'],
+        },
+      }),
+    ).toEqual([
+      {
+        universalIdentifier: identifierOf('ROUTE'),
+        applicationUniversalIdentifier: APPLICATION,
+        type: 'ROUTE',
+        universalSettings: {
+          path: '/orders/:id',
+          httpMethods: ['POST'],
+          isAuthRequired: true,
+          forwardedRequestHeaders: ['x-signature'],
+        },
+        isActive: true,
+        logicFunctionUniversalIdentifier: LOGIC_FUNCTION,
+        agentUniversalIdentifier: null,
+        workflowUniversalIdentifier: null,
+        targetSettings: null,
+        createdAt: CREATED_AT,
+        updatedAt: CREATED_AT,
+      },
+    ]);
+  });
+
+  it.each(['orders', '/orders/:', ''])(
+    'derives no trigger from the path %j, which no request matches',
+    (path) => {
+      expect(
+        derive({
+          httpRouteTriggerSettings: {
+            path,
+            httpMethod: HTTPMethod.GET,
+            isAuthRequired: false,
+          },
+        }),
+      ).toEqual([]);
+    },
+  );
 
   it('derives no trigger from a deleted function', () => {
     expect(

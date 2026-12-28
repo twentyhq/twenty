@@ -16,7 +16,7 @@ export class WorkflowVersionTriggersOnCreateSideEffectHandlerService extends Met
     metadataName: 'workflowVersion',
     name: 'workflowVersionTriggersOnCreate',
     description:
-      'Publish the automated trigger of a workflow version created active as the trigger row of its workflow.',
+      'Publish the trigger of a workflow version created active as the trigger row of its workflow.',
   },
 ) {
   buildSideEffects({

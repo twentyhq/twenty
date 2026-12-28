@@ -7,11 +7,12 @@ import {
   IconTimeDuration60,
   IconBrandDaysCounter,
 } from 'twenty-ui/icon';
-export type CronTriggerInterval = 'DAYS' | 'HOURS' | 'MINUTES' | 'CUSTOM';
 
-export const CRON_TRIGGER_INTERVAL_OPTIONS: Array<{
+import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
+
+export const TRIGGER_SCHEDULE_TYPE_OPTIONS: Array<{
   label: MessageDescriptor;
-  value: CronTriggerInterval;
+  value: TriggerSchedule['type'];
   Icon: IconComponent;
 }> = [
   {
