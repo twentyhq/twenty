@@ -58,7 +58,6 @@ type RouteTriggerDerivation =
 
 export type RouteTriggerBackfillResult = {
   insertedTriggerCountByWorkspaceId: Map<string, number>;
-  // Logic function routes and active webhook versions that get no row, by why
   skippedRouteCountByReason: Map<string, number>;
   workspaceIdsOfSkippedRoutes: string[];
 };
