@@ -15767,6 +15767,11 @@ msgstr "وابستگی‌های تولید برنامه برای نصب بیش �
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "مجوزهای درخواستی برنامه تغییر کرده‌اند. پیش از تأیید، دوباره آن‌ها را بررسی کنید."
 
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr ""
+
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -16015,10 +16020,10 @@ msgstr "داده‌هایی در صادر کردن وجود ندارد و تکم
 msgid "The export query cannot use fragments or directives."
 msgstr "کوئری خروجی نمی‌تواند از قطعه‌ها یا دستورالعمل‌ها استفاده کند."
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "کوئری خروجی باید یک کوئری findMany تکی باشد، مانند { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr ""
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16995,11 +17000,6 @@ msgstr "این گفت‌وگو در یک کانال نیست."
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "این ادعا باید در مرورگری که با حساب کاربریِ فردی که آن را آغاز کرده است وارد شده، تکمیل شود. لطفاً دوباره آن را آغاز کنید."
-
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "این کد متعلق به یک نسخه منتشرشده گردش کار است. آن را از یک پیش‌نویس ویرایش کنید."
 
 #. js-lingui-id: t/Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts

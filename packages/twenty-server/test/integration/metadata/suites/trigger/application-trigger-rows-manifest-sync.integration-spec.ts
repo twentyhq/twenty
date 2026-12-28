@@ -23,6 +23,7 @@ import {
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 as uuidv4 } from 'uuid';
 
+import { backfillLogicFunctionAndAgentTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-logic-function-and-agent-triggers.util';
 import { type ApplicationManifestMigrationService } from 'src/engine/core-modules/application/application-manifest/application-manifest-migration.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -347,6 +348,7 @@ describe('trigger rows of an application (e2e)', () => {
     const { engineRows, backfilledRows, backfillResult, secondBackfillResult } =
       await backfillDeletedTriggerRows({
         findTriggerRows: findRows,
+        backfill: backfillLogicFunctionAndAgentTriggers,
         seedLegacyStores: () =>
           seedLegacyTriggerColumns({
             logicFunctionColumns: {

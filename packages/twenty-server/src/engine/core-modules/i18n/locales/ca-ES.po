@@ -15767,6 +15767,11 @@ msgstr "Les dependències de producció de l'aplicació són massa grans per ins
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Els permisos sol·licitats per l'aplicació han canviat. Reviseu-los de nou abans d'aprovar-los."
 
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr ""
+
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -16015,10 +16020,10 @@ msgstr "A l'exportació li falten dades i no s'ha pogut completar."
 msgid "The export query cannot use fragments or directives."
 msgstr "La consulta d'exportació no pot utilitzar fragments ni directives."
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "La consulta d'exportació ha de ser una única consulta findMany, com ara { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr ""
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16995,11 +17000,6 @@ msgstr "Aquest xat no és en un canal."
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "Aquesta sol·licitud s'ha de finalitzar en un navegador en què hagi iniciat la sessió l'usuari que l'ha iniciada. Torneu-la a iniciar."
-
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "Aquest codi pertany a una versió publicada d'un flux de treball. Edita'l des d'un esborrany."
 
 #. js-lingui-id: t/Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts

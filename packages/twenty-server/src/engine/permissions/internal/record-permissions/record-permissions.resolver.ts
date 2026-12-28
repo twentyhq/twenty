@@ -80,7 +80,7 @@ export class RecordPermissionsResolver {
       });
       const permissions = !isDefined(objectMetadata)
         ? new Map<string, RecordPermissionsDTO>()
-        : await this.recordPermissionsReadService.findRecordsActions({
+        : await this.recordPermissionsReadService.findRecordsPermissions({
             authContext,
             objectNameSingular: objectMetadata.nameSingular,
             recordIds: [...recordIds],

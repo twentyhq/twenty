@@ -57,11 +57,10 @@ export class LambdaExecutorCodeService {
   ): Record<string, string> {
     return {
       [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
-      ...(flatLogicFunction.executionMode ===
-        LogicFunctionExecutionMode.PREBUILT && {
-        [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]:
-          this.getPrebuiltChecksum(flatLogicFunction),
-      }),
+      [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]:
+        flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
+          ? this.getPrebuiltChecksum(flatLogicFunction)
+          : '',
     };
   }
 

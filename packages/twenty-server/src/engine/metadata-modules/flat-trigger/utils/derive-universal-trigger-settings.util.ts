@@ -20,10 +20,12 @@ export type LegacyTriggerSettings = {
 export const deriveUniversalTriggerSettings = ({
   legacyTrigger,
   applicationUniversalIdentifier,
+  canListenToOtherApplications = false,
   lookup,
 }: {
   legacyTrigger: LegacyTriggerSettings;
   applicationUniversalIdentifier: string;
+  canListenToOtherApplications?: boolean;
   lookup: FlatTriggerDerivationLookup;
 }): UniversalTriggerSettings | undefined => {
   switch (legacyTrigger.type) {
@@ -51,9 +53,10 @@ export const deriveUniversalTriggerSettings = ({
         .map((maps) => maps.byUniversalIdentifier[eventUniversalIdentifier])
         .find(isDefined)?.applicationUniversalIdentifier;
 
-      // Only its own application's events reach a logic function or an agent
-      return eventApplicationUniversalIdentifier ===
-        applicationUniversalIdentifier
+      return isDefined(eventApplicationUniversalIdentifier) &&
+        (canListenToOtherApplications ||
+          eventApplicationUniversalIdentifier ===
+            applicationUniversalIdentifier)
         ? { eventUniversalIdentifier }
         : undefined;
     }

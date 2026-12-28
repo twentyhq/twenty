@@ -406,12 +406,15 @@ export class RecordSharingReadService {
     flatObjectMetadata,
   }: {
     args: RecordSharingArgs;
-    flatObjectMetadata: Pick<FlatObjectMetadata, 'nameSingular'>;
+    flatObjectMetadata: Pick<FlatObjectMetadata, 'id'>;
   }): Promise<RecordPermissionsDTO> {
     const permissionsByRecordId =
-      await this.recordAccessService.findRecordsActions({
-        authContext: args.authContext,
-        objectNameSingular: flatObjectMetadata.nameSingular,
+      await this.recordAccessService.findRecordsPermissions({
+        principals:
+          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+            { authContext: args.authContext },
+          ),
+        objectMetadataId: flatObjectMetadata.id,
         recordIds: [args.recordId],
         transactionScope: args.transactionScope,
       });
