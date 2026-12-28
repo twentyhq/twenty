@@ -6,7 +6,6 @@ import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-perm
 import { OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverridePanelGridTemplateColumns';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { useObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectDisabledOperations';
-import { type ObjectOverrideConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ObjectOverrideConstraints';
 import { useSettingsRoleObjectOverrides } from '@/settings/roles/role-permissions/object-overrides/hooks/useSettingsRoleObjectOverrides';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getObjectRowLevelPermissionRules } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRowLevelPermissionRules';
@@ -53,7 +52,10 @@ type SettingsRolePermissionsObjectOverridePanelProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   isEditable: boolean;
   onResetToDefault?: () => void;
-  constraints?: ObjectOverrideConstraints;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  requiredOperationReason?: string;
+  isRequestedByApplication?: boolean;
+  isRecordAccessOnly?: boolean;
 };
 
 export const SettingsRolePermissionsObjectOverridePanel = ({
@@ -61,7 +63,10 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
   objectMetadataItem,
   isEditable,
   onResetToDefault,
-  constraints,
+  requiredOperations = [],
+  requiredOperationReason,
+  isRequestedByApplication = false,
+  isRecordAccessOnly = false,
 }: SettingsRolePermissionsObjectOverridePanelProps) => {
   const { t } = useLingui();
 
@@ -75,9 +80,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
   const { disabledOperations, getDisabledOperationReason } =
     useObjectDisabledOperations(objectMetadataItem);
 
-  const requiredOperations = constraints?.requiredOperations ?? [];
-  const areAdvancedControlsHidden = isDefined(constraints);
-  const canRemoveOverride = isEditable && !constraints?.isRequestedObject;
+  const canRemoveOverride = isEditable && !isRequestedByApplication;
 
   const rules = getObjectRowLevelPermissionRules({
     role: settingsDraftRole,
@@ -146,7 +149,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                     padding={`0 ${themeCssVariables.spacing[1]} 0 0`}
                   >
                     {isEditable &&
-                      !areAdvancedControlsHidden &&
+                      !isRecordAccessOnly &&
                       isDefined(onResetToDefault) && (
                         <LightIconButton
                           aria-label={t`Reset to default`}
@@ -180,20 +183,20 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                       hint={
                         disabledReason ??
                         (requiredOperations.includes(operation)
-                          ? constraints?.requiredReason
+                          ? requiredOperationReason
                           : getRuleOnlyHint(operation))
                       }
                       isEditable={isEditable}
                       isOperationEnabled={!isDefined(disabledReason)}
                       isRequired={requiredOperations.includes(operation)}
                       requiredOperations={requiredOperations}
-                      areFieldsHidden={areAdvancedControlsHidden}
+                      areFieldsHidden={isRecordAccessOnly}
                     />
                   );
                 })}
               </TableBody>
             </div>
-            {!areAdvancedControlsHidden && (rules.length > 0 || isEditable) && (
+            {!isRecordAccessOnly && (rules.length > 0 || isEditable) && (
               <div>
                 {rules.length > 0 && (
                   <>

@@ -6,7 +6,8 @@ import { SettingsRolePermissionsAllObjectsCard } from '@/settings/roles/role-per
 import { SettingsRolePermissionsObjectOverrideRow } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { type ApplicationGrantConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ApplicationGrantConstraints';
-import { getObjectOverrideConstraints } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOverrideConstraints';
+import { getRequiredObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRequiredObjectOperations';
+import { isObjectRequestedByApplication } from '@/settings/roles/role-permissions/object-overrides/utils/isObjectRequestedByApplication';
 import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/object-overrides/utils/hasObjectPermissionOverride';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { Table } from '@/ui/layout/table/components/Table';
@@ -114,16 +115,6 @@ export const SettingsRolePermissionsObjectsSection = ({
     return t`Every object follows the all objects access.`;
   };
 
-  const getConstraints = (objectUniversalIdentifier?: string) =>
-    isDefined(applicationGrantConstraints)
-      ? getObjectOverrideConstraints({
-          applicationGrantConstraints,
-          objectUniversalIdentifier,
-        })
-      : undefined;
-
-  const roleWideConstraints = getConstraints();
-
   const addableObjectMetadataItems = regularObjectMetadataItems.filter(
     (objectMetadataItem) =>
       !overriddenObjectMetadataItems.includes(objectMetadataItem),
@@ -138,8 +129,10 @@ export const SettingsRolePermissionsObjectsSection = ({
       <SettingsRolePermissionsAllObjectsCard
         roleId={roleId}
         isEditable={isEditable}
-        requiredOperations={roleWideConstraints?.requiredOperations}
-        requiredOperationReason={roleWideConstraints?.requiredReason}
+        requiredOperations={getRequiredObjectOperations({
+          applicationGrantConstraints,
+        })}
+        requiredOperationReason={applicationGrantConstraints?.requiredReason}
       />
       <StyledOverridesTable>
         <StyledSearchContainer>
@@ -170,9 +163,20 @@ export const SettingsRolePermissionsObjectsSection = ({
                 roleId={roleId}
                 objectMetadataItem={objectMetadataItem}
                 isEditable={isEditable}
-                constraints={getConstraints(
-                  objectMetadataItem.universalIdentifier,
-                )}
+                requiredOperations={getRequiredObjectOperations({
+                  applicationGrantConstraints,
+                  objectUniversalIdentifier:
+                    objectMetadataItem.universalIdentifier,
+                })}
+                requiredOperationReason={
+                  applicationGrantConstraints?.requiredReason
+                }
+                isRequestedByApplication={isObjectRequestedByApplication({
+                  applicationGrantConstraints,
+                  objectUniversalIdentifier:
+                    objectMetadataItem.universalIdentifier,
+                })}
+                isRecordAccessOnly={isDefined(applicationGrantConstraints)}
               />
             ))}
             {visibleAdvancedObjectMetadataItems.map((objectMetadataItem) => (
@@ -187,9 +191,20 @@ export const SettingsRolePermissionsObjectsSection = ({
                 onResetToDefault={() =>
                   resetAdvancedObjectToDefault(objectMetadataItem)
                 }
-                constraints={getConstraints(
-                  objectMetadataItem.universalIdentifier,
-                )}
+                requiredOperations={getRequiredObjectOperations({
+                  applicationGrantConstraints,
+                  objectUniversalIdentifier:
+                    objectMetadataItem.universalIdentifier,
+                })}
+                requiredOperationReason={
+                  applicationGrantConstraints?.requiredReason
+                }
+                isRequestedByApplication={isObjectRequestedByApplication({
+                  applicationGrantConstraints,
+                  objectUniversalIdentifier:
+                    objectMetadataItem.universalIdentifier,
+                })}
+                isRecordAccessOnly={isDefined(applicationGrantConstraints)}
               />
             ))}
             {hasNoVisibleObjects && (

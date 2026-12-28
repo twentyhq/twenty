@@ -3,7 +3,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { SettingsRolePermissionsObjectOverridePanel } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { useRowLevelPermissionRuleLabel } from '@/settings/roles/role-permissions/object-overrides/hooks/useRowLevelPermissionRuleLabel';
-import { type ObjectOverrideConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ObjectOverrideConstraints';
+import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { useSettingsRoleObjectOverrides } from '@/settings/roles/role-permissions/object-overrides/hooks/useSettingsRoleObjectOverrides';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
 import { getObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectDisabledOperations';
@@ -45,7 +45,10 @@ type SettingsRolePermissionsObjectOverrideRowProps = {
   isEditable: boolean;
   isChangedFromDefault?: boolean;
   onResetToDefault?: () => void;
-  constraints?: ObjectOverrideConstraints;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  requiredOperationReason?: string;
+  isRequestedByApplication?: boolean;
+  isRecordAccessOnly?: boolean;
 };
 
 export const SettingsRolePermissionsObjectOverrideRow = ({
@@ -54,7 +57,10 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
   isEditable,
   isChangedFromDefault = false,
   onResetToDefault,
-  constraints,
+  requiredOperations = [],
+  requiredOperationReason,
+  isRequestedByApplication = false,
+  isRecordAccessOnly = false,
 }: SettingsRolePermissionsObjectOverrideRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -132,9 +138,7 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
   };
 
   const requiredHint =
-    (constraints?.requiredOperations.length ?? 0) > 0
-      ? constraints?.requiredReason
-      : undefined;
+    requiredOperations.length > 0 ? requiredOperationReason : undefined;
   const rulesHint = getRulesHint() ?? requiredHint;
 
   const handleToggleExpanded = () =>
@@ -191,7 +195,10 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
           objectMetadataItem={objectMetadataItem}
           isEditable={isEditable}
           onResetToDefault={isChangedFromDefault ? onResetToDefault : undefined}
-          constraints={constraints}
+          requiredOperations={requiredOperations}
+          requiredOperationReason={requiredOperationReason}
+          isRequestedByApplication={isRequestedByApplication}
+          isRecordAccessOnly={isRecordAccessOnly}
         />
       </Collapsible.Panel>
     </Collapsible.Root>

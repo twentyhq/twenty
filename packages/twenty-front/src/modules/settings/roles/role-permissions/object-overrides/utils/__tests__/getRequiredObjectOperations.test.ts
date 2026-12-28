@@ -1,4 +1,4 @@
-import { getObjectOverrideConstraints } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOverrideConstraints';
+import { getRequiredObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRequiredObjectOperations';
 
 const COMPANY = 'company-universal-identifier';
 const PERSON = 'person-universal-identifier';
@@ -25,26 +25,22 @@ const applicationGrantConstraints = {
   requiredReason: 'Requested by Lead enricher',
 };
 
-describe('getObjectOverrideConstraints', () => {
+describe('getRequiredObjectOperations', () => {
   it('requires what the app asks for and was granted, not what is pending', () => {
     expect(
-      getObjectOverrideConstraints({
+      getRequiredObjectOperations({
         applicationGrantConstraints,
         objectUniversalIdentifier: COMPANY,
       }),
-    ).toEqual({
-      requiredOperations: ['canReadAllRecords'],
-      requiredReason: 'Requested by Lead enricher',
-      isRequestedObject: true,
-    });
+    ).toEqual(['canReadAllRecords']);
   });
 
   it('requires nothing on an object the app does not ask for', () => {
     expect(
-      getObjectOverrideConstraints({
+      getRequiredObjectOperations({
         applicationGrantConstraints,
         objectUniversalIdentifier: PERSON,
       }),
-    ).toMatchObject({ requiredOperations: [], isRequestedObject: false });
+    ).toEqual([]);
   });
 });
