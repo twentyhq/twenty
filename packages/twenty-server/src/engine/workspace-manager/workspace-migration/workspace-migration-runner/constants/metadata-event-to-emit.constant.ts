@@ -38,6 +38,7 @@ export const METADATA_EVENTS_TO_EMIT = {
   connectionProvider: true,
   messagingProvider: true,
   eventMetadata: true,
+  trigger: false,
   timelineActivityType: true,
   fieldMetadataOption: true,
   relatedRecordPath: true,

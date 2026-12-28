@@ -56,6 +56,7 @@ export const optimisticallyApplyDeleteActionOnAllFlatEntityMaps = ({
     case 'connectionProvider':
     case 'messagingProvider':
     case 'eventMetadata':
+    case 'trigger':
     case 'timelineActivityType':
     case 'agentChatChannel':
     case 'agentChatChannelRole':

@@ -1,3 +1,6 @@
+import { CreateTriggerActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/trigger/services/create-trigger-action-handler.service';
+import { UpdateTriggerActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/trigger/services/update-trigger-action-handler.service';
+import { DeleteTriggerActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/trigger/services/delete-trigger-action-handler.service';
 import { CreateWorkflowVersionActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/workflow-version/services/create-workflow-version-action-handler.service';
 import { DeleteWorkflowVersionActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/workflow-version/services/delete-workflow-version-action-handler.service';
 import { UpdateWorkflowVersionActionHandlerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/workflow-version/services/update-workflow-version-action-handler.service';
@@ -313,6 +316,9 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     CreateEventMetadataActionHandlerService,
     UpdateEventMetadataActionHandlerService,
     DeleteEventMetadataActionHandlerService,
+    CreateTriggerActionHandlerService,
+    UpdateTriggerActionHandlerService,
+    DeleteTriggerActionHandlerService,
     CreateTimelineActivityTypeActionHandlerService,
     UpdateTimelineActivityTypeActionHandlerService,
     DeleteTimelineActivityTypeActionHandlerService,

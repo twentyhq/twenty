@@ -148,6 +148,8 @@ export { SETTINGS_APPLICATION_CONNECTIONS_SECTION_ID } from './constants/Setting
 export { SETTINGS_GENERAL_TAB_ID } from './constants/SettingsGeneralTabId';
 export { SETTINGS_MENU_ITEM_SLUG_MAX_LENGTH } from './constants/SettingsMenuItemSlugMaxLength';
 export { SETTINGS_VARIABLES_TAB_ID } from './constants/SettingsVariablesTabId';
+export { TRIGGER_DATABASE_EVENT_ACTIONS } from './constants/TriggerDatabaseEventActions';
+export { TRIGGER_TYPES } from './constants/TriggerTypes';
 export { TWENTY_PUBLIC_APP_UNIVERSAL_IDENTIFIERS } from './constants/TwentyPublicAppUniversalIdentifiers';
 export { TWENTY_STANDARD_APPLICATION_NAME } from './constants/TwentyStandardApplicationName';
 export { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from './constants/TwentyStandardApplicationUniversalIdentifier';
@@ -424,6 +426,18 @@ export type {
 } from './timelineActivityTypeManifestType';
 export type { ToolFrontComponentWithoutApprovalCard } from './toolFrontComponentWithoutApprovalCardType';
 export type { ToolTriggerSettings } from './toolTriggerSettingsType';
+export type {
+  TriggerType,
+  TriggerDatabaseEventAction,
+  TriggerDatabaseEventSettings,
+  TriggerAppEventSettings,
+  TriggerSettingsByType,
+  TriggerSettings,
+  UniversalTriggerSettings,
+  AgentTriggerTargetSettings,
+  TriggerTargetSettingsByTarget,
+  TriggerTargetSettings,
+} from './triggerType';
 export type {
   ItemPermissionFlagType,
   TwentyPermissionFlag,
