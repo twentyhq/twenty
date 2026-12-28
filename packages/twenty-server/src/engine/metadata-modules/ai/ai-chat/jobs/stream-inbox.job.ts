@@ -19,7 +19,7 @@ import { STREAM_INBOX_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jo
 import { type StreamInboxJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-inbox-job.types';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
 import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
-import { InboxReplyExecutionPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-reply-execution-policy.service';
+import { InboxAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-policy.service';
 import { AgentTurnStreamService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
 import { InboxMemberConversationCallerService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-conversation-caller.service';
 import { buildAssistantRunSpec } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-assistant-run-spec.util';
@@ -51,8 +51,8 @@ export class StreamInboxJob {
   // keeps the catch in handle() from counting a turn the stream already classified
   private hasRecordedTurnOutcome = false;
 
-  @Inject(InboxReplyExecutionPolicyService)
-  private readonly replyExecutionPolicyService: InboxReplyExecutionPolicyService;
+  @Inject(InboxAssistantPolicyService)
+  private readonly assistantPolicyService: InboxAssistantPolicyService;
 
   constructor(
     @InjectAgentHistoryRepository('inboxThread')
@@ -167,7 +167,7 @@ export class StreamInboxJob {
     }
 
     const turnId = data.existingTurnId;
-    const { sender, authorizedConversation, message } =
+    const { sender, authorizedConversation } =
       await this.actorService.authorizeJob({
         workspaceId: data.workspaceId,
         threadId: data.threadId,
@@ -176,15 +176,13 @@ export class StreamInboxJob {
         userWorkspaceId: data.userWorkspaceId,
       });
 
-    const isExecutionAllowed =
-      await this.replyExecutionPolicyService.shouldExecute({
-        threadId: data.threadId,
+    const isReplyStillAllowed =
+      await this.assistantPolicyService.isDecidedReplyStillAllowed({
         workspaceId: data.workspaceId,
-        userWorkspaceId: sender.userWorkspaceId,
-        messageId: message?.id,
+        thread: authorizedConversation.thread,
       });
 
-    if (!isExecutionAllowed) {
+    if (!isReplyStillAllowed) {
       await this.cancelTurnForWorkspacePolicy({
         claim,
         turnId,

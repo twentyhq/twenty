@@ -24,7 +24,6 @@ import {
 import {
   convertStepFiltersToExpressionNode,
   type StepFilterConversionEvent,
-  type StepFilterConversionFailureReason,
 } from 'twenty-shared/workflow';
 
 import { type LegacyTriggerConditionFieldRow } from 'src/database/commands/upgrade-version-command/2-76/utils/build-legacy-trigger-condition-fields.util';
@@ -67,7 +66,7 @@ export type LegacyWorkflowTriggerSettingsDerivation =
   | { settings: TriggerSettings }
   | {
       skipReason: LegacyWorkflowTriggerSkipReason;
-      stepFilterFailureReasons?: StepFilterConversionFailureReason[];
+      skipDetails?: string[];
     };
 
 type LegacyConditionTreeConversion =
@@ -93,28 +92,27 @@ const convertLegacyFilterToConditionTree = ({
     isPlainObject(filter) && Array.isArray(filter.stepFilterGroups)
       ? filter.stepFilterGroups
       : undefined;
-  const conversion = (() => {
-    try {
-      return convertStepFiltersToExpressionNode({
-        stepFilters,
-        stepFilterGroups,
-        fields,
-        event,
-        mode: 'AS_WORKFLOW_FILTERS_READ',
-      });
-    } catch {
-      return undefined;
-    }
-  })();
+  let conversion: ReturnType<typeof convertStepFiltersToExpressionNode>;
 
-  if (!isDefined(conversion)) {
-    return { skipReason: 'FILTER_CONVERSION_ERROR' };
+  try {
+    conversion = convertStepFiltersToExpressionNode({
+      stepFilters,
+      stepFilterGroups,
+      fields,
+      event,
+      mode: 'AS_WORKFLOW_FILTERS_READ',
+    });
+  } catch (error) {
+    return {
+      skipReason: 'FILTER_CONVERSION_ERROR',
+      skipDetails: [error instanceof Error ? error.message : String(error)],
+    };
   }
 
   if (!conversion.isConverted) {
     return {
       skipReason: 'UNCONVERTIBLE_FILTER',
-      stepFilterFailureReasons: conversion.failures.map(({ reason }) => reason),
+      skipDetails: conversion.failures.map(({ reason }) => reason),
     };
   }
 

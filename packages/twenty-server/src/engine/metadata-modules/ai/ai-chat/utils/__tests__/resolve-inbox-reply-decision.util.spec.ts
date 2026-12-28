@@ -22,7 +22,7 @@ describe('resolveInboxReplyDecision', () => {
           isAssistantParticipant: false,
           isReplyRequested: false,
         }),
-      ).toBe(InboxReplyDecision.ASSISTANT_CHAT_REPLY);
+      ).toBe(InboxReplyDecision.REPLY);
     },
   );
 

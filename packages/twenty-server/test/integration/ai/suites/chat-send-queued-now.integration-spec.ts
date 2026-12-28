@@ -114,10 +114,10 @@ describe('sending a queued chat message now (integration)', () => {
     expect(response.body.errors).toBeUndefined();
     await expectEventually(async () => {
       expect(await findAssistantTexts(threadId)).toEqual(['On it']);
+      expect(await findTurnStatuses(threadId)).toEqual([
+        'cancelled',
+        'completed',
+      ]);
     });
-    expect(await findTurnStatuses(threadId)).toEqual([
-      'cancelled',
-      'completed',
-    ]);
   });
 });

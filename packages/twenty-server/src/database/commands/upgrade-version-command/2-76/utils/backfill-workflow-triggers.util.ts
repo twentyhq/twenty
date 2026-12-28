@@ -304,17 +304,14 @@ export const backfillWorkflowTriggers = async (
       });
 
       if ('skipReason' in derivation) {
-        const stepFilterFailureReasons =
-          'stepFilterFailureReasons' in derivation
-            ? (derivation.stepFilterFailureReasons ?? [])
-            : [];
+        const skipDetails =
+          'skipDetails' in derivation ? (derivation.skipDetails ?? []) : [];
 
         for (const reason of [
           derivation.skipReason,
           ...new Set(
-            stepFilterFailureReasons.map(
-              (stepFilterFailureReason) =>
-                `${derivation.skipReason}:${stepFilterFailureReason}`,
+            skipDetails.map(
+              (skipDetail) => `${derivation.skipReason}:${skipDetail}`,
             ),
           ),
         ]) {
