@@ -160,9 +160,10 @@ export class WorkspaceMigrationValidateBuildAndRunService {
       ...buildArgs
     } = args;
 
-    const { flatApplicationMaps } =
+    const { flatApplicationMaps, featureFlagsMap } =
       await this.workspaceCacheService.getOrRecompute(buildArgs.workspaceId, [
         'flatApplicationMaps',
+        'featureFlagsMap',
       ]);
 
     const buildStart = performance.now();
@@ -174,6 +175,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
             ...buildArgs.buildOptions,
             workspaceCustomApplicationUniversalIdentifier,
             flatApplicationMaps,
+            featureFlagsMap,
           },
         })
         .catch((error) => {

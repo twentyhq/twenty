@@ -8,10 +8,12 @@ import {
   saveRoleManifest,
   withObjectRecordsPermissions,
 } from 'test/integration/metadata/suites/application-grant-role/utils/save-application-grant-role.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { type RoleManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -29,6 +31,12 @@ describe('Application grant role admin edits that must fail', () => {
 
   beforeAll(async () => {
     jest.useRealTimers();
+
+    await updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+      value: true,
+      expectToFail: false,
+    });
 
     const applicationId = await installGrantApprovalApplicationVersion({
       version: '1.0.0',
@@ -57,6 +65,11 @@ describe('Application grant role admin edits that must fail', () => {
   });
 
   afterAll(async () => {
+    await updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+      value: false,
+      expectToFail: false,
+    });
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     });
@@ -100,6 +113,33 @@ describe('Application grant role admin edits that must fail', () => {
 
     expect(findValidationErrorCodes(errors)).toContain(
       PermissionsExceptionCode.CANNOT_REMOVE_REQUESTED_APPLICATION_PERMISSION,
+    );
+  });
+
+  it('refuses any grant edit while the feature flag is off', async () => {
+    await updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+      value: false,
+      expectToFail: false,
+    });
+
+    const { errors } = await saveRoleManifest(
+      withObjectRecordsPermissions(grantRole, {
+        objectUniversalIdentifier: COMPANY,
+        canReadAllRecords: true,
+        canUpdateAllRecords: true,
+        canSoftDeleteAllRecords: true,
+      }),
+    );
+
+    await updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+      value: true,
+      expectToFail: false,
+    });
+
+    expect(findValidationErrorCodes(errors)).toContain(
+      PermissionsExceptionCode.ROLE_NOT_EDITABLE,
     );
   });
 

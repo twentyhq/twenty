@@ -1,4 +1,5 @@
 import { getApplicationGrantRoleUniversalIdentifier } from 'twenty-shared/application';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
@@ -28,14 +29,21 @@ export const findEditableGrantRoleApplication = ({
     Partial<
       Pick<
         WorkspaceMigrationValidationBuildOptions,
-        'workspaceCustomApplicationUniversalIdentifier' | 'flatApplicationMaps'
+        | 'workspaceCustomApplicationUniversalIdentifier'
+        | 'flatApplicationMaps'
+        | 'featureFlagsMap'
       >
     >;
 }): FlatApplication | undefined => {
-  const { workspaceCustomApplicationUniversalIdentifier, flatApplicationMaps } =
-    buildOptions;
+  const {
+    workspaceCustomApplicationUniversalIdentifier,
+    flatApplicationMaps,
+    featureFlagsMap,
+  } = buildOptions;
 
   if (
+    featureFlagsMap?.[FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED] !==
+      true ||
     buildOptions.isSystemBuild ||
     !isDefined(workspaceCustomApplicationUniversalIdentifier) ||
     !isDefined(flatApplicationMaps) ||

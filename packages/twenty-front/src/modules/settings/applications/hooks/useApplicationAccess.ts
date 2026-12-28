@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
@@ -12,6 +13,7 @@ import { settingsInitialDraftRoleFamilyState } from '@/settings/roles/states/set
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
   ApplicationRegistrationSourceType,
   PermissionFlagType,
@@ -32,6 +34,9 @@ export const useApplicationAccess = ({
     PermissionFlagType.APPLICATIONS,
   );
   const canManageRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
+  const isApplicationGrantEditEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+  );
 
   const roleId = grantRoleId ?? '';
 
@@ -61,6 +66,7 @@ export const useApplicationAccess = ({
 
   // LOCAL apps' grant mirrors their request on every sync, so there is nothing to extend
   const hasAccessTab =
+    isApplicationGrantEditEnabled &&
     isDefined(grantRoleId) &&
     sourceType !== ApplicationRegistrationSourceType.LOCAL &&
     canManageApplications &&

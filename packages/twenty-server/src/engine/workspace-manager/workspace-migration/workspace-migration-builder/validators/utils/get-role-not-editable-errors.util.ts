@@ -28,7 +28,9 @@ export const getRoleNotEditableErrors = ({
     Partial<
       Pick<
         WorkspaceMigrationValidationBuildOptions,
-        'workspaceCustomApplicationUniversalIdentifier' | 'flatApplicationMaps'
+        | 'workspaceCustomApplicationUniversalIdentifier'
+        | 'flatApplicationMaps'
+        | 'featureFlagsMap'
       >
     >;
   isRecordPermissionsChange?: boolean;

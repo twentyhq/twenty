@@ -8,6 +8,7 @@ import {
   type RolePermissionGrants,
   restrictGrants,
 } from 'twenty-shared/application';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
@@ -121,7 +122,8 @@ export class ApplicationGrantRoleService {
             requested: requestedPermissions,
             granted: requestedPermissions,
           })
-        : isDefined(previousRequestedPermissions)
+        : isDefined(previousRequestedPermissions) &&
+            (await this.isGrantEditEnabled(workspaceId))
           ? mergeApplicationGrantRolePermissions({
               ...permissionsComparison,
               previousRequestedPermissions,
@@ -231,7 +233,9 @@ export class ApplicationGrantRoleService {
       workspaceId,
       grantRole,
       requestedFlatRole,
-      grantPermissions: unionGrantRolePermissions(permissionsComparison),
+      grantPermissions: (await this.isGrantEditEnabled(workspaceId))
+        ? unionGrantRolePermissions(permissionsComparison)
+        : permissionsComparison.requestedPermissions,
     });
 
     await this.applicationPermissionsApprovalHookService.enqueuePermissionsApprovalHook(
@@ -318,6 +322,15 @@ export class ApplicationGrantRoleService {
       grantFlatRole: grantRole.grantFlatRole,
       workspaceCustomFlatApplication: grantRole.workspaceCustomFlatApplication,
     });
+  }
+
+  private async isGrantEditEnabled(workspaceId: string): Promise<boolean> {
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
+
+    return featureFlagsMap[FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED];
   }
 
   private isApprovalRequired({
