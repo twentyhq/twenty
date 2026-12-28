@@ -13,20 +13,26 @@ export const useValidationRuleFields = ({
 }) => {
   const { objectMetadataItems } = useObjectMetadataItems();
 
+  const fields = buildValidationRuleFieldDescriptors({
+    objectMetadataItem,
+    objectMetadataItems,
+  });
+
+  if (shouldOfferComputedOnReadFields) {
+    return {
+      fields,
+      editorFields: buildValidationRuleEditorFields({
+        objectMetadataItem,
+        objectMetadataItems,
+      }),
+    };
+  }
+
   return {
-    fields: buildValidationRuleFieldDescriptors({
-      objectMetadataItem,
-      objectMetadataItems,
+    fields,
+    editorFields: buildValidationRuleEditorFields({
+      objectMetadataItem: omitComputedOnReadFields(objectMetadataItem),
+      objectMetadataItems: objectMetadataItems.map(omitComputedOnReadFields),
     }),
-    editorFields: buildValidationRuleEditorFields(
-      shouldOfferComputedOnReadFields
-        ? { objectMetadataItem, objectMetadataItems }
-        : {
-            objectMetadataItem: omitComputedOnReadFields(objectMetadataItem),
-            objectMetadataItems: objectMetadataItems.map(
-              omitComputedOnReadFields,
-            ),
-          },
-    ),
   };
 };
