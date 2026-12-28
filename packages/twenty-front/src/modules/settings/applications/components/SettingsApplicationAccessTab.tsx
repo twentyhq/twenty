@@ -4,7 +4,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
 import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRolesQueryEffect';
 import { SettingsRolePermissionsObjectsSection } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection';
-import { SettingsRoleRequiredRecordsContext } from '@/settings/roles/role-permissions/object-overrides/contexts/SettingsRoleRequiredRecordsContext';
 import { SettingsRoleDraftSyncEffect } from '@/settings/roles/role/components/SettingsRoleDraftSyncEffect';
 import { useSettingsPersistedRoleManifest } from '@/settings/roles/hooks/useSettingsPersistedRoleManifest';
 
@@ -32,18 +31,15 @@ export const SettingsApplicationAccessTab = ({
       <SettingsRoleDraftSyncEffect roleId={grantRoleId} />
       {isDefined(grantRoleManifest) &&
       (!isDefined(requestedRoleId) || isDefined(requestedRoleManifest)) ? (
-        <SettingsRoleRequiredRecordsContext.Provider
-          value={{
+        <SettingsRolePermissionsObjectsSection
+          roleId={grantRoleId}
+          isEditable
+          applicationGrantConstraints={{
             requestedRole: requestedRoleManifest ?? {},
             grantedRole: grantRoleManifest,
             requiredReason: t`Requested by ${applicationName}`,
           }}
-        >
-          <SettingsRolePermissionsObjectsSection
-            roleId={grantRoleId}
-            isEditable
-          />
-        </SettingsRoleRequiredRecordsContext.Provider>
+        />
       ) : (
         <SettingsSectionSkeletonLoader />
       )}

@@ -10,7 +10,6 @@ import {
   type SettingsRoleObjectPermissionKey,
 } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { useObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectDisabledOperations';
-import { useRequiredObjectOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useRequiredObjectOperations';
 import { useSettingsRoleObjectOverrides } from '@/settings/roles/role-permissions/object-overrides/hooks/useSettingsRoleObjectOverrides';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getObjectOperationsWithReadDependency } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsWithReadDependency';
@@ -38,6 +37,9 @@ type SettingsRolePermissionsObjectOverrideOperationRowProps = {
   hint?: string | null;
   isEditable: boolean;
   isOperationEnabled: boolean;
+  isRequired?: boolean;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  areFieldsHidden?: boolean;
 };
 
 export const SettingsRolePermissionsObjectOverrideOperationRow = ({
@@ -47,6 +49,9 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   hint,
   isEditable,
   isOperationEnabled,
+  isRequired = false,
+  requiredOperations = [],
+  areFieldsHidden = false,
 }: SettingsRolePermissionsObjectOverrideOperationRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -57,11 +62,6 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   const { setObjectOperations } = useSettingsRoleObjectOverrides(roleId);
   const { disabledOperations } =
     useObjectDisabledOperations(objectMetadataItem);
-  const { isRecordsOnly, getRequiredOperations } =
-    useRequiredObjectOperations();
-  const requiredOperations = getRequiredOperations(
-    objectMetadataItem.universalIdentifier,
-  );
 
   const operations = getObjectOperations({
     role: settingsDraftRole,
@@ -108,7 +108,7 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
     ({ id }) => !isDefined(lockedReasonByFieldId[id]),
   );
   const hasFieldsSelect =
-    !isRecordsOnly && isReadOrUpdateOperation && hasUnlockedField;
+    !areFieldsHidden && isReadOrUpdateOperation && hasUnlockedField;
 
   return (
     <TableRow gridTemplateColumns={OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS}>
@@ -139,11 +139,7 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
           <Checkbox
             aria-label={t(label)}
             checked={isChecked}
-            disabled={
-              !isEditable ||
-              !isOperationEnabled ||
-              requiredOperations.includes(operation)
-            }
+            disabled={!isEditable || !isOperationEnabled || isRequired}
             onCheckedChange={handleToggle}
           />
         </SettingsRolePermissionsObjectOverrideActionContainer>

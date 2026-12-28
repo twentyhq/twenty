@@ -2,7 +2,6 @@ import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsO
 import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions/StyledSettingsSelectGroup';
 import { SettingsRolePermissionsObjectOperationsSelect } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect';
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
-import { useRequiredObjectOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useRequiredObjectOperations';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getRecordsGrantWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantWithOperations';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
@@ -18,15 +17,17 @@ const ALL_OBJECTS_SELECT_WIDTH = 312;
 type SettingsRolePermissionsAllObjectsCardProps = {
   roleId: string;
   isEditable: boolean;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  requiredOperationReason?: string;
 };
 
 export const SettingsRolePermissionsAllObjectsCard = ({
   roleId,
   isEditable,
+  requiredOperations,
+  requiredOperationReason,
 }: SettingsRolePermissionsAllObjectsCardProps) => {
   const { t } = useLingui();
-  const { getRequiredOperations, requiredReason } =
-    useRequiredObjectOperations();
   const settingsDraftRole = useAtomFamilyStateValue(
     settingsDraftRoleFamilyState,
     roleId,
@@ -63,8 +64,8 @@ export const SettingsRolePermissionsAllObjectsCard = ({
             })}
             onChange={handleChange}
             disabled={!isEditable}
-            requiredOperations={getRequiredOperations()}
-            requiredOperationReason={requiredReason}
+            requiredOperations={requiredOperations}
+            requiredOperationReason={requiredOperationReason}
           />
         </SettingsOptionCardContentSelect>
       </Card.Root>

@@ -5,6 +5,8 @@ import { SettingsRolePermissionsObjectsFilterDropdown } from '@/settings/roles/r
 import { SettingsRolePermissionsAllObjectsCard } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAllObjectsCard';
 import { SettingsRolePermissionsObjectOverrideRow } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
+import { type ApplicationGrantConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ApplicationGrantConstraints';
+import { getObjectOverrideConstraints } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOverrideConstraints';
 import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/object-overrides/utils/hasObjectPermissionOverride';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { Table } from '@/ui/layout/table/components/Table';
@@ -19,6 +21,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { SearchInput } from 'twenty-ui/components/input';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -35,11 +38,13 @@ const StyledSearchContainer = styled.div`
 type SettingsRolePermissionsObjectsSectionProps = {
   roleId: string;
   isEditable: boolean;
+  applicationGrantConstraints?: ApplicationGrantConstraints;
 };
 
 export const SettingsRolePermissionsObjectsSection = ({
   roleId,
   isEditable,
+  applicationGrantConstraints,
 }: SettingsRolePermissionsObjectsSectionProps) => {
   const { t } = useLingui();
 
@@ -109,6 +114,16 @@ export const SettingsRolePermissionsObjectsSection = ({
     return t`Every object follows the all objects access.`;
   };
 
+  const getConstraints = (objectUniversalIdentifier?: string) =>
+    isDefined(applicationGrantConstraints)
+      ? getObjectOverrideConstraints({
+          applicationGrantConstraints,
+          objectUniversalIdentifier,
+        })
+      : undefined;
+
+  const roleWideConstraints = getConstraints();
+
   const addableObjectMetadataItems = regularObjectMetadataItems.filter(
     (objectMetadataItem) =>
       !overriddenObjectMetadataItems.includes(objectMetadataItem),
@@ -123,6 +138,8 @@ export const SettingsRolePermissionsObjectsSection = ({
       <SettingsRolePermissionsAllObjectsCard
         roleId={roleId}
         isEditable={isEditable}
+        requiredOperations={roleWideConstraints?.requiredOperations}
+        requiredOperationReason={roleWideConstraints?.requiredReason}
       />
       <StyledOverridesTable>
         <StyledSearchContainer>
@@ -153,6 +170,9 @@ export const SettingsRolePermissionsObjectsSection = ({
                 roleId={roleId}
                 objectMetadataItem={objectMetadataItem}
                 isEditable={isEditable}
+                constraints={getConstraints(
+                  objectMetadataItem.universalIdentifier,
+                )}
               />
             ))}
             {visibleAdvancedObjectMetadataItems.map((objectMetadataItem) => (
@@ -167,6 +187,9 @@ export const SettingsRolePermissionsObjectsSection = ({
                 onResetToDefault={() =>
                   resetAdvancedObjectToDefault(objectMetadataItem)
                 }
+                constraints={getConstraints(
+                  objectMetadataItem.universalIdentifier,
+                )}
               />
             ))}
             {hasNoVisibleObjects && (
