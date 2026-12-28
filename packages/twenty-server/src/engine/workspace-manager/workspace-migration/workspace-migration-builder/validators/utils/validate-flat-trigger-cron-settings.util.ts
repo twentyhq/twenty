@@ -25,7 +25,10 @@ const isValidCronPattern = (pattern: string): boolean => {
 export const validateFlatTriggerCronSettings = ({
   universalSettings: { pattern, spreadMs },
 }: {
-  universalSettings: UniversalTriggerSettings<'CRON'>;
+  universalSettings: Pick<
+    UniversalTriggerSettings<'CRON'>,
+    'pattern' | 'spreadMs'
+  >;
 }): FlatEntityValidationError<TriggerExceptionCode>[] => {
   const errors: FlatEntityValidationError<TriggerExceptionCode>[] = [];
 
