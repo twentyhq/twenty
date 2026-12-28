@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  ItemPermissionFlag,
+  PermissionFlagType,
+} from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
@@ -29,6 +32,7 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
+import { MetadataPublicationService } from 'src/engine/permissions/metadata-permissions/services/metadata-publication.service';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
@@ -38,6 +42,7 @@ export class AgentService {
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly metadataPublicationService: MetadataPublicationService,
     private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
@@ -199,6 +204,13 @@ export class AgentService {
         flatRoleMaps,
       });
 
+    await this.metadataPublicationService.assertCanBecomePublicOrThrow({
+      from: undefined,
+      to: resolveEffectiveAgent(flatAgentToCreate),
+      createPermissionFlag: ItemPermissionFlag.AGENT_CREATE,
+      authContext,
+    });
+
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
@@ -306,6 +318,18 @@ export class AgentService {
         workspaceCustomFlatApplication.universalIdentifier,
       workspaceCustomApplicationUniversalIdentifier:
         workspaceCustomFlatApplication.universalIdentifier,
+    });
+
+    await this.metadataPublicationService.assertCanBecomePublicOrThrow({
+      from: resolveEffectiveAgent(
+        findFlatEntityByIdInFlatEntityMapsOrThrow({
+          flatEntityId: input.id,
+          flatEntityMaps: flatAgentMaps,
+        }),
+      ),
+      to: resolveEffectiveAgent(flatAgentToUpdate),
+      createPermissionFlag: ItemPermissionFlag.AGENT_CREATE,
+      authContext,
     });
 
     const validateAndBuildResult =
