@@ -8,6 +8,7 @@ import {
   type PermissionsCustomApplicationPrincipal,
   type PermissionsRolePrincipal,
   type PermissionsWebhookPrincipal,
+  type PermissionsWorkflowPrincipal,
   type PermissionsWorkspaceMemberPrincipal,
 } from 'src/engine/permissions/internal/principal/types/permissions-principal.type';
 
@@ -20,6 +21,7 @@ export type PermissionsMainPrincipalWithRole = WithRoleIds<
   | PermissionsApiKeyPrincipal
   | PermissionsAgentPrincipal
   | PermissionsWebhookPrincipal
+  | PermissionsWorkflowPrincipal
   | PermissionsApplicationIdPrincipal
   | PermissionsRolePrincipal
 >;

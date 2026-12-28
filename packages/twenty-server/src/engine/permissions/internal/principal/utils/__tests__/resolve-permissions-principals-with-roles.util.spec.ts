@@ -1,3 +1,4 @@
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { getPermissionsPrincipalsShareKeys } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-share-keys.util';
 import {
@@ -8,11 +9,13 @@ import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limi
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 
 const roleMaps: PermissionsPrincipalsRoleMaps = {
-  userWorkspaceRoleMap: {},
-  apiKeyRoleMap: { 'api-key-id': 'main-role' },
-  flatRoleTargetByAgentIdMaps: {
-    'step-agent': { roleId: 'step-agent-role' },
-    'outer-agent': { roleId: 'outer-agent-role' },
+  roleIdsByTarget: {
+    ...createEmptyRoleIdsByTarget(),
+    apiKeyId: { 'api-key-id': ['main-role'] },
+    agentId: {
+      'step-agent': ['step-agent-role'],
+      'outer-agent': ['outer-agent-role'],
+    },
   },
   flatApplicationMaps: {
     byId: {
@@ -30,7 +33,6 @@ const roleMaps: PermissionsPrincipalsRoleMaps = {
       },
     },
   },
-  flatRoleTargetByApplicationIdMaps: {},
   workspaceCustomApplicationId: 'custom-application-id',
 };
 
@@ -74,5 +76,58 @@ describe('resolvePermissionsPrincipalsWithRoles with limits', () => {
     { type: 'application', applicationId: 'uninstalled-oauth-client' },
   ])('denies everything once an inherited $type has no role', (limit) => {
     expect(resolve([limit])).toBeUndefined();
+  });
+});
+
+describe('resolvePermissionsPrincipalsWithRoles for a workflow running with its own role', () => {
+  const resolveWorkflow = ({
+    workflowId,
+    agentId,
+  }: {
+    workflowId: string;
+    agentId?: string;
+  }) =>
+    resolvePermissionsPrincipalsWithRoles({
+      authContext: {
+        type: 'application',
+        workspace: { id: 'workspace-id' },
+        application: { id: 'oauth-client' },
+        workflowId,
+        agentId,
+      },
+      roleMaps: {
+        ...roleMaps,
+        roleIdsByTarget: {
+          ...roleMaps.roleIdsByTarget,
+          workflowId: { 'workflow-with-role': ['workflow-role'] },
+        },
+      },
+      runtimeLimitingRoles: [],
+    });
+
+  it('acts with the role of the workflow', () => {
+    expect(
+      resolveWorkflow({ workflowId: 'workflow-with-role' })?.mainPrincipal,
+    ).toEqual({
+      type: 'workflow',
+      workflowId: 'workflow-with-role',
+      roleIds: ['workflow-role'],
+    });
+  });
+
+  it('keeps the role of the workflow when one of its agents acts, and limits it by the agent', () => {
+    const principals = resolveWorkflow({
+      workflowId: 'workflow-with-role',
+      agentId: 'step-agent',
+    });
+
+    expect(principals?.mainPrincipal.roleIds).toEqual(['workflow-role']);
+    expect(principals?.limitingPrincipal?.roleId).toBe('step-agent-role');
+  });
+
+  it('denies everything when the workflow has no role', () => {
+    expect(
+      resolveWorkflow({ workflowId: 'workflow-without-role' }),
+    ).toBeUndefined();
   });
 });

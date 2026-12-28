@@ -1,5 +1,6 @@
 import { sortItemsByApplication } from '@/applications/utils/sortItemsByApplication';
 import { type LogicFunction } from '@/logic-functions/types/LogicFunction';
+import { getLogicFunctionLabel } from '@/logic-functions/utils/getLogicFunctionLabel';
 import { type Application } from '~/generated-metadata/graphql';
 
 type SortWorkflowActionLogicFunctionsArgs = {
@@ -14,6 +15,5 @@ export const sortWorkflowActionLogicFunctions = ({
   sortItemsByApplication({
     items: logicFunctions,
     installedApplications,
-    getLabel: (logicFunction) =>
-      logicFunction.workflowActionTriggerSettings?.label ?? logicFunction.name,
+    getLabel: getLogicFunctionLabel,
   });

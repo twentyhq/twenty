@@ -12,7 +12,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 - `develop-app`: documented `conditionalAvailability` on manual workflow triggers created through the core API, for showing the button only on some records.
 - `develop-app`: the Unipile example for reconnecting a custom connection now uses Hosted Auth v2 (`account_id` on `POST /v2/auth/link`) instead of the v1 `reconnect_account`.
-- `develop-app` now explains how to request access to all inbox channels with `canAccessAllInboxChannels` and read grants from older approval events.
+- `develop-app` now explains how to request access to all inbox channels with `canAccessAllInboxChannels`. Approval events carry only that key, and it wins over the deprecated `canAccessAllAgentChatChannels` when a role has both.
 - `develop-app`: documented `assigneeWorkspaceMemberId` on `SEND_CHAT_MESSAGE` workflow steps, for assigning the conversation the step posts to.
 - `develop-app`: documented `assignInboxThread`, for assigning, reassigning or unassigning an open conversation.
 - `develop-app`: documented `assigneeWorkspaceMemberId` on `sendInboxMessage`, for assigning a conversation that has no assignee yet.

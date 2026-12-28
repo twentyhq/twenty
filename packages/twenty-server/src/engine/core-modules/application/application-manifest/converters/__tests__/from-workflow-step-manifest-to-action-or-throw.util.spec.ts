@@ -18,11 +18,13 @@ const FIELD_ID = '33333333-3333-4333-8333-333333333333';
 const LOCAL_ID = '44444444-4444-4444-8444-444444444444';
 const RECORD_FILTER_ID = '55555555-5555-4555-8555-555555555555';
 const SELECT_FIELD_ID = '66666666-6666-4666-8666-666666666666';
+const OTHER_OBJECT_ID = '77777777-7777-4777-8777-777777777777';
 const references = {
   logicFunctionIdByUniversalIdentifier: new Map([[REFERENCE_ID, LOCAL_ID]]),
   agentIdByUniversalIdentifier: new Map([[REFERENCE_ID, LOCAL_ID]]),
   objectByUniversalIdentifier: new Map([
     [REFERENCE_ID, { nameSingular: 'company' }],
+    [OTHER_OBJECT_ID, { nameSingular: 'person' }],
   ]),
   fieldByUniversalIdentifier: new Map([
     [
@@ -254,12 +256,14 @@ describe('application workflow actions', () => {
       instructions: 'Qualify the lead.',
       modelId: 'auto-select-workspace-default-model',
       scope: {
-        objectPermissions: [
-          {
-            objectUniversalIdentifier: REFERENCE_ID,
-            canReadObjectRecords: true,
-          },
-        ],
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: REFERENCE_ID,
+              canReadAllRecords: true,
+            },
+          ],
+        },
       },
       prompt: 'Qualify {{trigger.name}}',
     };
@@ -284,35 +288,39 @@ describe('application workflow actions', () => {
     {
       case: 'an object that is not available',
       scope: {
-        objectPermissions: [
-          { objectUniversalIdentifier: LOCAL_ID, canReadObjectRecords: true },
-        ],
+        recordsPermissions: {
+          objects: [
+            { objectUniversalIdentifier: LOCAL_ID, canReadAllRecords: true },
+          ],
+        },
       },
       error: 'missing object',
     },
     {
       case: 'a field that is not available',
       scope: {
-        fieldPermissions: [
-          {
-            objectUniversalIdentifier: REFERENCE_ID,
-            fieldUniversalIdentifier: LOCAL_ID,
-            canReadFieldValue: false,
-          },
-        ],
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: REFERENCE_ID,
+              unreadableFields: [LOCAL_ID],
+            },
+          ],
+        },
       },
       error: 'missing field',
     },
     {
       case: 'a field of another object',
       scope: {
-        fieldPermissions: [
-          {
-            objectUniversalIdentifier: LOCAL_ID,
-            fieldUniversalIdentifier: FIELD_ID,
-            canReadFieldValue: false,
-          },
-        ],
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: OTHER_OBJECT_ID,
+              unreadableFields: [FIELD_ID],
+            },
+          ],
+        },
       },
       error: 'does not belong',
     },

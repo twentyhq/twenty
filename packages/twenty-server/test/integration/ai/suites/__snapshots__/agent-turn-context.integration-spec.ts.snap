@@ -19,11 +19,14 @@ exports[`what an agent turn offers the model (integration) offers a chat turn th
   "read_file",
   "request_form",
   "restore_records",
+  "run_agent",
   "search_help_center",
   "search_records",
   "update_record",
   "update_records",
   "upsert_records",
+  "wait_for_duration",
+  "wait_for_event",
 ]
 `;
 

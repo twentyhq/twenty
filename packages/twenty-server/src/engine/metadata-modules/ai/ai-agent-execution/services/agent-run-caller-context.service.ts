@@ -118,6 +118,7 @@ export class AgentRunCallerContextService {
       authContext: {
         type: 'user',
         workspace,
+        userWorkspaceId: authContext.userWorkspaceId,
         workspaceMemberId: authContext.workspaceMemberId,
       },
     });

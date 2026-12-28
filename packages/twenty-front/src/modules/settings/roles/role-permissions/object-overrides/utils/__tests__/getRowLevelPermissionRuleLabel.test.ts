@@ -51,6 +51,7 @@ const buildPredicate = (
 ): RowLevelPermissionPredicate => ({
   __typename: 'RowLevelPermissionPredicate',
   id: 'predicate-id',
+  universalIdentifier: 'predicate-id',
   fieldMetadataId: 'deleted-at-field',
   objectMetadataId: 'object-id',
   roleId: 'role-id',

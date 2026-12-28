@@ -31,6 +31,7 @@ import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-re
 import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
 import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 type PersonWithCompany = PushablePersonRecord & {
   alloContactId?: string | null;
@@ -44,7 +45,7 @@ type AlloPushPeopleJobResult =
 const readPeopleOrThrow = async (
   personIds: string[],
 ): Promise<PersonWithCompany[]> => {
-  const { people } = await new CoreApiClient().query({
+  const { people } = await new CoreApiClient({ runAs: 'application' }).query({
     people: {
       __args: { filter: { id: { in: personIds } }, first: personIds.length },
       edges: {
@@ -233,6 +234,10 @@ export const alloPushPeopleJobHandler = async (
 ): Promise<AlloPushPeopleJobResult> => {
   if (!isAlloPushPeopleJobPayload(payload)) {
     return { success: false, error: 'Invalid Allo people push job' };
+  }
+
+  if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    return { success: true, pushedPersonCount: 0 };
   }
 
   const { chainId, connectedAccountId, personIds, attempt } = payload;

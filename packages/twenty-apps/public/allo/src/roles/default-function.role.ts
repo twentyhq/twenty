@@ -15,7 +15,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Allo sync role',
   description:
-    'Saves Allo calls, their participants and recordings, linked to People and workspace members.',
+    'Saves Allo calls, their participants and recordings, linked to People and workspace members. Saves the Allo settings of this workspace.',
   recordsPermissions: {
     canReadAllRecords: false,
     canCreateAllRecords: false,
@@ -74,7 +74,11 @@ export default defineApplicationRole({
       },
     ],
   },
-  permissionFlagUniversalIdentifiers: [SystemPermissionFlag.UPLOAD_FILE],
+  permissionFlagUniversalIdentifiers: [
+    SystemPermissionFlag.UPLOAD_FILE,
+    // Saving the app's own variables from the Sync tab requires it
+    SystemPermissionFlag.WORKSPACE_APPS,
+  ],
   canUpdateAllSettings: false,
   canBeAssignedToAgents: false,
   canBeAssignedToUsers: false,

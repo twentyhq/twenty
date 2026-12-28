@@ -44,10 +44,6 @@ Le operazioni vengono conteggiate nel contatore dei crediti dello spazio di lavo
 
 ## Prezzi {#prices}
 
-<Warning>
-  La fatturazione per prezzo è in fase di distribuzione ed è disattivata per impostazione predefinita: finché non viene abilitata per un workspace, la build convalida `billing.prices` ma al workspace non viene addebitato alcun costo.
-</Warning>
-
 Un prezzo viene addebitato in valuta reale anziché in crediti. Viene fatturato come voce dell'abbonamento Twenty dello spazio di lavoro, in modo che lo spazio di lavoro mantenga un'unica fattura. Per ora i prezzi sono solo in dollari statunitensi.
 
 ```ts src/application-config.ts
@@ -91,7 +87,9 @@ La fatturazione inizia quando l'installazione viene completata e termina con la 
 
 L'addebito viene effettuato prima che l'installazione o il nuovo account collegato vadano a buon fine. Se il metodo di pagamento dello spazio di lavoro viene rifiutato, l'installazione non riesce o l'account non viene collegato, all'amministratore viene chiesto di aggiornare il metodo di pagamento e il resto dello spazio di lavoro non subisce alcuna conseguenza.
 
-Uno spazio di lavoro mantiene i prezzi con cui ha installato la tua app, anche dopo l'aggiornamento. Quando una nuova versione modifica, aggiunge o rimuove un prezzo, solo le nuove installazioni ricevono i nuovi prezzi.
+Uno spazio di lavoro mantiene i prezzi con cui ha installato la tua app, anche dopo l'aggiornamento. Quando modifichi, aggiungi o rimuovi un prezzo, solo le nuove installazioni ottengono i nuovi prezzi.
+
+La prima versione della tua app imposta i prezzi da `billing.prices`. Successivamente, modificali nella scheda **Config** della tua app nelle impostazioni sviluppatore: i prezzi dichiarati dalle versioni successive vengono ignorati.
 
 I prezzi non vengono fatturati su un server senza fatturazione abilitata, né per un'app sincronizzata da un'origine locale con `twenty app dev`.
 
@@ -133,19 +131,46 @@ import { chargeCredits } from 'twenty-sdk/billing';
 
 await chargeCredits({
   operation: 'recordMeeting',
+  quantity: 12,
+});
+```
+
+Allo spazio di lavoro viene addebitato l'importo impostato per l'operazione, una volta per unità. `quantity` indica quante unità copre l'addebito, nell'unità implicata dalla categoria dell'operazione — minuti per `CALL_RECORDING`, invocazioni per `CODE_EXECUTION` e così via. Il valore predefinito è 1.
+
+### Impostare l'importo di un'operazione {#setting-the-amount-of-an-operation}
+
+<Warning>
+  In fase di distribuzione e disattivato per impostazione predefinita: finché non viene abilitato per il tuo spazio di lavoro, **Crediti operazione** non viene visualizzato e un addebito deve avere il proprio importo in `creditsUsedMicro`.
+</Warning>
+
+Vai a **Impostazioni > Sviluppatori > App**, apri la tua app e imposta i crediti addebitati per unità di ciascuna operazione in **Crediti operazione**, nella scheda **Configurazione**. Un credito equivale a un dollaro statunitense, quindi `0.02` addebita due centesimi per unità.
+
+* L'importo viene impostato al di fuori del codice, quindi puoi modificarlo senza pubblicare una versione.
+* Uno spazio di lavoro mantiene l'importo con cui ha installato la tua app, anche dopo averla aggiornata. Una modifica si applica solo alle nuove installazioni.
+* Uno spazio di lavoro che ha installato la tua app prima che un'operazione abbia un importo ottiene tale importo quando esegue l'aggiornamento. Impostalo prima di pubblicare la versione che smette di inviare `creditsUsedMicro`, altrimenti gli addebiti di tale versione vengono rifiutati.
+* Un'app sincronizzata con `twenty app dev` utilizza l'importo impostato a partire dalla sincronizzazione successiva.
+* Puoi impostare l'importo di un'operazione prima che una versione la dichiari. Si applica quando lo fa una versione pubblicata.
+
+### Inviare autonomamente l'importo {#sending-the-amount-yourself}
+
+Passa `creditsUsedMicro` per addebitare un importo calcolato dal tuo codice, in microcrediti (1 USD = 1.000.000). Sostituisce l'importo impostato per l'operazione, per l'intero addebito e non per unità:
+
+```ts
+await chargeCredits({
+  operation: 'recordMeeting',
   creditsUsedMicro: 250_000,
   quantity: 12,
 });
 ```
 
-`creditsUsedMicro` è l'importo in micro-crediti (1 USD = 1,000,000). `quantity` indica quante unità copre l'addebito, nell'unità implicata dalla categoria dell'operazione — minuti per `CALL_RECORDING`, invocazioni per `CODE_EXECUTION` e così via.
+Usalo quando un importo fisso per unità non può esprimere l'addebito, ad esempio minuti gratuiti sottratti da una registrazione. Un addebito che indica un'operazione senza un importo impostato e non ne invia alcuno viene rifiutato: allo spazio di lavoro non viene addebitato nulla e l'errore viene registrato.
 
 Note:
 
 * La dichiarazione delle operazioni consente a Utilizzo di suddividere la spesa della tua app in base a ciò per cui ha addebitato. Un'app che non dichiara nulla viene comunque riportata come un'unica sezione sotto il suo nome visualizzato.
 * L'addebito di un'operazione non dichiarata dal tuo manifest viene rifiutato. Aggiungila a `billing.operations` e sincronizza.
 * Più operazioni possono condividere uno stesso `operationType`. Due operazioni di arricchimento, entrambe contabilizzate come `APP_OPERATION`, vengono comunque visualizzate come due segmenti etichettati.
-* Senza `operation`, l'addebito confluisce in `APP_OPERATION`, o nella categoria specificata con `operationType`, facoltativamente con un `resourceContext` in formato libero. Le due forme si escludono a vicenda: `operation` contiene l'etichetta, `operationType` no.
+* Senza `operation`, l'addebito confluisce in `APP_OPERATION`, oppure nella categoria indicata con `operationType`, facoltativamente con un `resourceContext` in formato libero, e `creditsUsedMicro` è obbligatorio. Le due forme si escludono a vicenda: `operation` contiene l'etichetta, `operationType` no.
 * L'addebito non fa mai fallire la tua funzione. Un errore di fatturazione viene registrato e ignorato, e la chiamata non esegue alcuna operazione al di fuori del runtime della funzione di logica, affinché le esecuzioni locali e i test non si arrestino in modo anomalo.
 
 ## Verificare prima di spendere {#checking-before-you-spend}
@@ -215,7 +240,6 @@ La spesa viene attribuita a chi ha attivato l'esecuzione, quindi viene mostrata 
 ```ts
 await chargeCredits({
   operation: 'recordMeeting',
-  creditsUsedMicro: 250_000,
   quantity: 12,
   userWorkspaceId: ownerUserWorkspaceId,
 });

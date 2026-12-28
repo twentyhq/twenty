@@ -2,7 +2,7 @@ import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-import { type ApplicationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/application-billing-price.input';
+import { type CreateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration-billing-price.input';
 
 // A price keeps its identifier across edits: plan inclusion and the Stripe catalog are keyed on it.
 export const buildApplicationBillingPrice = ({
@@ -11,7 +11,7 @@ export const buildApplicationBillingPrice = ({
 }: {
   existingBillingPrice?: ApplicationBillingPrice;
   billingPriceInput: Pick<
-    ApplicationBillingPriceInput,
+    CreateApplicationRegistrationBillingPriceInput,
     'label' | 'amountCents' | 'per' | 'freeQuantity'
   >;
 }): ApplicationBillingPrice => {

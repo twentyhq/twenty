@@ -14,7 +14,7 @@ export type PaneContextValue = {
   getLocation: (position?: PanePosition) => Path | null;
   openInSecondPane: (destination: PaneDestination) => void;
   openInSamePane: (destination: PaneDestination) => void;
-  openOutsideSplitView: (to: To) => void;
+  openOutsideSplitView: (destination: PaneDestination) => void;
   openInFullPage: () => void;
   closeSecondPane: () => void;
 };

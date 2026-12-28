@@ -14,7 +14,7 @@ export const resolveExpectedTarballIntegrityOrThrow = ({
   recordedIntegrity: string | null | undefined;
   registryIntegrity: string | null;
   packageReference: string;
-}): string => {
+}): string | null => {
   if (
     isDefined(recordedIntegrity) &&
     isDefined(registryIntegrity) &&
@@ -29,14 +29,5 @@ export const resolveExpectedTarballIntegrityOrThrow = ({
     );
   }
 
-  const expectedIntegrity = recordedIntegrity ?? registryIntegrity;
-
-  if (!isDefined(expectedIntegrity)) {
-    throw new ApplicationException(
-      `Registry gave no sha512 integrity for ${packageReference}`,
-      ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED,
-    );
-  }
-
-  return expectedIntegrity;
+  return recordedIntegrity ?? registryIntegrity;
 };

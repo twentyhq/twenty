@@ -19,6 +19,10 @@ import { AI_CHAT_WORKSPACE_SETUP_STREAM_FUNCTION_ID } from 'src/engine/metadata-
 import { CHAT_SYSTEM_PROMPTS } from 'src/engine/metadata-modules/ai/ai-chat/constants/chat-system-prompts.constant';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
 import { InboxMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-message-reaction.service';
+import { AGENT_WAIT_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/agent-wait-prompt.constant';
+import { WAIT_FOR_DURATION_TOOL_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/wait-for-duration-tool-name.constant';
+import { WAIT_FOR_EVENT_TOOL_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/wait-for-event-tool-name.constant';
+import { createAgentWaitTools } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/create-agent-wait-tools.util';
 import { ChatExecutionService } from 'src/engine/metadata-modules/ai/ai-chat/services/chat-execution.service';
 import { MessagePruningService } from 'src/engine/metadata-modules/ai/ai-chat/services/message-pruning.service';
 import {
@@ -83,10 +87,12 @@ const streamChatAndCaptureTurn = async ({
   threadId,
   conversationType = InboxThreadConversationType.STANDARD,
   messages,
+  isAiChatInboxEnabled = false,
 }: {
   threadId: string;
   conversationType?: InboxThreadConversationType;
   messages: ExtendedUIMessage[];
+  isAiChatInboxEnabled?: boolean;
 }) => {
   const start = jest.fn().mockResolvedValue({});
   const module = await Test.createTestingModule({
@@ -134,7 +140,9 @@ const streamChatAndCaptureTurn = async ({
       { provide: InboxMessageReactionService, useValue: {} },
       {
         provide: FeatureFlagService,
-        useValue: { isFeatureEnabled: jest.fn().mockResolvedValue(false) },
+        useValue: {
+          isFeatureEnabled: jest.fn().mockResolvedValue(isAiChatInboxEnabled),
+        },
       },
       { provide: AgentTurnService, useValue: { start } },
       {
@@ -164,6 +172,7 @@ const streamChatAndCaptureTurn = async ({
     turnId: 'turn-id',
     messages,
     browsingContext: null,
+    waitTools: createAgentWaitTools(),
     onCodeExecutionUpdate: jest.fn(),
     onCompaction: jest.fn(),
     abortSignal: new AbortController().signal,
@@ -195,6 +204,35 @@ const streamChatAndCaptureTurn = async ({
 };
 
 describe('ChatExecutionService execution profile', () => {
+  it('should let the assistant pause on a wait in the inbox', async () => {
+    const { input, systemPrompt } = await streamChatAndCaptureTurn({
+      threadId: 'regular-thread',
+      messages: [USER_MESSAGE],
+      isAiChatInboxEnabled: true,
+    });
+
+    expect(Object.keys(input.toolset.pausingTools ?? {})).toEqual(
+      expect.arrayContaining([
+        ASK_QUESTION_TOOL_NAME,
+        WAIT_FOR_DURATION_TOOL_NAME,
+        WAIT_FOR_EVENT_TOOL_NAME,
+      ]),
+    );
+    expect(systemPrompt).toContain(AGENT_WAIT_PROMPT);
+  });
+
+  it('should offer no wait outside the inbox', async () => {
+    const { input, systemPrompt } = await streamChatAndCaptureTurn({
+      threadId: 'regular-thread',
+      messages: [USER_MESSAGE],
+    });
+
+    expect(input.toolset.pausingTools).not.toHaveProperty(
+      WAIT_FOR_DURATION_TOOL_NAME,
+    );
+    expect(systemPrompt).not.toContain(AGENT_WAIT_PROMPT);
+  });
+
   it('should give a direct message the standard prompt and no tools', async () => {
     const { input, systemPrompt, stopsAfter } = await streamChatAndCaptureTurn({
       threadId: 'direct-message-thread',

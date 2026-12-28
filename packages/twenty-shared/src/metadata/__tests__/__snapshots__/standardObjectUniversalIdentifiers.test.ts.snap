@@ -1855,6 +1855,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "attachments": {
         "universalIdentifier": "2a0e0b57-e55b-5432-9ec1-04a43f4cd8b8",
       },
+      "avatar": {
+        "universalIdentifier": "28480322-e381-4759-b147-a2b3fc7ef9b5",
+      },
       "channelArchivedAt": {
         "universalIdentifier": "ec6f5b94-277e-4f06-85f9-08d724518eda",
       },

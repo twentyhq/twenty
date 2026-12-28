@@ -34,10 +34,10 @@ import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { computeViewRecordGqlOperationFilter } from 'src/engine/metadata-modules/view/utils/compute-view-record-gql-operation-filter.util';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { computeRecordGqlOperationOrderByFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-order-by-from-flat-maps.util';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class ViewRecordQueryService {
@@ -49,6 +49,7 @@ export class ViewRecordQueryService {
     private readonly filterArgProcessor: FilterArgProcessorService,
     private readonly recordFieldPermissionsReadService: RecordFieldPermissionsReadService,
     private readonly viewQueryParamsService: ViewQueryParamsService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async buildRecordFilter({
@@ -127,11 +128,13 @@ export class ViewRecordQueryService {
         }) as PartialFieldMetadataItemOption[],
       }));
 
-    const visibleView = isPrivatableEntityVisibleToCaller({
-      privatableEntity: view,
-    })
-      ? view
-      : null;
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'view',
+      });
+
+    const visibleView = isVisibleToCaller(view) ? view : null;
 
     const filtersFromView = this.filterArgProcessor.process({
       filter: computeViewRecordGqlOperationFilter({

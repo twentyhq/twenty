@@ -2,6 +2,7 @@ import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStore
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -128,6 +129,32 @@ const sanitizeUploadFileName = (fileName: string, mimeType: string): string => {
     0,
     FRONT_COMPONENT_UPLOAD_FILE_NAME_MAX_LENGTH,
   );
+};
+
+const findUploadFieldMetadataItem = ({
+  objectMetadataItems,
+  fieldMetadataUniversalIdentifier,
+  fieldMetadataId,
+}: {
+  objectMetadataItems: EnrichedObjectMetadataItem[];
+  fieldMetadataUniversalIdentifier?: string;
+  fieldMetadataId?: string;
+}) => {
+  if (isNonEmptyString(fieldMetadataUniversalIdentifier)) {
+    return objectMetadataItems
+      .flatMap((objectMetadataItem) => objectMetadataItem.fields)
+      .find(
+        (field) =>
+          field.universalIdentifier === fieldMetadataUniversalIdentifier,
+      );
+  }
+
+  if (isNonEmptyString(fieldMetadataId)) {
+    return getFieldMetadataItemById({ fieldMetadataId, objectMetadataItems })
+      .fieldMetadataItem;
+  }
+
+  return undefined;
 };
 
 export const useFrontComponentExecutionContext = ({
@@ -583,21 +610,19 @@ export const useFrontComponentExecutionContext = ({
 
   const hostUploadFile: FrontComponentHostCommunicationApi['uploadFile'] =
     async (file, params) => {
-      // Sandboxed input; fieldMetadataId is mandatory since a file uploaded outside a FILES field could never be attached and would leak.
-      if (
-        !isNonEmptyBlob(file) ||
-        !isDefined(params) ||
-        !isNonEmptyString(params.fieldMetadataId)
-      ) {
+      // Sandboxed input; a field is mandatory since a file uploaded outside a FILES field could never be attached and would leak.
+      if (!isNonEmptyBlob(file) || !isDefined(params)) {
         return { status: 'failed', reason: 'invalid-params' };
       }
 
-      // A non-FILES target would fail at attach time, stranding the uploaded file.
-      const { fieldMetadataItem } = getFieldMetadataItemById({
-        fieldMetadataId: params.fieldMetadataId,
+      const fieldMetadataItem = findUploadFieldMetadataItem({
         objectMetadataItems,
+        fieldMetadataUniversalIdentifier:
+          params.fieldMetadataUniversalIdentifier,
+        fieldMetadataId: params.fieldMetadataId,
       });
 
+      // A non-FILES target would fail at attach time, stranding the uploaded file.
       if (fieldMetadataItem?.type !== FieldMetadataType.FILES) {
         return { status: 'failed', reason: 'invalid-params' };
       }
@@ -612,7 +637,7 @@ export const useFrontComponentExecutionContext = ({
           new File([file], fileName, { type: file.type }),
           {
             fileFolder: FileFolder.FilesField,
-            fieldMetadataId: params.fieldMetadataId,
+            fieldMetadataId: fieldMetadataItem.id,
           },
         );
 

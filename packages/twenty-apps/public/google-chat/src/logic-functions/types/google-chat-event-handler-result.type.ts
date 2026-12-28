@@ -10,6 +10,7 @@ export type GoogleChatEventHandlerResult = {
     | 'CONNECT_CODE_INVALID'
     | 'NO_MATCHING_MEMBER'
     | 'UNSUPPORTED_MESSAGE'
+    | 'LINK_PREVIEWED'
     | 'ANSWERED'
     | 'FAILED'
     | 'STILL_RUNNING';

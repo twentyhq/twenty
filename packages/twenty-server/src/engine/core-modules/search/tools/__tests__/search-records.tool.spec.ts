@@ -308,16 +308,14 @@ describe('SearchRecordsTool', () => {
           workspaceId: WORKSPACE_ID,
           authContext: AUTH_CONTEXT,
           explicitObjectGrants: {
-            canReadAllObjectRecords: false,
-            canUpdateAllObjectRecords: false,
-            canSoftDeleteAllObjectRecords: false,
-            canDestroyAllObjectRecords: false,
-            objectPermissions: [
-              {
-                objectUniversalIdentifier: 'universal-person-id',
-                canReadObjectRecords: true,
-              },
-            ],
+            recordsPermissions: {
+              objects: [
+                {
+                  objectUniversalIdentifier: 'universal-person-id',
+                  canReadAllRecords: true,
+                },
+              ],
+            },
           },
         },
       });

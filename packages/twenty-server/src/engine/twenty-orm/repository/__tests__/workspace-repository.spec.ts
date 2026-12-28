@@ -137,6 +137,7 @@ const buildRepository = ({
         buildWriteRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
         assertCreatedRecordsMatchRowLevelPermissionsOrThrow: jest.fn(),
         assertUpdatesKeepRecordAccessOrThrow: jest.fn(),
+        assertWrittenRecordsUpdatableOrThrow: jest.fn(),
       },
       recordFieldPermissions: {
         buildUnreadableFieldsSQLConditions: jest.fn().mockResolvedValue([]),

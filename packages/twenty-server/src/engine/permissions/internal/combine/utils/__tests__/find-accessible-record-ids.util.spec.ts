@@ -132,6 +132,7 @@ const memberPrincipals: PermissionsPrincipalsWithRolesContext = {
   ...rolePrincipals,
   mainPrincipal: {
     type: 'workspaceMember',
+    userWorkspaceId: 'user-workspace-id',
     roleIds: [MEMBER_ROLE_ID],
     workspaceMemberId: MEMBER_ID,
   },
@@ -142,6 +143,7 @@ const deniedPrincipals: PermissionsPrincipalsWithRolesContext = {
   ...memberPrincipals,
   mainPrincipal: {
     type: 'workspaceMember',
+    userWorkspaceId: 'user-workspace-id',
     roleIds: ['missing-role'],
     workspaceMemberId: MEMBER_ID,
   },

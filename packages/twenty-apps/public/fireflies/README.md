@@ -132,8 +132,8 @@ What this connector intentionally does **not** support in v1:
   connections require extending Twenty's connection provider system and are
   planned once we have evidence that workspace-shared is too coarse.
 - **Editing transcripts or summaries in Twenty.** The CallRecording fields
-  are writable but the next Fireflies sync overwrites any manual edits —
-  treat them as read-only.
+  are writable, and a sync only fills a field that is still empty, so manual
+  edits are kept. A CallRecording you delete is not imported again.
 
 ## Troubleshooting
 

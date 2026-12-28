@@ -84,7 +84,7 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
       },
       [BillingPlanKey.ORGANIZATION_V2]: {
         kind: 'text',
-        text: msg`1 free account/user`,
+        text: msg`$7/account/month`,
       },
       [BillingPlanKey.ORGANIZATION_V3]: {
         kind: 'text',

@@ -2,7 +2,10 @@ import { Field, ObjectType } from '@nestjs/graphql';
 
 @ObjectType('AnswerToolCallResult')
 export class AnswerToolCallResultDTO {
-  // set only when a chat's last pending call is answered; workflow runs resume in their own executor
-  @Field(() => String, { nullable: true })
+  @Field(() => String, {
+    nullable: true,
+    deprecationReason:
+      'Always null: the reply that follows an answer is started by the server.',
+  })
   streamId: string | null;
 }

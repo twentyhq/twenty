@@ -2,15 +2,15 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
-import { type FlatRoleTargetByApplicationIdMaps } from 'src/engine/metadata-modules/role-target/types/flat-role-target-by-application-id-maps.type';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkflowRunWorkspaceEntity } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
@@ -99,7 +99,7 @@ export class WorkflowExecutionContextService {
     targetLabel: string;
   }): void {
     if (
-      canCallerReachApplication({
+      isApplicationInCallingApplicationScope({
         callingApplication: application,
         applicationId: targetApplicationId,
         operation: 'trigger',
@@ -121,19 +121,19 @@ export class WorkflowExecutionContextService {
     workspace,
     workflow,
     flatApplicationMaps,
-    flatRoleTargetByApplicationIdMaps,
+    roleIdsByTarget,
   }: {
     workflowRun: WorkflowRunWorkspaceEntity;
     workspace: FlatWorkspace;
     workflow: FlatWorkflow;
     flatApplicationMaps: FlatApplicationCacheMaps;
-    flatRoleTargetByApplicationIdMaps: FlatRoleTargetByApplicationIdMaps;
+    roleIdsByTarget: RoleIdsByTarget;
   }): Promise<WorkflowExecutionContext> {
     const application = resolveWorkflowRunApplicationOrThrow({
       applicationId: workflow.applicationId,
       applicationsById: flatApplicationMaps.byId,
       workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
-      flatRoleTargetByApplicationIdMaps,
+      roleIdsByTarget,
     });
 
     const identity = workflowRun.state?.identity;
@@ -227,11 +227,7 @@ export class WorkflowExecutionContextService {
   }) {
     return this.workspaceCacheService.getOrRecompute(
       workspaceId,
-      [
-        'flatApplicationMaps',
-        'flatWorkflowMaps',
-        'flatRoleTargetByApplicationIdMaps',
-      ],
+      ['flatApplicationMaps', 'flatWorkflowMaps', 'roleIdsByTarget'],
       { checkFreshness: shouldCheckFreshness },
     );
   }

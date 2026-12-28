@@ -246,9 +246,10 @@ describe('EditableFilterDropdownButton', () => {
 
     expect(await screen.findByText('Calendar')).toBeVisible();
     await waitFor(() =>
-      expect(screen.getByRole('listbox').style.transform).toMatch(
-        /^translate\(200px/,
-      ),
+      expect(
+        screen.getByRole('dialog', { name: 'Close date filter value' })
+          .parentElement?.style.transform,
+      ).toMatch(/^translate\(200px/),
     );
 
     getBoundingClientRect.mockRestore();
@@ -310,6 +311,20 @@ describe('EditableFilterDropdownButton', () => {
     );
   });
 
+  it('returns the focus to the pressed condition when its menu is escaped', async () => {
+    const user = renderFilterBar();
+
+    await user.click(await screen.findByRole('button', { name: 'Add Name' }));
+    await user.type(await screen.findByLabelText('Name value'), 'Acme');
+    await user.click(screen.getByRole('button', { name: 'contains' }));
+    await screen.findByRole('option', { name: 'Contains' });
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'contains' })).toHaveFocus(),
+    );
+  });
+
   it('does not hand the focus to another value when a filter is added', async () => {
     const user = renderFilterBar();
 
@@ -319,9 +334,8 @@ describe('EditableFilterDropdownButton', () => {
     await user.click(
       await screen.findByRole('option', { name: "Doesn't contain" }),
     );
-    await waitFor(() =>
-      expect(screen.getByLabelText('Name value')).toHaveFocus(),
-    );
+    await waitFor(() => expect(screen.queryByRole('option')).toBeNull());
+    await user.click(screen.getByLabelText('Name value'));
 
     await user.click(screen.getByRole('button', { name: 'Add filter' }));
     await user.click(await screen.findByRole('option', { name: 'Stage' }));

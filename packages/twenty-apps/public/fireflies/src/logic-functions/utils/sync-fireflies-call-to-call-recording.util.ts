@@ -59,6 +59,15 @@ export const syncFirefliesCallToCallRecording = async ({
   field: FirefliesSyncableField;
   callRecordingFieldState: CallRecordingFieldState | undefined;
 }): Promise<SyncFirefliesCallResult> => {
+  if (callRecordingFieldState?.isDeleted) {
+    return {
+      status: 'skipped',
+      field,
+      reason:
+        'The CallRecording was deleted in Twenty; not importing it again.',
+    };
+  }
+
   if (isDefined(callRecordingFieldState)) {
     const isRequestedFieldFilled =
       field === 'transcript'
@@ -250,6 +259,7 @@ const completeCallRecordingIfBothFirefliesFieldsAreFilled = async ({
 
   if (
     !isDefined(callRecordingFieldState) ||
+    callRecordingFieldState.isDeleted ||
     !callRecordingFieldState.isTranscriptFilled ||
     !callRecordingFieldState.isSummaryFilled
   ) {

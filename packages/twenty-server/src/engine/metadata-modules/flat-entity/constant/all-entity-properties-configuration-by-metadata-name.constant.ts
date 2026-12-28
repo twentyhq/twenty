@@ -778,6 +778,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: undefined,
     },
+    requiredPermissionFlagUniversalIdentifiers: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
     checksum: {
       toCompare: true,
       toStringify: false,
@@ -956,7 +961,12 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: undefined,
     },
-    canAccessAllAgentChatChannels: {
+    canAccessAllInboxChannels: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    canAccessAllApplications: {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,
@@ -1052,6 +1062,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toCompare: true,
       toStringify: false,
       universalProperty: 'webhookUniversalIdentifier',
+    },
+    workflowId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'workflowUniversalIdentifier',
     },
     targetApplicationId: {
       toCompare: false,
@@ -1839,6 +1854,38 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
     },
   },
+  roleApplication: {
+    roleId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'roleUniversalIdentifier',
+    },
+    authorizedApplicationId: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    canAccessApplication: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    canAccessAllPermissionFlags: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    createdAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    updatedAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+  },
   permissionFlag: {
     key: {
       toCompare: true,
@@ -1861,6 +1908,26 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
     },
     permissionType: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isRelevantForUsers: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isRelevantForAgents: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isRelevantForApiKeys: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    position: {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,
@@ -2633,6 +2700,53 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
     },
   },
+  trigger: {
+    type: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    settings: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: 'universalSettings',
+    },
+    isActive: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    logicFunctionId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'logicFunctionUniversalIdentifier',
+    },
+    agentId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'agentUniversalIdentifier',
+    },
+    workflowId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'workflowUniversalIdentifier',
+    },
+    targetSettings: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
+    createdAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    updatedAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+  },
   searchFieldMetadata: {
     isSystemSideEffect: {
       toCompare: false,
@@ -2956,6 +3070,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
     isPrivate: {
       toCompare: true,
       toStringify: false,
+      universalProperty: undefined,
+    },
+    runAs: {
+      toCompare: true,
+      toStringify: true,
       universalProperty: undefined,
     },
     createdByUserWorkspaceId: {

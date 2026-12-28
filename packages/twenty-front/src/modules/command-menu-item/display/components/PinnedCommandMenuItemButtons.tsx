@@ -71,8 +71,7 @@ export const PinnedCommandMenuItemButtons = ({
     () =>
       commandMenuItems.filter(
         (item) =>
-          item.isPinned === true &&
-          item.engineComponentKey !== hiddenEngineComponentKey,
+          item.isPinned && item.engineComponentKey !== hiddenEngineComponentKey,
       ),
     [commandMenuItems, hiddenEngineComponentKey],
   );

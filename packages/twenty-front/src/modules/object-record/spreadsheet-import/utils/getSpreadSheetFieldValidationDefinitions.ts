@@ -73,13 +73,19 @@ const isValidCallingCode = (value: string) => {
   return getCountryCodesForCallingCode(value).length > 0;
 };
 
-export const getSpreadSheetFieldValidationDefinitions = (
-  type: FieldMetadataType,
-  fieldName: string,
-  subFieldKey?: string,
-  linksVariant?: FieldLinksVariant,
-  categoryValues: string[] = [],
-): SpreadsheetImportFieldValidationDefinition[] => {
+export const getSpreadSheetFieldValidationDefinitions = ({
+  type,
+  fieldName,
+  subFieldKey,
+  linksVariant,
+  categoryValues = [],
+}: {
+  type: FieldMetadataType;
+  fieldName: string;
+  subFieldKey?: string;
+  linksVariant?: FieldLinksVariant;
+  categoryValues?: string[];
+}): SpreadsheetImportFieldValidationDefinition[] => {
   const isValidLinkUrl = (url: string) =>
     linksVariant === 'domain'
       ? isValidDomain(url)

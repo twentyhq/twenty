@@ -8,6 +8,7 @@ import { useOpenRowLevelPermissionRulePage } from '@/settings/roles/role-permiss
 import { useRowLevelPermissionRuleLabel } from '@/settings/roles/role-permissions/object-overrides/hooks/useRowLevelPermissionRuleLabel';
 import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-permissions/object-overrides/hooks/useRowLevelPermissionRulesInDraftRole';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
+import { getRuleWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRuleWithOperations';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { styled } from '@linaria/react';
@@ -17,9 +18,9 @@ import { IconChevronRight } from 'twenty-ui/icon';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import {
-  type RowLevelPermissionPredicate,
-  type RowLevelPermissionRule,
-} from '~/generated-metadata/graphql';
+  type RowLevelPermissionRulePredicateManifest,
+  type RowLevelRecordsPermissionsManifest,
+} from 'twenty-shared/application';
 
 const StyledRuleLabelButton = styled.button`
   background: none;
@@ -37,8 +38,8 @@ const StyledRuleLabelButton = styled.button`
 type SettingsRolePermissionsObjectOverrideRuleRowProps = {
   roleId: string;
   objectMetadataItem: EnrichedObjectMetadataItem;
-  rule: RowLevelPermissionRule;
-  predicates: RowLevelPermissionPredicate[];
+  rule: RowLevelRecordsPermissionsManifest;
+  predicates: RowLevelPermissionRulePredicateManifest[];
   isEditable: boolean;
 };
 
@@ -52,7 +53,10 @@ export const SettingsRolePermissionsObjectOverrideRuleRow = ({
   const { t } = useLingui();
   const theme = useTheme();
   const { getRuleLabel } = useRowLevelPermissionRuleLabel(objectMetadataItem);
-  const { setRuleOperations } = useRowLevelPermissionRulesInDraftRole(roleId);
+  const { updateRule } = useRowLevelPermissionRulesInDraftRole({
+    roleId,
+    objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
+  });
   const { disabledOperations, disabledOperationReasons } =
     useObjectDisabledOperations(objectMetadataItem);
   const { openRowLevelPermissionRulePage } = useOpenRowLevelPermissionRulePage({
@@ -65,7 +69,8 @@ export const SettingsRolePermissionsObjectOverrideRuleRow = ({
 
   const ruleLabelText = hasRuleLabel ? ruleLabel : t`No condition`;
 
-  const handleOpenRule = () => openRowLevelPermissionRulePage(rule.id);
+  const handleOpenRule = () =>
+    openRowLevelPermissionRulePage(rule.universalIdentifier);
 
   return (
     <TableRow
@@ -103,15 +108,16 @@ export const SettingsRolePermissionsObjectOverrideRuleRow = ({
       >
         <SettingsRolePermissionsObjectOverrideSelectContainer>
           <SettingsRolePermissionsObjectOperationsSelect
-            dropdownId={`settings-role-rule-actions-${rule.id}`}
+            dropdownId={`settings-role-rule-actions-${rule.universalIdentifier}`}
             selectedOperations={getRecordsGrantOperations({
               recordsGrant: rule,
               disabledOperations,
             })}
             onChange={(operations) =>
-              setRuleOperations({
-                rowLevelPermissionRuleId: rule.id,
-                operations,
+              updateRule({
+                ruleUniversalIdentifier: rule.universalIdentifier,
+                getUpdatedRule: (currentRule) =>
+                  getRuleWithOperations({ rule: currentRule, operations }),
               })
             }
             disabled={!isEditable}

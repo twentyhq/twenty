@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.3
+
+- Declare record event triggers with `eventTriggerSettings` instead of the deprecated `databaseEventTriggerSettings`. The functions run on the same events as before.
+
 ## 1.15.2
 
 - Read the "Hide suggestion" state from a logic function. The settings tab read the dismissal from the app's key-value store directly, and Twenty is restricting reads to logic functions too (twentyhq/twenty#33862). The tab now calls a `get-view-fields-suggestion-dismissal` route that returns the same entry.

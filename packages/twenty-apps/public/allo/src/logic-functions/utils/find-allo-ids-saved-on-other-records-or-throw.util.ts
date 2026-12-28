@@ -17,7 +17,7 @@ const QUERY_MAX_RECORDS = 200;
 
 // Trashed records keep their Allo id, so restoring one doesn't leave two records on it
 const findOtherPeople = async ({ recordIds, alloIds }: AlloIdSearch) => {
-  const { people } = await new CoreApiClient().query({
+  const { people } = await new CoreApiClient({ runAs: 'application' }).query({
     people: {
       __args: {
         filter: {
@@ -39,23 +39,25 @@ const findOtherPeople = async ({ recordIds, alloIds }: AlloIdSearch) => {
 };
 
 const findOtherCompanies = async ({ recordIds, alloIds }: AlloIdSearch) => {
-  const { companies } = await new CoreApiClient().query({
-    companies: {
-      __args: {
-        filter: {
-          alloCompanyId: { in: alloIds },
-          not: { id: { in: recordIds } },
-          or: [
-            { deletedAt: { is: 'NULL' } },
-            { deletedAt: { is: 'NOT_NULL' } },
-          ],
+  const { companies } = await new CoreApiClient({ runAs: 'application' }).query(
+    {
+      companies: {
+        __args: {
+          filter: {
+            alloCompanyId: { in: alloIds },
+            not: { id: { in: recordIds } },
+            or: [
+              { deletedAt: { is: 'NULL' } },
+              { deletedAt: { is: 'NOT_NULL' } },
+            ],
+          },
+          first: QUERY_MAX_RECORDS,
         },
-        first: QUERY_MAX_RECORDS,
+        edges: { node: { id: true, alloCompanyId: true } },
+        pageInfo: { hasNextPage: true },
       },
-      edges: { node: { id: true, alloCompanyId: true } },
-      pageInfo: { hasNextPage: true },
     },
-  });
+  );
 
   return companies;
 };

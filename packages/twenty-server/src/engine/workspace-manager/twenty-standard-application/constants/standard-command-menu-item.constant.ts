@@ -602,7 +602,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
       msg({ message: `See Runs`, context: 'commandMenuItem.label' }),
     ),
     icon: 'IconHistoryToggle',
-    isPinned: true,
+    isPinned: false,
     position: 28,
     shortLabel: i18nLabel(
       msg({ message: `See Runs`, context: 'commandMenuItem.shortLabel' }),

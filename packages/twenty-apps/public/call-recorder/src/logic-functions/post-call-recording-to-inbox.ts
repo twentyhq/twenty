@@ -2,6 +2,7 @@ import {
   defineLogicFunction,
   type DatabaseEventPayload,
   type ObjectRecordUpdateEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -65,6 +66,8 @@ export const postCallRecordingToInboxHandler = async (
   }
 };
 
+const CALL_RECORDING = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording;
+
 export default defineLogicFunction({
   universalIdentifier:
     POST_CALL_RECORDING_TO_INBOX_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -72,8 +75,12 @@ export default defineLogicFunction({
   description:
     'When a call recording gets its summary, enqueues the job that, while inbox recaps are on for the workspace, posts a recap in the inbox of each workspace member of the meeting, except members who turned recaps off. Recaps end on the follow-up actions planned for the member, to approve, edit or discard.',
   handler: postCallRecordingToInboxHandler,
-  databaseEventTriggerSettings: {
-    eventName: `${CALL_RECORDING_OBJECT_NAME}.updated`,
-    updatedFields: [SUMMARY_FIELD_NAME],
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: CALL_RECORDING.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      CALL_RECORDING.fields.summary.universalIdentifier,
+    ],
   },
 });

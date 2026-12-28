@@ -8,25 +8,21 @@ import { ObjectFilterDropdownDateTimeInput } from '@/object-record/object-filter
 import { ObjectFilterDropdownOptionSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect';
 import { ObjectFilterDropdownRatingInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownRatingInput';
 import { ObjectFilterDropdownRecordSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect';
-import { ObjectFilterDropdownSearchInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownSearchInput';
 import { ObjectFilterDropdownSourceSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownSourceSelect';
 import { filterValueFieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/filterValueFieldMetadataItemUsedInDropdownComponentSelector';
 import { selectedOperandInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/selectedOperandInDropdownComponentState';
 import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/subFieldNameUsedInDropdownComponentState';
 import { isFilterOnActorSourceSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorSourceSubField';
-import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { ViewFilterOperand } from 'twenty-shared/types';
 import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
 
 type ObjectFilterDropdownFilterInputProps = {
-  filterDropdownId: string;
   recordFilterId?: string;
 };
 
 export const ObjectFilterDropdownFilterInput = ({
-  filterDropdownId,
   recordFilterId,
 }: ObjectFilterDropdownFilterInputProps) => {
   const filterValueFieldMetadataItem = useAtomComponentSelectorValue(
@@ -68,24 +64,13 @@ export const ObjectFilterDropdownFilterInput = ({
       return <ObjectFilterDropdownRatingInput />;
     case 'RELATION':
       return (
-        <>
-          <ObjectFilterDropdownSearchInput />
-          <DropdownMenuSeparator />
-          <ObjectFilterDropdownRecordSelect
-            recordFilterId={recordFilterId}
-            dropdownId={filterDropdownId}
-          />
-        </>
+        <ObjectFilterDropdownRecordSelect recordFilterId={recordFilterId} />
       );
     case 'ACTOR':
       return isFilterOnActorSourceSubField(subFieldNameUsedInDropdown) ? (
-        <ObjectFilterDropdownSourceSelect dropdownId={filterDropdownId} />
+        <ObjectFilterDropdownSourceSelect />
       ) : (
-        <>
-          <ObjectFilterDropdownSearchInput />
-          <DropdownMenuSeparator />
-          <ObjectFilterDropdownActorSelect dropdownId={filterDropdownId} />
-        </>
+        <ObjectFilterDropdownActorSelect />
       );
     case 'ADDRESS':
       return <ObjectFilterDropdownCountrySelect />;
@@ -93,13 +78,7 @@ export const ObjectFilterDropdownFilterInput = ({
       return <ObjectFilterDropdownCurrencySelect />;
     case 'SELECT':
     case 'MULTI_SELECT':
-      return (
-        <>
-          <ObjectFilterDropdownSearchInput />
-          <DropdownMenuSeparator />
-          <ObjectFilterDropdownOptionSelect focusId={filterDropdownId} />
-        </>
-      );
+      return <ObjectFilterDropdownOptionSelect />;
     case 'BOOLEAN':
       return <ObjectFilterDropdownBooleanSelect />;
     default:

@@ -1,3 +1,4 @@
+import type { RoleManifest } from 'twenty-shared/application';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 /** All built-in and custom scalars, mapped to their actual values */
@@ -12,6 +13,7 @@ export type Scalars = {
   DateTime: { input: string; output: string; }
   JSON: { input: any; output: any; }
   JSONObject: { input: any; output: any; }
+  RoleManifest: { input: RoleManifest; output: RoleManifest; }
   UUID: { input: string; output: string; }
   Upload: { input: any; output: any; }
 };
@@ -443,6 +445,7 @@ export enum AllMetadataName {
   permissionFlag = 'permissionFlag',
   relatedRecordPath = 'relatedRecordPath',
   role = 'role',
+  roleApplication = 'roleApplication',
   rolePermissionFlag = 'rolePermissionFlag',
   roleTarget = 'roleTarget',
   rowLevelPermissionPredicate = 'rowLevelPermissionPredicate',
@@ -452,6 +455,7 @@ export enum AllMetadataName {
   settingsMenuItem = 'settingsMenuItem',
   skill = 'skill',
   timelineActivityType = 'timelineActivityType',
+  trigger = 'trigger',
   validationRule = 'validationRule',
   view = 'view',
   viewField = 'viewField',
@@ -968,6 +972,13 @@ export type ApplicationMonitoringVersion = {
   version: Scalars['String']['output'];
 };
 
+export type ApplicationPendingApplicationPermission = {
+  __typename?: 'ApplicationPendingApplicationPermission';
+  applicationUniversalIdentifier: Scalars['String']['output'];
+  canAccessAllPermissionFlags: Scalars['Boolean']['output'];
+  canAccessApplication: Scalars['Boolean']['output'];
+};
+
 export type ApplicationPendingObjectRecordsPermissions = {
   __typename?: 'ApplicationPendingObjectRecordsPermissions';
   canCreateAllRecords: Scalars['Boolean']['output'];
@@ -981,8 +992,10 @@ export type ApplicationPendingObjectRecordsPermissions = {
 
 export type ApplicationPendingPermissions = {
   __typename?: 'ApplicationPendingPermissions';
+  applicationPermissions: Array<ApplicationPendingApplicationPermission>;
   /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllApplications: Scalars['Boolean']['output'];
   canAccessAllInboxChannels: Scalars['Boolean']['output'];
   canAccessAllTools: Scalars['Boolean']['output'];
   canUpdateAllSettings: Scalars['Boolean']['output'];
@@ -998,6 +1011,14 @@ export type ApplicationPendingRecordsPermissions = {
   canSoftDeleteAllRecords: Scalars['Boolean']['output'];
   canUpdateAllRecords: Scalars['Boolean']['output'];
   objects: Array<ApplicationPendingObjectRecordsPermissions>;
+};
+
+export type ApplicationPlanPriceInclusion = {
+  __typename?: 'ApplicationPlanPriceInclusion';
+  includedPerWorkspace?: Maybe<Scalars['Int']['output']>;
+  includedPerWorkspaceMember?: Maybe<Scalars['Int']['output']>;
+  isFullyIncluded: Scalars['Boolean']['output'];
+  priceUniversalIdentifier: Scalars['String']['output'];
 };
 
 export type ApplicationPreferences = {
@@ -1279,6 +1300,17 @@ export type BillingApplicationConnectedAccountOwner = {
   billingSubscriptionItemId: Scalars['UUID']['output'];
   connectedAccountCount: Scalars['Int']['output'];
   userWorkspaceId: Scalars['UUID']['output'];
+};
+
+export type BillingApplicationInclusion = {
+  __typename?: 'BillingApplicationInclusion';
+  applicationId: Scalars['UUID']['output'];
+  applicationName: Scalars['String']['output'];
+  billingSubscriptionItemId?: Maybe<Scalars['UUID']['output']>;
+  freeQuantity: Scalars['Int']['output'];
+  includedInPlanQuantity: Scalars['Int']['output'];
+  pricePer?: Maybe<ApplicationBillingPriceUnit>;
+  priceUniversalIdentifier: Scalars['String']['output'];
 };
 
 export type BillingCreditOneTimeTopUp = {
@@ -2193,13 +2225,6 @@ export type CreatePageLayoutWidgetInput = {
   type: WidgetType;
 };
 
-export type CreateRecordExportInput = {
-  fieldMetadataIds: Array<Scalars['UUID']['input']>;
-  filter?: InputMaybe<Scalars['JSON']['input']>;
-  objectMetadataId: Scalars['UUID']['input'];
-  orderBy?: InputMaybe<Scalars['JSON']['input']>;
-};
-
 export type CreateRelatedRecordPathInput = {
   firstFieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   isInherent?: InputMaybe<Scalars['Boolean']['input']>;
@@ -2209,6 +2234,8 @@ export type CreateRelatedRecordPathInput = {
 };
 
 export type CreateRoleInput = {
+  /** Applies to applications without their own role application entry: the role can use them with all their permissions */
+  canAccessAllApplications?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToAgents?: InputMaybe<Scalars['Boolean']['input']>;
@@ -2880,7 +2907,7 @@ export enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
-  IS_APPLICATION_REGISTRATION_PRICING_ENABLED = 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED',
+  IS_ALL_VIEWS_ENABLED = 'IS_ALL_VIEWS_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
@@ -3709,6 +3736,7 @@ export type MarketplaceAppDetail = {
   category?: Maybe<Scalars['String']['output']>;
   connectUrl?: Maybe<Scalars['String']['output']>;
   content?: Maybe<ApplicationContent>;
+  defaultRole?: Maybe<Scalars['RoleManifest']['output']>;
   defaultRoleUniversalIdentifier?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   emailSupport?: Maybe<Scalars['String']['output']>;
@@ -3719,13 +3747,15 @@ export type MarketplaceAppDetail = {
   issueReportUrl?: Maybe<Scalars['String']['output']>;
   latestAvailableVersion?: Maybe<Scalars['String']['output']>;
   logoUrl?: Maybe<Scalars['String']['output']>;
-  /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead */
+  /** @deprecated Use the explicit MarketplaceAppDetail fields (description, author, defaultRole, ...) instead */
   manifest?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
   objects?: Maybe<Array<MarketplaceAppObject>>;
+  planPriceInclusions?: Maybe<Array<ApplicationPlanPriceInclusion>>;
   pricingDescription?: Maybe<Scalars['String']['output']>;
   requestedCapabilities: Array<Scalars['String']['output']>;
   requestedIframeMediaPermissions: Array<IframeMediaPermission>;
+  /** @deprecated Use defaultRole instead */
   roles?: Maybe<Array<MarketplaceAppRole>>;
   /** @deprecated Use galleryImages instead */
   screenshots: Array<Scalars['String']['output']>;
@@ -3745,6 +3775,8 @@ export type MarketplaceAppObject = {
 
 export type MarketplaceAppRole = {
   __typename?: 'MarketplaceAppRole';
+  applicationPermissions?: Maybe<Array<MarketplaceAppRoleApplicationPermission>>;
+  canAccessAllApplications?: Maybe<Scalars['Boolean']['output']>;
   canAccessAllInboxChannels?: Maybe<Scalars['Boolean']['output']>;
   canAccessAllTools?: Maybe<Scalars['Boolean']['output']>;
   canDestroyAllObjectRecords?: Maybe<Scalars['Boolean']['output']>;
@@ -3759,6 +3791,13 @@ export type MarketplaceAppRole = {
   objectPermissions?: Maybe<Array<MarketplaceAppRoleObjectPermission>>;
   permissionFlagUniversalIdentifiers?: Maybe<Array<Scalars['String']['output']>>;
   universalIdentifier: Scalars['String']['output'];
+};
+
+export type MarketplaceAppRoleApplicationPermission = {
+  __typename?: 'MarketplaceAppRoleApplicationPermission';
+  applicationUniversalIdentifier: Scalars['String']['output'];
+  canAccessAllPermissionFlags?: Maybe<Scalars['Boolean']['output']>;
+  canAccessApplication?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type MarketplaceAppRoleFieldPermission = {
@@ -3975,10 +4014,9 @@ export enum MetadataEventAction {
 
 export type MetadataShareDto = {
   __typename?: 'MetadataShareDTO';
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['UUID']['output'];
-  sharedWithRoleId?: Maybe<Scalars['UUID']['output']>;
-  sharedWithUserWorkspaceId?: Maybe<Scalars['UUID']['output']>;
+  id: Scalars['ID']['output'];
+  principalId: Scalars['UUID']['output'];
+  principalType: RecordSharePrincipalType;
 };
 
 export type MetadataSharingDto = {
@@ -4272,6 +4310,7 @@ export type Mutation = {
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   runSettingsFormAi: SettingsFormAiResult;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
+  saveRole: Role;
   sendAppChannelMessage: SendAppChannelMessageOutput;
   sendChatMessage: SendChatMessageResult;
   sendEmail: SendEmailOutput;
@@ -4279,6 +4318,7 @@ export type Mutation = {
   sendInvitations: SendInvitations;
   sendMessageCampaign: SendMessageCampaignOutputDto;
   sendMessageCampaignTest: SendEmailViaDomainOutput;
+  sendQueuedChatMessagesNow: Scalars['Boolean']['output'];
   setAppKeyValue: AppKeyValue;
   setApplicationPrimaryPublicDomain: PublicDomain;
   setBillingPartnerCode: BillingPartnerCode;
@@ -5260,8 +5300,7 @@ export type MutationRemoveAgentChatMessageReactionArgs = {
 
 export type MutationRemoveMetadataShareArgs = {
   metadata: ShareableMetadataInput;
-  sharedWithRoleId?: InputMaybe<Scalars['UUID']['input']>;
-  sharedWithUserWorkspaceId?: InputMaybe<Scalars['UUID']['input']>;
+  principal: RecordSharePrincipalInput;
 };
 
 
@@ -5401,6 +5440,11 @@ export type MutationSaveImapSmtpCaldavAccountArgs = {
 };
 
 
+export type MutationSaveRoleArgs = {
+  role: Scalars['RoleManifest']['input'];
+};
+
+
 export type MutationSendAppChannelMessageArgs = {
   input: SendAppChannelMessageInput;
 };
@@ -5449,6 +5493,11 @@ export type MutationSendMessageCampaignTestArgs = {
 };
 
 
+export type MutationSendQueuedChatMessagesNowArgs = {
+  threadId: Scalars['UUID']['input'];
+};
+
+
 export type MutationSetAppKeyValueArgs = {
   input: SetAppKeyValueInput;
 };
@@ -5477,8 +5526,7 @@ export type MutationSetInboxAttentionPreferencesArgs = {
 
 export type MutationSetMetadataShareArgs = {
   metadata: ShareableMetadataInput;
-  sharedWithRoleId?: InputMaybe<Scalars['UUID']['input']>;
-  sharedWithUserWorkspaceId?: InputMaybe<Scalars['UUID']['input']>;
+  principal: RecordSharePrincipalInput;
 };
 
 
@@ -6529,9 +6577,13 @@ export type PermissionFlag = {
   description?: Maybe<Scalars['String']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
+  isRelevantForAgents: Scalars['Boolean']['output'];
+  isRelevantForApiKeys: Scalars['Boolean']['output'];
+  isRelevantForUsers: Scalars['Boolean']['output'];
   key: Scalars['String']['output'];
   label: Scalars['String']['output'];
   permissionType: Scalars['String']['output'];
+  position: Scalars['Float']['output'];
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -6743,6 +6795,7 @@ export type Query = {
   applicationSdkClientChecksums?: Maybe<SdkClientChecksums>;
   barChartData: BarChartData;
   billingApplicationConnectedAccountOwners: Array<BillingApplicationConnectedAccountOwner>;
+  billingApplicationInclusions: Array<BillingApplicationInclusion>;
   billingPartnerCode: BillingPartnerCode;
   billingPlans: Array<BillingPlan>;
   billingPortalSession: BillingSession;
@@ -6846,8 +6899,6 @@ export type Query = {
   inboxAttention: InboxAttention;
   isApplicationStopped: Scalars['Boolean']['output'];
   lineChartData: LineChartData;
-  /** @deprecated Use billingPlans instead. */
-  listPlans: Array<BillingPlan>;
   mcpServer?: Maybe<McpServer>;
   mcpServers: Array<McpServer>;
   messageSuppressions: MessageSuppressionList;
@@ -7652,6 +7703,8 @@ export type Role = {
   areRecordPermissionsEditable: Scalars['Boolean']['output'];
   /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  /** Applies to applications without their own role application entry: the role can use them with all their permissions */
+  canAccessAllApplications: Scalars['Boolean']['output'];
   canAccessAllInboxChannels: Scalars['Boolean']['output'];
   canAccessAllTools: Scalars['Boolean']['output'];
   canBeAssignedToAgents: Scalars['Boolean']['output'];
@@ -7668,8 +7721,11 @@ export type Role = {
   id: Scalars['UUID']['output'];
   isEditable: Scalars['Boolean']['output'];
   label: Scalars['String']['output'];
+  /** The whole role, as saveRole takes it */
+  manifest: Scalars['RoleManifest']['output'];
   objectPermissions?: Maybe<Array<ObjectPermission>>;
   permissionFlags?: Maybe<Array<RolePermissionFlag>>;
+  roleApplications: Array<RoleApplication>;
   rowLevelPermissionFieldPermissions?: Maybe<Array<FieldPermission>>;
   rowLevelPermissionPredicateGroups?: Maybe<Array<RowLevelPermissionPredicateGroup>>;
   rowLevelPermissionPredicates?: Maybe<Array<RowLevelPermissionPredicate>>;
@@ -7678,10 +7734,22 @@ export type Role = {
   workspaceMembers: Array<WorkspaceMember>;
 };
 
+export type RoleApplication = {
+  __typename?: 'RoleApplication';
+  authorizedApplicationId: Scalars['UUID']['output'];
+  authorizedApplicationUniversalIdentifier: Scalars['UUID']['output'];
+  canAccessAllPermissionFlags: Scalars['Boolean']['output'];
+  canAccessApplication: Scalars['Boolean']['output'];
+  id: Scalars['UUID']['output'];
+  roleId: Scalars['UUID']['output'];
+};
+
 export type RolePermissionFlag = {
   __typename?: 'RolePermissionFlag';
+  /** @deprecated Use permissionFlagUniversalIdentifier */
   flag: Scalars['String']['output'];
   id: Scalars['UUID']['output'];
+  permissionFlagUniversalIdentifier: Scalars['UUID']['output'];
   roleId: Scalars['UUID']['output'];
 };
 
@@ -7708,6 +7776,7 @@ export type RowLevelPermissionPredicate = {
   rowLevelPermissionPredicateGroupId?: Maybe<Scalars['String']['output']>;
   rowLevelPermissionRuleId?: Maybe<Scalars['String']['output']>;
   subFieldName?: Maybe<Scalars['String']['output']>;
+  universalIdentifier: Scalars['String']['output'];
   value?: Maybe<Scalars['JSON']['output']>;
   workspaceMemberFieldMetadataId?: Maybe<Scalars['String']['output']>;
   workspaceMemberRelationFieldMetadataId?: Maybe<Scalars['String']['output']>;
@@ -7729,6 +7798,7 @@ export type RowLevelPermissionPredicateGroup = {
   positionInRowLevelPermissionPredicateGroup?: Maybe<Scalars['Float']['output']>;
   roleId: Scalars['String']['output'];
   rowLevelPermissionRuleId?: Maybe<Scalars['String']['output']>;
+  universalIdentifier: Scalars['String']['output'];
 };
 
 export enum RowLevelPermissionPredicateGroupLogicalOperator {
@@ -7765,6 +7835,7 @@ export type RowLevelPermissionRule = {
   canUpdateRecords: Scalars['Boolean']['output'];
   id: Scalars['UUID']['output'];
   objectMetadataId: Scalars['UUID']['output'];
+  universalIdentifier: Scalars['String']['output'];
 };
 
 export type RowLevelPermissionRuleInput = {
@@ -8186,8 +8257,6 @@ export type Subscription = {
   __typename?: 'Subscription';
   eventLogsLive?: Maybe<Array<EventLogRecord>>;
   exportQueryResults: RecordExport;
-  /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
-  exportRecords: RecordExport;
   logicFunctionLogs: LogicFunctionLogs;
   onAgentChatEvent: AgentChatEvent;
   onEventSubscription?: Maybe<EventSubscription>;
@@ -8202,11 +8271,6 @@ export type SubscriptionEventLogsLiveArgs = {
 
 export type SubscriptionExportQueryResultsArgs = {
   input: ExportQueryResultsInput;
-};
-
-
-export type SubscriptionExportRecordsArgs = {
-  input: CreateRecordExportInput;
 };
 
 
@@ -8830,6 +8894,8 @@ export type UpdateRoleInput = {
 };
 
 export type UpdateRolePayload = {
+  /** Applies to applications without their own role application entry: the role can use them with all their permissions */
+  canAccessAllApplications?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToAgents?: InputMaybe<Scalars['Boolean']['input']>;
@@ -9113,7 +9179,7 @@ export type UpsertObjectPermissionsInput = {
 };
 
 export type UpsertPermissionFlagsInput = {
-  permissionFlagKeys: Array<Scalars['String']['input']>;
+  permissionFlagUniversalIdentifiers?: InputMaybe<Array<Scalars['UUID']['input']>>;
   roleId: Scalars['UUID']['input'];
 };
 

@@ -48,7 +48,7 @@ const LINKEDIN_MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarket
     issueReportUrl: null,
     galleryImages: [],
     installCount: 12,
-    defaultRoleUniversalIdentifier: null,
+    defaultRole: null,
     requestedCapabilities: [],
     requestedIframeMediaPermissions: [],
     billsCredits: false,
@@ -65,8 +65,16 @@ const LINKEDIN_MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarket
         freeQuantity: null,
       },
     ],
+    planPriceInclusions: [
+      {
+        __typename: 'ApplicationPlanPriceInclusion',
+        priceUniversalIdentifier: '20202020-7c1d-4e2f-8a3b-000000000002',
+        isFullyIncluded: false,
+        includedPerWorkspaceMember: 1,
+        includedPerWorkspace: null,
+      },
+    ],
     objects: [],
-    roles: [],
   };
 
 const meta: Meta<PageDecoratorArgs> = {
@@ -127,8 +135,23 @@ export const SubscriptionAppShowsAsPaid: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    const paidAppLabel = await canvas.findByText('Paid app', undefined, {
+      timeout: 3000,
+    });
+
+    expect(paidAppLabel).toBeVisible();
+
+    await userEvent.hover(paidAppLabel);
+
+    const body = within(canvasElement.ownerDocument.body);
+
     expect(
-      await canvas.findByText('Paid app', undefined, { timeout: 3000 }),
+      await body.findByText('$7.00 / month per account', undefined, {
+        timeout: 3000,
+      }),
+    ).toBeVisible();
+    expect(
+      body.getByText('Your plan includes 1 free account per member'),
     ).toBeVisible();
   },
 };
@@ -159,6 +182,9 @@ export const SubscriptionAppAsksForBillingConsentOnInstall: Story = {
     expect(price.parentElement).toHaveTextContent(
       'Bill your workspace $7.00 / month per account',
     );
+    expect(
+      body.getByText('Your plan includes 1 free account per member'),
+    ).toBeVisible();
     expect(
       body.getByText('Let members connect their own accounts'),
     ).toBeVisible();

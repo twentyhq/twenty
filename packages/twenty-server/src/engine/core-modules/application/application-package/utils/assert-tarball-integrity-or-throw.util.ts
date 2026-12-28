@@ -1,7 +1,6 @@
-import { createHash } from 'crypto';
-
 import { msg } from '@lingui/core/macro';
 
+import { computeTarballIntegrity } from 'src/engine/core-modules/application/application-package/utils/compute-tarball-integrity.util';
 import {
   ApplicationException,
   ApplicationExceptionCode,
@@ -16,7 +15,7 @@ export const assertTarballIntegrityOrThrow = ({
   expectedIntegrity: string;
   packageReference: string;
 }): void => {
-  const tarballIntegrity = `sha512-${createHash('sha512').update(tarball).digest('base64')}`;
+  const tarballIntegrity = computeTarballIntegrity(tarball);
 
   if (tarballIntegrity !== expectedIntegrity) {
     throw new ApplicationException(

@@ -9,7 +9,7 @@ import {
 } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import {
   RecordShareException,
@@ -17,6 +17,7 @@ import {
 } from 'src/engine/permissions/record-share/record-share.exception';
 import { canRecordShareAccessOperation } from 'src/engine/permissions/internal/record-share/utils/can-record-share-access-operation.util';
 import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
+import { resolveRecordSharePrincipalUserWorkspaceId } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-user-workspace-id.util';
 import { resolveRecordSharePrincipalRoleIds } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-role-ids.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
@@ -31,7 +32,7 @@ type RecordSharePrincipal = Pick<
 export class RecordSharePrincipalService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordAccessService: RecordAccessService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
@@ -67,19 +68,19 @@ export class RecordSharePrincipalService {
       return;
     }
 
-    const { flatWorkspaceMemberMaps, userWorkspaceRoleMap, rolesPermissions } =
+    const { flatWorkspaceMemberMaps, roleIdsByTarget, rolesPermissions } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
-        'userWorkspaceRoleMap',
+        'roleIdsByTarget',
         'rolesPermissions',
       ]);
     const roleIdsByPrincipal = resolveRecordSharePrincipalRoleIds({
       principals: namedPrincipals,
       flatWorkspaceMemberMaps,
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
     });
     const roleIdsUnableToReadObject =
-      await this.recordPermissionsReadService.filterRoleIdsWithoutReadAccess({
+      await this.recordAccessService.filterRoleIdsWithoutReadAccess({
         workspaceId,
         roleIds: roleIdsByPrincipal.flat(),
         objectMetadataId: flatObjectMetadata.id,
@@ -104,14 +105,19 @@ export class RecordSharePrincipalService {
         );
       }
 
+      const userWorkspaceId = resolveRecordSharePrincipalUserWorkspaceId({
+        principal,
+        flatWorkspaceMemberMaps,
+      });
+
       // A role's row filter can depend on which member reads, so a share with
       // a role is only held to object access here and filtered per member on read
-      if (principal.principalType === RecordSharePrincipalType.ROLE) {
+      if (!isDefined(userWorkspaceId)) {
         continue;
       }
 
       const canRecipientReadRecords =
-        await this.recordPermissionsReadService.canAccessRecords({
+        await this.recordAccessService.canAccessRecords({
           operationType: 'read',
           principals:
             await this.principalPermissionsReadService.resolvePermissionsPrincipals(
@@ -119,6 +125,7 @@ export class RecordSharePrincipalService {
                 authContext: {
                   type: 'user',
                   workspace: { id: workspaceId },
+                  userWorkspaceId,
                   workspaceMemberId: principal.principalId,
                 },
               },

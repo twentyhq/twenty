@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
+import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variables.constant';
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
@@ -66,6 +67,7 @@ const enqueuedPayloads = () =>
 describe('alloPushCompaniesJobHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
     fakeLogicFunctionSdk.setConnection({
       id: CONNECTION_ID,
       accessToken: API_KEY,
@@ -101,6 +103,7 @@ describe('alloPushCompaniesJobHandler', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
@@ -253,5 +256,18 @@ describe('alloPushCompaniesJobHandler', () => {
       success: false,
       error: 'Invalid Allo company push job',
     });
+  });
+
+  it('should send no company queued before the contact sync was turned off', async () => {
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
+
+    await expect(runJob()).resolves.toEqual({
+      success: true,
+      updatedCompanyCount: 0,
+    });
+    expect(allo.fake.listCompanies()).toEqual([
+      expect.objectContaining({ name: 'Acme' }),
+      expect.objectContaining({ name: 'Globex' }),
+    ]);
   });
 });

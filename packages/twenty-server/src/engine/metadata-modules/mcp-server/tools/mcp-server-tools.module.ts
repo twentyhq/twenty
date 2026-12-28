@@ -6,9 +6,10 @@ import { DeleteMcpServerTool } from 'src/engine/metadata-modules/mcp-server/tool
 import { ListMcpServersTool } from 'src/engine/metadata-modules/mcp-server/tools/list-mcp-servers.tool';
 import { SyncMcpServerToolsTool } from 'src/engine/metadata-modules/mcp-server/tools/sync-mcp-server-tools.tool';
 import { UpdateMcpServerTool } from 'src/engine/metadata-modules/mcp-server/tools/update-mcp-server.tool';
+import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 
 @Module({
-  imports: [McpServerModule],
+  imports: [McpServerModule, PermissionsModule],
   providers: [
     ListMcpServersTool,
     CreateMcpServerTool,

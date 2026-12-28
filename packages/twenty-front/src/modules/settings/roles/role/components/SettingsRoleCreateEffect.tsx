@@ -4,7 +4,7 @@ import { getRoleWithDefaultAdvancedObjectPermissions } from '@/settings/roles/ro
 import { SETTINGS_ROLE_DETAIL_TABS } from '@/settings/roles/role/constants/SettingsRoleDetailTabs';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleManifest } from 'twenty-shared/application';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -59,27 +59,25 @@ export const SettingsRoleCreateEffect = ({
 
     setActiveTabId(SETTINGS_ROLE_DETAIL_TABS.TABS_IDS.PERMISSIONS);
 
-    const newRole: RoleWithPartialMembers = {
-      id: roleId,
+    const newRole: RoleManifest = {
+      universalIdentifier: roleId,
       label: t`Untitled role`,
       description: '',
       icon: 'IconUser',
       canUpdateAllSettings: true,
       canAccessAllTools: true,
+      canAccessAllApplications: true,
       canAccessAllInboxChannels: true,
-      canReadAllObjectRecords: true,
-      canUpdateAllObjectRecords: true,
-      canSoftDeleteAllObjectRecords: true,
-      canDestroyAllObjectRecords: true,
       canBeAssignedToUsers: true,
       canBeAssignedToAgents: true,
       canBeAssignedToApiKeys: true,
-      applicationId: '',
-      isEditable: true,
-      areRecordPermissionsEditable: true,
-      workspaceMembers: [],
-      apiKeys: [],
-      agents: [],
+      recordsPermissions: {
+        canReadAllRecords: true,
+        canUpdateAllRecords: true,
+        canSoftDeleteAllRecords: true,
+        canDestroyAllRecords: true,
+        objects: [],
+      },
     };
 
     setSettingsPersistedRole(undefined);

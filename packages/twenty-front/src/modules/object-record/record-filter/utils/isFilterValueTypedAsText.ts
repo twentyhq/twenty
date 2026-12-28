@@ -15,6 +15,8 @@ const PICKED_VALUE_SUB_FIELD_NAMES: readonly RecordFilter['subFieldName'][] = [
   'workspaceMemberId',
   'addressCountry',
   'currencyCode',
+  'primaryPhoneCategory',
+  'categories',
 ];
 
 export const isFilterValueTypedAsText = ({

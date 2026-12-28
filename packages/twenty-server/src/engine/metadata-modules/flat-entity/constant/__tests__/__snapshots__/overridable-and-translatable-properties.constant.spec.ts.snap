@@ -100,6 +100,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "isActive",
   ],
   "role": [],
+  "roleApplication": [],
   "rolePermissionFlag": [],
   "roleTarget": [],
   "rowLevelPermissionPredicate": [],
@@ -119,6 +120,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "icon",
     "isActive",
   ],
+  "trigger": [],
   "validationRule": [],
   "view": [
     "name",
@@ -217,6 +219,10 @@ exports[`registry-derived override property maps derives the translatable proper
   ],
   "pageLayoutWidget": [
     "title",
+  ],
+  "permissionFlag": [
+    "label",
+    "description",
   ],
   "settingsMenuItem": [
     "title",

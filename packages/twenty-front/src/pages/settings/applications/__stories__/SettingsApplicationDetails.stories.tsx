@@ -156,13 +156,13 @@ const MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarketplaceAppD
     issueReportUrl: null,
     galleryImages: ['https://example.com/recorder-cover.png'],
     installCount: 12,
-    defaultRoleUniversalIdentifier: null,
+    defaultRole: null,
     requestedCapabilities: [],
     requestedIframeMediaPermissions: [],
     billsCredits: false,
     billingPrices: [],
+    planPriceInclusions: [],
     objects: [],
-    roles: [],
   };
 
 const buildApplicationHandlers = ({
@@ -631,6 +631,8 @@ export const PendingPermissionsAwaitApproval: Story = {
           canUpdateAllSettings: false,
           canAccessAllTools: true,
           canAccessAllInboxChannels: false,
+          canAccessAllApplications: false,
+          applicationPermissions: [],
           permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
         },
       }),

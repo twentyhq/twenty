@@ -21,6 +21,7 @@ import { usePersistField } from '@/object-record/record-field/ui/hooks/usePersis
 import { AvatarFieldInputMenu } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu';
 import { AVATAR_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/AvatarFieldInputDropdownWidth';
 import { type ObjectRecordIdentifier } from '@/object-record/types/ObjectRecordIdentifier';
+import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
 import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 import { ICON_PICKER_DEFAULT_VISIBLE_COUNT } from '@/ui/input/components/constants/IconPickerDefaultVisibleCount';
 import { iconPickerVisibleCountState } from '@/ui/input/states/iconPickerVisibleCountState';
@@ -109,13 +110,9 @@ export const RecordIdentifierBarAvatarPicker = ({
 
   const recordAvatar = (
     <RecordAvatar
-      recordChipData={{
-        recordId: objectRecordId,
-        name: recordIdentifier?.name ?? '',
-        avatarShape: recordIdentifier?.avatarShape ?? 'circle',
-        avatarUrl: recordIdentifier?.avatarUrl ?? '',
-        avatarGlyph: recordIdentifier?.avatarGlyph,
-      }}
+      recordChipData={getRecordAvatarDataFromObjectRecordIdentifier(
+        recordIdentifier ?? { id: objectRecordId, name: '' },
+      )}
       size={avatarSize}
     />
   );

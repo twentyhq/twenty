@@ -111,7 +111,6 @@ type MainNavigationDrawerTabProps = Omit<
   label: string;
   isActive: boolean;
   isExpanded: boolean;
-  isDisabled: boolean;
   tooltip: string;
   tooltipDescription?: string;
   shouldShowTooltip: boolean;
@@ -127,7 +126,6 @@ export const MainNavigationDrawerTab = ({
   label,
   isActive,
   isExpanded,
-  isDisabled,
   tooltip,
   tooltipDescription,
   shouldShowTooltip,
@@ -155,7 +153,7 @@ export const MainNavigationDrawerTab = ({
     <Tooltip
       content={tooltip}
       description={tooltipDescription}
-      disabled={isMenuOpen || (!shouldShowTooltip && !isDisabled)}
+      disabled={isMenuOpen || !shouldShowTooltip}
       delay={TooltipDelay.noDelay}
       side={getTooltipSide()}
       positionMethod="fixed"
@@ -171,14 +169,7 @@ export const MainNavigationDrawerTab = ({
         isSelectedInEditMode={isSelectedInEditMode}
         aria-label={ariaLabel ?? label}
         aria-current={isActive || undefined}
-        aria-disabled={isDisabled}
-        onClick={(event) => {
-          if (isDisabled) {
-            return;
-          }
-
-          onClick(event);
-        }}
+        onClick={onClick}
       >
         <StyledModeIcon>
           <Icon size={theme.icon.size.md} />

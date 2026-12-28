@@ -8,11 +8,11 @@ import { getLogConsoleRecordLabel } from '@/log-console/utils/getLogConsoleRecor
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
 import { getObjectRecordIdentifier } from '@/object-metadata/utils/getObjectRecordIdentifier';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
 import { SettingsTableTextCell } from '@/settings/components/SettingsTableTextCell';
-import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type EventLogRecord } from '~/generated-metadata/graphql';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type LogConsoleRecordCellProps = {
   entry: EventLogRecord;
@@ -43,11 +43,11 @@ export const LogConsoleRecordCell = ({ entry }: LogConsoleRecordCellProps) => {
     return (
       <SettingsTableTextCell
         startElement={
-          <AvatarOrIcon
-            name={recordIdentifier.name}
-            colorSeed={recordIdentifier.id}
-            shape={recordIdentifier.avatarShape ?? undefined}
-            src={getAbsoluteImageUrl(recordIdentifier.avatarUrl ?? '')}
+          <RecordAvatar
+            recordChipData={getRecordAvatarDataFromObjectRecordIdentifier(
+              recordIdentifier,
+            )}
+            size="sm"
           />
         }
         text={

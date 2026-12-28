@@ -12,3 +12,4 @@ export { ICON_NAMES } from './constants/IconNames';
 export type { IconName } from './types/IconName';
 export { isEmoji } from './utils/isEmoji';
 export { isIconName } from './utils/isIconName';
+export { normalizeEmoji } from './utils/normalizeEmoji';

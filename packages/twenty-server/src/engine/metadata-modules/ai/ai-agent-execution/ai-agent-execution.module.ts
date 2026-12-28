@@ -26,8 +26,10 @@ import { AgentCallerConversationService } from 'src/engine/metadata-modules/ai/a
 import { AgentRunCallerHandlerRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-handler-registry.service';
 import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
 import { AgentRunJobScopeService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-job-scope.service';
+import { AgentRunDelegationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-delegation.service';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentRunPendingWakeUpHandlerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-pending-wake-up-handler.service';
+import { RunAgentTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/tools/run-agent.tool';
 import { AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import { AgentRunSettlementService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-settlement.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
@@ -37,6 +39,7 @@ import { AgentFileLoaderService } from 'src/engine/metadata-modules/ai/ai-agent-
 import { AgentFilePartService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-part.service';
 import { AgentFileRejectionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-rejection.service';
 import { AgentToolsetService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-toolset.service';
+import { AgentRunTurnStarterRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn-starter-registry.service';
 import { AgentRunTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn.service';
 import { AgentTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-turn.service';
 import { RunAgentAttachmentService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/run-agent-attachment.service';
@@ -91,6 +94,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentRunCallerContextService,
     AgentRunCallerHandlerRegistryService,
     AgentRunConversationService,
+    AgentRunDelegationService,
     AgentRunJobScopeService,
     AgentRunPersonaService,
     AgentRunSuspensionService,
@@ -98,6 +102,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     InboxMessageResolver,
     AgentRunResolver,
     AgentRunService,
+    RunAgentTool,
     AiGenerateService,
     AgentRunSettlementService,
     AgentRunnerService,
@@ -107,6 +112,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentFileRejectionService,
     AgentToolsetService,
     AgentRunTurnService,
+    AgentRunTurnStarterRegistryService,
     AgentTurnService,
     // continues suspended runs once answered or woken up, on the server and the worker alike
     AgentRunPendingWakeUpHandlerService,
@@ -126,6 +132,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentRunService,
     AgentRunPersonaService,
     AgentRunSuspensionService,
+    AgentRunTurnStarterRegistryService,
     AgentRunnerService,
     AgentTurnService,
     AiGenerateService,

@@ -110,6 +110,7 @@ describe('npm application install package identity (integration)', () => {
     metadataName,
     metadataVersion,
     metadataIntegrity,
+    metadataShasum,
     packageJsonName,
     packageJsonVersion,
   }: {
@@ -117,6 +118,7 @@ describe('npm application install package identity (integration)', () => {
     metadataName?: string | null;
     metadataVersion?: string;
     metadataIntegrity?: string | null;
+    metadataShasum?: string;
     packageJsonName?: string;
     packageJsonVersion?: string;
   } = {}): Promise<StubbedRegistryPackage> =>
@@ -133,6 +135,7 @@ describe('npm application install package identity (integration)', () => {
       metadataName,
       metadataVersion,
       metadataIntegrity,
+      metadataShasum,
       packageJsonName,
       packageJsonVersion,
     });
@@ -264,12 +267,68 @@ describe('npm application install package identity (integration)', () => {
     expect(await findInstalledApplication()).toBeUndefined();
   });
 
-  it('rejects a version the registry gives no sha512 integrity for', async () => {
-    const stub = stubNpmRegistry(
-      await buildRegistryPackage({ metadataIntegrity: null }),
-    );
+  it('pins the downloaded tarball of a version its registry gives no sha512 integrity for', async () => {
+    const registryPackage = await buildRegistryPackage({
+      metadataIntegrity: null,
+    });
 
-    activeStub = stub;
+    activeStub = stubNpmRegistry(registryPackage);
+
+    try {
+      const { errors } = await installApplication({
+        input: {
+          universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+          version: VALID_VERSION,
+        },
+      });
+
+      expect(errors).toBeUndefined();
+      expect(await findInstalledApplication()).toBeDefined();
+      expect(await findRecordedIntegrity()).toBe(
+        computeNpmIntegrity(registryPackage.tarballBuffer),
+      );
+    } finally {
+      await uninstallApplication({
+        universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+      });
+      await deleteRecordedVersions();
+    }
+  });
+
+  it('rejects other bytes than the pinned ones when the registry gives no sha512 integrity', async () => {
+    const registryPackage = await buildRegistryPackage({
+      metadataIntegrity: null,
+    });
+
+    activeStub = stubNpmRegistry(registryPackage);
+    await insertRecordedVersion({
+      tarballUrl: registryPackage.tarballUrl,
+      integrity: computeNpmIntegrity('the tarball first seen'),
+    });
+
+    try {
+      const { errors } = await installApplication({
+        input: {
+          universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+          version: VALID_VERSION,
+        },
+        expectToFail: true,
+      });
+
+      expectPackageResolutionFailure(errors);
+      expect(await findInstalledApplication()).toBeUndefined();
+    } finally {
+      await deleteRecordedVersions();
+    }
+  });
+
+  it('rejects a tarball that does not match the shasum of a registry that gives no sha512 integrity', async () => {
+    activeStub = stubNpmRegistry(
+      await buildRegistryPackage({
+        metadataIntegrity: null,
+        metadataShasum: '0'.repeat(40),
+      }),
+    );
 
     const { errors } = await installApplication({
       input: {
@@ -280,7 +339,8 @@ describe('npm application install package identity (integration)', () => {
     });
 
     expectPackageResolutionFailure(errors);
-    expect(stub.requestedUrls).toEqual([expectedMetadataUrl()]);
+    expect(await findInstalledApplication()).toBeUndefined();
+    expect(await findRecordedIntegrity()).toBeUndefined();
   });
 
   it('rejects a version whose registry integrity is not the one recorded for it', async () => {

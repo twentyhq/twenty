@@ -4,7 +4,7 @@ import { createAppTarball } from 'test/integration/metadata/suites/application/u
 type RegistryVersionMetadata = {
   name: string | null;
   version: string;
-  dist: { tarball: string; integrity?: string };
+  dist: { tarball: string; integrity?: string; shasum?: string };
 };
 
 export type StubbedRegistryPackage = {
@@ -23,6 +23,7 @@ export const buildNpmRegistryPackage = async ({
   metadataName = packageName,
   metadataVersion = version,
   metadataIntegrity,
+  metadataShasum,
   packageJsonVersion = version,
 }: {
   registryBaseUrl: string;
@@ -33,6 +34,7 @@ export const buildNpmRegistryPackage = async ({
   metadataName?: string | null;
   metadataVersion?: string;
   metadataIntegrity?: string | null;
+  metadataShasum?: string;
   packageJsonVersion?: string;
 }): Promise<StubbedRegistryPackage> => {
   const tarballBuffer = await createAppTarball({
@@ -59,6 +61,7 @@ export const buildNpmRegistryPackage = async ({
       dist: {
         tarball: tarballUrl,
         ...(integrity === null ? {} : { integrity }),
+        ...(metadataShasum === undefined ? {} : { shasum: metadataShasum }),
       },
     },
   };

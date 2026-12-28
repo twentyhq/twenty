@@ -10,10 +10,18 @@ describe('buildRunLimits', () => {
     expect(
       buildRunLimits({
         agentId: 'agent-id',
-        limits: [{ type: 'scope', scope: { canReadAllObjectRecords: true } }],
+        limits: [
+          {
+            type: 'scope',
+            scope: { recordsPermissions: { canReadAllRecords: true } },
+          },
+        ],
       }),
     ).toEqual([
-      { type: 'scope', scope: { canReadAllObjectRecords: true } },
+      {
+        type: 'scope',
+        scope: { recordsPermissions: { canReadAllRecords: true } },
+      },
       { type: 'agent', agentId: 'agent-id' },
     ]);
   });

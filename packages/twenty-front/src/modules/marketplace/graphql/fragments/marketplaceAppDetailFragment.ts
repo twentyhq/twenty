@@ -22,7 +22,6 @@ export const MARKETPLACE_APP_DETAIL_FRAGMENT = gql`
     issueReportUrl
     galleryImages
     installCount
-    defaultRoleUniversalIdentifier
     requestedCapabilities
     requestedIframeMediaPermissions {
       origin
@@ -40,36 +39,15 @@ export const MARKETPLACE_APP_DETAIL_FRAGMENT = gql`
       per
       freeQuantity
     }
+    planPriceInclusions {
+      priceUniversalIdentifier
+      isFullyIncluded
+      includedPerWorkspaceMember
+      includedPerWorkspace
+    }
     objects {
       universalIdentifier
     }
-    roles {
-      universalIdentifier
-      label
-      description
-      icon
-      canUpdateAllSettings
-      canAccessAllTools
-      canReadAllObjectRecords
-      canUpdateAllObjectRecords
-      canSoftDeleteAllObjectRecords
-      canDestroyAllObjectRecords
-      permissionFlagUniversalIdentifiers
-      objectPermissions {
-        universalIdentifier
-        objectUniversalIdentifier
-        canReadObjectRecords
-        canUpdateObjectRecords
-        canSoftDeleteObjectRecords
-        canDestroyObjectRecords
-      }
-      fieldPermissions {
-        universalIdentifier
-        objectUniversalIdentifier
-        fieldUniversalIdentifier
-        canReadFieldValue
-        canUpdateFieldValue
-      }
-    }
+    defaultRole
   }
 `;

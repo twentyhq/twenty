@@ -100,7 +100,7 @@ export const ImportResult = () => (
 );
 ```
 
-React content requires a plain-string `tooltipContent`. With string text, that prop can override the tooltip label; otherwise the text itself is used. An empty or missing label does not open a tooltip. String URLs remain plain text. Supply links explicitly in `text` or through `render`. Link content and navigation stay caller-owned.
+`tooltipContent` accepts text or node content. React content in `text` requires it. With string text, it can override the tooltip label; otherwise the text itself is used. An empty or missing label does not open a tooltip. String URLs remain plain text. Supply links explicitly in `text` or through `render`. Link content and navigation stay caller-owned.
 
 `alwaysShowTooltip` allows the tooltip even without truncation. `tooltipDelay` controls the hover delay and defaults to 500 milliseconds. `tooltipPlace` defaults to `bottom`.
 
@@ -122,7 +122,7 @@ export const DocumentationLink = () => (
 );
 ```
 
-Use a single anchor for the whole label, or supply individual anchors in React content with a plain `tooltipContent`. The component adds no anchors of its own. Keep tooltip content informational.
+Use a single anchor for the whole label, or supply individual anchors in React content with a `tooltipContent`. The component adds no anchors of its own. Keep tooltip content informational.
 
 ## Migration
 

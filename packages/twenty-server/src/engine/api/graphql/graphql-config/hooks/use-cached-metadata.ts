@@ -20,6 +20,7 @@ export type CacheMetadataPluginConfig = {
     workspaceId: string,
     cacheKeyNames: WorkspaceCacheOrDerivedCacheKeyName[],
   ) => Promise<string>;
+  onCacheMiss: (workspaceId: string) => Promise<void>;
 };
 
 export function useCachedMetadata(
@@ -167,6 +168,8 @@ export function useCachedMetadata(
 
         return endResponse(earlyResponse);
       }
+
+      await config.onCacheMiss(workspaceId);
     },
     onResponse: async ({ response, serverContext }) => {
       const request = serverContext.req;

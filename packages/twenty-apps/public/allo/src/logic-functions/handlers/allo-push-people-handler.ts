@@ -14,6 +14,7 @@ import {
 } from 'src/logic-functions/utils/build-allo-person.util';
 import { enqueueAlloPushPeopleJobsOrThrow } from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
 import { listOneAlloConnectionPerTeamOrThrow } from 'src/logic-functions/utils/list-one-allo-connection-per-team-or-throw.util';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 export const alloPushPeopleHandler = async (
   batch: Pick<
@@ -27,6 +28,10 @@ export const alloPushPeopleHandler = async (
     'events'
   >,
 ): Promise<{ scheduledPersonCount: number }> => {
+  if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    return { scheduledPersonCount: 0 };
+  }
+
   const personIds = batch.events
     .map((event) => event.properties.after)
     .filter((person) => isDefined(buildAlloPerson(person)))

@@ -104,11 +104,7 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
           )}
         />
       }
-      rightIcon={
-        headerAction ?? (
-          <InboxNewDirectMessageButton shouldOpenInFullPage={false} />
-        )
-      }
+      rightIcon={headerAction ?? <InboxNewDirectMessageButton />}
       alwaysShowRightIcon={isDefined(headerAction)}
     >
       {visibleDirectMessages.map(renderDirectMessage)}

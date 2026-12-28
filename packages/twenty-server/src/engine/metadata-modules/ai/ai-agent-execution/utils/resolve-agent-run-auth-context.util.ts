@@ -10,8 +10,13 @@ export const resolveAgentRunAuthContext = ({
 }: {
   persona: ResolvedAgentRunPersona;
   authContext: WorkspaceAuthContext | undefined;
-}): WorkspaceAuthContext | undefined =>
-  isDefined(authContext) && isDefined(persona.permissions.explicitObjectGrants)
+}): WorkspaceAuthContext | undefined => {
+  if (persona.type === 'assistant') {
+    return authContext;
+  }
+
+  return isDefined(authContext) &&
+    isDefined(persona.permissions.explicitObjectGrants)
     ? buildAgentRunAuthContext({
         authContext,
         agentId: persona.agentId ?? undefined,
@@ -19,3 +24,4 @@ export const resolveAgentRunAuthContext = ({
         application: persona.application,
       })
     : undefined;
+};

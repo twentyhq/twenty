@@ -1097,14 +1097,13 @@ __metadata:
   linkType: hard
 
 "axios@npm:^1.16.1":
-  version: 1.20.0
-  resolution: "axios@npm:1.20.0"
+  version: 1.22.0
+  resolution: "axios@npm:1.22.0"
   dependencies:
-    follow-redirects: "npm:^1.16.0"
+    follow-redirects: "npm:^1.16.2"
     form-data: "npm:^4.0.6"
     https-proxy-agent: "npm:^5.0.1"
-    proxy-from-env: "npm:^2.1.0"
-  checksum: 10c0/976088acf532286356f4c2e65df1ef47ba7da3936d83e928d0d64357bbf5370456abd3eb5826c15df322335fcb1fe200d4a84b4fcf20ffccdd63b40d80fa495c
+  checksum: 10c0/6005369fc75b99c53502c773c4576a33a4419800841060cb0e7b3e29c076cad0f1863eeab0924e507723194d539b6e1ed5879e1d2c75af7877627eea15a334db
   languageName: node
   linkType: hard
 
@@ -1771,13 +1770,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"follow-redirects@npm:^1.16.0":
-  version: 1.16.2
-  resolution: "follow-redirects@npm:1.16.2"
+"follow-redirects@npm:^1.16.2":
+  version: 1.16.3
+  resolution: "follow-redirects@npm:1.16.3"
   peerDependenciesMeta:
     debug:
       optional: true
-  checksum: 10c0/ff38c8ceb904e505021057f58d395ea5f2e7c34257032960a76b21df1726395ce753f5678b6ee3b15210a557277c00b2607c67b682ee4dec1f33cb5147e08e90
+  checksum: 10c0/0ad440d1d921ce8d7e8cbb3a2f25a15e682086209eb49a84cf2f1d5960d0f238b697d5613893f72e7deb9c915f0bc4c7924f04a0e0c5544b8b7d3b797af5121d
   languageName: node
   linkType: hard
 
@@ -2651,13 +2650,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"proxy-from-env@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "proxy-from-env@npm:2.1.0"
-  checksum: 10c0/ed01729fd4d094eab619cd7e17ce3698b3413b31eb102c4904f9875e677cd207392795d5b4adee9cec359dfd31c44d5ad7595a3a3ad51c40250e141512281c58
-  languageName: node
-  linkType: hard
-
 "psl@npm:^1.15.0":
   version: 1.15.0
   resolution: "psl@npm:1.15.0"
@@ -3187,9 +3179,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"twenty-ui@npm:~2.73.0":
-  version: 2.73.0
-  resolution: "twenty-ui@npm:2.73.0"
+"twenty-ui@npm:~2.74.0":
+  version: 2.74.0
+  resolution: "twenty-ui@npm:2.74.0"
   dependencies:
     "@base-ui/react": "npm:^1.9.0"
     "@base-ui/utils": "npm:0.5.0"
@@ -3216,7 +3208,7 @@ __metadata:
       optional: true
     monaco-editor:
       optional: true
-  checksum: 10c0/a879ecc51ac714b33782c2747cb1c7cdb2061c4e183ca86ffa5a6a48580cb51e2b949ce6c368e0a15d06a8dd31d37b90081a5503d8f0f2d678ade9ab47101f15
+  checksum: 10c0/d14b64feebddfb21c8d0c37b57422c5558432f011be8d0a3978e7fb3a9601964de93013a9bad7010600cfea39261a5434e77f92140c018d624964057f4dff053
   languageName: node
   linkType: hard
 
@@ -3416,7 +3408,7 @@ __metadata:
     react: "npm:19.2.0"
     react-dom: "npm:19.2.0"
     sharp: "npm:^0.35.5"
-    twenty-ui: "npm:~2.73.0"
+    twenty-ui: "npm:~2.74.0"
     uuid: "npm:^11.1.1"
     winston: "npm:^3.14.2"
   languageName: unknown

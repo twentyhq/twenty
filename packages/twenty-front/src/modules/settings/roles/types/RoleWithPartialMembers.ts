@@ -15,10 +15,24 @@ export type PartialWorkspaceMember = Omit<
   | 'updatedAt'
 >;
 
-export type RoleWithPartialMembers = Omit<
-  Role,
-  'workspaceMembers' | 'agents' | 'canAccessAllAgentChatChannels'
-> & {
+export type RoleTargets = Pick<Role, 'apiKeys'> & {
   workspaceMembers: PartialWorkspaceMember[];
   agents: FlatAgent[];
 };
+
+export type RoleWithPartialMembers = Pick<
+  Role,
+  | 'id'
+  | 'universalIdentifier'
+  | 'applicationId'
+  | 'label'
+  | 'description'
+  | 'icon'
+  | 'isEditable'
+  | 'areRecordPermissionsEditable'
+  | 'canBeAssignedToUsers'
+  | 'canBeAssignedToAgents'
+  | 'canBeAssignedToApiKeys'
+  | 'manifest'
+> &
+  RoleTargets;

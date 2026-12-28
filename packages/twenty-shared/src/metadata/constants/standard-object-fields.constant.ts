@@ -17,6 +17,7 @@ export const STANDARD_OBJECT_FIELDS = {
       universalIdentifier: '6f3ed3b5-0642-4a2a-9558-98376adb60f4',
     },
     title: { universalIdentifier: '9283c05e-127c-46ec-82e9-6424a7c0a2f1' },
+    avatar: { universalIdentifier: '28480322-e381-4759-b147-a2b3fc7ef9b5' },
     conversationType: {
       universalIdentifier: '66f93c2f-ae10-4c1a-8510-355a521f7899',
     },

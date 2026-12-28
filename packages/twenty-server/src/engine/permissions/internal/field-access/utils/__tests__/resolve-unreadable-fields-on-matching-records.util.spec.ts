@@ -64,6 +64,7 @@ const buildRule = ({
   predicates: [
     {
       id: `${ruleId}-predicate`,
+      universalIdentifier: `${ruleId}-predicate`,
       roleId,
       objectMetadataId: OBJECT_METADATA_ID,
       fieldMetadataId: 'name-field-id',
@@ -106,6 +107,7 @@ const resolve = ({
         workspaceId: 'workspace-id',
         mainPrincipal: {
           type: 'workspaceMember',
+          userWorkspaceId: 'user-workspace-id',
           roleIds: [MEMBER_ROLE_ID],
           workspaceMemberId: 'member-id',
         },

@@ -4,12 +4,16 @@ import { isDefined } from 'twenty-shared/utils';
 import { IconCreditCard, IconPlug } from 'twenty-ui/icon';
 
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
+import { type PlanPriceInclusion } from '@/marketplace/types/PlanPriceInclusion';
+import { getPlanQuantityLines } from '@/marketplace/utils/getPlanQuantityLines';
 import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
 
 type ProposedBillingPrice = ApplicationProposal['billingPrices'][number];
 
 type BillingPrice = Omit<ProposedBillingPrice, 'per'> &
-  Partial<Pick<ProposedBillingPrice, 'per'>>;
+  Partial<Pick<ProposedBillingPrice, 'per'>> & {
+    universalIdentifier?: string;
+  };
 
 const getPriceLabel = ({
   price,
@@ -35,10 +39,12 @@ const getPriceLabel = ({
 export const buildApplicationBillingSummary = ({
   billsCredits,
   billingPrices,
+  planPriceInclusions = [],
   formatAmount,
 }: {
   billsCredits: boolean;
   billingPrices: BillingPrice[];
+  planPriceInclusions?: PlanPriceInclusion[];
   formatAmount: (
     price: Pick<BillingPrice, 'amountCents' | 'currency'>,
   ) => string;
@@ -46,6 +52,19 @@ export const buildApplicationBillingSummary = ({
   ...billingPrices.map((billingPrice) => {
     const amount = formatAmount(billingPrice);
     const price = t`${amount} / month`;
+
+    const inclusion = planPriceInclusions.find(
+      ({ priceUniversalIdentifier }) =>
+        priceUniversalIdentifier === billingPrice.universalIdentifier,
+    );
+
+    if (inclusion?.isFullyIncluded === true) {
+      return {
+        Icon: IconCreditCard,
+        label: t`Bill nothing extra: the ${price} price is included in your plan`,
+        emphasis: price,
+      };
+    }
 
     return {
       Icon: IconCreditCard,
@@ -55,6 +74,9 @@ export const buildApplicationBillingSummary = ({
         freeQuantity: billingPrice.freeQuantity,
       }),
       emphasis: price,
+      planInclusionLabels: isDefined(inclusion)
+        ? getPlanQuantityLines({ per: billingPrice.per, inclusion })
+        : [],
     };
   }),
   ...(billingPrices.some(

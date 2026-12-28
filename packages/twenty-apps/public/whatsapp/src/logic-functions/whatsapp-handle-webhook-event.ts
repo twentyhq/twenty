@@ -306,6 +306,14 @@ const handleWebhookEvent = async (
         attachmentDeadlineAtMs,
       });
     case 'message.update':
+      // Unipile reports a WhatsApp deletion as an update, not as message.delete
+      if (event.payload.is_deleted) {
+        return handleDeletedMessage({
+          connectedAccountId: connection.id,
+          message: event.payload,
+        });
+      }
+
       return handleEditedMessage({
         connectedAccountId: connection.id,
         unipileAccountId: event.account_id,

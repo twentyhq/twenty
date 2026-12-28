@@ -55,6 +55,20 @@ describe('createPaneContextValue', () => {
     );
   });
 
+  it('replaces the page of its own pane and hands over the state', () => {
+    const { pane, parentAppNavigator } = createSecondPaneContextValue();
+    const options = { replace: true, state: { returnLocation: '/' } };
+
+    pane.openInSamePane({ to: '/object/company/globex', options });
+
+    expect(parentAppNavigator.push).not.toHaveBeenCalled();
+    expect(parentAppNavigator.replace).toHaveBeenCalledWith(
+      '/objects/companies/split/object/company/globex',
+      options.state,
+      options,
+    );
+  });
+
   it('skips its pane navigation once another page took its pane', () => {
     const { pane, parentAppNavigator, returnToSplitViewOrigin } =
       createSecondPaneContextValue({
@@ -95,9 +109,15 @@ describe('createPaneContextValue', () => {
   it('opens a page outside the split view', () => {
     const { pane, parentAppNavigator } = createSecondPaneContextValue();
 
-    pane.openOutsideSplitView('/objects/people');
+    const options = { state: { returnLocation: '/objects/companies' } };
 
-    expect(parentAppNavigator.push).toHaveBeenCalledWith('/objects/people');
+    pane.openOutsideSplitView({ to: '/objects/people', options });
+
+    expect(parentAppNavigator.push).toHaveBeenCalledWith(
+      '/objects/people',
+      options.state,
+      options,
+    );
   });
 
   it('opens its own page in full page', () => {

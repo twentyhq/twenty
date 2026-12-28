@@ -22,6 +22,7 @@ import { getAlloPushRetryDelayMilliseconds } from 'src/logic-functions/utils/get
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 type KnownCompany = PushableCompanyRecord & { alloCompanyId: string };
 
@@ -44,22 +45,24 @@ const isAlloPushCompaniesJobPayload = (
 const readKnownCompaniesOrThrow = async (
   companyIds: string[],
 ): Promise<KnownCompany[]> => {
-  const { companies } = await new CoreApiClient().query({
-    companies: {
-      __args: {
-        filter: { id: { in: companyIds }, alloCompanyId: { is: 'NOT_NULL' } },
-        first: companyIds.length,
-      },
-      edges: {
-        node: {
-          id: true,
-          alloCompanyId: true,
-          name: true,
-          domainName: { primaryLinkUrl: true },
+  const { companies } = await new CoreApiClient({ runAs: 'application' }).query(
+    {
+      companies: {
+        __args: {
+          filter: { id: { in: companyIds }, alloCompanyId: { is: 'NOT_NULL' } },
+          first: companyIds.length,
+        },
+        edges: {
+          node: {
+            id: true,
+            alloCompanyId: true,
+            name: true,
+            domainName: { primaryLinkUrl: true },
+          },
         },
       },
     },
-  });
+  );
 
   if (!isDefined(companies)) {
     throw new AlloSyncError({
@@ -123,6 +126,10 @@ export const alloPushCompaniesJobHandler = async (
 ): Promise<AlloPushCompaniesJobResult> => {
   if (!isAlloPushCompaniesJobPayload(payload)) {
     return { success: false, error: 'Invalid Allo company push job' };
+  }
+
+  if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    return { success: true, updatedCompanyCount: 0 };
   }
 
   const { chainId, connectedAccountId, companyIds, attempt } = payload;

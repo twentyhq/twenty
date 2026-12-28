@@ -10,13 +10,12 @@ const isValidForEveryDefinition = ({
   subFieldKey: string;
   value: string;
 }) =>
-  getSpreadSheetFieldValidationDefinitions(
+  getSpreadSheetFieldValidationDefinitions({
     type,
-    'Field',
+    fieldName: 'Field',
     subFieldKey,
-    undefined,
-    ['MOBILE', 'WORK'],
-  ).every(
+    categoryValues: ['MOBILE', 'WORK'],
+  }).every(
     (definition) => definition.rule !== 'function' || definition.isValid(value),
   );
 

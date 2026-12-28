@@ -25,7 +25,7 @@ const saveAlloContactIdOrThrow = ({
   personId: string;
   alloContactId: string;
 }) =>
-  new CoreApiClient().mutation({
+  new CoreApiClient({ runAs: 'application' }).mutation({
     updatePeople: {
       __args: { filter: { id: { eq: personId } }, data: { alloContactId } },
       id: true,

@@ -6,6 +6,7 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variables.constant';
 import {
   ALLO_BACKFILL_CALLS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -190,29 +191,40 @@ describe('alloRegisterConnectionHandler', () => {
     ).toHaveLength(1);
   });
 
-  it('should queue the first page of people to save as Allo contacts once per connection', async () => {
-    await runRegisterHandlerOrThrow();
+  it('should send nobody to Allo while the contact sync is off', async () => {
     await runRegisterHandlerOrThrow();
 
     expect(
       enqueuedJobsOf(ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER),
+    ).toEqual([]);
+  });
+
+  it('should queue the first page of people on each connect while the contact sync is on', async () => {
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
+
+    await runRegisterHandlerOrThrow();
+    await runRegisterHandlerOrThrow();
+
+    expect(
+      enqueuedJobsOf(ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER).map(
+        ({ jobs }) => jobs?.[0].payload,
+      ),
     ).toEqual([
       {
-        logicFunctionUniversalIdentifier:
-          ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-        retryLimit: 3,
-        delayMs: undefined,
-        jobs: [
-          {
-            payload: { connectedAccountId: CONNECTION_ID, page: 1 },
-            jobId: `allo-sync-people-${CONNECTION_ID}-1`,
-          },
-        ],
+        connectedAccountId: CONNECTION_ID,
+        runId: expect.any(String),
+        page: 1,
+      },
+      {
+        connectedAccountId: CONNECTION_ID,
+        runId: fakeLogicFunctionSdk.values.get(PEOPLE_SYNC_KEY),
+        page: 1,
       },
     ]);
   });
 
-  it('should queue the people again on a retry when marking them as started failed', async () => {
+  it('should ask Twenty to retry when the push of people cannot start', async () => {
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
     fakeLogicFunctionSdk.breakKv({
       operation: 'set',
       key: PEOPLE_SYNC_KEY,
@@ -222,10 +234,6 @@ describe('alloRegisterConnectionHandler', () => {
     await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
       RetryableLogicFunctionError,
     );
-    expect(fakeLogicFunctionSdk.values.has(PEOPLE_SYNC_KEY)).toBe(false);
-    expect(
-      enqueuedJobsOf(ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER),
-    ).toHaveLength(1);
   });
 
   it('should claim the connection for this workspace once its secret is stored', async () => {

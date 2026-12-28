@@ -3,7 +3,7 @@ import { styled } from '@linaria/react';
 import { useId } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { Key } from 'ts-key-enum';
-import { Avatar } from 'twenty-ui/primitives/data-display';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
@@ -18,6 +18,8 @@ import { useAiChatThreadRename } from '@/ai-chat/threads/hooks/useAiChatThreadRe
 import { aiChatThreadIsStreamingFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadIsStreamingFamilySelector';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getCommandMenuDropdownIdFromCommandMenuId';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { useRecordChipData } from '@/object-record/hooks/useRecordChipData';
 import { TextInput } from '@/ui/input/components/TextInput';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -43,6 +45,10 @@ export const InboxThreadListItem = ({
 }: InboxThreadListItemProps) => {
   const { t } = useLingui();
   const displayLabel = useAiChatThreadDisplayLabel({ thread });
+  const { recordChipData } = useRecordChipData({
+    objectNameSingular: StandardObjectNameSingular.InboxThread,
+    record: thread,
+  });
   const {
     isRenaming,
     draftTitle,
@@ -75,11 +81,9 @@ export const InboxThreadListItem = ({
       isStreaming={aiChatThreadIsStreaming}
       onClick={() => onClick(thread)}
       avatar={
-        <Avatar
-          name={displayLabel}
-          colorSeed={thread.id}
+        <RecordAvatar
+          recordChipData={{ ...recordChipData, name: displayLabel }}
           size="md"
-          shape="circle"
         />
       }
       title={
