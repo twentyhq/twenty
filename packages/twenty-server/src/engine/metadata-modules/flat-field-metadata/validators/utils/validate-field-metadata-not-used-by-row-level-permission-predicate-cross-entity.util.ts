@@ -2,6 +2,7 @@ import { msg, t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
+import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
 import { findFlatFieldMetadatasSwitchedToComputedOnRead } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/find-flat-field-metadatas-switched-to-computed-on-read.util';
 import { listFieldUniversalIdentifiersComparedByRowLevelPermissionPredicate } from 'src/engine/metadata-modules/flat-row-level-permission-predicate/utils/list-field-universal-identifiers-compared-by-row-level-permission-predicate.util';
 import {
@@ -38,6 +39,30 @@ const groupWorkspaceMemberSidePredicatesByFieldUniversalIdentifier = (
   }
 
   return predicateUniversalIdentifiersByField;
+};
+
+const buildFieldUsedByPredicatesError = ({
+  type,
+  fieldName,
+  survivingPredicateCount,
+}: {
+  type: 'delete' | 'update';
+  fieldName: string;
+  survivingPredicateCount: number;
+}): FlatFieldMetadataValidationError => {
+  if (type === 'delete') {
+    return {
+      code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED,
+      message: t`Field ${fieldName} is used by ${survivingPredicateCount} row-level permission predicate(s)`,
+      userFriendlyMessage: msg`Remove the row-level permission rules that use this field before deleting it`,
+    };
+  }
+
+  return {
+    code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED,
+    message: t`Formula field ${fieldName} cannot be computed on read while used by ${survivingPredicateCount} row-level permission predicate(s)`,
+    userFriendlyMessage: msg`Remove the row-level permission rules that use this formula before computing it on read`,
+  };
 };
 
 // The database would cascade or null the rule's reference, silently lifting its row restriction
@@ -199,17 +224,11 @@ export const validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntit
       });
 
       failedValidation.errors.push(
-        type === 'delete'
-          ? {
-              code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED,
-              message: t`Field ${fieldName} is used by ${survivingPredicateCount} row-level permission predicate(s)`,
-              userFriendlyMessage: msg`Remove the row-level permission rules that use this field before deleting it`,
-            }
-          : {
-              code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED,
-              message: t`Formula field ${fieldName} cannot be computed on read while used by ${survivingPredicateCount} row-level permission predicate(s)`,
-              userFriendlyMessage: msg`Remove the row-level permission rules that use this formula before computing it on read`,
-            },
+        buildFieldUsedByPredicatesError({
+          type,
+          fieldName,
+          survivingPredicateCount,
+        }),
       );
 
       validationErrors.fieldMetadata.push(failedValidation);
