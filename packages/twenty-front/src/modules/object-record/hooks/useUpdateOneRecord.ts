@@ -17,6 +17,7 @@ import { generateDepthRecordGqlFieldsFromRecord } from '@/object-record/graphql/
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { useRefetchAggregateQueries } from '@/object-record/hooks/useRefetchAggregateQueries';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
+import { recordUpdatesBeingSavedCountState } from '@/object-record/states/recordUpdatesBeingSavedCountState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { computeOptimisticRecordFromInput } from '@/object-record/utils/computeOptimisticRecordFromInput';
 import { getUpdatedFieldsFromRecordInput } from '@/object-record/utils/getUpdatedFieldsFromRecordInput';
@@ -24,6 +25,7 @@ import { getUpdateOneRecordMutationResponseField } from '@/object-record/utils/g
 import { sanitizeRecordInput } from '@/object-record/utils/sanitizeRecordInput';
 import { trackLatestRecordUpdate } from '@/object-record/utils/trackLatestRecordUpdate';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { isNull } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -42,6 +44,9 @@ export const useUpdateOneRecord = () => {
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
 
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const setRecordUpdatesBeingSavedCount = useSetAtomState(
+    recordUpdatesBeingSavedCountState,
+  );
 
   const { objectMetadataItems } = useObjectMetadataItems();
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
@@ -196,6 +201,8 @@ export const useUpdateOneRecord = () => {
       objectPermissionsByObjectMetadataId,
     });
 
+    setRecordUpdatesBeingSavedCount((count) => count + 1);
+
     const updatedRecord = await apolloCoreClient
       .mutate({
         mutation: updateOneRecordMutation,
@@ -321,6 +328,7 @@ export const useUpdateOneRecord = () => {
       .finally(() => {
         recordUpdate.settle();
         apolloCoreClient.cache.removeOptimistic(optimisticLayerId);
+        setRecordUpdatesBeingSavedCount((count) => count - 1);
       });
 
     await refetchAggregateQueries({

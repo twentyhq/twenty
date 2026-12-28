@@ -3,16 +3,11 @@ import { RecordGroupContext } from '@/object-record/record-group/states/context/
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { RecordListAddNew } from '@/object-record/record-list/components/RecordListAddNew';
 import { RecordListDraggableRow } from '@/object-record/record-list/components/RecordListDraggableRow';
+import { RecordListFetchMoreTrigger } from '@/object-record/record-list/components/RecordListFetchMoreTrigger';
 import { RECORD_LIST_ROW_DND_TYPE } from '@/object-record/record-list/constants/RecordListRowDndType';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
-import { styled } from '@linaria/react';
 import { useContext } from 'react';
-import { useInView } from 'react-intersection-observer';
 import { isDefined } from 'twenty-shared/utils';
-
-const StyledFetchMoreTrigger = styled.div`
-  height: 0;
-`;
 
 type RecordListRecordsProps = {
   records: ObjectRecord[];
@@ -33,14 +28,6 @@ export const RecordListRecords = ({
     ? recordGroupId
     : NO_RECORD_GROUP_FAMILY_KEY;
 
-  const { ref: fetchMoreRef } = useInView({
-    onChange: (inView) => {
-      if (inView && hasNextPage && !loading) {
-        fetchMoreRecords();
-      }
-    },
-  });
-
   return (
     <>
       {records.map((record, index) => (
@@ -51,7 +38,12 @@ export const RecordListRecords = ({
           droppableId={droppableId}
         />
       ))}
-      {hasNextPage && !loading && <StyledFetchMoreTrigger ref={fetchMoreRef} />}
+      {hasNextPage && !loading && (
+        <RecordListFetchMoreTrigger
+          isListEmpty={records.length === 0}
+          fetchMoreRecords={fetchMoreRecords}
+        />
+      )}
       <RecordDragEndDropZone
         droppableId={droppableId}
         dndType={RECORD_LIST_ROW_DND_TYPE}
