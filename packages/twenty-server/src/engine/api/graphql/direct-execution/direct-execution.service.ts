@@ -13,6 +13,7 @@ import {
   type DocumentNode,
   type FieldNode,
   type GraphQLFormattedError,
+  type OperationDefinitionNode,
 } from 'graphql';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -149,11 +150,17 @@ export class DirectExecutionService {
       );
 
       this.checkRootResolverLimitsOrThrow(topLevelFields);
-      this.checkFragmentExpansionLimitOrThrow(document);
+
+      const operation = findOperationDefinition(
+        document,
+        req.body.operationName,
+      );
+
+      this.checkFragmentExpansionLimitOrThrow({ document, operation });
 
       const fragmentMap = graphQLBuildFragmentMap(document);
       const variables = applyGraphqlVariableDefaults(
-        findOperationDefinition(document, req.body.operationName),
+        operation,
         req.body.variables ?? {},
       );
       const data: Record<string, unknown> = {};
@@ -396,21 +403,28 @@ export class DirectExecutionService {
     });
   }
 
-  private checkFragmentExpansionLimitOrThrow(document: DocumentNode): void {
+  private checkFragmentExpansionLimitOrThrow({
+    document,
+    operation,
+  }: {
+    document: DocumentNode;
+    operation: OperationDefinitionNode | undefined;
+  }): void {
     const maximumAllowedFields =
       this.twentyConfigService.get('GRAPHQL_MAX_FIELDS');
     const { requestedFieldsCount } = analyzeGraphqlQueryComplexity({
       document,
+      operations: isDefined(operation) ? [operation] : [],
     });
 
     if (requestedFieldsCount <= maximumAllowedFields) {
       return;
     }
 
-    const areFieldsMultipliedByFragments =
-      requestedFieldsCount > countWrittenGraphqlFields(document);
+    const fieldsAddedByFragmentsCount =
+      requestedFieldsCount - countWrittenGraphqlFields(document);
 
-    if (areFieldsMultipliedByFragments) {
+    if (fieldsAddedByFragmentsCount > maximumAllowedFields) {
       assertRequestedFieldsCountOrThrow({
         requestedFieldsCount,
         maximumAllowedFields,

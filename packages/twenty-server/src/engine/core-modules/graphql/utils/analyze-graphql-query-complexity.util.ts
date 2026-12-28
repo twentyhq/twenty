@@ -2,17 +2,18 @@ import { msg } from '@lingui/core/macro';
 import {
   type DocumentNode,
   type FragmentDefinitionNode,
+  type OperationDefinitionNode,
   type SelectionNode,
   Kind,
 } from 'graphql';
 import { isDefined } from 'twenty-shared/utils';
 
+import { graphQLBuildFragmentMap } from 'src/engine/api/graphql/direct-execution/utils/graphql-build-fragment-map.util';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 
 type FragmentMetadata = {
   fieldsCount: number;
   depth: number;
-  rootFieldNames: Set<string>;
 };
 
 type FragmentAnalysisContext = {
@@ -23,23 +24,7 @@ type FragmentAnalysisContext = {
 
 type AnalysisResult = {
   requestedFieldsCount: number;
-  requestedRootResolversCount: number;
   maxNestedDepth: number;
-  rootResolverNames: string[];
-};
-
-const buildFragmentMap = (
-  document: DocumentNode,
-): Map<string, FragmentDefinitionNode> => {
-  const fragmentMap = new Map<string, FragmentDefinitionNode>();
-
-  for (const definition of document.definitions) {
-    if (definition.kind === Kind.FRAGMENT_DEFINITION) {
-      fragmentMap.set(definition.name.value, definition);
-    }
-  }
-
-  return fragmentMap;
 };
 
 const resolveFragmentMetadata = ({
@@ -86,7 +71,6 @@ const resolveFragmentMetadata = ({
   const result: FragmentMetadata = {
     fieldsCount: metadata.fieldsCount,
     depth: metadata.maxDepth,
-    rootFieldNames: new Set(metadata.rootFieldNames),
   };
 
   fragmentMetadataByName.set(fragmentName, result);
@@ -105,11 +89,9 @@ const analyzeSelectionSet = ({
 }): {
   fieldsCount: number;
   maxDepth: number;
-  rootFieldNames: string[];
 } => {
   let fieldsCount = 0;
   let maxDepth = currentDepth;
-  const rootFieldNames: string[] = [];
 
   for (const selection of selections) {
     switch (selection.kind) {
@@ -122,10 +104,6 @@ const analyzeSelectionSet = ({
         const fieldDepth = currentDepth + 1;
 
         maxDepth = Math.max(maxDepth, fieldDepth);
-
-        if (currentDepth === 0) {
-          rootFieldNames.push(selection.name.value);
-        }
 
         if (selection.selectionSet) {
           const nestedResult = analyzeSelectionSet({
@@ -150,10 +128,6 @@ const analyzeSelectionSet = ({
 
           fieldsCount += nestedResult.fieldsCount;
           maxDepth = Math.max(maxDepth, nestedResult.maxDepth);
-
-          for (const name of nestedResult.rootFieldNames) {
-            rootFieldNames.push(name);
-          }
         }
         break;
       }
@@ -168,68 +142,42 @@ const analyzeSelectionSet = ({
         if (isDefined(metadata)) {
           fieldsCount += metadata.fieldsCount;
           maxDepth = Math.max(maxDepth, currentDepth + metadata.depth);
-
-          if (currentDepth === 0) {
-            for (const name of metadata.rootFieldNames) {
-              rootFieldNames.push(name);
-            }
-          }
         }
         break;
       }
     }
   }
 
-  return { fieldsCount, maxDepth, rootFieldNames };
+  return { fieldsCount, maxDepth };
 };
 
 export const analyzeGraphqlQueryComplexity = ({
   document,
-  checkDuplicateRootResolvers = false,
+  operations = document.definitions.filter(
+    (definition) => definition.kind === Kind.OPERATION_DEFINITION,
+  ),
 }: {
   document: DocumentNode;
-  checkDuplicateRootResolvers?: boolean;
+  operations?: OperationDefinitionNode[];
 }): AnalysisResult => {
   let requestedFieldsCount = 0;
-  let requestedRootResolversCount = 0;
   let maxNestedDepth = 0;
-  const rootResolverNames: string[] = [];
   const fragmentAnalysisContext: FragmentAnalysisContext = {
-    fragmentMap: buildFragmentMap(document),
+    fragmentMap: graphQLBuildFragmentMap(document),
     fragmentMetadataByName: new Map(),
     fragmentNamesInProgress: new Set(),
   };
 
-  for (const definition of document.definitions) {
-    if (
-      definition.kind === Kind.OPERATION_DEFINITION &&
-      definition.selectionSet
-    ) {
-      const result = analyzeSelectionSet({
-        selections: definition.selectionSet.selections,
-        fragmentAnalysisContext,
-        currentDepth: 0,
-      });
+  for (const operation of operations) {
+    const result = analyzeSelectionSet({
+      selections: operation.selectionSet.selections,
+      fragmentAnalysisContext,
+      currentDepth: 0,
+    });
 
-      requestedFieldsCount += result.fieldsCount;
-      maxNestedDepth = Math.max(maxNestedDepth, result.maxDepth);
-
-      for (const name of result.rootFieldNames) {
-        requestedRootResolversCount++;
-        if (checkDuplicateRootResolvers && rootResolverNames.includes(name)) {
-          throw new UserInputError(`Duplicate root resolver: "${name}"`, {
-            userFriendlyMessage: msg`Duplicate root resolver found. Each root resolver can only be called once per document.`,
-          });
-        }
-        rootResolverNames.push(name);
-      }
-    }
+    requestedFieldsCount += result.fieldsCount;
+    maxNestedDepth = Math.max(maxNestedDepth, result.maxDepth);
   }
 
-  return {
-    requestedFieldsCount,
-    requestedRootResolversCount,
-    maxNestedDepth,
-    rootResolverNames,
-  };
+  return { requestedFieldsCount, maxNestedDepth };
 };

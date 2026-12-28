@@ -85,14 +85,15 @@ const expectChainRejectedOrBounded = async (
     levels: LARGE_CHAIN_LEVELS,
   });
 
-  const largeChainErrorMessage =
-    largeChain.response?.body.errors?.[0]?.message ?? '';
+  const largeChainErrorMessages = (largeChain.response?.body.errors ?? []).map(
+    ({ message }: { message: string }) => message,
+  );
 
-  if (largeChainErrorMessage.includes('Query too complex')) {
-    return;
-  }
-
-  expect(largeChain.response?.body.errors).toBeUndefined();
+  expect(
+    largeChainErrorMessages.filter(
+      (message: string) => !message.startsWith('Query too complex'),
+    ),
+  ).toEqual([]);
   expect(largeChain.durationInMs / smallChain.durationInMs).toBeLessThan(
     MAXIMUM_COST_RATIO,
   );
@@ -246,7 +247,7 @@ describe('Query Complexity - Fragment chain cost', () => {
       expect(fragmentResponse.body).toEqual(plainResponse.body);
     });
 
-    it('should reject a fragment spread twice requesting more fields than the limit', async () => {
+    it('should reject fragments adding more fields than the limit', async () => {
       const aliasedFields = Array.from(
         { length: 1001 },
         (_, index) => `alias${index}: id`,
@@ -254,7 +255,7 @@ describe('Query Complexity - Fragment chain cost', () => {
 
       const response = await sendRecordQuery(`
         fragment CompanyFields on Company { ${aliasedFields} }
-        query { companies(first: 1) { edges { node { ...CompanyFields ...CompanyFields } } } }
+        query { companies(first: 1) { edges { node { ...CompanyFields ...CompanyFields ...CompanyFields } } } }
       `);
 
       expect(response.body.errors).toHaveLength(1);
@@ -275,6 +276,11 @@ describe('Query Complexity - Fragment chain cost', () => {
         (fields: string) =>
           `fragment CompanyFields on Company { ${fields} } query { companies(first: 1) { edges { node { ...CompanyFields } } } }`,
       ],
+      [
+        'plain fields next to a small reused fragment',
+        (fields: string) =>
+          `fragment OwnerFields on WorkspaceMember { id } query { companies(first: 1) { edges { node { ${fields} first: accountOwner { ...OwnerFields } second: accountOwner { ...OwnerFields } } } } }`,
+      ],
     ])(
       'should still answer a query writing more fields than the limit as %s',
       async (_, buildQuery) => {
@@ -289,5 +295,28 @@ describe('Query Complexity - Fragment chain cost', () => {
         expect(response.body.data.companies.edges).toHaveLength(1);
       },
     );
+
+    it('should only count the fields of the executed operation', async () => {
+      const aliasedFields = Array.from(
+        { length: 1001 },
+        (_, index) => `alias${index}: id`,
+      ).join(' ');
+      const otherOperations = Array.from(
+        { length: 5 },
+        (_, index) =>
+          `query Other${index} { companies(first: 1) { edges { node { ...CompanyFields } } } }`,
+      ).join(' ');
+
+      const response = await client
+        .post('/graphql')
+        .set('Authorization', `Bearer ${APPLE_JANE_ADMIN_ACCESS_TOKEN}`)
+        .send({
+          query: `fragment CompanyFields on Company { ${aliasedFields} } ${otherOperations}`,
+          operationName: 'Other0',
+        });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.companies.edges).toHaveLength(1);
+    });
   });
 });

@@ -9,6 +9,7 @@ import { captureExecutedRootResolvers } from 'src/engine/api/graphql/utils/captu
 import { extractTopLevelFieldsSafely } from 'src/engine/api/graphql/utils/extract-top-level-fields-safely.util';
 import { analyzeGraphqlQueryComplexity } from 'src/engine/core-modules/graphql/utils/analyze-graphql-query-complexity.util';
 import { assertRequestedFieldsCountOrThrow } from 'src/engine/core-modules/graphql/utils/assert-requested-fields-count-or-throw.util';
+import { countRootResolversOrThrow } from 'src/engine/core-modules/graphql/utils/count-root-resolvers-or-throw.util';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 
 export const useValidateGraphqlQueryComplexity = ({
@@ -38,10 +39,7 @@ export const useValidateGraphqlQueryComplexity = ({
         ),
       });
 
-      const analysis = analyzeGraphqlQueryComplexity({
-        document,
-        checkDuplicateRootResolvers,
-      });
+      const analysis = analyzeGraphqlQueryComplexity({ document });
 
       if (
         isDefined(maximumAllowedNestedFields) &&
@@ -57,12 +55,17 @@ export const useValidateGraphqlQueryComplexity = ({
         maximumAllowedFields,
       });
 
+      const requestedRootResolversCount = countRootResolversOrThrow({
+        document,
+        checkDuplicateRootResolvers,
+      });
+
       if (
         isDefined(maximumAllowedRootResolvers) &&
-        analysis.requestedRootResolversCount > maximumAllowedRootResolvers
+        requestedRootResolversCount > maximumAllowedRootResolvers
       ) {
         throw new UserInputError(
-          `Query too complex - Too many root resolvers requested: ${analysis.requestedRootResolversCount} - Maximum allowed root resolvers: ${maximumAllowedRootResolvers}`,
+          `Query too complex - Too many root resolvers requested: ${requestedRootResolversCount} - Maximum allowed root resolvers: ${maximumAllowedRootResolvers}`,
           {
             userFriendlyMessage: msg`The request is too complex to process. Please try reducing the amount of requested root resolvers.`,
           },
