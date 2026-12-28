@@ -407,6 +407,57 @@ describe('TriggerDispatchWorkspaceService', () => {
       ).not.toHaveBeenCalled();
     });
 
+    it('should match a conversation against what its member can read', async () => {
+      const memberAuthContext = {
+        type: 'user',
+        userWorkspaceId: CONVERSATION_TARGET.userWorkspaceId,
+      };
+      const trigger = buildDatabaseEventTrigger({
+        target: CONVERSATION_TARGET,
+      });
+
+      conversationTargetService.findTriggers.mockResolvedValue([trigger]);
+      conversationTargetService.findActingMemberAuthContext.mockResolvedValue(
+        memberAuthContext,
+      );
+      filterReadableEvents.mockResolvedValue([ALICE_EVENT]);
+
+      await dispatchRecordEventBatch();
+
+      expect(filterReadableEvents).toHaveBeenCalledTimes(1);
+      expect(filterReadableEvents).toHaveBeenCalledWith(
+        expect.objectContaining({ authContext: memberAuthContext }),
+      );
+      expect(filterMatchingEvents).toHaveBeenCalledWith(
+        expect.objectContaining({ memberAuthContext, events: [ALICE_EVENT] }),
+      );
+      expect(
+        conversationTargetService.enqueueRecordEventRuns,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          matches: [
+            { trigger, application: APPLICATION, events: [ALICE_EVENT] },
+          ],
+        }),
+      );
+    });
+
+    it('should skip a conversation whose member can no longer act', async () => {
+      conversationTargetService.findTriggers.mockResolvedValue([
+        buildDatabaseEventTrigger({ target: CONVERSATION_TARGET }),
+      ]);
+      conversationTargetService.findActingMemberAuthContext.mockResolvedValue(
+        null,
+      );
+
+      await dispatchRecordEventBatch();
+
+      expect(filterReadableEvents).not.toHaveBeenCalled();
+      expect(
+        conversationTargetService.enqueueRecordEventRuns,
+      ).not.toHaveBeenCalled();
+    });
+
     it('should skip the triggers of a missing or deleted application', async () => {
       getOrRecompute.mockResolvedValue({
         flatApplicationMaps: {

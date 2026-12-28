@@ -49,11 +49,12 @@ export const GET_CHAT_MESSAGES = gql`
         hasAssistantReacted
       }
     }
-    chatSubscriptions(threadId: $threadId) {
+    chatFollowUps(threadId: $threadId) {
       id
       instructions
       runsOnceAt
       cronPattern
+      recordEventName
       expiresAt
     }
     chatStreamCatchupChunks(threadId: $threadId) {

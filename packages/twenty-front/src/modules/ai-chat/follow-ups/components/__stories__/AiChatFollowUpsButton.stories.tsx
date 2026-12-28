@@ -8,31 +8,43 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import { AiChatFollowUpsButton } from '@/ai-chat/follow-ups/components/AiChatFollowUpsButton';
 import { aiChatThreadFollowUpsFamilyState } from '@/ai-chat/states/server/aiChatThreadFollowUpsFamilyState';
 import { AiChatTestInstance } from '@/ai-chat/testing/AiChatTestInstance';
+import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import {
-  DeleteChatSubscriptionDocument,
+  DeleteChatFollowUpDocument,
   type GetChatMessagesQuery,
 } from '~/generated-metadata/graphql';
 
-type FollowUp = GetChatMessagesQuery['chatSubscriptions'][number];
+type FollowUp = GetChatMessagesQuery['chatFollowUps'][number];
 
 const THREAD_ID = 'story-thread';
 
 const FOLLOW_UPS: FollowUp[] = [
   {
-    __typename: 'ChatSubscription',
+    __typename: 'ChatFollowUp',
     id: 'once',
     instructions: 'Check whether Acme replied to the proposal',
     runsOnceAt: '2030-03-04T09:00:00.000Z',
     cronPattern: null,
+    recordEventName: null,
     expiresAt: null,
   },
   {
-    __typename: 'ChatSubscription',
+    __typename: 'ChatFollowUp',
     id: 'weekly',
     instructions:
       'Review the open opportunities and list the ones without activity for two weeks',
     runsOnceAt: null,
     cronPattern: '0 9 * * 1',
+    recordEventName: null,
+    expiresAt: '2030-04-01T09:00:00.000Z',
+  },
+  {
+    __typename: 'ChatFollowUp',
+    id: 'won',
+    instructions: 'Tell me when a deal is won',
+    runsOnceAt: null,
+    cronPattern: null,
+    recordEventName: 'opportunity.updated',
     expiresAt: '2030-04-01T09:00:00.000Z',
   },
 ];
@@ -60,12 +72,12 @@ const FollowUpsStory = ({
           mocks={[
             {
               request: {
-                query: DeleteChatSubscriptionDocument,
+                query: DeleteChatFollowUpDocument,
                 variables: { threadId: THREAD_ID, id: 'weekly' },
               },
               result: () => {
                 onRemove?.('weekly');
-                return { data: { deleteChatSubscription: true } };
+                return { data: { deleteChatFollowUp: true } };
               },
             },
           ]}
@@ -80,7 +92,7 @@ const FollowUpsStory = ({
 const meta = {
   title: 'Modules/AI/AiChatFollowUpsButton',
   component: FollowUpsStory,
-  decorators: [ComponentDecorator],
+  decorators: [ToastDecorator, ComponentDecorator],
   args: { followUps: FOLLOW_UPS, onRemove: fn() },
 } satisfies Meta<typeof FollowUpsStory>;
 
@@ -93,7 +105,7 @@ export const Default: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
-      await body.findByRole('button', { name: 'Follow-ups, 2 active' }),
+      await body.findByRole('button', { name: 'Follow-ups, 3 active' }),
     );
     await waitFor(() =>
       expect(
@@ -101,6 +113,8 @@ export const Default: Story = {
       ).toBeVisible(),
     );
     expect(await body.findByText(/UTC only on Monday · Until/)).toBeVisible();
+
+    expect(body.getByText(/Record is updated · Until/)).toBeVisible();
 
     for (const removeButton of body.getAllByRole('button', {
       name: 'Remove follow-up',
@@ -112,6 +126,7 @@ export const Default: Story = {
       body.getAllByRole('button', { name: 'Remove follow-up' })[1],
     );
     await waitFor(() => expect(args.onRemove).toHaveBeenCalledWith('weekly'));
+    expect(args.onRemove).toHaveBeenCalledTimes(1);
   },
 };
 

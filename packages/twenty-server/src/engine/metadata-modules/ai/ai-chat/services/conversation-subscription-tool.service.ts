@@ -13,7 +13,7 @@ import {
   SUBSCRIBE_TOOL_NAME,
   UNSUBSCRIBE_TOOL_NAME,
 } from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-tool-names.constant';
-import { fromFlatTriggerToConversationSubscriptionDto } from 'src/engine/metadata-modules/ai/ai-chat/utils/from-flat-trigger-to-conversation-subscription-dto.util';
+import { fromFlatTriggerToChatFollowUpDto } from 'src/engine/metadata-modules/ai/ai-chat/utils/from-flat-trigger-to-chat-follow-up-dto.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
 import { type ConversationTriggerSchedule } from 'src/engine/metadata-modules/trigger/types/conversation-trigger-schedule.type';
@@ -151,7 +151,7 @@ export class ConversationSubscriptionToolService {
         ]);
 
       return flatTriggers.map((flatTrigger) =>
-        fromFlatTriggerToConversationSubscriptionDto({
+        fromFlatTriggerToChatFollowUpDto({
           flatTrigger,
           flatObjectMetadataMaps,
         }),

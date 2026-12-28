@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
-import { IconClock, IconRepeat, IconTrash } from 'twenty-ui/icon';
+import { IconTrash } from 'twenty-ui/icon';
 import { ListItem } from 'twenty-ui/primitives/navigation';
 
+import { AiChatFollowUpIcon } from '@/ai-chat/follow-ups/components/AiChatFollowUpIcon';
 import { useDeleteAiChatFollowUp } from '@/ai-chat/follow-ups/hooks/useDeleteAiChatFollowUp';
 import { useGetAiChatFollowUpSchedule } from '@/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
@@ -11,7 +11,7 @@ import { type GetChatMessagesQuery } from '~/generated-metadata/graphql';
 
 type AiChatFollowUpListProps = {
   threadId: string;
-  followUps: GetChatMessagesQuery['chatSubscriptions'];
+  followUps: GetChatMessagesQuery['chatFollowUps'];
 };
 
 export const AiChatFollowUpList = ({
@@ -27,11 +27,7 @@ export const AiChatFollowUpList = ({
       key={followUp.id}
       startIcon={
         <ListItemIconContainer>
-          {isDefined(followUp.cronPattern) ? (
-            <IconRepeat size={16} />
-          ) : (
-            <IconClock size={16} />
-          )}
+          <AiChatFollowUpIcon followUp={followUp} />
         </ListItemIconContainer>
       }
       description={getAiChatFollowUpSchedule(followUp)}

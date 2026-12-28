@@ -202,7 +202,7 @@ export const openAiChatThreadStream = ({
 
       store.set(
         aiChatThreadFollowUpsFamilyState.atomFamily({ threadId }),
-        data.chatSubscriptions ?? [],
+        data.chatFollowUps ?? [],
       );
 
       if (isDefined(data.chatStreamCatchupChunks)) {
