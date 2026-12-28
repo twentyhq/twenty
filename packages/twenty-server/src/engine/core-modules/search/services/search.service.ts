@@ -379,9 +379,11 @@ export class SearchService {
     queryParser.applyDeletedAtToBuilder({ queryBuilder, recordFilter: filter });
 
     const imageIdentifierColumns = await this.getReadableImageIdentifierColumns(
-      entityManager,
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
+      {
+        repository: entityManager,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+      },
     );
 
     const fieldsToSelect = [
@@ -528,11 +530,11 @@ export class SearchService {
           });
 
           const imageIdentifierColumns =
-            await this.getReadableImageIdentifierColumns(
+            await this.getReadableImageIdentifierColumns({
               repository,
               flatObjectMetadata,
               flatFieldMetadataMaps,
-            );
+            });
 
           const fieldsToSelect = [
             'id',
@@ -782,11 +784,17 @@ export class SearchService {
     return [imageIdentifierField.name];
   }
 
-  private async getReadableImageIdentifierColumns<Entity extends ObjectLiteral>(
-    repository: WorkspaceRepository<Entity>,
-    flatObjectMetadata: FlatObjectMetadata,
-    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
-  ): Promise<string[]> {
+  private async getReadableImageIdentifierColumns<
+    Entity extends ObjectLiteral,
+  >({
+    repository,
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+  }: {
+    repository: WorkspaceRepository<Entity>;
+    flatObjectMetadata: FlatObjectMetadata;
+    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  }): Promise<string[]> {
     const imageIdentifierColumns = this.getImageIdentifierColumns(
       flatObjectMetadata,
       flatFieldMetadataMaps,
@@ -804,11 +812,15 @@ export class SearchService {
     );
   }
 
-  private nestAvatarImageIdentifierColumns(
-    record: ObjectRecord,
-    flatObjectMetadata: FlatObjectMetadata,
-    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
-  ): ObjectRecord {
+  private nestAvatarImageIdentifierColumns({
+    record,
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+  }: {
+    record: ObjectRecord;
+    flatObjectMetadata: FlatObjectMetadata;
+    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+  }): ObjectRecord {
     const imageIdentifierField = this.getEffectiveImageIdentifierFieldMetadata(
       flatObjectMetadata,
       flatFieldMetadataMaps,
@@ -989,11 +1001,11 @@ export class SearchService {
     const recordPromises = recordsWithObjectMetadataItems.flatMap(
       ({ objectMetadataItem, records }) => {
         return records.map(async (rawRecord) => {
-          const record = this.nestAvatarImageIdentifierColumns(
-            rawRecord,
-            objectMetadataItem,
+          const record = this.nestAvatarImageIdentifierColumns({
+            record: rawRecord,
+            flatObjectMetadata: objectMetadataItem,
             flatFieldMetadataMaps,
-          );
+          });
 
           const imageUrl = await this.getImageIdentifierValue(
             record,
