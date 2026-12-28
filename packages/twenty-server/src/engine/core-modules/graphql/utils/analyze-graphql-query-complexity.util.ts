@@ -1,7 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import {
   type DocumentNode,
-  type FieldNode,
   type FragmentDefinitionNode,
   type SelectionNode,
   Kind,
@@ -68,6 +67,9 @@ const resolveFragmentMetadata = ({
   if (fragmentNamesInProgress.has(fragmentName)) {
     throw new UserInputError(
       `Query too complex - Fragment cycle detected: "${fragmentName}"`,
+      {
+        userFriendlyMessage: msg`The request is too complex to process. Please try reducing the amount of requested fields.`,
+      },
     );
   }
 
@@ -112,9 +114,7 @@ const analyzeSelectionSet = ({
   for (const selection of selections) {
     switch (selection.kind) {
       case Kind.FIELD: {
-        const fieldNode = selection as FieldNode;
-
-        if (fieldNode.name.value.startsWith('__')) {
+        if (selection.name.value.startsWith('__')) {
           continue;
         }
 
@@ -124,12 +124,12 @@ const analyzeSelectionSet = ({
         maxDepth = Math.max(maxDepth, fieldDepth);
 
         if (currentDepth === 0) {
-          rootFieldNames.push(fieldNode.name.value);
+          rootFieldNames.push(selection.name.value);
         }
 
-        if (fieldNode.selectionSet) {
+        if (selection.selectionSet) {
           const nestedResult = analyzeSelectionSet({
-            selections: fieldNode.selectionSet.selections,
+            selections: selection.selectionSet.selections,
             fragmentAnalysisContext,
             currentDepth: fieldDepth,
           });
