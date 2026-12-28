@@ -305,7 +305,6 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
     applicationUniversalIdentifier,
   },
   universalFlatWorkflowVersion: {
-    universalIdentifier: workflowVersionUniversalIdentifier,
     applicationUniversalIdentifier:
       workflowVersionApplicationUniversalIdentifier,
     status,
@@ -321,7 +320,6 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
   >;
   universalFlatWorkflowVersion: Pick<
     UniversalFlatWorkflowVersion,
-    | 'universalIdentifier'
     | 'applicationUniversalIdentifier'
     | 'status'
     | 'triggers'
@@ -376,7 +374,7 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
         logicFunctionUniversalIdentifier: null,
         agentUniversalIdentifier: null,
         workflowUniversalIdentifier,
-        targetSettings: { workflowVersionUniversalIdentifier },
+        targetSettings: null,
         createdAt,
         updatedAt,
       },

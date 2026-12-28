@@ -194,17 +194,6 @@ describe('trigger rows of a workflow', () => {
     });
   };
 
-  const findVersionUniversalIdentifier = async (
-    coreWorkflowVersionId: string,
-  ): Promise<string> => {
-    const [{ universalIdentifier }] = await globalThis.testDataSource.query(
-      `SELECT "universalIdentifier" FROM core."workflowVersion" WHERE id = $1`,
-      [coreWorkflowVersionId],
-    );
-
-    return universalIdentifier;
-  };
-
   // Stores the filter on a version activated without it, as a version activated before trigger rows holds it
   const backfillActiveVersionStoredWithFilter = async ({
     filter,
@@ -427,10 +416,7 @@ describe('trigger rows of a workflow', () => {
             type,
             settings: expectedSettings(),
             isActive: true,
-            targetSettings: {
-              workflowVersionUniversalIdentifier:
-                await findVersionUniversalIdentifier(coreWorkflowVersionId),
-            },
+            targetSettings: null,
           }),
         ]);
 
@@ -447,7 +433,7 @@ describe('trigger rows of a workflow', () => {
         expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([]);
       });
 
-      it('keeps the row on the active version while a draft is edited, then moves it to the draft once activated', async () => {
+      it('keeps the row of the active version while a draft is edited, then updates it once the draft is activated', async () => {
         const { coreWorkflowId, coreWorkflowVersionId } =
           await createWorkflowWithTrigger(trigger);
 
@@ -476,10 +462,7 @@ describe('trigger rows of a workflow', () => {
             universalIdentifier: activeRow.universalIdentifier,
             type,
             settings: expectedNextSettings(),
-            targetSettings: {
-              workflowVersionUniversalIdentifier:
-                await findVersionUniversalIdentifier(draft.id),
-            },
+            targetSettings: null,
           }),
         ]);
 

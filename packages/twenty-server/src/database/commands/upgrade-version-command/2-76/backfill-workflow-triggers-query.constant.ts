@@ -3,7 +3,6 @@ export const FIND_ACTIVE_WORKFLOW_VERSIONS_WITHOUT_TRIGGER_ROW_PAGE_QUERY = `
 SELECT
   "workflowVersion".id AS "workflowVersionId",
   "workflowVersion"."workspaceId",
-  "workflowVersion"."universalIdentifier" AS "workflowVersionUniversalIdentifier",
   "workflowVersion"."applicationId" = workflow."applicationId" AS "isOwnedByWorkflowApplication",
   workflow.id AS "workflowId",
   workflow."universalIdentifier" AS "workflowUniversalIdentifier",
@@ -68,14 +67,14 @@ export const INSERT_WORKFLOW_TRIGGERS_QUERY = `
 WITH inserted AS (
   INSERT INTO "core"."trigger" (
     "workspaceId", "universalIdentifier", "applicationId", type, settings,
-    "isActive", "workflowId", "targetSettings"
+    "isActive", "workflowId"
   )
   SELECT
     "workspaceId", "universalIdentifier", "applicationId", type::"core"."trigger_type_enum", settings,
-    true, "workflowId", "targetSettings"
+    true, "workflowId"
   FROM jsonb_to_recordset($1::jsonb) AS "newTrigger"(
     "workspaceId" uuid, "universalIdentifier" uuid, "applicationId" uuid, type text,
-    settings jsonb, "workflowId" uuid, "targetSettings" jsonb
+    settings jsonb, "workflowId" uuid
   )
   ON CONFLICT ("workspaceId", "universalIdentifier") DO NOTHING
   RETURNING "workspaceId"

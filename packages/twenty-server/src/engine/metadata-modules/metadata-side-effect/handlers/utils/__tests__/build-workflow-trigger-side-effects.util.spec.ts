@@ -76,10 +76,7 @@ const buildVersion = ({
   updatedAt: CREATED_AT,
 });
 
-const buildStoredTrigger = ({
-  versionUniversalIdentifier = FIRST_VERSION,
-  pattern = '0 9 * * 1',
-} = {}): FlatTrigger => ({
+const buildStoredTrigger = ({ pattern = '0 9 * * 1' } = {}): FlatTrigger => ({
   id: CRON_IDENTIFIER,
   universalIdentifier: CRON_IDENTIFIER,
   workspaceId: WORKSPACE,
@@ -95,9 +92,7 @@ const buildStoredTrigger = ({
   agentUniversalIdentifier: null,
   workflowId: WORKFLOW,
   workflowUniversalIdentifier: WORKFLOW,
-  targetSettings: {
-    workflowVersionUniversalIdentifier: versionUniversalIdentifier,
-  },
+  targetSettings: null,
   createdAt: CREATED_AT,
   updatedAt: CREATED_AT,
 });
@@ -188,9 +183,7 @@ describe('buildWorkflowTriggerSideEffects', () => {
           [CRON_IDENTIFIER]: {
             workflowUniversalIdentifier: WORKFLOW,
             universalSettings: { pattern: '0 9 * * 1' },
-            targetSettings: {
-              workflowVersionUniversalIdentifier: FIRST_VERSION,
-            },
+            targetSettings: null,
           },
         },
         flatEntityToUpdate: {},
@@ -216,7 +209,7 @@ describe('buildWorkflowTriggerSideEffects', () => {
       });
     });
 
-    it('should move the row to the version that replaces the active one', () => {
+    it('should update the row to the trigger of the version that replaces the active one', () => {
       expect(
         triggerOperations(
           buildWithUpdatedVersions({
@@ -243,9 +236,6 @@ describe('buildWorkflowTriggerSideEffects', () => {
         flatEntityToUpdate: {
           [CRON_IDENTIFIER]: {
             universalSettings: { pattern: '0 10 * * 1' },
-            targetSettings: {
-              workflowVersionUniversalIdentifier: SECOND_VERSION,
-            },
           },
         },
         flatEntityToDelete: {},
