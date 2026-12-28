@@ -33908,10 +33908,10 @@ msgstr "Vrai lorsqu'au moins un côté est vrai."
 msgid "True when both sides are true."
 msgstr "Vrai lorsque les deux côtés sont vrais."
 
-#. js-lingui-id: NYXoie
+#. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
-msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period."
-msgstr "Vrai lorsque la date se situe dans une période comptée à partir d'aujourd'hui, en UTC : PAST, NEXT ou THIS, une quantité et une unité telle que DAY, WEEK ou MONTH. PAST et NEXT excluent la période en cours."
+msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
+msgstr ""
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
