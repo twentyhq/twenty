@@ -16,6 +16,7 @@ import {
 import { msg } from '@lingui/core/macro';
 import { type RoleManifest } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -26,6 +27,7 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { WorkspaceMemberDTO } from 'src/engine/core-modules/user/dtos/workspace-member.dto';
@@ -110,6 +112,7 @@ export class RoleResolver {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly accessGroupPropagationProgressReadService: AccessGroupPropagationProgressReadService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly featureFlagService: FeatureFlagService,
   ) {}
 
   // An application grant also gates what an app can reach, so editing it needs APPLICATIONS on top of ROLES
@@ -122,6 +125,16 @@ export class RoleResolver {
     authContext: WorkspaceAuthContext;
     isRole: (flatRole: FlatRole) => boolean;
   }): Promise<void> {
+    // With the flag off, the validators refuse every grant edit on their own
+    if (
+      !(await this.featureFlagService.isFeatureEnabled(
+        FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+        workspace.id,
+      ))
+    ) {
+      return;
+    }
+
     const { flatRoleMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         { workspaceId: workspace.id, flatMapsKeys: ['flatRoleMaps'] },

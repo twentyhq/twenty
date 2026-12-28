@@ -255,6 +255,10 @@ export class ApplicationGrantRoleService {
     workspaceId: string;
     applicationId: string;
   }): Promise<DeclaredRoleGrants | undefined> {
+    if (!(await this.isGrantEditEnabled(workspaceId))) {
+      return undefined;
+    }
+
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
     if (!isDefined(grantRole?.requestedFlatRole)) {

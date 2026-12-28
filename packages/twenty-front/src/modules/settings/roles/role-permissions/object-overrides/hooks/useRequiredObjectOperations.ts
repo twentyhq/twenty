@@ -26,8 +26,15 @@ export const useRequiredObjectOperations = () => {
     }).filter((operation) => grantedOperations.includes(operation));
   };
 
+  const isRequestedObject = (objectUniversalIdentifier: string) =>
+    (requiredRecords?.requestedRole.recordsPermissions?.objects ?? []).some(
+      (object) =>
+        object.objectUniversalIdentifier === objectUniversalIdentifier,
+    );
+
   return {
     isRecordsOnly: isDefined(requiredRecords),
+    isRequestedObject,
     requiredReason: requiredRecords?.requiredReason,
     getRequiredOperations,
   };

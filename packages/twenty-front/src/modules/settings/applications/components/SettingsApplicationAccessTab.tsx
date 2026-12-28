@@ -30,7 +30,8 @@ export const SettingsApplicationAccessTab = ({
     <>
       <SettingsRolesQueryEffect />
       <SettingsRoleDraftSyncEffect roleId={grantRoleId} />
-      {isDefined(grantRoleManifest) ? (
+      {isDefined(grantRoleManifest) &&
+      (!isDefined(requestedRoleId) || isDefined(requestedRoleManifest)) ? (
         <SettingsRoleRequiredRecordsContext.Provider
           value={{
             requestedRole: requestedRoleManifest ?? {},

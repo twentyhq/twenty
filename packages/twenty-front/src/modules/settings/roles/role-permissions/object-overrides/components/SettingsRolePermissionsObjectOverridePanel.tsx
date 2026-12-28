@@ -73,8 +73,12 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
   const { disabledOperations, getDisabledOperationReason } =
     useObjectDisabledOperations(objectMetadataItem);
 
-  const { isRecordsOnly, requiredReason, getRequiredOperations } =
-    useRequiredObjectOperations();
+  const {
+    isRecordsOnly,
+    isRequestedObject,
+    requiredReason,
+    getRequiredOperations,
+  } = useRequiredObjectOperations();
   const requiredOperations = getRequiredOperations(
     objectMetadataItem.universalIdentifier,
   );
@@ -155,14 +159,19 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                         <IconRefresh />
                       </LightIconButton>
                     )}
-                    {isEditable && requiredOperations.length === 0 && (
-                      <LightIconButton
-                        aria-label={t`Remove override`}
-                        onClick={() => removeObjectOverride(objectMetadataItem)}
-                      >
-                        <IconTrash />
-                      </LightIconButton>
-                    )}
+                    {isEditable &&
+                      !isRequestedObject(
+                        objectMetadataItem.universalIdentifier,
+                      ) && (
+                        <LightIconButton
+                          aria-label={t`Remove override`}
+                          onClick={() =>
+                            removeObjectOverride(objectMetadataItem)
+                          }
+                        >
+                          <IconTrash />
+                        </LightIconButton>
+                      )}
                   </TableHeader>
                 </TableRow>
               </StyledAllRecordsHeader>
