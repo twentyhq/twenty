@@ -138,16 +138,21 @@ describe('FlatRowLevelPermissionPredicateValidatorService', () => {
     });
   });
 
-  describe('update of a predicate already using a formula computed on read', () => {
-    const validate = (
-      flatEntityUpdate: FlatEntityUpdateValidationArgs<'rowLevelPermissionPredicate'>['flatEntityUpdate'],
-    ) =>
+  describe('update', () => {
+    const validate = ({
+      existingFieldUniversalIdentifier,
+      flatEntityUpdate,
+    }: {
+      existingFieldUniversalIdentifier: 'isWon' | 'isMine';
+      flatEntityUpdate: FlatEntityUpdateValidationArgs<'rowLevelPermissionPredicate'>['flatEntityUpdate'];
+    }) =>
       listComputedOnReadErrorMessages(
         validator.validateFlatRowLevelPermissionPredicateUpdate({
           ...buildValidationArgs({
             isMineEvaluation: 'QUERY_TIME',
             existingPredicate: buildPredicate({
-              fieldMetadataUniversalIdentifier: 'isMine',
+              fieldMetadataUniversalIdentifier:
+                existingFieldUniversalIdentifier,
             }),
           }),
           universalIdentifier: 'predicate',
@@ -155,15 +160,30 @@ describe('FlatRowLevelPermissionPredicateValidatorService', () => {
         }),
       );
 
-    it('refuses a new value', () => {
-      expect(validate({ value: 'false' })).toEqual([
-        COMPUTED_ON_READ_ERROR_MESSAGE,
-      ]);
+    it('refuses moving to a formula computed on read', () => {
+      expect(
+        validate({
+          existingFieldUniversalIdentifier: 'isWon',
+          flatEntityUpdate: { fieldMetadataUniversalIdentifier: 'isMine' },
+        }),
+      ).toEqual([COMPUTED_ON_READ_ERROR_MESSAGE]);
     });
 
-    it('accepts a new position', () => {
+    it('refuses a new value when it already uses a formula computed on read', () => {
       expect(
-        validate({ positionInRowLevelPermissionPredicateGroup: 2 }),
+        validate({
+          existingFieldUniversalIdentifier: 'isMine',
+          flatEntityUpdate: { value: 'false' },
+        }),
+      ).toEqual([COMPUTED_ON_READ_ERROR_MESSAGE]);
+    });
+
+    it('accepts a new position when it already uses a formula computed on read', () => {
+      expect(
+        validate({
+          existingFieldUniversalIdentifier: 'isMine',
+          flatEntityUpdate: { positionInRowLevelPermissionPredicateGroup: 2 },
+        }),
       ).toEqual([]);
     });
   });
