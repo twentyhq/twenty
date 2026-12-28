@@ -20,7 +20,7 @@ import {
 import { WorkflowVersionStepOperationsWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service';
 import { WorkflowStepExecutorException } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
-import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
+import { type FormRecordReadContext } from 'src/modules/workflow/workflow-executor/types/form-record-read-context.type';
 import { type WorkflowFormAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { isWorkflowFormAction } from 'src/modules/workflow/workflow-executor/workflow-actions/form/guards/is-workflow-form-action.guard';
 import {
@@ -191,12 +191,12 @@ export class WorkflowRunnerWorkspaceService {
     workspaceId: string;
     workflowRun: WorkflowRunWorkspaceEntity;
     step: WorkflowFormAction;
-  }): Promise<WorkflowExecutionContext | undefined> {
+  }): Promise<FormRecordReadContext | undefined> {
     if (!step.settings.input.some((field) => field.type === 'RECORD')) {
       return undefined;
     }
 
-    const formRecordReadContext = await this.workflowExecutionContextService
+    return this.workflowExecutionContextService
       .getFormRecordReadContext({ workflowRun, workspaceId })
       .catch((error: unknown) => {
         if (error instanceof WorkflowStepExecutorException) {
@@ -211,8 +211,6 @@ export class WorkflowRunnerWorkspaceService {
 
         throw error;
       });
-
-    return formRecordReadContext ?? undefined;
   }
 
   async stopWorkflowRun(workspaceId: string, workflowRunId: string) {

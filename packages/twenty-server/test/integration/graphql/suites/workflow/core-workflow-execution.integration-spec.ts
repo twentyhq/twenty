@@ -38,8 +38,14 @@ import {
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { submitFormStep } from 'test/integration/graphql/suites/workflow/utils/submit-form-step.util';
 import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow/utils/workflow-graphql-request.util';
+import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
+import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
+import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
+import { deleteOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/delete-one-field-metadata.util';
+import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -49,6 +55,7 @@ import {
   buildWaitingAgentExecutionResult,
   mockAgentRunTurns,
 } from 'test/utils/mock-agent-run-turns.util';
+import { type RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
 import { type ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
@@ -782,6 +789,113 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       expect(run.status).toBe('STOPPED');
       expect(run.state.stepInfos[form.id].status).toBe('FAILED');
       expect(run.state.stepInfos[finalStep.id].status).toBe('NOT_STARTED');
+    });
+
+    describe('picking a record whose formula reads the current workspace member', () => {
+      const personId = randomUUID();
+      let fieldMetadataId: string;
+
+      beforeAll(async () => {
+        fieldMetadataId = (
+          await createOneFieldMetadata({
+            expectToFail: false,
+            input: {
+              name: 'readerFirstName',
+              label: 'Reader first name',
+              type: FieldMetadataType.TEXT,
+              objectMetadataId: await findObjectMetadataIdByName('person'),
+              isLabelSyncedWithName: false,
+              formula: { expression: '$currentWorkspaceMember.name.firstName' },
+            },
+          })
+        ).data.createOneField.id;
+
+        await createOneOperation({
+          objectMetadataSingularName: 'person',
+          input: { id: personId },
+        });
+      });
+
+      afterAll(async () => {
+        await destroyOneOperation({
+          objectMetadataSingularName: 'person',
+          recordId: personId,
+        });
+        await updateOneFieldMetadata({
+          expectToFail: false,
+          input: {
+            idToUpdate: fieldMetadataId,
+            updatePayload: { isActive: false },
+          },
+          gqlFields: 'id',
+        });
+        await deleteOneFieldMetadata({
+          expectToFail: false,
+          input: { idToDelete: fieldMetadataId },
+        });
+      });
+
+      const pickPerson = async ({
+        beforeSubmit,
+      }: { beforeSubmit?: () => void } = {}) => {
+        const form: WorkflowAction = {
+          ...emptyStep(),
+          type: WorkflowActionType.FORM,
+          settings: {
+            ...settings,
+            input: [
+              {
+                id: randomUUID(),
+                name: 'person',
+                label: 'Person',
+                type: 'RECORD',
+                settings: { objectName: 'person' },
+              },
+            ],
+          },
+        };
+        const runId = await runFixture(
+          await createFixture({ mirrorless: true, steps: [form] }),
+        );
+
+        await waitForStep(runId, form.id, 'PENDING');
+        beforeSubmit?.();
+
+        const response = await submitFormStep({
+          workflowRunId: runId,
+          stepId: form.id,
+          response: { person: { id: personId } },
+        });
+
+        expect(response.body.errors).toBeUndefined();
+
+        const run = await waitForRun(runId, 'COMPLETED');
+
+        return run.state.stepInfos[form.id].result.person;
+      };
+
+      it('computes it for the member the run acts as', async () => {
+        expect(await pickPerson()).toMatchObject({
+          id: personId,
+          readerFirstName: 'Jane',
+        });
+      });
+
+      it('leaves it empty once that member has left, and still takes the answer', async () => {
+        const person = await pickPerson({
+          beforeSubmit: () =>
+            jest
+              .spyOn(
+                getAppProviderByClassName<RunIdentityService>(
+                  'RunIdentityService',
+                ),
+                'findAuthContext',
+              )
+              .mockResolvedValueOnce(null),
+        });
+
+        expect(person).toMatchObject({ id: personId, readerFirstName: '' });
+      });
     });
   });
 

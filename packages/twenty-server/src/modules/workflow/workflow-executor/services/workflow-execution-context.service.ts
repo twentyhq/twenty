@@ -12,6 +12,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkflowRunWorkspaceEntity } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
 import {
@@ -19,6 +20,7 @@ import {
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { WorkflowRunIdentityService } from 'src/modules/workflow/workflow-executor/services/workflow-run-identity.service';
+import { type FormRecordReadContext } from 'src/modules/workflow/workflow-executor/types/form-record-read-context.type';
 import { type WorkflowRunInfo } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
 import { resolveWorkflowRunApplicationOrThrow } from 'src/modules/workflow/workflow-executor/utils/resolve-workflow-run-application-or-throw.util';
@@ -66,24 +68,39 @@ export class WorkflowExecutionContextService {
   }: {
     workflowRun: WorkflowRunWorkspaceEntity;
     workspaceId: string;
-  }): Promise<WorkflowExecutionContext | null> {
+  }): Promise<FormRecordReadContext> {
     const [workspace, runWorkflowCaches] = await Promise.all([
       this.findWorkspaceOrThrow(workspaceId),
       this.getRunWorkflowCachesOrThrow({ workflowRun, workspaceId }),
     ]);
-
-    if (
+    const isWorkspaceWorkflow =
       runWorkflowCaches.workflow.applicationId ===
-      workspace.workspaceCustomApplicationId
-    ) {
-      return null;
-    }
+      workspace.workspaceCustomApplicationId;
 
-    return this.buildExecutionContext({
-      workflowRun,
-      workspace,
-      ...runWorkflowCaches,
-    });
+    try {
+      const { authContext } = await this.buildExecutionContext({
+        workflowRun,
+        workspace,
+        ...runWorkflowCaches,
+      });
+
+      return {
+        authContext,
+        shouldBypassPermissionChecks: isWorkspaceWorkflow,
+      };
+    } catch (error) {
+      if (
+        !isWorkspaceWorkflow ||
+        !(error instanceof WorkflowStepExecutorException)
+      ) {
+        throw error;
+      }
+
+      return {
+        authContext: buildSystemAuthContext(workspaceId),
+        shouldBypassPermissionChecks: true,
+      };
+    }
   }
 
   assertRunApplicationCanTriggerStepTargetOrThrow({

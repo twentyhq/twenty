@@ -50,7 +50,7 @@ import {
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { type OutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
 import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
-import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
+import { type FormRecordReadContext } from 'src/modules/workflow/workflow-executor/types/form-record-read-context.type';
 import { type BaseWorkflowActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action-settings.type';
 import {
   type WorkflowAction,
@@ -752,9 +752,10 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     workspaceId: string;
     step: WorkflowFormAction;
     response: Record<string, unknown>;
-    recordReadContext?: Pick<WorkflowExecutionContext, 'authContext'>;
+    recordReadContext?: FormRecordReadContext;
   }) {
-    const authContext = buildSystemAuthContext(workspaceId);
+    const authContext =
+      recordReadContext?.authContext ?? buildSystemAuthContext(workspaceId);
 
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const responseKeys = Object.keys(response);
@@ -776,7 +777,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
             isString(recordId) &&
             isValidUuid(recordId)
           ) {
-            if (isDefined(recordReadContext)) {
+            if (recordReadContext?.shouldBypassPermissionChecks === false) {
               return {
                 key,
                 value: await this.findSelectedRecordOrThrow({
@@ -834,7 +835,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
   }: {
     objectName: string;
     recordId: string;
-    recordReadContext: Pick<WorkflowExecutionContext, 'authContext'>;
+    recordReadContext: Pick<FormRecordReadContext, 'authContext'>;
   }) {
     const { success, result } = await this.findRecordsService.execute({
       objectName,
