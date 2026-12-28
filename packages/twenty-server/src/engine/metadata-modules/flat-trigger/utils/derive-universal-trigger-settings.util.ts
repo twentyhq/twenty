@@ -25,7 +25,6 @@ export const deriveUniversalTriggerSettings = ({
 }: {
   legacyTrigger: LegacyTriggerSettings;
   applicationUniversalIdentifier: string;
-  // Only workflows receive the events of another application
   canListenToOtherApplications?: boolean;
   lookup: FlatTriggerDerivationLookup;
 }): UniversalTriggerSettings | undefined => {
