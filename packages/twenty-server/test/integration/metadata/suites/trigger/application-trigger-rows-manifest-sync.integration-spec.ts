@@ -521,10 +521,10 @@ describe('trigger rows of an application (e2e)', () => {
         expect(reconciledRows).toEqual(
           [
             {
-              universalIdentifier: logicFunctionTriggerIdentifier(
-                SCHEDULED_FUNCTION_ID,
-                'CRON',
-              ),
+              universalIdentifier: logicFunctionTriggerIdentifier({
+                logicFunctionUniversalIdentifier: SCHEDULED_FUNCTION_ID,
+                triggerType: 'CRON',
+              }),
               type: 'CRON',
               settings: { pattern: '0 10 * * 2' },
               isActive: true,
