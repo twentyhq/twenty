@@ -6,7 +6,6 @@ import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/works
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
-import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 
 const ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN = {
   canReadObjectRecords: 'canReadAllObjectRecords',
@@ -40,8 +39,7 @@ const getRequestedPermissionRemovedError = (): FlatEntityValidationError => ({
 });
 
 export const getGrantRoleRequestedMinimumErrors = ({
-  requestedRoleUniversalIdentifier,
-  flatRoleMaps,
+  requestedFlatRole,
   flatObjectPermissionMaps,
   fromRoleRecordsSwitches,
   toRoleRecordsSwitches,
@@ -49,8 +47,7 @@ export const getGrantRoleRequestedMinimumErrors = ({
   fromObjectRecordsPermissions,
   toObjectRecordsPermissions,
 }: {
-  requestedRoleUniversalIdentifier: string;
-  flatRoleMaps: UniversalFlatEntityMaps<UniversalFlatRole>;
+  requestedFlatRole: UniversalFlatRole;
   flatObjectPermissionMaps?: UniversalFlatEntityMaps<UniversalFlatObjectPermission>;
   fromRoleRecordsSwitches: RoleRecordsSwitches;
   toRoleRecordsSwitches: RoleRecordsSwitches;
@@ -58,13 +55,6 @@ export const getGrantRoleRequestedMinimumErrors = ({
   fromObjectRecordsPermissions?: ObjectRecordsPermissions;
   toObjectRecordsPermissions?: ObjectRecordsPermissions;
 }): FlatEntityValidationError[] => {
-  const requestedFlatRole =
-    flatRoleMaps.byUniversalIdentifier[requestedRoleUniversalIdentifier];
-
-  if (!isDefined(requestedFlatRole)) {
-    return [];
-  }
-
   const requestedObjectPermission =
     isDefined(objectUniversalIdentifier) && isDefined(flatObjectPermissionMaps)
       ? requestedFlatRole.objectPermissionUniversalIdentifiers
@@ -120,42 +110,5 @@ export const getGrantRoleRequestedMinimumErrors = ({
 
   return removesRequestedPermission
     ? [getRequestedPermissionRemovedError()]
-    : [];
-};
-
-export const getGrantObjectPermissionRequestedMinimumErrors = ({
-  flatRole,
-  buildOptions,
-  flatRoleMaps,
-  flatObjectPermissionMaps,
-  objectUniversalIdentifier,
-  fromObjectRecordsPermissions,
-  toObjectRecordsPermissions,
-}: {
-  buildOptions: Pick<
-    WorkspaceMigrationValidationBuildOptions,
-    'requestedRoleByEditableGrant'
-  >;
-  flatRole: UniversalFlatRole;
-  flatRoleMaps: UniversalFlatEntityMaps<UniversalFlatRole>;
-  flatObjectPermissionMaps: UniversalFlatEntityMaps<UniversalFlatObjectPermission>;
-  objectUniversalIdentifier: string;
-  fromObjectRecordsPermissions: ObjectRecordsPermissions | undefined;
-  toObjectRecordsPermissions: ObjectRecordsPermissions | undefined;
-}): FlatEntityValidationError[] => {
-  const requestedRoleUniversalIdentifier =
-    buildOptions.requestedRoleByEditableGrant?.[flatRole.universalIdentifier];
-
-  return isDefined(requestedRoleUniversalIdentifier)
-    ? getGrantRoleRequestedMinimumErrors({
-        requestedRoleUniversalIdentifier,
-        flatRoleMaps,
-        flatObjectPermissionMaps,
-        fromRoleRecordsSwitches: flatRole,
-        toRoleRecordsSwitches: flatRole,
-        objectUniversalIdentifier,
-        fromObjectRecordsPermissions,
-        toObjectRecordsPermissions,
-      })
     : [];
 };

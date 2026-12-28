@@ -12,7 +12,8 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { validateObjectPermissionGrantsNoDisabledAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util';
-import { getGrantObjectPermissionRequestedMinimumErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util';
+import { findRequestedFlatRoleOfEditableGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-requested-flat-role-of-editable-grant.util';
+import { getGrantRoleRequestedMinimumErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util';
 import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
 import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-belongs-to-caller-application.util';
 
@@ -23,8 +24,10 @@ export class FlatObjectPermissionValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
       flatObjectMetadataMaps,
     },
+    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.objectPermission
@@ -67,6 +70,14 @@ export class FlatObjectPermissionValidatorService {
         userFriendlyMessage: msg`Role not found`,
       });
     } else {
+      const requestedFlatRole = findRequestedFlatRoleOfEditableGrant({
+        flatRole: referencedRole,
+        flatRoleMaps,
+        flatRoleTargetMaps,
+        featureFlagsMap,
+        buildOptions,
+      });
+
       validationResult.errors.push(
         ...validateRoleBelongsToCallerApplication({
           referencedRole,
@@ -80,22 +91,24 @@ export class FlatObjectPermissionValidatorService {
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
-          isGrantRecordPermissionsChange: true,
+          isGrantRecordPermissionsChange: isDefined(requestedFlatRole),
         }),
       );
 
-      validationResult.errors.push(
-        ...getGrantObjectPermissionRequestedMinimumErrors({
-          flatRole: referencedRole,
-          buildOptions,
-          flatRoleMaps,
-          flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
-          objectUniversalIdentifier:
-            flatObjectPermissionToValidate.objectMetadataUniversalIdentifier,
-          fromObjectRecordsPermissions: undefined,
-          toObjectRecordsPermissions: flatObjectPermissionToValidate,
-        }),
-      );
+      if (isDefined(requestedFlatRole)) {
+        validationResult.errors.push(
+          ...getGrantRoleRequestedMinimumErrors({
+            requestedFlatRole,
+            fromRoleRecordsSwitches: referencedRole,
+            toRoleRecordsSwitches: referencedRole,
+            flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
+            objectUniversalIdentifier:
+              flatObjectPermissionToValidate.objectMetadataUniversalIdentifier,
+            fromObjectRecordsPermissions: undefined,
+            toObjectRecordsPermissions: flatObjectPermissionToValidate,
+          }),
+        );
+      }
     }
 
     const referencedObjectMetadata = findFlatEntityByUniversalIdentifier({
@@ -157,8 +170,10 @@ export class FlatObjectPermissionValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
       flatObjectMetadataMaps,
     },
+    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.objectPermission
@@ -203,6 +218,14 @@ export class FlatObjectPermissionValidatorService {
         userFriendlyMessage: msg`Role not found`,
       });
     } else {
+      const requestedFlatRole = findRequestedFlatRoleOfEditableGrant({
+        flatRole: referencedRole,
+        flatRoleMaps,
+        flatRoleTargetMaps,
+        featureFlagsMap,
+        buildOptions,
+      });
+
       validationResult.errors.push(
         ...validateRoleBelongsToCallerApplication({
           referencedRole,
@@ -216,22 +239,24 @@ export class FlatObjectPermissionValidatorService {
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
-          isGrantRecordPermissionsChange: true,
+          isGrantRecordPermissionsChange: isDefined(requestedFlatRole),
         }),
       );
 
-      validationResult.errors.push(
-        ...getGrantObjectPermissionRequestedMinimumErrors({
-          flatRole: referencedRole,
-          buildOptions,
-          flatRoleMaps,
-          flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
-          objectUniversalIdentifier:
-            updatedFlatObjectPermission.objectMetadataUniversalIdentifier,
-          fromObjectRecordsPermissions: existingFlatObjectPermission,
-          toObjectRecordsPermissions: updatedFlatObjectPermission,
-        }),
-      );
+      if (isDefined(requestedFlatRole)) {
+        validationResult.errors.push(
+          ...getGrantRoleRequestedMinimumErrors({
+            requestedFlatRole,
+            fromRoleRecordsSwitches: referencedRole,
+            toRoleRecordsSwitches: referencedRole,
+            flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
+            objectUniversalIdentifier:
+              updatedFlatObjectPermission.objectMetadataUniversalIdentifier,
+            fromObjectRecordsPermissions: existingFlatObjectPermission,
+            toObjectRecordsPermissions: updatedFlatObjectPermission,
+          }),
+        );
+      }
     }
 
     if (isDefined(flatEntityUpdate.objectMetadataUniversalIdentifier)) {
@@ -302,7 +327,9 @@ export class FlatObjectPermissionValidatorService {
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
+    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.objectPermission
@@ -334,25 +361,38 @@ export class FlatObjectPermissionValidatorService {
       });
 
       if (isDefined(referencedRole)) {
+        const requestedFlatRole = findRequestedFlatRoleOfEditableGrant({
+          flatRole: referencedRole,
+          flatRoleMaps,
+          flatRoleTargetMaps,
+          featureFlagsMap,
+          buildOptions,
+        });
+
         validationResult.errors.push(
           ...getRoleNotEditableErrors({
             flatRole: referencedRole,
             buildOptions,
             // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
             isRecordPermissionsChange: true,
-            isGrantRecordPermissionsChange: true,
-          }),
-          ...getGrantObjectPermissionRequestedMinimumErrors({
-            flatRole: referencedRole,
-            buildOptions,
-            flatRoleMaps,
-            flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
-            objectUniversalIdentifier:
-              existingFlatObjectPermission.objectMetadataUniversalIdentifier,
-            fromObjectRecordsPermissions: existingFlatObjectPermission,
-            toObjectRecordsPermissions: undefined,
+            isGrantRecordPermissionsChange: isDefined(requestedFlatRole),
           }),
         );
+
+        if (isDefined(requestedFlatRole)) {
+          validationResult.errors.push(
+            ...getGrantRoleRequestedMinimumErrors({
+              requestedFlatRole,
+              fromRoleRecordsSwitches: referencedRole,
+              toRoleRecordsSwitches: referencedRole,
+              flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
+              objectUniversalIdentifier:
+                existingFlatObjectPermission.objectMetadataUniversalIdentifier,
+              fromObjectRecordsPermissions: existingFlatObjectPermission,
+              toObjectRecordsPermissions: undefined,
+            }),
+          );
+        }
       }
     }
 

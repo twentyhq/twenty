@@ -1,5 +1,4 @@
 import { msg } from '@lingui/core/macro';
-import { isDefined } from 'twenty-shared/utils';
 
 import {
   PermissionsExceptionCode,
@@ -27,8 +26,7 @@ export const getRoleNotEditableErrors = ({
     Partial<
       Pick<
         WorkspaceMigrationValidationBuildOptions,
-        | 'workspaceCustomApplicationUniversalIdentifier'
-        | 'requestedRoleByEditableGrant'
+        'workspaceCustomApplicationUniversalIdentifier'
       >
     >;
   isRecordPermissionsChange?: boolean;
@@ -36,12 +34,7 @@ export const getRoleNotEditableErrors = ({
 }): FlatEntityValidationError[] => {
   const errors: FlatEntityValidationError[] = [];
 
-  if (
-    isGrantRecordPermissionsChange &&
-    isDefined(
-      buildOptions.requestedRoleByEditableGrant?.[flatRole.universalIdentifier],
-    )
-  ) {
+  if (isGrantRecordPermissionsChange) {
     return errors;
   }
 

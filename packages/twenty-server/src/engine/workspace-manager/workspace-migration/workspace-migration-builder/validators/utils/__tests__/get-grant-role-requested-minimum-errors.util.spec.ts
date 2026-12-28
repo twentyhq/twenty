@@ -27,15 +27,11 @@ const PETS_READ = {
 const PETS_CLEARED = { ...PETS_READ, canReadObjectRecords: null };
 
 // The request asks to see Pets through an object row, with every role-wide switch off
-const flatRoleMaps = {
-  byUniversalIdentifier: {
-    'requested-role': {
-      universalIdentifier: 'requested-role',
-      objectPermissionUniversalIdentifiers: ['requested-pets'],
-      ...NO_RECORDS,
-    },
-  },
-} as unknown as UniversalFlatEntityMaps<UniversalFlatRole>;
+const requestedFlatRole = {
+  universalIdentifier: 'requested-role',
+  objectPermissionUniversalIdentifiers: ['requested-pets'],
+  ...NO_RECORDS,
+} as unknown as UniversalFlatRole;
 
 const flatObjectPermissionMaps = {
   byUniversalIdentifier: {
@@ -51,8 +47,7 @@ const getErrorCodes = (
   args: Partial<Parameters<typeof getGrantRoleRequestedMinimumErrors>[0]>,
 ) =>
   getGrantRoleRequestedMinimumErrors({
-    requestedRoleUniversalIdentifier: 'requested-role',
-    flatRoleMaps,
+    requestedFlatRole,
     flatObjectPermissionMaps,
     fromRoleRecordsSwitches: NO_RECORDS,
     toRoleRecordsSwitches: NO_RECORDS,
@@ -139,18 +134,9 @@ describe('getGrantRoleRequestedMinimumErrors', () => {
   });
 
   it('refuses turning off a role-wide switch the app requests', () => {
-    const requestingReadAll = {
-      byUniversalIdentifier: {
-        'requested-role': {
-          ...flatRoleMaps.byUniversalIdentifier['requested-role'],
-          ...READ_ALL,
-        },
-      },
-    } as unknown as UniversalFlatEntityMaps<UniversalFlatRole>;
-
     expect(
       getErrorCodes({
-        flatRoleMaps: requestingReadAll,
+        requestedFlatRole: { ...requestedFlatRole, ...READ_ALL },
         fromRoleRecordsSwitches: READ_ALL,
         toRoleRecordsSwitches: NO_RECORDS,
       }),

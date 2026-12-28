@@ -5,11 +5,9 @@ import {
   AllMetadataName,
   WorkspaceMigrationV2ExceptionCode,
 } from 'twenty-shared/metadata';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { getRequestedRoleByEditableGrant } from 'src/engine/core-modules/application/application-grant-role/utils/get-requested-role-by-editable-grant.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
 import { WORKSPACE_MIGRATION_ACTION_COUNT_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/workspace-migration-action-count-bucket-boundaries.constant';
@@ -144,29 +142,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     });
   }
 
-  private async findRequestedRoleByEditableGrant({
-    workspaceId,
-    workspaceCustomApplicationUniversalIdentifier,
-  }: {
-    workspaceId: string;
-    workspaceCustomApplicationUniversalIdentifier: string;
-  }): Promise<Partial<Record<string, string>>> {
-    const { featureFlagsMap, flatApplicationMaps, flatRoleMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'featureFlagsMap',
-        'flatApplicationMaps',
-        'flatRoleMaps',
-      ]);
-
-    return featureFlagsMap[FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED]
-      ? getRequestedRoleByEditableGrant({
-          flatApplicationMaps,
-          flatRoleMaps,
-          workspaceCustomApplicationUniversalIdentifier,
-        })
-      : {};
-  }
-
   private async buildAndRunWorkspaceMigrationFromTo(
     args: ValidateBuildAndRunWorkspaceMigrationFromToArgs & {
       workspaceCustomApplicationUniversalIdentifier: string;
@@ -190,13 +165,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         'flatApplicationMaps',
       ]);
 
-    const requestedRoleByEditableGrant = buildArgs.buildOptions.isSystemBuild
-      ? {}
-      : await this.findRequestedRoleByEditableGrant({
-          workspaceId: buildArgs.workspaceId,
-          workspaceCustomApplicationUniversalIdentifier,
-        });
-
     const buildStart = performance.now();
     const validateAndBuildResult =
       await this.workspaceMigrationBuildOrchestratorService
@@ -206,7 +174,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
             ...buildArgs.buildOptions,
             workspaceCustomApplicationUniversalIdentifier,
             flatApplicationMaps,
-            requestedRoleByEditableGrant,
           },
         })
         .catch((error) => {

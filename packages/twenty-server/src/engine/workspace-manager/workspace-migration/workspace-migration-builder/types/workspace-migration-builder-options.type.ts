@@ -18,6 +18,4 @@ export type WorkspaceMigrationValidationBuildOptions =
   WorkspaceMigrationBuilderOptions & {
     workspaceCustomApplicationUniversalIdentifier: string;
     flatApplicationMaps: FlatApplicationCacheMaps;
-    // Empty unless a user edit may change the grants of confined apps
-    requestedRoleByEditableGrant?: Partial<Record<string, string>>;
   };
