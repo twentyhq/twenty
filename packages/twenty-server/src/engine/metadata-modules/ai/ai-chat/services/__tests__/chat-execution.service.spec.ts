@@ -218,7 +218,15 @@ describe('ChatExecutionService execution profile', () => {
       messages: [USER_MESSAGE, ASSISTANT_MESSAGE, USER_MESSAGE],
     });
 
-    expect(input.toolset.registryAccess).toMatchObject({ type: 'assistant' });
+    expect(input.toolset.registryAccess).toMatchObject({
+      type: 'assistant',
+      toolContext: { requiresRecordApproval: true },
+    });
+    if (input.toolset.registryAccess.type === 'assistant') {
+      const context =
+        await input.toolset.registryAccess.toolContext.resolveExecutionContext?.();
+      expect(context?.requiresRecordApproval).toBe(true);
+    }
     expect(input.toolset.pausingTools?.[ASK_QUESTION_TOOL_NAME]).toEqual(
       expect.objectContaining({
         description: createAskQuestionTool().description,
@@ -242,6 +250,10 @@ describe('ChatExecutionService execution profile', () => {
     async (_turn, messages, expectedToolChoice) => {
       const { input, systemPrompt, stopsAfter } =
         await streamChatAndCaptureTurn({ threadId: SETUP_THREAD_ID, messages });
+
+      expect(input.toolset.registryAccess).toMatchObject({
+        toolContext: { requiresRecordApproval: false },
+      });
 
       expect(input.toolset.pausingTools?.[ASK_QUESTION_TOOL_NAME]).toEqual(
         expect.objectContaining({
@@ -269,6 +281,10 @@ describe('ChatExecutionService execution profile', () => {
     const { input, systemPrompt, stopsAfter } = await streamChatAndCaptureTurn({
       threadId: SETUP_THREAD_ID,
       messages: [USER_MESSAGE, SETUP_COMPLETION_MESSAGE, USER_MESSAGE],
+    });
+
+    expect(input.toolset.registryAccess).toMatchObject({
+      toolContext: { requiresRecordApproval: true },
     });
 
     expect(input.toolset.pausingTools?.[ASK_QUESTION_TOOL_NAME]).toEqual(

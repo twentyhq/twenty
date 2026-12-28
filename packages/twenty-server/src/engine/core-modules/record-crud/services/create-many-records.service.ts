@@ -10,7 +10,7 @@ import {
 } from 'src/engine/core-modules/record-crud/exceptions/record-crud.exception';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type CreateManyRecordsParams } from 'src/engine/core-modules/record-crud/types/create-many-records-params.type';
-import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
+import { buildSlimRecordResults } from 'src/engine/core-modules/record-crud/utils/build-slim-record-results.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
@@ -27,15 +27,12 @@ export class CreateManyRecordsService {
     const { objectName, objectRecords, authContext, shareWith } = params;
 
     try {
-      const {
-        queryRunnerContext,
-        selectedFields,
-        flatObjectMetadata,
-        flatFieldMetadataMaps,
-      } = await this.commonApiContextBuilder.build({
+      const context = await this.commonApiContextBuilder.build({
         authContext,
         objectName,
       });
+      const { queryRunnerContext, selectedFields, flatObjectMetadata } =
+        context;
 
       if (
         !canObjectBeManagedByAutomation({
@@ -76,14 +73,11 @@ export class CreateManyRecordsService {
         success: true,
         message: `Created ${createdRecords.length} records in ${objectName}`,
         result: params.slimResponse
-          ? createdRecords.map((record) => ({
-              id: record.id,
-              displayName: getRecordDisplayName(
-                record,
-                flatObjectMetadata,
-                flatFieldMetadataMaps,
-              ),
-            }))
+          ? buildSlimRecordResults({
+              context,
+              records: createdRecords,
+              inputs: cleanedRecords,
+            })
           : createdRecords,
       };
     } catch (error) {

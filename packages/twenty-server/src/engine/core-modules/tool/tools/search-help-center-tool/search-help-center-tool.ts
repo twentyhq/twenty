@@ -19,13 +19,16 @@ const HELP_CENTER_MCP_SEARCH_TOOL_NAME = 'search_twenty_documentation';
 const HELP_CENTER_REQUEST_TIMEOUT_MS = 10_000;
 const HELP_CENTER_REQUEST_RETRIES = 2;
 
-const buildSearchFailedMessage = (query: string) =>
-  `Could not search Twenty's documentation for "${query}". Do not guess menus, buttons, options or steps from memory: say you could not confirm them and offer to do the task when your tools can.`;
+const MISSING_DOCUMENTATION_GUIDANCE =
+  'For UI guidance, say what you could not verify. Never guess steps or make changes for a how-to question. ' +
+  'For an authorized action, continue if the available tools establish how to do it. Respect required approvals.';
+
+const SEARCH_FAILED_MESSAGE = `Could not search Twenty's documentation. ${MISSING_DOCUMENTATION_GUIDANCE}`;
 
 @Injectable()
 export class SearchHelpCenterTool implements Tool {
   description =
-    "Search Twenty's documentation before saying how to do something in Twenty, where it is or whether it exists. Name only the menus, buttons, options and steps its results show.";
+    "Search Twenty's documentation before explaining the UI, where to find a feature or whether it exists. Cite only steps and controls the results show. For requested actions, use the appropriate tool directly when its schema is sufficient.";
   inputSchema = SearchHelpCenterInputZodSchema;
   isReadOnly = true;
   isOpenWorld = true;
@@ -72,7 +75,7 @@ export class SearchHelpCenterTool implements Tool {
       if (!extraction.isReadable) {
         return {
           success: false,
-          message: buildSearchFailedMessage(query),
+          message: SEARCH_FAILED_MESSAGE,
           error: extraction.error,
         };
       }
@@ -82,7 +85,7 @@ export class SearchHelpCenterTool implements Tool {
       if (results.length === 0) {
         return {
           success: true,
-          message: `No documentation found for "${query}". Say you could not confirm it and offer to do the task when your tools can.`,
+          message: `No documentation found. ${MISSING_DOCUMENTATION_GUIDANCE}`,
           result: [],
         };
       }
@@ -101,7 +104,7 @@ export class SearchHelpCenterTool implements Tool {
 
       return {
         success: false,
-        message: buildSearchFailedMessage(query),
+        message: SEARCH_FAILED_MESSAGE,
         error: errorDetail,
       };
     }

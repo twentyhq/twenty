@@ -5,5 +5,6 @@ export type PausingToolCompletionContext = {
   executeTool: (args: {
     toolName: string;
     args: Record<string, unknown>;
+    approvedRecordIds?: readonly string[];
   }) => Promise<ToolOutput>;
 };

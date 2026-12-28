@@ -1,6 +1,8 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { sanitizePromptContextLine } from 'src/utils/sanitize-prompt-context-line.util';
 import { type WorkspaceSchemaField } from 'src/engine/core-modules/tool-provider/types/workspace-schema-field.type';
 import { type WorkspaceSchemaObject } from 'src/engine/core-modules/tool-provider/types/workspace-schema-object.type';
@@ -103,6 +105,37 @@ export const buildWorkspaceSchemaCard = (
       nameA.localeCompare(nameB, 'en'),
     );
     section = render();
+  }
+
+  let hasLinks = false;
+
+  // Keep the regular schema intact even in workspaces with many custom link targets.
+  for (const object of sortedObjects) {
+    if (!object.isSystem) {
+      continue;
+    }
+
+    if (
+      !object.fields.some(
+        (field) => field.type === FieldMetadataType.RELATION,
+      ) ||
+      !object.fields.some(
+        (field) => field.type === FieldMetadataType.MORPH_RELATION,
+      )
+    ) {
+      continue;
+    }
+
+    const columns = object.fields.map(
+      (field) =>
+        `${computeMorphOrRelationFieldJoinColumnName(field)} → ${field.relationTargetObjectName}`,
+    );
+    const line = `\n${hasLinks ? '' : 'Query link records separately. Filter by one ID and select the other.\n'}- ${object.nameSingular}: ${columns.join(', ')}`;
+
+    if (section.length + line.length <= WORKSPACE_SCHEMA_MAX_CHARACTERS) {
+      section += line;
+      hasLinks = true;
+    }
   }
 
   return section;

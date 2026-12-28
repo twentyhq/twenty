@@ -178,6 +178,69 @@ describe('AiChatToolCallApprovalCard', () => {
     expect(screen.getByText('HTTP request')).toBeInTheDocument();
   });
 
+  it('shows the reviewed impact and restore hint together for a deletion', () => {
+    renderCard({
+      proposal: {
+        template: 'recordDelete',
+        objectNameSingular: 'asset',
+        recordId: 'asset-1',
+        toolName: 'delete_one_asset',
+        toolLabel: 'Delete asset',
+        summary: 'Two related records will lose this reference.',
+        arguments: { id: 'asset-1' },
+      },
+    });
+
+    expect(screen.getByText(/Two related records/)).toHaveTextContent(
+      'It moves to Deleted, where you can restore it',
+    );
+  });
+
+  it.each(['delete_many_assets', 'destroy_many_assets', 'merge_many_assets'])(
+    'locks the reviewed arguments of %s',
+    async (toolName) => {
+      const user = userEvent.setup();
+      const args =
+        toolName === 'merge_many_assets'
+          ? { ids: ['asset-1', 'asset-2'], dryRun: false }
+          : { filter: { id: { in: ['asset-1', 'asset-2'] } } };
+      renderCard({
+        proposal: {
+          template: 'generic',
+          objectNameSingular: 'asset',
+          toolName,
+          toolLabel: 'Confirm action',
+          summary: 'This affects two assets.',
+          arguments: args,
+        },
+      });
+
+      expect(screen.getByRole('textbox', { name: 'Arguments' })).toBeDisabled();
+      const button = screen.getByRole('button', { name: 'Confirm action' });
+
+      expect(button).toHaveAttribute('data-color', 'danger');
+      await user.click(button);
+      expect(answerAiChatToolCall).toHaveBeenCalledWith(
+        expect.objectContaining({
+          response: { decision: 'approve', arguments: args },
+        }),
+      );
+    },
+  );
+
+  it.each([
+    {
+      toolName: 'merge_many_assets',
+      objectNameSingular: 'asset',
+      arguments: { dryRun: true },
+    },
+    { toolName: 'delete_many_external', arguments: {} },
+  ])('keeps $toolName editable outside destructive record actions', (input) => {
+    renderCard({ proposal: { ...PROPOSAL, ...input } });
+
+    expect(screen.getByRole('textbox', { name: 'Arguments' })).toBeEnabled();
+  });
+
   it('keeps Approve and Reject for a tool without a built-in label', () => {
     renderCard({
       proposal: {

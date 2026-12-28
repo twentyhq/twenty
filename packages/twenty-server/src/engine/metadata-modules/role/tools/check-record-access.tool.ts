@@ -9,6 +9,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
 import { ROLE_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-read-access-policy.constant';
+import { buildRecordAccessSummary } from 'src/engine/metadata-modules/role/tools/utils/build-record-access-summary.util';
 import { AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
@@ -41,6 +42,7 @@ const checkRecordAccessInputSchema = z.strictObject({
   description: `Check what one workspace member can do on given records, as Twenty enforces it for that member: their roles, row-level rules, related-record paths, shares and field permissions combined.
 
 Returns the member's roles, the fields hidden or locked for them on the whole object, and for each record whether they can read, update, soft delete and delete it, plus the fields hidden on that record by row-level rules.
+For a diagnosis, distinguish effective access from its cause. Explain the restriction and suggest the smallest supported remedy for the requested scope. Changing access requires separate approval.
 Use it after changing roles or row-level rules to verify the result without logging in as the member. Record access is recomputed in the background after a change: when accessGroupPropagation.isInProgress is true, check again once it is done.`,
 })
 export class CheckRecordAccessTool extends BaseTool<
@@ -168,11 +170,12 @@ export class CheckRecordAccessTool extends BaseTool<
       };
     });
 
-    const readableRecordCount = records.filter(({ canRead }) => canRead).length;
-
     return {
       success: true,
-      message: `${readableRecordCount} of ${records.length} record${records.length === 1 ? '' : 's'} readable by this member`,
+      message: buildRecordAccessSummary({
+        records,
+        isPropagationInProgress: accessGroupPropagation.isInProgress,
+      }),
       result: {
         workspaceMember: {
           id: workspaceMember.id,

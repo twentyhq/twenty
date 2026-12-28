@@ -44,6 +44,7 @@ const buildUserContext = (
 const runInterpreter = async (
   authContext?: WorkspaceAuthContext,
   agentId?: string,
+  requiresRecordApproval = false,
 ) => {
   const codeInterpreterService = {
     execute: jest.fn().mockResolvedValue({
@@ -110,6 +111,7 @@ const runInterpreter = async (
         userId: USER_ID,
         userWorkspaceId: USER_WORKSPACE_ID,
         threadId: 'thread',
+        requiresRecordApproval,
         agentId,
       },
     );
@@ -135,6 +137,36 @@ const runInterpreter = async (
 };
 
 describe('Code interpreter sandbox token', () => {
+  it('preserves prior limits and denies record deletion in the chat sandbox', async () => {
+    const previousLimit = { type: 'agent', agentId: 'agent' };
+    const { signAsyncOrThrow } = await runInterpreter(
+      buildUserContext({ limits: [previousLimit] }),
+      undefined,
+      true,
+    );
+
+    expect(signAsyncOrThrow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        limits: [
+          previousLimit,
+          {
+            type: 'scope',
+            scope: expect.objectContaining({
+              recordsPermissions: {
+                canReadAllRecords: true,
+                canCreateAllRecords: true,
+                canUpdateAllRecords: true,
+                canSoftDeleteAllRecords: false,
+                canDestroyAllRecords: false,
+              },
+            }),
+          },
+        ],
+      }),
+      { expiresIn: '5m' },
+    );
+  });
+
   it.each([
     [
       'an application driving the chat for the person',

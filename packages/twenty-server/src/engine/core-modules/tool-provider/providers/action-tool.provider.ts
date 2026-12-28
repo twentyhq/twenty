@@ -301,6 +301,7 @@ export class ActionToolProvider implements ToolProvider {
           : undefined,
       agentId: context.agentId,
       threadId: context.threadId,
+      requiresRecordApproval: context.requiresRecordApproval,
       outboundRequestSource: 'ai-http-tool',
       authContext: context.authContext,
       onCodeExecutionUpdate: context.onCodeExecutionUpdate,

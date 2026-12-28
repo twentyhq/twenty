@@ -1,5 +1,9 @@
 import { FieldMetadataType } from 'twenty-shared/types';
 
+import {
+  CommonQueryRunnerException,
+  CommonQueryRunnerExceptionCode,
+} from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { type CommonFindManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-find-many-query-runner.service';
 import { type CommonSelectFieldsBuilder } from 'src/engine/api/common/common-select-fields/common-select-fields-builder';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -10,11 +14,13 @@ import { type FindRecordsParams } from 'src/engine/core-modules/record-crud/type
 const find = async ({
   totalCount,
   rowCount,
+  failure,
   hasNextPage = false,
   ...params
 }: {
   totalCount?: number;
   rowCount: number;
+  failure?: Error;
   hasNextPage?: boolean;
 } & Pick<FindRecordsParams, 'offset' | 'filter' | 'select'>) => {
   const execute = jest.fn().mockResolvedValue({
@@ -27,6 +33,10 @@ const find = async ({
       pageInfo: { hasNextPage },
     },
   });
+  if (failure) {
+    execute.mockRejectedValueOnce(failure);
+  }
+
   const service = new FindRecordsService(
     { execute } as unknown as CommonFindManyQueryRunnerService,
     {
@@ -78,6 +88,21 @@ const find = async ({
 };
 
 describe('FindRecordsService', () => {
+  it('preserves the filter rejection and points to the link lookup', async () => {
+    const output = await find({
+      rowCount: 0,
+      failure: new CommonQueryRunnerException(
+        'Unknown field',
+        CommonQueryRunnerExceptionCode.INVALID_ARGS_FILTER,
+        { userFriendlyMessage: { id: 'unknown-field' } },
+      ),
+    });
+
+    expect(output.success).toBe(false);
+    expect(output.error).toBe('Unknown field');
+    expect(output.message).toContain('filter the link object first');
+  });
+
   it('distinguishes the filtered total from the page and advances by the rows returned', async () => {
     const output = await find({
       totalCount: 37,

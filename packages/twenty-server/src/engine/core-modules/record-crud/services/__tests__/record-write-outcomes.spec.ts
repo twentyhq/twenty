@@ -25,7 +25,7 @@ const UPDATE = {
 };
 
 const buildContext = jest.fn().mockResolvedValue({
-  flatObjectMetadata: { nameSingular: 'company' },
+  flatObjectMetadata: { nameSingular: 'company', fieldIds: [] },
   selectedFields: {},
   queryRunnerContext: {},
 });

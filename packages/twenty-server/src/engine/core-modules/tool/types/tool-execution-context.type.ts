@@ -12,6 +12,7 @@ export type ToolExecutionContext = {
   workspaceMemberId?: string;
   agentId?: string;
   threadId?: string;
+  requiresRecordApproval?: boolean;
   workflowRunId?: string;
   workflowStepId?: string;
   outboundRequestSource?: OutboundRequestSource;

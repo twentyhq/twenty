@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { ToolCategory } from 'twenty-shared/ai';
-import { RelationType } from 'twenty-shared/types';
+import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import {
   isDefined,
   shouldExcludeFieldFromAgentToolSchema,
@@ -85,7 +85,7 @@ export class WorkspaceSchemaCardService {
       flatObjects.map((flatObject) => [flatObject.id, flatObject]),
     );
 
-    // links to junction and activity objects (noteTargets, timelineActivities) only cost tokens
+    // Describe link records once on the system object instead of repeating each inverse.
     const isOneToManyToSystemObject = (flatField: FlatFieldMetadata) =>
       isMorphOrRelationFlatFieldMetadata(flatField) &&
       flatField.settings?.relationType === RelationType.ONE_TO_MANY &&
@@ -105,7 +105,17 @@ export class WorkspaceSchemaCardService {
             isSystem: flatObject.isSystem,
           };
 
-          if (flatObject.isSystem) {
+          const objectFields = getFlatFieldsFromFlatObjectMetadata(
+            flatObject,
+            flatFieldMetadataMaps,
+          );
+
+          if (
+            flatObject.isSystem &&
+            !objectFields.some(
+              (field) => field.type === FieldMetadataType.MORPH_RELATION,
+            )
+          ) {
             return { ...schemaObject, fields: [] };
           }
 
@@ -115,19 +125,38 @@ export class WorkspaceSchemaCardService {
               objectMetadataId: flatObject.id,
             });
 
-          const flatFields = getFlatFieldsFromFlatObjectMetadata(
-            flatObject,
-            flatFieldMetadataMaps,
-          )
-            .filter(
-              (flatField) =>
+          const flatFields = objectFields
+            .filter((flatField) => {
+              if (unreadableFieldMetadataIds.has(flatField.id)) {
+                return false;
+              }
+
+              if (flatObject.isSystem) {
+                if (
+                  !flatField.isActive ||
+                  !isMorphOrRelationFlatFieldMetadata(flatField) ||
+                  flatField.settings?.relationType !== RelationType.MANY_TO_ONE
+                ) {
+                  return false;
+                }
+
+                const target = flatObjectById.get(
+                  flatField.relationTargetObjectMetadataId,
+                );
+
+                return (
+                  isDefined(target) &&
+                  readableObjectNames.has(target.nameSingular)
+                );
+              }
+
+              return (
                 !shouldExcludeFieldFromAgentToolSchema({
                   fieldName: flatField.name,
                   isSystem: flatField.isSystem,
-                }) &&
-                !unreadableFieldMetadataIds.has(flatField.id) &&
-                !isOneToManyToSystemObject(flatField),
-            )
+                }) && !isOneToManyToSystemObject(flatField)
+              );
+            })
             .sort((fieldA, fieldB) =>
               fieldA.name.localeCompare(fieldB.name, 'en'),
             );
