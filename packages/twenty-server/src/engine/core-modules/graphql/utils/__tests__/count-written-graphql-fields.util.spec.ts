@@ -1,4 +1,5 @@
 import { parse } from 'graphql';
+import { isDefined } from 'twenty-shared/utils';
 
 import { findOperationDefinition } from 'src/engine/api/graphql/direct-execution/utils/find-operation-definition.util';
 import { countWrittenGraphqlFields } from 'src/engine/core-modules/graphql/utils/count-written-graphql-fields.util';
@@ -7,7 +8,7 @@ const countWrittenFields = (query: string) => {
   const document = parse(query);
   const operation = findOperationDefinition(document, 'Executed');
 
-  if (operation === undefined) {
+  if (!isDefined(operation)) {
     throw new Error('Missing operation');
   }
 

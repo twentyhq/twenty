@@ -75,10 +75,10 @@ const visitRootFieldNames = ({
 
 export const countRootResolversOrThrow = ({
   document,
-  checkDuplicateRootResolvers,
+  shouldCheckDuplicateRootResolvers,
 }: {
   document: DocumentNode;
-  checkDuplicateRootResolvers: boolean;
+  shouldCheckDuplicateRootResolvers: boolean;
 }): number => {
   const fragmentMap = graphQLBuildFragmentMap(document);
   const rootResolverNames = new Set<string>();
@@ -93,7 +93,7 @@ export const countRootResolversOrThrow = ({
       selections: definition.selectionSet.selections,
       fragmentMap,
       onRootFieldName: (name) => {
-        if (checkDuplicateRootResolvers && rootResolverNames.has(name)) {
+        if (shouldCheckDuplicateRootResolvers && rootResolverNames.has(name)) {
           throw new UserInputError(`Duplicate root resolver: "${name}"`, {
             userFriendlyMessage: msg`Duplicate root resolver found. Each root resolver can only be called once per document.`,
           });

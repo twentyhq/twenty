@@ -57,7 +57,7 @@ export const useValidateGraphqlQueryComplexity = ({
 
       const requestedRootResolversCount = countRootResolversOrThrow({
         document,
-        checkDuplicateRootResolvers,
+        shouldCheckDuplicateRootResolvers: checkDuplicateRootResolvers,
       });
 
       if (
