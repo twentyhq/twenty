@@ -85,7 +85,11 @@ export const buildFormulaFieldEditorInputs = ({
       STANDARD_OBJECTS.workspaceMember.universalIdentifier,
   );
 
-  if (!isDefined(workspaceMemberObjectMetadataItem)) {
+  if (
+    !isDefined(workspaceMemberObjectMetadataItem) ||
+    workspaceMemberObjectMetadataItem.universalIdentifier ===
+      objectMetadataItem.universalIdentifier
+  ) {
     return { fields, editorFields };
   }
 

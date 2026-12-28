@@ -97,6 +97,21 @@ describe('buildFormulaFieldEditorInputs', () => {
     ).toMatchObject({ label: 'Current workspace member', hasMembers: true });
   });
 
+  it('should not offer the current workspace member on the workspace member object, whose records are cached without a reader', () => {
+    const { fields, editorFields } = buildFormulaFieldEditorInputs({
+      objectMetadataItem: findObjectMetadataItemOrThrow('workspaceMember'),
+      objectMetadataItems,
+    });
+
+    expect(fields.map(({ name }) => name)).toContain('userEmail');
+    expect(fields.map(({ name }) => name)).not.toContain(
+      '$currentWorkspaceMember',
+    );
+    expect(editorFields.map(({ path }) => path)).not.toContain(
+      '$currentWorkspaceMember',
+    );
+  });
+
   it('should offer stored formula fields, which other formulas can read', () => {
     const { fields } = buildFormulaFieldEditorInputs({
       objectMetadataItem: findObjectMetadataItemOrThrow('company'),

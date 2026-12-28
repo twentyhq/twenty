@@ -23,7 +23,7 @@ type FormulaFieldDescriptorSource = {
 
 type FormulaFieldDescriptorSourceReader<
   TFlatFieldMetadata extends FormulaFieldDescriptorSource,
-  TFlatObjectMetadata,
+  TFlatObjectMetadata extends { universalIdentifier: string },
 > = {
   flatObjectMetadataMaps: {
     byUniversalIdentifier: Partial<Record<string, TFlatObjectMetadata>>;
@@ -56,7 +56,7 @@ const toScalarFieldDescriptor = ({
 // A formula reads stored values only, so query-time formulas are left out on both sides of a relation
 export const buildFormulaFieldDescriptors = <
   TFlatFieldMetadata extends FormulaFieldDescriptorSource,
-  TFlatObjectMetadata,
+  TFlatObjectMetadata extends { universalIdentifier: string },
 >({
   flatObjectMetadata,
   flatObjectMetadataMaps,
@@ -111,7 +111,11 @@ export const buildFormulaFieldDescriptors = <
       STANDARD_OBJECTS.workspaceMember.universalIdentifier
     ];
 
-  if (!isDefined(workspaceMemberFlatObjectMetadata)) {
+  if (
+    !isDefined(workspaceMemberFlatObjectMetadata) ||
+    workspaceMemberFlatObjectMetadata.universalIdentifier ===
+      flatObjectMetadata.universalIdentifier
+  ) {
     return fields;
   }
 
