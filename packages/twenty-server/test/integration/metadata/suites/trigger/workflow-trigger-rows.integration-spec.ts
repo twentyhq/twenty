@@ -556,64 +556,38 @@ describe('trigger rows of a workflow', () => {
     {
       case: 'a condition without a field',
       stepFilter: EMPTY_STEP_FILTER,
+      userFriendlyMessage:
+        'A condition of the trigger filter has no field. Select a field or remove the condition.',
     },
     {
       case: 'a condition on a field the object does not have',
       stepFilter: MISSING_FIELD_IS_EMPTY_STEP_FILTER,
+      userFriendlyMessage:
+        'The trigger filter uses the field \\"fieldThatDoesNotExist\\", which does not exist or is deactivated. Select another field or remove the condition.',
     },
-  ])('a trigger filter with $case', ({ stepFilter }) => {
-    const unpublishableTrigger = buildTrigger({
-      type: 'DATABASE_EVENT',
-      settings: {
-        eventName: 'company.created',
-        filter: buildFilter(stepFilter),
-      },
-    });
+  ])('a trigger filter with $case', ({ stepFilter, userFriendlyMessage }) => {
+    it('is refused at activation and leaves the version a draft without a row', async () => {
+      const { coreWorkflowId, coreWorkflowVersionId } =
+        await createWorkflowWithTrigger(
+          buildTrigger({
+            type: 'DATABASE_EVENT',
+            settings: {
+              eventName: 'company.created',
+              filter: buildFilter(stepFilter),
+            },
+          }),
+        );
 
-    const findVersionStatus = async (coreWorkflowVersionId: string) => {
+      await expect(
+        activateCoreWorkflowVersion({ coreWorkflowVersionId }),
+      ).rejects.toThrow(userFriendlyMessage);
+
       const [{ status }] = await globalThis.testDataSource.query(
         `SELECT status FROM core."workflowVersion" WHERE id = $1`,
         [coreWorkflowVersionId],
       );
 
-      return status;
-    };
-
-    it('is activated without a row', async () => {
-      const { coreWorkflowId, coreWorkflowVersionId } =
-        await createWorkflowWithTrigger(unpublishableTrigger);
-
-      await activateCoreWorkflowVersion({ coreWorkflowVersionId });
-
-      expect(await findVersionStatus(coreWorkflowVersionId)).toBe('ACTIVE');
-      expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([]);
-    });
-
-    it('removes the row of the workflow once a version holding it is activated', async () => {
-      const { coreWorkflowId, coreWorkflowVersionId } =
-        await createWorkflowWithTrigger(
-          buildTrigger({
-            type: 'DATABASE_EVENT',
-            settings: { eventName: 'company.created' },
-          }),
-        );
-
-      await activateCoreWorkflowVersion({ coreWorkflowVersionId });
-
-      expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toHaveLength(1);
-
-      const draft = await createDraftFromCoreWorkflowVersion({
-        coreWorkflowId,
-        coreWorkflowVersionIdToCopy: coreWorkflowVersionId,
-      });
-
-      await replaceDraftTrigger({
-        coreWorkflowVersionId: draft.id,
-        trigger: unpublishableTrigger,
-      });
-      await activateCoreWorkflowVersion({ coreWorkflowVersionId: draft.id });
-
-      expect(await findVersionStatus(draft.id)).toBe('ACTIVE');
+      expect(status).toBe('DRAFT');
       expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([]);
     });
   });
@@ -727,7 +701,7 @@ describe('trigger rows of a workflow', () => {
     );
   });
 
-  it('syncs an application whose workflow has a trigger that cannot be published, without a row', async () => {
+  it('refuses to sync an application whose workflow has a trigger that cannot be published', async () => {
     const [{ id: appWorkflowId }] = await globalThis.testDataSource.query(
       `SELECT id FROM core."workflow" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
       [APP_WORKFLOW_ID, SEED_APPLE_WORKSPACE_ID],
@@ -738,44 +712,40 @@ describe('trigger rows of a workflow', () => {
         `SELECT "universalIdentifier" FROM core."objectMetadata" WHERE id = $1`,
         [companyObjectMetadataId],
       );
-    const syncWorkflow = (workflow: WorkflowManifest) =>
-      syncApplication({
-        manifest: buildBaseManifest({
-          appId: TEST_APP_ID,
-          roleId: APP_ROLE_ID,
-          overrides: { events: [MESSAGE_ADDED_EVENT], workflows: [workflow] },
-        }),
-        expectToFail: false,
-      });
 
-    expect(rowsBefore).toHaveLength(1);
-
-    await syncWorkflow({
-      ...APP_WORKFLOW,
-      version: {
-        ...APP_WORKFLOW.version,
-        trigger: {
-          type: 'DATABASE_EVENT',
-          settings: {
-            objectUniversalIdentifier: companyUniversalIdentifier,
-            action: 'created',
-            filter: buildFilter(EMPTY_STEP_FILTER),
-          },
-          nextStepIds: [APP_WORKFLOW_STEP_ID],
+    const { errors } = await syncApplication({
+      manifest: buildBaseManifest({
+        appId: TEST_APP_ID,
+        roleId: APP_ROLE_ID,
+        overrides: {
+          events: [MESSAGE_ADDED_EVENT],
+          workflows: [
+            {
+              ...APP_WORKFLOW,
+              version: {
+                ...APP_WORKFLOW.version,
+                trigger: {
+                  type: 'DATABASE_EVENT',
+                  settings: {
+                    objectUniversalIdentifier: companyUniversalIdentifier,
+                    action: 'created',
+                    filter: buildFilter(EMPTY_STEP_FILTER),
+                  },
+                  nextStepIds: [APP_WORKFLOW_STEP_ID],
+                },
+              },
+            },
+          ],
         },
-      },
+      }),
+      expectToFail: true,
     });
 
-    expect(await findTriggerRowsOfWorkflow(appWorkflowId)).toEqual([]);
-
-    await syncWorkflow(APP_WORKFLOW);
-
-    expect(await findTriggerRowsOfWorkflow(appWorkflowId)).toEqual([
-      expect.objectContaining({
-        type: 'CRON',
-        settings: { pattern: '0 7 * * *' },
-      }),
-    ]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0].extensions.userFriendlyMessage).toBe(
+      'A condition of the trigger filter has no field. Select a field or remove the condition.',
+    );
+    expect(await findTriggerRowsOfWorkflow(appWorkflowId)).toEqual(rowsBefore);
   });
 
   it('publishes the trigger of a prefilled workflow, as the backfill does', async () => {

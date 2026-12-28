@@ -257,7 +257,7 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
       expect(await countRuns(coreWorkflowId)).toBe(2);
     });
 
-    it('replaces a row left on a version that is no longer the active one', async () => {
+    it('repairs a row left with the settings of another version, and clears the version an earlier build named in it', async () => {
       const [engineRow] = await findTriggerRowsOfWorkflow(coreWorkflowId);
 
       await globalThis.testDataSource.query(
@@ -321,6 +321,39 @@ describe('workflows dispatched from their trigger rows (e2e)', () => {
         Object.values(flatTriggerMaps.byUniversalIdentifier).filter(
           (flatTrigger) => flatTrigger?.workflowId === orphan.coreWorkflowId,
         ),
+      ).toEqual([]);
+    });
+
+    it('removes at the upgrade the row of a workflow whose active version no longer derives one', async () => {
+      const unconvertible = await createWorkflowOnStatusContainingOpen();
+
+      await globalThis.testDataSource.query(
+        `UPDATE core."workflowVersion"
+         SET triggers = jsonb_set(
+           triggers,
+           '{0,settings,filter,stepFilters,0}',
+           (triggers #> '{0,settings,filter,stepFilters,0}') || $2::jsonb
+         )
+         WHERE id = $1`,
+        [
+          unconvertible.coreWorkflowVersionId,
+          JSON.stringify({
+            type: 'DATE',
+            operand: 'IS',
+            value: '',
+            stepOutputKey: 'tomorrow',
+          }),
+        ],
+      );
+
+      expect(
+        await findTriggerRowsOfWorkflow(unconvertible.coreWorkflowId),
+      ).toHaveLength(1);
+
+      await runReconcileCommand();
+
+      expect(
+        await findTriggerRowsOfWorkflow(unconvertible.coreWorkflowId),
       ).toEqual([]);
     });
 

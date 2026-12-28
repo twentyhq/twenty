@@ -22,6 +22,7 @@ export class ReconcileWorkflowTriggersSlowInstanceCommand implements SlowInstanc
     const {
       deletedTriggerCountByWorkspaceId,
       insertedTriggerCountByWorkspaceId,
+      updatedTriggerCountByWorkspaceId,
       skippedWorkflowVersionCountByReason,
       workspaceIdsOfSkippedWorkflowVersions,
     } = await reconcileWorkflowTriggers(dataSource);
@@ -34,10 +35,11 @@ export class ReconcileWorkflowTriggersSlowInstanceCommand implements SlowInstanc
     const changedWorkspaceIds = new Set([
       ...deletedTriggerCountByWorkspaceId.keys(),
       ...insertedTriggerCountByWorkspaceId.keys(),
+      ...updatedTriggerCountByWorkspaceId.keys(),
     ]);
 
     this.logger.log(
-      `Deleted ${countTriggers(deletedTriggerCountByWorkspaceId)} and inserted ${countTriggers(insertedTriggerCountByWorkspaceId)} workflow trigger(s) in ${changedWorkspaceIds.size} workspace(s)`,
+      `Deleted ${countTriggers(deletedTriggerCountByWorkspaceId)}, inserted ${countTriggers(insertedTriggerCountByWorkspaceId)} and updated ${countTriggers(updatedTriggerCountByWorkspaceId)} workflow trigger(s) in ${changedWorkspaceIds.size} workspace(s)`,
     );
 
     if (workspaceIdsOfSkippedWorkflowVersions.length > 0) {

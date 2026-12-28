@@ -7,12 +7,13 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
 import {
-  DELETE_WORKFLOW_TRIGGERS_OFF_ACTIVE_VERSION_QUERY,
-  FIND_ACTIVE_WORKFLOW_VERSIONS_WITHOUT_TRIGGER_ROW_PAGE_QUERY,
+  DELETE_TRIGGERS_OF_WORKFLOWS_QUERY,
+  DELETE_WORKFLOW_TRIGGERS_WITHOUT_ACTIVE_VERSION_QUERY,
+  FIND_ACTIVE_WORKFLOW_VERSIONS_PAGE_QUERY,
   FIND_EVENTS_BY_WORKSPACE_AND_UNIVERSAL_IDENTIFIER_QUERY,
   FIND_FIELDS_OF_OBJECTS_QUERY,
   FIND_OBJECTS_BY_WORKSPACE_AND_NAME_QUERY,
-  INSERT_WORKFLOW_TRIGGERS_QUERY,
+  UPSERT_WORKFLOW_TRIGGERS_QUERY,
 } from 'src/database/commands/upgrade-version-command/2-77/reconcile-workflow-triggers-query.constant';
 import { buildLegacyTriggerConditionFields } from 'src/database/commands/upgrade-version-command/2-77/utils/build-legacy-trigger-condition-fields.util';
 import {
@@ -30,7 +31,6 @@ const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 type ActiveWorkflowVersionRow = {
   workflowVersionId: string;
   workspaceId: string;
-  workflowVersionUniversalIdentifier: string;
   isOwnedByWorkflowApplication: boolean;
   workflowId: string;
   workflowUniversalIdentifier: string;
@@ -44,21 +44,27 @@ type ObjectRow = { id: string; workspaceId: string; nameSingular: string };
 
 type EventRow = { workspaceId: string; universalIdentifier: string };
 
-type WorkflowTriggerRowToInsert = {
+type DerivedWorkflowTriggerRow = {
   workspaceId: string;
   universalIdentifier: string;
   applicationId: string;
   type: LegacyWorkflowTriggerType;
   settings: TriggerSettings;
   workflowId: string;
-  targetSettings: { workflowVersionUniversalIdentifier: string };
 };
 
 type TriggerCountRow = { workspaceId: string; triggerCount: number };
 
+type WrittenTriggerCountRow = {
+  workspaceId: string;
+  insertedTriggerCount: number;
+  updatedTriggerCount: number;
+};
+
 export type WorkflowTriggerReconciliationResult = {
   deletedTriggerCountByWorkspaceId: Map<string, number>;
   insertedTriggerCountByWorkspaceId: Map<string, number>;
+  updatedTriggerCountByWorkspaceId: Map<string, number>;
   // Active versions whose automated trigger gets no row and no longer fires, by why
   skippedWorkflowVersionCountByReason: Map<string, number>;
   workspaceIdsOfSkippedWorkflowVersions: string[];
@@ -270,28 +276,62 @@ const deriveTriggerSettingsOfWorkflowVersion = ({
   });
 };
 
-const insertWorkflowTriggerRows = async ({
+const addTriggerCount = ({
+  triggerCountByWorkspaceId,
+  workspaceId,
+  triggerCount,
+}: {
+  triggerCountByWorkspaceId: Map<string, number>;
+  workspaceId: string;
+  triggerCount: number;
+}) => {
+  if (triggerCount === 0) {
+    return;
+  }
+
+  triggerCountByWorkspaceId.set(
+    workspaceId,
+    (triggerCountByWorkspaceId.get(workspaceId) ?? 0) + triggerCount,
+  );
+};
+
+const upsertWorkflowTriggerRows = async ({
   queryable,
-  rowsToInsert,
+  derivedRows,
 }: {
   queryable: Queryable;
-  rowsToInsert: WorkflowTriggerRowToInsert[];
-}): Promise<TriggerCountRow[]> => {
-  if (!isNonEmptyArray(rowsToInsert)) {
+  derivedRows: DerivedWorkflowTriggerRow[];
+}): Promise<WrittenTriggerCountRow[]> => {
+  if (!isNonEmptyArray(derivedRows)) {
     return [];
   }
 
-  return queryable.query(INSERT_WORKFLOW_TRIGGERS_QUERY, [
-    JSON.stringify(rowsToInsert),
+  return queryable.query(UPSERT_WORKFLOW_TRIGGERS_QUERY, [
+    JSON.stringify(derivedRows),
   ]);
 };
 
-// Rows off the active version go first, so that the second step writes their workflows a row
+// A row left by a version that is no longer the active one would start the active one on its conditions
+const deleteTriggerRowsOfWorkflows = async ({
+  queryable,
+  workflowIds,
+}: {
+  queryable: Queryable;
+  workflowIds: string[];
+}): Promise<TriggerCountRow[]> => {
+  if (!isNonEmptyArray(workflowIds)) {
+    return [];
+  }
+
+  return queryable.query(DELETE_TRIGGERS_OF_WORKFLOWS_QUERY, [workflowIds]);
+};
+
+// Every active version is derived again: a row does not say which version it was written from
 export const reconcileWorkflowTriggers = async (
   queryable: Queryable,
 ): Promise<WorkflowTriggerReconciliationResult> => {
   const deletedRows: TriggerCountRow[] = await queryable.query(
-    DELETE_WORKFLOW_TRIGGERS_OFF_ACTIVE_VERSION_QUERY,
+    DELETE_WORKFLOW_TRIGGERS_WITHOUT_ACTIVE_VERSION_QUERY,
   );
   const deletedTriggerCountByWorkspaceId = new Map(
     deletedRows.map(({ workspaceId, triggerCount }) => [
@@ -300,18 +340,20 @@ export const reconcileWorkflowTriggers = async (
     ]),
   );
   const insertedTriggerCountByWorkspaceId = new Map<string, number>();
+  const updatedTriggerCountByWorkspaceId = new Map<string, number>();
   const skippedWorkflowVersionCountByReason = new Map<string, number>();
   const workspaceIdsOfSkippedWorkflowVersions = new Set<string>();
   let lastWorkflowVersionId = NIL_UUID;
 
   while (true) {
     const page: ActiveWorkflowVersionRow[] = await queryable.query(
-      FIND_ACTIVE_WORKFLOW_VERSIONS_WITHOUT_TRIGGER_ROW_PAGE_QUERY,
+      FIND_ACTIVE_WORKFLOW_VERSIONS_PAGE_QUERY,
       [lastWorkflowVersionId, WORKFLOW_VERSIONS_PAGE_SIZE],
     );
     const objectByKey = await findObjectsOfPage({ queryable, page });
     const eventKeys = await findEventKeysOfPage({ queryable, page });
-    const rowsToInsert: WorkflowTriggerRowToInsert[] = [];
+    const derivedRows: DerivedWorkflowTriggerRow[] = [];
+    const workflowIdsWithoutDerivedRow: string[] = [];
 
     for (const workflowVersionRow of page) {
       const { workspaceId, type } = workflowVersionRow;
@@ -343,10 +385,11 @@ export const reconcileWorkflowTriggers = async (
         }
 
         workspaceIdsOfSkippedWorkflowVersions.add(workspaceId);
+        workflowIdsWithoutDerivedRow.push(workflowVersionRow.workflowId);
         continue;
       }
 
-      rowsToInsert.push({
+      derivedRows.push({
         workspaceId,
         universalIdentifier: getWorkflowTriggerUniversalIdentifier({
           applicationUniversalIdentifier:
@@ -359,24 +402,42 @@ export const reconcileWorkflowTriggers = async (
         type,
         settings: derivation.settings,
         workflowId: workflowVersionRow.workflowId,
-        targetSettings: {
-          workflowVersionUniversalIdentifier:
-            workflowVersionRow.workflowVersionUniversalIdentifier,
-        },
       });
     }
 
-    const insertedRows = await insertWorkflowTriggerRows({
+    const writtenRows = await upsertWorkflowTriggerRows({
       queryable,
-      rowsToInsert,
+      derivedRows,
     });
 
-    for (const { workspaceId, triggerCount } of insertedRows) {
-      insertedTriggerCountByWorkspaceId.set(
+    for (const {
+      workspaceId,
+      insertedTriggerCount,
+      updatedTriggerCount,
+    } of writtenRows) {
+      addTriggerCount({
+        triggerCountByWorkspaceId: insertedTriggerCountByWorkspaceId,
         workspaceId,
-        (insertedTriggerCountByWorkspaceId.get(workspaceId) ?? 0) +
-          triggerCount,
-      );
+        triggerCount: insertedTriggerCount,
+      });
+      addTriggerCount({
+        triggerCountByWorkspaceId: updatedTriggerCountByWorkspaceId,
+        workspaceId,
+        triggerCount: updatedTriggerCount,
+      });
+    }
+
+    const deletedRowsOfPage = await deleteTriggerRowsOfWorkflows({
+      queryable,
+      workflowIds: workflowIdsWithoutDerivedRow,
+    });
+
+    for (const { workspaceId, triggerCount } of deletedRowsOfPage) {
+      addTriggerCount({
+        triggerCountByWorkspaceId: deletedTriggerCountByWorkspaceId,
+        workspaceId,
+        triggerCount,
+      });
     }
 
     const lastRow = page[page.length - 1];
@@ -385,6 +446,7 @@ export const reconcileWorkflowTriggers = async (
       return {
         deletedTriggerCountByWorkspaceId,
         insertedTriggerCountByWorkspaceId,
+        updatedTriggerCountByWorkspaceId,
         skippedWorkflowVersionCountByReason,
         workspaceIdsOfSkippedWorkflowVersions: [
           ...workspaceIdsOfSkippedWorkflowVersions,

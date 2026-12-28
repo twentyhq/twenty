@@ -49,7 +49,6 @@ const DEFAULT_CRON_RETRY_LIMIT = 10;
 export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTargetServiceContract {
   readonly type = 'LOGIC_FUNCTION';
 
-  // An event never runs another app's code
   readonly canListenToOtherApplications = false;
 
   private readonly logger = new Logger(LogicFunctionTriggerTargetService.name);

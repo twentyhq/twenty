@@ -252,7 +252,7 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
   });
 
   describe('findTriggers', () => {
-    it('should return the trigger rows of the workflows whose active version they were written for', async () => {
+    it('should return the trigger rows of the workflows with an active version', async () => {
       getOrRecompute.mockResolvedValue({
         flatTriggerMaps: {
           byUniversalIdentifier: {
@@ -263,10 +263,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
               settings: { pattern: '* * * * *' },
               isActive: true,
               workflowId: 'workflow-id',
-              targetSettings: {
-                workflowVersionUniversalIdentifier:
-                  'workflow-version-universal-identifier',
-              },
             },
           },
         },
@@ -278,15 +274,17 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
             'workflow-id': 'workflow-universal-identifier',
           },
         },
-        flatWorkflowVersionMaps: {
-          byUniversalIdentifier: {
-            'workflow-version-universal-identifier': {
-              id: 'workflow-id-version-id',
-              coreWorkflowId: 'workflow-id',
-              status: WorkflowVersionStatus.ACTIVE,
-            },
+        coreWorkflowVersionsByCoreWorkflowId: {
+          'workflow-id': {
+            flatWorkflowVersionsInCreationOrder: [
+              {
+                id: 'workflow-id-version-id',
+                coreWorkflowId: 'workflow-id',
+                status: WorkflowVersionStatus.ACTIVE,
+              },
+            ],
+            statuses: [],
           },
-          universalIdentifierById: {},
         },
       });
 
@@ -299,7 +297,7 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
       expect(getOrRecompute).toHaveBeenCalledWith(WORKSPACE_ID, [
         'flatTriggerMaps',
         'flatWorkflowMaps',
-        'flatWorkflowVersionMaps',
+        'coreWorkflowVersionsByCoreWorkflowId',
       ]);
       expect(areTriggerRowsReady).toHaveBeenCalledWith('WORKFLOW');
     });

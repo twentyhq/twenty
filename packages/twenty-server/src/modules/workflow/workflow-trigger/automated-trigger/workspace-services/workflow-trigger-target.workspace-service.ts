@@ -83,17 +83,20 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
       });
     }
 
-    const { flatTriggerMaps, flatWorkflowMaps, flatWorkflowVersionMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatTriggerMaps',
-        'flatWorkflowMaps',
-        'flatWorkflowVersionMaps',
-      ]);
+    const {
+      flatTriggerMaps,
+      flatWorkflowMaps,
+      coreWorkflowVersionsByCoreWorkflowId,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatTriggerMaps',
+      'flatWorkflowMaps',
+      'coreWorkflowVersionsByCoreWorkflowId',
+    ]);
 
     return findDispatchableWorkflowTriggers({
       flatTriggerMaps,
       flatWorkflowMaps,
-      flatWorkflowVersionMaps,
+      coreWorkflowVersionsByCoreWorkflowId,
     });
   };
 

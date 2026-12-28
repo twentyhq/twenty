@@ -30,7 +30,6 @@ type AgentTriggerTargetServiceContract =
 export class AgentTriggerTargetService implements AgentTriggerTargetServiceContract {
   readonly type = 'AGENT';
 
-  // An event never runs another app's agent
   readonly canListenToOtherApplications = false;
 
   private readonly logger = new Logger(AgentTriggerTargetService.name);

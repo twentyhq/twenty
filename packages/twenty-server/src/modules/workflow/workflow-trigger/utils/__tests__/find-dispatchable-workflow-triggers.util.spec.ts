@@ -61,22 +61,8 @@ const buildFlatTrigger = (
   universalSettings: { pattern: '0 9 * * 1' },
   isActive: true,
   workflowId: 'workflow-id',
-  targetSettings: {
-    workflowVersionUniversalIdentifier: 'workflow-version-universal-identifier',
-  },
   ...overrides,
 });
-
-const buildFlatEntityMaps = <
-  TFlatEntity extends FlatWorkflow | FlatWorkflowVersion,
->(
-  flatEntities: TFlatEntity[],
-) =>
-  flatEntities.reduce<FlatEntityMaps<TFlatEntity>>(
-    (flatEntityMaps, flatEntity) =>
-      addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
-    createEmptyFlatEntityMaps(),
-  );
 
 const findTriggers = ({
   flatTrigger = buildFlatTrigger(),
@@ -93,46 +79,66 @@ const findTriggers = ({
         [flatTrigger.universalIdentifier]: flatTrigger,
       },
     },
-    flatWorkflowMaps: buildFlatEntityMaps(workflows),
-    flatWorkflowVersionMaps: buildFlatEntityMaps(workflowVersions),
+    flatWorkflowMaps: workflows.reduce<FlatEntityMaps<FlatWorkflow>>(
+      (flatEntityMaps, flatEntity) =>
+        addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
+      createEmptyFlatEntityMaps(),
+    ),
+    coreWorkflowVersionsByCoreWorkflowId: {
+      'workflow-id': {
+        flatWorkflowVersionsInCreationOrder: workflowVersions,
+        statuses: [],
+      },
+    },
   });
 
 describe('findDispatchableWorkflowTriggers', () => {
-  it('should target the workflow of a row with the version the row was written for', () => {
-    expect(findTriggers()).toEqual([
-      {
-        universalIdentifier: 'trigger-universal-identifier',
-        applicationId: 'application-id',
-        target: {
-          type: 'WORKFLOW',
-          workflowId: 'workflow-id',
-          coreWorkflowVersionId: 'workflow-version-id',
-        },
-        type: 'CRON',
-        settings: { pattern: '0 9 * * 1' },
-      },
-    ]);
+  const DISPATCHABLE_TRIGGER = {
+    universalIdentifier: 'trigger-universal-identifier',
+    applicationId: 'application-id',
+    target: {
+      type: 'WORKFLOW',
+      workflowId: 'workflow-id',
+      coreWorkflowVersionId: 'workflow-version-id',
+    },
+    type: 'CRON',
+    settings: { pattern: '0 9 * * 1' },
+  };
+
+  it('should target the workflow of a row with its active version', () => {
+    expect(findTriggers()).toEqual([DISPATCHABLE_TRIGGER]);
+  });
+
+  it('should pick the active version among the versions of the workflow', () => {
+    expect(
+      findTriggers({
+        workflowVersions: [
+          {
+            ...ACTIVE_VERSION,
+            id: 'archived-version-id',
+            status: WorkflowVersionStatus.ARCHIVED,
+          },
+          ACTIVE_VERSION,
+          {
+            ...ACTIVE_VERSION,
+            id: 'draft-version-id',
+            status: WorkflowVersionStatus.DRAFT,
+          },
+        ],
+      }),
+    ).toEqual([DISPATCHABLE_TRIGGER]);
   });
 
   it.each([
     ['is paused', { flatTrigger: buildFlatTrigger({ isActive: false }) }],
     [
       'targets a logic function',
-      {
-        flatTrigger: buildFlatTrigger({
-          workflowId: null,
-          targetSettings: null,
-        }),
-      },
-    ],
-    [
-      'names no version',
-      { flatTrigger: buildFlatTrigger({ targetSettings: null }) },
+      { flatTrigger: buildFlatTrigger({ workflowId: null }) },
     ],
     ['has lost its workflow', { workflows: [] }],
-    ['has lost its version', { workflowVersions: [] }],
+    ['has a workflow without a version', { workflowVersions: [] }],
     [
-      'names a version that is no longer active',
+      'has a workflow whose version is deactivated',
       {
         workflowVersions: [
           { ...ACTIVE_VERSION, status: WorkflowVersionStatus.DEACTIVATED },
@@ -140,18 +146,10 @@ describe('findDispatchableWorkflowTriggers', () => {
       },
     ],
     [
-      'names a draft',
+      'has a workflow with only a draft',
       {
         workflowVersions: [
           { ...ACTIVE_VERSION, status: WorkflowVersionStatus.DRAFT },
-        ],
-      },
-    ],
-    [
-      'names the version of another workflow',
-      {
-        workflowVersions: [
-          { ...ACTIVE_VERSION, coreWorkflowId: 'other-workflow-id' },
         ],
       },
     ],

@@ -75,7 +75,6 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     },
   ) => Promise<void>;
 
-  // False keeps an application's events from running what another application owns
   canListenToOtherApplications: boolean;
 
   // Throws when the occurrence is refused, so the emitter can report it

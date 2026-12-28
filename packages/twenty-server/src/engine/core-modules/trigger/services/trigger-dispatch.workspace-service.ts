@@ -465,7 +465,10 @@ export class TriggerDispatchWorkspaceService {
     occurrence,
     workspaceId,
   }: {
-    trigger: DispatchableAppEventTrigger;
+    trigger: Pick<
+      DispatchableAppEventTrigger,
+      'settings' | 'universalIdentifier' | 'target'
+    >;
     occurrence: EventOccurrence;
     workspaceId: string;
   }): boolean {
