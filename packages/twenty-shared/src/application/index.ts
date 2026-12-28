@@ -8,6 +8,13 @@
  */
 
 export type { AgentManifest } from './agentManifestType';
+export {
+  agentDatabaseEventTriggerSchema,
+  agentCronTriggerSchema,
+  agentAppEventTriggerSchema,
+  agentTriggerSchema,
+  agentTriggersSchema,
+} from './agentTriggerSchema';
 export type {
   AgentTriggerType,
   AgentTriggerConversationScope,
@@ -479,6 +486,7 @@ export {
 export { isRestorableApplicationSourcePath } from './utils/isRestorableApplicationSourcePath';
 export { isRestorableFrontComponentSourcePath } from './utils/isRestorableFrontComponentSourcePath';
 export { isSourceFileManifestList } from './utils/isSourceFileManifestList';
+export { isValidCronPattern } from './utils/isValidCronPattern';
 export { isValidSettingsMenuItemSlug } from './utils/isValidSettingsMenuItemSlug';
 export { isValidUniversalIdentifier } from './utils/isValidUniversalIdentifier';
 export { nestRowLevelPermissionRuleManifests } from './utils/nestRowLevelPermissionRuleManifests';

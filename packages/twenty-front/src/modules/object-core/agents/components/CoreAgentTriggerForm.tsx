@@ -1,11 +1,13 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
-import { type AgentTrigger } from 'twenty-shared/application';
+import {
+  type AgentTrigger,
+  agentTriggerSchema,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CoreAgentRecordTriggerForm } from '@/object-core/agents/components/CoreAgentRecordTriggerForm';
 import { getWorkflowCronTriggerFromCoreAgentTrigger } from '@/object-core/agents/utils/getWorkflowCronTriggerFromCoreAgentTrigger';
-import { coreAgentTriggerSchema } from '@/object-core/agents/validation-schemas/coreAgentTriggerSchema';
 import { type WorkflowCronTrigger } from '@/workflow/types/Workflow';
 import { WorkflowEditTriggerAppEventForm } from '@/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm';
 import { WorkflowEditTriggerCronForm } from '@/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm';
@@ -41,7 +43,7 @@ export const CoreAgentTriggerForm = ({
 
       const nextTrigger = { ...trigger, settings: { pattern } };
 
-      if (!coreAgentTriggerSchema.safeParse(nextTrigger).success) {
+      if (!agentTriggerSchema.safeParse(nextTrigger).success) {
         return;
       }
 

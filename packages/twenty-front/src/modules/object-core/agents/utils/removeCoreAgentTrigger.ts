@@ -1,4 +1,4 @@
-import { coreAgentTriggerSchema } from '@/object-core/agents/validation-schemas/coreAgentTriggerSchema';
+import { agentTriggerSchema } from 'twenty-shared/application';
 
 export const removeCoreAgentTrigger = ({
   triggers,
@@ -8,7 +8,7 @@ export const removeCoreAgentTrigger = ({
   triggerId: string;
 }): unknown[] =>
   triggers.filter((trigger) => {
-    const parsedTrigger = coreAgentTriggerSchema.safeParse(trigger);
+    const parsedTrigger = agentTriggerSchema.safeParse(trigger);
 
     return !parsedTrigger.success || parsedTrigger.data.id !== triggerId;
   });

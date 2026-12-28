@@ -4,7 +4,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { SidePanelInformationBanner } from '@/side-panel/components/SidePanelInformationBanner/SidePanelInformationBanner';
 
 const StyledBannerContainer = styled.div`
-  margin-bottom: ${themeCssVariables.spacing[2]};
+  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[2]} 0;
 `;
 
 type SidePanelCoreAgentReadOnlyBannerProps = {

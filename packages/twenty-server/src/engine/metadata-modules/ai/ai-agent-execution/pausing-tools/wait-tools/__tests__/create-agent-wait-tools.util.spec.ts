@@ -90,6 +90,22 @@ describe('createAgentWaitTools', () => {
       expect(delegation.startRun).toHaveBeenCalledTimes(1);
     });
 
+    it('names the conversation to continue when given a key', async () => {
+      const delegation = buildDelegation();
+
+      await createAgentWaitTools({ delegation }).run_agent?.execute({
+        agentId: 'agent-id',
+        input: 'Two more',
+        thread: { key: 'leads' },
+      });
+
+      expect(delegation.startRun).toHaveBeenCalledWith({
+        agentId: 'agent-id',
+        input: 'Two more',
+        thread: { key: 'leads' },
+      });
+    });
+
     it('refuses an agent the run was not offered, without starting anything', async () => {
       const delegation = buildDelegation();
 
