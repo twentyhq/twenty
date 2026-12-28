@@ -29,10 +29,12 @@ import {
   type RecordSharePrincipalInput,
   type RecordSharingDTO,
 } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { type RecordSharingArgsWithPrincipals } from 'src/engine/permissions/internal/record-share/types/record-sharing-args-with-principals.type';
 import { type RecordSharingArgs } from 'src/engine/permissions/internal/record-share/types/record-sharing-args.type';
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
 import { type CreatedRecordSharing } from 'src/engine/permissions/record-share/utils/resolve-created-record-sharing-or-throw.util';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
+import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
@@ -45,6 +47,7 @@ export class RecordSharingWriteService {
     private readonly recordSharingChangeService: RecordSharingChangeService,
     private readonly recordSharePrincipalService: RecordSharePrincipalService,
     private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
+    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
   async setShare(
@@ -63,7 +66,7 @@ export class RecordSharingWriteService {
     });
 
     return this.recordSharingChangeService.runChange({
-      args,
+      args: await this.withPrincipals(args),
       write: async ({
         workspaceId,
         transactionScope,
@@ -109,7 +112,7 @@ export class RecordSharingWriteService {
     const principal = resolveRecordSharePrincipalOrThrow(args.principal);
 
     return this.recordSharingChangeService.runChange({
-      args,
+      args: await this.withPrincipals(args),
       write: ({ workspaceId, transactionScope }) =>
         this.deleteManualRecordShare({
           workspaceId,
@@ -253,6 +256,18 @@ export class RecordSharingWriteService {
       fromWorkspaceMemberId: removedWorkspaceMemberId,
       toWorkspaceMemberId: successorWorkspaceMemberId,
     });
+  }
+
+  private async withPrincipals(
+    args: RecordSharingArgs,
+  ): Promise<RecordSharingArgsWithPrincipals> {
+    return {
+      ...args,
+      principals:
+        await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+          { authContext: args.authContext },
+        ),
+    };
   }
 
   private deleteManualRecordShare({

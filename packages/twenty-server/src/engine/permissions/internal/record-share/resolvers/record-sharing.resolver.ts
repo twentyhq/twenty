@@ -9,6 +9,7 @@ import {
   RecordSharePrincipalInput,
   RecordSharingDTO,
 } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordSharingReadService } from 'src/engine/permissions/internal/record-share/services/record-sharing-read.service';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import { RecordTargetInput } from 'src/engine/permissions/internal/record-permissions/dtos/record-target.input';
@@ -25,14 +26,19 @@ export class RecordSharingResolver {
   constructor(
     private readonly recordSharingWriteService: RecordSharingWriteService,
     private readonly recordSharingReadService: RecordSharingReadService,
+    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
   @Query(() => RecordSharingDTO)
   recordSharing(@Args('target') target: RecordTargetInput) {
-    return runSharingRequest((authContext) =>
+    return runSharingRequest(async (authContext) =>
       this.recordSharingReadService.findRecordSharingPanel({
         ...target,
         authContext,
+        principals:
+          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+            { authContext },
+          ),
       }),
     );
   }

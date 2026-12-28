@@ -17,7 +17,6 @@ import {
 import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type PrivateRecordState } from 'src/engine/permissions/internal/private-record/types/private-record-state.type';
-import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 import { getPermissionsPrincipalsShareKeys } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-share-keys.util';
 import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
@@ -32,7 +31,7 @@ import {
 } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
 import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
 import { isPrivateRecordsEnabled } from 'src/engine/permissions/internal/private-record/utils/is-private-records-enabled.util';
-import { type RecordSharingArgs } from 'src/engine/permissions/internal/record-share/types/record-sharing-args.type';
+import { type RecordSharingArgsWithPrincipals } from 'src/engine/permissions/internal/record-share/types/record-sharing-args-with-principals.type';
 import { type RecordShare } from 'src/engine/permissions/internal/record-share/types/record-share.type';
 import { resolveRecordSharePrincipalUserWorkspaceId } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-user-workspace-id.util';
 import { findRecordSharingFlatObjectMetadataOrThrow } from 'src/engine/permissions/internal/record-share/utils/find-record-sharing-flat-object-metadata-or-throw.util';
@@ -52,11 +51,10 @@ export class RecordSharingReadService {
     private readonly recordShareRepository: RecordShareRepository,
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly recordAccessService: RecordAccessService,
-    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
   async findRecordSharingPanel(
-    args: RecordSharingArgs,
+    args: RecordSharingArgsWithPrincipals,
   ): Promise<RecordSharingDTO> {
     const { flatObjectMetadata, featureFlagsMap } =
       await this.findFlatObjectMetadataAndFeatureFlagsMapOrThrow(args);
@@ -78,7 +76,7 @@ export class RecordSharingReadService {
   }
 
   async findRecordSharingAfterChange(
-    args: RecordSharingArgs,
+    args: RecordSharingArgsWithPrincipals,
   ): Promise<RecordSharingDTO> {
     const { flatObjectMetadata, featureFlagsMap } =
       await this.findFlatObjectMetadataAndFeatureFlagsMapOrThrow(args);
@@ -108,7 +106,7 @@ export class RecordSharingReadService {
   }
 
   async findViewerRecordAccess(
-    args: RecordSharingArgs & {
+    args: RecordSharingArgsWithPrincipals & {
       transactionScope: RecordPermissionTransactionScope;
     },
   ): Promise<ViewerRecordAccess> {
@@ -127,7 +125,7 @@ export class RecordSharingReadService {
     featureFlagsMap,
     permissions,
   }: {
-    args: RecordSharingArgs;
+    args: RecordSharingArgsWithPrincipals;
     flatObjectMetadata: FlatObjectMetadata;
     featureFlagsMap: Partial<Record<FeatureFlagKey, boolean>>;
     permissions: RecordPermissionsDTO;
@@ -183,7 +181,7 @@ export class RecordSharingReadService {
     permissions,
     viewerAccessLevel,
   }: {
-    args: Pick<RecordSharingArgs, 'authContext'>;
+    args: Pick<RecordSharingArgsWithPrincipals, 'principals'>;
     flatObjectMetadata: FlatObjectMetadata;
     permissions: Pick<RecordPermissionsDTO, 'canUpdate'>;
     viewerAccessLevel: RecordShareAccessLevel | null;
@@ -192,12 +190,7 @@ export class RecordSharingReadService {
       permissions.canUpdate &&
       viewerAccessLevel === RecordShareAccessLevel.FULL &&
       (await this.recordAccessService.canAllRecordsOrRlsAccessOperation({
-        principals:
-          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-            {
-              authContext: args.authContext,
-            },
-          ),
+        principals: args.principals,
         objectMetadataId: flatObjectMetadata.id,
         operationType: 'update',
       }))
@@ -302,12 +295,13 @@ export class RecordSharingReadService {
 
   private async findRecordShareState({
     authContext,
+    principals,
     objectMetadataId,
     recordId,
     flatObjectMetadata,
     featureFlagsMap,
     transactionScope,
-  }: RecordSharingArgs & {
+  }: RecordSharingArgsWithPrincipals & {
     flatObjectMetadata: FlatObjectMetadata;
     featureFlagsMap: Partial<Record<FeatureFlagKey, boolean>>;
     transactionScope?: RecordPermissionTransactionScope;
@@ -317,10 +311,6 @@ export class RecordSharingReadService {
       workspaceId,
       ['rolesAccess'],
     );
-    const principals =
-      await this.principalPermissionsReadService.resolvePermissionsPrincipals({
-        authContext,
-      });
     const canRoleAccessAllRecords = (roleId: string) =>
       rolesAccess[roleId]?.canUpdateAllSettings ?? false;
     const canAccessAllRecords =
@@ -405,15 +395,12 @@ export class RecordSharingReadService {
     args,
     flatObjectMetadata,
   }: {
-    args: RecordSharingArgs;
+    args: RecordSharingArgsWithPrincipals;
     flatObjectMetadata: Pick<FlatObjectMetadata, 'id'>;
   }): Promise<RecordPermissionsDTO> {
     const permissionsByRecordId =
       await this.recordAccessService.findRecordsPermissions({
-        principals:
-          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-            { authContext: args.authContext },
-          ),
+        principals: args.principals,
         objectMetadataId: flatObjectMetadata.id,
         recordIds: [args.recordId],
         transactionScope: args.transactionScope,
@@ -427,7 +414,10 @@ export class RecordSharingReadService {
   private async findFlatObjectMetadataAndFeatureFlagsMapOrThrow({
     authContext,
     objectMetadataId,
-  }: Pick<RecordSharingArgs, 'authContext' | 'objectMetadataId'>): Promise<{
+  }: Pick<
+    RecordSharingArgsWithPrincipals,
+    'authContext' | 'objectMetadataId'
+  >): Promise<{
     flatObjectMetadata: FlatObjectMetadata;
     featureFlagsMap: Partial<Record<FeatureFlagKey, boolean>>;
   }> {

@@ -12,6 +12,7 @@ import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/internal/re
 import { recordSharingTargetFields } from 'src/engine/permissions/internal/record-share/tools/schemas/record-sharing-tool.schema';
 import { runRecordSharingTool } from 'src/engine/permissions/internal/record-share/tools/utils/run-record-sharing-tool.util';
 import { RecordSharingReadService } from 'src/engine/permissions/internal/record-share/services/record-sharing-read.service';
+import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const getRecordSharingInputSchema = z.strictObject(recordSharingTargetFields);
@@ -34,6 +35,7 @@ export class GetRecordSharingTool extends BaseTool<
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordSharingReadService: RecordSharingReadService,
+    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {
     super();
   }
@@ -59,6 +61,10 @@ export class GetRecordSharingTool extends BaseTool<
           objectMetadataId,
           recordId: input.recordId,
           authContext,
+          principals:
+            await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+              { authContext },
+            ),
         }),
       }),
     });

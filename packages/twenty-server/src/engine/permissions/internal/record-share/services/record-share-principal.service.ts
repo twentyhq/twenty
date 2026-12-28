@@ -10,7 +10,7 @@ import {
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
-import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
+import { buildWorkspaceMemberPermissionsPrincipals } from 'src/engine/permissions/internal/principal/utils/build-workspace-member-permissions-principals.util';
 import {
   RecordShareException,
   RecordShareExceptionCode,
@@ -33,7 +33,6 @@ export class RecordSharePrincipalService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordAccessService: RecordAccessService,
-    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
   async assertShareRecipientsCanReadRecordsOrThrow({
@@ -119,17 +118,12 @@ export class RecordSharePrincipalService {
       const canRecipientReadRecords =
         await this.recordAccessService.canAccessRecords({
           operationType: 'read',
-          principals:
-            await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-              {
-                authContext: {
-                  type: 'user',
-                  workspace: { id: workspaceId },
-                  userWorkspaceId,
-                  workspaceMemberId: principal.principalId,
-                },
-              },
-            ),
+          principals: buildWorkspaceMemberPermissionsPrincipals({
+            workspaceId,
+            userWorkspaceId,
+            workspaceMemberId: principal.principalId,
+            roleIdsByTarget,
+          }),
           objectMetadataId: flatObjectMetadata.id,
           recordIds,
           transactionScope,

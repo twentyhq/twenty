@@ -29,6 +29,7 @@ import {
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
+import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -39,13 +40,20 @@ export class PrivateRecordWriteService {
     private readonly recordSharingChangeService: RecordSharingChangeService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordAccessGroupWriteService: RecordAccessGroupWriteService,
+    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
-  setRecordPrivacy(
+  async setRecordPrivacy(
     args: RecordSharingArgs & { isPrivate: boolean },
   ): Promise<RecordSharingDTO> {
     return this.recordSharingChangeService.runChange({
-      args,
+      args: {
+        ...args,
+        principals:
+          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+            { authContext: args.authContext },
+          ),
+      },
       write: (change) => this.writeRecordPrivacy({ ...change, args }),
       isChangeEnabled: isPrivateRecordsEnabled,
     });

@@ -6,12 +6,11 @@ import { RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
-import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import { RecordSharingReadService } from 'src/engine/permissions/internal/record-share/services/record-sharing-read.service';
 import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { type RecordSharingDTO } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
-import { type RecordSharingArgs } from 'src/engine/permissions/internal/record-share/types/record-sharing-args.type';
+import { type RecordSharingArgsWithPrincipals } from 'src/engine/permissions/internal/record-share/types/record-sharing-args-with-principals.type';
 import { findRecordSharingFlatObjectMetadataOrThrow } from 'src/engine/permissions/internal/record-share/utils/find-record-sharing-flat-object-metadata-or-throw.util';
 import { RecordPermissionQueryService } from 'src/engine/permissions/internal/record-permission-repository/services/record-permission-query.service';
 import { type RecordSharingChange } from 'src/engine/permissions/internal/record-share/types/record-sharing-change.type';
@@ -23,7 +22,6 @@ export class RecordSharingChangeService {
     private readonly recordPermissionQueryService: RecordPermissionQueryService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareRepository: RecordShareRepository,
-    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly recordAccessService: RecordAccessService,
     private readonly recordSharingReadService: RecordSharingReadService,
   ) {}
@@ -33,7 +31,7 @@ export class RecordSharingChangeService {
     write,
     isChangeEnabled,
   }: {
-    args: RecordSharingArgs;
+    args: RecordSharingArgsWithPrincipals;
     write: (change: RecordSharingChange) => Promise<void>;
     isChangeEnabled?: (
       flags: Pick<RecordSharingChange, 'featureFlagsMap'>,
@@ -64,12 +62,7 @@ export class RecordSharingChangeService {
           transactionScope,
         });
 
-        const principals =
-          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-            {
-              authContext: args.authContext,
-            },
-          );
+        const { principals } = args;
         const isWritable = await this.recordAccessService.canAccessRecords({
           operationType: 'update',
           principals,
