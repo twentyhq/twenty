@@ -6,6 +6,7 @@ import { type DataSource } from 'typeorm';
 import {
   FIND_CONDITION_FIELDS_OF_OBJECTS_QUERY,
   FIND_LEGACY_CRON_TRIGGER_SETTINGS_QUERY,
+  FIND_LEGACY_ROUTE_TRIGGERS_QUERY,
   FIND_LEGACY_TRIGGER_CONDITION_TREES_PAGE_QUERY,
   FIND_LEGACY_TRIGGERS_WITH_TEXT_CONDITION_QUERY,
   FIND_LEGACY_TRIGGERS_WITHOUT_ROW_QUERY,
@@ -16,6 +17,7 @@ import {
   type LegacyTriggerConditionFieldRow,
 } from 'src/database/commands/upgrade-version-command/2-77/utils/build-legacy-trigger-condition-fields.util';
 import { compileLegacyTriggerConditionTree } from 'src/database/commands/upgrade-version-command/2-77/utils/compile-legacy-trigger-condition-tree.util';
+import { deriveLegacyLogicFunctionRouteTriggerSettings } from 'src/database/commands/upgrade-version-command/2-77/utils/derive-legacy-route-trigger-settings.util';
 import { isValidLegacyCronTriggerSettings } from 'src/database/commands/upgrade-version-command/2-77/utils/is-valid-legacy-cron-trigger-settings.util';
 
 const CONDITION_TREES_PAGE_SIZE = 500;
@@ -31,7 +33,7 @@ type LegacyTriggerConditionTreeRow = {
   conditionTree: StoredExpressionTree;
 };
 
-type LegacyTriggerWithTextConditionRow = {
+type LegacyTriggerRow = {
   workspaceId: string;
   applicationId: string;
   logicFunctionId: string | null;
@@ -40,9 +42,12 @@ type LegacyTriggerWithTextConditionRow = {
   type: string;
   isActive: boolean;
   targetSettings: Record<string, unknown> | null;
+  settings: Record<string, unknown>;
+};
+
+type LegacyTriggerWithTextConditionRow = LegacyTriggerRow & {
   objectMetadataId: string;
   textCondition: string;
-  settings: Record<string, unknown>;
 };
 
 type TriggerChange = 'inserted' | 'updated' | 'deleted';
@@ -133,10 +138,7 @@ const findConditionFieldRowsByObjectMetadataId = async ({
 const compileTextConditions = async (
   queryable: Queryable,
 ): Promise<{
-  compiledTriggers: Omit<
-    LegacyTriggerWithTextConditionRow,
-    'objectMetadataId' | 'textCondition'
-  >[];
+  compiledTriggers: LegacyTriggerRow[];
 }> => {
   const legacyTriggers: LegacyTriggerWithTextConditionRow[] =
     await queryable.query(FIND_LEGACY_TRIGGERS_WITH_TEXT_CONDITION_QUERY);
@@ -200,6 +202,22 @@ const compileTextConditions = async (
   return { compiledTriggers };
 };
 
+const deriveRouteTriggers = async (
+  queryable: Queryable,
+): Promise<LegacyTriggerRow[]> => {
+  const legacyRouteTriggers: LegacyTriggerRow[] = await queryable.query(
+    FIND_LEGACY_ROUTE_TRIGGERS_QUERY,
+  );
+
+  return legacyRouteTriggers.flatMap((legacyRouteTrigger) => {
+    const settings = deriveLegacyLogicFunctionRouteTriggerSettings(
+      legacyRouteTrigger.settings,
+    );
+
+    return isDefined(settings) ? [{ ...legacyRouteTrigger, settings }] : [];
+  });
+};
+
 const MAX_REPORTED_WORKSPACE_IDS = 50;
 
 export const reconcileLogicFunctionAndAgentTriggers = async (
@@ -209,6 +227,7 @@ export const reconcileLogicFunctionAndAgentTriggers = async (
   const unreadableConditionTreeTriggerKeys =
     await findKeysOfTriggersWithUnreadableConditionTree(queryable);
   const { compiledTriggers } = await compileTextConditions(queryable);
+  const routeTriggers = await deriveRouteTriggers(queryable);
 
   const changes: {
     workspaceId: string;
@@ -219,7 +238,7 @@ export const reconcileLogicFunctionAndAgentTriggers = async (
     [
       invalidCronSettingsKeys,
       unreadableConditionTreeTriggerKeys,
-      JSON.stringify(compiledTriggers),
+      JSON.stringify([...compiledTriggers, ...routeTriggers]),
     ],
   );
   const changedTriggerCounts = { inserted: 0, updated: 0, deleted: 0 };
