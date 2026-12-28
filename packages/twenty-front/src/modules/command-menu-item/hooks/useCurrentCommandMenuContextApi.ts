@@ -16,7 +16,6 @@ import { contextStoreNumberOfSelectedRecordsComponentState } from '@/context-sto
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { getImageIdentifierFieldMetadataItem } from '@/object-metadata/utils/getImageIdentifierFieldMetadataItem';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/record-filter/states/hasAnySoftDeleteFilterOnView';
@@ -245,13 +244,7 @@ export const useCurrentCommandMenuContextApi = (
     targetObjectWritePermissions,
     canImpersonate,
     canAccessFullAdminPanel,
-    objectMetadataItem: isDefined(objectMetadataItem)
-      ? {
-          ...objectMetadataItem,
-          imageIdentifierFieldMetadataItem:
-            getImageIdentifierFieldMetadataItem(objectMetadataItem),
-        }
-      : {},
+    objectMetadataItem: objectMetadataItem ?? {},
     objectMetadataLabel,
     nativePageKey: contextStoreCurrentNativePageKey,
     coreObjectName:
