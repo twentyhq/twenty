@@ -33906,10 +33906,10 @@ msgstr "한쪽 이상이 true이면 true입니다."
 msgid "True when both sides are true."
 msgstr "양쪽 모두 true이면 true입니다."
 
-#. js-lingui-id: NYXoie
+#. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
-msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period."
-msgstr "날짜가 UTC에서 오늘을 기준으로 계산한 기간, 즉 PAST, NEXT 또는 THIS, 수량, 그리고 DAY, WEEK 또는 MONTH 같은 단위에 해당하면 참입니다. PAST와 NEXT는 현재 기간을 제외합니다."
+msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
+msgstr ""
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts

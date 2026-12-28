@@ -33908,10 +33908,10 @@ msgstr "Αληθές όταν τουλάχιστον μία πλευρά είν�
 msgid "True when both sides are true."
 msgstr "Αληθές όταν και οι δύο πλευρές είναι αληθείς."
 
-#. js-lingui-id: NYXoie
+#. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
-msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period."
-msgstr "Αληθές όταν η ημερομηνία εμπίπτει σε περίοδο που υπολογίζεται από σήμερα, σε UTC: PAST, NEXT ή THIS, ένα πλήθος και μια μονάδα όπως DAY, WEEK ή MONTH. Τα PAST και NEXT δεν περιλαμβάνουν την τρέχουσα περίοδο."
+msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
+msgstr ""
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts

@@ -33906,10 +33906,10 @@ msgstr "אמת כאשר לפחות צד אחד הוא אמת."
 msgid "True when both sides are true."
 msgstr "אמת כאשר שני הצדדים הם אמת."
 
-#. js-lingui-id: NYXoie
+#. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
-msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period."
-msgstr "אמת כאשר התאריך חל בתקופה הנספרת מהיום, לפי UTC: PAST, NEXT או THIS, כמות ויחידה כגון DAY, WEEK או MONTH. PAST ו-NEXT אינם כוללים את התקופה הנוכחית."
+msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
+msgstr ""
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
