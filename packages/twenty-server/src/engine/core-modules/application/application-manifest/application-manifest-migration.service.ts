@@ -137,7 +137,6 @@ export class ApplicationManifestMigrationService {
       this.computeManifestFlatEntityMapsService.compute({
         manifest: preInstallOnlyManifest,
         ownerFlatApplication,
-        fromAllFlatEntityMaps,
         existingAllFlatEntityMaps,
         now,
       });
@@ -226,7 +225,6 @@ export class ApplicationManifestMigrationService {
       this.computeManifestFlatEntityMapsService.compute({
         manifest,
         ownerFlatApplication,
-        fromAllFlatEntityMaps,
         existingAllFlatEntityMaps,
         now,
       });

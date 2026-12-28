@@ -13,12 +13,10 @@ import {
 
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
-import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { AccessGroupReadService } from 'src/engine/permissions/internal/access-group/services/access-group-read.service';
 import { resolveRecordsAccessSQLConditionStrategy } from 'src/engine/permissions/internal/access-group/utils/resolve-records-access-sql-condition-strategy.util';
-import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { omitPermissionsUnableToReadField } from 'src/engine/permissions/internal/related-record-path/utils/omit-permissions-unable-to-read-field.util';
 import { recomputePermissionsPrincipalsRecordsPermissionsOnObject } from 'src/engine/permissions/internal/role/utils/recompute-permissions-principals-records-permissions-on-object.util';
@@ -72,7 +70,7 @@ export type RecordOperationQuestion = {
   operationType: ObjectRecordsOperationType;
 };
 
-type RecordsQuestion = ObjectQuestion & {
+export type RecordsQuestion = ObjectQuestion & {
   recordIds: string[];
   transactionScope?: RecordPermissionTransactionScope;
 };
@@ -91,25 +89,19 @@ export class RecordAccessService {
     private readonly permissionsMetadataMapsService: PermissionsMetadataMapsService,
     private readonly recordRuleReadRepository: RecordRuleReadRepository,
     private readonly recordShareRepository: RecordShareRepository,
-    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly accessGroupReadService: AccessGroupReadService,
     private readonly metricsService: MetricsService,
   ) {}
 
-  async findRecordsActions({
-    authContext,
-    objectNameSingular,
+  async findRecordsPermissions({
+    principals,
+    objectMetadataId,
     recordIds,
     transactionScope,
-  }: {
-    authContext: PermissionsAuthContext;
-    objectNameSingular: string;
-    recordIds: string[];
-    transactionScope?: RecordPermissionTransactionScope;
-  }): Promise<Map<string, RecordPermissionsDTO>> {
-    const allowedRecordIds = await this.findGrantedRecordIdsByOperationType({
-      authContext,
-      objectNameSingular,
+  }: RecordsQuestion): Promise<Map<string, RecordPermissionsDTO>> {
+    const grantedRecordIds = await this.findGrantedRecordIdsByOperationType({
+      principals,
+      objectMetadataId,
       recordIds,
       operationTypes: ['read', 'update', 'destroy', 'softDelete'],
       transactionScope,
@@ -120,7 +112,8 @@ export class RecordAccessService {
     }: {
       recordId: string;
       operationType: ObjectRecordsOperationType;
-    }) => allowedRecordIds.get(operationType)?.has(recordId) ?? false;
+    }) =>
+      grantedRecordIds.get(operationType)?.has(recordId.toLowerCase()) ?? false;
     const isAllowed = ({
       recordId,
       operationType,
@@ -242,22 +235,6 @@ export class RecordAccessService {
         grantedRecordIds.has(recordId.toLowerCase()),
       )
     );
-  }
-
-  async filterGrantedRecordIds(
-    request: RecordsOperationQuestion,
-  ): Promise<Set<string>> {
-    const readRequest = await this.findObjectAccessRequest({
-      principals: request.principals,
-      objectMetadataId: request.objectMetadataId,
-      operationType: 'read',
-    });
-
-    if (!isDefined(readRequest)) {
-      return new Set();
-    }
-
-    return this.findAccessibleRecordIds(request);
   }
 
   async buildReadRecordsAccessSQLCondition({
@@ -424,122 +401,63 @@ export class RecordAccessService {
   }
 
   async findAccessibleRecordIds({
+    operationType,
+    ...question
+  }: RecordsOperationQuestion): Promise<Set<string>> {
+    const grantedRecordIds = await this.findGrantedRecordIdsByOperationType({
+      ...question,
+      operationTypes: [operationType],
+    });
+
+    return grantedRecordIds.get(operationType) ?? new Set();
+  }
+
+  async findGrantedRecordIdsByOperationType({
     principals,
     objectMetadataId,
-    operationType,
     recordIds,
+    operationTypes,
     transactionScope,
-  }: RecordsOperationQuestion): Promise<Set<string>> {
+  }: RecordsQuestion & {
+    operationTypes: ObjectRecordsOperationType[];
+  }): Promise<Map<ObjectRecordsOperationType, Set<string>>> {
     const uniqueRecordIds = [
       ...new Set(recordIds.map((recordId) => recordId.toLowerCase())),
     ];
+    const [firstOperationType] = operationTypes;
 
-    if (uniqueRecordIds.length === 0 || !isDefined(principals)) {
-      return new Set();
+    if (uniqueRecordIds.length === 0 || !isDefined(firstOperationType)) {
+      return new Map();
     }
 
     const request = await this.findObjectAccessRequest({
       principals,
       objectMetadataId,
-      operationType,
+      operationType: firstOperationType,
     });
 
     if (!isDefined(request)) {
-      return new Set();
-    }
-
-    const sqlCondition = this.buildSelectableRecordsSQLCondition({
-      principals: request.principals,
-      metadataMaps: request.metadataMaps,
-      computedRecordPermissions: request.computedRecordPermissions,
-      flatObjectMetadata: request.flatObjectMetadata,
-      operationType: request.operationType,
-    });
-
-    if (sqlCondition === false) {
-      return new Set();
-    }
-
-    return this.recordRuleReadRepository.findRecordIdsMatchingSQLCondition({
-      workspaceId: principals.workspaceId,
-      flatObjectMetadata: request.flatObjectMetadata,
-      recordIds: uniqueRecordIds,
-      sqlCondition,
-      transactionScope,
-    });
-  }
-
-  private async findGrantedRecordIdsByOperationType({
-    authContext,
-    objectNameSingular,
-    recordIds,
-    operationTypes,
-    transactionScope,
-  }: {
-    authContext: PermissionsAuthContext;
-    objectNameSingular: string;
-    recordIds: string[];
-    operationTypes: ObjectRecordsOperationType[];
-    transactionScope?: RecordPermissionTransactionScope;
-  }): Promise<Map<ObjectRecordsOperationType, Set<string>>> {
-    const workspaceId = authContext.workspace.id;
-    const isSystem = authContext.type === 'system';
-    const principals = isSystem
-      ? undefined
-      : await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-          {
-            authContext,
-          },
-        );
-
-    if (recordIds.length === 0 || (!isSystem && !isDefined(principals))) {
       return new Map();
     }
 
-    const metadataMaps = isDefined(principals)
-      ? await this.permissionsMetadataMapsService.loadForPrincipals({
-          principals,
-        })
-      : await this.permissionsMetadataMapsService.load({ workspaceId });
-    const computedRecordPermissions = isDefined(principals)
-      ? await this.permissionsMetadataMapsService.loadRecordsPermissionsForPrincipals(
-          { principals },
-        )
-      : undefined;
-    const flatObjectMetadata = Object.values(
-      metadataMaps.flatObjectMetadataMaps.byUniversalIdentifier,
-    )
-      .filter(isDefined)
-      .find(({ nameSingular }) => nameSingular === objectNameSingular);
-
-    if (!isDefined(flatObjectMetadata)) {
-      return new Map();
-    }
-
-    const sqlConditions = operationTypes.map((operationType) =>
-      isDefined(principals) && isDefined(computedRecordPermissions)
-        ? this.buildSelectableRecordsSQLCondition({
-            principals,
-            metadataMaps,
-            computedRecordPermissions,
-            flatObjectMetadata,
-            operationType,
-          })
-        : true,
-    );
-    const recordIdsBySQLCondition =
+    const grantedRecordIds =
       await this.recordRuleReadRepository.findRecordIdsMatchingSQLConditions({
-        workspaceId,
-        flatObjectMetadata,
-        recordIds,
-        sqlConditions,
+        workspaceId: request.principals.workspaceId,
+        flatObjectMetadata: request.flatObjectMetadata,
+        recordIds: uniqueRecordIds,
+        sqlConditions: operationTypes.map((operationType) =>
+          this.buildSelectableRecordsSQLCondition({
+            ...request,
+            operationType,
+          }),
+        ),
         transactionScope,
       });
 
     return new Map(
       operationTypes.map((operationType, index) => [
         operationType,
-        recordIdsBySQLCondition[index],
+        grantedRecordIds[index],
       ]),
     );
   }

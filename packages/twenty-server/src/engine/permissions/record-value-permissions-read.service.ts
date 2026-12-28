@@ -170,7 +170,7 @@ export class RecordValuePermissionsReadService {
       timelineActivities,
       flatObjectMetadataMaps,
       filterReadableRecordIds: ({ objectMetadataId, recordIds }) =>
-        this.recordAccessService.filterGrantedRecordIds({
+        this.recordAccessService.findAccessibleRecordIds({
           principals: permissionsPrincipals,
           objectMetadataId,
           operationType: 'read',

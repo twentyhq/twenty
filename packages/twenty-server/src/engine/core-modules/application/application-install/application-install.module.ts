@@ -19,6 +19,7 @@ import { ApplicationLifecycleJobService } from 'src/engine/core-modules/applicat
 import { ApplicationUninstallRunnerService } from 'src/engine/core-modules/application/application-install/services/application-uninstall-runner.service';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { EventLogEmitterModule } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.module';
+import { LogicFunctionWarmUpModule } from 'src/engine/core-modules/logic-function/logic-function-warm-up/logic-function-warm-up.module';
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -48,6 +49,7 @@ import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
     MarketplaceModule,
     CacheLockModule,
     EventLogEmitterModule,
+    LogicFunctionWarmUpModule,
     MetricsModule,
     PermissionsModule,
     WorkspaceCacheModule,

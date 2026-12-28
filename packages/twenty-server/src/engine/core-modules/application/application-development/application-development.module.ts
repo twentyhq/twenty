@@ -16,6 +16,7 @@ import { ApplicationFileUploadService } from 'src/engine/core-modules/applicatio
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FileUploadModule } from 'src/engine/core-modules/file/file-upload/file-upload.module';
+import { LogicFunctionWarmUpModule } from 'src/engine/core-modules/logic-function/logic-function-warm-up/logic-function-warm-up.module';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { WorkspaceGraphqlSchemaSDLModule } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/workspace-graphql-schema-sdl.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -35,6 +36,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata
     ApplicationRegistrationModule,
     CacheLockModule,
     FileUploadModule,
+    LogicFunctionWarmUpModule,
     PermissionsModule,
     ThrottlerModule,
     TypeOrmModule.forFeature([FileEntity]),
