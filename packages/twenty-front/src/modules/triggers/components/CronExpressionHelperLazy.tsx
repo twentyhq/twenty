@@ -1,4 +1,4 @@
-import type { WorkflowCronTrigger } from '@/workflow/types/Workflow';
+import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 import { Suspense, lazy } from 'react';
 
 const CronExpressionHelperComponent = lazy(() =>
@@ -8,14 +8,14 @@ const CronExpressionHelperComponent = lazy(() =>
 );
 
 type CronExpressionHelperLazyProps = {
-  trigger: WorkflowCronTrigger;
+  triggerSchedule: TriggerSchedule;
   isVisible?: boolean;
   isScheduleVisible?: boolean;
   isUpcomingExecutionVisible?: boolean;
 };
 
 export const CronExpressionHelperLazy = ({
-  trigger,
+  triggerSchedule,
   isVisible = true,
   isScheduleVisible = true,
   isUpcomingExecutionVisible = true,
@@ -27,7 +27,7 @@ export const CronExpressionHelperLazy = ({
   return (
     <Suspense fallback={null}>
       <CronExpressionHelperComponent
-        trigger={trigger}
+        triggerSchedule={triggerSchedule}
         isVisible={isVisible}
         isScheduleVisible={isScheduleVisible}
         isUpcomingExecutionVisible={isUpcomingExecutionVisible}

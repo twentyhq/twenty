@@ -5,7 +5,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { FindManyEventMetadataDocument } from '~/generated-metadata/graphql';
 
-export const useAppEventsForWorkflowTrigger = () => {
+export const useAppEvents = () => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const { data, loading } = useQuery(FindManyEventMetadataDocument, {
