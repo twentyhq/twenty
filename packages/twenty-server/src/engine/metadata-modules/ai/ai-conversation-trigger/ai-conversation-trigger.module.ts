@@ -6,6 +6,7 @@ import { RunConversationTriggerJob } from 'src/engine/metadata-modules/ai/ai-con
 import { ConversationTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-runner.service';
 import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-target.service';
 import { ConversationTriggerModule } from 'src/engine/metadata-modules/trigger/conversation-trigger.module';
+import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
@@ -13,6 +14,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     AiChatModule,
     ConversationTriggerModule,
     ThrottlerModule,
+    UserWorkspaceModule,
     WorkspaceCacheModule,
   ],
   providers: [

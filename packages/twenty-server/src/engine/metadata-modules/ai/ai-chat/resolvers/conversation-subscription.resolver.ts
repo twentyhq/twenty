@@ -13,6 +13,7 @@ import { ConversationSubscriptionDTO } from 'src/engine/metadata-modules/ai/ai-c
 import { fromFlatTriggerToConversationSubscriptionDto } from 'src/engine/metadata-modules/ai/ai-chat/utils/from-flat-trigger-to-conversation-subscription-dto.util';
 import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
 import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @UseGuards(
   AccessPolicyGuard({
@@ -36,6 +37,7 @@ import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/
 export class ConversationSubscriptionResolver {
   constructor(
     private readonly conversationTriggerService: ConversationTriggerService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   @Query(() => [ConversationSubscriptionDTO])
@@ -51,7 +53,17 @@ export class ConversationSubscriptionResolver {
         userWorkspaceId,
       });
 
-    return flatTriggers.map(fromFlatTriggerToConversationSubscriptionDto);
+    const { flatObjectMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+      ]);
+
+    return flatTriggers.map((flatTrigger) =>
+      fromFlatTriggerToConversationSubscriptionDto({
+        flatTrigger,
+        flatObjectMetadataMaps,
+      }),
+    );
   }
 
   @Mutation(() => Boolean)

@@ -1,3 +1,4 @@
+import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type EventOccurrence } from 'twenty-shared/application';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 
@@ -37,6 +38,12 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
 
   // Set when runs act as an agent, on top of the application
   getActingAgentId?: (target: TTarget) => string;
+
+  // Set when runs act as a member instead of the application; null once that member lost access
+  findActingMemberAuthContext?: (args: {
+    workspaceId: string;
+    target: TTarget;
+  }) => Promise<UserWorkspaceAuthContext | null>;
 
   // Runs once per batch; the returned function gives the events a trigger is matched against
   prepareRecordEventBatch?: (args: {

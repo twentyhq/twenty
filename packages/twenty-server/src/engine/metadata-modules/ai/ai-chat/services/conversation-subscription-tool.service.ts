@@ -13,15 +13,27 @@ import {
   SUBSCRIBE_TOOL_NAME,
   UNSUBSCRIBE_TOOL_NAME,
 } from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-tool-names.constant';
+import { fromFlatTriggerToConversationSubscriptionDto } from 'src/engine/metadata-modules/ai/ai-chat/utils/from-flat-trigger-to-conversation-subscription-dto.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
 import { type ConversationTriggerSchedule } from 'src/engine/metadata-modules/trigger/types/conversation-trigger-schedule.type';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const MINUTE_IN_MS = 60 * 1000;
 const DAY_IN_MS = 24 * 60 * MINUTE_IN_MS;
 const MAX_DELAY_IN_MINUTES = 365 * 24 * 60;
 const MAX_LIFETIME_IN_DAYS =
   CONVERSATION_TRIGGER_LIMITS.MAX_LIFETIME_MS / DAY_IN_MS;
+
+const expiresInDaysSchema = z
+  .number()
+  .int()
+  .positive()
+  .max(MAX_LIFETIME_IN_DAYS)
+  .optional()
+  .describe(
+    `When it stops on its own. Defaults to ${MAX_LIFETIME_IN_DAYS} days, the longest allowed.`,
+  );
 
 const subscribeInputSchema = z.object({
   instructions: z
@@ -49,15 +61,27 @@ const subscribeInputSchema = z.object({
         .describe(
           'Cron pattern in UTC, at most once an hour. Convert from the time zone of the member.',
         ),
-      expiresInDays: z
-        .number()
-        .int()
-        .positive()
-        .max(MAX_LIFETIME_IN_DAYS)
+      expiresInDays: expiresInDaysSchema,
+    }),
+    z.object({
+      type: z.literal('recordEvent'),
+      objectName: z
+        .string()
+        .describe('Singular name of the object, e.g. "opportunity".'),
+      action: z.enum(['created', 'updated', 'deleted']),
+      updatedFields: z
+        .array(z.string())
         .optional()
         .describe(
-          `When it stops on its own. Defaults to ${MAX_LIFETIME_IN_DAYS} days, the longest allowed.`,
+          'Only for the updated action: fire only when one of these fields changed.',
         ),
+      condition: z
+        .string()
+        .optional()
+        .describe(
+          "Fire only when this is true of the record, in the syntax of validation rules: id == '<record id>' follows one record, stage == 'WON' and previous.stage != 'WON' a change of value.",
+        ),
+      expiresInDays: expiresInDaysSchema,
     }),
   ]),
 });
@@ -66,6 +90,9 @@ const unsubscribeInputSchema = z.object({
   subscriptionId: z.uuid().describe('An id from list_subscriptions.'),
 });
 
+const toExpirationDate = (expiresInDays = MAX_LIFETIME_IN_DAYS) =>
+  new Date(Date.now() + expiresInDays * DAY_IN_MS);
+
 const toSchedule = ({
   schedule,
 }: z.infer<typeof subscribeInputSchema>): ConversationTriggerSchedule => {
@@ -73,10 +100,17 @@ const toSchedule = ({
     return {
       type: 'CRON',
       settings: { pattern: schedule.cronPattern },
-      expiresAt: new Date(
-        Date.now() +
-          (schedule.expiresInDays ?? MAX_LIFETIME_IN_DAYS) * DAY_IN_MS,
-      ),
+      expiresAt: toExpirationDate(schedule.expiresInDays),
+    };
+  }
+
+  if (schedule.type === 'recordEvent') {
+    const { objectName, action, updatedFields, condition } = schedule;
+
+    return {
+      type: 'DATABASE_EVENT',
+      settings: { objectName, action, updatedFields, condition },
+      expiresAt: toExpirationDate(schedule.expiresInDays),
     };
   }
 
@@ -88,24 +122,11 @@ const toSchedule = ({
   return { type: 'ONCE', settings: { at: at.toISOString() }, expiresAt: null };
 };
 
-const describeSubscription = ({
-  id,
-  type,
-  settings,
-  targetSettings,
-  expiresAt,
-}: FlatTrigger) => ({
-  id,
-  type,
-  settings,
-  instructions: targetSettings?.instructions,
-  expiresAt,
-});
-
 @Injectable()
 export class ConversationSubscriptionToolService {
   constructor(
     private readonly conversationTriggerService: ConversationTriggerService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   createTools({
@@ -123,6 +144,20 @@ export class ConversationSubscriptionToolService {
       userWorkspaceId: authContext.userWorkspaceId,
     };
 
+    const describeSubscriptions = async (flatTriggers: FlatTrigger[]) => {
+      const { flatObjectMetadataMaps } =
+        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatObjectMetadataMaps',
+        ]);
+
+      return flatTriggers.map((flatTrigger) =>
+        fromFlatTriggerToConversationSubscriptionDto({
+          flatTrigger,
+          flatObjectMetadataMaps,
+        }),
+      );
+    };
+
     const reportFailure = async (
       toolName: string,
       execute: () => Promise<ToolOutput>,
@@ -137,7 +172,7 @@ export class ConversationSubscriptionToolService {
     return {
       [SUBSCRIBE_TOOL_NAME]: {
         description:
-          'Have this conversation receive a message once, after a delay or at a date, or repeatedly on a schedule. ' +
+          'Have this conversation receive a message once, after a delay or at a date, repeatedly on a schedule, or each time records change. ' +
           'You answer that message as a new turn. This does not pause you.',
         inputSchema: subscribeInputSchema,
         execute: (input: z.infer<typeof subscribeInputSchema>) =>
@@ -154,10 +189,12 @@ export class ConversationSubscriptionToolService {
                 authContext,
               });
 
+            const [result] = await describeSubscriptions([subscription]);
+
             return {
               success: true,
               message: 'Subscribed',
-              result: describeSubscription(subscription),
+              result,
             };
           }),
       },
@@ -175,7 +212,7 @@ export class ConversationSubscriptionToolService {
             return {
               success: true,
               message: `${subscriptions.length} active subscription(s)`,
-              result: subscriptions.map(describeSubscription),
+              result: await describeSubscriptions(subscriptions),
             };
           }),
       },

@@ -19,6 +19,7 @@ const buildFlatTrigger = (
   isActive: true,
   logicFunctionId: null,
   agentId: null,
+  inboxThreadId: null,
   ...overrides,
 });
 
@@ -38,9 +39,10 @@ describe('findTriggerTargetTypesListeningToRecordEvent', () => {
       findTargetTypes([
         buildFlatTrigger({ agentId: 'agent-id', settings: {} }),
         buildFlatTrigger({ logicFunctionId: 'logic-function-id' }),
+        buildFlatTrigger({ inboxThreadId: 'thread-id' }),
         buildFlatTrigger({ logicFunctionId: 'other-logic-function-id' }),
       ]),
-    ).toEqual(['LOGIC_FUNCTION', 'AGENT']);
+    ).toEqual(['LOGIC_FUNCTION', 'AGENT', 'CONVERSATION']);
   });
 
   it.each([

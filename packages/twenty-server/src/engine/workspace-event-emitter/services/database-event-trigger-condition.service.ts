@@ -1,3 +1,4 @@
+import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
@@ -41,18 +42,20 @@ export class DatabaseEventTriggerConditionService {
     workspaceId,
     application,
     agentId,
+    memberAuthContext,
     objectMetadataId,
     fieldIds,
   }: {
     workspaceId: string;
     application: FlatApplication;
     agentId?: string;
+    memberAuthContext?: UserWorkspaceAuthContext;
     objectMetadataId: string;
     fieldIds: string[];
   }): Promise<string | undefined> {
     const principals =
       await this.principalPermissionsReadService.resolvePermissionsPrincipals({
-        authContext: {
+        authContext: memberAuthContext ?? {
           type: 'application',
           workspace: { id: workspaceId },
           application,
@@ -87,6 +90,7 @@ export class DatabaseEventTriggerConditionService {
     conditionTree,
     application,
     agentId,
+    memberAuthContext,
   }: {
     workspaceId: string;
     objectMetadata: FlatObjectMetadata;
@@ -96,6 +100,7 @@ export class DatabaseEventTriggerConditionService {
     conditionTree?: StoredExpressionTree;
     application: FlatApplication;
     agentId?: string;
+    memberAuthContext?: UserWorkspaceAuthContext;
   }) {
     if (
       !isNonEmptyArray(watchedFieldMetadataIds) &&
@@ -130,6 +135,7 @@ export class DatabaseEventTriggerConditionService {
       conditionTree,
       application,
       agentId,
+      memberAuthContext,
     });
   }
 
@@ -148,6 +154,7 @@ export class DatabaseEventTriggerConditionService {
     eventName: string;
     application: FlatApplication;
     agentId?: string;
+    memberAuthContext?: UserWorkspaceAuthContext;
   }) {
     return this.filterEventsMatchingWatchedFieldsAndCondition({
       ...eventsToFilter,
@@ -169,6 +176,7 @@ export class DatabaseEventTriggerConditionService {
     conditionTree,
     application,
     agentId,
+    memberAuthContext,
   }: {
     workspaceId: string;
     objectMetadata: FlatObjectMetadata;
@@ -179,6 +187,7 @@ export class DatabaseEventTriggerConditionService {
     conditionTree?: StoredExpressionTree;
     application: FlatApplication;
     agentId?: string;
+    memberAuthContext?: UserWorkspaceAuthContext;
   }) {
     if (!isDefined(conditionTree) && !isNonEmptyString(condition)) {
       return filterEventsMatchingDatabaseEventTrigger({
@@ -241,6 +250,7 @@ export class DatabaseEventTriggerConditionService {
         workspaceId,
         application,
         agentId,
+        memberAuthContext,
         objectMetadataId: targetObjectMetadata.id,
         fieldIds: targetFields.map(({ id }) => id),
       });
@@ -274,7 +284,8 @@ export class DatabaseEventTriggerConditionService {
                 where: { id: In(recordIds) },
                 select: ['id', ...columnNames],
               }),
-          buildApplicationAuthContext({ workspace, application, agentId }),
+          memberAuthContext ??
+            buildApplicationAuthContext({ workspace, application, agentId }),
         );
 
       return { relatedRecords };

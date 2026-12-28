@@ -1,7 +1,8 @@
+import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isNull } from '@sniptt/guards';
 import { type EventOccurrence } from 'twenty-shared/application';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { isValidCronTriggerSpreadMs } from 'twenty-shared/logic-function';
@@ -380,14 +381,26 @@ export class TriggerDispatchWorkspaceService {
 
     for (const { trigger, application } of triggers) {
       const agentId = targetService.getActingAgentId?.(trigger.target);
-      const actorKey = `${application.id}:${agentId ?? ''}`;
+      const memberAuthContext =
+        await targetService.findActingMemberAuthContext?.({
+          workspaceId,
+          target: trigger.target,
+        });
+
+      if (isNull(memberAuthContext)) {
+        continue;
+      }
+
+      const actorKey = isDefined(memberAuthContext)
+        ? `${memberAuthContext.userWorkspaceId}:${memberAuthContext.application?.id ?? ''}`
+        : `${application.id}:${agentId ?? ''}`;
 
       // Triggers acting as the same application and agent read the same events
       if (!readableEventsByActor.has(actorKey)) {
         readableEventsByActor.set(
           actorKey,
           await this.recordEventPermissionsReadService.filterReadableEvents({
-            authContext: {
+            authContext: memberAuthContext ?? {
               type: 'application',
               workspace: { id: workspaceId },
               application,
@@ -410,6 +423,7 @@ export class TriggerDispatchWorkspaceService {
           eventName,
           application,
           agentId,
+          memberAuthContext,
         });
 
       if (isDefined(conditionErrorMessage)) {
@@ -446,6 +460,7 @@ export class TriggerDispatchWorkspaceService {
     eventName: string;
     application: FlatApplication;
     agentId: string | undefined;
+    memberAuthContext: UserWorkspaceAuthContext | undefined;
   }) {
     // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Legacy settings are matched as 2.76 matched them
     if (isLegacyDatabaseEventTriggerSettings(settings)) {

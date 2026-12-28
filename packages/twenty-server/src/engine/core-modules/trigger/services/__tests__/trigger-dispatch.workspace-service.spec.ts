@@ -25,6 +25,7 @@ import {
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import {
   type AgentTriggerTarget,
+  type ConversationTriggerTarget,
   type LogicFunctionTriggerTarget,
   type TriggerTarget,
   type WorkflowTriggerTarget,
@@ -208,6 +209,13 @@ const buildFilter = ({
   ],
 });
 
+const CONVERSATION_TARGET: ConversationTriggerTarget = {
+  type: 'CONVERSATION',
+  inboxThreadId: 'thread-id',
+  userWorkspaceId: 'user-workspace-id',
+  memberApplicationId: null,
+};
+
 const buildTargetService = (type: TriggerTarget['type']) => ({
   type,
   findTriggers: jest
@@ -217,6 +225,9 @@ const buildTargetService = (type: TriggerTarget['type']) => ({
   getActingAgentId: jest.fn((target: TriggerTarget) =>
     target.type === 'AGENT' ? target.agentId : undefined,
   ),
+  findActingMemberAuthContext: jest
+    .fn<Promise<unknown>, []>()
+    .mockResolvedValue(undefined),
   prepareRecordEventBatch: jest.fn().mockResolvedValue(undefined),
   enqueueRecordEventRuns: jest.fn().mockResolvedValue(undefined),
   resolveCronDeduplicationKey: jest.fn(
@@ -1181,7 +1192,7 @@ describe('TriggerDispatchWorkspaceService', () => {
       ): DispatchableTrigger => ({
         universalIdentifier,
         applicationId: APPLICATION_ID,
-        target: { type: 'CONVERSATION', inboxThreadId: 'thread-id' },
+        target: CONVERSATION_TARGET,
         type: 'ONCE',
         settings: { at: at.toISOString() },
       });
