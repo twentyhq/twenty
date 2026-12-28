@@ -417,6 +417,7 @@ import { BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/da
 import { BackfillWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798393261550-backfill-workflow-triggers';
 import { AddRouteTriggerTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798402285339-add-route-trigger-type';
 import { BackfillRouteTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798402536418-backfill-route-triggers';
+import { AddConversationTargetToTriggerFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468984300-add-conversation-target-to-trigger';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -836,4 +837,5 @@ export const INSTANCE_COMMANDS = [
   BackfillWorkflowTriggersSlowInstanceCommand,
   AddRouteTriggerTypeFastInstanceCommand,
   BackfillRouteTriggersSlowInstanceCommand,
+  AddConversationTargetToTriggerFastInstanceCommand,
 ];

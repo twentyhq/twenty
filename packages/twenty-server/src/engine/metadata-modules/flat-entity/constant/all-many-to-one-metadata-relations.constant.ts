@@ -803,6 +803,7 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: true,
       universalForeignKey: 'workflowUniversalIdentifier',
     },
+    createdBy: null,
   },
   timelineActivityType: {
     workspace: null,
