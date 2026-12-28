@@ -15767,6 +15767,11 @@ msgstr "תלויות הפרודקשן של היישום גדולות מדי כד
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "ההרשאות שהיישום ביקש השתנו. יש לבדוק אותן שוב לפני האישור."
 
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr ""
+
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -16015,10 +16020,10 @@ msgstr "בייצוא חסרים נתונים ולא ניתן היה להשלים
 msgid "The export query cannot use fragments or directives."
 msgstr "שאילתת הייצוא אינה יכולה להשתמש במקטעים או בהנחיות."
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "שאילתת הייצוא חייבת להיות שאילתת findMany יחידה, כגון { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr ""
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16995,11 +17000,6 @@ msgstr "צ'אט זה אינו נמצא בערוץ."
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "יש להשלים תביעה זו בדפדפן שבו מחובר המשתמש שהתחיל אותה. יש להתחיל אותה מחדש."
-
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "קוד זה שייך לגרסת זרימת עבודה שפורסמה. ערוך אותו מטיוטה."
 
 #. js-lingui-id: t/Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts

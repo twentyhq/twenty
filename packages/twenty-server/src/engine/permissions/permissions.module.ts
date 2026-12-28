@@ -5,11 +5,10 @@ import { AccessGroupReadModule } from 'src/engine/permissions/internal/access-gr
 import { AccessGroupComputationModule } from 'src/engine/permissions/internal/access-group/access-group-computation.module';
 import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-cache.module';
 import { ApplicationGrantRoleLookupModule } from 'src/engine/core-modules/application/application-grant-role-lookup/application-grant-role-lookup.module';
-import { PermissionsMetadataMapsService } from 'src/engine/permissions/internal/combine/services/permissions-metadata-maps.service';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
-import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
+import { RecordAccessModule } from 'src/engine/permissions/internal/record-access/record-access.module';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { RecordValuePermissionsReadService } from 'src/engine/permissions/record-value-permissions-read.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
@@ -31,6 +30,7 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     MetricsModule,
     PermissionsMetricsModule,
     WorkspaceCacheModule,
+    RecordAccessModule,
     RecordPermissionRepositoryModule,
   ],
   providers: [
@@ -38,10 +38,8 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     SettingPermissionsService,
     ApplicationAccessService,
     RecordValuePermissionsReadService,
-    PermissionsMetadataMapsService,
     PrincipalPermissionsReadService,
     RecordAccessGroupWriteService,
-    RecordAccessService,
     RecordEventPermissionsReadService,
     RecordFieldPermissionsReadService,
     RecordPermissionsReadService,
@@ -53,7 +51,6 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     ApplicationAccessService,
     PrincipalPermissionsReadService,
     RecordAccessGroupWriteService,
-    RecordAccessService,
     RecordEventPermissionsReadService,
     RecordFieldPermissionsReadService,
     RecordPermissionsReadService,

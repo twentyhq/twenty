@@ -20,6 +20,7 @@ describe('getDateFnsLocale', () => {
   it.each([
     ['fa-IR', 'fa-IR'],
     ['hy-AM', 'hy'],
+    ['id-ID', 'id'],
     ['sr-Latn', 'sr-Latn'],
     ['uz-UZ', 'uz'],
   ])('should load %s from date-fns', async (appLocale, dateFnsCode) => {

@@ -36,7 +36,7 @@ export class SentMessageRecordLinkService {
 
     // The link is written in a system context, so the caller's own access to this record, row-level rules included, gates it
     const permissionsByRecordId =
-      await this.recordPermissionsReadService.findRecordsActions({
+      await this.recordPermissionsReadService.findRecordsPermissions({
         authContext,
         objectNameSingular,
         recordIds: [recordId],

@@ -5,7 +5,7 @@ description: Declarați identitatea aplicației, rolul implicit, variabilele și
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală {#overview}
+## Prezentare generală
 
 Fiecare aplicație trebuie să aibă exact un apel `defineApplication`. Acesta declară:
 
@@ -58,7 +58,7 @@ Notițe:
 * Twenty setează aceste nume pentru fiecare rulare a funcției logice, deci sunt rezervate: `TWENTY_API_URL`, `TWENTY_INTERNAL_API_URL` (numai când operatorul setează `SERVER_INTERNAL_URL`), `TWENTY_APP_ACCESS_TOKEN`, `TWENTY_APP_APPLICATION_ACCESS_TOKEN`, `TWENTY_API_KEY`, `TWENTY_FUNCTIONS_URL`, `TWENTY_SERVER_ROUTES_URL` și `APPLICATION_ID`. Toate celelalte nume care încep cu `TWENTY_` sunt, de asemenea, rezervate, pentru variabilele pe care Twenty le adaugă ulterior. Un manifest care declară un nume rezervat ca variabilă de aplicație sau de server este respins atunci când aplicația este sincronizată sau publicată.
 * Pentru a adăuga propriile intrări în meniul de setări al aplicației (în locul paginii generate **Variables**), declară o componentă front și direcționează un [`defineSettingsMenuItem()`](/ro/developers/extend/apps/layout/front-components#settings-menu-items) către aceasta, într-un fișier separat. Declară oricâte ai nevoie și ordonează-le cu `position`; `scope` plasează un element în setările spațiului de lucru sau în setările proprii ale fiecărui membru. Elementul **Overview** gestionat de sistem (auto-upgrade, URL-ul aplicației, conexiunile) vine întotdeauna întâi, și URL-ul aplicației arată doar atunci când aplicația are funcții HTTP declanșate.
 
-## Capabilități media solicitate {#requested-media-capabilities}
+## Capabilități media solicitate
 
 Setați `requestedCapabilities` când o componentă front-end utilizează `navigator.mediaDevices.getUserMedia()`. Matricea opțională acceptă `'microphone'`, `'camera'` sau ambele. Omiteți-o sau utilizați o matrice goală când aplicația nu are nevoie de captură media.
 
@@ -79,7 +79,7 @@ O aplicație instalată fără acordarea necesară întrerupe captura și afișe
 
 Consultați [Captură media](/ro/developers/extend/apps/layout/front-components#media-capture) pentru comportamentul capturii și indicatorii de înregistrare.
 
-## Acces la conținut media pentru site-uri web încorporate {#embedded-website-media-access}
+## Acces la conținut media pentru site-uri web încorporate
 
 Setați `requestedIframeMediaPermissions` atunci când o componentă frontală sau un widget de dispunere a paginii `IFRAME` încorporează un site web care necesită microfonul sau camera, cum ar fi un instrument de telefonie sau video. Listați până la 20 de site-uri web, fiecare ca origine HTTPS exactă, cu accesul la microfon și cameră setat separat. Originile trebuie să fie unice, să nu conțină nicio cale sau caracter wildcard și să solicite acces la cel puțin unul dintre microfon sau cameră.
 
@@ -102,7 +102,7 @@ Actualizările aplicațiilor publicate păstrează permisiunile existente și nu
 
 Consultați [Site-uri web încorporate cu acces la conținut media](/ro/developers/extend/apps/layout/front-components#embedded-websites-with-media-access) pentru cerințele iframe.
 
-## Gazde ieşire {#outbound-hosts}
+## Gazde ieşire
 
 Setați `allowedOutboundHosts` pentru a lista gazdele care vă sunt funcțiile logice. Odată ce este stabilit, o funcţie poate deschide doar conexiunile, execută interogări DNS şi trimite gazdele de pe listă, plus douăzeci în sine, la care ajunge SDK. Orice altceva nu reuşeşte cu `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP este refuzat complet, iar o conexiune care își aduce propriul `lookup` DNS poate accesa numai adresele din listă.
 
@@ -125,7 +125,7 @@ Verificarea rulează în interiorul procesului funcției Node.js și acoperă `f
 Lista opreşte o dependenţă care trimite date în mod obişnuit. Nu protejează secretele tale de codul scris pentru a le ocoli. Codul în același proces poate începe un fir de lucru, un copil proces sau un supliment nativ pe care verificarea nu îl vede. Douăzeci de persoane în sine sunt întotdeauna accesibile, deci codul care deține cheia API a altcuiva ar putea trimite date într-un alt spațiu de lucru. Nu ține secretele în afara funcțiilor logice care execută codul de care nu ai încredere.
 </Warning>
 
-## Tipuri de variabile {#variable-types}
+## Tipuri de variabile
 
 Atât `applicationVariables`, cât și `serverVariables` acceptă un câmp opțional `type` (și, pentru `SELECT` / `MULTI_SELECT`, o listă `options`). Tipuri acceptate: `TEXT` (implicit), `BOOLEAN`, `NUMBER`, `NUMERIC`, `DATE`, `DATE_TIME`, `SELECT`, `MULTI_SELECT`, `ARRAY`, `RAW_JSON`, `RICH_TEXT`.
 
@@ -178,7 +178,7 @@ const config = JSON.parse(process.env.PROVIDER_CONFIG ?? '{}'); // '{"retries":3
 
 Același lucru se aplică și componentelor de interfață care citesc valori prin `getApplicationVariable('VARIABLE_NAME')` — valoarea returnată este un string; parseaz-o după cum este necesar.
 
-## Variabilele spațiului de lucru și ale utilizatorului {#workspace-and-user-variables}
+## Variabilele spațiului de lucru și ale utilizatorului
 
 Fiecare variabilă a aplicației are un `scope`:
 
@@ -239,7 +239,7 @@ Valorile sunt șiruri, în același format ca `process.env` (consultați [Tipuri
 
 Nu necesită permisiunea Workspace Apps, dar necesită User Apps: în rolul membrului și, atunci când tokenul aplicației tale efectuează apelul, și în rolul implicit al aplicației tale, dacă aceasta declară unul. Dacă aplicația ta salvează variabile ale utilizatorului, adaugă `SystemPermissionFlag.USER_APPS` la `permissionFlagUniversalIdentifiers` din [rolul](/ro/developers/extend/apps/config/roles).
 
-## Rol implicit pentru funcții {#default-function-role}
+## Rol implicit pentru funcții
 
 Rolul declarat cu [`defineApplicationRole()`](/ro/developers/extend/apps/config/roles) controlează la ce pot avea acces funcțiile logice și componentele de interfață ale aplicației:
 
@@ -249,7 +249,45 @@ Rolul declarat cu [`defineApplicationRole()`](/ro/developers/extend/apps/config/
 
 Cand schetezi o aplicatie noua, CLI creaza un fisier de rol starter la `src/default-role.ts`. Consultați [Roluri și permisiuni](/ro/developers/extend/apps/config/roles) pentru referința completă.
 
-## Metadate pentru marketplace {#marketplace-metadata}
+## Aplicațiile instalate ale aplicației Custom din spațiul de lucru
+
+<Warning>
+  `defineInstalledApplication()` este în faza de **alfa** și predispusă la modificări incompatibile: câmpurile sale, fișierele pe care le scrie pull și ce fac `plan` și `apply` cu acestea se pot schimba în orice versiune. Funcționează numai în spații de lucru în care un administrator de server a activat indicatorul de funcționalitate `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED`. Fără aceasta, pull nu scrie niciun fișier, iar serverul respinge o aplicație declarată.
+</Warning>
+
+Aplicația Custom a spațiului de lucru, pe care proiectul `twenty app pull` o creează pentru un spațiu de lucru, poate lista celelalte aplicații instalate în acel spațiu de lucru. Fiecare are propriul fișier:
+
+```ts src/installed-applications/last-contact.installed-application.ts
+import { defineInstalledApplication } from 'twenty-sdk/define';
+
+export default defineInstalledApplication({
+  universalIdentifier: '3d1f6a2e-8b4c-4e7a-9c2d-5f6a7b8c9d0e',
+  name: 'Last contact',
+  version: '1.2.0',
+});
+```
+
+| Câmp                  | Descriere                                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `universalIdentifier` | `universalIdentifier` al aplicației instalate. Obligatoriu                                                                                              |
+| `name`                | Etichetă opțională. Pull o utilizează pentru a denumi fișierul; nu este niciodată comparată cu spațiul de lucru                                         |
+| `versiune`            | Versiune exactă opțională, cum ar fi `1.2.0`. Intervalele precum `^1.2.0` sunt respinse. Omiteți-o pentru a verifica doar dacă aplicația este instalată |
+
+`twenty app pull` scrie aceste fișiere pentru dvs. Omite aplicația standard Twenty și clienții OAuth, precum Twenty CLI sau un client MCP conectat.
+
+`plan`, `apply` și `dev` compară fișierele cu spațiul de lucru și se opresc cu `INSTALLED_APPLICATIONS_MISMATCH` când o aplicație declarată lipsește sau este instalată la o altă versiune. Acestea nu instalează, nu actualizează și nu dezinstalează aplicații. O aplicație instalată care nu are fișier este lăsată neschimbată.
+
+Pentru a rezolva o neconcordanță:
+
+* rulați `twenty app pull` când spațiul de lucru este corect, de exemplu după ce o aplicație s-a actualizat singură;
+* instalați sau actualizați aplicația când fișierele sunt corecte;
+* ștergeți fișierul unei aplicații pe care nu o mai utilizați, dacă pull l-a păstrat.
+
+<Note>
+Numai aplicația Custom a spațiului de lucru poate utiliza `defineInstalledApplication()`. Serverul respinge orice altă aplicație care declară una, atât când se sincronizează, cât și când este instalată.
+</Note>
+
+## Metadate pentru marketplace
 
 Dacă intenționați să [publicați aplicația](/ro/developers/extend/apps/operations/publishing), aceste câmpuri opționale controlează modul în care apare în marketplace:
 

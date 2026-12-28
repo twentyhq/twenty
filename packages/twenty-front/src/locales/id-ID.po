@@ -4223,6 +4223,11 @@ msgstr "URI pengalihan yang diizinkan untuk alur OAuth"
 msgid "Allows"
 msgstr "Mengizinkan"
 
+#. js-lingui-id: MMCGJ4
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
+msgstr ""
+
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -13787,31 +13792,45 @@ msgstr "Setiap objek reguler mengikuti akses semua objek. Objek lanjutan memilik
 
 #. js-lingui-id: SpXUci
 #: src/modules/applications/utils/getStandardApplicationReadme.ts
-msgid "Every Twenty workspace starts with this app. It defines the shape of your CRM: the core objects, how they relate to each other, and the views and record pages your team works in. Marketplace apps, AI agents and your own customizations all build on top of it.\n\n"
-"## ✨ What you get\n\n"
+msgid ""
+"Every Twenty workspace starts with this app. It defines the shape of your CRM: the core objects, how they relate to each other, and the views and record pages your team works in. Marketplace apps, AI agents and your own customizations all build on top of it.\n"
+"\n"
+"## ✨ What you get\n"
+"\n"
 "- **People & Companies**: your contacts and the accounts they belong to\n"
 "- **Opportunities**: your sales pipeline, stage by stage\n"
 "- **Notes & Tasks**: activity and follow-ups attached to any record\n"
 "- **Emails & Calendar events**: synced from your connected accounts and linked to the right records\n"
-"- **Workflows & Dashboards**: automation and reporting on top of your data\n\n"
-"## 📌 Good to know\n\n"
+"- **Workflows & Dashboards**: automation and reporting on top of your data\n"
+"\n"
+"## 📌 Good to know\n"
+"\n"
 "- Installed on every workspace and maintained by Twenty\n"
 "- Cannot be uninstalled: the rest of the workspace is built on it\n"
-"- Your own objects, fields and layouts live in the **Custom** app\n\n"
-"## 💳 Billing\n\n"
+"- Your own objects, fields and layouts live in the **Custom** app\n"
+"\n"
+"## 💳 Billing\n"
+"\n"
 "**Free**: no credits, no metering."
-msgstr "Setiap ruang kerja Twenty dimulai dengan aplikasi ini. Aplikasi ini menentukan bentuk CRM Anda: objek inti, cara objek tersebut saling berhubungan, serta tampilan dan halaman rekaman yang digunakan tim Anda. Aplikasi Marketplace, agen AI, dan penyesuaian Anda sendiri semuanya dibangun di atasnya.\n\n"
-"## ✨ Yang Anda dapatkan\n\n"
+msgstr ""
+"Setiap ruang kerja Twenty dimulai dengan aplikasi ini. Aplikasi ini menentukan bentuk CRM Anda: objek inti, cara objek tersebut saling berhubungan, serta tampilan dan halaman rekaman yang digunakan tim Anda. Aplikasi Marketplace, agen AI, dan penyesuaian Anda sendiri semuanya dibangun di atasnya.\n"
+"\n"
+"## ✨ Yang Anda dapatkan\n"
+"\n"
 "- **Orang & Perusahaan**: kontak Anda dan akun yang terkait dengannya\n"
 "- **Peluang**: pipeline penjualan Anda, tahap demi tahap\n"
 "- **Catatan & Tugas**: aktivitas dan tindak lanjut yang dilampirkan ke rekaman apa pun\n"
 "- **Email & acara Kalender**: disinkronkan dari akun terhubung Anda dan ditautkan ke rekaman yang tepat\n"
-"- **Alur Kerja & Dasbor**: otomatisasi dan pelaporan berdasarkan data Anda\n\n"
-"## 📌 Perlu diketahui\n\n"
+"- **Alur Kerja & Dasbor**: otomatisasi dan pelaporan berdasarkan data Anda\n"
+"\n"
+"## 📌 Perlu diketahui\n"
+"\n"
 "- Diinstal di setiap ruang kerja dan dikelola oleh Twenty\n"
 "- Tidak dapat dihapus: bagian lain dari ruang kerja dibangun di atasnya\n"
-"- Objek, bidang, dan tata letak Anda sendiri berada di aplikasi **Kustom**\n\n"
-"## 💳 Penagihan\n\n"
+"- Objek, bidang, dan tata letak Anda sendiri berada di aplikasi **Kustom**\n"
+"\n"
+"## 💳 Penagihan\n"
+"\n"
 "**Gratis**: tanpa kredit, tanpa pengukuran."
 
 #. js-lingui-id: PsQmAw
@@ -13844,27 +13863,41 @@ msgstr "Semuanya"
 
 #. js-lingui-id: BnV3Mw
 #: src/modules/applications/utils/getCustomApplicationReadme.ts
-msgid "Everything you build directly in this workspace lives here. Every object, field, view or automation you add on top of the Standard app is grouped under Custom, so your schema changes, interface changes and workspace-specific logic stay in one place.\n\n"
-"## ✨ What you get\n\n"
+msgid ""
+"Everything you build directly in this workspace lives here. Every object, field, view or automation you add on top of the Standard app is grouped under Custom, so your schema changes, interface changes and workspace-specific logic stay in one place.\n"
+"\n"
+"## ✨ What you get\n"
+"\n"
 "- **Custom objects and fields**: your own data model, next to the standard objects\n"
 "- **Views, navigation items and record layouts**: the screens that shape how your team works\n"
-"- **Logic functions, front components and agents**: automation and extensions specific to this workspace\n\n"
-"## 📌 Good to know\n\n"
+"- **Logic functions, front components and agents**: automation and extensions specific to this workspace\n"
+"\n"
+"## 📌 Good to know\n"
+"\n"
 "- Created with your workspace and unique to it\n"
 "- Cannot be uninstalled: it holds your workspace's customizations\n"
-"- Customizations you make from the Twenty interface are saved here automatically\n\n"
-"## 💳 Billing\n\n"
+"- Customizations you make from the Twenty interface are saved here automatically\n"
+"\n"
+"## 💳 Billing\n"
+"\n"
 "**Free**: no credits, no metering."
-msgstr "Semua yang Anda bangun langsung di ruang kerja ini berada di sini. Setiap objek, bidang, tampilan, atau otomatisasi yang Anda tambahkan di atas aplikasi Standard dikelompokkan di bawah Kustom, sehingga perubahan skema, perubahan antarmuka, dan logika khusus ruang kerja Anda tetap berada di satu tempat.\n\n"
-"## ✨ Yang Anda dapatkan\n\n"
+msgstr ""
+"Semua yang Anda bangun langsung di ruang kerja ini berada di sini. Setiap objek, bidang, tampilan, atau otomatisasi yang Anda tambahkan di atas aplikasi Standard dikelompokkan di bawah Kustom, sehingga perubahan skema, perubahan antarmuka, dan logika khusus ruang kerja Anda tetap berada di satu tempat.\n"
+"\n"
+"## ✨ Yang Anda dapatkan\n"
+"\n"
 "- **Objek dan bidang kustom**: model data Anda sendiri, di samping objek standar\n"
 "- **Tampilan, item navigasi, dan tata letak rekaman**: layar yang membentuk cara tim Anda bekerja\n"
-"- **Fungsi logika, komponen front, dan agen**: otomatisasi dan ekstensi khusus untuk ruang kerja ini\n\n"
-"## 📌 Perlu diketahui\n\n"
+"- **Fungsi logika, komponen front, dan agen**: otomatisasi dan ekstensi khusus untuk ruang kerja ini\n"
+"\n"
+"## 📌 Perlu diketahui\n"
+"\n"
 "- Dibuat bersama ruang kerja Anda dan unik untuknya\n"
 "- Tidak dapat dihapus: aplikasi ini menyimpan penyesuaian ruang kerja Anda\n"
-"- Penyesuaian yang Anda lakukan dari antarmuka Twenty disimpan di sini secara otomatis\n\n"
-"## 💳 Penagihan\n\n"
+"- Penyesuaian yang Anda lakukan dari antarmuka Twenty disimpan di sini secara otomatis\n"
+"\n"
+"## 💳 Penagihan\n"
+"\n"
 "**Gratis**: tanpa kredit, tanpa pengukuran."
 
 #. js-lingui-id: YkRdXs
@@ -17459,6 +17492,11 @@ msgstr "Manajemen indeks"
 msgid "Indexes"
 msgstr "Indeks"
 
+#. js-lingui-id: BQukYF
+#: src/modules/localization/hooks/useLocaleOptions.ts
+msgid "Indonesian"
+msgstr ""
+
 #. js-lingui-id: hG711D
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminUpgradeStatusListCard.tsx
@@ -17658,6 +17696,11 @@ msgstr "Terinstal"
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "Installed apps"
 msgstr "Aplikasi terinstal"
+
+#. js-lingui-id: eh8UVP
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Installed apps as code"
+msgstr ""
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -32615,9 +32658,11 @@ msgstr "Tindakan ini tidak dapat dibatalkan. Anggota ini akan dihapus dan dibata
 
 #. js-lingui-id: Ox1hE7
 #: src/modules/settings/profile/components/DeleteAccount.tsx
-msgid "This action cannot be undone. This will permanently delete your\n"
+msgid ""
+"This action cannot be undone. This will permanently delete your\n"
 "            entire account."
-msgstr "Tindakan ini tidak dapat dibatalkan. Ini akan menghapus secara permanen\n"
+msgstr ""
+"Tindakan ini tidak dapat dibatalkan. Ini akan menghapus secara permanen\n"
 "            seluruh akun Anda."
 
 #. js-lingui-id: bWmXw/
@@ -33878,10 +33923,10 @@ msgstr "Benar jika setidaknya satu sisi bernilai benar."
 msgid "True when both sides are true."
 msgstr "Benar jika kedua sisi bernilai benar."
 
-#. js-lingui-id: NYXoie
+#. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
-msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period."
-msgstr "Benar jika tanggal berada dalam periode yang dihitung dari hari ini, dalam UTC: PAST, NEXT, atau THIS, jumlah, dan unit seperti DAY, WEEK, atau MONTH. PAST dan NEXT tidak menyertakan periode saat ini."
+msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
+msgstr ""
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
