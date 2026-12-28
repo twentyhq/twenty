@@ -1546,21 +1546,17 @@ describe('a step filter and the condition it converts to', () => {
   });
 
   it('should match the same records for filters combined in groups', async () => {
-    type GroupDefinition = { id: string; parentStepFilterGroupId?: string };
-    const buildOrGroup = ({
+    const buildGroup = ({
       id,
+      logicalOperator,
       parentStepFilterGroupId,
-    }: GroupDefinition) => ({
+    }: {
+      id: string;
+      logicalOperator: StepLogicalOperator;
+      parentStepFilterGroupId?: string;
+    }) => ({
       id,
-      logicalOperator: StepLogicalOperator.OR,
-      ...(isDefined(parentStepFilterGroupId) && { parentStepFilterGroupId }),
-    });
-    const buildAndGroup = ({
-      id,
-      parentStepFilterGroupId,
-    }: GroupDefinition) => ({
-      id,
-      logicalOperator: StepLogicalOperator.AND,
+      logicalOperator,
       ...(isDefined(parentStepFilterGroupId) && { parentStepFilterGroupId }),
     });
     const buildNameFilter = ({
@@ -1613,8 +1609,18 @@ describe('a step filter and the condition it converts to', () => {
       stepFilterGroups: StepFilterGroup[];
     }[] = [
       { stepFilters: [], stepFilterGroups: [] },
-      { stepFilters: [], stepFilterGroups: [buildAndGroup({ id: 'root' })] },
-      { stepFilters: [], stepFilterGroups: [buildOrGroup({ id: 'root' })] },
+      {
+        stepFilters: [],
+        stepFilterGroups: [
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.AND }),
+        ],
+      },
+      {
+        stepFilters: [],
+        stepFilterGroups: [
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.OR }),
+        ],
+      },
       {
         stepFilters: [
           buildNameFilter({ name: 'Acme', stepFilterGroupId: 'gone' }),
@@ -1627,14 +1633,18 @@ describe('a step filter and the condition it converts to', () => {
           buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
           buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'root' }),
         ],
-        stepFilterGroups: [buildAndGroup({ id: 'root' })],
+        stepFilterGroups: [
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.AND }),
+        ],
       },
       {
         stepFilters: [
           buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
           buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'root' }),
         ],
-        stepFilterGroups: [buildOrGroup({ id: 'root' })],
+        stepFilterGroups: [
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.OR }),
+        ],
       },
       {
         stepFilters: [
@@ -1642,8 +1652,8 @@ describe('a step filter and the condition it converts to', () => {
           buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'second' }),
         ],
         stepFilterGroups: [
-          buildOrGroup({ id: 'first' }),
-          buildOrGroup({ id: 'second' }),
+          buildGroup({ id: 'first', logicalOperator: StepLogicalOperator.OR }),
+          buildGroup({ id: 'second', logicalOperator: StepLogicalOperator.OR }),
         ],
       },
       {
@@ -1653,8 +1663,12 @@ describe('a step filter and the condition it converts to', () => {
           buildStageFilter({ stage: 'WON', stepFilterGroupId: 'either' }),
         ],
         stepFilterGroups: [
-          buildAndGroup({ id: 'root' }),
-          buildOrGroup({ id: 'either', parentStepFilterGroupId: 'root' }),
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.AND }),
+          buildGroup({
+            id: 'either',
+            logicalOperator: StepLogicalOperator.OR,
+            parentStepFilterGroupId: 'root',
+          }),
         ],
       },
       {
@@ -1666,9 +1680,17 @@ describe('a step filter and the condition it converts to', () => {
           buildStageFilter({ stage: 'NEW', stepFilterGroupId: 'deep' }),
         ],
         stepFilterGroups: [
-          buildOrGroup({ id: 'root' }),
-          buildAndGroup({ id: 'both', parentStepFilterGroupId: 'root' }),
-          buildOrGroup({ id: 'deep', parentStepFilterGroupId: 'both' }),
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.OR }),
+          buildGroup({
+            id: 'both',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'root',
+          }),
+          buildGroup({
+            id: 'deep',
+            logicalOperator: StepLogicalOperator.OR,
+            parentStepFilterGroupId: 'both',
+          }),
         ],
       },
       {
@@ -1676,9 +1698,17 @@ describe('a step filter and the condition it converts to', () => {
           buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
         ],
         stepFilterGroups: [
-          buildAndGroup({ id: 'root' }),
-          buildOrGroup({ id: 'empty', parentStepFilterGroupId: 'root' }),
-          buildAndGroup({ id: 'emptyToo', parentStepFilterGroupId: 'empty' }),
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.AND }),
+          buildGroup({
+            id: 'empty',
+            logicalOperator: StepLogicalOperator.OR,
+            parentStepFilterGroupId: 'root',
+          }),
+          buildGroup({
+            id: 'emptyToo',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'empty',
+          }),
         ],
       },
       {
@@ -1686,8 +1716,12 @@ describe('a step filter and the condition it converts to', () => {
           buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
         ],
         stepFilterGroups: [
-          buildOrGroup({ id: 'root' }),
-          buildAndGroup({ id: 'empty', parentStepFilterGroupId: 'root' }),
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.OR }),
+          buildGroup({
+            id: 'empty',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'root',
+          }),
         ],
       },
       {
@@ -1696,8 +1730,12 @@ describe('a step filter and the condition it converts to', () => {
           buildEmployeesFilter({ minimum: '100', stepFilterGroupId: 'orphan' }),
         ],
         stepFilterGroups: [
-          buildAndGroup({ id: 'root' }),
-          buildAndGroup({ id: 'orphan', parentStepFilterGroupId: 'gone' }),
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.AND }),
+          buildGroup({
+            id: 'orphan',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'gone',
+          }),
         ],
       },
       {
@@ -1705,7 +1743,11 @@ describe('a step filter and the condition it converts to', () => {
           buildNameFilter({ name: 'Acme', stepFilterGroupId: 'loop' }),
         ],
         stepFilterGroups: [
-          buildAndGroup({ id: 'loop', parentStepFilterGroupId: 'loop' }),
+          buildGroup({
+            id: 'loop',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'loop',
+          }),
         ],
       },
       {
@@ -1713,15 +1755,17 @@ describe('a step filter and the condition it converts to', () => {
           buildNameFilter({ name: 'Acme', stepFilterGroupId: 'root' }),
         ],
         stepFilterGroups: [
-          buildAndGroup({ id: 'root' }),
-          buildAndGroup({ id: 'root' }),
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.AND }),
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.AND }),
         ],
       },
       {
         stepFilters: [
           buildNameFilter({ name: 'Acme', stepFilterGroupId: 'gone' }),
         ],
-        stepFilterGroups: [buildAndGroup({ id: 'root' })],
+        stepFilterGroups: [
+          buildGroup({ id: 'root', logicalOperator: StepLogicalOperator.AND }),
+        ],
       },
     ];
     const records = ['Acme', 'Zed'].flatMap((name) =>
