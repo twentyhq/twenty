@@ -426,6 +426,19 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     workspace: null,
     application: null,
   },
+  trigger: {
+    workspace: null,
+    application: null,
+    logicFunction: {
+      foreignKey: 'logicFunctionId',
+    },
+    agent: {
+      foreignKey: 'agentId',
+    },
+    workflow: {
+      foreignKey: 'workflowId',
+    },
+  },
   timelineActivityType: {
     workspace: null,
     application: null,

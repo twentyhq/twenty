@@ -582,6 +582,21 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "overrides",
     ],
   },
+  "trigger": {
+    "propertiesToCompare": [
+      "type",
+      "universalSettings",
+      "isActive",
+      "logicFunctionUniversalIdentifier",
+      "agentUniversalIdentifier",
+      "workflowUniversalIdentifier",
+      "targetSettings",
+    ],
+    "propertiesToStringify": [
+      "universalSettings",
+      "targetSettings",
+    ],
+  },
   "validationRule": {
     "propertiesToCompare": [
       "errorFieldMetadataUniversalIdentifier",

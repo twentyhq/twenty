@@ -1,3 +1,14 @@
+import { type FlatTriggerMaps } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger-maps.type';
+import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
+import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
+import {
+  type FlatCreateTriggerAction,
+  type FlatDeleteTriggerAction,
+  type FlatUpdateTriggerAction,
+  type UniversalCreateTriggerAction,
+  type UniversalDeleteTriggerAction,
+  type UniversalUpdateTriggerAction,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/trigger/types/workspace-migration-trigger-action.type';
 import { type FlatWorkflowVersionMaps } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version-maps.type';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
 import { type FlatWorkflowMaps } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow-maps.type';
@@ -1110,6 +1121,22 @@ export type AllFlatEntityTypesByMetadataName = {
     flatEntity: FlatEventMetadata;
     universalFlatEntity: UniversalFlatEventMetadata;
     entity: MetadataEntity<'eventMetadata'>;
+  };
+  trigger: {
+    flatEntityMaps: FlatTriggerMaps;
+    universalActions: {
+      create: UniversalCreateTriggerAction;
+      update: UniversalUpdateTriggerAction;
+      delete: UniversalDeleteTriggerAction;
+    };
+    flatActions: {
+      create: FlatCreateTriggerAction;
+      update: FlatUpdateTriggerAction;
+      delete: FlatDeleteTriggerAction;
+    };
+    flatEntity: FlatTrigger;
+    universalFlatEntity: UniversalFlatTrigger;
+    entity: MetadataEntity<'trigger'>;
   };
   searchFieldMetadata: {
     flatEntityMaps: FlatSearchFieldMetadataMaps;

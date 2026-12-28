@@ -30,6 +30,7 @@ export const METADATA_NAMES_WITH_AGGREGATED_CREATE_ACTIONS = [
   'settingsMenuItem',
   'skill',
   'timelineActivityType',
+  'trigger',
   'validationRule',
   'view',
   'viewField',
