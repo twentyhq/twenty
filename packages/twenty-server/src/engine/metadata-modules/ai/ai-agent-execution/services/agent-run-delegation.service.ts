@@ -21,7 +21,7 @@ import { type AgentRunCallerInput } from 'src/engine/metadata-modules/ai/ai-agen
 import { type AgentRunCallerOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-outcome.type';
 import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
-import { type ResolvedConfiguredAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
+import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { type RunAgentJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-job-data.type';
 import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-thread-id.util';
 import { buildDelegatedRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-delegated-run-auth-context.util';
@@ -55,7 +55,7 @@ type AgentDelegationCallerRef = z.infer<typeof agentDelegationCallerRefSchema>;
 type DelegatingRun = {
   threadId: string;
   caller: AgentRunCaller;
-  persona: ResolvedConfiguredAgentRunPersona;
+  persona: ResolvedAgentRunPersona;
   executionContext: AgentRunExecutionContext;
 };
 
@@ -86,6 +86,8 @@ export class AgentRunDelegationService
     // the runner's, passed in as the runner is what builds the delegation
     startRun: (run: RunAgentJobData) => Promise<void>;
   }): Promise<AgentRunDelegation | undefined> {
+    const parentApplication =
+      persona.type === 'assistant' ? undefined : persona.application;
     const parentRunAuthContext = resolveAgentRunAuthContext({
       persona,
       authContext: executionContext.authContext,
@@ -99,7 +101,7 @@ export class AgentRunDelegationService
       this.workspaceCacheService.getOrRecompute(workspaceId, ['flatAgentMaps']),
       this.applicationAccessService.resolveReachableApplications({
         authContext: parentRunAuthContext,
-        callingApplication: persona.application,
+        callingApplication: parentApplication,
         operation: 'trigger',
       }),
     ]);
@@ -164,7 +166,7 @@ export class AgentRunDelegationService
           prompt: {
             messages: [{ role: 'user', content: input }],
             senderWorkspaceMemberId: null,
-            senderApplicationId: persona.application.id,
+            senderApplicationId: parentApplication?.id ?? null,
           },
         });
 

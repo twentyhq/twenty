@@ -8,6 +8,8 @@ import {
   SCRIPTED_MODEL_USAGE,
 } from 'test/integration/ai/utils/mock-scripted-ai-model.util';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
+import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
+import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { answerToolCall } from 'test/integration/graphql/suites/workflow/utils/answer-tool-call.util';
@@ -58,6 +60,19 @@ const ASK_WHICH_PLAN: ScriptedModelResponse = {
   finishReason: { unified: 'tool-calls', raw: undefined },
   usage: SCRIPTED_MODEL_USAGE,
 };
+
+const runResearcher = (agentId: string): ScriptedModelResponse => ({
+  content: [
+    {
+      type: 'tool-call',
+      toolCallId: 'run-1',
+      toolName: 'run_agent',
+      input: JSON.stringify({ agentId, input: 'Find three leads' }),
+    },
+  ],
+  finishReason: { unified: 'tool-calls', raw: undefined },
+  usage: SCRIPTED_MODEL_USAGE,
+});
 
 const sendChatMessage = async ({
   threadId,
@@ -123,7 +138,7 @@ const findWaitCallStatus = async (threadId: string) => {
   const [part] = await global.testDataSource.query(
     `SELECT part."toolOutput"->'result'->>'status' AS status FROM "${schema}"."inboxMessagePart" part
      JOIN "${schema}"."inboxMessage" message ON message.id = part."messageId"
-     WHERE message."threadId" = $1 AND part."toolName" = 'wait_for_duration'`,
+     WHERE message."threadId" = $1 AND part."toolName" IN ('wait_for_duration', 'run_agent')`,
     [threadId],
   );
 
@@ -144,6 +159,7 @@ describe('the assistant waiting in a chat (integration)', () => {
   let wasInboxEnabled: boolean;
   const threadIds: string[] = [];
   const wakeUpIds: string[] = [];
+  let offeredToolNamesByCall: string[][] = [];
 
   const startWaitingChat = async (
     respond: Parameters<typeof mockScriptedAiModel>[0],
@@ -151,7 +167,7 @@ describe('the assistant waiting in a chat (integration)', () => {
     const threadId = randomUUID();
 
     threadIds.push(threadId);
-    mockScriptedAiModel(respond);
+    offeredToolNamesByCall = mockScriptedAiModel(respond);
     jest
       .spyOn(
         getAppProviderByClassName<AiModelRegistryService>(
@@ -362,6 +378,66 @@ describe('the assistant waiting in a chat (integration)', () => {
       },
     ]);
     expect(await findWaitCallStatus(threadId)).toBe('cancelled');
+  });
+
+  describe('handing work to an agent', () => {
+    let researcherAgentId: string;
+
+    beforeAll(async () => {
+      const { data } = await createOneAgent({
+        expectToFail: false,
+        input: {
+          label: 'Lead researcher',
+          description: 'Finds leads',
+          prompt: 'Research leads',
+          modelId: TEST_AI_MODEL_ID,
+        },
+      });
+
+      researcherAgentId = data.createOneAgent.id;
+    });
+
+    afterAll(async () => {
+      await deleteOneAgent({
+        expectToFail: false,
+        input: { id: researcherAgentId },
+      });
+    });
+
+    it('pauses the chat on the agent and continues with its result', async () => {
+      const assistantCalls: LanguageModelV4CallOptions[] = [];
+      const { threadId, suspension } = await startWaitingChat(({ options }) => {
+        const isAssistant = (options.tools ?? []).some(
+          ({ name }) => name === 'run_agent',
+        );
+
+        if (!isAssistant) {
+          return answerWith('Three leads found');
+        }
+
+        assistantCalls.push(options);
+
+        return assistantCalls.length === 1
+          ? runResearcher(researcherAgentId)
+          : answerWith('The researcher found three leads');
+      });
+
+      expect(suspension.conditionType).toBe('RUN');
+      expect(
+        offeredToolNamesByCall[0].filter((name) => name === 'run_agent'),
+      ).toHaveLength(1);
+
+      await expectEventually(async () => {
+        expect(await findAssistantTexts(threadId)).toEqual([
+          'The researcher found three leads',
+        ]);
+      });
+
+      expect(JSON.stringify(readToolResults(assistantCalls[1]))).toContain(
+        'Three leads found',
+      );
+      expect(await findWaitCallStatus(threadId)).toBe('completed');
+    });
   });
 
   it('goes on with the paused turn when its question is answered', async () => {
