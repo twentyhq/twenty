@@ -50,6 +50,7 @@ import { RefillPreCreatedWorkspacesJob } from 'src/engine/workspace-manager/pre-
 import { WorkspaceDeletionApplicationUninstallJob } from 'src/engine/core-modules/workspace/jobs/workspace-deletion-application-uninstall.job';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceModule } from 'src/engine/core-modules/workspace/workspace.module';
+import { TriggerModule } from 'src/engine/core-modules/trigger/trigger.module';
 import { AiAgentTriggerModule } from 'src/engine/metadata-modules/ai/ai-agent-trigger/ai-agent-trigger.module';
 import { AiChatModule } from 'src/engine/metadata-modules/ai/ai-chat/ai-chat.module';
 import { WarmUpLogicFunctionJob } from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-logic-function.job';
@@ -104,6 +105,7 @@ import { WorkflowModule } from 'src/modules/workflow/workflow.module';
     SubscriptionsModule,
     EventLogIngestionModule,
     AiAgentTriggerModule,
+    TriggerModule,
     AiChatModule,
     LogicFunctionModule,
     EnterpriseModule,

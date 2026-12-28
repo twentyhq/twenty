@@ -1,0 +1,445 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+
+import { isNonEmptyString } from '@sniptt/guards';
+import { type EventOccurrence } from 'twenty-shared/application';
+import { type ObjectRecordEvent } from 'twenty-shared/database-events';
+import { isValidCronTriggerSpreadMs } from 'twenty-shared/logic-function';
+import { isDefined } from 'twenty-shared/utils';
+import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
+import { Repository } from 'typeorm';
+
+import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
+import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
+import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
+import {
+  type DispatchableCronTrigger,
+  type DispatchableDatabaseEventTrigger,
+  type DispatchableTrigger,
+} from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
+import {
+  type TriggerRecordEventMatch,
+  type TriggerTargetService,
+  type TriggerWithApplication,
+} from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
+import {
+  type TriggerTarget,
+  type TriggerTargetType,
+} from 'src/engine/core-modules/trigger/types/trigger-target.type';
+import { computeCronTriggerSpreadOffsetMs } from 'src/engine/core-modules/trigger/utils/compute-cron-trigger-spread-offset-ms.util';
+import { isTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-record-event.util';
+import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
+import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { DatabaseEventTriggerConditionService } from 'src/engine/workspace-event-emitter/services/database-event-trigger-condition.service';
+import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
+import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
+import { WorkflowTriggerTargetWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-trigger-target.workspace-service';
+import { isTriggerPayloadMatchingFilter } from 'src/modules/workflow/workflow-trigger/utils/is-trigger-payload-matching-filter.util';
+
+type RunForTargetService = <TTarget extends TriggerTarget>(
+  targetService: TriggerTargetService<TTarget>,
+  triggers: TriggerWithApplication<DispatchableTrigger<TTarget>>[],
+) => Promise<void>;
+
+@Injectable()
+export class TriggerDispatchWorkspaceService {
+  private readonly logger = new Logger(TriggerDispatchWorkspaceService.name);
+
+  constructor(
+    @InjectRepository(WorkspaceEntity)
+    private readonly workspaceRepository: Repository<WorkspaceEntity>,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly recordEventPermissionsReadService: RecordEventPermissionsReadService,
+    private readonly databaseEventTriggerConditionService: DatabaseEventTriggerConditionService,
+    private readonly cronTriggerDeduplicationService: CronTriggerDeduplicationService,
+    private readonly exceptionHandlerService: ExceptionHandlerService,
+    private readonly logicFunctionTriggerTargetService: LogicFunctionTriggerTargetService,
+    private readonly agentTriggerTargetService: AgentTriggerTargetService,
+    private readonly workflowTriggerTargetWorkspaceService: WorkflowTriggerTargetWorkspaceService,
+  ) {}
+
+  async dispatchRecordEventBatch({
+    workspaceEventBatch,
+    targetTypes,
+    dispatchId,
+  }: {
+    workspaceEventBatch: WorkspaceEventBatch<ObjectRecordEvent>;
+    targetTypes?: TriggerTargetType[];
+    dispatchId?: string;
+  }): Promise<void> {
+    const { workspaceId, name: eventName } = workspaceEventBatch;
+
+    await this.runForEachTargetService({
+      workspaceId,
+      targetTypes,
+      run: async (targetService, triggers) => {
+        const listeningTriggers = triggers.flatMap(
+          ({ trigger, application }) =>
+            isTriggerListeningToRecordEvent(trigger, eventName)
+              ? [{ trigger, application }]
+              : [],
+        );
+
+        if (listeningTriggers.length === 0) {
+          return;
+        }
+
+        const matches = await this.findRecordEventMatches({
+          targetService,
+          triggers: listeningTriggers,
+          workspaceEventBatch,
+        });
+
+        if (matches.length === 0) {
+          return;
+        }
+
+        await targetService.enqueueRecordEventRuns({
+          workspaceEventBatch,
+          matches,
+          dispatchId,
+        });
+      },
+    });
+  }
+
+  async dispatchAppEventOccurrence({
+    workspaceId,
+    emittingApplicationId,
+    eventUniversalIdentifier,
+    occurrence,
+    connectedAccountId,
+  }: {
+    workspaceId: string;
+    emittingApplicationId: string;
+    eventUniversalIdentifier: string;
+    occurrence: EventOccurrence;
+    connectedAccountId?: string;
+  }): Promise<void> {
+    await this.runForEachTargetService({
+      workspaceId,
+      run: async (targetService, triggers) => {
+        const listeningTriggers = triggers.flatMap(
+          ({ trigger, application }) =>
+            trigger.type === 'APP_EVENT' &&
+            trigger.settings.eventUniversalIdentifier ===
+              eventUniversalIdentifier &&
+            targetService.isListeningToAppEventEmitter({
+              trigger,
+              emittingApplicationId,
+              connectedAccountId,
+            }) &&
+            this.isPayloadMatchingFilter({
+              trigger,
+              filter: trigger.settings.filter,
+              payload: occurrence,
+              workspaceId,
+            })
+              ? [{ trigger, application }]
+              : [],
+        );
+
+        if (listeningTriggers.length === 0) {
+          return;
+        }
+
+        await targetService.enqueueAppEventRuns({
+          workspaceId,
+          emittingApplicationId,
+          eventUniversalIdentifier,
+          occurrence,
+          triggers: listeningTriggers,
+        });
+      },
+    });
+  }
+
+  async dispatchDueCronTriggersOfActiveWorkspaces({
+    targetTypes,
+  }: {
+    targetTypes?: TriggerTargetType[];
+  } = {}): Promise<void> {
+    const activeWorkspaces = await this.workspaceRepository.find({
+      where: { activationStatus: WorkspaceActivationStatus.ACTIVE },
+      select: ['id'],
+    });
+    const firedAt = new Date();
+
+    for (const { id: workspaceId } of activeWorkspaces) {
+      try {
+        await this.dispatchDueCronTriggers({
+          workspaceId,
+          firedAt,
+          targetTypes,
+        });
+      } catch (error) {
+        this.logger.error(
+          `Error processing workspace ${workspaceId}: ${error}`,
+        );
+        this.exceptionHandlerService.captureExceptions([error], {
+          workspace: { id: workspaceId },
+        });
+      }
+    }
+  }
+
+  async dispatchDueCronTriggers({
+    workspaceId,
+    firedAt,
+    targetTypes,
+  }: {
+    workspaceId: string;
+    firedAt: Date;
+    targetTypes?: TriggerTargetType[];
+  }): Promise<void> {
+    await this.runForEachTargetService({
+      workspaceId,
+      targetTypes,
+      run: async (targetService, triggers) => {
+        for (const { trigger, application } of triggers) {
+          if (trigger.type !== 'CRON') {
+            continue;
+          }
+
+          await this.dispatchCronTriggerIfDue({
+            targetService,
+            trigger,
+            application,
+            workspaceId,
+            now: firedAt,
+          });
+        }
+      },
+    });
+  }
+
+  private async dispatchCronTriggerIfDue<TTarget extends TriggerTarget>({
+    targetService,
+    trigger,
+    application,
+    workspaceId,
+    now,
+  }: TriggerWithApplication<DispatchableCronTrigger<TTarget>> & {
+    targetService: TriggerTargetService<TTarget>;
+    workspaceId: string;
+    now: Date;
+  }): Promise<void> {
+    try {
+      const { pattern, spreadMs } = trigger.settings;
+
+      // The cron parser reads a missing pattern as "every minute"
+      if (!isNonEmptyString(pattern)) {
+        return;
+      }
+
+      const spreadOffsetMs = isValidCronTriggerSpreadMs(spreadMs)
+        ? computeCronTriggerSpreadOffsetMs({
+            workspaceId,
+            triggerUniversalIdentifier: trigger.universalIdentifier,
+            spreadMs,
+          })
+        : 0;
+
+      const shouldDispatch =
+        await this.cronTriggerDeduplicationService.shouldDispatch(
+          await targetService.resolveCronDeduplicationKey({
+            workspaceId,
+            trigger,
+          }),
+          pattern,
+          new Date(now.getTime() - spreadOffsetMs),
+        );
+
+      if (!shouldDispatch) {
+        return;
+      }
+
+      await targetService.enqueueCronRun({
+        trigger,
+        application,
+        workspaceId,
+        firedAt: now,
+      });
+    } catch (error) {
+      // One failing trigger must not cost the workspace's other triggers their tick
+      this.logger.error(
+        `Error dispatching cron trigger ${trigger.universalIdentifier} in workspace ${workspaceId}: ${error}`,
+      );
+      this.exceptionHandlerService.captureExceptions([error], {
+        workspace: { id: workspaceId },
+      });
+    }
+  }
+
+  private async findRecordEventMatches<TTarget extends TriggerTarget>({
+    targetService,
+    triggers,
+    workspaceEventBatch,
+  }: {
+    targetService: TriggerTargetService<TTarget>;
+    triggers: TriggerWithApplication<
+      DispatchableDatabaseEventTrigger<TTarget>
+    >[];
+    workspaceEventBatch: WorkspaceEventBatch<ObjectRecordEvent>;
+  }): Promise<TriggerRecordEventMatch<TTarget>[]> {
+    const {
+      workspaceId,
+      name: eventName,
+      objectMetadata,
+    } = workspaceEventBatch;
+
+    const getPreparedEvents = await targetService.prepareRecordEventBatch?.({
+      workspaceEventBatch,
+      triggers,
+    });
+    const readableEventsByActor = new Map<string, ObjectRecordEvent[]>();
+    const matches: TriggerRecordEventMatch<TTarget>[] = [];
+
+    for (const { trigger, application } of triggers) {
+      const agentId = targetService.getActingAgentId?.(trigger.target);
+      const actorKey = `${application.id}:${agentId ?? ''}`;
+
+      // Triggers acting as the same application and agent read the same events
+      if (!readableEventsByActor.has(actorKey)) {
+        readableEventsByActor.set(
+          actorKey,
+          await this.recordEventPermissionsReadService.filterReadableEvents({
+            authContext: {
+              type: 'application',
+              workspace: { id: workspaceId },
+              application,
+              agentId,
+            },
+            eventBatch: workspaceEventBatch,
+            events:
+              getPreparedEvents?.({ trigger, application }) ??
+              workspaceEventBatch.events,
+          }),
+        );
+      }
+
+      const { updatedFields, condition, conditionTree, filter } =
+        trigger.settings;
+
+      const { events: eventsMatchingCondition, conditionErrorMessage } =
+        await this.databaseEventTriggerConditionService.filterMatchingEvents({
+          workspaceId,
+          objectMetadata,
+          events: readableEventsByActor.get(actorKey) ?? [],
+          eventName,
+          watchedFields: updatedFields,
+          condition,
+          conditionTree,
+          application,
+          agentId,
+        });
+
+      if (isDefined(conditionErrorMessage)) {
+        this.logger.warn(
+          `Condition of trigger ${trigger.universalIdentifier} in workspace ${workspaceId} failed to evaluate: ${conditionErrorMessage}`,
+        );
+      }
+
+      const events = eventsMatchingCondition.filter((event) =>
+        this.isPayloadMatchingFilter({
+          trigger,
+          filter,
+          payload: event,
+          workspaceId,
+        }),
+      );
+
+      if (events.length > 0) {
+        matches.push({ trigger, application, events });
+      }
+    }
+
+    return matches;
+  }
+
+  private isPayloadMatchingFilter({
+    trigger,
+    filter,
+    payload,
+    workspaceId,
+  }: {
+    trigger: DispatchableTrigger;
+    filter: TriggerFilterSettings | undefined;
+    payload: ObjectRecordEvent | EventOccurrence;
+    workspaceId: string;
+  }): boolean {
+    try {
+      return isTriggerPayloadMatchingFilter({ filter, payload });
+    } catch (error) {
+      this.logger.error(
+        `Failed to evaluate the filter of trigger ${trigger.universalIdentifier} in workspace ${workspaceId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+
+      return false;
+    }
+  }
+
+  // A target that fails must not keep the others from dispatching, so the first failure is thrown last
+  private async runForEachTargetService({
+    workspaceId,
+    targetTypes,
+    run,
+  }: {
+    workspaceId: string;
+    targetTypes?: TriggerTargetType[];
+    run: RunForTargetService;
+  }): Promise<void> {
+    const runForTargetService = async <TTarget extends TriggerTarget>(
+      targetService: TriggerTargetService<TTarget>,
+    ): Promise<void> => {
+      if (isDefined(targetTypes) && !targetTypes.includes(targetService.type)) {
+        return;
+      }
+
+      const [{ flatApplicationMaps }, triggers] = await Promise.all([
+        this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatApplicationMaps',
+        ]),
+        targetService.findTriggers(workspaceId),
+      ]);
+
+      await run(
+        targetService,
+        triggers.flatMap((trigger) => {
+          const application = findActiveFlatApplicationById(
+            flatApplicationMaps,
+            trigger.applicationId,
+          );
+
+          return isDefined(application) &&
+            (targetService.isApplicationReady?.(application) ?? true)
+            ? [{ trigger, application }]
+            : [];
+        }),
+      );
+    };
+
+    const [failure, ...otherFailures] = (
+      await Promise.allSettled([
+        runForTargetService(this.logicFunctionTriggerTargetService),
+        runForTargetService(this.agentTriggerTargetService),
+        runForTargetService(this.workflowTriggerTargetWorkspaceService),
+      ])
+    ).filter((result) => result.status === 'rejected');
+
+    for (const otherFailure of otherFailures) {
+      this.logger.warn(
+        `Trigger dispatch in workspace ${workspaceId} also failed for a target: ${otherFailure.reason}`,
+      );
+    }
+
+    if (isDefined(failure)) {
+      throw failure.reason;
+    }
+  }
+}
