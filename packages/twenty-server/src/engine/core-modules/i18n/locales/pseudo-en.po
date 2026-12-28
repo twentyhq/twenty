@@ -15762,6 +15762,11 @@ msgstr ""
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr ""
 
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr ""
+
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "The assistant profile cannot be updated before the workspace is activated."
@@ -16010,9 +16015,9 @@ msgstr ""
 msgid "The export query cannot use fragments or directives."
 msgstr ""
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
 msgstr ""
 
 #. js-lingui-id: iyjId3
@@ -16989,11 +16994,6 @@ msgstr ""
 #. js-lingui-id: BG+jMe
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
-
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
 msgstr ""
 
 #. js-lingui-id: t/Gj4r

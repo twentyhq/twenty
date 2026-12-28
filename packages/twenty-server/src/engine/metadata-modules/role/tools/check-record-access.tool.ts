@@ -122,7 +122,7 @@ export class CheckRecordAccessTool extends BaseTool<
       accessGroupPropagation,
       roleIds,
     ] = await Promise.all([
-      this.recordPermissionsReadService.findRecordsActions({
+      this.recordPermissionsReadService.findRecordsPermissions({
         authContext,
         objectNameSingular: objectName,
         recordIds,

@@ -2,6 +2,9 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
+import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
+
 import {
   type ObjectRecordsOperationType,
   type ObjectRecord,
@@ -54,16 +57,73 @@ import { type RecordReadRestrictions } from 'src/engine/permissions/types/record
 export class RecordPermissionsReadService {
   constructor(
     private readonly recordAccessService: RecordAccessService,
+    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly permissionsMetadataMapsService: PermissionsMetadataMapsService,
     private readonly recordRuleReadRepository: RecordRuleReadRepository,
     private readonly recordShareRepository: RecordShareRepository,
     private readonly privateRecordRepository: PrivateRecordRepository,
   ) {}
 
-  async findRecordsActions(
-    args: Parameters<RecordAccessService['findRecordsActions']>[0],
-  ): Promise<Map<string, RecordPermissionsDTO>> {
-    return this.recordAccessService.findRecordsActions(args);
+  async findRecordsPermissions({
+    authContext,
+    objectNameSingular,
+    recordIds,
+    transactionScope,
+  }: {
+    authContext: PermissionsAuthContext;
+    objectNameSingular: string;
+    recordIds: string[];
+    transactionScope?: RecordPermissionTransactionScope;
+  }): Promise<Map<string, RecordPermissionsDTO>> {
+    const workspaceId = authContext.workspace.id;
+    const { flatObjectMetadataMaps } =
+      await this.permissionsMetadataMapsService.load({ workspaceId });
+    const flatObjectMetadata = Object.values(
+      flatObjectMetadataMaps.byUniversalIdentifier,
+    )
+      .filter(isDefined)
+      .find(({ nameSingular }) => nameSingular === objectNameSingular);
+
+    if (!isDefined(flatObjectMetadata)) {
+      return new Map();
+    }
+
+    if (authContext.type === 'system') {
+      const [existingRecordIds] =
+        await this.recordRuleReadRepository.findRecordIdsMatchingSQLConditions({
+          workspaceId,
+          flatObjectMetadata,
+          recordIds,
+          sqlConditions: [true],
+          transactionScope,
+        });
+
+      return new Map(
+        recordIds.map((recordId) => {
+          const isExisting = existingRecordIds.has(recordId);
+
+          return [
+            recordId,
+            {
+              canRead: isExisting,
+              canUpdate: isExisting,
+              canDelete: isExisting,
+              canSoftDelete: isExisting,
+            },
+          ];
+        }),
+      );
+    }
+
+    return this.recordAccessService.findRecordsPermissions({
+      principals:
+        await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+          { authContext },
+        ),
+      objectMetadataId: flatObjectMetadata.id,
+      recordIds,
+      transactionScope,
+    });
   }
 
   async findObjectMetadataIdsWithReadableRecords({
@@ -108,7 +168,7 @@ export class RecordPermissionsReadService {
   async filterGrantedRecordIds(
     question: RecordsOperationQuestion,
   ): Promise<Set<string>> {
-    return this.recordAccessService.filterGrantedRecordIds(question);
+    return this.recordAccessService.findAccessibleRecordIds(question);
   }
 
   async findRecordReadRestrictions({

@@ -217,6 +217,7 @@ export { getViewGroupUniversalIdentifier } from './deterministic-identifier/get-
 export { getViewSortUniversalIdentifier } from './deterministic-identifier/get-view-sort-universal-identifier.util';
 export { getViewUniversalIdentifier } from './deterministic-identifier/get-view-universal-identifier.util';
 export { getWorkflowCommandMenuItemUniversalIdentifier } from './deterministic-identifier/get-workflow-command-menu-item-universal-identifier.util';
+export { getWorkflowTriggerUniversalIdentifier } from './deterministic-identifier/get-workflow-trigger-universal-identifier.util';
 export { getWorkflowVersionUniversalIdentifier } from './deterministic-identifier/get-workflow-version-universal-identifier.util';
 export type {
   DeclaredRoleGrants,
@@ -271,6 +272,7 @@ export type { InboxChannelManifest } from './inboxChannelManifestType';
 export type { InboxThreadRecordInput } from './inboxThreadRecordInputType';
 export type { IndexFieldManifest } from './indexFieldManifestType';
 export type { IndexManifest } from './indexManifestType';
+export type { InstalledApplicationManifest } from './installedApplicationManifestType';
 export { isAppEventTriggerManifestSettings } from './isAppEventTriggerManifestSettings';
 export { isApplicationBillingPrice } from './isApplicationBillingPrice';
 export { isApplicationBillingPriceAmount } from './isApplicationBillingPriceAmount';
