@@ -218,7 +218,7 @@ export class InboxAssistantPolicyService {
       ['featureFlagsMap'],
     );
 
-    return featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED] === true;
+    return featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED];
   }
 
   private async resolveChatAudience({
