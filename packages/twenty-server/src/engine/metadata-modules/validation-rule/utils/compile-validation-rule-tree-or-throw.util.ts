@@ -1,5 +1,6 @@
 /* @license Enterprise */
 
+import { msg } from '@lingui/core/macro';
 import { type ExpressionNode } from 'twenty-shared/expression';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -39,9 +40,14 @@ export const compileValidationRuleTreeOrThrow = ({
   });
 
   if (!compilation.isValid) {
+    const { errorMessage } = compilation;
+
     throw new ValidationRuleException(
-      compilation.errorMessage,
+      errorMessage,
       ValidationRuleExceptionCode.INVALID_VALIDATION_RULE_EXPRESSION,
+      {
+        userFriendlyMessage: msg`Invalid validation rule expression: ${errorMessage}`,
+      },
     );
   }
 
@@ -51,9 +57,14 @@ export const compileValidationRuleTreeOrThrow = ({
   });
 
   if (isActive && isDefined(computedOnReadField)) {
+    const { name: fieldName, label: fieldLabel } = computedOnReadField;
+
     throw new ValidationRuleException(
-      `"${computedOnReadField.name}" is a formula computed on read, which a validation rule cannot use. Compute it on save or in the background first.`,
+      `"${fieldName}" is a formula computed on read, which a validation rule cannot use. Compute it on save or in the background first.`,
       ValidationRuleExceptionCode.INVALID_VALIDATION_RULE_EXPRESSION,
+      {
+        userFriendlyMessage: msg`"${fieldLabel}" is a formula computed on read, which a validation rule cannot use. Compute it on save or in the background first.`,
+      },
     );
   }
 

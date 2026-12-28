@@ -2,6 +2,7 @@ import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { isDefined } from 'twenty-shared/utils';
 
 import { classifyMetadataError } from '@/metadata-error-handler/utils/classifyMetadataError';
+import { getErrorMessageFromApolloError } from '~/utils/get-error-message-from-apollo-error.util';
 
 export const getValidationRuleSaveErrorMessage = (
   error: unknown,
@@ -24,5 +25,5 @@ export const getValidationRuleSaveErrorMessage = (
     }
   }
 
-  return error.errors[0]?.message;
+  return getErrorMessageFromApolloError(error);
 };

@@ -44,20 +44,21 @@ describe('getValidationRuleSaveErrorMessage', () => {
     );
   });
 
-  it('returns the message of any other GraphQL error', () => {
+  it('returns the user friendly message of any other GraphQL error', () => {
     const error = createCombinedGraphQLError([
       {
         message: 'Unknown field "nope"',
         extensions: {
           code: 'BAD_USER_INPUT',
           subCode: 'INVALID_VALIDATION_RULE_EXPRESSION',
-          userFriendlyMessage: 'Invalid validation rule expression.',
+          userFriendlyMessage:
+            'Invalid validation rule expression: Unknown field "nope"',
         },
       },
     ]);
 
     expect(getValidationRuleSaveErrorMessage(error)).toBe(
-      'Unknown field "nope"',
+      'Invalid validation rule expression: Unknown field "nope"',
     );
   });
 
