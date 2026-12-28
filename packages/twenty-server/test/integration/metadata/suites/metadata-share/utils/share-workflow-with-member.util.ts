@@ -4,15 +4,15 @@ import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/u
 
 export const shareWorkflowWithMember = ({
   coreWorkflowId,
-  userWorkspaceId,
+  workspaceMemberId,
   token,
 }: {
   coreWorkflowId: string;
-  userWorkspaceId: string;
+  workspaceMemberId: string;
   token?: string;
 }) =>
   shareWorkflow({
     coreWorkflowId,
-    sharedWithUserWorkspaceId: userWorkspaceId,
+    workspaceMemberId,
     token,
   });

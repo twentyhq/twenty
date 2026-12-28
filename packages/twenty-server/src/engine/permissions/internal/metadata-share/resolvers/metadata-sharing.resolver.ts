@@ -6,19 +6,15 @@ import { Args, Mutation, Query } from '@nestjs/graphql';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { AuthenticationError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
 import {
-  MetadataShareInput,
   MetadataSharingDTO,
   ShareableMetadataInput,
 } from 'src/engine/permissions/internal/metadata-share/dtos/metadata-sharing.dto';
-import { MetadataShareException } from 'src/engine/permissions/internal/metadata-share/metadata-share.exception';
 import { MetadataSharingService } from 'src/engine/permissions/internal/metadata-share/services/metadata-sharing.service';
-import { metadataShareGraphqlApiExceptionHandler } from 'src/engine/permissions/internal/metadata-share/utils/metadata-share-graphql-api-exception-handler.util';
+import { RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { runSharingRequest } from 'src/engine/permissions/internal/record-share/utils/run-sharing-request.util';
 
 @MetadataResolver()
 @UseGuards(
@@ -46,54 +42,39 @@ export class MetadataSharingResolver {
 
   @Query(() => MetadataSharingDTO)
   metadataSharing(@Args('metadata') metadata: ShareableMetadataInput) {
-    return this.handleMetadataShareException(() =>
+    return runSharingRequest((authContext) =>
       this.metadataSharingService.findMetadataSharing({
         metadata,
-        authContext: this.getUserContext(),
+        authContext,
       }),
     );
   }
 
   @Mutation(() => MetadataSharingDTO)
-  setMetadataShare(@Args() metadataShareInput: MetadataShareInput) {
-    return this.handleMetadataShareException(() =>
+  setMetadataShare(
+    @Args('metadata') metadata: ShareableMetadataInput,
+    @Args('principal') principal: RecordSharePrincipalInput,
+  ) {
+    return runSharingRequest((authContext) =>
       this.metadataSharingService.setMetadataShare({
-        ...metadataShareInput,
-        authContext: this.getUserContext(),
+        metadata,
+        principal,
+        authContext,
       }),
     );
   }
 
   @Mutation(() => MetadataSharingDTO)
-  removeMetadataShare(@Args() metadataShareInput: MetadataShareInput) {
-    return this.handleMetadataShareException(() =>
+  removeMetadataShare(
+    @Args('metadata') metadata: ShareableMetadataInput,
+    @Args('principal') principal: RecordSharePrincipalInput,
+  ) {
+    return runSharingRequest((authContext) =>
       this.metadataSharingService.removeMetadataShare({
-        ...metadataShareInput,
-        authContext: this.getUserContext(),
+        metadata,
+        principal,
+        authContext,
       }),
     );
-  }
-
-  private async handleMetadataShareException(
-    change: () => Promise<MetadataSharingDTO>,
-  ): Promise<MetadataSharingDTO> {
-    try {
-      return await change();
-    } catch (error) {
-      if (error instanceof MetadataShareException) {
-        metadataShareGraphqlApiExceptionHandler(error);
-      }
-      throw error;
-    }
-  }
-
-  private getUserContext() {
-    const authContext = getWorkspaceAuthContext();
-
-    if (!isUserAuthContext(authContext)) {
-      throw new AuthenticationError('User authentication required');
-    }
-
-    return authContext;
   }
 }
