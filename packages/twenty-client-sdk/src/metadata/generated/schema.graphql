@@ -1567,6 +1567,14 @@ type ChatStreamError {
   message: String!
 }
 
+type ChatSubscription {
+  cronPattern: String
+  expiresAt: DateTime
+  id: UUID!
+  instructions: String!
+  runsOnceAt: DateTime
+}
+
 type ChatThreadsConfiguration {
   configurationType: WidgetConfigurationType!
 }
@@ -3975,6 +3983,7 @@ type Mutation {
   deleteApplicationRegistration(id: String!): Boolean!
   deleteApplicationRegistrationBillingPrice(input: DeleteApplicationRegistrationBillingPriceInput!): ApplicationRegistration!
   deleteApprovedAccessDomain(input: DeleteApprovedAccessDomainInput!): Boolean!
+  deleteChatSubscription(id: UUID!, threadId: UUID!): Boolean!
   deleteCommandMenuItem(id: UUID!): CommandMenuItem!
   deleteConnectedAccount(id: UUID!): ConnectedAccountPublicDTO!
   deleteCurrentWorkspace: Workspace!
@@ -4875,6 +4884,7 @@ type Query {
   callRecordingIdForCall(callId: UUID!): UUID
   chatMessages(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): [AgentMessage!]!
   chatStreamCatchupChunks(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): ChatStreamCatchupChunks!
+  chatSubscriptions(threadId: UUID!): [ChatSubscription!]!
   chatThread(id: UUID!): AgentChatThread!
   checkUserExists(captchaToken: String, email: String!): CheckUserExist!
   checkWorkspaceInviteHashIsValid(inviteHash: String!): WorkspaceInviteHashValid!

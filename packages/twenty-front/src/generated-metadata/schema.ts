@@ -1687,6 +1687,15 @@ export type ChatStreamError = {
   message: Scalars['String']['output'];
 };
 
+export type ChatSubscription = {
+  __typename?: 'ChatSubscription';
+  cronPattern?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['UUID']['output'];
+  instructions: Scalars['String']['output'];
+  runsOnceAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
 export type ChatThreadsConfiguration = {
   __typename?: 'ChatThreadsConfiguration';
   configurationType: WidgetConfigurationType;
@@ -4188,6 +4197,7 @@ export type Mutation = {
   deleteApplicationRegistration: Scalars['Boolean']['output'];
   deleteApplicationRegistrationBillingPrice: ApplicationRegistration;
   deleteApprovedAccessDomain: Scalars['Boolean']['output'];
+  deleteChatSubscription: Scalars['Boolean']['output'];
   deleteCommandMenuItem: CommandMenuItem;
   deleteConnectedAccount: ConnectedAccountPublicDto;
   deleteCurrentWorkspace: Workspace;
@@ -4883,6 +4893,12 @@ export type MutationDeleteApplicationRegistrationBillingPriceArgs = {
 
 export type MutationDeleteApprovedAccessDomainArgs = {
   input: DeleteApprovedAccessDomainInput;
+};
+
+
+export type MutationDeleteChatSubscriptionArgs = {
+  id: Scalars['UUID']['input'];
+  threadId: Scalars['UUID']['input'];
 };
 
 
@@ -6805,6 +6821,7 @@ export type Query = {
   callRecordingIdForCall?: Maybe<Scalars['UUID']['output']>;
   chatMessages: Array<AgentMessage>;
   chatStreamCatchupChunks: ChatStreamCatchupChunks;
+  chatSubscriptions: Array<ChatSubscription>;
   chatThread: AgentChatThread;
   checkUserExists: CheckUserExist;
   checkWorkspaceInviteHashIsValid: WorkspaceInviteHashValid;
@@ -7058,6 +7075,11 @@ export type QueryChatStreamCatchupChunksArgs = {
   agentUniversalIdentifier?: InputMaybe<Scalars['UUID']['input']>;
   threadId?: InputMaybe<Scalars['UUID']['input']>;
   threadKey?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryChatSubscriptionsArgs = {
+  threadId: Scalars['UUID']['input'];
 };
 
 

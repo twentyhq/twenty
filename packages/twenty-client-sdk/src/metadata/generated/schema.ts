@@ -1363,6 +1363,15 @@ export interface ChatStreamError {
     __typename: 'ChatStreamError'
 }
 
+export interface ChatSubscription {
+    cronPattern?: Scalars['String']
+    expiresAt?: Scalars['DateTime']
+    id: Scalars['UUID']
+    instructions: Scalars['String']
+    runsOnceAt?: Scalars['DateTime']
+    __typename: 'ChatSubscription'
+}
+
 export interface ChatThreadsConfiguration {
     configurationType: WidgetConfigurationType
     __typename: 'ChatThreadsConfiguration'
@@ -2806,6 +2815,7 @@ export interface Mutation {
     deleteApplicationRegistration: Scalars['Boolean']
     deleteApplicationRegistrationBillingPrice: ApplicationRegistration
     deleteApprovedAccessDomain: Scalars['Boolean']
+    deleteChatSubscription: Scalars['Boolean']
     deleteCommandMenuItem: CommandMenuItem
     deleteConnectedAccount: ConnectedAccountPublicDTO
     deleteCurrentWorkspace: Workspace
@@ -3608,6 +3618,7 @@ export interface Query {
     callRecordingIdForCall?: Scalars['UUID']
     chatMessages: AgentMessage[]
     chatStreamCatchupChunks: ChatStreamCatchupChunks
+    chatSubscriptions: ChatSubscription[]
     chatThread: AgentChatThread
     checkUserExists: CheckUserExist
     checkWorkspaceInviteHashIsValid: WorkspaceInviteHashValid
@@ -6457,6 +6468,16 @@ export interface ChatStreamErrorGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ChatSubscriptionGenqlSelection{
+    cronPattern?: boolean | number
+    expiresAt?: boolean | number
+    id?: boolean | number
+    instructions?: boolean | number
+    runsOnceAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ChatThreadsConfigurationGenqlSelection{
     configurationType?: boolean | number
     __typename?: boolean | number
@@ -8173,6 +8194,7 @@ export interface MutationGenqlSelection{
     deleteApplicationRegistration?: { __args: {id: Scalars['String']} }
     deleteApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: DeleteApplicationRegistrationBillingPriceInput} })
     deleteApprovedAccessDomain?: { __args: {input: DeleteApprovedAccessDomainInput} }
+    deleteChatSubscription?: { __args: {id: Scalars['UUID'], threadId: Scalars['UUID']} }
     deleteCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteConnectedAccount?: (ConnectedAccountPublicDTOGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteCurrentWorkspace?: WorkspaceGenqlSelection
@@ -9022,6 +9044,7 @@ export interface QueryGenqlSelection{
     callRecordingIdForCall?: { __args: {callId: Scalars['UUID']} }
     chatMessages?: (AgentMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatStreamCatchupChunks?: (ChatStreamCatchupChunksGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
+    chatSubscriptions?: (ChatSubscriptionGenqlSelection & { __args: {threadId: Scalars['UUID']} })
     chatThread?: (AgentChatThreadGenqlSelection & { __args: {id: Scalars['UUID']} })
     checkUserExists?: (CheckUserExistGenqlSelection & { __args: {captchaToken?: (Scalars['String'] | null), email: Scalars['String']} })
     checkWorkspaceInviteHashIsValid?: (WorkspaceInviteHashValidGenqlSelection & { __args: {inviteHash: Scalars['String']} })
@@ -11835,6 +11858,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isChatStreamError = (obj?: { __typename?: any } | null): obj is ChatStreamError => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isChatStreamError"')
       return ChatStreamError_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ChatSubscription_possibleTypes: string[] = ['ChatSubscription']
+    export const isChatSubscription = (obj?: { __typename?: any } | null): obj is ChatSubscription => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isChatSubscription"')
+      return ChatSubscription_possibleTypes.includes(obj.__typename)
     }
     
 

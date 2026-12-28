@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 
 import { type ToolSet } from 'ai';
 import { CONVERSATION_TRIGGER_LIMITS } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -118,16 +117,11 @@ export class ConversationSubscriptionToolService {
     threadId: string;
     authContext: UserWorkspaceAuthContext;
   }) {
-    const findOwnSubscriptions = async () =>
-      (
-        await this.conversationTriggerService.findConversationTriggers({
-          workspaceId,
-          inboxThreadId: threadId,
-        })
-      ).filter(
-        ({ createdByUserWorkspaceId }) =>
-          createdByUserWorkspaceId === authContext.userWorkspaceId,
-      );
+    const ownSubscriptionsScope = {
+      workspaceId,
+      inboxThreadId: threadId,
+      userWorkspaceId: authContext.userWorkspaceId,
+    };
 
     const reportFailure = async (
       toolName: string,
@@ -173,7 +167,10 @@ export class ConversationSubscriptionToolService {
         inputSchema: z.object({}),
         execute: () =>
           reportFailure(LIST_SUBSCRIPTIONS_TOOL_NAME, async () => {
-            const subscriptions = await findOwnSubscriptions();
+            const subscriptions =
+              await this.conversationTriggerService.findOwnConversationTriggers(
+                ownSubscriptionsScope,
+              );
 
             return {
               success: true,
@@ -187,24 +184,21 @@ export class ConversationSubscriptionToolService {
         inputSchema: unsubscribeInputSchema,
         execute: ({ subscriptionId }: z.infer<typeof unsubscribeInputSchema>) =>
           reportFailure(UNSUBSCRIBE_TOOL_NAME, async () => {
-            const subscription = (await findOwnSubscriptions()).find(
-              ({ id }) => id === subscriptionId,
-            );
+            const isDeleted =
+              await this.conversationTriggerService.deleteOwnConversationTrigger(
+                {
+                  ...ownSubscriptionsScope,
+                  triggerId: subscriptionId,
+                  authContext,
+                },
+              );
 
-            if (!isDefined(subscription)) {
-              return {
-                success: false,
-                message: 'No such subscription in this conversation',
-              };
-            }
-
-            await this.conversationTriggerService.deleteConversationTriggers({
-              workspaceId,
-              flatTriggers: [subscription],
-              authContext,
-            });
-
-            return { success: true, message: 'Unsubscribed' };
+            return isDeleted
+              ? { success: true, message: 'Unsubscribed' }
+              : {
+                  success: false,
+                  message: 'No such subscription in this conversation',
+                };
           }),
       },
     } satisfies ToolSet;
