@@ -1,3 +1,9 @@
+// The row of a webhook is a route
+const TRIGGER_TYPE_OF_WORKFLOW_VERSION = `CASE "workflowVersion".triggers -> 0 ->> 'type'
+    WHEN 'WEBHOOK' THEN 'ROUTE'
+    ELSE "workflowVersion".triggers -> 0 ->> 'type'
+  END`;
+
 // A row is identified by its workflow and its type, so one no active version of its type stands behind goes
 export const DELETE_WORKFLOW_TRIGGERS_WITHOUT_ACTIVE_VERSION_QUERY = `
 WITH deleted AS (
@@ -9,7 +15,7 @@ WITH deleted AS (
         AND "workflowVersion"."workspaceId" = "trigger"."workspaceId"
         AND "workflowVersion".status = 'ACTIVE'
         AND jsonb_typeof("workflowVersion".triggers) = 'array'
-        AND "workflowVersion".triggers -> 0 ->> 'type' = "trigger".type::text
+        AND ${TRIGGER_TYPE_OF_WORKFLOW_VERSION} = "trigger".type::text
         AND jsonb_typeof("workflowVersion".triggers -> 0 -> 'settings') = 'object'
     )
   RETURNING "trigger"."workspaceId"
@@ -27,7 +33,7 @@ SELECT
   workflow."universalIdentifier" AS "workflowUniversalIdentifier",
   workflow."applicationId",
   application."universalIdentifier" AS "applicationUniversalIdentifier",
-  "workflowVersion".triggers -> 0 ->> 'type' AS type,
+  ${TRIGGER_TYPE_OF_WORKFLOW_VERSION} AS type,
   ("workflowVersion".triggers -> 0 -> 'settings') - 'outputSchema' AS settings
 FROM "core"."workflowVersion" "workflowVersion"
 JOIN "core"."workflow" workflow
@@ -36,7 +42,7 @@ JOIN "core"."workflow" workflow
 JOIN "core"."application" application ON application.id = workflow."applicationId"
 WHERE "workflowVersion".status = 'ACTIVE'
   AND jsonb_typeof("workflowVersion".triggers) = 'array'
-  AND "workflowVersion".triggers -> 0 ->> 'type' IN ('CRON', 'DATABASE_EVENT', 'APP_EVENT')
+  AND "workflowVersion".triggers -> 0 ->> 'type' IN ('CRON', 'DATABASE_EVENT', 'APP_EVENT', 'WEBHOOK')
   AND jsonb_typeof("workflowVersion".triggers -> 0 -> 'settings') = 'object'
   AND "workflowVersion".id > $1
 ORDER BY "workflowVersion".id

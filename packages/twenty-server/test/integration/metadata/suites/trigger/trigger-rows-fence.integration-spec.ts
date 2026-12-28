@@ -27,7 +27,6 @@ import {
   type TriggerRow,
 } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 import {
-  setTriggerRowsReconcileRecorded,
   setTriggerRowsReconcilesRecorded,
   type TriggerRowsReconcile,
 } from 'test/integration/metadata/suites/trigger/utils/trigger-rows-reconcile-record.util';
@@ -377,9 +376,10 @@ describe('triggers of logic functions, agents and workflows, before and after th
   });
 
   it('fires from the rows the reconcile wrote once it is recorded', async () => {
-    for (const reconcile of RECONCILES) {
-      await setTriggerRowsReconcileRecorded({ reconcile, isRecorded: true });
-    }
+    await setTriggerRowsReconcilesRecorded({
+      reconciles: RECONCILES,
+      isRecorded: true,
+    });
 
     // The cached parents still carry the ids the engine gave their rows
     for (const { id, universalIdentifier } of engineRows) {

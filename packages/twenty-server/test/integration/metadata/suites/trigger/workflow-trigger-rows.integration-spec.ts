@@ -251,7 +251,7 @@ describe('trigger rows of a workflow', () => {
     backfill = backfillWorkflowTriggers,
   }: {
     coreWorkflowId: string;
-    backfill?: TriggerCase['backfill'];
+    backfill?: TriggerCase['backfill'] | typeof reconcileWorkflowTriggers;
   }) =>
     expectBackfillToRestoreTriggerRows({
       findTriggerRows: () => findTriggerRowsOfWorkflow(coreWorkflowId),
@@ -469,6 +469,28 @@ describe('trigger rows of a workflow', () => {
         ]);
 
         await expectBackfillToRestoreRowsOf({ coreWorkflowId, backfill });
+      });
+
+      it('keeps the row through the 2.77 reconciliation, which writes it again when it is missing', async () => {
+        const { coreWorkflowId, coreWorkflowVersionId } =
+          await createWorkflowWithTrigger(trigger);
+
+        await activateCoreWorkflowVersion({ coreWorkflowVersionId });
+
+        const rowsBefore = await findTriggerRowsOfWorkflow(coreWorkflowId);
+
+        expect(rowsBefore).toHaveLength(1);
+
+        await reconcileWorkflowTriggers(globalThis.testDataSource);
+
+        expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual(
+          rowsBefore,
+        );
+
+        await expectBackfillToRestoreRowsOf({
+          coreWorkflowId,
+          backfill: reconcileWorkflowTriggers,
+        });
       });
 
       it('removes the row when the version is deactivated', async () => {

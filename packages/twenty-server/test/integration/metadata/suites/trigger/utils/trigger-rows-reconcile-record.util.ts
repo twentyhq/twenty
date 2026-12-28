@@ -46,7 +46,7 @@ const isTriggerRowsReconcileRecorded = (reconcile: TriggerRowsReconcile) =>
   });
 
 // Runs and records the reconcile as the upgrade does, or drops its record as if the upgrade had not run yet
-export const setTriggerRowsReconcileRecorded = async ({
+const recordOrForgetReconcile = async ({
   reconcile,
   isRecorded,
 }: {
@@ -99,12 +99,12 @@ export const setTriggerRowsReconcilesRecorded = async ({
       reconcile,
       isRecorded: await isTriggerRowsReconcileRecorded(reconcile),
     });
-    await setTriggerRowsReconcileRecorded({ reconcile, isRecorded });
+    await recordOrForgetReconcile({ reconcile, isRecorded });
   }
 
   return async () => {
     for (const recordBefore of recordsBefore) {
-      await setTriggerRowsReconcileRecorded(recordBefore);
+      await recordOrForgetReconcile(recordBefore);
     }
   };
 };

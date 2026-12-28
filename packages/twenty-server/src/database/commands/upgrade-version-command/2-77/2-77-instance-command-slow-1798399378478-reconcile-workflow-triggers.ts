@@ -44,7 +44,7 @@ export class ReconcileWorkflowTriggersSlowInstanceCommand implements SlowInstanc
 
     if (workspaceIdsOfSkippedWorkflowVersions.length > 0) {
       this.logger.warn(
-        `${workspaceIdsOfSkippedWorkflowVersions.length} workspace(s) hold an active workflow whose automated trigger has no trigger row and no longer fires (${JSON.stringify(Object.fromEntries(skippedWorkflowVersionCountByReason))}): ${workspaceIdsOfSkippedWorkflowVersions.slice(0, MAX_LOGGED_WORKSPACE_IDS).join(', ')}`,
+        `${workspaceIdsOfSkippedWorkflowVersions.length} workspace(s) hold an active workflow whose trigger has no trigger row, and which no longer starts unless it is a webhook (${JSON.stringify(Object.fromEntries(skippedWorkflowVersionCountByReason))}): ${workspaceIdsOfSkippedWorkflowVersions.slice(0, MAX_LOGGED_WORKSPACE_IDS).join(', ')}`,
       );
     }
 

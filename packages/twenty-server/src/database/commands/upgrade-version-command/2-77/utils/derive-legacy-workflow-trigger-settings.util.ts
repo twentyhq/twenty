@@ -26,6 +26,7 @@ import {
   type StepFilterConversionFailureReason,
 } from 'twenty-shared/workflow';
 
+import { LEGACY_WORKFLOW_WEBHOOK_ROUTE_TRIGGER_SETTINGS } from 'src/database/commands/upgrade-version-command/2-77/legacy-workflow-webhook-route-trigger-settings.constant';
 import { type LegacyTriggerConditionFieldRow } from 'src/database/commands/upgrade-version-command/2-77/utils/build-legacy-trigger-condition-fields.util';
 import { computeLegacyWorkflowCronPattern } from 'src/database/commands/upgrade-version-command/2-77/utils/compute-legacy-workflow-cron-pattern.util';
 import { isValidLegacyCronTriggerSettings } from 'src/database/commands/upgrade-version-command/2-77/utils/is-valid-legacy-cron-trigger-settings.util';
@@ -39,7 +40,11 @@ const ACTIONS_WITH_UPDATED_FIELDS: ReadonlySet<string> = new Set([
   'upserted',
 ]);
 
-export type LegacyWorkflowTriggerType = 'CRON' | 'DATABASE_EVENT' | 'APP_EVENT';
+export type LegacyWorkflowTriggerType =
+  | 'CRON'
+  | 'DATABASE_EVENT'
+  | 'APP_EVENT'
+  | 'ROUTE';
 
 export type LegacyWorkflowTriggerFieldRow = LegacyTriggerConditionFieldRow & {
   id: string;
@@ -294,6 +299,8 @@ export const deriveLegacyWorkflowTriggerSettings = ({
 
       return { settings: { pattern } };
     }
+    case 'ROUTE':
+      return { settings: LEGACY_WORKFLOW_WEBHOOK_ROUTE_TRIGGER_SETTINGS };
     case 'DATABASE_EVENT':
       return deriveLegacyDatabaseEventSettings({ settings, findObject });
     case 'APP_EVENT': {

@@ -65,7 +65,7 @@ export type WorkflowTriggerReconciliationResult = {
   deletedTriggerCountByWorkspaceId: Map<string, number>;
   insertedTriggerCountByWorkspaceId: Map<string, number>;
   updatedTriggerCountByWorkspaceId: Map<string, number>;
-  // Active versions whose automated trigger gets no row and no longer fires, by why
+  // Active versions whose trigger gets no row, by why
   skippedWorkflowVersionCountByReason: Map<string, number>;
   workspaceIdsOfSkippedWorkflowVersions: string[];
 };
