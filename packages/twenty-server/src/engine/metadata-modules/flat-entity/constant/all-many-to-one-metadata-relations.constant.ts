@@ -393,6 +393,20 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: false,
       universalForeignKey: 'permissionFlagUniversalIdentifier',
     },
+    workflow: {
+      metadataName: 'workflow',
+      foreignKey: 'workflowId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'workflowUniversalIdentifier',
+    },
+    inboxChannel: {
+      metadataName: 'agentChatChannel',
+      foreignKey: 'inboxChannelId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'inboxChannelUniversalIdentifier',
+    },
   },
   roleApplication: {
     workspace: null,
