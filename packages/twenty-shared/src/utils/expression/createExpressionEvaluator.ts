@@ -2,8 +2,8 @@ import { type Expression } from 'expr-eval-fork';
 
 import { type ExpressionEvaluationResult } from '@/types/ExpressionEvaluationResult';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
-import { CustomError } from '@/utils/errors/CustomError';
 import { buildExpressionEvaluationContext } from '@/utils/expression/buildExpressionEvaluationContext';
+import { toErroredExpressionEvaluation } from '@/utils/expression/internal/toErroredExpressionEvaluation';
 import { runWithExpressionNow } from '@/utils/expression/internal/runWithExpressionNow';
 import { parseExpression } from '@/utils/expression/parseExpression';
 
@@ -70,19 +70,7 @@ export const createExpressionEvaluator = ({
 
       return { status: 'evaluated', value };
     } catch (error) {
-      if (
-        error instanceof CustomError &&
-        (error.code === 'INVALID_DATE_UNIT' ||
-          error.code === 'INVALID_DATE_PART')
-      ) {
-        return {
-          status: 'errored',
-          errorMessage: error.message,
-          errorCode: error.code,
-        };
-      }
-
-      return { status: 'errored', errorMessage: toErrorMessage(error) };
+      return toErroredExpressionEvaluation(error);
     }
   };
 };

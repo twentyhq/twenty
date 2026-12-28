@@ -280,6 +280,26 @@ msgctxt "objectMetadata.description"
 msgid "A company"
 msgstr "公司"
 
+#. js-lingui-id: Z+3ygN
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A condition needs a database event trigger on one known object"
+msgstr "一个条件需要在一个已知对象上设置数据库事件触发器"
+
+#. js-lingui-id: Y9lllK
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A condition needs a trigger on one object"
+msgstr "一个条件需要在一个对象上设置触发器"
+
+#. js-lingui-id: buyAt/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
+msgstr "触发器筛选器的某个条件将文本 \"{stepOutputKey}\" 与字段进行了比较。请选择一个字段或移除该条件。"
+
+#. js-lingui-id: YYW/3I
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
+msgstr "触发器筛选器的某个条件没有字段。请选择一个字段或移除该条件。"
+
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "A connection provider with this name already exists for this application"
@@ -316,6 +336,11 @@ msgstr "仪表板"
 #: src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util.ts
 msgid "A database event trigger in this application is invalid."
 msgstr "此应用程序中的数据库事件触发器无效。"
+
+#. js-lingui-id: cj99Z3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A database event trigger that starts an agent needs one object and one action"
+msgstr "启动代理的数据库事件触发器需要一个对象和一个操作"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -726,6 +751,24 @@ msgstr "缺少必填字段。请提供所有必填值，然后重试。"
 msgid "A role with this label already exists."
 msgstr "带有此标签的角色已存在。"
 
+#. js-lingui-id: uhuI3S
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger cannot start an agent"
+msgstr ""
+
+#. js-lingui-id: h6OCXW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a logic function needs a path"
+msgstr ""
+
+#. js-lingui-id: CSI539
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a workflow takes no path"
+msgstr ""
+
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
@@ -813,6 +856,60 @@ msgstr "创建日历事件时必须填写标题"
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
 msgstr "此应用的工具卡无法响应审批，因此无法安装该应用。"
+
+#. js-lingui-id: SzdLg9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A trigger is invalid"
+msgstr "触发器无效"
+
+#. js-lingui-id: bqgxw/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
+msgid "A trigger must belong to the application that owns its target"
+msgstr "触发器必须属于拥有其目标的应用程序"
+
+#. js-lingui-id: CZQq8C
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent or workflow"
+msgstr "触发器必须恰好启动一个逻辑函数、智能体或工作流"
+
+#. js-lingui-id: rivIYT
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "A trigger must start exactly one logic function, agent or workflow."
+msgstr "触发器必须恰好启动一个逻辑函数、智能体或工作流。"
+
+#. js-lingui-id: RyFlTG
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger references an object that does not exist"
+msgstr "触发器引用了不存在的对象"
+
+#. js-lingui-id: P8nKn1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a logic function takes no target settings"
+msgstr "启动逻辑函数的触发器不接受目标设置"
+
+#. js-lingui-id: N3XATU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a workflow takes no target settings"
+msgstr "启动工作流的触发器不接受目标设置"
+
+#. js-lingui-id: pLJDmp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent needs one object and one action"
+msgstr "启动智能体的触发器需要一个对象和一个操作"
+
+#. js-lingui-id: XB4DPv
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts an agent needs target settings"
+msgstr "启动智能体的触发器需要目标设置"
+
+#. js-lingui-id: szti6l
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A trigger with a filter must listen to one object and one action."
+msgstr "带有过滤器的触发器必须监听一个对象和一个操作。"
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -961,6 +1058,11 @@ msgstr "visibleItemLimit 仅允许用于 SECTION 类型"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A visibleItemLimit must be an integer between {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} and {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX}"
 msgstr "visibleItemLimit 必须是介于 {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} 和 {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX} 之间的整数"
+
+#. js-lingui-id: +vjT8D
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A watched field is not on the object of its trigger"
+msgstr "被监视字段不属于其触发器的对象"
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -1502,30 +1604,6 @@ msgstr "所有营销活动"
 msgid "All recipients are suppressed for this email domain."
 msgstr "此电子邮件域的所有收件人都已被屏蔽。"
 
-#. js-lingui-id: L+17mw
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow downloading files and attachments"
-msgstr "允许下载文件和附件"
-
-#. js-lingui-id: 26phGf
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow exporting data to CSV files"
-msgstr "允许导出数据至CSV文件"
-
-#. js-lingui-id: Eo/bwH
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow importing data from CSV files"
-msgstr "允许从CSV文件导入数据"
-
-#. js-lingui-id: XFMm43
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow uploading files and attachments"
-msgstr "允许上传文件和附件"
-
 #. js-lingui-id: rvV1hH
 #: src/engine/core-modules/emailing-domain/services/emailing-domain.service.ts
 msgid "Already registered in this workspace."
@@ -1538,6 +1616,7 @@ msgid "Amount"
 msgstr "金额"
 
 #. js-lingui-id: /BH1B7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "An agent cannot have more than {maxTriggers} triggers"
 msgstr "一个智能体不能有超过 {maxTriggers} 个触发器"
@@ -1571,6 +1650,21 @@ msgstr "带有此名称的代理已存在"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "An agent with this name already exists."
 msgstr "带有此名称的代理已存在."
+
+#. js-lingui-id: eVvdrh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger can only listen to the events of its own application"
+msgstr "应用事件触发器只能监听其自身应用程序的事件"
+
+#. js-lingui-id: CTDav5
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger names an invalid connected account"
+msgstr "应用事件触发器指定了无效的已连接账户"
+
+#. js-lingui-id: F5IF6/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger references an event that does not exist"
+msgstr "应用事件触发器引用了不存在的事件"
 
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
@@ -1856,6 +1950,21 @@ msgstr "未找到 API 密钥角色配置。"
 msgctxt "fieldMetadata.label"
 msgid "Apostrophe and dot"
 msgstr "撇号和点"
+
+#. js-lingui-id: UO/0Fr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger connectedAccountId must be a UUID"
+msgstr "应用事件触发器的 connectedAccountId 必须是 UUID"
+
+#. js-lingui-id: m47YpU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
+msgstr "应用事件触发器引用了其应用程序未声明的事件 \"{eventUniversalIdentifier}\""
+
+#. js-lingui-id: 1XRWxV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which was not found"
+msgstr "应用事件触发器引用了未找到的事件 \"{eventUniversalIdentifier}\""
 
 #. js-lingui-id: oABUXG
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -2442,8 +2551,14 @@ msgstr "平均"
 
 #. js-lingui-id: EaJzRw
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a database event trigger must be true or false"
 msgstr "数据库事件触发器的批处理模式必须为 true 或 false"
+
+#. js-lingui-id: 7e+Ez0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Batch mode of a trigger must be true or false"
+msgstr "触发器的批处理模式必须为 true 或 false"
 
 #. js-lingui-id: Cei2D0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
@@ -4922,17 +5037,21 @@ msgid "Cron pattern \"{pattern}\" is invalid"
 msgstr "Cron 模式 \"{pattern}\" 无效"
 
 #. js-lingui-id: sJbCNC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spread must be between 2 minutes and 24 hours."
 msgstr "Cron 触发器的间隔必须介于 2 分钟到 24 小时之间。"
 
 #. js-lingui-id: GbygrC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
 msgstr "Cron 触发器的 spreadMs 必须是介于 {CRON_TRIGGER_MIN_SPREAD_MS} 和 {CRON_TRIGGER_MAX_SPREAD_MS} 之间的整数"
 
 #. js-lingui-id: ViG9dm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
 msgstr "Cron 触发器需要有效的 cron 模式，例如 \"0 9 * * 1\""
 
@@ -5079,6 +5198,17 @@ msgstr "数据结构无效。"
 #: src/engine/core-modules/twenty-config/twenty-config.exception.ts
 msgid "Database configuration is disabled."
 msgstr "数据库配置已禁用。"
+
+#. js-lingui-id: SxC+wq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Database event trigger action must be one of: {supportedActions}"
+msgstr "数据库事件触发器操作必须是以下之一：{supportedActions}"
+
+#. js-lingui-id: mB/5af
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Database event trigger references object \"{objectReference}\", which was not found"
+msgstr "数据库事件触发器引用了未找到的对象 \"{objectReference}\""
 
 #. js-lingui-id: EMLSIx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -5708,6 +5838,12 @@ msgctxt "permissionFlag.label"
 msgid "Download Files"
 msgstr "下载文件"
 
+#. js-lingui-id: gDHPZE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Download files and attachments"
+msgstr "下载文件和附件"
+
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6061,12 +6197,6 @@ msgstr "成员用于回应的表情符号"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Empty field permissions are not allowed."
 msgstr "不允许空的字段权限。"
-
-#. js-lingui-id: p5vK6w
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Enable bypass options"
-msgstr "启用绕过选项"
 
 #. js-lingui-id: xFJpEE
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
@@ -6442,6 +6572,12 @@ msgctxt "permissionFlag.label"
 msgid "Export CSV"
 msgstr "导出CSV"
 
+#. js-lingui-id: EBp6rZ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Export data to CSV files"
+msgstr "将数据导出为 CSV 文件"
+
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "Export not found."
@@ -6611,6 +6747,16 @@ msgstr "二月"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Field \"{fieldName}\" cannot be compared to workspace member field \"{workspaceMemberFieldName}\", their types are not compatible"
 msgstr "字段“{fieldName}”无法与工作区成员字段“{workspaceMemberFieldName}”进行比较，其类型不兼容"
+
+#. js-lingui-id: TJLqTo
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Field \"{fieldName}\" cannot be watched by a trigger"
+msgstr "字段 \"{fieldName}\" 不能由触发器监视"
+
+#. js-lingui-id: DwCdNh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Field \"{fieldName}\" cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update"
+msgstr "字段 \"{fieldName}\" 不能被监视：更新时仅更改与单条记录的关系，或多态关系的一个目标"
 
 #. js-lingui-id: V1MVzr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7282,6 +7428,7 @@ msgid "Formulas computed on save read this one, so it must stay computed on save
 msgstr "保存时计算的公式会读取此字段，因此它必须保持为保存时计算：{readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
 msgstr "转发请求标头必须是标头名称列表"
@@ -7846,6 +7993,12 @@ msgstr "导入 {objectLabelPlural}"
 msgctxt "permissionFlag.label"
 msgid "Import CSV"
 msgstr "导入CSV"
+
+#. js-lingui-id: l/s0Pk
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Import data from CSV files"
+msgstr "从 CSV 文件导入数据"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -8764,6 +8917,11 @@ msgstr "目标 URL 无效。请提供有效的 HTTP 或 HTTPS URL。"
 msgid "Invalid timeline activity type input."
 msgstr "无效的时间线活动类型输入。"
 
+#. js-lingui-id: eIyKQF
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Invalid trigger."
+msgstr "无效的触发器。"
+
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Invalid two-factor authentication configuration."
@@ -9096,10 +9254,10 @@ msgstr "是否组织者"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "在您的服务器上，IS_CONFIG_VARIABLES_IN_DB_ENABLED 为 false。请手动将 ENTERPRISE_KEY 添加到您的 .env 文件中。"
 
-#. js-lingui-id: DE2In0
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member or a role of this workspace."
-msgstr "它只能与此工作区的另一位成员或角色共享。"
+#. js-lingui-id: FN7+Ri
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "It is already yours."
+msgstr "它已经是您的了。"
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -9632,6 +9790,12 @@ msgstr "位置"
 msgctxt "fieldMetadata.label"
 msgid "Location"
 msgstr "位置"
+
+#. js-lingui-id: 5cprDT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Log in with another method when single sign-on is required"
+msgstr "需要单点登录时使用其他方式登录"
 
 #. js-lingui-id: V5AXjr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
@@ -10834,6 +10998,11 @@ msgstr "未找到可用于搜索的标识符。"
 msgid "No mailbox is connected for this action. Connect one in Settings."
 msgstr "没有为此操作连接邮箱。请在“设置”中连接一个邮箱。"
 
+#. js-lingui-id: ACbmVn
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "No member can have this role."
+msgstr "任何成员都不能拥有此角色。"
+
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -10924,7 +11093,7 @@ msgid "Not found"
 msgstr "未找到"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Not found."
 msgstr "未找到。"
 
@@ -11507,15 +11676,26 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "每个标签页只允许一个全高小组件"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Only private items can be shared."
 msgstr "只能共享私有项目。"
+
+#. js-lingui-id: z5wmse
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only the application that owns the target can change its triggers."
+msgstr "只有拥有目标的应用程序才能更改其触发器。"
 
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
 msgid "Only the application that owns this agent can change its triggers"
 msgstr "只有拥有此智能体的应用程序才能更改其触发器"
+
+#. js-lingui-id: f2mc1F
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
+msgid "Only the application that owns this trigger can change it"
+msgstr "只有拥有此触发器的应用程序才能更改它"
 
 #. js-lingui-id: xCGjjr
 #: src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util.ts
@@ -11548,7 +11728,7 @@ msgid "Only the workspace custom application can assign roles to applications"
 msgstr "只有工作区自定义应用程序可以为应用程序分配角色"
 
 #. js-lingui-id: MD1/gU
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "Only the workspace member who created this workflow can delete it"
 msgstr "只有创建此工作流的工作区成员才能将其删除"
 
@@ -12947,7 +13127,7 @@ msgid "Record ID"
 msgstr "记录 ID"
 
 #. js-lingui-id: kC4rhG
-#: src/engine/permissions/record-share/services/record-sharing-write.service.ts
+#: src/engine/permissions/private-record/services/private-record-write.service.ts
 msgid "Record not found"
 msgstr "未找到记录"
 
@@ -13851,10 +14031,45 @@ msgstr "未找到路由."
 msgid "Route path already exists."
 msgstr "路由路径已存在."
 
+#. js-lingui-id: 0+zYLu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders must be an array of strings"
+msgstr ""
+
+#. js-lingui-id: 27XgeR
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
+msgstr ""
+
+#. js-lingui-id: wq9KyC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger isAuthRequired must be true or false"
+msgstr ""
+
+#. js-lingui-id: Ka+CKk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
+msgstr ""
+
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr "路由触发器不能转发凭据标头"
+
+#. js-lingui-id: 6MzpgH
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers must say whether they require authentication"
+msgstr ""
+
+#. js-lingui-id: E6WBNx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
+msgstr ""
+
+#. js-lingui-id: mfCnfO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need at least one supported HTTP method"
+msgstr ""
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -14562,12 +14777,12 @@ msgid "Shared record"
 msgstr "已共享记录"
 
 #. js-lingui-id: 4FadYd
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a role that does not belong to this workspace"
 msgstr "shareWith 指定了不属于此工作区的角色"
 
 #. js-lingui-id: 4PQnEW
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a workspace member that does not belong to this workspace"
 msgstr "shareWith 指定了不属于此工作区的工作区成员"
 
@@ -15573,6 +15788,11 @@ msgstr "{reservedViewKey} 视图键保留用于默认视图"
 msgid "The {reservedViewKey} view key is reserved for the engine-owned default view; remove the key from the view definition"
 msgstr "{reservedViewKey} 视图键保留用于引擎拥有的默认视图；请从视图定义中移除该键"
 
+#. js-lingui-id: AAHKSO
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The account of the trigger is not valid. Choose the account again."
+msgstr "触发器的账户无效。请重新选择账户。"
+
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "The agent this step should run was not found."
@@ -15626,6 +15846,11 @@ msgstr "该应用的生产依赖过大，无法完成安装。请将其逻辑函
 #: src/engine/core-modules/application/application-install/application-iframe-media-permission.service.ts
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "该应用程序请求的权限已更改。请在批准前再次审核。"
+
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr "此工作区中安装的应用程序与代码中声明的应用程序不匹配。请拉取最新版本，安装缺失的应用程序，或删除不再使用的应用程序文件。"
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -15688,15 +15913,31 @@ msgstr "组件依赖项过大。请减少 Workspace 应用的依赖项后重试�
 msgid "The component dependencies could not be verified. Try creating the component again."
 msgstr "无法验证组件依赖项。请再次尝试创建该组件。"
 
+#. js-lingui-id: gJqJMf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "The condition of a database event trigger is not a valid expression tree"
+msgstr "数据库事件触发器的条件不是有效的表达式树"
+
 #. js-lingui-id: Ebgiv3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "The condition of a database event trigger must be text"
 msgstr "数据库事件触发器的条件必须为文本"
 
+#. js-lingui-id: 5MyW6T
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "The condition of a trigger is invalid"
+msgstr "触发器的条件无效"
+
 #. js-lingui-id: kxzWhP
 #: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
 msgid "The condition of an agent trigger is invalid"
 msgstr "智能体触发器的条件无效"
+
+#. js-lingui-id: Tq73Q8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "The condition of an app event trigger is not a valid expression tree"
+msgstr "应用事件触发器的条件不是有效的表达式树"
 
 #. js-lingui-id: 2l+SMV
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -15859,10 +16100,10 @@ msgstr "导出缺少数据，无法完成。"
 msgid "The export query cannot use fragments or directives."
 msgstr "导出查询不能使用片段或指令。"
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "导出查询必须是单个 findMany 查询，例如 { companies { edges { node { name } } } }。"
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr "导出查询必须是单个 findMany 查询，例如 {EXAMPLE_EXPORT_QUERY}。"
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -15983,6 +16224,11 @@ msgstr "未找到此设置菜单项所呈现的前端组件。"
 msgid "The front component used by this timeline activity type is not available"
 msgstr "此时间线活动类型使用的前端组件不可用"
 
+#. js-lingui-id: ILvC0y
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The groups of the trigger filter are not valid. Rebuild the filter."
+msgstr "触发器过滤器的组无效。请重新构建过滤器。"
+
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The happensAt field used by this timeline activity type is not available"
@@ -16066,6 +16312,11 @@ msgstr "在断开连接时要运行的逻辑函数失败。"
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function to run on disconnect was not found."
 msgstr "在断开连接时要运行的逻辑函数未找到。"
+
+#. js-lingui-id: T+K6C4
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The logic function, agent or workflow of a trigger was not found"
+msgstr "未找到触发器的逻辑函数、智能体或工作流"
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16341,6 +16592,11 @@ msgstr "同一列在一个索引中不能出现两次。"
 msgid "The saved component differs from this draft."
 msgstr "已保存的组件与此草稿不同。"
 
+#. js-lingui-id: XQg5eZ
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The schedule of the trigger is not valid."
+msgstr "触发器的计划无效。"
+
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16420,6 +16676,36 @@ msgstr "时间线活动类型覆盖与此事件不兼容"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "此时间线活动类型使用的触发字段不可用"
+
+#. js-lingui-id: kyKsHh
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot be read. Rebuild the filter."
+msgstr "无法读取触发器过滤器。请重新构建过滤器。"
+
+#. js-lingui-id: E5rie/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
+msgstr "触发器过滤器无法读取“{fieldPath}”。请选择其他字段或删除该条件。"
+
+#. js-lingui-id: owdzPx
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
+msgstr "触发器过滤器以该字段类型不支持的方式比较“{fieldPath}”。请更改或删除该条件。"
+
+#. js-lingui-id: Z9zoR5
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
+msgstr "触发器过滤器将“{fieldPath}”与其无法使用的值进行比较。请更改该值或删除该条件。"
+
+#. js-lingui-id: FIqKum
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
+msgstr "触发器过滤器使用了字段“{fieldPath}”，该字段不存在或已停用。请选择其他字段或删除该条件。"
+
+#. js-lingui-id: u5frNj
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
+msgstr "触发器引用了不存在的对象、字段或事件。请重新设置触发器。"
 
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
@@ -16834,11 +17120,6 @@ msgstr "此聊天不在任何渠道中。"
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "此认领必须在以发起认领的用户身份登录的浏览器中完成。请重新开始。"
-
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "此代码属于已发布的工作流版本。请从草稿中编辑。"
 
 #. js-lingui-id: t/Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
@@ -17573,6 +17854,11 @@ msgstr "此工作流版本已存在"
 msgid "This workflow version already exists."
 msgstr "此工作流版本已存在。"
 
+#. js-lingui-id: bYSFw+
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "This workflow version belongs to another application than its workflow."
+msgstr "此工作流版本所属的应用程序与其工作流不同。"
+
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts
 msgid "This workflow version cannot be saved. {reasons}"
@@ -18102,10 +18388,81 @@ msgstr "转录文本"
 msgid "Transformation failed."
 msgstr "转换失败。"
 
+#. js-lingui-id: nqyghY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger already exists"
+msgstr "触发器已存在"
+
+#. js-lingui-id: rJe163
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Trigger already exists."
+msgstr "触发器已存在。"
+
+#. js-lingui-id: MeOoFb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger conversation scope must be \"RUN\" or \"TRIGGER\""
+msgstr "触发器对话范围必须为 \"RUN\" 或 \"TRIGGER\""
+
+#. js-lingui-id: twkbso
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions cannot exceed {maxLength} characters"
+msgstr "触发器指令不能超过 {maxLength} 个字符"
+
+#. js-lingui-id: cxxnii
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions must be text"
+msgstr "触发器指令必须是文本"
+
+#. js-lingui-id: K/yZCI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions must be text or null"
+msgstr "触发器指令必须是文本或 null"
+
+#. js-lingui-id: cdbFVr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger isActive must be true or false"
+msgstr "触发器的 isActive 必须为 true 或 false"
+
+#. js-lingui-id: XLfk9G
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier"
+msgstr "触发器必须恰好具有以下之一：logicFunctionUniversalIdentifier、agentUniversalIdentifier 或 workflowUniversalIdentifier"
+
+#. js-lingui-id: 0PDeMY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger not found"
+msgstr "未找到触发器"
+
 #. js-lingui-id: VD8J6l
 #: src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/exceptions/route-trigger.exception.ts
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Trigger not found."
 msgstr "未找到触发器。"
+
+#. js-lingui-id: bFlZK6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger settings must be an object"
+msgstr "触发器设置必须是一个对象"
+
+#. js-lingui-id: Ibmr2j
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger target not found"
+msgstr "未找到触发器目标"
+
+#. js-lingui-id: Zy+//w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger type must be one of: {supportedTypes}"
+msgstr "触发器类型必须是以下之一：{supportedTypes}"
+
+#. js-lingui-id: 8eUlo9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger with this universal identifier already exists"
+msgstr "具有此通用标识符的触发器已存在"
 
 #. js-lingui-id: iZ+j0D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
@@ -18536,6 +18893,12 @@ msgctxt "permissionFlag.label"
 msgid "Upload Files"
 msgstr "上传文件"
 
+#. js-lingui-id: /AO6wz
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Upload files and attachments"
+msgstr "上传文件和附件"
+
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
@@ -18692,6 +19055,7 @@ msgstr "用户应用"
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "User does not have access to this workspace"
 msgstr "用户未在工作空间中"
 
@@ -19382,15 +19746,36 @@ msgctxt "timelineActivityType.label"
 msgid "was unlinked by"
 msgstr "由...取消关联"
 
+#. js-lingui-id: s4VuYm
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched field \"{watchedField}\" is not on the trigger's object"
+msgstr "被监视字段 \"{watchedField}\" 不属于触发器的对象"
+
+#. js-lingui-id: Q7orFb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields of a database event trigger must be a list of fields"
+msgstr "数据库事件触发器的被监视字段必须是字段列表"
+
 #. js-lingui-id: aIwQPa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Watched fields of a database event trigger must be field names"
 msgstr "数据库事件触发器的监视字段必须是字段名称"
 
+#. js-lingui-id: gV5AWD
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields of a trigger must be a list of fields"
+msgstr "触发器的被监视字段必须是字段列表"
+
 #. js-lingui-id: 0ngZ7S
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to \"updated\" and \"upserted\" database event triggers"
 msgstr "监视字段仅适用于“updated”和“upserted”数据库事件触发器"
+
+#. js-lingui-id: 6XiiqY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields only apply to triggers on updated or upserted records"
+msgstr "被监视字段仅适用于已更新或插入或更新的记录上的触发器"
 
 #. js-lingui-id: xvV2NJ
 #: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
@@ -19834,9 +20219,9 @@ msgid "Workflow linked to the run."
 msgstr "与运行相关的工作流。"
 
 #. js-lingui-id: dNmZ33
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -20480,10 +20865,20 @@ msgstr "您无法为自己生成恢复代码。请改为在个人资料中重置
 msgid "You cannot change your own role. Please ask another administrator to update your role."
 msgstr "您无法更改自己的角色。请要求另一位管理员更新您的角色。"
 
+#. js-lingui-id: 7ETzuC
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot create this workflow"
+msgstr ""
+
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot delete a role you are assigned to. Ask another administrator to delete it."
 msgstr "您无法删除分配给自己的角色。请让另一位管理员删除它。"
+
+#. js-lingui-id: oS1gzN
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot edit this workflow"
+msgstr ""
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20506,6 +20901,11 @@ msgstr "您无法从最后一位管理员那里移除管理员角色。请先分
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "You cannot revoke admin panel access from the last server administrator."
 msgstr "您不能撤销最后一位服务器管理员的管理面板访问权限。"
+
+#. js-lingui-id: wwpjaW
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot run this workflow"
+msgstr ""
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts

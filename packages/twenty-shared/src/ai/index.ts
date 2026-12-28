@@ -86,6 +86,7 @@ export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-v
 export { applicationProposalSchema } from './schemas/application-proposal-schema';
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
 export { getInboxPreferenceScopeSchema } from './schemas/get-inbox-preference-scope-schema';
+export { modelConfigurationSchema } from './schemas/model-configuration-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
 export { settingsFormAiFormSchema } from './schemas/settings-form-ai-form-schema';
 export type {

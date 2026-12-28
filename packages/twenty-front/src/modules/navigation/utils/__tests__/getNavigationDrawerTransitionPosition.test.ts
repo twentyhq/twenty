@@ -16,18 +16,13 @@ describe('getNavigationDrawerTransitionPosition', () => {
     ).toEqual([0, 1, 2]);
   });
 
-  it('places AI chat and settings after the custom tabs', () => {
+  it('places settings after the custom tabs', () => {
     expect(
-      [
-        NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-        NAVIGATION_DRAWER_TABS.SETTINGS,
-      ].map((activeNavigationDrawerTab) =>
-        getNavigationDrawerTransitionPosition({
-          activeNavigationDrawerTab,
-          activeNavigationMenuTabId: null,
-          navigationMenuTabIds,
-        }),
-      ),
-    ).toEqual([3, 4]);
+      getNavigationDrawerTransitionPosition({
+        activeNavigationDrawerTab: NAVIGATION_DRAWER_TABS.SETTINGS,
+        activeNavigationMenuTabId: null,
+        navigationMenuTabIds,
+      }),
+    ).toBe(3);
   });
 });

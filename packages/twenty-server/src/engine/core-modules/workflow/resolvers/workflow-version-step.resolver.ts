@@ -327,8 +327,12 @@ export class WorkflowVersionStepResolver {
     workspace: Pick<WorkspaceEntity, 'id'>;
     workflowVersionId: string;
   }): Promise<{ flatApplication: FlatApplication; workflowId: string }> {
-    await this.coreWorkflowAccessService.assertCoreWorkflowVersionsAreAccessibleOrThrow(
-      { workspaceId, coreWorkflowVersionIds: [workflowVersionId] },
+    await this.coreWorkflowAccessService.assertCoreWorkflowVersionsArePermittedOrThrow(
+      {
+        workspaceId,
+        coreWorkflowVersionIds: [workflowVersionId],
+        permissionFlag: ItemPermissionFlag.WORKFLOW_UPDATE,
+      },
     );
 
     const coreWorkflowVersion =

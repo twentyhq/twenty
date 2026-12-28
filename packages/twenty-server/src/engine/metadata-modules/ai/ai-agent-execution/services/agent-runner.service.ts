@@ -597,7 +597,6 @@ export class AgentRunnerService {
   >): Promise<AgentRunDelegation | undefined> {
     if (
       spec.capabilities.canDelegate !== true ||
-      persona.type === 'assistant' ||
       !isDefined(conversation) ||
       !isDefined(caller)
     ) {

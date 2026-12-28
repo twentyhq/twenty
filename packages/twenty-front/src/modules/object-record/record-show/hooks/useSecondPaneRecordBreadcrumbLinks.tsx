@@ -20,10 +20,9 @@ export const useSecondPaneRecordBreadcrumbLinks = (
   }
 
   const [firstRecord, ...hiddenLinks] = secondPaneRecordBreadcrumbs.map(
-    ({ href, historyOffsetFromCurrentEntry, recordName }) => ({
-      href,
-      historyOffsetFromCurrentEntry,
-      label: getChipLabel(recordName).text,
+    (record) => ({
+      ...record,
+      label: getChipLabel(record.recordIdentifier?.name).text,
     }),
   );
 

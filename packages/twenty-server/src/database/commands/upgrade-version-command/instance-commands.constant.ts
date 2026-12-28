@@ -412,6 +412,13 @@ import { AddRoleApplicationFastInstanceCommand } from 'src/database/commands/upg
 import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798099789356-backfill-role-can-access-all-applications';
 import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798119740117-rename-role-can-access-all-inbox-channels';
 import { AddPermissionFlagPresentationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798190160643-add-permission-flag-presentation';
+import { AddTriggerTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798380788565-add-trigger-table';
+import { BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798383016947-backfill-logic-function-and-agent-triggers';
+import { BackfillWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798393261550-backfill-workflow-triggers';
+import { AddRouteTriggerTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798402285339-add-route-trigger-type';
+import { BackfillRouteTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798402536418-backfill-route-triggers';
+import { AddScopeToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468327959-add-scope-to-role-permission-flag';
+import { AddConversationTargetToTriggerFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468984300-add-conversation-target-to-trigger';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -826,4 +833,11 @@ export const INSTANCE_COMMANDS = [
   AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand,
   RenameRoleCanAccessAllInboxChannelsFastInstanceCommand,
   AddPermissionFlagPresentationFastInstanceCommand,
+  AddTriggerTableFastInstanceCommand,
+  BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand,
+  BackfillWorkflowTriggersSlowInstanceCommand,
+  AddRouteTriggerTypeFastInstanceCommand,
+  BackfillRouteTriggersSlowInstanceCommand,
+  AddScopeToRolePermissionFlagFastInstanceCommand,
+  AddConversationTargetToTriggerFastInstanceCommand,
 ];

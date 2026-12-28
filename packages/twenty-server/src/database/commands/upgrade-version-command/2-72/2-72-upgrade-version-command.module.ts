@@ -22,7 +22,7 @@ import { AgentChatShareToParticipantService } from 'src/database/commands/upgrad
 import { InboxThreadModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-thread.module';
 import { InboxThreadAccessModule } from 'src/engine/permissions/inbox-thread-access/inbox-thread-access.module';
 import { PrivateRecordModule } from 'src/engine/permissions/private-record/private-record.module';
-import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
+import { RecordPermissionRepositoryModule } from 'src/engine/permissions/internal/record-permission-repository/record-permission-repository.module';
 import { UpdateRolesSkillSetToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797072571586-update-roles-skill-set-tool-names.command';
 import { UpdateWorkflowBuildingSkillLifecycleToolsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797072725002-update-workflow-building-skill-lifecycle-tools.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
@@ -37,7 +37,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     ApplicationModule,
     FeatureFlagModule,
     PrivateRecordModule,
-    RecordShareModule,
+    RecordPermissionRepositoryModule,
     WorkspaceCacheModule,
     WorkspaceIteratorModule,
     WorkspaceMigrationModule,

@@ -421,6 +421,7 @@ enum AllMetadataName {
   settingsMenuItem
   skill
   timelineActivityType
+  trigger
   validationRule
   view
   viewField
@@ -1553,6 +1554,14 @@ enum ChartNumberFormat {
 
 type ChatConfiguration {
   configurationType: WidgetConfigurationType!
+}
+
+type ChatFollowUp {
+  cronPattern: String
+  expiresAt: DateTime
+  id: UUID!
+  instructions: String!
+  runsOnceAt: DateTime
 }
 
 type ChatStreamCatchupChunks {
@@ -2765,6 +2774,7 @@ enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
+  IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
@@ -3804,10 +3814,9 @@ enum MetadataEventAction {
 }
 
 type MetadataShareDTO {
-  createdAt: DateTime!
-  id: UUID!
-  sharedWithRoleId: UUID
-  sharedWithUserWorkspaceId: UUID
+  id: ID!
+  principalId: UUID!
+  principalType: RecordSharePrincipalType!
 }
 
 type MetadataSharingDTO {
@@ -3974,6 +3983,7 @@ type Mutation {
   deleteApplicationRegistration(id: String!): Boolean!
   deleteApplicationRegistrationBillingPrice(input: DeleteApplicationRegistrationBillingPriceInput!): ApplicationRegistration!
   deleteApprovedAccessDomain(input: DeleteApprovedAccessDomainInput!): Boolean!
+  deleteChatFollowUp(id: UUID!, threadId: UUID!): Boolean!
   deleteCommandMenuItem(id: UUID!): CommandMenuItem!
   deleteConnectedAccount(id: UUID!): ConnectedAccountPublicDTO!
   deleteCurrentWorkspace: Workspace!
@@ -4062,7 +4072,7 @@ type Mutation {
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
-  removeMetadataShare(metadata: ShareableMetadataInput!, sharedWithRoleId: UUID, sharedWithUserWorkspaceId: UUID): MetadataSharingDTO!
+  removeMetadataShare(metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
   removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
   removeRecordShare(principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   removeRoleFromAgent(agentId: UUID!): Boolean!
@@ -4106,7 +4116,7 @@ type Mutation {
   setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
   setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
   setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
-  setMetadataShare(metadata: ShareableMetadataInput!, sharedWithRoleId: UUID, sharedWithUserWorkspaceId: UUID): MetadataSharingDTO!
+  setMetadataShare(metadata: ShareableMetadataInput!, principal: RecordSharePrincipalInput!): MetadataSharingDTO!
   setRecordPrivate(isPrivate: Boolean!, target: RecordTargetInput!): RecordSharingDTO!
   setRecordShare(accessLevel: RecordShareAccessLevel!, principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!
@@ -4872,6 +4882,7 @@ type Query {
   calendarChannels: [PublicCalendarChannel!]!
   callRecordingIdForCalendarEvent(calendarEventId: UUID!): UUID
   callRecordingIdForCall(callId: UUID!): UUID
+  chatFollowUps(threadId: UUID!): [ChatFollowUp!]!
   chatMessages(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): [AgentMessage!]!
   chatStreamCatchupChunks(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): ChatStreamCatchupChunks!
   chatThread(id: UUID!): AgentChatThread!

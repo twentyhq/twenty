@@ -1,6 +1,8 @@
 export const CONDITIONAL_AVAILABILITY_VARIABLE_NAMES = [
   'pageType',
   'isInSidePanel',
+  'isInSplitView',
+  'panePosition',
   'isDashboardPageLayoutInEditMode',
   'isLayoutCustomizationModeEnabled',
   'favoriteRecordIds',
