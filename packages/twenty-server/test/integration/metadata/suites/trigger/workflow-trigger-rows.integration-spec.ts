@@ -17,6 +17,7 @@ import { findTriggerRowsOfWorkflow } from 'test/integration/metadata/suites/trig
 import {
   type EventManifest,
   getWorkflowTriggerUniversalIdentifier,
+  type TriggerType,
   type WorkflowManifest,
 } from 'twenty-shared/application';
 import { type ObjectRecordCreateEvent } from 'twenty-shared/database-events';
@@ -28,6 +29,7 @@ import {
 import { isPlainObject } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
+import { backfillRouteTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-route-triggers.util';
 import { backfillWorkflowTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-workflow-triggers.util';
 import { buildValidationRuleFieldDescriptors } from 'src/engine/metadata-modules/validation-rule/utils/build-validation-rule-field-descriptors.util';
 import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
@@ -147,11 +149,17 @@ const buildTrigger = ({
 });
 
 type TriggerCase = {
-  type: 'CRON' | 'DATABASE_EVENT' | 'APP_EVENT';
+  type: TriggerType;
   trigger: object;
   expectedSettings: () => Record<string, unknown>;
   nextTrigger: object;
   expectedNextSettings: () => Record<string, unknown>;
+  backfill: typeof backfillWorkflowTriggers | typeof backfillRouteTriggers;
+};
+
+const WEBHOOK_ROUTE_SETTINGS = {
+  httpMethods: ['GET', 'POST'],
+  isAuthRequired: false,
 };
 
 describe('trigger rows of a workflow', () => {
@@ -229,10 +237,16 @@ describe('trigger rows of a workflow', () => {
     });
   };
 
-  const expectBackfillToRestoreRowsOf = (coreWorkflowId: string) =>
+  const expectBackfillToRestoreRowsOf = ({
+    coreWorkflowId,
+    backfill = backfillWorkflowTriggers,
+  }: {
+    coreWorkflowId: string;
+    backfill?: TriggerCase['backfill'];
+  }) =>
     expectBackfillToRestoreTriggerRows({
       findTriggerRows: () => findTriggerRowsOfWorkflow(coreWorkflowId),
-      backfill: backfillWorkflowTriggers,
+      backfill,
     });
 
   const TRIGGER_CASES: TriggerCase[] = [
@@ -254,6 +268,7 @@ describe('trigger rows of a workflow', () => {
         },
       }),
       expectedNextSettings: () => ({ pattern: '0 9 * * 1' }),
+      backfill: backfillWorkflowTriggers,
     },
     {
       type: 'DATABASE_EVENT',
@@ -291,6 +306,7 @@ describe('trigger rows of a workflow', () => {
         action: 'upserted',
         watchedFieldMetadataIds: [companyFieldMetadataIdByName.name],
       }),
+      backfill: backfillWorkflowTriggers,
     },
     {
       type: 'APP_EVENT',
@@ -319,6 +335,28 @@ describe('trigger rows of a workflow', () => {
         eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID,
         conditionTree: expect.objectContaining({ type: expect.any(String) }),
       }),
+      backfill: backfillWorkflowTriggers,
+    },
+    {
+      type: 'ROUTE',
+      trigger: buildTrigger({
+        type: 'WEBHOOK',
+        settings: {
+          httpMethod: 'GET',
+          authentication: null,
+        },
+      }),
+      expectedSettings: () => WEBHOOK_ROUTE_SETTINGS,
+      nextTrigger: buildTrigger({
+        type: 'WEBHOOK',
+        settings: {
+          httpMethod: 'POST',
+          authentication: null,
+          expectedBody: { name: 'Acme' },
+        },
+      }),
+      expectedNextSettings: () => WEBHOOK_ROUTE_SETTINGS,
+      backfill: backfillRouteTriggers,
     },
   ];
 
@@ -382,6 +420,7 @@ describe('trigger rows of a workflow', () => {
       expectedSettings,
       nextTrigger,
       expectedNextSettings,
+      backfill,
     }) => {
       it('publishes no row before the version is activated', async () => {
         const { coreWorkflowId } = await createWorkflowWithTrigger(trigger);
@@ -420,7 +459,7 @@ describe('trigger rows of a workflow', () => {
           }),
         ]);
 
-        await expectBackfillToRestoreRowsOf(coreWorkflowId);
+        await expectBackfillToRestoreRowsOf({ coreWorkflowId, backfill });
       });
 
       it('removes the row when the version is deactivated', async () => {
@@ -466,7 +505,7 @@ describe('trigger rows of a workflow', () => {
           }),
         ]);
 
-        await expectBackfillToRestoreRowsOf(coreWorkflowId);
+        await expectBackfillToRestoreRowsOf({ coreWorkflowId, backfill });
       });
 
       it('removes the row when the workflow is deleted', async () => {
@@ -528,6 +567,37 @@ describe('trigger rows of a workflow', () => {
           objectMetadataId: companyObjectMetadataId,
           action: 'created',
         },
+      }),
+    ]);
+  });
+
+  it('replaces the row when a scheduled workflow becomes a webhook', async () => {
+    const { coreWorkflowId, coreWorkflowVersionId } =
+      await createWorkflowWithTrigger(TRIGGER_CASES[0].trigger);
+
+    await activateCoreWorkflowVersion({ coreWorkflowVersionId });
+
+    const draft = await createDraftFromCoreWorkflowVersion({
+      coreWorkflowId,
+      coreWorkflowVersionIdToCopy: coreWorkflowVersionId,
+    });
+
+    await replaceDraftTrigger({
+      coreWorkflowVersionId: draft.id,
+      trigger: buildTrigger({
+        type: 'WEBHOOK',
+        settings: {
+          httpMethod: 'GET',
+          authentication: null,
+        },
+      }),
+    });
+    await activateCoreWorkflowVersion({ coreWorkflowVersionId: draft.id });
+
+    expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([
+      expect.objectContaining({
+        type: 'ROUTE',
+        settings: WEBHOOK_ROUTE_SETTINGS,
       }),
     ]);
   });
@@ -765,7 +835,9 @@ describe('trigger rows of a workflow', () => {
       }),
     ]);
 
-    await expectBackfillToRestoreRowsOf(coreCreateCompanyWorkflowId);
+    await expectBackfillToRestoreRowsOf({
+      coreWorkflowId: coreCreateCompanyWorkflowId,
+    });
   });
 
   it('publishes the trigger of the version an application declares, as the backfill does', async () => {

@@ -1,4 +1,4 @@
-import { getAppEventSelectOptions } from '@/workflow/workflow-trigger/utils/getAppEventSelectOptions';
+import { getAppEventSelectOptions } from '@/triggers/utils/getAppEventSelectOptions';
 
 const LINKEDIN_APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const WHATSAPP_APPLICATION_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';

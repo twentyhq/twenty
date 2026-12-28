@@ -3,12 +3,16 @@ import {
   getWorkflowTriggerUniversalIdentifier,
   TRIGGER_DATABASE_EVENT_ACTIONS,
   type TriggerAppEventSettings,
+  type TriggerRouteSettings,
 } from 'twenty-shared/application';
 import {
   type ExpressionNode,
   parseStoredExpressionTree,
 } from 'twenty-shared/expression';
-import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
+import {
+  type ExpressionFieldDescriptor,
+  HTTPMethod,
+} from 'twenty-shared/types';
 import {
   isDefined,
   isNonEmptyArray,
@@ -45,6 +49,7 @@ import {
   type WorkflowAppEventTrigger,
   type WorkflowCronTrigger,
   WorkflowTriggerType,
+  type WorkflowWebhookTrigger,
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 
@@ -299,6 +304,35 @@ export const deriveWorkflowTriggerRowSettings = ({
   };
 };
 
+// A webhook is called at the address of its workflow, which serves both methods to anyone, whatever the trigger states
+const WORKFLOW_WEBHOOK_ROUTE_SETTINGS: TriggerRouteSettings = {
+  httpMethods: [HTTPMethod.GET, HTTPMethod.POST],
+  isAuthRequired: false,
+};
+
+const deriveWorkflowVersionTriggerRowSettings = ({
+  trigger,
+  applicationUniversalIdentifier,
+  lookup,
+}: {
+  trigger: WorkflowAutomatedTrigger | WorkflowWebhookTrigger;
+  applicationUniversalIdentifier: string;
+  lookup: FlatTriggerDerivationLookup;
+}): WorkflowTriggerRowSettingsDerivation => {
+  if (trigger.type === WorkflowTriggerType.WEBHOOK) {
+    return {
+      type: 'ROUTE',
+      universalSettings: WORKFLOW_WEBHOOK_ROUTE_SETTINGS,
+    };
+  }
+
+  return deriveWorkflowTriggerRowSettings({
+    trigger,
+    applicationUniversalIdentifier,
+    lookup,
+  });
+};
+
 export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
   universalFlatWorkflow: {
     universalIdentifier: workflowUniversalIdentifier,
@@ -330,9 +364,12 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
 }): WorkflowTriggerDerivation => {
   const trigger = triggers?.[0];
 
+  if (status !== WorkflowVersionStatus.ACTIVE || !isDefined(trigger)) {
+    return NOTHING_TO_DERIVE;
+  }
+
   if (
-    status !== WorkflowVersionStatus.ACTIVE ||
-    !isDefined(trigger) ||
+    trigger.type !== WorkflowTriggerType.WEBHOOK &&
     !isWorkflowAutomatedTrigger(trigger)
   ) {
     return NOTHING_TO_DERIVE;
@@ -349,7 +386,7 @@ export const deriveUniversalFlatTriggersFromWorkflowVersion = ({
     };
   }
 
-  const rowSettings = deriveWorkflowTriggerRowSettings({
+  const rowSettings = deriveWorkflowVersionTriggerRowSettings({
     trigger,
     applicationUniversalIdentifier,
     lookup,

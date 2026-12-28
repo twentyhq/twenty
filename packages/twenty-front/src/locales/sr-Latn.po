@@ -4226,7 +4226,7 @@ msgstr "Dozvoljava"
 #. js-lingui-id: MMCGJ4
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
-msgstr ""
+msgstr "Alfa. Izvezite instalirane aplikacije pomoću prilagođene aplikacije radnog prostora i proverite ih kada se primeni iz koda."
 
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -17495,7 +17495,7 @@ msgstr "Indeksi"
 #. js-lingui-id: BQukYF
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Indonesian"
-msgstr ""
+msgstr "Indonežanski"
 
 #. js-lingui-id: hG711D
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -17700,7 +17700,7 @@ msgstr "Instalirane aplikacije"
 #. js-lingui-id: eh8UVP
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Installed apps as code"
-msgstr ""
+msgstr "Instalirane aplikacije kao kôd"
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -33924,7 +33924,7 @@ msgstr "Tačno kada su obe strane tačne."
 #. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
-msgstr ""
+msgstr "Tačno kada datum pripada periodu koji se, po UTC-u, računa od danas: PAST, NEXT ili THIS, iznosu i jedinici kao što su DAY, WEEK ili MONTH. PAST i NEXT izostavljaju trenutni period. Sedmice počinju u ponedeljak, osim ako peta vrednost ne navodi SUNDAY ili SATURDAY."
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
