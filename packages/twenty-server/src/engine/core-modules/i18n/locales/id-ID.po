@@ -6485,7 +6485,7 @@ msgstr "Gagal membangun dependensi fungsi."
 #. js-lingui-id: RjuW0j
 #: src/engine/metadata-modules/front-component/front-component.exception.ts
 msgid "Failed to create front component."
-msgstr "Gagal membuat komponen front."
+msgstr "Gagal membuat komponen front-end."
 
 #. js-lingui-id: M1ZSSL
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
@@ -6515,7 +6515,7 @@ msgstr "Gagal menduplikasi dasbor."
 #. js-lingui-id: UiaZiQ
 #: src/modules/emailing/exceptions/message-list.exception.ts
 msgid "Failed to duplicate list."
-msgstr "Gagal menduplikat daftar."
+msgstr "Gagal menduplikasi daftar."
 
 #. js-lingui-id: srkEOV
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -6597,7 +6597,7 @@ msgstr "Bidang \"{fieldName}\" tidak dapat dibandingkan dengan bidang anggota ru
 #. js-lingui-id: V1MVzr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Field \"{fieldName}\" does not belong to the object reached by relation \"{relationFieldName}\""
-msgstr "Bidang \"{fieldName}\" bukan milik objek yang dicapai oleh relasi \"{relationFieldName}\""
+msgstr "Bidang \"{fieldName}\" tidak termasuk dalam objek yang dituju oleh relasi \"{relationFieldName}\""
 
 #. js-lingui-id: joINBp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -6735,7 +6735,7 @@ msgstr "Bidang tidak ditemukan."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
 msgid "Field option field not found"
-msgstr "Kolom opsi bidang tidak ditemukan"
+msgstr "Bidang untuk opsi bidang tidak ditemukan"
 
 #. js-lingui-id: aG/F93
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
@@ -6814,7 +6814,7 @@ msgstr "Bidang yang akan diperbarui tidak ditemukan"
 #. js-lingui-id: 5cm5Hn
 #: src/engine/metadata-modules/flat-field-metadata/utils/from-update-field-input-to-flat-field-metadata.util.ts
 msgid "Field to update object metadata not found"
-msgstr "Metadata objek bidang yang akan diperbarui tidak ditemukan"
+msgstr "Bidang untuk memperbarui metadata objek tidak ditemukan"
 
 #. js-lingui-id: stY5BO
 #: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
@@ -6898,7 +6898,7 @@ msgstr "Nilai bidang wajib diisi"
 #. js-lingui-id: yy0EP5
 #: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Field widgets require a record page for the selected object."
-msgstr "Widget Field memerlukan halaman rekaman untuk objek yang dipilih."
+msgstr "Widget bidang memerlukan halaman rekaman untuk objek yang dipilih."
 
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
@@ -6964,13 +6964,13 @@ msgstr "Widget bidang tidak ditemukan"
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Fields widgets require a record page for the selected object."
-msgstr "Widget Fields memerlukan halaman rekaman untuk objek yang dipilih."
+msgstr "Widget bidang memerlukan halaman rekaman untuk objek yang dipilih."
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "File"
-msgstr "Berkas"
+msgstr "File"
 
 #. js-lingui-id: ycn/wp
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
@@ -7184,7 +7184,7 @@ msgstr "Pesan ramah pertama"
 #. js-lingui-id: 0QhRwZ
 #: src/engine/core-modules/user/utils/get-workspace-member-name-too-long-message.util.ts
 msgid "First name must be at most {WORKSPACE_MEMBER_NAME_MAX_LENGTH} characters."
-msgstr "Nama depan maksimal harus terdiri dari {WORKSPACE_MEMBER_NAME_MAX_LENGTH} karakter."
+msgstr "Nama depan harus terdiri dari maksimal {WORKSPACE_MEMBER_NAME_MAX_LENGTH} karakter."
 
 #. js-lingui-id: BUBVGN
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
@@ -7219,7 +7219,7 @@ msgstr "Instruksi tindak lanjut"
 #. js-lingui-id: eWmJYU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Forbidden updated properties for relation field metadata"
-msgstr "Properti yang diperbarui dilarang untuk metadata bidang relasi"
+msgstr "Properti yang dilarang diperbarui untuk metadata bidang relasi"
 
 #. js-lingui-id: oCIRvu
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
@@ -7256,7 +7256,7 @@ msgstr "Mantan anggota"
 #. js-lingui-id: 9g4Ru/
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
-msgstr "Bidang formula {fieldName} tidak dapat dihitung saat dibaca selama diindeks oleh: {indexNamesText}"
+msgstr "Bidang formula {fieldName} tidak dapat dihitung saat dibaca ketika diindeks oleh: {indexNamesText}"
 
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7563,7 +7563,7 @@ msgstr "Serahkan kesepakatan yang dimenangkan"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Handle"
-msgstr "Penanda"
+msgstr "Handle"
 
 #. js-lingui-id: 86G6IW
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -7574,7 +7574,7 @@ msgstr "Penanda"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Handle"
-msgstr "Penanda"
+msgstr "Handle"
 
 #. js-lingui-id: CDiGGx
 #: src/modules/calendar/calendar-event-import-manager/drivers/exceptions/calendar-event-import-driver.exception.ts
@@ -7862,7 +7862,7 @@ msgstr "Masuk"
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Inbox is not enabled for this workspace."
-msgstr "Inbox tidak diaktifkan untuk workspace ini."
+msgstr "Kotak masuk tidak diaktifkan untuk ruang kerja ini."
 
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
@@ -8001,7 +8001,7 @@ msgstr "Aplikasi sumber terinstal yang mengelola atau menyerap rekaman ini"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Installed source app that wrote this call"
-msgstr "Aplikasi sumber terinstal yang menulis panggilan ini"
+msgstr "Aplikasi sumber terinstal yang mencatat panggilan ini"
 
 #. js-lingui-id: 9sx+WQ
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -8141,7 +8141,7 @@ msgstr "Permintaan klasifikasi tidak valid."
 #. js-lingui-id: yxYj8A
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
 msgid "Invalid color for avatar."
-msgstr "Warna untuk avatar tidak valid."
+msgstr "Warna avatar tidak valid."
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8171,12 +8171,12 @@ msgstr "Tipe konfigurasi tidak valid untuk widget bidang \"{widgetTitle}\". Diha
 #. js-lingui-id: /xPxQo
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-configuration-type.util.ts
 msgid "Invalid configuration type for front component widget"
-msgstr "Tipe konfigurasi tidak valid untuk widget komponen front"
+msgstr "Tipe konfigurasi tidak valid untuk widget komponen depan"
 
 #. js-lingui-id: 8G4vdK
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-configuration-type.util.ts
 msgid "Invalid configuration type for front component widget \"{title}\". Expected FRONT_COMPONENT, got {configurationTypeString}"
-msgstr "Tipe konfigurasi tidak valid untuk widget komponen front \"{title}\". Diharapkan FRONT_COMPONENT, diperoleh {configurationTypeString}"
+msgstr "Tipe konfigurasi tidak valid untuk widget komponen depan \"{title}\". Diharapkan FRONT_COMPONENT, diperoleh {configurationTypeString}"
 
 #. js-lingui-id: PXgd1R
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-graph-configuration-type.util.ts
@@ -8309,7 +8309,7 @@ msgstr "Pilihan bidang tidak valid. Periksa bidang yang diminta dan kedalaman re
 #. js-lingui-id: 0a1W33
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
 msgid "Invalid fields parameter."
-msgstr "Parameter fields tidak valid."
+msgstr "Parameter bidang tidak valid."
 
 #. js-lingui-id: s6LppJ
 #. placeholder {0}: Object.keys(allowedExtensions).join(', ')
@@ -8362,7 +8362,7 @@ msgstr "Filter tidak valid: \"{fieldName}\" dan \"{referencedFieldName}\" tidak 
 #. js-lingui-id: 8Ng76x
 #: src/engine/api/common/common-args-processors/filter-arg-processor/utils/validate-field-reference-filter-value-or-throw.util.ts
 msgid "Invalid filter: \"{operator}\" expects a field name"
-msgstr "Filter tidak valid: \"{operator}\" mengharapkan nama bidang"
+msgstr "Filter tidak valid: \"{operator}\" memerlukan nama bidang"
 
 #. js-lingui-id: NOU3zh
 #: src/engine/api/common/common-args-processors/filter-arg-processor/utils/validate-string-operator-value-or-throw.util.ts
@@ -8433,7 +8433,7 @@ msgstr "Formula tidak valid: tuliskan sebagai teks"
 #. js-lingui-id: rFH0az
 #: src/engine/metadata-modules/front-component/front-component.exception.ts
 msgid "Invalid front component input."
-msgstr "Input komponen front tidak valid."
+msgstr "Input komponen front-end tidak valid."
 
 #. js-lingui-id: 5V3pAK
 #: src/engine/metadata-modules/ai/ai-front-component/utils/convert-front-component-build-failure-to-exception.util.ts
@@ -8978,7 +8978,7 @@ msgstr "Status workflow tidak valid."
 #. js-lingui-id: v+ozTr
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
 msgid "Invalid workflow step input."
-msgstr "Input langkah alur kerja tidak valid."
+msgstr "Input langkah workflow tidak valid."
 
 #. js-lingui-id: GRz5NM
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
@@ -9314,7 +9314,7 @@ msgstr "Pengirim pesan terakhir"
 #. js-lingui-id: bMq9eP
 #: src/engine/core-modules/user/utils/get-workspace-member-name-too-long-message.util.ts
 msgid "Last name must be at most {WORKSPACE_MEMBER_NAME_MAX_LENGTH} characters."
-msgstr "Nama belakang maksimal harus terdiri dari {WORKSPACE_MEMBER_NAME_MAX_LENGTH} karakter."
+msgstr "Nama belakang harus terdiri dari maksimal {WORKSPACE_MEMBER_NAME_MAX_LENGTH} karakter."
 
 #. js-lingui-id: R2LOsP
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
@@ -9424,7 +9424,7 @@ msgstr "Tata Letak"
 #. js-lingui-id: cI7XDa
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Limits scoped below the workspace require the Organization plan."
-msgstr "Batas yang dicakup di bawah ruang kerja memerlukan paket Organization."
+msgstr "Batas dengan cakupan di bawah ruang kerja memerlukan paket Organization."
 
 #. js-lingui-id: T2S+Em
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-short-link-standard-flat-field-metadata.util.ts
@@ -9703,7 +9703,7 @@ msgstr "Jadikan Privat"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Make Workflow Private"
-msgstr "Jadikan Workflow Privat"
+msgstr "Jadikan Alur Kerja Privat"
 
 #. js-lingui-id: nr3hV3
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -10234,19 +10234,19 @@ msgstr "Posisi rekaman pesan"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Message suppression"
-msgstr "Penekanan pesan"
+msgstr "Supresi pesan"
 
 #. js-lingui-id: mIsdys
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Message suppression"
-msgstr "Penekanan pesan"
+msgstr "Supresi pesan"
 
 #. js-lingui-id: 7KgWx1
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Message suppressions"
-msgstr "Penekanan pesan"
+msgstr "Supresi pesan"
 
 #. js-lingui-id: IyZnrr
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -10416,12 +10416,12 @@ msgstr "Pesan yang dikirim sebagai bagian dari kampanye ini"
 #. js-lingui-id: DR7S+J
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "Messaging provider connection provider cannot be changed"
-msgstr "Penyedia koneksi penyedia pesan tidak dapat diubah"
+msgstr "Penyedia koneksi untuk penyedia pesan tidak dapat diubah"
 
 #. js-lingui-id: S8RYm2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "Messaging provider connection provider cannot be changed after creation: declare a new messaging provider with a new universalIdentifier"
-msgstr "Penyedia koneksi penyedia pesan tidak dapat diubah setelah dibuat: deklarasikan penyedia pesan baru dengan universalIdentifier baru"
+msgstr "Penyedia koneksi untuk penyedia pesan tidak dapat diubah setelah dibuat: deklarasikan penyedia pesan baru dengan universalIdentifier baru"
 
 #. js-lingui-id: HRnauu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts

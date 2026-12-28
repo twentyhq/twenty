@@ -18,7 +18,10 @@ const toScalarConditionField = ({
   name,
   type,
   universalIdentifier,
-}: LegacyTriggerConditionFieldRow): ExpressionFieldDescriptor => ({
+}: Pick<
+  LegacyTriggerConditionFieldRow,
+  'name' | 'type' | 'universalIdentifier'
+>): ExpressionFieldDescriptor => ({
   name,
   type,
   universalIdentifier,
