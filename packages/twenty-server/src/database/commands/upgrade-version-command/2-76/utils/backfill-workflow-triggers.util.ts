@@ -115,7 +115,6 @@ const findObjectsOfPage = async ({
   queryable: Queryable;
   page: ActiveWorkflowVersionRow[];
 }): Promise<Map<string, LegacyWorkflowTriggerObject>> => {
-  // A row without an event name names no object, and its derivation is skipped
   const listenedObjects = page
     .filter(({ type }) => type === 'DATABASE_EVENT')
     .flatMap((row) => {
