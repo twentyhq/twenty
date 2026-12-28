@@ -1,6 +1,6 @@
 import semver from 'semver';
 import {
-  type RequiredApplicationManifest,
+  type InstalledApplicationManifest,
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
@@ -9,13 +9,13 @@ import { compareByUniversalIdentifier } from 'src/engine/core-modules/applicatio
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 
-export const deriveRequiredApplicationsFromInstalledApplications = ({
+export const buildInstalledApplicationsManifest = ({
   flatApplicationMaps,
   workspaceCustomFlatApplication,
 }: {
   flatApplicationMaps: FlatApplicationCacheMaps;
   workspaceCustomFlatApplication: Pick<FlatApplication, 'id'>;
-}): RequiredApplicationManifest[] =>
+}): InstalledApplicationManifest[] =>
   Object.values(flatApplicationMaps.byId)
     .filter(isDefined)
     .filter(
@@ -25,8 +25,11 @@ export const deriveRequiredApplicationsFromInstalledApplications = ({
         universalIdentifier !==
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
     )
-    .map(({ universalIdentifier, version }) => ({
+    .map(({ universalIdentifier, name, version }) => ({
       universalIdentifier,
-      versionRange: isDefined(semver.valid(version)) ? `^${version}` : '*',
+      name,
+      ...(isDefined(version) && isDefined(semver.valid(version))
+        ? { version }
+        : {}),
     }))
     .sort(compareByUniversalIdentifier);

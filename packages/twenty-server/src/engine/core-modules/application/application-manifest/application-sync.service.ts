@@ -2,8 +2,9 @@ import { ApplicationSourceService } from 'src/engine/core-modules/application/ap
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { type Manifest } from 'twenty-shared/application';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { PackageJson } from 'type-fest';
 import { v4 } from 'uuid';
 
@@ -20,7 +21,6 @@ import { resolveSyncedApplicationCapabilities } from 'src/engine/core-modules/ap
 import { resolveSyncedApplicationIframeMediaPermissions } from 'src/engine/core-modules/application/utils/resolve-synced-application-iframe-media-permissions.util';
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toApplicationBillingPricesOrThrow } from 'src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util';
-import { toRequiredApplicationsOrThrow } from 'src/engine/core-modules/application/utils/to-required-applications-or-throw.util';
 import { toAllowedOutboundHostsOrThrow } from 'src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
 import { ApplicationManifestMigrationService } from 'src/engine/core-modules/application/application-manifest/application-manifest-migration.service';
@@ -40,7 +40,8 @@ import { ApplicationState } from 'src/engine/core-modules/application/enums/appl
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LOGIC_FUNCTION_DRIVER_FACTORY_TOKEN } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-driver-factory.token';
 import { type LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
-import { findUnsatisfiedRequiredApplicationReasons } from 'src/engine/core-modules/application/application-manifest/utils/find-unsatisfied-required-application-reasons.util';
+import { findInstalledApplicationMismatches } from 'src/engine/core-modules/application/application-manifest/utils/find-installed-application-mismatches.util';
+import { toInstalledApplicationsOrThrow } from 'src/engine/core-modules/application/utils/to-installed-applications-or-throw.util';
 import { findReservedVariableNamesInApplicationManifest } from 'src/engine/core-modules/application/utils/find-reserved-variable-names-in-application-manifest.util';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
@@ -106,8 +107,7 @@ export class ApplicationSyncService {
     );
     toAllowedOutboundHostsOrThrow(manifest.application.allowedOutboundHosts);
     toApplicationBillingPricesOrThrow(manifest.application.billing?.prices);
-
-    await this.assertRequiredApplicationsAreSatisfiedOrThrow({
+    await this.assertInstalledApplicationsMatchOrThrow({
       workspaceId,
       manifest,
     });
@@ -171,36 +171,43 @@ export class ApplicationSyncService {
     return syncResult;
   }
 
-  private async assertRequiredApplicationsAreSatisfiedOrThrow({
+  private async assertInstalledApplicationsMatchOrThrow({
     workspaceId,
     manifest,
   }: {
     workspaceId: string;
     manifest: Manifest;
   }): Promise<void> {
-    const requiredApplications = toRequiredApplicationsOrThrow({
-      requiredApplications: manifest.application.requiredApplications,
-      applicationUniversalIdentifier: manifest.application.universalIdentifier,
-    });
-
-    if (!isNonEmptyArray(requiredApplications)) {
+    if (!isDefined(manifest.installedApplications)) {
       return;
     }
 
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+    const installedApplications = toInstalledApplicationsOrThrow({
+      installedApplications: manifest.installedApplications,
+      applicationUniversalIdentifier: manifest.application.universalIdentifier,
+      isWorkspaceCustomApplication:
+        manifest.application.universalIdentifier ===
+        workspaceCustomFlatApplication.universalIdentifier,
+    });
     const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
       ]);
-
-    const unsatisfiedReasons = findUnsatisfiedRequiredApplicationReasons({
-      requiredApplications,
+    const mismatches = findInstalledApplicationMismatches({
+      installedApplications,
       flatApplicationMaps,
     });
 
-    if (unsatisfiedReasons.length > 0) {
+    if (mismatches.length > 0) {
       throw new ApplicationException(
-        `Application "${manifest.application.displayName}" cannot be synced: ${unsatisfiedReasons.join('; ')}`,
-        ApplicationExceptionCode.REQUIRED_APPLICATION_NOT_SATISFIED,
+        doNotTranslate(
+          `Installed applications do not match the workspace: ${mismatches.join('; ')}`,
+        ),
+        ApplicationExceptionCode.INSTALLED_APPLICATIONS_MISMATCH,
       );
     }
   }
@@ -298,11 +305,6 @@ export class ApplicationSyncService {
     if (!isDefined(manifest.application.preInstallLogicFunction)) {
       return;
     }
-
-    await this.assertRequiredApplicationsAreSatisfiedOrThrow({
-      workspaceId,
-      manifest,
-    });
 
     const application = await this.syncApplication({
       workspaceId,

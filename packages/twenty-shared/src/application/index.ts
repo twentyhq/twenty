@@ -271,6 +271,7 @@ export type { InboxChannelManifest } from './inboxChannelManifestType';
 export type { InboxThreadRecordInput } from './inboxThreadRecordInputType';
 export type { IndexFieldManifest } from './indexFieldManifestType';
 export type { IndexManifest } from './indexManifestType';
+export type { InstalledApplicationManifest } from './installedApplicationManifestType';
 export { isAppEventTriggerManifestSettings } from './isAppEventTriggerManifestSettings';
 export { isApplicationBillingPrice } from './isApplicationBillingPrice';
 export { isApplicationBillingPriceAmount } from './isApplicationBillingPriceAmount';
@@ -337,7 +338,6 @@ export type {
 } from './recordsPermissionActionType';
 export { RECORDS_PERMISSION_ACTIONS } from './recordsPermissionActionType';
 export type { RelatedRecordPathManifest } from './relatedRecordPathManifestType';
-export type { RequiredApplicationManifest } from './requiredApplicationManifestType';
 export { rewriteModuleImportSpecifiers } from './rewriteModuleImportSpecifiers';
 export type {
   ApplicationAccess,

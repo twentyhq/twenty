@@ -34,7 +34,7 @@ export enum ApplicationExceptionCode {
   APPLICATION_NOT_EXPORTABLE = 'APPLICATION_NOT_EXPORTABLE',
   STANDARD_APPLICATION_NOT_EXPORTABLE = 'STANDARD_APPLICATION_NOT_EXPORTABLE',
   APPLICATION_CHARGE_DECLINED = 'APPLICATION_CHARGE_DECLINED',
-  REQUIRED_APPLICATION_NOT_SATISFIED = 'REQUIRED_APPLICATION_NOT_SATISFIED',
+  INSTALLED_APPLICATIONS_MISMATCH = 'INSTALLED_APPLICATIONS_MISMATCH',
 }
 
 const getApplicationExceptionUserFriendlyMessage = (
@@ -97,8 +97,8 @@ const getApplicationExceptionUserFriendlyMessage = (
       return msg`The standard application cannot be exported.`;
     case ApplicationExceptionCode.APPLICATION_CHARGE_DECLINED:
       return msg`We couldn't bill this app. Update your payment method and try again.`;
-    case ApplicationExceptionCode.REQUIRED_APPLICATION_NOT_SATISFIED:
-      return msg`This application requires another application that is not installed in this workspace, or not at a compatible version.`;
+    case ApplicationExceptionCode.INSTALLED_APPLICATIONS_MISMATCH:
+      return msg`The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, or install the missing applications.`;
     default:
       assertUnreachable(code);
   }

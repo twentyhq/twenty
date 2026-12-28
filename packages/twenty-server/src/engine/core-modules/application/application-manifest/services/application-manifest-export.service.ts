@@ -11,8 +11,8 @@ import { fromFlatApplicationToApplicationManifest } from 'src/engine/core-module
 import { ApplicationFrontComponentExportService } from 'src/engine/core-modules/application/application-manifest/services/application-front-component-export.service';
 import { type ApplicationExport } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { assertFlatApplicationIsExportable } from 'src/engine/core-modules/application/application-manifest/utils/assert-flat-application-is-exportable.util';
+import { buildInstalledApplicationsManifest } from 'src/engine/core-modules/application/application-manifest/utils/build-installed-applications-manifest.util';
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
-import { deriveRequiredApplicationsFromInstalledApplications } from 'src/engine/core-modules/application/application-manifest/utils/derive-required-applications-from-installed-applications.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import { reconstructAgentsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-agents-manifest.util';
@@ -328,13 +328,6 @@ export class ApplicationManifestExportService {
             flatEntityMaps: allFlatEntityMaps.flatRoleMaps,
             id: flatApplication.requestedRoleId,
           }) ?? PLACEHOLDER_DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
-        requiredApplications:
-          flatApplication.id === workspaceCustomFlatApplication.id
-            ? deriveRequiredApplicationsFromInstalledApplications({
-                flatApplicationMaps,
-                workspaceCustomFlatApplication,
-              })
-            : undefined,
       }),
       objects,
       fields,
@@ -358,6 +351,14 @@ export class ApplicationManifestExportService {
       settingsMenuItems: [],
       relatedRecordPaths,
       inboxChannels,
+      ...(flatApplication.id === workspaceCustomFlatApplication.id
+        ? {
+            installedApplications: buildInstalledApplicationsManifest({
+              flatApplicationMaps,
+              workspaceCustomFlatApplication,
+            }),
+          }
+        : {}),
       workflows,
       validationRules,
       ...(isDefined(translations) ? { translations } : {}),

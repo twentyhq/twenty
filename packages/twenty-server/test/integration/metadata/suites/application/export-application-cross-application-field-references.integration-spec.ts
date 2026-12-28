@@ -295,10 +295,9 @@ describe('Application export - field references to another application', () => {
         fieldMetadataUniversalIdentifier: DEPENDENCY_FIELD_ID,
       }),
     );
-    expect(exported.manifest.application.requiredApplications).toContainEqual({
-      universalIdentifier: DEPENDENCY_APP_ID,
-      versionRange: '^1.0.0',
-    });
+    expect(JSON.stringify(exported.manifest.application)).not.toContain(
+      DEPENDENCY_APP_ID,
+    );
 
     const dryRun = await syncApplication({
       manifest: exported.manifest,
