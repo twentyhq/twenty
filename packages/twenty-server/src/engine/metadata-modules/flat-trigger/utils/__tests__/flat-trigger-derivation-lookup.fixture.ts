@@ -1,7 +1,7 @@
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
+import { type DatabaseEventTriggerManifestLookupField } from 'src/engine/core-modules/application/application-manifest/types/database-event-trigger-manifest-lookup.type';
 import { type FlatTriggerDerivationLookup } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger-derivation-lookup.type';
-import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 
 export const APPLICATION = '11111111-1111-4111-8111-111111111111';
 export const OTHER_APPLICATION = '12121212-1212-4121-8121-121212121212';
@@ -15,16 +15,26 @@ export const OWN_EVENT = '88888888-8888-4888-8888-888888888888';
 export const FOREIGN_EVENT = '99999999-9999-4999-8999-999999999999';
 
 const buildField = (
-  field: Pick<UniversalFlatFieldMetadata, 'universalIdentifier' | 'name'> &
-    Partial<UniversalFlatFieldMetadata>,
-) =>
-  ({
-    type: FieldMetadataType.TEXT,
-    objectMetadataUniversalIdentifier: COMPANY,
-    universalSettings: null,
-    isActive: true,
-    ...field,
-  }) as UniversalFlatFieldMetadata;
+  field: Pick<
+    DatabaseEventTriggerManifestLookupField,
+    'universalIdentifier' | 'name'
+  > &
+    Partial<
+      Pick<
+        DatabaseEventTriggerManifestLookupField,
+        | 'type'
+        | 'universalSettings'
+        | 'relationTargetObjectMetadataUniversalIdentifier'
+      >
+    >,
+): DatabaseEventTriggerManifestLookupField => ({
+  type: FieldMetadataType.TEXT,
+  objectMetadataUniversalIdentifier: COMPANY,
+  universalSettings: null,
+  relationTargetObjectMetadataUniversalIdentifier: null,
+  isActive: true,
+  ...field,
+});
 
 export const buildFlatTriggerDerivationLookup =
   (): FlatTriggerDerivationLookup => ({

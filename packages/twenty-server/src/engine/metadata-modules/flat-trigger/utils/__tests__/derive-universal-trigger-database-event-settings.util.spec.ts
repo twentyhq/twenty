@@ -1,4 +1,3 @@
-import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
 import { type StoredExpressionTree } from 'twenty-shared/types';
 
 import {
@@ -10,7 +9,11 @@ import {
 } from 'src/engine/metadata-modules/flat-trigger/utils/__tests__/flat-trigger-derivation-lookup.fixture';
 import { deriveUniversalTriggerDatabaseEventSettings } from 'src/engine/metadata-modules/flat-trigger/utils/derive-universal-trigger-database-event-settings.util';
 
-const derive = (settings: DatabaseEventTriggerSettings) =>
+const derive = (
+  settings: Parameters<
+    typeof deriveUniversalTriggerDatabaseEventSettings
+  >[0]['settings'],
+) =>
   deriveUniversalTriggerDatabaseEventSettings({
     settings,
     lookup: buildFlatTriggerDerivationLookup(),
@@ -155,21 +158,19 @@ describe('deriveUniversalTriggerDatabaseEventSettings', () => {
     expect(
       derive({
         eventName: 'company.updated',
-        conditionTree: { type: 'UNKNOWN' } as unknown as StoredExpressionTree,
+        conditionTree: { type: 'UNKNOWN' },
       }),
     ).toBeUndefined();
   });
 
   it('produces nothing for settings that are not database event settings', () => {
-    expect(
-      derive({ eventName: 42 } as unknown as DatabaseEventTriggerSettings),
-    ).toBeUndefined();
+    expect(derive({ eventName: 42 })).toBeUndefined();
     expect(
       derive({
         eventName: 'company.updated',
         updatedFields: 'name',
         batchMode: 'yes',
-      } as unknown as DatabaseEventTriggerSettings),
+      }),
     ).toEqual({
       objectMetadataUniversalIdentifier: COMPANY,
       action: 'updated',

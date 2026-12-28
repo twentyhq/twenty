@@ -4,7 +4,6 @@ import { type MetadataSideEffectResult } from 'src/engine/metadata-modules/metad
 import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
 import { compareTwoFlatEntity } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/compare-two-universal-flat-entity.util';
 
-// Makes the trigger rows of one target equal to the triggers derived from it
 export const buildTriggerCompanionSideEffects = ({
   derivedFlatTriggers,
   existingFlatTriggers,

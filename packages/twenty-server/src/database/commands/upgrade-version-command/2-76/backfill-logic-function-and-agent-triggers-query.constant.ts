@@ -1,5 +1,4 @@
-// The legacy triggers of logic functions and agents, and the row each one resolves to, frozen here.
-// What SQL cannot decide comes in as parameters: cron settings, stored trees and text conditions are checked by the command.
+// Frozen copy of the trigger derivation; the command checks what SQL cannot (cron settings, stored trees, text conditions)
 const LEGACY_TRIGGER_CTES = `
 "legacyTrigger" AS (
   SELECT
@@ -186,8 +185,7 @@ WHERE "fieldMetadata"."objectMetadataId" = ANY($1::uuid[])
   AND "fieldMetadata"."isActive" IS NOT FALSE
 `;
 
-// $1: keys of invalid cron settings, $2: keys of triggers whose stored tree cannot be read,
-// $3: the triggers whose text condition compiled, with their tree
+// $1: invalid cron keys, $2: keys with an unreadable stored tree, $3: compiled text conditions with their tree
 export const BACKFILL_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_QUERY = `
 WITH ${LEGACY_TRIGGER_CTES},
 "newTrigger" AS (
