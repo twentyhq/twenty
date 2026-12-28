@@ -13,6 +13,7 @@ import { type AggregateOperations } from 'twenty-shared/types';
 import { Repository } from 'typeorm';
 
 import { type ObjectRecordGroupBy } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { CreateManyRecordsService } from 'src/engine/core-modules/record-crud/services/create-many-records.service';
 import { CreateRecordService } from 'src/engine/core-modules/record-crud/services/create-record.service';
 import { DeleteManyRecordsService } from 'src/engine/core-modules/record-crud/services/delete-many-records.service';
@@ -110,13 +111,16 @@ export class DatabaseToolProvider implements ToolProvider {
       throw new Error(`Expected a database CRUD ref (tool: ${name})`);
     }
 
-    const authContext =
+    const callerAuthContext =
       context.authContext ??
       (await buildRequiredToolAuthContext({
         context,
         userRepository: this.userRepository,
         workspaceCacheService: this.workspaceCacheService,
       }));
+    const authContext = isUserAuthContext(callerAuthContext)
+      ? { ...callerAuthContext, actorSource: context.actorMetadata?.source }
+      : callerAuthContext;
 
     switch (executionRef.operation) {
       case 'find_many': {
