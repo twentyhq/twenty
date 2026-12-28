@@ -12,7 +12,7 @@ export const triggerUpdateRecordOptimisticEffect = ({
   recordBeforeUpdate = currentRecord,
   ...options
 }: {
-  optimisticId?: string;
+  optimisticLayerId?: string;
   cache: ApolloCache;
   objectMetadataItem: EnrichedObjectMetadataItem;
   currentRecord: RecordGqlNode;

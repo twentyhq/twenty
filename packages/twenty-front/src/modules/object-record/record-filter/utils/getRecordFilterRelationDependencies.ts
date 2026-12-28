@@ -19,11 +19,13 @@ import { getRecordGqlOperationFilterFieldEntries } from '@/object-record/record-
 import { getRelationSubscriptionFilter } from '@/object-record/record-filter/utils/getRelationSubscriptionFilter';
 import { isNestedRelationFilter } from '@/object-record/record-filter/utils/isNestedRelationFilter';
 
-const isUnsupportedFilterField = (field: FieldMetadataItem | undefined) =>
+const isFieldUnsupportedByCacheEvaluation = (
+  field: FieldMetadataItem | undefined,
+) =>
   field?.type === FieldMetadataType.MORPH_RELATION ||
   field?.type === FieldMetadataType.TS_VECTOR;
 
-const getReferencedFields = (
+const getFieldReferencesFromFilterEntries = (
   entries: ReturnType<typeof getRecordGqlOperationFilterFieldEntries>,
 ) =>
   entries
@@ -45,9 +47,9 @@ export const getRecordFilterRelationDependencies = ({
   filter,
   objectMetadataItem,
   objectMetadataItemsByIdMap,
-  selectedFields,
+  selectedRecordGqlFields,
 }: {
-  selectedFields?: RecordGqlFields;
+  selectedRecordGqlFields?: RecordGqlFields;
   filter: RecordGqlOperationFilter;
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
   objectMetadataItemsByIdMap: ReadonlyMap<
@@ -55,27 +57,29 @@ export const getRecordFilterRelationDependencies = ({
     Pick<EnrichedObjectMetadataItem, 'fields' | 'nameSingular'>
   >;
 }) => {
-  const filterFields: RecordGqlFields = {};
-  const relatedFields = new Map<string, RecordGqlFields>();
-  let canEvaluateFilter = true;
+  const gqlFieldsNeededByFilter: RecordGqlFields = {};
+  const relatedGqlFieldsByRelationName = new Map<string, RecordGqlFields>();
+  let canEvaluateFilterFromCache = true;
   const sourceFields = new Set<string>();
   const targets = new Map<string, RelationTarget>();
 
-  const filterEntries = getRecordGqlOperationFilterFieldEntries(filter);
-  for (const { fieldName } of getReferencedFields(filterEntries)) {
-    filterFields[fieldName] = true;
+  const listFilterEntries = getRecordGqlOperationFilterFieldEntries(filter);
+  for (const { fieldName } of getFieldReferencesFromFilterEntries(
+    listFilterEntries,
+  )) {
+    gqlFieldsNeededByFilter[fieldName] = true;
   }
 
-  for (const [name, value] of filterEntries) {
+  for (const [name, value] of listFilterEntries) {
     const field = objectMetadataItem.fields.find((item) => item.name === name);
 
     if (
-      isUnsupportedFilterField(field) ||
+      isFieldUnsupportedByCacheEvaluation(field) ||
       (isDefined(field) &&
         isOneToManyRelationField(field) &&
         !isNestedRelationFilter(value))
     ) {
-      canEvaluateFilter = false;
+      canEvaluateFilterFromCache = false;
       continue;
     }
 
@@ -83,13 +87,13 @@ export const getRecordFilterRelationDependencies = ({
       field?.type !== FieldMetadataType.RELATION ||
       !isNestedRelationFilter(value)
     ) {
-      filterFields[name] =
+      gqlFieldsNeededByFilter[name] =
         field?.type === FieldMetadataType.RELATION ? { id: true } : true;
       continue;
     }
 
     if (!isDefined(field.relation)) {
-      canEvaluateFilter = false;
+      canEvaluateFilterFromCache = false;
       continue;
     }
 
@@ -98,7 +102,7 @@ export const getRecordFilterRelationDependencies = ({
     );
 
     if (!isDefined(target)) {
-      canEvaluateFilter = false;
+      canEvaluateFilterFromCache = false;
       continue;
     }
 
@@ -130,44 +134,53 @@ export const getRecordFilterRelationDependencies = ({
     joinFields.add(joinColumn);
     joinColumns.add(joinColumn);
 
-    const nestedFields: RecordGqlFields = relatedFields.get(name) ?? {
-      id: true,
-      updatedAt: true,
-    };
+    const relatedGqlFieldsNeededByFilter: RecordGqlFields =
+      relatedGqlFieldsByRelationName.get(name) ?? {
+        id: true,
+        updatedAt: true,
+      };
     if (
       !isOneToMany ||
-      !isDefined(selectedFields) ||
-      isDefined(selectedFields[name])
+      !isDefined(selectedRecordGqlFields) ||
+      isDefined(selectedRecordGqlFields[name])
     ) {
-      relatedFields.set(name, nestedFields);
+      relatedGqlFieldsByRelationName.set(name, relatedGqlFieldsNeededByFilter);
     }
 
-    const joinSelection = isOneToMany ? nestedFields : filterFields;
-    joinSelection[joinColumn] = true;
+    const gqlFieldsHoldingJoinColumn = isOneToMany
+      ? relatedGqlFieldsNeededByFilter
+      : gqlFieldsNeededByFilter;
+    gqlFieldsHoldingJoinColumn[joinColumn] = true;
 
     const entries = getRecordGqlOperationFilterFieldEntries(value);
 
     for (const [fieldName] of entries) {
       dependency.fields.add(fieldName);
-      const nestedField = target.fields.find((item) => item.name === fieldName);
+      const relatedFieldMetadataItem = target.fields.find(
+        (item) => item.name === fieldName,
+      );
 
       if (
-        nestedField?.type === FieldMetadataType.RELATION ||
-        isUnsupportedFilterField(nestedField)
+        relatedFieldMetadataItem?.type === FieldMetadataType.RELATION ||
+        isFieldUnsupportedByCacheEvaluation(relatedFieldMetadataItem)
       ) {
-        canEvaluateFilter = false;
+        canEvaluateFilterFromCache = false;
         continue;
       }
 
-      nestedFields[fieldName] = true;
+      relatedGqlFieldsNeededByFilter[fieldName] = true;
     }
 
-    for (const reference of getReferencedFields(entries)) {
-      const isParent = isDefined(reference.relationFieldName);
-      const fields = isParent ? sourceFields : dependency.fields;
-      const selection = isParent ? filterFields : nestedFields;
+    for (const reference of getFieldReferencesFromFilterEntries(entries)) {
+      const isReferencingListedRecord = isDefined(reference.relationFieldName);
+      const fields = isReferencingListedRecord
+        ? sourceFields
+        : dependency.fields;
+      const gqlFields = isReferencingListedRecord
+        ? gqlFieldsNeededByFilter
+        : relatedGqlFieldsNeededByFilter;
       fields.add(reference.fieldName);
-      selection[reference.fieldName] = true;
+      gqlFields[reference.fieldName] = true;
     }
   }
 
@@ -182,8 +195,11 @@ export const getRecordFilterRelationDependencies = ({
   return {
     sourceFields,
     subscriptions,
-    filterFields: canEvaluateFilter
-      ? { ...filterFields, ...Object.fromEntries(relatedFields) }
+    gqlFieldsNeededByFilter: canEvaluateFilterFromCache
+      ? {
+          ...gqlFieldsNeededByFilter,
+          ...Object.fromEntries(relatedGqlFieldsByRelationName),
+        }
       : undefined,
   };
 };

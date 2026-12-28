@@ -37,7 +37,7 @@ describe('getRecordFilterRelationDependencies', () => {
         ],
       }),
     ).toEqual({
-      filterFields: {
+      gqlFieldsNeededByFilter: {
         updatedAt: true,
         people: {
           id: true,
@@ -80,15 +80,15 @@ describe('getRecordFilterRelationDependencies', () => {
     expect(
       getRecordFilterRelationDependencies({
         ...params,
-        selectedFields: { id: true },
-      }).filterFields,
+        selectedRecordGqlFields: { id: true },
+      }).gqlFieldsNeededByFilter,
     ).not.toHaveProperty('people');
 
     expect(
       getRecordFilterRelationDependencies({
         ...params,
-        selectedFields: { people: { id: true } },
-      }).filterFields,
+        selectedRecordGqlFields: { people: { id: true } },
+      }).gqlFieldsNeededByFilter,
     ).toMatchObject({ people: { city: true } });
   });
 
@@ -114,15 +114,15 @@ describe('getRecordFilterRelationDependencies', () => {
   });
 
   it('tracks the join column on the source of a many-to-one relation', () => {
-    const { sourceFields, subscriptions, filterFields } =
+    const { sourceFields, subscriptions, gqlFieldsNeededByFilter } =
       getRecordFilterRelationDependencies({
         filter: { company: { name: { eq: 'Acme' } } },
         objectMetadataItem: person,
-        selectedFields: { id: true },
+        selectedRecordGqlFields: { id: true },
         objectMetadataItemsByIdMap,
       });
 
-    expect(filterFields).toEqual({
+    expect(gqlFieldsNeededByFilter).toEqual({
       companyId: true,
       company: { id: true, name: true, updatedAt: true },
     });

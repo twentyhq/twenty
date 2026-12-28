@@ -1,7 +1,7 @@
 import { gql, InMemoryCache } from '@apollo/client';
 
 import { triggerUpdateRecordOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRecordOptimisticEffect';
-import { triggerUpdateRelatedQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRelatedQueriesOptimisticEffect';
+import { triggerUpdateRelationFilteredQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRelationFilteredQueriesOptimisticEffect';
 import { trackLatestRecordUpdate } from '@/object-record/utils/trackLatestRecordUpdate';
 import { generateMockRecordConnection } from '~/testing/utils/generateMockRecordConnection';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -49,18 +49,26 @@ const companiesQuery = {
   variables: { filter: { people: { city: { eq: 'Paris' } } } },
 };
 
-describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
+describe('triggerUpdateRelationFilteredQueriesOptimisticEffect', () => {
   it.each([
-    { anotherMatch: false, totalCount: 1, remaining: 0 },
-    { anotherMatch: true, totalCount: 2, remaining: 1 },
-    { anotherMatch: false, totalCount: 2, remaining: 1 },
+    {
+      hasAnotherMatchingPerson: false,
+      totalCount: 1,
+      remainingCompanyCount: 0,
+    },
+    { hasAnotherMatchingPerson: true, totalCount: 2, remainingCompanyCount: 1 },
+    {
+      hasAnotherMatchingPerson: false,
+      totalCount: 2,
+      remainingCompanyCount: 1,
+    },
   ])(
-    'rechecks the loaded company with another match $anotherMatch and $totalCount people',
-    ({ anotherMatch, totalCount, remaining }) => {
+    'rechecks the loaded company with another match $hasAnotherMatchingPerson and $totalCount people',
+    ({ hasAnotherMatchingPerson, totalCount, remainingCompanyCount }) => {
       const cache = new InMemoryCache();
       const people = generateMockRecordConnection({
         objectNameSingular: 'person',
-        records: anotherMatch
+        records: hasAnotherMatchingPerson
           ? [person, { ...person, id: 'person-2' }]
           : [person],
       });
@@ -85,7 +93,7 @@ describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
         id: cache.identify(person),
         fields: { city: () => 'London' },
       });
-      const optimisticId = 'move';
+      const optimisticLayerId = 'move-to-london';
       triggerUpdateRecordOptimisticEffect({
         cache,
         objectMetadataItems,
@@ -94,19 +102,20 @@ describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
         updatedRecord: { ...person, city: 'London' },
         objectPermissionsByObjectMetadataId: {},
         upsertRecordsInStore: jest.fn(),
-        optimisticId,
+        optimisticLayerId,
       });
 
       expect(
         cache.readQuery({ ...companiesQuery, optimistic: true }),
       ).toMatchObject({
         companies: {
-          edges: remaining === 1 ? [{ node: { id: companyId } }] : [],
-          totalCount: 2 + remaining,
+          edges:
+            remainingCompanyCount === 1 ? [{ node: { id: companyId } }] : [],
+          totalCount: 2 + remainingCompanyCount,
           pageInfo,
         },
       });
-      cache.removeOptimistic(optimisticId);
+      cache.removeOptimistic(optimisticLayerId);
       expect(
         cache.readQuery({ ...companiesQuery, optimistic: true }),
       ).toMatchObject({
@@ -121,10 +130,10 @@ describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
 
   it('keeps a company whose loaded people did not match before the update', () => {
     const cache = new InMemoryCache();
-    const outdatedPerson = { ...person, city: 'Rome' };
+    const personAlreadyInRome = { ...person, city: 'Rome' };
     const people = generateMockRecordConnection({
       objectNameSingular: 'person',
-      records: [outdatedPerson],
+      records: [personAlreadyInRome],
     });
     const companies = {
       __typename: 'CompanyConnection',
@@ -139,11 +148,11 @@ describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
     };
     cache.writeQuery({ ...companiesQuery, data: { companies } });
 
-    triggerUpdateRelatedQueriesOptimisticEffect({
+    triggerUpdateRelationFilteredQueriesOptimisticEffect({
       cache,
       objectMetadataItems,
-      objectNameSingular: 'person',
-      recordsBeforeUpdate: [outdatedPerson],
+      updatedObjectNameSingular: 'person',
+      recordsBeforeUpdate: [personAlreadyInRome],
     });
 
     expect(cache.readQuery(companiesQuery)).toMatchObject({
@@ -178,20 +187,20 @@ describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
       recordBeforeUpdate: otherPerson,
     });
 
-    triggerUpdateRelatedQueriesOptimisticEffect({
+    triggerUpdateRelationFilteredQueriesOptimisticEffect({
       cache,
       objectMetadataItems,
-      objectNameSingular: 'person',
+      updatedObjectNameSingular: 'person',
       recordsBeforeUpdate: [person],
     });
     expect(cache.readQuery(companiesQuery)).toMatchObject({
       companies: { edges: [{ node: { id: companyId } }], totalCount: 1 },
     });
 
-    triggerUpdateRelatedQueriesOptimisticEffect({
+    triggerUpdateRelationFilteredQueriesOptimisticEffect({
       cache,
       objectMetadataItems,
-      objectNameSingular: 'person',
+      updatedObjectNameSingular: 'person',
       recordsBeforeUpdate: [otherPerson],
     });
     otherPersonUpdate.settle();
@@ -241,10 +250,10 @@ describe('triggerUpdateRelatedQueriesOptimisticEffect', () => {
       id: cache.identify(company),
       fields: { name: () => 'Other' },
     });
-    triggerUpdateRelatedQueriesOptimisticEffect({
+    triggerUpdateRelationFilteredQueriesOptimisticEffect({
       cache,
       objectMetadataItems,
-      objectNameSingular: 'company',
+      updatedObjectNameSingular: 'company',
       recordsBeforeUpdate: [company],
     });
     expect(cache.readQuery(query)).toMatchObject({

@@ -54,18 +54,24 @@ export const useRecordIndexTableQuery = ({
     ],
   });
 
-  const dependencies =
+  const filterRelationDependencies =
     recordIndexViewType === ViewType.LIST
       ? getRecordFilterRelationDependencies({
           filter: params.filter,
           objectMetadataItem,
           objectMetadataItemsByIdMap,
-          selectedFields: recordGqlFields,
+          selectedRecordGqlFields: recordGqlFields,
         })
       : undefined;
-  const shouldIncludeFilterFields = isNonEmptyArray(
-    dependencies?.subscriptions,
+  const isListFilteredThroughRelation = isNonEmptyArray(
+    filterRelationDependencies?.subscriptions,
   );
+  const gqlFieldsNeededByFilter =
+    filterRelationDependencies?.gqlFieldsNeededByFilter;
+  const recordGqlFieldsWithFilterFields =
+    isListFilteredThroughRelation && isDefined(gqlFieldsNeededByFilter)
+      ? deepMerge(recordGqlFields, gqlFieldsNeededByFilter)
+      : recordGqlFields;
 
   const {
     records,
@@ -78,10 +84,7 @@ export const useRecordIndexTableQuery = ({
   } = useFindManyRecords({
     ...params,
     fetchPolicy: isInboxThreadList ? 'network-only' : undefined,
-    recordGqlFields:
-      shouldIncludeFilterFields && isDefined(dependencies?.filterFields)
-        ? deepMerge(recordGqlFields, dependencies.filterFields)
-        : recordGqlFields,
+    recordGqlFields: recordGqlFieldsWithFilterFields,
     shouldIncludeTotalCount: false,
   });
 

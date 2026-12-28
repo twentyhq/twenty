@@ -1,4 +1,4 @@
-import { triggerUpdateRelatedQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRelatedQueriesOptimisticEffect';
+import { triggerUpdateRelationFilteredQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRelationFilteredQueriesOptimisticEffect';
 import { type ApolloCache } from '@apollo/client';
 
 import { triggerUpdateRelationsOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRelationsOptimisticEffect';
@@ -17,9 +17,9 @@ export const triggerUpdateRecordOptimisticEffectByBatch = ({
   objectMetadataItems,
   objectPermissionsByObjectMetadataId,
   upsertRecordsInStore,
-  optimisticId,
+  optimisticLayerId,
 }: {
-  optimisticId?: string;
+  optimisticLayerId?: string;
   cache: ApolloCache;
   objectMetadataItem: EnrichedObjectMetadataItem;
   currentRecords: RecordGqlNode[];
@@ -48,11 +48,11 @@ export const triggerUpdateRecordOptimisticEffectByBatch = ({
     updatedRecords,
   });
 
-  triggerUpdateRelatedQueriesOptimisticEffect({
+  triggerUpdateRelationFilteredQueriesOptimisticEffect({
     cache,
-    objectNameSingular: objectMetadataItem.nameSingular,
+    updatedObjectNameSingular: objectMetadataItem.nameSingular,
     objectMetadataItems,
     recordsBeforeUpdate,
-    optimisticId,
+    optimisticLayerId,
   });
 };

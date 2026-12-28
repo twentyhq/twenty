@@ -147,7 +147,7 @@ export const useUpdateOneRecord = () => {
       isDefined(optimisticRecordWithConnection) &&
       isDefined(cachedRecordWithConnection);
 
-    const optimisticId = v4();
+    const optimisticLayerId = v4();
     if (shouldHandleOptimisticCache) {
       const recordGqlFields = generateDepthRecordGqlFieldsFromRecord({
         objectMetadataItem,
@@ -166,12 +166,12 @@ export const useUpdateOneRecord = () => {
       });
 
       triggerUpdateRecordOptimisticEffect({
-        optimisticId,
+        optimisticLayerId,
         cache: apolloCoreClient.cache,
         objectMetadataItem,
         currentRecord: cachedRecordWithConnection,
         updatedRecord: optimisticRecordWithConnection,
-        recordBeforeUpdate: recordUpdate.recordBeforePendingUpdates,
+        recordBeforeUpdate: recordUpdate.lastConfirmedRecord,
         objectMetadataItems,
         objectPermissionsByObjectMetadataId,
         upsertRecordsInStore,
@@ -229,7 +229,7 @@ export const useUpdateOneRecord = () => {
             objectMetadataItem,
             currentRecord: computedOptimisticRecord,
             updatedRecord: record,
-            recordBeforeUpdate: recordUpdate.recordBeforePendingUpdates,
+            recordBeforeUpdate: recordUpdate.lastConfirmedRecord,
             objectMetadataItems,
             objectPermissionsByObjectMetadataId,
             upsertRecordsInStore,
@@ -278,7 +278,7 @@ export const useUpdateOneRecord = () => {
           objectMetadataItem,
           currentRecord: optimisticRecordWithConnection,
           updatedRecord: cachedRecordWithConnection,
-          recordBeforeUpdate: recordUpdate.recordBeforePendingUpdates,
+          recordBeforeUpdate: recordUpdate.lastConfirmedRecord,
           objectMetadataItems,
           objectPermissionsByObjectMetadataId,
           upsertRecordsInStore,
@@ -320,7 +320,7 @@ export const useUpdateOneRecord = () => {
       })
       .finally(() => {
         recordUpdate.settle();
-        apolloCoreClient.cache.removeOptimistic(optimisticId);
+        apolloCoreClient.cache.removeOptimistic(optimisticLayerId);
       });
 
     await refetchAggregateQueries({

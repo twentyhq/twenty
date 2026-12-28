@@ -19,7 +19,7 @@ describe('trackLatestRecordUpdate', () => {
     });
 
     expect(firstUpdate.isSuperseded()).toBe(true);
-    expect(overlappingUpdate.recordBeforePendingUpdates).toEqual(
+    expect(overlappingUpdate.lastConfirmedRecord).toEqual(
       createPerson('Paris'),
     );
 
@@ -30,9 +30,7 @@ describe('trackLatestRecordUpdate', () => {
       recordId,
       recordBeforeUpdate: createPerson('London'),
     });
-    expect(laterUpdate.recordBeforePendingUpdates).toEqual(
-      createPerson('London'),
-    );
+    expect(laterUpdate.lastConfirmedRecord).toEqual(createPerson('London'));
     laterUpdate.settle();
   });
 });

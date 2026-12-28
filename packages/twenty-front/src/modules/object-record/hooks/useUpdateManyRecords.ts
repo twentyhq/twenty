@@ -1,4 +1,4 @@
-import { triggerUpdateRelatedQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRelatedQueriesOptimisticEffect';
+import { triggerUpdateRelationFilteredQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRelationFilteredQueriesOptimisticEffect';
 import { v4 } from 'uuid';
 import { type RecordGqlFields } from 'twenty-shared/types';
 import { triggerUpdateRecordOptimisticEffectByBatch } from '@/apollo/optimistic-effect/utils/triggerUpdateRecordOptimisticEffectByBatch';
@@ -112,7 +112,7 @@ export const useUpdateManyRecords = <T extends ObjectRecord = ObjectRecord>({
       const computedOptimisticRecordsNode: RecordGqlNode[] = [];
       const computedOptimisticRecords: ObjectRecord[] = [];
 
-      const optimisticId = v4();
+      const optimisticLayerId = v4();
 
       if (!skipOptimisticEffect) {
         cachedRecords.forEach((cachedRecord) => {
@@ -164,7 +164,7 @@ export const useUpdateManyRecords = <T extends ObjectRecord = ObjectRecord>({
         });
 
         triggerUpdateRecordOptimisticEffectByBatch({
-          optimisticId,
+          optimisticLayerId,
           cache: apolloCoreClient.cache,
           objectMetadataItem,
           currentRecords: cachedRecordsNode,
@@ -188,16 +188,16 @@ export const useUpdateManyRecords = <T extends ObjectRecord = ObjectRecord>({
               return;
             }
 
-            const updatedRecordIds = new Set(
+            const confirmedRecordIds = new Set(
               data?.[mutationResponseField]?.map(({ id }) => id),
             );
 
-            triggerUpdateRelatedQueriesOptimisticEffect({
+            triggerUpdateRelationFilteredQueriesOptimisticEffect({
               cache,
-              objectNameSingular,
+              updatedObjectNameSingular: objectNameSingular,
               objectMetadataItems,
               recordsBeforeUpdate: cachedRecordsNode.filter(({ id }) =>
-                updatedRecordIds.has(id),
+                confirmedRecordIds.has(id),
               ),
             });
           },
@@ -272,7 +272,9 @@ export const useUpdateManyRecords = <T extends ObjectRecord = ObjectRecord>({
 
           throw error;
         })
-        .finally(() => apolloCoreClient.cache.removeOptimistic(optimisticId));
+        .finally(() =>
+          apolloCoreClient.cache.removeOptimistic(optimisticLayerId),
+        );
 
       const updatedRecordsForThisBatch =
         updatedRecordsResponse.data?.[mutationResponseField] ?? [];

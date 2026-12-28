@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type RecordGqlRefConnection } from '@/object-record/cache/types/RecordGqlRefConnection';
 
-export const isCachedRelationConnectionComplete = ({
+export const isCachedRelationConnectionKnownToBeComplete = ({
   edges,
   pageInfo,
   totalCount,
