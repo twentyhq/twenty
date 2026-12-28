@@ -851,7 +851,15 @@ const EXPORTED_KINDS: ExportedKind[] = [
       permissionFlagUniversalIdentifier: 'permissionFlagUniversalIdentifiers',
     },
     workspaceLocalProperties: [],
-    knownGaps: NESTED_ROLE_CHILD_GAPS,
+    knownGaps: {
+      ...NESTED_ROLE_CHILD_GAPS,
+      scope:
+        'permissions on one item are not loaded, so only those on all items are exported',
+      workflowUniversalIdentifier:
+        'permissions on one item are not loaded, so only those on all items are exported',
+      agentChatChannelUniversalIdentifier:
+        'permissions on one item are not loaded, so only those on all items are exported',
+    },
   },
   {
     metadataName: 'roleApplication',
