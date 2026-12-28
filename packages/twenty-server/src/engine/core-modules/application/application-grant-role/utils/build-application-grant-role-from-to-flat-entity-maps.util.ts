@@ -299,7 +299,7 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
           permissionFlagUniversalIdentifier,
           scope: 'ALL_ITEMS' as const,
           workflowUniversalIdentifier: null,
-          agentChatChannelUniversalIdentifier: null,
+          inboxChannelUniversalIdentifier: null,
         }),
       ),
     ),

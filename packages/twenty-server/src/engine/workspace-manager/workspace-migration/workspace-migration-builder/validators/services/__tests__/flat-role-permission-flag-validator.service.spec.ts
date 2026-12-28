@@ -50,7 +50,7 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     permissionFlagUniversalIdentifier,
     scope: 'ALL_ITEMS' as const,
     workflowUniversalIdentifier: null,
-    agentChatChannelUniversalIdentifier: null,
+    inboxChannelUniversalIdentifier: null,
     applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',

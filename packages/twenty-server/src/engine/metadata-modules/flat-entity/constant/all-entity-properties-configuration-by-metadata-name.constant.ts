@@ -1848,10 +1848,10 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: 'workflowUniversalIdentifier',
     },
-    agentChatChannelId: {
+    inboxChannelId: {
       toCompare: true,
       toStringify: false,
-      universalProperty: 'agentChatChannelUniversalIdentifier',
+      universalProperty: 'inboxChannelUniversalIdentifier',
     },
     flag: {
       toCompare: false,

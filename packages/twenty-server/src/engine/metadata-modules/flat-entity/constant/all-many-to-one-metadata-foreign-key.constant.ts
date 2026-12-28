@@ -218,7 +218,7 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
       foreignKey: 'workflowId',
     },
     inboxChannel: {
-      foreignKey: 'agentChatChannelId',
+      foreignKey: 'inboxChannelId',
     },
   },
   roleApplication: {

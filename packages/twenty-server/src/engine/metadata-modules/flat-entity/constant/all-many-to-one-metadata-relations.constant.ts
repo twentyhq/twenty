@@ -402,10 +402,10 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
     },
     inboxChannel: {
       metadataName: 'agentChatChannel',
-      foreignKey: 'agentChatChannelId',
+      foreignKey: 'inboxChannelId',
       inverseOneToManyProperty: null,
       isNullable: true,
-      universalForeignKey: 'agentChatChannelUniversalIdentifier',
+      universalForeignKey: 'inboxChannelUniversalIdentifier',
     },
   },
   roleApplication: {

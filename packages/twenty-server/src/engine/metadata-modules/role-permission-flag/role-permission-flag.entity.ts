@@ -43,16 +43,16 @@ import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-enti
   'roleId',
   'workflowId',
 ])
-@Unique('IDX_ROLE_PERMISSION_FLAG_AGENT_CHAT_CHANNEL_UNIQUE', [
+@Unique('IDX_ROLE_PERMISSION_FLAG_INBOX_CHANNEL_UNIQUE', [
   'permissionFlagId',
   'roleId',
-  'agentChatChannelId',
+  'inboxChannelId',
 ])
 @Index('IDX_ROLE_PERMISSION_FLAG_WORKFLOW_ID', ['workflowId'])
-@Index('IDX_ROLE_PERMISSION_FLAG_AGENT_CHAT_CHANNEL_ID', ['agentChatChannelId'])
+@Index('IDX_ROLE_PERMISSION_FLAG_INBOX_CHANNEL_ID', ['inboxChannelId'])
 @Check(
   'CHK_role_permission_flag_scope_item',
-  `(("workflowId" IS NOT NULL)::int + ("agentChatChannelId" IS NOT NULL)::int) = (CASE WHEN "scope" = 'ALL_ITEMS' THEN 0 ELSE 1 END)`,
+  `(("workflowId" IS NOT NULL)::int + ("inboxChannelId" IS NOT NULL)::int) = (CASE WHEN "scope" = 'ALL_ITEMS' THEN 0 ELSE 1 END)`,
 )
 @Index('IDX_ROLE_PERMISSION_FLAG_ROLE_ID', ['roleId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_PERMISSION_FLAG_ID', ['permissionFlagId'])
@@ -121,12 +121,12 @@ export class RolePermissionFlagEntity extends SyncableEntity {
     upgradeCommandName: ADD_SCOPE_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME,
   })
   @Column({ nullable: true, type: 'uuid' })
-  agentChatChannelId: string | null;
+  inboxChannelId: string | null;
 
   @ManyToOne(() => InboxChannelEntity, { onDelete: 'CASCADE', nullable: true })
   @JoinColumn({
-    name: 'agentChatChannelId',
-    foreignKeyConstraintName: 'FK_ROLE_PERMISSION_FLAG_AGENT_CHAT_CHANNEL_ID',
+    name: 'inboxChannelId',
+    foreignKeyConstraintName: 'FK_ROLE_PERMISSION_FLAG_INBOX_CHANNEL_ID',
   })
   inboxChannel: Relation<InboxChannelEntity> | null;
 
