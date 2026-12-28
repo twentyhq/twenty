@@ -2,8 +2,6 @@ import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { currentMobileNavigationDrawerState } from '@/navigation/states/currentMobileNavigationDrawerState';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import { navigationDrawerExpandedMemorizedState } from '@/ui/navigation/states/navigationDrawerExpandedMemorizedState';
-import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
-import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { navigationMemorizedUrlState } from '@/ui/navigation/states/navigationMemorizedUrlState';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -26,9 +24,6 @@ export const useOpenSettingsMenu = () => {
   const setCurrentMobileNavigationDrawer = useSetAtomState(
     currentMobileNavigationDrawerState,
   );
-  const setNavigationDrawerActiveTab = useSetAtomState(
-    navigationDrawerActiveTabState,
-  );
 
   const openSettingsMenu = useCallback(() => {
     if (isSettingsPage) {
@@ -41,7 +36,6 @@ export const useOpenSettingsMenu = () => {
     }
     setNavigationMemorizedUrl(location.pathname + location.search);
     setCurrentMobileNavigationDrawer('settings');
-    setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
   }, [
     isMobile,
     isSettingsPage,
@@ -52,7 +46,6 @@ export const useOpenSettingsMenu = () => {
     setIsNavigationDrawerExpanded,
     setNavigationDrawerExpandedMemorized,
     setNavigationMemorizedUrl,
-    setNavigationDrawerActiveTab,
   ]);
 
   return { openSettingsMenu };

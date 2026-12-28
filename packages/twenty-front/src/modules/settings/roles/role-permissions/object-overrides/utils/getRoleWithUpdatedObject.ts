@@ -1,23 +1,25 @@
 import {
   type ObjectRecordsPermissionsManifest,
-  type RoleManifest,
+  type RoleRecordsPermissionsManifest,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
 
-export const getRoleWithUpdatedObject = ({
+export const getRoleWithUpdatedObject = <
+  TRole extends { recordsPermissions?: RoleRecordsPermissionsManifest },
+>({
   role,
   objectUniversalIdentifier,
   getUpdatedObject,
 }: {
-  role: RoleManifest;
+  role: TRole;
   objectUniversalIdentifier: string;
   getUpdatedObject: (
     object: ObjectRecordsPermissionsManifest,
   ) => ObjectRecordsPermissionsManifest;
-}): RoleManifest => {
-  const { objects } = role.recordsPermissions;
+}): TRole => {
+  const objects = role.recordsPermissions?.objects ?? [];
   const existingObject = getObjectRecordsPermissions({
     role,
     objectUniversalIdentifier,
