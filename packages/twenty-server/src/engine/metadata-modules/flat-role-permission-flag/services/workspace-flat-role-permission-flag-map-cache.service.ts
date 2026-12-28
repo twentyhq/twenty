@@ -1,3 +1,4 @@
+import { isRolePermissionFlagOnOneItem } from 'src/engine/metadata-modules/role-permission-flag/utils/is-role-permission-flag-on-one-item.util';
 import { Injectable } from '@nestjs/common';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -14,6 +15,8 @@ const FLAT_ROLE_PERMISSION_FLAG_ROWS_REQUIREMENT = {
   application: ['id', 'universalIdentifier'],
   role: ['id', 'universalIdentifier'],
   permissionFlag: ['id', 'universalIdentifier'],
+  workflow: ['id', 'universalIdentifier'],
+  agentChatChannel: ['id', 'universalIdentifier'],
 } as const;
 
 @Injectable()
@@ -32,6 +35,8 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
       application: applications,
       role: roles,
       permissionFlag: permissionFlags,
+      workflow: workflows,
+      agentChatChannel: inboxChannels,
     } = rows;
 
     const applicationIdToUniversalIdentifierMap =
@@ -40,16 +45,26 @@ export class WorkspaceFlatRolePermissionFlagMapCacheService extends MetadataFlat
       createIdToUniversalIdentifierMap(roles);
     const permissionFlagIdToUniversalIdentifierMap =
       createIdToUniversalIdentifierMap(permissionFlags);
+    const workflowIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(workflows);
+    const agentChatChannelIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(inboxChannels);
 
     const flatRolePermissionFlagMaps = createEmptyFlatEntityMaps();
 
     for (const rolePermissionFlagEntity of rolePermissionFlags) {
+      if (isRolePermissionFlagOnOneItem(rolePermissionFlagEntity)) {
+        continue;
+      }
+
       const flatRolePermissionFlag =
         fromRolePermissionFlagEntityToFlatRolePermissionFlag({
           entity: rolePermissionFlagEntity,
           applicationIdToUniversalIdentifierMap,
           permissionFlagIdToUniversalIdentifierMap,
           roleIdToUniversalIdentifierMap,
+          workflowIdToUniversalIdentifierMap,
+          agentChatChannelIdToUniversalIdentifierMap,
         });
 
       addFlatEntityToFlatEntityMapsThroughMutationOrThrow({

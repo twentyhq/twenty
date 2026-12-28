@@ -1958,7 +1958,7 @@ msgid "0"
 msgstr "0"
 
 #. js-lingui-id: F5VNGT
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "0 */1 * * *"
 msgstr "0 */1 * * *"
 
@@ -2371,10 +2371,10 @@ msgstr "Приступите подацима свог радног просто
 #. js-lingui-id: AeXO77
 #: src/modules/settings/accounts/components/SettingsConnectedAccountsTableHeader.tsx
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/ui/navigation/bread-crumb/components/__stories__/Breadcrumb.interactions.stories.tsx
 #: src/modules/ui/navigation/bread-crumb/components/__stories__/Breadcrumb.interactions.stories.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 #: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
 msgid "Account"
 msgstr "Налог"
@@ -4441,7 +4441,7 @@ msgid "Annual"
 msgstr "Годишње"
 
 #. js-lingui-id: X4cCTQ
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "Another member's account"
 msgstr "Налог другог члана"
 
@@ -9871,7 +9871,7 @@ msgid "Cron"
 msgstr "Крон"
 
 #. js-lingui-id: mBCjtr
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 msgid "Cron (Custom)"
 msgstr "Cron (прилагођено)"
 
@@ -9887,7 +9887,7 @@ msgid "Cron triggers pass no payload — the handler is called with an empty obj
 msgstr "Cron окидачи не шаљу payload — обрађивач се позива са празним објектом."
 
 #. js-lingui-id: zovbHa
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Cron will be triggered at UTC time"
 msgstr ""
 
@@ -10601,13 +10601,13 @@ msgid "days"
 msgstr "дани"
 
 #. js-lingui-id: HuVZMK
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
 msgid "Days"
 msgstr "Дани"
 
 #. js-lingui-id: cpDASC
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Days between triggers"
 msgstr "Дани између окидача"
 
@@ -13219,24 +13219,24 @@ msgid "Enter number"
 msgstr "Унесите број"
 
 #. js-lingui-id: O0qPMN
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number between 0 and 23"
 msgstr "Унесите број између 0 и 23"
 
 #. js-lingui-id: Y2uwqs
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number between 0 and 59"
 msgstr "Унесите број између 0 и 59"
 
 #. js-lingui-id: uhDeRP
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number between 1 and 60"
 msgstr "Унесите број између 1 и 60"
 
 #. js-lingui-id: ahwn7G
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number greater than 1"
 msgstr "Унесите број већи од 1"
 
@@ -13656,8 +13656,8 @@ msgstr "догађај"
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Event"
@@ -14164,7 +14164,7 @@ msgstr "Излаже функцију као алат који АИ агенти
 
 #. js-lingui-id: 1JBTZV
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Expression"
 msgstr "Израз"
 
@@ -15069,9 +15069,8 @@ msgid "Fields"
 msgstr "Поља"
 
 #. js-lingui-id: oy3EF7
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
 msgid "Fields (Optional)"
 msgstr "Поља (опционо)"
 
@@ -16759,13 +16758,13 @@ msgid "Hosting"
 msgstr "Хостинг"
 
 #. js-lingui-id: yY8wAv
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
 msgid "Hours"
 msgstr "Сати"
 
 #. js-lingui-id: N0Yhtw
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Hours between triggers"
 msgstr "Сати између окидача"
 
@@ -17833,7 +17832,7 @@ msgid "Invalid configuration: {errorMessage}"
 msgstr "Неважећа конфигурација: {errorMessage}"
 
 #. js-lingui-id: ER/0YT
-#: src/modules/workflow/workflow-trigger/utils/getTriggerScheduleDescription.ts
+#: src/modules/triggers/utils/getTriggerScheduleDescription.ts
 msgid "Invalid cron expression"
 msgstr "Неважећа cron израз"
 
@@ -17849,7 +17848,7 @@ msgid "Invalid cron expression. Expected 4-6 fields, got {0}"
 msgstr "Неважећи cron израз. Очекивано је 4–6 поља, добијено је {0}"
 
 #. js-lingui-id: 3oTi9y
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid cron pattern: {errorMessage}"
 msgstr "Неважећи cron образац: {errorMessage}"
 
@@ -17864,7 +17863,7 @@ msgid "Invalid date unit. Use MINUTE, HOUR, DAY, WEEK, MONTH, QUARTER or YEAR."
 msgstr "Неважећа јединица датума. Користите MINUTE, HOUR, DAY, WEEK, MONTH, QUARTER или YEAR."
 
 #. js-lingui-id: CGivIJ
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid day value \"{newDay}\". Should be integer greater than 1"
 msgstr "Неважећа вредност дана \"{newDay}\". Треба да буде цео број већи од 1"
 
@@ -17924,23 +17923,22 @@ msgid "Invalid format string"
 msgstr "Неважећи ниска формата"
 
 #. js-lingui-id: 1ccYjl
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid hour value \"{newHour}\". Should be integer between 0 and 23"
 msgstr "Неважећа вредност сата \"{newHour}\". Треба да буде цео број између 0 и 23"
 
 #. js-lingui-id: e3cT9e
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid hour value \"{newHour}\". Should be integer greater than 1"
 msgstr "Неважећа вредност сата \"{newHour}\". Треба да буде цео број већи од 1"
 
 #. js-lingui-id: jw4O7y
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid minute value \"{newMinute}\". Should be integer between 0 and 59"
 msgstr "Неважећа вредност минута \"{newMinute}\". Треба да буде цео број између 0 и 59"
 
 #. js-lingui-id: SfvOlw
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid minute value \"{newMinute}\". Should be integer greater than 1"
 msgstr "Неважећа вредност минута \"{newMinute}\". Треба да буде цео број већи од 1"
 
@@ -20584,19 +20582,19 @@ msgid "Mint"
 msgstr "Мента"
 
 #. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
 msgstr "Вредност минута не може бити већа од 60. За интервале веће од 60 минута, користите тип окидача „Сати“ или прилагођени cron израз."
 
 #. js-lingui-id: agRWc1
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
 msgid "Minutes"
 msgstr "Минуте"
 
 #. js-lingui-id: APfhM/
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Minutes between triggers"
 msgstr "Минути између окидача"
 
@@ -25203,7 +25201,7 @@ msgid "Playful"
 msgstr "Разигран"
 
 #. js-lingui-id: VUi6Nf
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
 msgid "Please check your cron expression syntax."
 msgstr "Молимо проверите синтаксу вашег CRON израза."
 
@@ -26452,9 +26450,8 @@ msgid "Record text"
 msgstr "Текст записа"
 
 #. js-lingui-id: kvxD0C
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
 msgid "Record Type"
 msgstr "Тип записа"
 
@@ -28176,7 +28173,7 @@ msgstr "Величина интерфејса"
 
 #. js-lingui-id: gmB6oO
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
 msgid "Schedule"
 msgstr "Распоред"
 
@@ -29210,18 +29207,18 @@ msgid "Select all rows"
 msgstr "Изаберите све редове"
 
 #. js-lingui-id: UsODUn
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "Select an account"
 msgstr "Изаберите налог"
 
 #. js-lingui-id: a6+167
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "Select an event"
 msgstr "Изаберите догађај"
 
 #. js-lingui-id: hVPa4O
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UnmatchColumn.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
@@ -29230,7 +29227,6 @@ msgstr "Изаберите догађај"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsRecordPicker.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
 msgid "Select an option"
 msgstr "Изаберите опцију"
 
@@ -29351,8 +29347,7 @@ msgid "Select Source"
 msgstr "Изаберите извор"
 
 #. js-lingui-id: LHkEre
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 msgid "Select specific fields to listen to"
 msgstr "Изаберите конкретна поља која желите да пратите"
 
@@ -33840,18 +33835,18 @@ msgid "Trigger"
 msgstr "Окидач"
 
 #. js-lingui-id: SzG8Sm
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Trigger at hour (UTC)"
 msgstr "Тригерирај у часу (UTC)"
 
 #. js-lingui-id: 4QBmLn
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Trigger at minute (UTC)"
 msgstr "Тригерирај у минуту (UTC)"
 
 #. js-lingui-id: jGYsS/
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Trigger interval"
 msgstr "Интервал тригера"
 
@@ -34429,8 +34424,8 @@ msgid "Unknown device"
 msgstr "Непознат уређај"
 
 #. js-lingui-id: 29VNqC
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 #: src/utils/cron-to-human/describeCronExpression.ts
 #: src/utils/cron-to-human/utils/parseCronExpression.ts
 msgid "Unknown error"
@@ -34809,7 +34804,7 @@ msgid "Up to date"
 msgstr "Ажурно"
 
 #. js-lingui-id: hmc//6
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
 msgid "Upcoming execution time ({timeZone})"
 msgstr ""
 
