@@ -246,7 +246,7 @@ describe('Query Complexity - Fragment chain cost', () => {
       expect(fragmentResponse.body).toEqual(plainResponse.body);
     });
 
-    it('should reject fragments requesting more fields than the limit', async () => {
+    it('should reject a fragment spread twice requesting more fields than the limit', async () => {
       const aliasedFields = Array.from(
         { length: 1001 },
         (_, index) => `alias${index}: id`,
@@ -264,18 +264,30 @@ describe('Query Complexity - Fragment chain cost', () => {
       expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
     });
 
-    it('should still answer a query spelling out more fields than the limit', async () => {
-      const aliasedFields = Array.from(
-        { length: 2001 },
-        (_, index) => `alias${index}: id`,
-      ).join(' ');
+    it.each([
+      [
+        'plain fields',
+        (fields: string) =>
+          `query { companies(first: 1) { edges { node { ${fields} } } } }`,
+      ],
+      [
+        'a fragment spread once',
+        (fields: string) =>
+          `fragment CompanyFields on Company { ${fields} } query { companies(first: 1) { edges { node { ...CompanyFields } } } }`,
+      ],
+    ])(
+      'should still answer a query writing more fields than the limit as %s',
+      async (_, buildQuery) => {
+        const aliasedFields = Array.from(
+          { length: 2001 },
+          (_, index) => `alias${index}: id`,
+        ).join(' ');
 
-      const response = await sendRecordQuery(
-        `query { companies(first: 1) { edges { node { ${aliasedFields} } } } }`,
-      );
+        const response = await sendRecordQuery(buildQuery(aliasedFields));
 
-      expect(response.body.errors).toBeUndefined();
-      expect(response.body.data.companies.edges).toHaveLength(1);
-    });
+        expect(response.body.errors).toBeUndefined();
+        expect(response.body.data.companies.edges).toHaveLength(1);
+      },
+    );
   });
 });

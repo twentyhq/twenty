@@ -8,7 +8,6 @@ import * as Sentry from '@sentry/node';
 import { type Request } from 'express';
 import {
   GraphQLError,
-  Kind,
   buildSchema,
   execute,
   type DocumentNode,
@@ -37,6 +36,7 @@ import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handl
 import { getGraphqlOperationMetricKeyFromErrorCode } from 'src/engine/core-modules/graphql/utils/get-graphql-operation-metric-key-from-error-code.util';
 import { analyzeGraphqlQueryComplexity } from 'src/engine/core-modules/graphql/utils/analyze-graphql-query-complexity.util';
 import { assertRequestedFieldsCountOrThrow } from 'src/engine/core-modules/graphql/utils/assert-requested-fields-count-or-throw.util';
+import { countWrittenGraphqlFields } from 'src/engine/core-modules/graphql/utils/count-written-graphql-fields.util';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -397,22 +397,25 @@ export class DirectExecutionService {
   }
 
   private checkFragmentExpansionLimitOrThrow(document: DocumentNode): void {
-    const hasFragments = document.definitions.some(
-      ({ kind }) => kind === Kind.FRAGMENT_DEFINITION,
-    );
-
-    if (!hasFragments) {
-      return;
-    }
-
+    const maximumAllowedFields =
+      this.twentyConfigService.get('GRAPHQL_MAX_FIELDS');
     const { requestedFieldsCount } = analyzeGraphqlQueryComplexity({
       document,
     });
 
-    assertRequestedFieldsCountOrThrow({
-      requestedFieldsCount,
-      maximumAllowedFields: this.twentyConfigService.get('GRAPHQL_MAX_FIELDS'),
-    });
+    if (requestedFieldsCount <= maximumAllowedFields) {
+      return;
+    }
+
+    const areFieldsMultipliedByFragments =
+      requestedFieldsCount > countWrittenGraphqlFields(document);
+
+    if (areFieldsMultipliedByFragments) {
+      assertRequestedFieldsCountOrThrow({
+        requestedFieldsCount,
+        maximumAllowedFields,
+      });
+    }
   }
 
   private checkRootResolverLimitsOrThrow(topLevelFields: FieldNode[]): void {
