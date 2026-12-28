@@ -16996,11 +16996,6 @@ msgstr "Este chat não está em um canal."
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "Esta solicitação deve ser concluída em um navegador conectado como o usuário que a iniciou. Inicie-a novamente."
 
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "Este código pertence a uma versão publicada do fluxo de trabalho. Edite-o a partir de um rascunho."
-
 #. js-lingui-id: t/Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
 msgid "This column comes from an application, so the related record field it shows cannot be changed"
