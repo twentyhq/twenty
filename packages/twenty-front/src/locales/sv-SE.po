@@ -12379,7 +12379,7 @@ msgstr "Redigera betalningsmetod, se dina fakturor och mer"
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Edit permissions"
-msgstr ""
+msgstr "Redigera behörigheter"
 
 #. js-lingui-id: bQBJjz
 #. placeholder {0}: pinnedTab.title
@@ -22461,7 +22461,7 @@ msgstr "Ingen betalningsmetod hittades. Vänligen uppdatera dina faktureringsupp
 #. js-lingui-id: 14WYuV
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 msgid "No permissions match your search"
-msgstr ""
+msgstr "Inga behörigheter matchar din sökning"
 
 #. js-lingui-id: pRxlf6
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
@@ -26525,7 +26525,7 @@ msgstr "Valda poster"
 #. js-lingui-id: 3mWDWi
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Records this agent can see and change, and tools it can use"
-msgstr ""
+msgstr "Poster som den här agenten kan se och ändra, samt verktyg den kan använda"
 
 #. js-lingui-id: sE6EHz
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -28615,7 +28615,7 @@ msgstr "Sök eller fråga..."
 #. js-lingui-id: T1qpIu
 #: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 msgid "Search permissions"
-msgstr ""
+msgstr "Sök behörigheter"
 
 #. js-lingui-id: IMeaSJ
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
@@ -32700,12 +32700,12 @@ msgstr "Den här adressen är redan upptagen"
 #. js-lingui-id: 3/k/dA
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
 msgid "This agent comes from an app, so its permissions can't be changed here."
-msgstr ""
+msgstr "Den här agenten kommer från en app, så dess behörigheter kan inte ändras här."
 
 #. js-lingui-id: ktP2O5
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "This agent has no permissions yet."
-msgstr ""
+msgstr "Den här agenten har inga behörigheter ännu."
 
 #. js-lingui-id: h1DyDq
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
@@ -32730,7 +32730,7 @@ msgstr "Den här agenten körs bara när ett arbetsflöde, en app eller API:et a
 #. js-lingui-id: tj/H/Z
 #: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
 msgid "This agent shares its role with other members or agents. Change its permissions in Settings > Roles."
-msgstr ""
+msgstr "Den här agenten delar sin roll med andra medlemmar eller agenter. Ändra dess behörigheter i Inställningar > Roller."
 
 #. js-lingui-id: Debhph
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
@@ -33811,6 +33811,11 @@ msgstr "Testplan"
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Trialing"
 msgstr "Provperiod pågår"
+
+#. js-lingui-id: w9eMXw
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "trigger"
+msgstr "utlösare"
 
 #. js-lingui-id: H2Sfhg
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
