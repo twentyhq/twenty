@@ -16584,11 +16584,6 @@ msgstr "이 채팅은 채널에 없습니다."
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "이 요청은 시작한 사용자로 로그인한 브라우저에서 완료해야 합니다. 다시 시작해 주세요."
 
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "이 코드는 게시된 워크플로 버전에 속합니다. 초안에서 편집하세요."
-
 #. js-lingui-id: t_Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
 msgid "This column comes from an application, so the related record field it shows cannot be changed"

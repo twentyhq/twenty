@@ -16584,11 +16584,6 @@ msgstr "צ'אט זה אינו נמצא בערוץ."
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "יש להשלים תביעה זו בדפדפן שבו מחובר המשתמש שהתחיל אותה. יש להתחיל אותה מחדש."
 
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "קוד זה שייך לגרסת זרימת עבודה שפורסמה. ערוך אותו מטיוטה."
-
 #. js-lingui-id: t_Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
 msgid "This column comes from an application, so the related record field it shows cannot be changed"
