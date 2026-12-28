@@ -5,7 +5,6 @@ import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpd
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
 import { getInboxThreadUpdateFromRecordUpdate } from '@/inbox/utils/getInboxThreadUpdateFromRecordUpdate';
 
-// Keeps the record store current for threads no loaded list holds, like the open one
 export const useHandleInboxThreadRecordOperation = () => {
   const { applyAiChatThreadUpdate } = useApplyAiChatThreadUpdate();
 

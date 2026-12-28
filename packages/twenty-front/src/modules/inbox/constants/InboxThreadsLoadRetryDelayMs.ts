@@ -1,0 +1,1 @@
+export const INBOX_THREADS_LOAD_RETRY_DELAY_MS = 3000;

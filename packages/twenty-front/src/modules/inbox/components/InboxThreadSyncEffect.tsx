@@ -9,6 +9,7 @@ import { useHandleInboxThreadRecordOperation } from '@/inbox/hooks/useHandleInbo
 import { useLeaveRemovedInboxThread } from '@/inbox/hooks/useLeaveRemovedInboxThread';
 import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
 import { useRefreshInboxAttention } from '@/inbox/hooks/useRefreshInboxAttention';
+import { useRetryFailedInboxThreadsLoad } from '@/inbox/hooks/useRetryFailedInboxThreadsLoad';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useListenToEventsForQuery } from '@/sse-db-event/hooks/useListenToEventsForQuery';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -30,11 +31,13 @@ export const InboxThreadSyncEffect = () => {
   );
 
   // Loads the member's read state even when no thread list is on screen
-  const { threads, refreshThreads } = useRecentInboxThreads();
+  const { threads, refreshThreads, hasLoadFailed } = useRecentInboxThreads();
   const { leaveRemovedInboxThread } = useLeaveRemovedInboxThread();
   const { refreshInboxAttention } = useRefreshInboxAttention();
   const { handleInboxThreadRecordOperation } =
     useHandleInboxThreadRecordOperation();
+
+  useRetryFailedInboxThreadsLoad({ hasLoadFailed, refreshThreads });
 
   const handleUntrackedThreadChange = () => {
     refreshInboxAttention();

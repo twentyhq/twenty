@@ -1,10 +1,7 @@
 import { StandardObjectNameSingular } from 'twenty-shared/types';
-import {
-  canAccessThroughAllRecordsOrRlsPermission,
-  isDefined,
-  isNonEmptyArray,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
+import { canReadAiChatThreads } from '@/ai-chat/threads/utils/canReadAiChatThreads';
 import { useCanSyncInbox } from '@/inbox/hooks/useCanSyncInbox';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
@@ -24,12 +21,11 @@ export const useInboxThreadSyncStatus = () => {
   );
 
   const canLoadChatThreads =
-    canSyncInbox &&
     isDefined(chatObjectMetadataItem) &&
-    isNonEmptyArray(chatObjectMetadataItem.readableFields) &&
-    canAccessThroughAllRecordsOrRlsPermission({
+    canReadAiChatThreads({
+      hasAiChatAccess: canSyncInbox,
+      readableFields: chatObjectMetadataItem.readableFields,
       objectRecordsPermissions: chatObjectPermissions,
-      operationType: 'read',
     });
 
   return { canLoadChatThreads };

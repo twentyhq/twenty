@@ -1,10 +1,6 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import {
-  canAccessThroughAllRecordsOrRlsPermission,
-  isDefined,
-  isNonEmptyArray,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { AI_CHAT_THREAD_RECORD_GQL_FIELDS } from '@/ai-chat/threads/constants/AiChatThreadRecordGqlFields';
@@ -12,6 +8,7 @@ import { AI_CHAT_THREADS_FILTER } from '@/ai-chat/threads/constants/AiChatThread
 import { useRefreshAiChatThreadPermissions } from '@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions';
 import { useStoreLoadedAiChatThreads } from '@/ai-chat/threads/hooks/useStoreLoadedAiChatThreads';
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
+import { canReadAiChatThreads } from '@/ai-chat/threads/utils/canReadAiChatThreads';
 import { type LoadedAiChatThread } from '@/ai-chat/threads/types/LoadedAiChatThread';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
@@ -43,17 +40,17 @@ export const useLoadAiChatThread = () => {
       );
 
       if (
-        !store.get(permissionFlagMapSelector.atom)[PermissionFlagType.AI] ||
-        store.get(currentWorkspaceState.atom)?.activationStatus ===
-          WorkspaceActivationStatus.SUSPENDED ||
         !isDefined(aiChatThreadObjectMetadataItem) ||
-        !isNonEmptyArray(aiChatThreadObjectMetadataItem.readableFields) ||
-        !canAccessThroughAllRecordsOrRlsPermission({
+        !canReadAiChatThreads({
+          hasAiChatAccess:
+            store.get(permissionFlagMapSelector.atom)[PermissionFlagType.AI] &&
+            store.get(currentWorkspaceState.atom)?.activationStatus !==
+              WorkspaceActivationStatus.SUSPENDED,
+          readableFields: aiChatThreadObjectMetadataItem.readableFields,
           objectRecordsPermissions: getObjectPermissionsForObject(
             objectPermissionsByObjectMetadataId,
             aiChatThreadObjectMetadataItem.id,
           ),
-          operationType: 'read',
         })
       ) {
         return undefined;

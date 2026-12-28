@@ -114,5 +114,6 @@ export const useRecentInboxThreads = (
     endCursor: query.pageInfo?.endCursor,
     fetchMoreThreads: query.loading ? undefined : fetchMoreThreads,
     refreshThreads: refresh,
+    hasLoadFailed: isDefined(query.error),
   };
 };
