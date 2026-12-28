@@ -86,6 +86,8 @@ These represent the current state of the page:
 |----------|------|-------------|
 | `pageType` | `string` | Current page type (e.g. `'RecordIndexPage'`, `'RecordShowPage'`) |
 | `isInSidePanel` | `boolean` | Whether the component is rendered in a side panel |
+| `isInSplitView` | `boolean` | Whether the page is in either pane of a split view |
+| `panePosition` | `string \| null` | The command's pane in split view (`'first'` or `'second'`), otherwise `null`. The command menu uses the focused pane. |
 | `numberOfSelectedRecords` | `number` | Number of currently selected records |
 | `isSelectAll` | `boolean` | Whether "select all" is active |
 | `selectedRecords` | `array` | The selected record objects |
@@ -102,6 +104,9 @@ These represent the current state of the page:
 | `nativePageKey` | `string \| null` | Native page currently shown (`'workflows'` on the Workflows pages, `'agents'` on the Agents pages), otherwise `null` |
 | `currentView` | `object \| null` | The view shown on an index page, as `{ id, universalIdentifier }`, otherwise `null` |
 | `hasAnySoftDeleteFilterOnView` | `boolean` | Whether the current view has a soft-delete filter |
+
+To show a command on full pages and in the first pane, import `isInSplitView` and `panePosition` from `twenty-sdk/define` and use `conditionalAvailabilityExpression: !isInSplitView || panePosition === 'first'`.
+To apply the same condition only to the pinned button, use `conditionalPinnedExpression: 'not isInSplitView or panePosition == "first"'`.
 
 ### Operators
 

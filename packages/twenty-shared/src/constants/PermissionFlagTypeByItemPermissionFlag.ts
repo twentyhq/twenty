@@ -7,6 +7,7 @@ import { PermissionFlagType } from './PermissionFlagType';
 export const PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG = {
   [ItemPermissionFlag.WORKFLOW_READ]: PermissionFlagType.WORKFLOWS,
   [ItemPermissionFlag.WORKFLOW_CREATE]: PermissionFlagType.WORKFLOWS,
+  [ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE]: PermissionFlagType.WORKFLOWS,
   [ItemPermissionFlag.WORKFLOW_UPDATE]: PermissionFlagType.WORKFLOWS,
   [ItemPermissionFlag.WORKFLOW_DELETE]: PermissionFlagType.WORKFLOWS,
   [ItemPermissionFlag.WORKFLOW_RUN]: PermissionFlagType.WORKFLOWS,
@@ -17,6 +18,7 @@ export const PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG = {
   [ItemPermissionFlag.LOGIC_FUNCTION_RUN]: PermissionFlagType.WORKFLOWS,
   [ItemPermissionFlag.AGENT_READ]: PermissionFlagType.AI,
   [ItemPermissionFlag.AGENT_CREATE]: PermissionFlagType.AI_SETTINGS,
+  [ItemPermissionFlag.AGENT_CREATE_PRIVATE]: PermissionFlagType.AI_SETTINGS,
   [ItemPermissionFlag.AGENT_UPDATE]: PermissionFlagType.AI_SETTINGS,
   [ItemPermissionFlag.AGENT_DELETE]: PermissionFlagType.AI_SETTINGS,
   [ItemPermissionFlag.AGENT_RUN]: PermissionFlagType.AI,
