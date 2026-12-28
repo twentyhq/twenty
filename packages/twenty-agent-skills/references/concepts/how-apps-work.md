@@ -107,7 +107,7 @@ my-app/
     page-layouts/                       # definePageLayout
     navigation-menu-items/              # defineNavigationMenuItem
     inbox-channels/                     # defineInboxChannel
-    installed-applications/             # defineInstalledApplication (workspace Custom application only)
+    installed-applications/             # defineInstalledApplication (alpha, workspace Custom application only)
     logic-functions/                    # defineLogicFunction
   public/                               # Static assets (logos, screenshots, images)
   .github/workflows/                    # CI/CD automation (optional)

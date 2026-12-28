@@ -250,6 +250,10 @@ When you scaffold a new app, the CLI creates a starter role file at `src/default
 
 ## Installed applications of the workspace Custom application
 
+<Warning>
+  `defineInstalledApplication()` is in **alpha** and prone to breaking changes: its fields, the files pull writes and what `plan` and `apply` do with them can change in any release. It only works in workspaces where a server administrator has turned on the `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED` feature flag. Without it, pull writes no file and the server refuses a declared application.
+</Warning>
+
 The workspace Custom application, the project `twenty app pull` creates for a workspace, can list the other applications installed in that workspace. Each one has its own file:
 
 ```ts src/installed-applications/last-contact.installed-application.ts
