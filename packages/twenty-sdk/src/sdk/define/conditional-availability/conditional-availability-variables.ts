@@ -37,6 +37,14 @@ export const isInSidePanel = createExpressionOnlyPlaceholder(
   'isInSidePanel',
 ) as CommandMenuContextApi['isInSidePanel'];
 
+export const isInSplitView = createExpressionOnlyPlaceholder(
+  'isInSplitView',
+) as CommandMenuContextApi['isInSplitView'];
+
+export const panePosition = createExpressionOnlyPlaceholder(
+  'panePosition',
+) as CommandMenuContextApi['panePosition'];
+
 export const isDashboardPageLayoutInEditMode = createExpressionOnlyPlaceholder(
   'isDashboardPageLayoutInEditMode',
 ) as CommandMenuContextApi['isDashboardPageLayoutInEditMode'];
