@@ -1545,6 +1545,11 @@ msgstr "{ruleLabel} 为 {ruleOperationsLabel} 时"
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, other {# 轮}}"
 
+#. js-lingui-id: vKM1XC
+#: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
+msgid "{schedule} · Until {expirationDay}"
+msgstr ""
+
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "{scheduledPlanLabel} (new)"
@@ -15496,6 +15501,17 @@ msgstr "在 X 上关注我们"
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
 msgstr "了解工作区中发生的情况：记录更改、应用日志、Webhook 调用、安全事件和使用情况。"
 
+#. js-lingui-id: S00CBM
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups"
+msgstr ""
+
+#. js-lingui-id: 78Wckr
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups, {followUpCount} active"
+msgstr ""
+
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
@@ -26917,6 +26933,11 @@ msgstr "移除字段"
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Remove filter"
 msgstr "移除过滤器"
+
+#. js-lingui-id: pSfqzq
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
+msgid "Remove follow-up"
+msgstr ""
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx
