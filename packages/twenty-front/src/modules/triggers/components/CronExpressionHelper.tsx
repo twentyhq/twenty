@@ -1,11 +1,11 @@
 import { useDateTimeFormat } from '@/localization/hooks/useDateTimeFormat';
 import { InputHint } from '@/ui/input/components/internal/InputHint/InputHint';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import type { WorkflowCronTrigger } from '@/workflow/types/Workflow';
+import { type TriggerSchedule } from '@/triggers/types/TriggerSchedule';
 import { calculateNextExecutionsForMinuteInterval } from '~/utils/cron-to-human/utils/calculateNextExecutionsForMinuteInterval';
-import { convertScheduleToCronExpression } from '@/workflow/workflow-trigger/utils/convertScheduleToCronExpression';
+import { convertScheduleToCronExpression } from '@/triggers/utils/convertScheduleToCronExpression';
 import { normalizeCronExpression } from '~/utils/cron-to-human/utils/normalizeCronExpression';
-import { getTriggerScheduleDescription } from '@/workflow/workflow-trigger/utils/getTriggerScheduleDescription';
+import { getTriggerScheduleDescription } from '@/triggers/utils/getTriggerScheduleDescription';
 import { styled } from '@linaria/react';
 import { CronExpressionParser } from 'cron-parser';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -16,7 +16,7 @@ import { useLingui } from '@lingui/react/macro';
 
 const getNextExecutions = (
   cronExpression: string,
-  trigger?: WorkflowCronTrigger,
+  triggerSchedule: TriggerSchedule,
 ): Date[] => {
   try {
     const normalized = normalizeCronExpression(cronExpression);
@@ -26,11 +26,11 @@ const getNextExecutions = (
      represent true continuous intervals for values > 30
      */
     if (
-      trigger?.settings.type === 'MINUTES' &&
-      trigger.settings.schedule.minute > 30
+      triggerSchedule.type === 'MINUTES' &&
+      triggerSchedule.schedule.minute > 30
     ) {
       return calculateNextExecutionsForMinuteInterval(
-        trigger.settings.schedule.minute,
+        triggerSchedule.schedule.minute,
       );
     }
 
@@ -82,14 +82,14 @@ const StyledExecutionItem = styled.div`
 `;
 
 type CronExpressionHelperProps = {
-  trigger: WorkflowCronTrigger;
+  triggerSchedule: TriggerSchedule;
   isVisible?: boolean;
   isScheduleVisible?: boolean;
   isUpcomingExecutionVisible?: boolean;
 };
 
 export const CronExpressionHelper = ({
-  trigger,
+  triggerSchedule,
   isVisible = true,
   isScheduleVisible = true,
   isUpcomingExecutionVisible = true,
@@ -102,9 +102,9 @@ export const CronExpressionHelper = ({
     return null;
   }
 
-  const cronExpression = convertScheduleToCronExpression(trigger);
+  const cronExpression = convertScheduleToCronExpression(triggerSchedule);
   const customDescription = getTriggerScheduleDescription(
-    trigger,
+    triggerSchedule,
     dateLocale.localeCatalog,
   );
 
@@ -133,7 +133,7 @@ export const CronExpressionHelper = ({
     );
   }
 
-  const nextExecutions = getNextExecutions(cronExpression, trigger);
+  const nextExecutions = getNextExecutions(cronExpression, triggerSchedule);
 
   return (
     <StyledContainer>

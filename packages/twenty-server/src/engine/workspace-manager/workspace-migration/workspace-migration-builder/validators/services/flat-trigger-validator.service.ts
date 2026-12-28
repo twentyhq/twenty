@@ -23,6 +23,8 @@ import { validateFlatTriggerAppEventSettings } from 'src/engine/workspace-manage
 import { validateFlatTriggerCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util';
 import { validateFlatTriggerCronSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util';
 import { validateFlatTriggerDatabaseEventSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util';
+import { validateFlatTriggerRouteSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util';
+import { validateFlatTriggerRouteTarget } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util';
 import { validateFlatTriggerTargetApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util';
 import { validateFlatTriggerTargetSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util';
 import { validateFlatTriggerTargetsOnlyOneEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util';
@@ -159,6 +161,15 @@ const validateTriggerSettings = ({
       ),
       flatEventMetadataMaps,
     });
+  }
+
+  if (isFlatTriggerOfType(flatTrigger, 'ROUTE')) {
+    return [
+      ...validateFlatTriggerRouteTarget({ flatTrigger }),
+      ...validateFlatTriggerRouteSettings({
+        universalSettings: flatTrigger.universalSettings,
+      }),
+    ];
   }
 
   const supportedTypes = TRIGGER_TYPES.join(', ');
