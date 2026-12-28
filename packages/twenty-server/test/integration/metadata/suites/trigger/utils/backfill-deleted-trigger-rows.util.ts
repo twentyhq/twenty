@@ -1,6 +1,8 @@
+import {
+  type TriggerRowsBackfill,
+  type TriggerRowsBackfillResult,
+} from 'test/integration/metadata/suites/trigger/types/trigger-rows-backfill.type';
 import { type TriggerRow } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
-
-import { backfillLogicFunctionAndAgentTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-logic-function-and-agent-triggers.util';
 
 const toComparableRow = ({
   universalIdentifier,
@@ -19,12 +21,16 @@ const toComparableRow = ({
   targetSettings,
 });
 
-export const backfillDeletedTriggerRows = async ({
+export const backfillDeletedTriggerRows = async <
+  TBackfillResult extends TriggerRowsBackfillResult,
+>({
   findTriggerRows,
   seedLegacyStores,
+  backfill,
 }: {
   findTriggerRows: () => Promise<TriggerRow[]>;
   seedLegacyStores?: () => Promise<() => Promise<void>>;
+  backfill: TriggerRowsBackfill<TBackfillResult>;
 }) => {
   const engineRows = await findTriggerRows();
 
@@ -36,16 +42,12 @@ export const backfillDeletedTriggerRows = async ({
   );
 
   const restoreLegacyStores = await seedLegacyStores?.();
-  const backfillResult = await backfillLogicFunctionAndAgentTriggers(
-    globalThis.testDataSource,
-  );
+  const backfillResult = await backfill(globalThis.testDataSource);
   const backfilledRows = await findTriggerRows();
 
   await restoreLegacyStores?.();
 
-  const secondBackfillResult = await backfillLogicFunctionAndAgentTriggers(
-    globalThis.testDataSource,
-  );
+  const secondBackfillResult = await backfill(globalThis.testDataSource);
 
   // The cached rows still carry the ids the engine gave them
   for (const { id, universalIdentifier } of engineRows) {
