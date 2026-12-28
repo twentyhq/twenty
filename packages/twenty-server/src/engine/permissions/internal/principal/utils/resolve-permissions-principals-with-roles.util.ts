@@ -21,6 +21,7 @@ import {
   type PermissionsMainPrincipalWithRole,
   type PermissionsPrincipalsWithRolesContext,
 } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { findWorkspaceMemberRoleIds } from 'src/engine/permissions/internal/principal/utils/find-workspace-member-role-ids.util';
 import { resolveApplicationRoleId } from 'src/engine/permissions/internal/principal/utils/resolve-application-role-id.util';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -80,11 +81,10 @@ const findMainPrincipalRoleIds = ({
     case 'role':
       return [];
     case 'workspaceMember':
-      return (
-        roleMaps.roleIdsByTarget.userWorkspaceId[
-          mainPrincipal.userWorkspaceId
-        ] ?? []
-      );
+      return findWorkspaceMemberRoleIds({
+        userWorkspaceId: mainPrincipal.userWorkspaceId,
+        roleIdsByTarget: roleMaps.roleIdsByTarget,
+      });
     case 'apiKey':
       return [
         ...(roleMaps.roleIdsByTarget.apiKeyId[mainPrincipal.apiKeyId] ?? []),
