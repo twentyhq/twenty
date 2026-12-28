@@ -20938,6 +20938,7 @@ msgstr "자신의 역할을 변경할 수 없습니다. 다른 관리자에게 �
 
 #. js-lingui-id: 7ETzuC
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot create this workflow"
 msgstr ""
 
