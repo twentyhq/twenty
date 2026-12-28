@@ -18,6 +18,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
+import { type InboxStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-streaming.service';
 import { type ConversationTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-runner.service';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -220,6 +221,38 @@ describe('a conversation subscribing to a schedule (integration)', () => {
     expect(JSON.stringify(calls[2].prompt)).toContain(
       'A subscription of this conversation fired',
     );
+  });
+
+  it('starts the turn of a message whose first attempt stopped after saving it', async () => {
+    const threadId = await startChat([
+      SUBSCRIBE_IN_AN_HOUR,
+      answerWith('I will check in an hour'),
+      answerWith('Acme replied'),
+    ]);
+
+    await expectAnswers(threadId, ['I will check in an hour']);
+
+    const [{ universalIdentifier }] = await findTriggers(threadId);
+    const occurredAt = inTwoHours().toISOString();
+    const flush = jest
+      .spyOn(
+        getAppProviderByClassName<InboxStreamingService>(
+          'InboxStreamingService',
+        ),
+        'flushNextQueuedMessage',
+      )
+      .mockRejectedValueOnce(new Error('connection reset'));
+
+    await expect(runTrigger(universalIdentifier, occurredAt)).rejects.toThrow(
+      'connection reset',
+    );
+    flush.mockRestore();
+    expect(await findTriggers(threadId)).toHaveLength(1);
+
+    await runTrigger(universalIdentifier, occurredAt);
+    await expectAnswers(threadId, ['I will check in an hour', 'Acme replied']);
+    expect(await findTexts(threadId, 'user')).toHaveLength(2);
+    expect(await findTriggers(threadId)).toEqual([]);
   });
 
   it('comes back on every occurrence, once each', async () => {

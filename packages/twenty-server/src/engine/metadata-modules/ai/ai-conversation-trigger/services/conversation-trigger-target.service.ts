@@ -105,7 +105,7 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
       RunConversationTriggerJob.name,
       data,
       {
-        id: `conversation-trigger.${data.triggerUniversalIdentifier}`,
+        id: `conversation-trigger.${data.triggerUniversalIdentifier}.${Date.parse(data.occurredAt)}`,
         workspaceId: data.workspaceId,
         isWorkspaceJob: true,
       },

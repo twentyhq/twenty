@@ -430,7 +430,8 @@ export class InboxMemberMessageSenderService {
     };
   }
 
-  async hasMemberMessage({
+  // A message can be saved without its turn having started, so finding one starts it again
+  async resumeMemberMessage({
     actor: { workspaceId, workspaceMemberId },
     threadId,
     messageId,
@@ -439,14 +440,23 @@ export class InboxMemberMessageSenderService {
     threadId: string;
     messageId: string;
   }): Promise<boolean> {
-    return isDefined(
-      await this.inboxService.findMemberMessage({
-        workspaceId,
-        workspaceMemberId,
-        threadId,
-        messageId,
-      }),
-    );
+    const memberMessage = await this.inboxService.findMemberMessage({
+      workspaceId,
+      workspaceMemberId,
+      threadId,
+      messageId,
+    });
+
+    if (!isDefined(memberMessage)) {
+      return false;
+    }
+
+    await this.chatStreamingService.flushNextQueuedMessage({
+      workspaceId,
+      threadId,
+    });
+
+    return true;
   }
 
   // Starts a turn once the conversation is free, unless it resumes the paused run named

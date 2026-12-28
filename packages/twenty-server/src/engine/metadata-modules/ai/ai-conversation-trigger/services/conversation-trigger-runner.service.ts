@@ -126,7 +126,7 @@ export class ConversationTriggerRunnerService {
     );
 
     if (
-      await this.memberMessageSenderService.hasMemberMessage({
+      await this.memberMessageSenderService.resumeMemberMessage({
         actor,
         threadId: thread.id,
         messageId,

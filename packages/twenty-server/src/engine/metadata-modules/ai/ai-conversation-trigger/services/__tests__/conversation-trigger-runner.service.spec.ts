@@ -49,7 +49,7 @@ const buildService = ({
     } as never,
     { resolveAuthorizedConversation } as never,
     {
-      hasMemberMessage: jest.fn().mockResolvedValue(false),
+      resumeMemberMessage: jest.fn().mockResolvedValue(false),
       queueMemberMessage,
     } as never,
     { deleteConversationTriggers } as never,
