@@ -151,4 +151,116 @@ describe('getGraphqlFieldSelections', () => {
       }).map(({ responseKey }) => responseKey),
     ).toEqual(['id']);
   });
+
+  it('collects a fragment spread several times into the same selection once', () => {
+    const doubledChain = Array.from({ length: 22 }, (_, index) =>
+      index === 21
+        ? `fragment Fields${index} on Company { name id }`
+        : `fragment Fields${index} on Company { ...Fields${index + 1} ...Fields${index + 1} }`,
+    ).join('\n');
+
+    expect(
+      getNodeSelections({
+        query: `
+          query { companies { edges { node { id ...Fields0 ...Fields0 } } } }
+          ${doubledChain}
+        `,
+      }).map(({ responseKey }) => responseKey),
+    ).toEqual(['id', 'name']);
+  });
+
+  it('collects a fragment again under each alias', () => {
+    const selections = getNodeSelections({
+      query: `
+        query {
+          companies {
+            edges {
+              node {
+                first: accountOwner { ...MemberFields }
+                second: accountOwner { ...MemberFields }
+              }
+            }
+          }
+        }
+
+        fragment MemberFields on WorkspaceMember { id }
+      `,
+    });
+
+    expect(
+      selections.map(({ responseKey, selections: nestedSelections }) => [
+        responseKey,
+        nestedSelections.map((selection) => selection.responseKey),
+      ]),
+    ).toEqual([
+      ['first', ['id']],
+      ['second', ['id']],
+    ]);
+  });
+
+  it.each([
+    ['skipped first', '...Fields @skip(if: $flag) ...Fields'],
+    ['skipped last', '...Fields ...Fields @include(if: $notFlag)'],
+  ])(
+    'collects a repeated fragment when only one spread is %s',
+    (_, repeatedSpreads) => {
+      expect(
+        getNodeSelections({
+          query: `
+            query ($flag: Boolean!, $notFlag: Boolean!) {
+              companies { edges { node { ${repeatedSpreads} } } }
+            }
+
+            fragment Fields on Company { id name }
+          `,
+          variableValues: { flag: true, notFlag: false },
+        }).map(({ responseKey }) => responseKey),
+      ).toEqual(['id', 'name']);
+    },
+  );
+
+  it('rejects conflicting fields around a repeated fragment', () => {
+    expect(() =>
+      getNodeSelections({
+        query: `
+          query { companies { edges { node { ...Fields label: id ...Fields } } } }
+
+          fragment Fields on Company { label: name }
+        `,
+      }),
+    ).toThrow(/^Fields "label" conflict/);
+  });
+
+  it.each([
+    ['itself', 'fragment First on Company { id ...First }'],
+    [
+      'another fragment',
+      'fragment First on Company { ...Second } fragment Second on Company { ...First }',
+    ],
+    [
+      'a nested field',
+      'fragment First on Company { accountOwner { ...First } }',
+    ],
+  ])('rejects a fragment cycle through %s', (_, fragments) => {
+    expect(() =>
+      getNodeSelections({
+        query: `query { companies { edges { node { ...First } } } } ${fragments}`,
+      }),
+    ).toThrow('Fragment cycle detected: "First"');
+  });
+
+  it('ignores a selection under __typename', () => {
+    expect(
+      getNodeSelections({
+        query: 'query { companies { edges { node { __typename { id } } } } }',
+      }),
+    ).toEqual([
+      {
+        responseKey: '__typename',
+        fieldName: '__typename',
+        arguments: {},
+        selections: [],
+      },
+    ]);
+  });
 });

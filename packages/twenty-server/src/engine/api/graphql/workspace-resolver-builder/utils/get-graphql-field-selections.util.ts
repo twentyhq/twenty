@@ -28,6 +28,14 @@ type FieldSelectionsByResponseKey = Map<
   }
 >;
 
+type FragmentCollectionContext = {
+  collectedFragmentNamesBySelections: Map<
+    FieldSelectionsByResponseKey,
+    Set<string>
+  >;
+  fragmentNamesInProgress: Set<string>;
+};
+
 const isSelectionIncluded = ({
   directives,
   variableValues,
@@ -57,11 +65,16 @@ const collectFieldSelectionsOrThrow = ({
   selectionSet,
   info,
   selectionsByResponseKey,
+  fragmentCollectionContext,
 }: {
   selectionSet: SelectionSetNode;
   info: SelectionInfo;
   selectionsByResponseKey: FieldSelectionsByResponseKey;
+  fragmentCollectionContext: FragmentCollectionContext;
 }) => {
+  const { collectedFragmentNamesBySelections, fragmentNamesInProgress } =
+    fragmentCollectionContext;
+
   for (const selection of selectionSet.selections) {
     if (
       !isSelectionIncluded({
@@ -77,26 +90,53 @@ const collectFieldSelectionsOrThrow = ({
         selectionSet: selection.selectionSet,
         info,
         selectionsByResponseKey: selectionsByResponseKey,
+        fragmentCollectionContext,
       });
       continue;
     }
 
     if (selection.kind === Kind.FRAGMENT_SPREAD) {
-      const fragment = info.fragments[selection.name.value];
+      const fragmentName = selection.name.value;
+      const fragment = info.fragments[fragmentName];
 
       if (!isDefined(fragment)) {
         throw new CommonQueryRunnerException(
-          `Unknown fragment "${selection.name.value}"`,
+          `Unknown fragment "${fragmentName}"`,
           CommonQueryRunnerExceptionCode.INVALID_QUERY_INPUT,
           { userFriendlyMessage: STANDARD_ERROR_MESSAGE },
         );
       }
 
+      if (fragmentNamesInProgress.has(fragmentName)) {
+        throw new CommonQueryRunnerException(
+          `Fragment cycle detected: "${fragmentName}"`,
+          CommonQueryRunnerExceptionCode.INVALID_QUERY_INPUT,
+          { userFriendlyMessage: STANDARD_ERROR_MESSAGE },
+        );
+      }
+
+      const collectedFragmentNames =
+        collectedFragmentNamesBySelections.get(selectionsByResponseKey) ??
+        new Set<string>();
+
+      if (collectedFragmentNames.has(fragmentName)) {
+        continue;
+      }
+
+      collectedFragmentNames.add(fragmentName);
+      collectedFragmentNamesBySelections.set(
+        selectionsByResponseKey,
+        collectedFragmentNames,
+      );
+
+      fragmentNamesInProgress.add(fragmentName);
       collectFieldSelectionsOrThrow({
         selectionSet: fragment.selectionSet,
         info,
         selectionsByResponseKey: selectionsByResponseKey,
+        fragmentCollectionContext,
       });
+      fragmentNamesInProgress.delete(fragmentName);
       continue;
     }
 
@@ -130,11 +170,13 @@ const collectFieldSelectionsOrThrow = ({
 
     selectionsByResponseKey.set(responseKey, fieldSelection);
 
-    if (isDefined(selection.selectionSet)) {
+    // The field limit does not count what is under introspection fields, which are leaves here
+    if (isDefined(selection.selectionSet) && !fieldName.startsWith('__')) {
       collectFieldSelectionsOrThrow({
         selectionSet: selection.selectionSet,
         info,
         selectionsByResponseKey: fieldSelection.selectionsByResponseKey,
+        fragmentCollectionContext,
       });
     }
   }
@@ -154,6 +196,10 @@ export const getGraphqlFieldSelections = (
   info: SelectionInfo,
 ): GraphqlFieldSelection[] => {
   const selectionsByResponseKey: FieldSelectionsByResponseKey = new Map();
+  const fragmentCollectionContext: FragmentCollectionContext = {
+    collectedFragmentNamesBySelections: new Map(),
+    fragmentNamesInProgress: new Set(),
+  };
 
   for (const fieldNode of info.fieldNodes) {
     if (isDefined(fieldNode.selectionSet)) {
@@ -161,6 +207,7 @@ export const getGraphqlFieldSelections = (
         selectionSet: fieldNode.selectionSet,
         info,
         selectionsByResponseKey: selectionsByResponseKey,
+        fragmentCollectionContext,
       });
     }
   }
