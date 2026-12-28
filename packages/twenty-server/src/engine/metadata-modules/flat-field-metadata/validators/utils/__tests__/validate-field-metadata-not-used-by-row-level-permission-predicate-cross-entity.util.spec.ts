@@ -49,9 +49,11 @@ const buildFieldMaps = (field: ReturnType<typeof buildTerritoryField>) => ({
 
 const buildPredicateMaps = ({
   hasPredicate,
+  comparedFieldUniversalIdentifier = TERRITORY_FIELD_UNIVERSAL_IDENTIFIER,
   workspaceMemberReferenceProperty,
 }: {
   hasPredicate: boolean;
+  comparedFieldUniversalIdentifier?: string;
   workspaceMemberReferenceProperty: WorkspaceMemberReferenceProperty | null;
 }) => {
   if (!hasPredicate) {
@@ -62,6 +64,7 @@ const buildPredicateMaps = ({
     universalIdentifier: PREDICATE_UNIVERSAL_IDENTIFIER,
     roleUniversalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
     objectMetadataUniversalIdentifier: COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
+    fieldMetadataUniversalIdentifier: comparedFieldUniversalIdentifier,
   };
 
   if (isDefined(workspaceMemberReferenceProperty)) {
@@ -86,6 +89,7 @@ const validate = ({
   deletedRoleUniversalIdentifiers = [],
   deletedObjectUniversalIdentifiers = [],
   predicateLocation = 'none',
+  comparedFieldUniversalIdentifierAfterMigration,
   workspaceMemberReferenceProperty = null,
 }: {
   action?: 'delete' | 'computeOnRead';
@@ -94,6 +98,7 @@ const validate = ({
   deletedRoleUniversalIdentifiers?: string[];
   deletedObjectUniversalIdentifiers?: string[];
   predicateLocation?: 'none' | 'build' | 'workspace';
+  comparedFieldUniversalIdentifierAfterMigration?: string;
   workspaceMemberReferenceProperty?: WorkspaceMemberReferenceProperty | null;
 }) =>
   validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity({
@@ -110,6 +115,8 @@ const validate = ({
       ),
       flatRowLevelPermissionPredicateMaps: buildPredicateMaps({
         hasPredicate: predicateLocation === 'build',
+        comparedFieldUniversalIdentifier:
+          comparedFieldUniversalIdentifierAfterMigration,
         workspaceMemberReferenceProperty,
       }),
     },
@@ -224,13 +231,35 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
   });
 
   it('rejects computing on read a formula a predicate uses', () => {
-    const errors = validate({ action: 'computeOnRead' });
+    const errors = validate({
+      action: 'computeOnRead',
+      predicateLocation: 'build',
+    });
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatchObject({
       type: 'update',
       errors: [{ code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED }],
     });
+  });
+
+  it('accepts computing the formula on read when the predicate moves to another field in the same migration', () => {
+    expect(
+      validate({
+        action: 'computeOnRead',
+        predicateLocation: 'build',
+        comparedFieldUniversalIdentifierAfterMigration: 'stored-field',
+      }),
+    ).toEqual([]);
+  });
+
+  it('rejects the deletion when the predicate moves to another field in the same migration, as the database drops it with the field first', () => {
+    expect(
+      validate({
+        predicateLocation: 'build',
+        comparedFieldUniversalIdentifierAfterMigration: 'stored-field',
+      }),
+    ).toHaveLength(1);
   });
 
   it('accepts computing the formula on read when the predicate is deleted in the same migration', () => {

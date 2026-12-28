@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
 import { findFlatFieldMetadatasSwitchedToComputedOnRead } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/find-flat-field-metadatas-switched-to-computed-on-read.util';
+import { listFieldUniversalIdentifiersComparedByRowLevelPermissionPredicate } from 'src/engine/metadata-modules/flat-row-level-permission-predicate/utils/list-field-universal-identifiers-compared-by-row-level-permission-predicate.util';
 import {
   type OrchestratorActionsReport,
   type OrchestratorFailureReport,
@@ -151,18 +152,31 @@ export const validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntit
             return false;
           }
 
-          // Predicates of a deleted role or object go with it through the database
           const predicate =
             predicateByUniversalIdentifier[predicateUniversalIdentifier];
 
+          if (!isDefined(predicate)) {
+            return true;
+          }
+
+          const isMovedOffFormula =
+            type === 'update' &&
+            !listFieldUniversalIdentifiersComparedByRowLevelPermissionPredicate(
+              predicate,
+            ).includes(universalIdentifier);
+
+          if (isMovedOffFormula) {
+            return false;
+          }
+
+          // Predicates of a deleted role or object go with it through the database
           return !(
-            isDefined(predicate) &&
-            (deletedRoleUniversalIdentifiers.has(
+            deletedRoleUniversalIdentifiers.has(
               predicate.roleUniversalIdentifier,
             ) ||
-              deletedObjectUniversalIdentifiers.has(
-                predicate.objectMetadataUniversalIdentifier,
-              ))
+            deletedObjectUniversalIdentifiers.has(
+              predicate.objectMetadataUniversalIdentifier,
+            )
           );
         }),
       ).size;
