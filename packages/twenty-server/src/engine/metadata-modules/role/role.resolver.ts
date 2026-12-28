@@ -13,10 +13,7 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
-import { msg } from '@lingui/core/macro';
 import { type RoleManifest } from 'twenty-shared/application';
-import { PermissionFlagType } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -25,12 +22,6 @@ import { RoleManifestScalarType } from 'src/engine/core-modules/application/appl
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
-import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
-import { APPLICATION_LIFECYCLE_LOCK_OPTIONS } from 'src/engine/core-modules/application/application-install/constants/application-lifecycle-lock-options.constant';
-import { buildApplicationLifecycleLockKey } from 'src/engine/core-modules/application/application-install/utils/build-application-lifecycle-lock-key.util';
-import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { WorkspaceMemberDTO } from 'src/engine/core-modules/user/dtos/workspace-member.dto';
@@ -76,6 +67,7 @@ import {
 import { UpdateRoleInput } from 'src/engine/metadata-modules/role/dtos/update-role.input';
 import { LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON } from 'src/engine/metadata-modules/role/constants/legacy-inbox-channel-access-deprecation-reason.constant';
 import { RoleService } from 'src/engine/metadata-modules/role/role.service';
+import { ApplicationGrantRoleEditService } from 'src/engine/metadata-modules/role/services/application-grant-role-edit.service';
 import { UpsertRowLevelPermissionRulesInput } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/inputs/upsert-row-level-permission-rules.input';
 import { RowLevelPermissionPredicateGroupDTO } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/row-level-permission-predicate-group.dto';
 import { RowLevelPermissionRuleDTO } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/row-level-permission-rule.dto';
@@ -114,95 +106,8 @@ export class RoleResolver {
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly accessGroupPropagationProgressReadService: AccessGroupPropagationProgressReadService,
-    private readonly settingPermissionsService: SettingPermissionsService,
-    private readonly featureFlagService: FeatureFlagService,
-    private readonly cacheLockService: CacheLockService,
+    private readonly applicationGrantRoleEditService: ApplicationGrantRoleEditService,
   ) {}
-
-  // An application grant also gates what an app can reach, so editing it needs APPLICATIONS on top of ROLES.
-  // The edit takes the app's lifecycle lock so it can't interleave with an upgrade or an approve.
-  private async editRoleAsApplicationGrantIfNeeded<TResult>({
-    workspace,
-    authContext,
-    isRole,
-    edit,
-  }: {
-    workspace: WorkspaceEntity;
-    authContext: WorkspaceAuthContext;
-    isRole: (flatRole: FlatRole) => boolean;
-    edit: () => Promise<TResult>;
-  }): Promise<TResult> {
-    // With the flag off, the validators refuse every grant edit on their own
-    if (
-      !(await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-        workspace.id,
-      ))
-    ) {
-      return edit();
-    }
-
-    const { flatRoleMaps, flatRoleTargetMaps } =
-      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId: workspace.id,
-          flatMapsKeys: ['flatRoleMaps', 'flatRoleTargetMaps'],
-        },
-      );
-
-    const flatRole = Object.values(flatRoleMaps.byUniversalIdentifier).find(
-      (candidate): candidate is FlatRole =>
-        isDefined(candidate) && isRole(candidate),
-    );
-
-    const grantedApplicationId = isDefined(flatRole)
-      ? Object.values(flatRoleTargetMaps.byUniversalIdentifier).find(
-          (flatRoleTarget) =>
-            flatRoleTarget?.roleUniversalIdentifier ===
-            flatRole.universalIdentifier,
-        )?.targetApplicationId
-      : undefined;
-
-    if (
-      !isDefined(flatRole) ||
-      !isDefined(grantedApplicationId) ||
-      !flatRole.canBeAssignedToApplications ||
-      flatRole.applicationId !== workspace.workspaceCustomApplicationId
-    ) {
-      return edit();
-    }
-
-    const hasApplicationsPermission =
-      await this.settingPermissionsService.hasPermissionFlag({
-        authContext,
-        permissionFlag: PermissionFlagType.APPLICATIONS,
-      });
-
-    if (!hasApplicationsPermission) {
-      throw new PermissionsException(
-        PermissionsExceptionMessage.PERMISSION_DENIED,
-        PermissionsExceptionCode.PERMISSION_DENIED,
-        {
-          userFriendlyMessage: msg`You need the Applications permission to change what an app can access.`,
-        },
-      );
-    }
-
-    const { universalIdentifier } =
-      await this.applicationService.findOneApplicationOrThrow({
-        id: grantedApplicationId,
-        workspaceId: workspace.id,
-      });
-
-    return this.cacheLockService.withLock(
-      edit,
-      buildApplicationLifecycleLockKey({
-        workspaceId: workspace.id,
-        universalIdentifier,
-      }),
-      APPLICATION_LIFECYCLE_LOCK_OPTIONS,
-    );
-  }
 
   @Query(() => [RoleDTO])
   @UseGuards(AccessPolicyGuard(ROLE_READ_ACCESS_POLICY))
@@ -310,16 +215,31 @@ export class RoleResolver {
       actingUserWorkspaceId,
     });
 
-    return this.editRoleAsApplicationGrantIfNeeded({
-      workspace,
+    const updateRole = () =>
+      this.roleService.updateRole({
+        input: updateRoleInput,
+        workspaceId: workspace.id,
+        actingRoleIds,
+      });
+
+    const grantedApplication =
+      await this.applicationGrantRoleEditService.findGrantedApplication({
+        workspace,
+        role: { id: updateRoleInput.id },
+      });
+
+    if (!isDefined(grantedApplication)) {
+      return updateRole();
+    }
+
+    await this.applicationGrantRoleEditService.assertCanEditApplicationGrant(
       authContext,
-      isRole: ({ id }) => id === updateRoleInput.id,
-      edit: () =>
-        this.roleService.updateRole({
-          input: updateRoleInput,
-          workspaceId: workspace.id,
-          actingRoleIds,
-        }),
+    );
+
+    return this.applicationGrantRoleEditService.withApplicationLock({
+      workspaceId: workspace.id,
+      application: grantedApplication,
+      edit: updateRole,
     });
   }
 
@@ -337,17 +257,31 @@ export class RoleResolver {
       actingUserWorkspaceId,
     });
 
-    return this.editRoleAsApplicationGrantIfNeeded({
-      workspace,
+    const saveRole = () =>
+      this.roleService.saveRole({
+        roleManifest: role,
+        workspaceId: workspace.id,
+        actingRoleIds,
+      });
+
+    const grantedApplication =
+      await this.applicationGrantRoleEditService.findGrantedApplication({
+        workspace,
+        role: { universalIdentifier: role.universalIdentifier },
+      });
+
+    if (!isDefined(grantedApplication)) {
+      return saveRole();
+    }
+
+    await this.applicationGrantRoleEditService.assertCanEditApplicationGrant(
       authContext,
-      isRole: ({ universalIdentifier }) =>
-        universalIdentifier === role.universalIdentifier,
-      edit: () =>
-        this.roleService.saveRole({
-          roleManifest: role,
-          workspaceId: workspace.id,
-          actingRoleIds,
-        }),
+    );
+
+    return this.applicationGrantRoleEditService.withApplicationLock({
+      workspaceId: workspace.id,
+      application: grantedApplication,
+      edit: saveRole,
     });
   }
 
@@ -397,22 +331,37 @@ export class RoleResolver {
     upsertObjectPermissionsInput: UpsertObjectPermissionsInput,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ObjectPermissionDTO[]> {
-    const flatObjectPermissions = await this.editRoleAsApplicationGrantIfNeeded(
-      {
+    const upsertObjectPermissions = async () => {
+      const flatObjectPermissions =
+        await this.objectPermissionService.upsertObjectPermissions({
+          workspaceId: workspace.id,
+          input: upsertObjectPermissionsInput,
+        });
+
+      return flatObjectPermissions.map(
+        fromFlatObjectPermissionToObjectPermissionDto,
+      );
+    };
+
+    const grantedApplication =
+      await this.applicationGrantRoleEditService.findGrantedApplication({
         workspace,
-        authContext,
-        isRole: ({ id }) => id === upsertObjectPermissionsInput.roleId,
-        edit: () =>
-          this.objectPermissionService.upsertObjectPermissions({
-            workspaceId: workspace.id,
-            input: upsertObjectPermissionsInput,
-          }),
-      },
+        role: { id: upsertObjectPermissionsInput.roleId },
+      });
+
+    if (!isDefined(grantedApplication)) {
+      return upsertObjectPermissions();
+    }
+
+    await this.applicationGrantRoleEditService.assertCanEditApplicationGrant(
+      authContext,
     );
 
-    return flatObjectPermissions.map(
-      fromFlatObjectPermissionToObjectPermissionDto,
-    );
+    return this.applicationGrantRoleEditService.withApplicationLock({
+      workspaceId: workspace.id,
+      application: grantedApplication,
+      edit: upsertObjectPermissions,
+    });
   }
 
   @Mutation(() => [RolePermissionFlagDTO])
