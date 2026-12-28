@@ -22,6 +22,11 @@ export const exportApplicationQueryFactory = ({
           sourceType
         }
         manifest
+        installedApplications {
+          universalIdentifier
+          name
+          version
+        }
         coverage {
           metadataName
           universalIdentifier

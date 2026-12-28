@@ -3,11 +3,16 @@ import { buildManifest } from '@/app/manifest/manifest-build';
 import { manifestValidate } from '@/app/manifest/manifest-validate';
 import { validatePackageJsonDependencies } from '@/app/manifest/utils/validate-package-json-dependencies';
 import { validateYarnLock } from '@/app/manifest/utils/validate-yarn-lock';
-import { type Manifest } from 'twenty-shared/application';
+import { validateInstalledApplications } from '@/app/manifest/utils/validate-installed-applications';
+import {
+  type InstalledApplicationManifest,
+  type Manifest,
+} from 'twenty-shared/application';
 
 export type BuildAndValidateManifestSuccess = {
   success: true;
   manifest: Manifest;
+  installedApplications: InstalledApplicationManifest[];
   filePaths: EntityFilePaths;
   warnings: string[];
 };
@@ -36,6 +41,17 @@ export const buildAndValidateManifest = async (
     };
   }
 
+  const installedApplicationErrors = validateInstalledApplications(
+    result.installedApplications,
+  );
+
+  if (installedApplicationErrors.length > 0) {
+    return {
+      success: false,
+      errors: installedApplicationErrors,
+    };
+  }
+
   const validation = manifestValidate(result.manifest);
 
   if (!validation.isValid) {
@@ -59,6 +75,7 @@ export const buildAndValidateManifest = async (
   return {
     success: true,
     manifest: result.manifest,
+    installedApplications: result.installedApplications,
     filePaths: result.filePaths,
     warnings: [
       ...result.warnings,

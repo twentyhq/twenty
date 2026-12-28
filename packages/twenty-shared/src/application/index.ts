@@ -133,6 +133,7 @@ export { FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER } from './constant
 export { FRONT_COMPONENT_WIDGET_PAGE_LAYOUT_TYPES } from './constants/FrontComponentWidgetPageLayoutTypes';
 export { GENERATED_DIR } from './constants/GeneratedDirectory';
 export { GETTING_STARTED_APP_UNIVERSAL_IDENTIFIERS } from './constants/GettingStartedAppUniversalIdentifiers';
+export { INSTALLED_APPLICATION_AUTO_UPGRADE_VERSION } from './constants/InstalledApplicationAutoUpgradeVersion';
 export { MARKETPLACE_APP_MCP_SERVER_URL_PLACEHOLDER } from './constants/MarketplaceAppMcpServerUrlPlaceholder';
 export { MAX_APPLICATION_BILLING_OPERATION_CREDITS_PER_UNIT_MICRO } from './constants/MaxApplicationBillingOperationCreditsPerUnitMicro';
 export { MAX_APPLICATION_BILLING_OPERATION_NAME_LENGTH } from './constants/MaxApplicationBillingOperationNameLength';

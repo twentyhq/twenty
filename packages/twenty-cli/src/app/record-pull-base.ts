@@ -54,6 +54,7 @@ export const recordPullBase = async ({
         frontComponents: appliedManifest.frontComponents,
         logicFunctions: appliedManifest.logicFunctions,
       },
+      installedApplications: applicationExport.installedApplications,
       target: { apiUrl: target.apiUrl, workspaceId },
       sourceFingerprints,
       signal,

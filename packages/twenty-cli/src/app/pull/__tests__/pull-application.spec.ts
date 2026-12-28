@@ -321,6 +321,50 @@ export default defineField({
     });
     expect(await readFile(join(appPath, assetPath))).toEqual(updated);
   });
+  it('writes the installed applications listed next to the manifest and removes the uninstalled ones', async () => {
+    const billing = {
+      universalIdentifier: 'e7b1c2d3-0001-4000-a000-000000000001',
+      name: 'Billing',
+      version: '1.2.0',
+    };
+    const calls = {
+      universalIdentifier: 'e7b1c2d3-0002-4000-a000-000000000002',
+      name: 'Calls',
+      version: null,
+    };
+    const billingPath =
+      'src/installed-applications/billing.installed-application.ts';
+    const callsPath =
+      'src/installed-applications/calls.installed-application.ts';
+    const exported = createExport({ includeObject: false });
+
+    requireSuccess(
+      await pull({ ...exported, installedApplications: [billing, calls] }),
+    );
+    expect(await read(billingPath)).toContain("version: '1.2.0'");
+    expect(await read(callsPath)).not.toContain('version');
+
+    const withoutInstalledApplications = requireSuccess(
+      await pull({ ...exported, installedApplications: null }),
+    );
+    expect(withoutInstalledApplications.deletions).toEqual([]);
+    expect(await read(callsPath)).toContain('defineInstalledApplication');
+
+    const uninstalled = requireSuccess(
+      await pull({ ...exported, installedApplications: [billing] }),
+    );
+    expect(uninstalled.deletions).toEqual([
+      expect.objectContaining({ relativePath: callsPath }),
+    ]);
+    expect(await read(billingPath)).toContain('defineInstalledApplication');
+
+    const emptied = requireSuccess(
+      await pull({ ...exported, installedApplications: [] }),
+    );
+    expect(emptied.deletions).toEqual([
+      expect.objectContaining({ relativePath: billingPath }),
+    ]);
+  });
   it('does not remove local public assets absent from the export', async () => {
     requireSuccess(await pull(createAssetExport()));
     requireSuccess(await pull(createExport({ includeObject: false })));

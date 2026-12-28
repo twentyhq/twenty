@@ -1,10 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isArray, isString } from '@sniptt/guards';
-import { isValidUniversalIdentifier } from 'twenty-shared/application';
+import {
+  type InstalledApplicationManifest,
+  isValidUniversalIdentifier,
+} from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { PULL_BASE_FILE_PATH } from '@/app/constants/pull-base-file-path.constant';
+import { isInstalledApplications } from '@/app/is-installed-applications';
 import { assertPullPaths } from '@/app/pull/assert-pull-paths';
 import { normalizePullTarget } from '@/app/pull/normalize-pull-target';
 import { isExportedManifest } from '@/app/pull/is-exported-manifest';
@@ -24,6 +28,7 @@ export const readTargetBoundPullBase = async ({
 }): Promise<{
   status: 'used' | 'missing' | 'other-target' | 'unbound' | 'unreadable';
   manifest: ExportedManifest | null;
+  installedApplications?: InstalledApplicationManifest[];
   unreconciledUniversalIdentifiers?: string[];
   sourceFingerprints?: Record<string, string>;
   dependencyFingerprints?: Record<string, string>;
@@ -53,6 +58,8 @@ export const readTargetBoundPullBase = async ({
       !isExportedManifest(base.manifest) ||
       base.applicationUniversalIdentifier.toLowerCase() !==
         base.manifest.application.universalIdentifier.toLowerCase() ||
+      (isDefined(base.installedApplications) &&
+        !isInstalledApplications(base.installedApplications)) ||
       (isDefined(base.unreconciledUniversalIdentifiers) &&
         (!isArray(base.unreconciledUniversalIdentifiers) ||
           !base.unreconciledUniversalIdentifiers.every(
@@ -88,6 +95,9 @@ export const readTargetBoundPullBase = async ({
     return {
       status: 'used',
       manifest: base.manifest,
+      installedApplications: isInstalledApplications(base.installedApplications)
+        ? base.installedApplications
+        : undefined,
       unreconciledUniversalIdentifiers: base.unreconciledUniversalIdentifiers
         ?.filter(isString)
         .map((identifier) => identifier.toLowerCase()),

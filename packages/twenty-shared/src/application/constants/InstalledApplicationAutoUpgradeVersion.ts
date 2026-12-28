@@ -1,0 +1,1 @@
+export const INSTALLED_APPLICATION_AUTO_UPGRADE_VERSION = 'auto-upgrade';

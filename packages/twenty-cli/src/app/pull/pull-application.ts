@@ -13,7 +13,7 @@ import { findLocalCodeStepFiles } from '@/app/pull/find-local-code-step-files';
 import { prepareAppPull } from '@/app/pull/prepare-app-pull';
 import { preparePullEntities } from '@/app/pull/prepare-pull-entities';
 import { preserveNestedPullEntities } from '@/app/pull/preserve-nested-pull-entities';
-import { reconcilePullBaseManifest } from '@/app/pull/reconcile-pull-base-manifest';
+import { reconcilePullBase } from '@/app/pull/reconcile-pull-base';
 import { createPullBaseWrite } from '@/app/pull/create-pull-base-write';
 import { readTargetBoundPullBase } from '@/app/pull/read-target-bound-pull-base';
 import { resolveAppSystemPermissionFlag } from '@/app/project/resolve-app-system-permission-flag';
@@ -60,7 +60,9 @@ export const pullApplication = async (
       skipped: skippedEntities,
     } = preparePullEntities({
       manifest,
+      installedApplications: applicationExport.installedApplications,
       baseManifest,
+      baseInstalledApplications: base.installedApplications,
       scannedFiles,
       unreconciledUniversalIdentifiers: unreconciledBaseIdentifiers,
       systemPermissionFlag: resolveAppSystemPermissionFlag(appPath),
@@ -86,7 +88,10 @@ export const pullApplication = async (
     });
     const protectedIdentifiers = new Set<string>();
 
-    collectIdentifiers({ value: manifest, identifiers: protectedIdentifiers });
+    collectIdentifiers({
+      value: [manifest, applicationExport.installedApplications],
+      identifiers: protectedIdentifiers,
+    });
     collectIdentifiers({
       value: applicationExport.coverage,
       identifiers: protectedIdentifiers,
@@ -192,9 +197,9 @@ export const pullApplication = async (
     );
     const finalWrite = createPullBaseWrite({
       target,
-      manifest: reconcilePullBaseManifest({
-        manifest: applicationExport.manifest,
-        baseManifest: base.manifest,
+      ...reconcilePullBase({
+        applicationExport,
+        base,
         unreconciledUniversalIdentifiers,
         protectedIdentifiers,
       }),
@@ -244,7 +249,10 @@ export const pullApplication = async (
       sourceFingerprints: base.sourceFingerprints,
     });
     const entityLabelByUniversalIdentifier =
-      buildManifestEntityLabelByUniversalIdentifier(manifest);
+      buildManifestEntityLabelByUniversalIdentifier({
+        ...manifest,
+        installedApplications: applicationExport.installedApplications,
+      });
 
     assertPullSdkExports({ appPath, writes });
     signal?.throwIfAborted();

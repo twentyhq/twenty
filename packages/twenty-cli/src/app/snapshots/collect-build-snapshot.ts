@@ -3,9 +3,12 @@ import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, sep } from 'node:path';
-import { type Manifest } from 'twenty-shared/application';
+import {
+  type InstalledApplicationManifest,
+  type Manifest,
+} from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type BuiltFileInfo } from '@/app/bundles/build-application';
 import {
@@ -28,6 +31,7 @@ export const collectBuildSnapshot = async ({
   buildId,
   filesDirectory,
   manifest,
+  installedApplications,
   builtFileInfos,
   signal,
 }: {
@@ -35,6 +39,7 @@ export const collectBuildSnapshot = async ({
   buildId: string;
   filesDirectory: string;
   manifest: Manifest;
+  installedApplications: InstalledApplicationManifest[];
   builtFileInfos: Map<string, BuiltFileInfo>;
   signal?: AbortSignal;
 }): Promise<ToolingBuild> => {
@@ -92,6 +97,12 @@ export const collectBuildSnapshot = async ({
     )
     .update('\n')
     .update(manifestBytes)
+    // Dev skips a build whose hash it already synced
+    .update(
+      isNonEmptyArray(installedApplications)
+        ? `\n${JSON.stringify(installedApplications)}`
+        : '',
+    )
     .digest('hex');
   const packageJson: { name?: unknown } = JSON.parse(
     await readFile(join(filesDirectory, 'package.json'), 'utf8'),
@@ -112,6 +123,7 @@ export const collectBuildSnapshot = async ({
     },
     manifestFormat: 'twenty-application',
     manifest,
+    installedApplications,
     files: sortedFiles,
   };
 };

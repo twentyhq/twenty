@@ -1,19 +1,25 @@
 import { isArray, isString } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { type AppExport } from '@/app/types/app-export.type';
 import { type ExportedManifest } from '@/app/types/exported-manifest.type';
 
-export const reconcilePullBaseManifest = ({
-  manifest,
-  baseManifest,
+export const reconcilePullBase = ({
+  applicationExport: { manifest, installedApplications },
+  base: {
+    manifest: baseManifest,
+    installedApplications: baseInstalledApplications,
+  },
   unreconciledUniversalIdentifiers,
   protectedIdentifiers,
 }: {
-  manifest: ExportedManifest;
-  baseManifest: ExportedManifest | null;
+  applicationExport: Pick<AppExport, 'manifest' | 'installedApplications'>;
+  base: Pick<AppExport, 'installedApplications'> & {
+    manifest: ExportedManifest | null;
+  };
   unreconciledUniversalIdentifiers: ReadonlySet<string>;
   protectedIdentifiers: ReadonlySet<string>;
-}): ExportedManifest => {
+}): { manifest: ExportedManifest; installedApplications?: unknown[] } => {
   const getIdentifier = (value: unknown): string | undefined =>
     isPlainObject(value) && isString(value.universalIdentifier)
       ? value.universalIdentifier.toLowerCase()
@@ -108,5 +114,10 @@ export const reconcilePullBaseManifest = ({
     reconciled.application = baseManifest.application;
   }
 
-  return reconciled;
+  return {
+    manifest: reconciled,
+    installedApplications: isDefined(installedApplications)
+      ? reconcileEntries(installedApplications, baseInstalledApplications ?? [])
+      : baseInstalledApplications,
+  };
 };

@@ -1,3 +1,5 @@
+import { type InstalledApplicationManifest } from 'twenty-shared/application';
+
 import { type ExportedManifest } from '@/app/types/exported-manifest.type';
 
 export type AppExportCoverageEntry = {
@@ -21,6 +23,8 @@ export type AppExport = {
     sourceType: string;
   };
   manifest: ExportedManifest;
+  // Absent when the workspace does not manage its applications as code
+  installedApplications?: InstalledApplicationManifest[];
   coverage: AppExportCoverageEntry[];
   files: AppExportFile[];
 };

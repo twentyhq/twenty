@@ -15,6 +15,7 @@ const sortFingerprints = (fingerprints: Record<string, string>) =>
 
 export const createPullBaseWrite = ({
   manifest,
+  installedApplications,
   target,
   unreconciledUniversalIdentifiers = [],
   sourceFingerprints,
@@ -23,6 +24,7 @@ export const createPullBaseWrite = ({
   remoteSourceFingerprints,
 }: {
   manifest: ExportedManifest;
+  installedApplications?: unknown[];
   target: PullTarget;
   unreconciledUniversalIdentifiers?: string[];
   sourceFingerprints?: Record<string, string>;
@@ -37,6 +39,7 @@ export const createPullBaseWrite = ({
       target: normalizePullTarget(target),
       applicationUniversalIdentifier: manifest.application.universalIdentifier,
       manifest,
+      installedApplications,
       ...(unreconciledUniversalIdentifiers.length > 0
         ? { unreconciledUniversalIdentifiers }
         : {}),

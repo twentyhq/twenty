@@ -21,6 +21,7 @@ import {
 import { stripGraphqlTypename } from '@/app/pull/strip-graphql-typename';
 import { kebabCase } from '@/app/pull/kebab-case';
 import {
+  type InstalledApplicationManifest,
   normalizeNavigationMenuItemManifest,
   type Manifest,
 } from 'twenty-shared/application';
@@ -81,10 +82,12 @@ export type SkippedPullEntity = {
 
 export const buildPullEntities = ({
   manifest,
+  installedApplications = [],
   sourceFileByUniversalIdentifier = new Map(),
   systemPermissionFlag = SystemPermissionFlag,
 }: {
   manifest: Manifest;
+  installedApplications?: InstalledApplicationManifest[];
   sourceFileByUniversalIdentifier?: ReadonlyMap<string, ScannedSourceFile>;
   systemPermissionFlag?: Record<string, string>;
 }): { entities: PullEntity[]; skipped: SkippedPullEntity[] } => {
@@ -478,19 +481,18 @@ export const buildPullEntities = ({
     });
   }
 
-  for (const installedApplicationManifest of manifest.installedApplications ??
-    []) {
+  for (const installedApplication of installedApplications) {
     entities.push({
       kind: 'installedApplication',
-      universalIdentifier: installedApplicationManifest.universalIdentifier,
+      universalIdentifier: installedApplication.universalIdentifier,
       definer: 'defineInstalledApplication',
-      config: installedApplicationManifest,
+      config: installedApplication,
       enumBindings: [],
       defaultFolder: 'src/installed-applications',
       fileSuffix: '.installed-application.ts',
       fileBaseName: toFileBaseName({
-        segments: [installedApplicationManifest.name ?? null],
-        universalIdentifier: installedApplicationManifest.universalIdentifier,
+        segments: [installedApplication.name ?? null],
+        universalIdentifier: installedApplication.universalIdentifier,
       }),
       parentName: null,
     });

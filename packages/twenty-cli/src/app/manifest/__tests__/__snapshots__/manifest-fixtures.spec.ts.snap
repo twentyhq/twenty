@@ -39,6 +39,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "views": [],
     "workflows": [],
   },
+  "installedApplications": [],
   "manifest": {
     "agents": [],
     "application": {
@@ -70,7 +71,6 @@ The scripts invoke that local build directly, so the SDK binary cannot shadow it
     "frontComponents": [],
     "inboxChannels": [],
     "indexes": [],
-    "installedApplications": [],
     "logicFunctions": [
       {
         "builtHandlerChecksum": "[default-checksum]",
@@ -184,6 +184,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "views": [],
     "workflows": [],
   },
+  "installedApplications": [],
   "manifest": {
     "agents": [],
     "application": {
@@ -214,7 +215,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
-    "installedApplications": [],
     "logicFunctions": [
       {
         "builtHandlerChecksum": "[default-checksum]",
@@ -393,6 +393,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "workflows": [],
   },
+  "installedApplications": [],
   "manifest": {
     "agents": [],
     "application": {
@@ -784,7 +785,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "universalIdentifier": "b6e9d2a1-5a4c-46ca-9d52-42c8f02d1ff0",
       },
     ],
-    "installedApplications": [],
     "logicFunctions": [
       {
         "builtHandlerChecksum": "[default-checksum]",
@@ -1471,6 +1471,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "views": [],
     "workflows": [],
   },
+  "installedApplications": [],
   "manifest": {
     "agents": [],
     "application": {
@@ -1511,7 +1512,6 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
-    "installedApplications": [],
     "logicFunctions": [],
     "mcpServers": [],
     "messagingProviders": [],

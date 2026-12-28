@@ -557,6 +557,46 @@ describe('CLI snapshots produce repeatable artifacts', () => {
     }
   }, 60000);
 
+  it('keeps the installed applications out of the manifest and changes the content hash with them', async () => {
+    const appPath = await copyFixture('minimal-app');
+    const build = async (): Promise<ToolingBuild> => {
+      const result = await buildSnapshot({ appPath });
+      if (!result.success) throw new Error(JSON.stringify(result));
+      await releaseSnapshot({ buildId: result.data.buildId });
+      return result.data;
+    };
+    const writeInstalledApplication = (version: string) =>
+      writeFile(
+        join(appPath, 'billing.installed-application.ts'),
+        `import { defineInstalledApplication } from 'twenty-sdk/define';
+export default defineInstalledApplication({
+  universalIdentifier: 'e7b1c2d3-0001-4000-a000-000000000001',
+  version: '${version}',
+});
+`,
+      );
+
+    const empty = await build();
+    await writeInstalledApplication('1.0.0');
+    const pinned = await build();
+    await writeInstalledApplication('1.1.0');
+    const upgraded = await build();
+
+    expect(empty.installedApplications).toEqual([]);
+    expect(pinned.installedApplications).toEqual([
+      {
+        universalIdentifier: 'e7b1c2d3-0001-4000-a000-000000000001',
+        version: '1.0.0',
+      },
+    ]);
+    expect(pinned.manifest).not.toHaveProperty('installedApplications');
+    expect(pinned.files).toEqual(empty.files);
+    expect(
+      new Set([empty, pinned, upgraded].map(({ contentHash }) => contentHash))
+        .size,
+    ).toBe(3);
+  }, 60000);
+
   it('cleans cancelled and failed builds without touching existing snapshots', async () => {
     const appPath = await copyFixture('minimal-app');
     const snapshotsPath = join(appPath, '.twenty/cli/snapshots');

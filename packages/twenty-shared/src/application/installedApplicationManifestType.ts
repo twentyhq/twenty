@@ -1,7 +1,11 @@
+import { type INSTALLED_APPLICATION_AUTO_UPGRADE_VERSION } from '@/application/constants/InstalledApplicationAutoUpgradeVersion';
 import { type SyncableEntityOptions } from '@/application/syncableEntityOptionsType';
 
-// Only the workspace custom application can declare these; the name is a label, never compared
+// Workspace inventory, sent next to the manifest and never inside it; the name is a label, never compared
 export type InstalledApplicationManifest = SyncableEntityOptions & {
   name?: string;
-  version?: string;
+  // An exact version turns auto-upgrade off; no version leaves the setting alone
+  version?:
+    | typeof INSTALLED_APPLICATION_AUTO_UPGRADE_VERSION
+    | (string & Record<never, never>);
 };

@@ -1,6 +1,7 @@
 import { isArray, isNull, isString } from '@sniptt/guards';
-import { isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { isInstalledApplications } from '@/app/is-installed-applications';
 import { isSameUniversalIdentifier } from '@/app/is-same-universal-identifier';
 import { parsePullFiles } from '@/app/pull/parse-pull-files';
 import { isExportedManifest } from '@/app/pull/is-exported-manifest';
@@ -42,6 +43,8 @@ export const parseAppExport = ({
       value: applicationExport.manifest.application.universalIdentifier,
       universalIdentifier,
     }) ||
+    (isDefined(applicationExport.installedApplications) &&
+      !isInstalledApplications(applicationExport.installedApplications)) ||
     !isArray(applicationExport.coverage) ||
     !applicationExport.coverage.every(isCoverageEntry) ||
     !isArray(applicationExport.files)
@@ -61,6 +64,17 @@ export const parseAppExport = ({
       sourceType: applicationExport.application.sourceType,
     },
     manifest: applicationExport.manifest,
+    ...(isDefined(applicationExport.installedApplications)
+      ? {
+          installedApplications: applicationExport.installedApplications.map(
+            ({ universalIdentifier, name, version }) => ({
+              universalIdentifier,
+              ...(isDefined(name) ? { name } : {}),
+              ...(isDefined(version) ? { version } : {}),
+            }),
+          ),
+        }
+      : {}),
     coverage: applicationExport.coverage,
     files: parsePullFiles({
       value: applicationExport.files,

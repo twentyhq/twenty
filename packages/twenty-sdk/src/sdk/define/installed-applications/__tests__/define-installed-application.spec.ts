@@ -34,15 +34,30 @@ describe('defineInstalledApplication', () => {
     ]);
   });
 
-  it('should refuse a blank version', () => {
-    const result = defineInstalledApplication({
-      ...INSTALLED_APPLICATION_CONFIG,
-      version: '  ',
-    });
+  it.each(['1.2.0-beta.1', '1.2.0+build.5', 'auto-upgrade'])(
+    'should accept the version "%s"',
+    (version) => {
+      const result = defineInstalledApplication({
+        ...INSTALLED_APPLICATION_CONFIG,
+        version,
+      });
 
-    expect(result.success).toBe(false);
-    expect(result.errors).toEqual([
-      'InstalledApplication version must not be empty',
-    ]);
-  });
+      expect(result.success).toBe(true);
+    },
+  );
+
+  it.each(['  ', '^1.2.0', '1.2', '1.x.0', 'latest', 'Auto-Upgrade'])(
+    'should refuse the version "%s"',
+    (version) => {
+      const result = defineInstalledApplication({
+        ...INSTALLED_APPLICATION_CONFIG,
+        version,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.errors).toEqual([
+        'InstalledApplication version must be an exact version, such as "1.2.0", or "auto-upgrade"',
+      ]);
+    },
+  );
 });

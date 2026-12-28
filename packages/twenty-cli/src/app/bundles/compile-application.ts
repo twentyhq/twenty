@@ -2,6 +2,7 @@ import {
   formatToolFrontComponentWithoutApprovalCard,
   getToolFrontComponentsWithoutApprovalCard,
   OUTPUT_DIR,
+  type InstalledApplicationManifest,
   type Manifest,
 } from 'twenty-shared/application';
 
@@ -40,6 +41,7 @@ export const compileApplication = async ({
 }): Promise<
   ToolingResult<{
     manifest: Manifest;
+    installedApplications: InstalledApplicationManifest[];
     builtFileInfos: Map<string, BuiltFileInfo>;
   }>
 > => {
@@ -168,7 +170,11 @@ export const compileApplication = async ({
 
   return {
     success: true,
-    data: { manifest: updatedManifest, builtFileInfos },
+    data: {
+      manifest: updatedManifest,
+      installedApplications: manifestResult.installedApplications,
+      builtFileInfos,
+    },
     diagnostics,
   };
 };

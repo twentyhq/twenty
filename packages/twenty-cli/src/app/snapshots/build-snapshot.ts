@@ -88,6 +88,7 @@ export const buildSnapshot = async ({
       buildId,
       filesDirectory,
       manifest: result.data.manifest,
+      installedApplications: result.data.installedApplications,
       builtFileInfos: result.data.builtFileInfos,
       signal,
     });

@@ -12,7 +12,7 @@ import { fromFlatApplicationToApplicationManifest } from 'src/engine/core-module
 import { ApplicationFrontComponentExportService } from 'src/engine/core-modules/application/application-manifest/services/application-front-component-export.service';
 import { type ApplicationExport } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { assertFlatApplicationIsExportable } from 'src/engine/core-modules/application/application-manifest/utils/assert-flat-application-is-exportable.util';
-import { buildInstalledApplicationsManifest } from 'src/engine/core-modules/application/application-manifest/utils/build-installed-applications-manifest.util';
+import { buildInstalledApplications } from 'src/engine/core-modules/application/application-manifest/utils/build-installed-applications.util';
 import { classifyApplicationFlatEntities } from 'src/engine/core-modules/application/application-manifest/utils/classify-application-flat-entities.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
@@ -353,17 +353,6 @@ export class ApplicationManifestExportService {
       settingsMenuItems: [],
       relatedRecordPaths,
       inboxChannels,
-      ...(flatApplication.id === workspaceCustomFlatApplication.id &&
-      featureFlagsMap[
-        FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
-      ] === true
-        ? {
-            installedApplications: buildInstalledApplicationsManifest({
-              flatApplicationMaps,
-              workspaceCustomFlatApplication,
-            }),
-          }
-        : {}),
       workflows,
       validationRules,
       ...(isDefined(translations) ? { translations } : {}),
@@ -376,6 +365,17 @@ export class ApplicationManifestExportService {
         sourceType: flatApplication.sourceType,
       },
       manifest,
+      ...(flatApplication.id === workspaceCustomFlatApplication.id &&
+      featureFlagsMap[
+        FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
+      ] === true
+        ? {
+            installedApplications: buildInstalledApplications({
+              flatApplicationMaps,
+              workspaceCustomFlatApplication,
+            }),
+          }
+        : {}),
       coverage: [
         ...classifyApplicationFlatEntities({
           privateUniversalIdentifiersByMetadataName,

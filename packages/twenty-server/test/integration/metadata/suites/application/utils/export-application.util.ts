@@ -25,6 +25,13 @@ export const exportApplication = async ({
       sourceType: string;
     };
     manifest: Manifest;
+    installedApplications:
+      | {
+          universalIdentifier: string;
+          name: string | null;
+          version: string | null;
+        }[]
+      | null;
     coverage: ApplicationExportCoverageEntryDTO[];
     files: { folder: string; path: string; content: string }[];
   };

@@ -1,6 +1,7 @@
 import { isArray, isNull, isNumber, isString } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { isInstalledApplications } from '@/app/is-installed-applications';
 import {
   type ToolingArtifact,
   type ToolingBuild,
@@ -55,6 +56,8 @@ export const parseBuildData = (
     !isString(value.application.displayName) ||
     !isString(value.manifestFormat) ||
     !isPlainObject(value.manifest) ||
+    (isDefined(value.installedApplications) &&
+      !isInstalledApplications(value.installedApplications)) ||
     !isArray(value.files) ||
     !value.files.every(isToolingArtifact)
   ) {
@@ -73,6 +76,9 @@ export const parseBuildData = (
       },
       manifestFormat: value.manifestFormat,
       manifest: value.manifest,
+      ...(isDefined(value.installedApplications)
+        ? { installedApplications: value.installedApplications }
+        : {}),
       files: value.files,
     },
   };

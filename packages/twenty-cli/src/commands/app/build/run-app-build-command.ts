@@ -15,6 +15,7 @@ export const runAppBuildCommand: CommandRun = async (context) => {
       files: data.files,
       manifestFormat: data.manifestFormat,
       manifest: data.manifest,
+      installedApplications: data.installedApplications,
       diagnostics,
       durationMilliseconds,
     },

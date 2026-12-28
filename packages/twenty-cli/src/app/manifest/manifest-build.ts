@@ -106,6 +106,7 @@ export const buildManifest = async (
   appPath: string,
 ): Promise<{
   manifest: Manifest | null;
+  installedApplications: InstalledApplicationManifest[];
   filePaths: EntityFilePaths;
   errors: string[];
   warnings: string[];
@@ -917,7 +918,6 @@ export const buildManifest = async (
         validationRules: validationRules.sort(byId),
         relatedRecordPaths: relatedRecordPaths.sort(byId),
         inboxChannels: inboxChannels.sort(byId),
-        installedApplications: installedApplications.sort(byId),
       };
 
   const entityFilePaths: EntityFilePaths = {
@@ -952,5 +952,11 @@ export const buildManifest = async (
     settingsMenuItems: settingsMenuItemsFilePaths,
   };
 
-  return { manifest, filePaths: entityFilePaths, errors, warnings };
+  return {
+    manifest,
+    installedApplications: installedApplications.sort(byId),
+    filePaths: entityFilePaths,
+    errors,
+    warnings,
+  };
 };

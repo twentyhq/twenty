@@ -4,6 +4,7 @@ import GraphQLJSON from 'graphql-type-json';
 import { type Manifest } from 'twenty-shared/application';
 import { type ApplicationExportCoverageName } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 
+import { InstalledApplicationDeclarationDTO } from 'src/engine/core-modules/application/application-development/dtos/installed-application-declaration.dto';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 
@@ -59,6 +60,13 @@ export class ApplicationExportDTO {
 
   @Field(() => GraphQLJSON)
   manifest: Manifest;
+
+  @Field(() => [InstalledApplicationDeclarationDTO], {
+    nullable: true,
+    description:
+      'Null unless the workspace manages its installed applications as code.',
+  })
+  installedApplications?: InstalledApplicationDeclarationDTO[];
 
   @Field(() => [ApplicationExportCoverageEntryDTO])
   coverage: ApplicationExportCoverageEntryDTO[];

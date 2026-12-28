@@ -1,4 +1,7 @@
-import { type Manifest } from 'twenty-shared/application';
+import {
+  type InstalledApplicationManifest,
+  type Manifest,
+} from 'twenty-shared/application';
 import { type AllMetadataName } from 'twenty-shared/metadata';
 
 import { type ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
@@ -32,6 +35,7 @@ export type ApplicationExport = {
     sourceType: ApplicationRegistrationSourceType;
   };
   manifest: Manifest;
+  installedApplications?: InstalledApplicationManifest[];
   coverage: (
     | ApplicationExportCoverageEntry
     | ApplicationExportFileCoverageEntry

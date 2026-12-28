@@ -165,6 +165,18 @@ describe.skipIf(process.platform === 'win32')('app publish', () => {
     await rm(root, { recursive: true, force: true });
   });
 
+  it('refuses a project that lists installed applications before calling npm', async () => {
+    build.installedApplications = [
+      { universalIdentifier: 'e7b1c2d3-0001-4000-a000-000000000001' },
+    ];
+
+    const result = await runPublish([]);
+
+    expect(result.exitCode).not.toBe(0);
+    expect(result.envelope.error).toMatchObject({ code: 'INVALID_INPUT' });
+    expect(await readInvocations()).toEqual([]);
+  });
+
   it('publishes the held build with the tag, project npm configuration and clean JSON', async () => {
     const result = await runPublish(['--tag', 'beta']);
     expect(result.exitCode).toBe(0);

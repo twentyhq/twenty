@@ -99,6 +99,7 @@ export const fetchAppExport = async ({
     shouldIncludeLogicFunctionSources: shouldIncludeSourceFiles,
   };
   const fileOptionKeys = typedObjectEntries(fileOptions).map(([key]) => key);
+  let shouldIncludeInstalledApplications = true;
   const query = () =>
     client.query({
       __name: 'ExportApplication',
@@ -118,6 +119,15 @@ export const fetchAppExport = async ({
           sourceType: true,
         },
         manifest: true,
+        ...(shouldIncludeInstalledApplications
+          ? {
+              installedApplications: {
+                universalIdentifier: true,
+                name: true,
+                version: true,
+              },
+            }
+          : {}),
         coverage: {
           metadataName: true,
           universalIdentifier: true,
@@ -144,6 +154,7 @@ export const fetchAppExport = async ({
         }
         const errors = error.details?.errors;
         const unsupportedOptions = new Set<keyof typeof fileOptions>();
+        let isInstalledApplicationsFieldUnsupported = false;
         if (
           !isArray(errors) ||
           !isNonEmptyArray(errors) ||
@@ -165,6 +176,16 @@ export const fetchAppExport = async ({
               unsupportedOptions.add('shouldIncludeSourceDependencies');
               return true;
             }
+            if (
+              shouldIncludeInstalledApplications &&
+              isString(message) &&
+              message.startsWith(
+                'Cannot query field "installedApplications" on type "ApplicationExport".',
+              )
+            ) {
+              isInstalledApplicationsFieldUnsupported = true;
+              return true;
+            }
             const option = fileOptionKeys.find(
               (key) =>
                 fileOptions[key] &&
@@ -184,6 +205,9 @@ export const fetchAppExport = async ({
         }
         for (const option of unsupportedOptions) {
           fileOptions[option] = false;
+        }
+        if (isInstalledApplicationsFieldUnsupported) {
+          shouldIncludeInstalledApplications = false;
         }
         return queryWithFallback();
       }

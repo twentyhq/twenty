@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, open, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
+import { type InstalledApplicationManifest } from 'twenty-shared/application';
+
 import { type ExportedManifest } from '@/app/types/exported-manifest.type';
 
 import { PULL_BASE_FILE_PATH } from '@/app/constants/pull-base-file-path.constant';
@@ -13,12 +15,14 @@ import { CliError } from '@/output/cli-error';
 export const writePullBase = async ({
   appPath,
   manifest,
+  installedApplications,
   target,
   sourceFingerprints,
   signal,
 }: {
   appPath: string;
   manifest: ExportedManifest;
+  installedApplications?: InstalledApplicationManifest[];
   target: PullTarget;
   sourceFingerprints?: Record<string, string>;
   signal: AbortSignal;
@@ -33,7 +37,12 @@ export const writePullBase = async ({
     await mkdir(dirname(basePath), { recursive: true });
     temporaryFile = await open(temporaryPath, 'wx', 0o600);
     await temporaryFile.writeFile(
-      createPullBaseWrite({ manifest, target, sourceFingerprints }).content,
+      createPullBaseWrite({
+        manifest,
+        installedApplications,
+        target,
+        sourceFingerprints,
+      }).content,
     );
     await temporaryFile.sync();
     await temporaryFile.close();

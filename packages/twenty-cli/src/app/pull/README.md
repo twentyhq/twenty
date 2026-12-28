@@ -155,6 +155,10 @@ component or function sources. Pull restores
 `dependencies/package.json` and `dependencies/yarn.lock` to the project root,
 in the same transaction as metadata and the baseline.
 
+The installed applications come in `installedApplications`, next to the manifest,
+for the workspace custom application only. Without that list (older server or
+feature flag off) their local files and baseline entries are kept.
+
 Exact folder and filename checks accept only that dependency pair, declared
 frontend component and logic function entries and their inventoried sources,
 and `public-asset` files under `public/`. Public assets travel as base64 and

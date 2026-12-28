@@ -116,7 +116,9 @@ const server = await startTestServer((request, response) => {
         message:
           option === 'encoding'
             ? 'Cannot query field "encoding" on type "ApplicationExportFile".'
-            : `Unknown argument "${option}" on field "Query.exportApplication". Did you mean "shouldIncludeDependencies"?`,
+            : option === 'installedApplications'
+              ? 'Cannot query field "installedApplications" on type "ApplicationExport".'
+              : `Unknown argument "${option}" on field "Query.exportApplication". Did you mean "shouldIncludeDependencies"?`,
         extensions: { code: 'GRAPHQL_VALIDATION_FAILED' },
       })),
     });
@@ -229,6 +231,8 @@ describe('app pull command with the packaged worker', () => {
 
   it.each([
     ['shouldIncludePublicAssets'],
+    ['installedApplications'],
+    ['installedApplications', 'shouldIncludeSourceDependencies', 'encoding'],
     ['shouldIncludeLogicFunctionSources'],
     ['shouldIncludeSourceDependencies'],
     ['shouldIncludeSourceDependencies', 'encoding'],

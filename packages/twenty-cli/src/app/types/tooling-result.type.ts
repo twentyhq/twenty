@@ -1,3 +1,5 @@
+import { type InstalledApplicationManifest } from 'twenty-shared/application';
+
 export type ToolingDiagnostic = {
   severity: 'error' | 'warning';
   code: string;
@@ -26,6 +28,8 @@ export type ToolingBuild = {
   };
   manifestFormat: string;
   manifest: Record<string, unknown>;
+  // When absent nothing is compared; an empty list lets --prune uninstall
+  installedApplications?: InstalledApplicationManifest[];
   files: ToolingArtifact[];
 };
 
