@@ -1,19 +1,15 @@
-import {
-  Kind,
-  parse,
-  type FieldNode,
-  type FragmentDefinitionNode,
-  type OperationDefinitionNode,
-} from 'graphql';
+import { Kind, parse, type FragmentDefinitionNode } from 'graphql';
 
 import { getGraphqlFieldSelections } from 'src/engine/api/graphql/workspace-resolver-builder/utils/get-graphql-field-selections.util';
 
 const getNodeSelections = ({
   query,
   variableValues = {},
+  collectedFragmentNames = [],
 }: {
   query: string;
   variableValues?: Record<string, unknown>;
+  collectedFragmentNames?: string[];
 }) => {
   const document = parse(query);
   const [operation, ...fragments] = document.definitions;
@@ -36,7 +32,17 @@ const getNodeSelections = ({
           (definition): definition is FragmentDefinitionNode =>
             definition.kind === Kind.FRAGMENT_DEFINITION,
         )
-        .map((fragment) => [fragment.name.value, fragment]),
+        .map((fragment) => [
+          fragment.name.value,
+          {
+            ...fragment,
+            get selectionSet() {
+              collectedFragmentNames.push(fragment.name.value);
+
+              return fragment.selectionSet;
+            },
+          },
+        ]),
     ),
     variableValues,
   });
@@ -159,32 +165,16 @@ describe('getGraphqlFieldSelections', () => {
   });
 
   it('collects a fragment spread several times into the same selection once', () => {
-    const [operation, ...fragments] = parse(`
-      query { companies { id ...Fields0 ...Fields0 } }
-      fragment Fields0 on Company { ...Fields1 ...Fields1 }
-      fragment Fields1 on Company { ...Fields2 ...Fields2 }
-      fragment Fields2 on Company { name id }
-    `).definitions;
     const collectedFragmentNames: string[] = [];
-    const fragmentsByName = Object.fromEntries(
-      (fragments as FragmentDefinitionNode[]).map((fragment) => [
-        fragment.name.value,
-        {
-          ...fragment,
-          get selectionSet() {
-            collectedFragmentNames.push(fragment.name.value);
 
-            return fragment.selectionSet;
-          },
-        },
-      ]),
-    );
-
-    const selections = getGraphqlFieldSelections({
-      fieldNodes: (operation as OperationDefinitionNode).selectionSet
-        .selections as FieldNode[],
-      fragments: fragmentsByName,
-      variableValues: {},
+    const selections = getNodeSelections({
+      query: `
+        query { companies { edges { node { id ...Fields0 ...Fields0 } } } }
+        fragment Fields0 on Company { ...Fields1 ...Fields1 }
+        fragment Fields1 on Company { ...Fields2 ...Fields2 }
+        fragment Fields2 on Company { name id }
+      `,
+      collectedFragmentNames,
     });
 
     expect(selections.map(({ responseKey }) => responseKey)).toEqual([

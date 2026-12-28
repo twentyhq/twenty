@@ -32,10 +32,12 @@ const buildFragmentChainQuery = ({
   return `${fragmentDefinitions}\n${buildOperation('...Fragment0')}`;
 };
 
-const sendFragmentChain = async (
-  { path, token, ...chain }: FragmentChainRequest,
-  levels: number,
-) => {
+const sendFragmentChain = async ({
+  path,
+  token,
+  levels,
+  ...chain
+}: FragmentChainRequest & { levels: number }) => {
   const pendingRequest = client.post(path);
 
   if (token !== undefined) {
@@ -51,17 +53,13 @@ const sendFragmentChain = async (
 };
 
 const measureFragmentChain = async (
-  chainRequest: FragmentChainRequest,
-  levels: number,
+  chainRequest: FragmentChainRequest & { levels: number },
 ) => {
   const durationsInMs: number[] = [];
   let lastResponse: Response | undefined;
 
   for (let sample = 0; sample < SAMPLES_PER_CHAIN; sample++) {
-    const { response, durationInMs } = await sendFragmentChain(
-      chainRequest,
-      levels,
-    );
+    const { response, durationInMs } = await sendFragmentChain(chainRequest);
 
     durationsInMs.push(durationInMs);
     lastResponse = response;
@@ -76,16 +74,16 @@ const measureFragmentChain = async (
 const expectChainRejectedOrBounded = async (
   chainRequest: FragmentChainRequest,
 ) => {
-  await sendFragmentChain(chainRequest, SMALL_CHAIN_LEVELS);
+  await sendFragmentChain({ ...chainRequest, levels: SMALL_CHAIN_LEVELS });
 
-  const smallChain = await measureFragmentChain(
-    chainRequest,
-    SMALL_CHAIN_LEVELS,
-  );
-  const largeChain = await measureFragmentChain(
-    chainRequest,
-    LARGE_CHAIN_LEVELS,
-  );
+  const smallChain = await measureFragmentChain({
+    ...chainRequest,
+    levels: SMALL_CHAIN_LEVELS,
+  });
+  const largeChain = await measureFragmentChain({
+    ...chainRequest,
+    levels: LARGE_CHAIN_LEVELS,
+  });
 
   const largeChainErrorMessage =
     largeChain.response?.body.errors?.[0]?.message ?? '';
@@ -246,6 +244,24 @@ describe('Query Complexity - Fragment chain cost', () => {
       expect(plainResponse.body.errors).toBeUndefined();
       expect(plainResponse.body.data.companies.edges).toHaveLength(3);
       expect(fragmentResponse.body).toEqual(plainResponse.body);
+    });
+
+    it('should reject fragments requesting more fields than the limit', async () => {
+      const aliasedFields = Array.from(
+        { length: 1001 },
+        (_, index) => `alias${index}: id`,
+      ).join(' ');
+
+      const response = await sendRecordQuery(`
+        fragment CompanyFields on Company { ${aliasedFields} }
+        query { companies(first: 1) { edges { node { ...CompanyFields ...CompanyFields } } } }
+      `);
+
+      expect(response.body.errors).toHaveLength(1);
+      expect(response.body.errors[0].message).toContain(
+        'Query too complex - Too many fields requested',
+      );
+      expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
     });
 
     it('should still answer a query spelling out more fields than the limit', async () => {
