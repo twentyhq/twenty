@@ -2,6 +2,7 @@ import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsO
 import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions/StyledSettingsSelectGroup';
 import { SettingsRolePermissionsObjectOperationsSelect } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect';
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { useRequiredObjectOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useRequiredObjectOperations';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getRecordsGrantWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantWithOperations';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
@@ -24,6 +25,8 @@ export const SettingsRolePermissionsAllObjectsCard = ({
   isEditable,
 }: SettingsRolePermissionsAllObjectsCardProps) => {
   const { t } = useLingui();
+  const { getRequiredOperations, requiredReason } =
+    useRequiredObjectOperations();
   const settingsDraftRole = useAtomFamilyStateValue(
     settingsDraftRoleFamilyState,
     roleId,
@@ -60,6 +63,8 @@ export const SettingsRolePermissionsAllObjectsCard = ({
             })}
             onChange={handleChange}
             disabled={!isEditable}
+            requiredOperations={getRequiredOperations()}
+            requiredOperationReason={requiredReason}
           />
         </SettingsOptionCardContentSelect>
       </Card.Root>

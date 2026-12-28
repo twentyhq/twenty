@@ -21,6 +21,8 @@ type SettingsRolePermissionsObjectOperationsSelectProps = {
   disabledOperationReasons?: Partial<
     Record<SettingsRoleObjectPermissionKey, string>
   >;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  requiredOperationReason?: string;
 };
 
 export const SettingsRolePermissionsObjectOperationsSelect = ({
@@ -29,6 +31,8 @@ export const SettingsRolePermissionsObjectOperationsSelect = ({
   onChange,
   disabled = false,
   disabledOperationReasons = {},
+  requiredOperations = [],
+  requiredOperationReason,
 }: SettingsRolePermissionsObjectOperationsSelectProps) => {
   const { t } = useLingui();
 
@@ -36,8 +40,11 @@ export const SettingsRolePermissionsObjectOperationsSelect = ({
     (operation) => isDefined(disabledOperationReasons[operation]),
   );
 
-  const enabledSelectedOperations = selectedOperations.filter(
-    (operation) => !disabledOperations.includes(operation),
+  const enabledSelectedOperations = SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+    (operation) =>
+      !disabledOperations.includes(operation) &&
+      (selectedOperations.includes(operation) ||
+        requiredOperations.includes(operation)),
   );
 
   const { label, Icon } = getObjectOperationsSummary({
@@ -74,25 +81,39 @@ export const SettingsRolePermissionsObjectOperationsSelect = ({
           aria-label={t`Allowed actions`}
           multiple
           value={enabledSelectedOperations}
-          onValueChange={(nextSelectedValues) =>
+          onValueChange={(nextSelectedValues) => {
+            const nextOperations = getObjectOperationsWithReadDependency({
+              previousOperations: enabledSelectedOperations,
+              disabledOperations,
+              nextOperations: SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+                (key) => nextSelectedValues.includes(key),
+              ),
+            });
+
             onChange(
-              getObjectOperationsWithReadDependency({
-                previousOperations: enabledSelectedOperations,
-                disabledOperations,
-                nextOperations: SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
-                  (key) => nextSelectedValues.includes(key),
-                ),
-              }),
-            )
-          }
+              SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+                (key) =>
+                  nextOperations.includes(key) ||
+                  requiredOperations.includes(key),
+              ),
+            );
+          }}
         >
           <Dropdown.Section>
             {SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.map((key) => (
               <Dropdown.OptionItem
                 key={key}
                 value={key}
-                disabled={disabledOperations.includes(key)}
-                description={disabledOperationReasons[key]}
+                disabled={
+                  disabledOperations.includes(key) ||
+                  requiredOperations.includes(key)
+                }
+                description={
+                  disabledOperationReasons[key] ??
+                  (requiredOperations.includes(key)
+                    ? requiredOperationReason
+                    : undefined)
+                }
                 startIcon={
                   <SelectOptionIcon
                     Icon={SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[key].Icon}

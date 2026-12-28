@@ -1,4 +1,5 @@
 import { msg } from '@lingui/core/macro';
+import { isDefined } from 'twenty-shared/utils';
 
 import {
   PermissionsExceptionCode,
@@ -10,12 +11,14 @@ import {
   type WorkspaceMigrationBuilderOptions,
   type WorkspaceMigrationValidationBuildOptions,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
+import { findEditableGrantRoleApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-grant-role-application.util';
 import { isAdminRoleChangedByCustomApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/is-admin-role-changed-by-custom-application.util';
 
 export const getRoleNotEditableErrors = ({
   flatRole,
   buildOptions,
   isRecordPermissionsChange = false,
+  isGrantRecordPermissionsChange = false,
 }: {
   flatRole: UniversalFlatRole;
   buildOptions: Pick<
@@ -25,12 +28,20 @@ export const getRoleNotEditableErrors = ({
     Partial<
       Pick<
         WorkspaceMigrationValidationBuildOptions,
-        'workspaceCustomApplicationUniversalIdentifier'
+        'workspaceCustomApplicationUniversalIdentifier' | 'flatApplicationMaps'
       >
     >;
   isRecordPermissionsChange?: boolean;
+  isGrantRecordPermissionsChange?: boolean;
 }): FlatEntityValidationError[] => {
   const errors: FlatEntityValidationError[] = [];
+
+  if (
+    isGrantRecordPermissionsChange &&
+    isDefined(findEditableGrantRoleApplication({ flatRole, buildOptions }))
+  ) {
+    return errors;
+  }
 
   if (
     // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions

@@ -10,6 +10,7 @@ import {
   type SettingsRoleObjectPermissionKey,
 } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { useObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectDisabledOperations';
+import { useRequiredObjectOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useRequiredObjectOperations';
 import { useSettingsRoleObjectOverrides } from '@/settings/roles/role-permissions/object-overrides/hooks/useSettingsRoleObjectOverrides';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getObjectOperationsWithReadDependency } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsWithReadDependency';
@@ -56,6 +57,11 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   const { setObjectOperations } = useSettingsRoleObjectOverrides(roleId);
   const { disabledOperations } =
     useObjectDisabledOperations(objectMetadataItem);
+  const { isRecordsOnly, getRequiredOperations } =
+    useRequiredObjectOperations();
+  const requiredOperations = getRequiredOperations(
+    objectMetadataItem.universalIdentifier,
+  );
 
   const operations = getObjectOperations({
     role: settingsDraftRole,
@@ -65,17 +71,24 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   const isChecked = operations.includes(operation);
 
   const handleToggle = () => {
+    const nextOperations = getObjectOperationsWithReadDependency({
+      previousOperations: operations,
+      nextOperations: isChecked
+        ? operations.filter(
+            (selectedOperation) => selectedOperation !== operation,
+          )
+        : [...operations, operation],
+      disabledOperations,
+    });
+
     setObjectOperations({
       objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
-      operations: getObjectOperationsWithReadDependency({
-        previousOperations: operations,
-        nextOperations: isChecked
-          ? operations.filter(
-              (selectedOperation) => selectedOperation !== operation,
-            )
-          : [...operations, operation],
-        disabledOperations,
-      }),
+      operations: [
+        ...nextOperations,
+        ...requiredOperations.filter(
+          (requiredOperation) => !nextOperations.includes(requiredOperation),
+        ),
+      ],
     });
   };
   const { Icon, label } =
@@ -94,7 +107,8 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   const hasUnlockedField = fieldMetadataItems.some(
     ({ id }) => !isDefined(lockedReasonByFieldId[id]),
   );
-  const hasFieldsSelect = isReadOrUpdateOperation && hasUnlockedField;
+  const hasFieldsSelect =
+    !isRecordsOnly && isReadOrUpdateOperation && hasUnlockedField;
 
   return (
     <TableRow gridTemplateColumns={OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS}>
@@ -125,7 +139,11 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
           <Checkbox
             aria-label={t(label)}
             checked={isChecked}
-            disabled={!isEditable || !isOperationEnabled}
+            disabled={
+              !isEditable ||
+              !isOperationEnabled ||
+              requiredOperations.includes(operation)
+            }
             onCheckedChange={handleToggle}
           />
         </SettingsRolePermissionsObjectOverrideActionContainer>

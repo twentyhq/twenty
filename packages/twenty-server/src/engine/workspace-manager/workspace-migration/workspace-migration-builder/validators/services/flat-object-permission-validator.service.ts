@@ -12,6 +12,7 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { validateObjectPermissionGrantsNoDisabledAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util';
+import { getGrantObjectPermissionRequestedMinimumErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util';
 import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
 import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-belongs-to-caller-application.util';
 
@@ -79,6 +80,20 @@ export class FlatObjectPermissionValidatorService {
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
+          isGrantRecordPermissionsChange: true,
+        }),
+      );
+
+      validationResult.errors.push(
+        ...getGrantObjectPermissionRequestedMinimumErrors({
+          flatRole: referencedRole,
+          buildOptions,
+          flatRoleMaps,
+          flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
+          objectUniversalIdentifier:
+            flatObjectPermissionToValidate.objectMetadataUniversalIdentifier,
+          fromObjectRecordsPermissions: undefined,
+          toObjectRecordsPermissions: flatObjectPermissionToValidate,
         }),
       );
     }
@@ -201,6 +216,20 @@ export class FlatObjectPermissionValidatorService {
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
+          isGrantRecordPermissionsChange: true,
+        }),
+      );
+
+      validationResult.errors.push(
+        ...getGrantObjectPermissionRequestedMinimumErrors({
+          flatRole: referencedRole,
+          buildOptions,
+          flatRoleMaps,
+          flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
+          objectUniversalIdentifier:
+            updatedFlatObjectPermission.objectMetadataUniversalIdentifier,
+          fromObjectRecordsPermissions: existingFlatObjectPermission,
+          toObjectRecordsPermissions: updatedFlatObjectPermission,
         }),
       );
     }
@@ -311,6 +340,17 @@ export class FlatObjectPermissionValidatorService {
             buildOptions,
             // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
             isRecordPermissionsChange: true,
+            isGrantRecordPermissionsChange: true,
+          }),
+          ...getGrantObjectPermissionRequestedMinimumErrors({
+            flatRole: referencedRole,
+            buildOptions,
+            flatRoleMaps,
+            flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
+            objectUniversalIdentifier:
+              existingFlatObjectPermission.objectMetadataUniversalIdentifier,
+            fromObjectRecordsPermissions: existingFlatObjectPermission,
+            toObjectRecordsPermissions: undefined,
           }),
         );
       }

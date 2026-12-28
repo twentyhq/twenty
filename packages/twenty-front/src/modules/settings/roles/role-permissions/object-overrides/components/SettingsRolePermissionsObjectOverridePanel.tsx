@@ -6,6 +6,7 @@ import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-perm
 import { OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverridePanelGridTemplateColumns';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { useObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectDisabledOperations';
+import { useRequiredObjectOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useRequiredObjectOperations';
 import { useSettingsRoleObjectOverrides } from '@/settings/roles/role-permissions/object-overrides/hooks/useSettingsRoleObjectOverrides';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getObjectRowLevelPermissionRules } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRowLevelPermissionRules';
@@ -71,6 +72,13 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
 
   const { disabledOperations, getDisabledOperationReason } =
     useObjectDisabledOperations(objectMetadataItem);
+
+  const { isRecordsOnly, requiredReason, getRequiredOperations } =
+    useRequiredObjectOperations();
+  const requiredOperations = getRequiredOperations(
+    objectMetadataItem.universalIdentifier,
+  );
+  const canEditRules = isEditable && !isRecordsOnly;
 
   const rules = getObjectRowLevelPermissionRules({
     role: settingsDraftRole,
@@ -138,7 +146,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                     align="right"
                     padding={`0 ${themeCssVariables.spacing[1]} 0 0`}
                   >
-                    {isEditable && isDefined(onResetToDefault) && (
+                    {canEditRules && isDefined(onResetToDefault) && (
                       <LightIconButton
                         aria-label={t`Reset to default`}
                         tooltip={t`Reset to default`}
@@ -147,7 +155,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                         <IconRefresh />
                       </LightIconButton>
                     )}
-                    {isEditable && (
+                    {isEditable && requiredOperations.length === 0 && (
                       <LightIconButton
                         aria-label={t`Remove override`}
                         onClick={() => removeObjectOverride(objectMetadataItem)}
@@ -168,7 +176,12 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                       roleId={roleId}
                       objectMetadataItem={objectMetadataItem}
                       operation={operation}
-                      hint={disabledReason ?? getRuleOnlyHint(operation)}
+                      hint={
+                        disabledReason ??
+                        (requiredOperations.includes(operation)
+                          ? requiredReason
+                          : getRuleOnlyHint(operation))
+                      }
                       isEditable={isEditable}
                       isOperationEnabled={!isDefined(disabledReason)}
                     />
@@ -176,7 +189,7 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                 })}
               </TableBody>
             </div>
-            {(rules.length > 0 || isEditable) && (
+            {!isRecordsOnly && (rules.length > 0 || isEditable) && (
               <div>
                 {rules.length > 0 && (
                   <>

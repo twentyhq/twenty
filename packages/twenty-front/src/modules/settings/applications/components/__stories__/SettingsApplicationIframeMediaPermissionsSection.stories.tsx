@@ -41,6 +41,7 @@ const REFRESHED_APPLICATION: FindOneApplicationQuery['findOneApplication'] = {
   functionsBaseUrl: null,
   primaryPublicDomainId: null,
   isUninstallBlockedByOtherWorkspaceInstallations: false,
+  grantRoleId: null,
   autoUpgrade: false,
   createdAt: '2026-11-02T00:00:00.000Z',
   requestedRoleId: null,

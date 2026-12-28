@@ -3,6 +3,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { SettingsRolePermissionsObjectOverridePanel } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { useRowLevelPermissionRuleLabel } from '@/settings/roles/role-permissions/object-overrides/hooks/useRowLevelPermissionRuleLabel';
+import { useRequiredObjectOperations } from '@/settings/roles/role-permissions/object-overrides/hooks/useRequiredObjectOperations';
 import { useSettingsRoleObjectOverrides } from '@/settings/roles/role-permissions/object-overrides/hooks/useSettingsRoleObjectOverrides';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
 import { getObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectDisabledOperations';
@@ -72,6 +73,10 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
   );
 
   const { getRuleLabel } = useRowLevelPermissionRuleLabel(objectMetadataItem);
+  const { requiredReason, getRequiredOperations } =
+    useRequiredObjectOperations();
+  const isRequired =
+    getRequiredOperations(objectMetadataItem.universalIdentifier).length > 0;
 
   const rules = getObjectRowLevelPermissionRules({
     role: settingsDraftRole,
@@ -128,7 +133,7 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
     return t`${ruleOperationsLabel} when ${ruleLabel}`;
   };
 
-  const rulesHint = getRulesHint();
+  const rulesHint = getRulesHint() ?? (isRequired ? requiredReason : null);
 
   const handleToggleExpanded = () =>
     toggleObjectOverrideExpanded(objectMetadataItem.id);

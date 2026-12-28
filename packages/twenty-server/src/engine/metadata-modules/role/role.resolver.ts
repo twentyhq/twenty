@@ -13,13 +13,19 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
+import { msg } from '@lingui/core/macro';
 import { type RoleManifest } from 'twenty-shared/application';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { RoleManifestScalarType } from 'src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { WorkspaceMemberDTO } from 'src/engine/core-modules/user/dtos/workspace-member.dto';
@@ -103,7 +109,53 @@ export class RoleResolver {
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly accessGroupPropagationProgressReadService: AccessGroupPropagationProgressReadService,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
+
+  // An application grant also gates what an app can reach, so editing it needs APPLICATIONS on top of ROLES
+  private async assertCanEditApplicationGrantRole({
+    workspace,
+    authContext,
+    isRole,
+  }: {
+    workspace: WorkspaceEntity;
+    authContext: WorkspaceAuthContext;
+    isRole: (flatRole: FlatRole) => boolean;
+  }): Promise<void> {
+    const { flatRoleMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId: workspace.id, flatMapsKeys: ['flatRoleMaps'] },
+      );
+
+    const flatRole = Object.values(flatRoleMaps.byUniversalIdentifier).find(
+      (candidate): candidate is FlatRole =>
+        isDefined(candidate) && isRole(candidate),
+    );
+
+    if (
+      !isDefined(flatRole) ||
+      !flatRole.canBeAssignedToApplications ||
+      flatRole.applicationId !== workspace.workspaceCustomApplicationId
+    ) {
+      return;
+    }
+
+    const hasApplicationsPermission =
+      await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.APPLICATIONS,
+      });
+
+    if (!hasApplicationsPermission) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+        PermissionsExceptionCode.PERMISSION_DENIED,
+        {
+          userFriendlyMessage: msg`You need the Applications permission to change what an app can access.`,
+        },
+      );
+    }
+  }
 
   @Query(() => [RoleDTO])
   @UseGuards(AccessPolicyGuard(ROLE_READ_ACCESS_POLICY))
@@ -202,9 +254,16 @@ export class RoleResolver {
   async updateOneRole(
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args('updateRoleInput') updateRoleInput: UpdateRoleInput,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
+    await this.assertCanEditApplicationGrantRole({
+      workspace,
+      authContext,
+      isRole: ({ id }) => id === updateRoleInput.id,
+    });
+
     const role = await this.roleService.updateRole({
       input: updateRoleInput,
       workspaceId: workspace.id,
@@ -222,9 +281,17 @@ export class RoleResolver {
   async saveRole(
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args('role', { type: () => RoleManifestScalarType }) role: RoleManifest,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
+    await this.assertCanEditApplicationGrantRole({
+      workspace,
+      authContext,
+      isRole: ({ universalIdentifier }) =>
+        universalIdentifier === role.universalIdentifier,
+    });
+
     return this.roleService.saveRole({
       roleManifest: role,
       workspaceId: workspace.id,
@@ -279,7 +346,14 @@ export class RoleResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args('upsertObjectPermissionsInput')
     upsertObjectPermissionsInput: UpsertObjectPermissionsInput,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ObjectPermissionDTO[]> {
+    await this.assertCanEditApplicationGrantRole({
+      workspace,
+      authContext,
+      isRole: ({ id }) => id === upsertObjectPermissionsInput.roleId,
+    });
+
     const flatObjectPermissions =
       await this.objectPermissionService.upsertObjectPermissions({
         workspaceId: workspace.id,
