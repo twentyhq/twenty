@@ -15,6 +15,7 @@ const USER_FRIENDLY_MESSAGE_BY_PERMISSION_FLAG: Record<
   // Same message as a missing workflow, so a private one does not announce that it exists.
   [ItemPermissionFlag.WORKFLOW_READ]: msg`Workflow not found`,
   [ItemPermissionFlag.WORKFLOW_CREATE]: msg`You cannot create this workflow`,
+  [ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE]: msg`You cannot create this workflow`,
   [ItemPermissionFlag.WORKFLOW_UPDATE]: msg`You cannot edit this workflow`,
   [ItemPermissionFlag.WORKFLOW_DELETE]: msg`Only the workspace member who created this workflow can delete it`,
   [ItemPermissionFlag.WORKFLOW_RUN]: msg`You cannot run this workflow`,
