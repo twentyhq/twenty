@@ -12,7 +12,6 @@ import { toNamedExpressionNode } from '@/utils/expression/internal/toNamedExpres
 import { resolveExpressionIdentifierPath } from '@/utils/expression/resolveExpressionIdentifierPath';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// Checks a tree as compileExpression checks its printed text, without printing it
 export const compileExpressionNode = ({
   node,
   fields,

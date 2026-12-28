@@ -1,8 +1,8 @@
 import { CONDITIONAL_EVALUATION_IDENTIFIER_PATTERN } from '@/conditional-evaluation/validate/constants/ConditionalEvaluationIdentifierPattern';
 import { EXPRESSION_EVENT_VARIABLE_NAME } from '@/constants/ExpressionEventVariableName';
 import { FORBIDDEN_PROPERTY_NAMES } from '@/constants/ForbiddenPropertyNames';
-import { VALIDATION_RULE_ACTIONS_READING_BEFORE_SNAPSHOT } from '@/constants/ValidationRuleActionsReadingBeforeSnapshot';
-import { VALIDATION_RULE_ACTIONS_WITH_PREVIOUS_RECORD } from '@/constants/ValidationRuleActionsWithPreviousRecord';
+import { DATABASE_EVENT_ACTIONS_READING_BEFORE_SNAPSHOT } from '@/constants/DatabaseEventActionsReadingBeforeSnapshot';
+import { DATABASE_EVENT_ACTIONS_WITH_PREVIOUS_RECORD } from '@/constants/DatabaseEventActionsWithPreviousRecord';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { compositeTypeDefinitions } from '@/types/composite-types/composite-type-definitions';
@@ -15,10 +15,8 @@ import { computeRelationGqlFieldJoinColumnName } from '@/utils/fieldMetadata/com
 import { CustomError } from '@/utils/errors/CustomError';
 import { isExpressionReservedName } from '@/utils/expression/isExpressionReservedName';
 import { parseStepFilterVariablePath } from '@/workflow/step-filter-expression/internal/parseStepFilterVariablePath';
-import {
-  toFunctionCallNode,
-  toLiteralNode,
-} from '@/workflow/step-filter-expression/internal/stepFilterExpressionNodes';
+import { toFunctionCallNode } from '@/workflow/step-filter-expression/internal/toFunctionCallNode';
+import { toLiteralNode } from '@/workflow/step-filter-expression/internal/toLiteralNode';
 import { type StepFilterOperand } from '@/workflow/step-filter-expression/internal/StepFilterOperand';
 import { throwStepFilterConversionError } from '@/workflow/step-filter-expression/internal/throwStepFilterConversionError';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -34,20 +32,27 @@ const getRecordSnapshotRead = ({
   event,
   snapshotName,
 }: {
-  event: StepFilterConversionEvent & { kind: 'RECORD_EVENT' };
+  event: Pick<
+    Extract<StepFilterConversionEvent, { kind: 'RECORD_EVENT' }>,
+    'action'
+  >;
   snapshotName: RecordSnapshotName;
 }): RecordSnapshotRead => {
   const isRecordBefore =
-    VALIDATION_RULE_ACTIONS_READING_BEFORE_SNAPSHOT.includes(event.action);
+    DATABASE_EVENT_ACTIONS_READING_BEFORE_SNAPSHOT.includes(event.action);
 
   if (snapshotName === (isRecordBefore ? 'before' : 'after')) {
     return 'CURRENT';
   }
 
-  return snapshotName === 'before' &&
-    VALIDATION_RULE_ACTIONS_WITH_PREVIOUS_RECORD.includes(event.action)
-    ? 'PREVIOUS'
-    : 'RAW';
+  if (
+    snapshotName === 'before' &&
+    DATABASE_EVENT_ACTIONS_WITH_PREVIOUS_RECORD.includes(event.action)
+  ) {
+    return 'PREVIOUS';
+  }
+
+  return 'RAW';
 };
 
 const toEventVariableOperand = (segments: string[]): StepFilterOperand => {
@@ -56,10 +61,10 @@ const toEventVariableOperand = (segments: string[]): StepFilterOperand => {
   );
 
   if (isDefined(forbiddenSegment)) {
-    return throwStepFilterConversionError(
-      'UNSUPPORTED_VARIABLE',
-      `"${forbiddenSegment}" cannot be read in a condition`,
-    );
+    return throwStepFilterConversionError({
+      reason: 'UNSUPPORTED_VARIABLE',
+      message: `"${forbiddenSegment}" cannot be read in a condition`,
+    });
   }
 
   const isWritableAsPath = segments.every(
@@ -72,14 +77,17 @@ const toEventVariableOperand = (segments: string[]): StepFilterOperand => {
     path: EXPRESSION_EVENT_VARIABLE_NAME,
   };
 
+  if (isWritableAsPath) {
+    return {
+      node: { ...eventNode, path: [eventNode.path, ...segments].join('.') },
+    };
+  }
+
   return {
-    node: isWritableAsPath
-      ? { ...eventNode, path: [eventNode.path, ...segments].join('.') }
-      : toFunctionCallNode(
-          'readPath',
-          eventNode,
-          ...segments.map(toLiteralNode),
-        ),
+    node: toFunctionCallNode({
+      functionName: 'readPath',
+      functionArguments: [eventNode, ...segments.map(toLiteralNode)],
+    }),
   };
 };
 
@@ -88,7 +96,7 @@ const getSubFieldType = ({
   subFieldName,
   path,
 }: {
-  field: ExpressionFieldDescriptor;
+  field: Pick<ExpressionFieldDescriptor, 'type'>;
   subFieldName: string | undefined;
   path: string;
 }): FieldMetadataType | undefined => {
@@ -100,15 +108,19 @@ const getSubFieldType = ({
     .get(field.type)
     ?.properties.find((property) => property.name === subFieldName);
 
-  return isDefined(subField)
-    ? subField.type
-    : throwStepFilterConversionError(
-        'UNSUPPORTED_FIELD_PATH',
-        `"${path}" reads inside the value of a field`,
-      );
+  if (!isDefined(subField)) {
+    return throwStepFilterConversionError({
+      reason: 'UNSUPPORTED_FIELD_PATH',
+      message: `"${path}" reads inside the value of a field`,
+    });
+  }
+
+  return subField.type;
 };
 
-const isManyToOneRelation = (field: ExpressionFieldDescriptor) =>
+const isManyToOneRelation = (
+  field: Pick<ExpressionFieldDescriptor, 'type' | 'relationType'>,
+) =>
   field.type === FieldMetadataType.RELATION &&
   field.relationType === RelationType.MANY_TO_ONE;
 
@@ -142,10 +154,10 @@ const resolveKnownRecordFieldOperand = ({
     fields.find(({ name }) => name === fieldName) ?? joinColumnRelation;
 
   if (!isDefined(field) || !isDefined(fieldName)) {
-    return throwStepFilterConversionError(
-      'UNKNOWN_FIELD',
-      `"${path}" is not a field of the object`,
-    );
+    return throwStepFilterConversionError({
+      reason: 'UNKNOWN_FIELD',
+      message: `"${path}" is not a field of the object`,
+    });
   }
 
   const toFieldNode = (
@@ -164,10 +176,10 @@ const resolveKnownRecordFieldOperand = ({
       field.type === FieldMetadataType.MORPH_RELATION ||
       fieldPath.length > 2
     ) {
-      return throwStepFilterConversionError(
-        'UNSUPPORTED_FIELD_PATH',
-        `"${path}" cannot be read in a condition`,
-      );
+      return throwStepFilterConversionError({
+        reason: 'UNSUPPORTED_FIELD_PATH',
+        message: `"${path}" cannot be read in a condition`,
+      });
     }
 
     const fieldReference = {
@@ -210,10 +222,10 @@ const resolveKnownRecordFieldOperand = ({
   }
 
   if (!isDefined(relationIdField)) {
-    return throwStepFilterConversionError(
-      'UNSUPPORTED_FIELD_PATH',
-      `The record "${field.name}" points to cannot be read`,
-    );
+    return throwStepFilterConversionError({
+      reason: 'UNSUPPORTED_FIELD_PATH',
+      message: `The record "${field.name}" points to cannot be read`,
+    });
   }
 
   const relationIdNode = toFieldNode({
@@ -230,10 +242,10 @@ const resolveKnownRecordFieldOperand = ({
   );
 
   if (!isDefined(targetField)) {
-    return throwStepFilterConversionError(
-      'UNKNOWN_FIELD',
-      `"${path}" is not a field of the related object`,
-    );
+    return throwStepFilterConversionError({
+      reason: 'UNKNOWN_FIELD',
+      message: `"${path}" is not a field of the related object`,
+    });
   }
 
   if (
@@ -242,12 +254,13 @@ const resolveKnownRecordFieldOperand = ({
     targetField.type === FieldMetadataType.RELATION ||
     targetField.type === FieldMetadataType.MORPH_RELATION
   ) {
-    return throwStepFilterConversionError(
-      'UNSUPPORTED_FIELD_PATH',
-      snapshotRead === 'PREVIOUS'
-        ? `"${path}" reads a related record as it was before the event`
-        : `"${path}" cannot be read in a condition`,
-    );
+    return throwStepFilterConversionError({
+      reason: 'UNSUPPORTED_FIELD_PATH',
+      message:
+        snapshotRead === 'PREVIOUS'
+          ? `"${path}" reads a related record as it was before the event`
+          : `"${path}" cannot be read in a condition`,
+    });
   }
 
   const fieldType = getSubFieldType({
@@ -295,7 +308,6 @@ const resolveRecordFieldOperand = ({
   }
 };
 
-// A trigger variable becomes a field of the record where the event has one, and a path of the event anywhere else
 export const resolveStepFilterOperand = ({
   variablePath,
   fields,
@@ -310,10 +322,10 @@ export const resolveStepFilterOperand = ({
   const [stepId, ...segments] = parseStepFilterVariablePath(variablePath) ?? [];
 
   if (stepId !== TRIGGER_STEP_ID || segments.length === 0) {
-    return throwStepFilterConversionError(
-      'UNSUPPORTED_VARIABLE',
-      `"${variablePath}" is not a value of the trigger`,
-    );
+    return throwStepFilterConversionError({
+      reason: 'UNSUPPORTED_VARIABLE',
+      message: `"${variablePath}" is not a value of the trigger`,
+    });
   }
 
   const [propertiesSegment, snapshotName, ...fieldPath] = segments;

@@ -68,7 +68,6 @@ const toConditionRelations = ({
     }));
 };
 
-// A relation is on the event as its join column, so that column is the field the event must carry
 const toEventFieldNames = ({
   paths,
   relations,

@@ -1,3 +1,5 @@
+import { isDefined } from '@/utils/validation/isDefined';
+
 const PLAIN_SEGMENT_PATTERN = /^[^\s.[\]]+/;
 const LITERAL_SEGMENT_PATTERN = /^\[([^\]]*)\]/;
 const NEVER_RESOLVED_LAST_SEGMENT_PATTERN =
@@ -15,12 +17,12 @@ export const parseStepFilterVariablePath = (
     const literalSegment = LITERAL_SEGMENT_PATTERN.exec(remainingPath);
     const segment = literalSegment ?? PLAIN_SEGMENT_PATTERN.exec(remainingPath);
 
-    if (segment === null) {
+    if (!isDefined(segment)) {
       return undefined;
     }
 
     segments.push(literalSegment?.[1] ?? segment[0]);
-    isLastSegmentLiteral = literalSegment !== null;
+    isLastSegmentLiteral = isDefined(literalSegment);
     remainingPath = remainingPath.slice(segment[0].length);
 
     if (remainingPath.length === 0) {
@@ -36,9 +38,16 @@ export const parseStepFilterVariablePath = (
 
   const lastSegment = segments[segments.length - 1];
 
-  return lastSegment === undefined ||
-    (!isLastSegmentLiteral &&
-      NEVER_RESOLVED_LAST_SEGMENT_PATTERN.test(lastSegment))
-    ? undefined
-    : segments;
+  if (!isDefined(lastSegment)) {
+    return undefined;
+  }
+
+  if (
+    !isLastSegmentLiteral &&
+    NEVER_RESOLVED_LAST_SEGMENT_PATTERN.test(lastSegment)
+  ) {
+    return undefined;
+  }
+
+  return segments;
 };

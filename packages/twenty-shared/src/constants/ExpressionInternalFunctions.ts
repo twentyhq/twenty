@@ -1,28 +1,35 @@
 import { isString } from '@sniptt/guards';
 
+import { CustomError } from '@/utils/errors/CustomError';
 import { areExpressionValuesLooselyEqual } from '@/utils/expression/areExpressionValuesLooselyEqual';
-import { readExpressionVariablePath } from '@/utils/expression/internal/readExpressionVariablePath';
+import { readExpressionVariablePathOrThrow } from '@/utils/expression/internal/readExpressionVariablePathOrThrow';
 import { isExpressionJsonIncludingText } from '@/utils/expression/isExpressionJsonIncludingText';
 
-// How workflow filters compare and read, for the conditions converted from them: only a trigger condition compiles these
 export const EXPRESSION_INTERNAL_FUNCTIONS = {
   jsonIncludes: {
     minimumArgumentCount: 2,
     maximumArgumentCount: 2,
-    evaluate: isExpressionJsonIncludingText,
+    evaluate: (value: unknown, text: unknown) =>
+      isExpressionJsonIncludingText({ value, text }),
   },
   looseEquals: {
     minimumArgumentCount: 2,
     maximumArgumentCount: 2,
-    evaluate: areExpressionValuesLooselyEqual,
+    evaluate: (left: unknown, right: unknown) =>
+      areExpressionValuesLooselyEqual({ left, right }),
   },
   readPath: {
     minimumArgumentCount: 2,
     maximumArgumentCount: Infinity,
-    evaluate: (value: unknown, ...segments: unknown[]) =>
-      readExpressionVariablePath({
-        value,
-        segments: segments.filter(isString),
-      }),
+    evaluate: (value: unknown, ...segments: unknown[]) => {
+      if (!segments.every(isString)) {
+        throw new CustomError(
+          'readPath takes the keys of its path as texts',
+          'INVALID_PATH_SEGMENT',
+        );
+      }
+
+      return readExpressionVariablePathOrThrow({ value, segments });
+    },
   },
 } as const;
