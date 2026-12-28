@@ -96,10 +96,11 @@ export const computeOptimisticRecordFromInput = ({
     const isRelationField = isFieldRelation(fieldMetadataItem);
     const isMorphRelationField = isFieldMorphRelation(fieldMetadataItem);
     if (!isRelationField && !isMorphRelationField) {
-      if (
-        isUndefined(recordInputFieldValue) ||
-        (!fieldMetadataItem.isNullable && isNull(recordInputFieldValue))
-      ) {
+      if (!isDefined(recordInputFieldValue)) {
+        continue;
+      }
+
+      if (!fieldMetadataItem.isNullable && recordInputFieldValue == null) {
         continue;
       }
 
