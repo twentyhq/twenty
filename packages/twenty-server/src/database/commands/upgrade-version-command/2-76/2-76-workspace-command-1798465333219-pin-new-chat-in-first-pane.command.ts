@@ -14,7 +14,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 @RegisteredWorkspaceCommand('2.76.0', 1798465333219)
 @Command({
   name: 'upgrade:2-76:pin-new-chat-in-first-pane',
-  description: 'Pin New chat only in the first Inbox pane in split view',
+  description: 'Update New chat pinning on Inbox lists and threads',
 })
 export class PinNewChatInFirstPaneCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
@@ -45,7 +45,7 @@ export class PinNewChatInFirstPaneCommand extends ProvisionedWorkspaceCommandRun
 
     if (options.dryRun) {
       this.logger.log(
-        `[DRY RUN] Workspace ${workspaceId}: pin New chat only in the first Inbox pane in split view`,
+        `[DRY RUN] Workspace ${workspaceId}: update New chat pinning on Inbox lists and threads`,
       );
 
       return;

@@ -100,28 +100,31 @@ const isNewChatPinned = (
   );
 
 describe('AI chat inbox command menu items', () => {
-  it.each([
-    { pageType: 'INDEX_PAGE', numberOfSelectedRecords: 0 },
-    { pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 },
-  ])(
-    'pins New chat on $pageType in full page and the first pane only',
-    (page) => {
-      const splitPage = { ...page, isInSplitView: true };
+  it('keeps New chat pinned on the Inbox index in either pane and during selection', () => {
+    expect(isNewChatPinned({})).toBe(true);
+    expect(
+      isNewChatPinned({ isInSplitView: true, panePosition: 'first' }),
+    ).toBe(true);
+    expect(
+      isNewChatPinned({ isInSplitView: true, panePosition: 'second' }),
+    ).toBe(true);
+    expect(isNewChatPinned({ numberOfSelectedRecords: 2 })).toBe(true);
+    expect(isNewChatPinned({ isSelectAll: true })).toBe(true);
+    expect(isNewChatPinned({ isInSidePanel: true })).toBe(false);
+  });
 
-      expect(isNewChatPinned(page)).toBe(true);
-      expect(isNewChatPinned({ ...splitPage, panePosition: 'first' })).toBe(
-        true,
-      );
-      expect(isNewChatPinned({ ...splitPage, panePosition: 'second' })).toBe(
-        false,
-      );
-      expect(isNewChatPinned({ ...page, isInSidePanel: true })).toBe(false);
-    },
-  );
+  it('pins New chat on a thread only on a full page or in the first pane', () => {
+    const thread = { pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 };
+    const splitThread = { ...thread, isInSplitView: true };
 
-  it('hides New chat when threads are selected on an inbox list', () => {
-    expect(isNewChatPinned({ numberOfSelectedRecords: 1 })).toBe(false);
-    expect(isNewChatPinned({ isSelectAll: true })).toBe(false);
+    expect(isNewChatPinned(thread)).toBe(true);
+    expect(isNewChatPinned({ ...splitThread, panePosition: 'first' })).toBe(
+      true,
+    );
+    expect(isNewChatPinned({ ...splitThread, panePosition: 'second' })).toBe(
+      false,
+    );
+    expect(isNewChatPinned({ ...thread, isInSidePanel: true })).toBe(false);
   });
 
   it('keeps New chat off other objects', () => {
