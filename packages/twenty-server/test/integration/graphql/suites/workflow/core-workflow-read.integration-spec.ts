@@ -16,10 +16,14 @@ import {
   CoreWorkflowOrderByDirection,
   CoreWorkflowOrderByField,
 } from 'src/engine/core-modules/workflow/dtos/core-workflows.input';
+import { withWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { WorkspaceCoreWorkflowVersionsByCoreWorkflowIdCacheService } from 'src/engine/metadata-modules/flat-workflow-version/services/workspace-core-workflow-versions-by-core-workflow-id-cache.service';
 import { WorkspaceFlatWorkflowVersionMapCacheService } from 'src/engine/metadata-modules/flat-workflow-version/services/workspace-flat-workflow-version-map-cache.service';
 import { WorkspaceFlatWorkflowMapCacheService } from 'src/engine/metadata-modules/flat-workflow/services/workspace-flat-workflow-map-cache.service';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
@@ -171,6 +175,8 @@ describe('coreWorkflow (e2e)', () => {
       imports: [WorkspaceCacheModule],
       providers: [
         CoreWorkflowListService,
+        CoreWorkflowAccessService,
+        ItemAccessService,
         WorkspaceFlatWorkflowMapCacheService,
         WorkspaceFlatWorkflowVersionMapCacheService,
         WorkspaceCoreWorkflowVersionsByCoreWorkflowIdCacheService,
@@ -190,17 +196,20 @@ describe('coreWorkflow (e2e)', () => {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       callerApplication: undefined,
     };
+    const readerAuthContext = buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID);
     const readerClock = jest.spyOn(Date, 'now').mockReturnValue(Date.now());
     let createdId: string | undefined;
 
     try {
       await reader.init();
-      await workflows.findManyByWorkspaceId({
-        ...caller,
-        first: 60,
-        orderBy: CoreWorkflowOrderByField.UPDATED_AT,
-        orderByDirection: CoreWorkflowOrderByDirection.DESC,
-      });
+      await withWorkspaceAuthContext(readerAuthContext, () =>
+        workflows.findManyByWorkspaceId({
+          ...caller,
+          first: 60,
+          orderBy: CoreWorkflowOrderByField.UPDATED_AT,
+          orderByDirection: CoreWorkflowOrderByDirection.DESC,
+        }),
+      );
 
       const { createCoreWorkflow: workflow } =
         await coreWorkflowGraphqlRequest<{
@@ -211,7 +220,9 @@ describe('coreWorkflow (e2e)', () => {
       createdId = workflow.id;
 
       await expect(
-        workflows.findOneById({ ...caller, coreWorkflowId: createdId }),
+        withWorkspaceAuthContext(readerAuthContext, () =>
+          workflows.findOneById({ ...caller, coreWorkflowId: workflow.id }),
+        ),
       ).resolves.toMatchObject({
         id: createdId,
         statuses: ['DRAFT'],
