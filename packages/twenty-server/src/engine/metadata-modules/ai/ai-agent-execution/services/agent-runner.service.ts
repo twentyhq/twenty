@@ -355,9 +355,12 @@ export class AgentRunnerService {
     const { workspaceId, spec, persona, prompt, executionContext } = input;
     const canPause = isDefined(stream);
 
+    const isAssistant = persona.type === 'assistant';
     const startedAtMs = Date.now();
     const turnInput = {
       persona,
+      turnId,
+      streamId: stream?.claim.streamId,
       messages: prompt?.messages ?? [],
       priorMessages,
       // every run here goes on in the background, unlike a chat, so it can wait. The wait tools are
@@ -384,6 +387,7 @@ export class AgentRunnerService {
 
     // the toolset and prompt come from the spec alone, so a continued run gets those it paused with
     const {
+      streamed,
       completion: { execution, wait, isAborted, continuationCompletion },
       finish,
     } = await withDedicatedAiTrace(() =>
@@ -393,8 +397,10 @@ export class AgentRunnerService {
         streamChannelId,
         turnId,
         agentId: persona.agentId,
+        isBuiltInAssistant: isAssistant,
         abortSignal,
-        startTurn: () => this.agentRunTurnService.startTurn(turnInput),
+        startTurn: (writer) =>
+          this.agentRunTurnService.startTurn({ ...turnInput, writer }),
         completeTurn: async (streamed) => {
           if (isDefined(streamed.streamError)) {
             throw streamed.streamError;
@@ -445,8 +451,13 @@ export class AgentRunnerService {
             ),
           };
         },
-        isBackgroundRun: true,
+        // the assistant's reply is the member's to read, where another run's result goes to its caller
+        isBackgroundRun: !isAssistant,
       }),
+    );
+
+    await this.tryRecording(`finish turn ${turnId} for its builder`, async () =>
+      streamed.started.onFinished?.({ streamed, finish }),
     );
 
     const threadBefore = finish?.threadBefore;
@@ -475,11 +486,16 @@ export class AgentRunnerService {
           durationMs: Date.now() - startedAtMs,
         }),
       });
-    if (isAborted) {
+    // a pause needs its conversation, which a turn that was taken over or lost its thread no longer has
+    const hasLostConversation =
+      execution.isPaused && finish?.isSuperseded === true;
+
+    if (isAborted || hasLostConversation) {
       return {
         summary,
         outcome: { status: 'FAILED', error: AGENT_RUN_STOPPED_ERROR },
         continuationCompletion,
+        turnOutcome: finish?.outcome,
       };
     }
 
@@ -493,7 +509,12 @@ export class AgentRunnerService {
       stream,
     });
 
-    return { summary, outcome, continuationCompletion };
+    return {
+      summary,
+      outcome,
+      continuationCompletion,
+      turnOutcome: finish?.outcome,
+    };
   }
 
   private async findDelegation({
@@ -693,7 +714,8 @@ export class AgentRunnerService {
       | Pick<NonNullable<ReturnType<typeof findAgentRunWait>>, 'condition'>
       | undefined;
     isAwaitingAnswer: boolean;
-    summary: AgentRunSummary;
+    // null for a turn that keeps no count of what it spent
+    summary: AgentRunSummary | null;
     suspension: AgentRunSuspension | null;
     stream: AgentRunStream | null;
   }): Promise<AgentRunnerOutcome> {

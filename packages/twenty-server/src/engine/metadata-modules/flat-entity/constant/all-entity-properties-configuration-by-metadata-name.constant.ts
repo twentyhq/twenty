@@ -2700,6 +2700,53 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
     },
   },
+  trigger: {
+    type: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    settings: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: 'universalSettings',
+    },
+    isActive: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    logicFunctionId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'logicFunctionUniversalIdentifier',
+    },
+    agentId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'agentUniversalIdentifier',
+    },
+    workflowId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'workflowUniversalIdentifier',
+    },
+    targetSettings: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
+    createdAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    updatedAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+  },
   searchFieldMetadata: {
     isSystemSideEffect: {
       toCompare: false,

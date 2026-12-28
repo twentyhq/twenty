@@ -249,6 +249,14 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 
 exports[`getMetadataRelatedMetadataNames should return related metadata names for timelineActivityType 1`] = `[]`;
 
+exports[`getMetadataRelatedMetadataNames should return related metadata names for trigger 1`] = `
+[
+  "logicFunction",
+  "agent",
+  "workflow",
+]
+`;
+
 exports[`getMetadataRelatedMetadataNames should return related metadata names for validationRule 1`] = `
 [
   "objectMetadata",

@@ -19,6 +19,7 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { compileValidationRuleTree } from 'src/engine/metadata-modules/validation-rule/utils/compile-validation-rule-tree.util';
+import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'src/engine/workspace-event-emitter/constants/database-event-trigger-condition-compile-options.constant';
 
 const ANY_OBJECT = '*';
 
@@ -62,6 +63,7 @@ const compileConditionTreeOrThrow = ({
       lookup,
       objectUniversalIdentifier,
     }),
+    ...DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS,
   });
 
   return compilation.isValid

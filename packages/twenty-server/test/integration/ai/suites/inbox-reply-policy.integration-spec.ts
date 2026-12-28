@@ -15,7 +15,6 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
-import { type InboxAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-assistant-reply-context.type';
 import { InboxReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-reply-decision.enum';
 import { InboxMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-member-message-placement.enum';
 import { buildAskQuestionPendingOutput } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/ask-question.pausing-tool';
@@ -175,31 +174,6 @@ describe('Assistant reply selection with stored conversation participants', () =
         secondWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       }),
     );
-  const saveMessageWithReplyContext = async ({
-    threadId,
-    assistantReplyContext,
-  }: {
-    threadId: string;
-    assistantReplyContext: InboxAssistantReplyContext;
-  }) => {
-    const savedMessage = await writeChatMemberMessage({
-      actor: {
-        workspaceId: context.workspaceId,
-        workspaceMemberId: context.workspaceMemberId,
-        userWorkspaceId: context.userWorkspaceId,
-      },
-      thread: await context.threadService.getWritableThread({
-        threadId,
-        workspaceId: context.workspaceId,
-        workspaceMemberId: context.workspaceMemberId,
-      }),
-      message: { text: 'Continue the task with this answer.' },
-      placement: InboxMemberMessagePlacement.COMPLETED,
-      assistantReplyContext,
-    });
-
-    return { messageId: savedMessage.id };
-  };
   const addAssistantMessage = async ({
     threadId,
     isBuiltInAssistant,
@@ -273,23 +247,16 @@ describe('Assistant reply selection with stored conversation participants', () =
       await waitForAllJobsToFinish();
     }
 
-    return {
-      isAssistantReplying,
-      messageId: response.body.data.sendChatMessage.messageId,
-    };
+    return { isAssistantReplying };
   };
-  const shouldExecute = ({
-    threadId,
-    messageId,
-  }: {
-    threadId: string;
-    messageId?: string;
-  }) =>
-    context.replyExecutionPolicyService.shouldExecute({
-      threadId,
-      messageId,
+  const isDecidedReplyStillAllowed = async (threadId: string) =>
+    context.assistantPolicyService.isDecidedReplyStillAllowed({
       workspaceId: context.workspaceId,
-      userWorkspaceId: context.userWorkspaceId,
+      thread: await context.threadService.getWritableThread({
+        threadId,
+        workspaceId: context.workspaceId,
+        workspaceMemberId: context.workspaceMemberId,
+      }),
     });
 
   it('stops DM admission and queued replies when the Inbox rollout is disabled', async () => {
@@ -303,21 +270,13 @@ describe('Assistant reply selection with stored conversation participants', () =
       shouldReply({ threadId, isAssistantMentioned: true }),
     ).resolves.toBe(true);
 
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: true,
-        isDirectAssistantChat: false,
-      },
-    });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
+    await expect(isDecidedReplyStillAllowed(threadId)).resolves.toBe(true);
     await context.featureFlagService.upsertWorkspaceFeatureFlag({
       workspaceId: context.workspaceId,
       featureFlag: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
       value: false,
     });
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
+    await expect(isDecidedReplyStillAllowed(threadId)).resolves.toBe(false);
     await expect(
       shouldReply({ threadId, isAssistantMentioned: true }),
     ).resolves.toBe(false);
@@ -627,18 +586,13 @@ describe('Assistant reply selection with stored conversation participants', () =
 
       await context.setAssistantModes({ aiChatInboxAssistantMode: mode });
 
-      const { isAssistantReplying, messageId } = await sendReply({
+      const { isAssistantReplying } = await sendReply({
         threadId,
         quotedMessageId: adaMessageId,
       });
 
       expect(isAssistantReplying).toBe(true);
       expect(models.evaluate).not.toHaveBeenCalled();
-
-      await context.setAssistantModes({
-        aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
-      });
-      await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
     },
   );
 
@@ -751,13 +705,12 @@ describe('Assistant reply selection with stored conversation participants', () =
       memberMessage.id,
       randomUUID(),
     ]) {
-      const { isAssistantReplying, messageId } = await sendReply({
+      const { isAssistantReplying } = await sendReply({
         threadId,
         quotedMessageId,
       });
 
       expect(isAssistantReplying).toBe(false);
-      await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
     }
   });
 
@@ -842,22 +795,16 @@ describe('Assistant reply selection with stored conversation participants', () =
     await expect(shouldReply({ threadId })).resolves.toBe(false);
   });
 
-  it('blocks queued execution after Never is enabled and retains the accepted message', async () => {
+  it('blocks a decided reply after Never is enabled and retains the accepted message', async () => {
     const threadId = await createGroup();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: true,
-        isDirectAssistantChat: false,
-      },
-    });
+    const { id: messageId } = await context.saveMessage({ threadId });
 
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
+    await expect(isDecidedReplyStillAllowed(threadId)).resolves.toBe(true);
     await context.setAssistantModes({
       aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
     });
 
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
+    await expect(isDecidedReplyStillAllowed(threadId)).resolves.toBe(false);
     expect(
       await context.chatService.getMessagesForThread({
         workspaceId: context.workspaceId,
@@ -867,81 +814,20 @@ describe('Assistant reply selection with stored conversation participants', () =
     ).toContainEqual(expect.objectContaining({ id: messageId }));
   });
 
-  it('blocks a previously automatic unmentioned message after switching to mention-only', async () => {
-    const threadId = await createGroup();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: false,
-        isDirectAssistantChat: false,
-      },
-    });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
-    await context.setAssistantModes({
-      aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
-    });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
-  });
-
-  it('executes a persisted explicit mention under mention-only mode', async () => {
-    models.enableEvaluation();
-    const threadId = await createGroup();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: true,
-        isDirectAssistantChat: false,
-      },
-    });
-
-    await context.setAssistantModes({
-      aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
-    });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
-    expect(models.evaluate).not.toHaveBeenCalled();
-  });
-
-  it('executes a turn without a member message, such as an answer resuming the agent, unless the mode is Never', async () => {
+  it('keeps a decided reply after switching to mention-only without evaluating it again', async () => {
     models.enableEvaluation();
     const threadId = await createGroup();
 
     await context.setAssistantModes({
       aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
     });
-    await expect(shouldExecute({ threadId })).resolves.toBe(true);
-    await context.setAssistantModes({
-      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
-    });
-    await expect(shouldExecute({ threadId })).resolves.toBe(false);
+
+    await expect(isDecidedReplyStillAllowed(threadId)).resolves.toBe(true);
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('executes a message saved before reply contexts unless the mode is Never', async () => {
-    const threadId = await createGroup();
-    const { id: messageId } = await context.saveMessage({ threadId });
-
-    await context.setAssistantModes({
-      aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
-    });
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
-    await context.setAssistantModes({
-      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
-    });
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
-  });
-
-  it('executes a saved turn while the inbox is not enabled', async () => {
+  it('keeps a decided reply while the inbox is not enabled', async () => {
     const threadId = await createGroup(false);
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: false,
-        isDirectAssistantChat: false,
-      },
-    });
 
     await context.setAssistantModes({
       aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
@@ -952,69 +838,34 @@ describe('Assistant reply selection with stored conversation participants', () =
       value: false,
     });
 
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
+    await expect(isDecidedReplyStillAllowed(threadId)).resolves.toBe(true);
   });
 
-  it('does not exempt a canonical DM with one remaining human at execution time', async () => {
+  it('does not exempt a direct message from Never at execution time', async () => {
     const threadId = await createDirectMessage();
 
     await context.setStoredAssistantParticipation({
       threadId,
       isAssistantParticipant: true,
     });
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: true,
-        isDirectAssistantChat: false,
-      },
-    });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
+    await expect(isDecidedReplyStillAllowed(threadId)).resolves.toBe(true);
 
     await context.setAssistantModes({
       aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
     });
 
-    expect(await context.readParticipants(threadId)).toHaveLength(1);
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
+    await expect(isDecidedReplyStillAllowed(threadId)).resolves.toBe(false);
   });
 
-  it('executes a Marcel-only message under both Never settings', async () => {
+  it('keeps a decided reply in a Marcel-only chat under both Never settings', async () => {
     const threadId = await context.createThread(false);
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: false,
-        isDirectAssistantChat: true,
-      },
-    });
 
     await context.setAssistantModes({
       aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
       aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
     });
 
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
-    expect(models.evaluate).not.toHaveBeenCalled();
-  });
-
-  it('preserves the shared audience of a first send before recipient delivery completes', async () => {
-    const threadId = await context.createThread();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: true,
-        isDirectAssistantChat: false,
-      },
-    });
-
-    await context.setAssistantModes({
-      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
-    });
-
-    expect(await context.readParticipants(threadId)).toHaveLength(1);
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
+    await expect(isDecidedReplyStillAllowed(threadId)).resolves.toBe(true);
   });
 
   it('passes only the recent sent conversation texts to the external evaluator', async () => {

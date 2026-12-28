@@ -412,6 +412,8 @@ import { AddRoleApplicationFastInstanceCommand } from 'src/database/commands/upg
 import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798099789356-backfill-role-can-access-all-applications';
 import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798119740117-rename-role-can-access-all-inbox-channels';
 import { AddPermissionFlagPresentationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798190160643-add-permission-flag-presentation';
+import { AddTriggerTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798380788565-add-trigger-table';
+import { BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798383016947-backfill-logic-function-and-agent-triggers';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -826,4 +828,6 @@ export const INSTANCE_COMMANDS = [
   AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand,
   RenameRoleCanAccessAllInboxChannelsFastInstanceCommand,
   AddPermissionFlagPresentationFastInstanceCommand,
+  AddTriggerTableFastInstanceCommand,
+  BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand,
 ];

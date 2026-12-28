@@ -12,7 +12,10 @@ import {
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { generateMemberAccessToken } from 'test/integration/graphql/suites/workflow/utils/generate-member-access-token.util';
 import { runWorkflowThroughMcp } from 'test/integration/graphql/suites/workflow/utils/run-workflow-through-mcp.util';
-import { waitForWorkflowCompletion } from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
+import {
+  waitForWorkflowCompletion,
+  waitForWorkflowRunStepStatus,
+} from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
@@ -116,7 +119,7 @@ describe('identity of a workflow run (integration)', () => {
     });
     await activateCoreWorkflowVersion({ coreWorkflowVersionId });
 
-    return { coreWorkflowId, coreWorkflowVersionId, companyName };
+    return { coreWorkflowId, coreWorkflowVersionId, companyName, parentStepId };
   };
 
   const createCodeWorkflow = async ({ tokenName }: { tokenName: string }) => {
@@ -403,7 +406,11 @@ describe('identity of a workflow run (integration)', () => {
       },
     });
     const workflowRoleId = roleData.createOneRole.id;
-    const { coreWorkflowId, companyName } = await createCompanyWorkflow({
+    const {
+      coreWorkflowId,
+      companyName,
+      parentStepId: delayStepId,
+    } = await createCompanyWorkflow({
       trigger: {
         type: 'WEBHOOK',
         settings: {
@@ -431,6 +438,12 @@ describe('identity of a workflow run (integration)', () => {
         `/webhooks/workflows/${SEED_APPLE_WORKSPACE_ID}/${coreWorkflowId}`,
       );
 
+      // Starting a run rewrites its whole state, which would drop an identity set before the delay
+      await waitForWorkflowRunStepStatus(
+        body.workflowRunId,
+        delayStepId,
+        'PENDING',
+      );
       await global.testDataSource.query(
         `UPDATE "${SCHEMA}"."workflowRun"
          SET state = jsonb_set(state, '{identity}', $2::jsonb)

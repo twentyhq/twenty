@@ -152,7 +152,7 @@ When no sibling sits next to your work, start from these reference screens:
 |---|---|
 | A settings list with a create action | `SettingsRolesList` |
 | A settings page with cards and actions under them | `SettingsAdminUserDetail` |
-| A list inside a page section | `WorkflowAiAgentPermissionsPermissionRow` (`ListItem` rows) |
+| A list inside a page section | `CoreAgentSectionList` (`ListItem` rows) |
 | A side panel form | `SidePanelRecordUpdateFormPage` |
 | A side panel list | `SidePanelSearchRecordsPage` |
 | A multi-select picker | `SettingsMorphRelationMultiSelect` |

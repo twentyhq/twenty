@@ -150,34 +150,6 @@ export class InboxService {
     };
   }
 
-  async addAnswerTurn({
-    threadId,
-    workspaceId,
-    workspaceMemberId,
-    applicationId,
-  }: {
-    threadId: string;
-    workspaceId: string;
-    workspaceMemberId: string;
-    applicationId: string | null;
-  }): Promise<string> {
-    const actor = this.getMessageSenderActor({
-      workspaceId,
-      workspaceMemberId,
-    });
-
-    return this.conversationWriterService.insertTurn({
-      workspaceId,
-      threadId,
-      agentId: null,
-      status: AgentTurnStatus.RUNNING,
-      createdBy:
-        isDefined(actor) && isDefined(applicationId)
-          ? { ...actor, context: { ...actor.context, applicationId } }
-          : actor,
-    });
-  }
-
   // the contexts are the thread owner's, so the turns of other participants run without them
   async getThreadContexts({
     threadId,

@@ -44,6 +44,25 @@ const expectApplicationsReadOnce = (
 };
 
 describe('AgentRunPersonaService', () => {
+  it('resolves the assistant without an application nor grants of its own', async () => {
+    const { service, getOrRecompute } = buildService({
+      flatApplicationsById: {},
+    });
+
+    await expect(
+      service.resolveOrThrow({
+        workspaceId: WORKSPACE_ID,
+        spec: { agentId: null, assistant: { modelId: 'model-id' } },
+      }),
+    ).resolves.toEqual({
+      type: 'assistant',
+      agentId: null,
+      modelId: 'model-id',
+      responseFormat: null,
+    });
+    expect(getOrRecompute).not.toHaveBeenCalled();
+  });
+
   it('runs a step without an agent under its application', async () => {
     const { service } = buildService({
       flatApplicationsById: {
