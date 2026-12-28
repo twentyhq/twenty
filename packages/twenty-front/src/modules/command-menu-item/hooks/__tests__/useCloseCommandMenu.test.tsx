@@ -48,6 +48,8 @@ const getWrapper =
         commandMenuContextApi: {
           pageType: ContextStorePageType.Index,
           isInSidePanel,
+          isInSplitView: false,
+          panePosition: null,
           isDashboardPageLayoutInEditMode: false,
           isLayoutCustomizationModeEnabled: false,
           favoriteRecordIds: [],

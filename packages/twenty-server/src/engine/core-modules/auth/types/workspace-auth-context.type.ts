@@ -1,3 +1,5 @@
+import { type FieldActorSource } from 'twenty-shared/types';
+
 import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { type ActingAgent } from 'src/engine/core-modules/auth/types/acting-agent.type';
 import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
@@ -35,6 +37,8 @@ export interface UserWorkspaceAuthContext extends BaseWorkspaceAuthContext {
   userSessionVariant: UserSessionVariant;
   application?: NonNullable<RawAuthContext['application']>;
   agentId?: string;
+  // Set when the assistant writes for the member, whose own writes are manual
+  actorSource?: FieldActorSource;
   limits?: AccessLimit[];
 }
 

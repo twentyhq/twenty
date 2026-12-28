@@ -46,6 +46,7 @@ const MOCK_FLAT_APPLICATION: FlatApplication = {
   allowedOutboundHosts: null,
   logicFunctionLayerId: null,
   requestedRoleId: null,
+  requestedRoleUniversalIdentifier: null,
   defaultRole: null,
   settingsCustomTabFrontComponentId: null,
   healthCheckLogicFunctionId: null,
