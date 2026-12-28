@@ -26,6 +26,14 @@ import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-exe
 import { resolveWorkflowRunApplicationOrThrow } from 'src/modules/workflow/workflow-executor/utils/resolve-workflow-run-application-or-throw.util';
 import { WorkflowRunWorkspaceService as WorkflowRunService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 
+type WorkflowRunContext = {
+  workflowRun: WorkflowRunWorkspaceEntity;
+  workspace: FlatWorkspace;
+  workflow: FlatWorkflow;
+  flatApplicationMaps: FlatApplicationCacheMaps;
+  roleIdsByTarget: RoleIdsByTarget;
+};
+
 @Injectable()
 // oxlint-disable-next-line twenty/inject-workspace-repository
 export class WorkflowExecutionContextService {
@@ -73,34 +81,23 @@ export class WorkflowExecutionContextService {
       this.findWorkspaceOrThrow(workspaceId),
       this.getRunWorkflowCachesOrThrow({ workflowRun, workspaceId }),
     ]);
-    const isWorkspaceWorkflow =
-      runWorkflowCaches.workflow.applicationId ===
-      workspace.workspaceCustomApplicationId;
+    const runContext = { workflowRun, workspace, ...runWorkflowCaches };
 
-    try {
-      const { authContext } = await this.buildExecutionContext({
-        workflowRun,
-        workspace,
-        ...runWorkflowCaches,
-      });
+    if (
+      runWorkflowCaches.workflow.applicationId !==
+      workspace.workspaceCustomApplicationId
+    ) {
+      const { authContext } = await this.buildExecutionContext(runContext);
 
-      return {
-        authContext,
-        shouldBypassPermissionChecks: isWorkspaceWorkflow,
-      };
-    } catch (error) {
-      if (
-        !isWorkspaceWorkflow ||
-        !(error instanceof WorkflowStepExecutorException)
-      ) {
-        throw error;
-      }
-
-      return {
-        authContext: buildSystemAuthContext(workspaceId),
-        shouldBypassPermissionChecks: true,
-      };
+      return { authContext, shouldBypassPermissionChecks: false };
     }
+
+    const { authContext } = await this.findRunAuthContext(runContext);
+
+    return {
+      authContext: authContext ?? buildSystemAuthContext(workspaceId),
+      shouldBypassPermissionChecks: true,
+    };
   }
 
   assertRunApplicationCanTriggerStepTargetOrThrow({
@@ -133,19 +130,13 @@ export class WorkflowExecutionContextService {
     );
   }
 
-  private async buildExecutionContext({
+  private async findRunAuthContext({
     workflowRun,
     workspace,
     workflow,
     flatApplicationMaps,
     roleIdsByTarget,
-  }: {
-    workflowRun: WorkflowRunWorkspaceEntity;
-    workspace: FlatWorkspace;
-    workflow: FlatWorkflow;
-    flatApplicationMaps: FlatApplicationCacheMaps;
-    roleIdsByTarget: RoleIdsByTarget;
-  }): Promise<WorkflowExecutionContext> {
+  }: WorkflowRunContext) {
     const application = resolveWorkflowRunApplicationOrThrow({
       applicationId: workflow.applicationId,
       applicationsById: flatApplicationMaps.byId,
@@ -168,6 +159,16 @@ export class WorkflowExecutionContextService {
       application,
       actingWorkflow: { id: workflow.id, name: workflow.name },
     });
+
+    return { application, authContext };
+  }
+
+  private async buildExecutionContext(
+    runContext: WorkflowRunContext,
+  ): Promise<WorkflowExecutionContext> {
+    const { workflowRun, workflow } = runContext;
+    const { application, authContext } =
+      await this.findRunAuthContext(runContext);
 
     if (!isDefined(authContext)) {
       throw new WorkflowStepExecutorException(
