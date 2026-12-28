@@ -30,6 +30,7 @@ import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tool
 import { ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/services/view-tool-output.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ViewEntityLookupService } from 'src/engine/metadata-modules/view/services/view-entity-lookup.service';
@@ -159,6 +160,7 @@ describe('View tools', () => {
         SaveViewTool,
         DeleteViewTool,
         ViewAccessService,
+        ItemAccessService,
         MetadataVisibilityService,
         {
           provide: WorkspaceCacheService,
@@ -173,7 +175,10 @@ describe('View tools', () => {
         ViewToolOutputService,
         {
           provide: SettingPermissionsService,
-          useValue: { hasPermissionFlag: jest.fn().mockResolvedValue(true) },
+          useValue: {
+            hasPermissionFlag: jest.fn().mockResolvedValue(true),
+            isPermissionFlagWithinLimits: jest.fn().mockResolvedValue(true),
+          },
         },
         {
           provide: ViewService,
