@@ -6,6 +6,8 @@ import { EXPRESSION_SYMBOL_BY_COMPARISON_OPERATOR } from '@/expression/constants
 import { EXPRESSION_SYMBOL_BY_UNARY_OPERATOR } from '@/expression/constants/ExpressionSymbolByUnaryOperator';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
+import { type ExpressionNodeEvaluationRules } from '@/expression/types/ExpressionNodeEvaluationRules';
+import { evaluateExpressionNodeWithRules } from '@/expression/utils/internal/evaluateExpressionNodeWithRules';
 import { CustomError } from '@/utils/errors/CustomError';
 import { expressionParser } from '@/utils/expression/expressionParser';
 import { isExpressionReservedName } from '@/utils/expression/isExpressionReservedName';
@@ -180,6 +182,7 @@ const applyOperatorOrThrow = ({
   return operator(...operands);
 };
 
+// Evaluates a tree as the text parser evaluates its printed text
 export const evaluateNamedExpressionNode = ({
   node,
   scope,
@@ -187,29 +190,24 @@ export const evaluateNamedExpressionNode = ({
   node: ExpressionNode;
   scope: NamedExpressionNodeScope;
 }): unknown => {
-  const evaluate = (childNode: ExpressionNode) =>
-    evaluateNamedExpressionNode({ node: childNode, scope });
-
   const applyBinary = ({
     symbol,
     left,
     right,
   }: {
     symbol: string;
-    left: ExpressionNode;
-    right: ExpressionNode;
+    left: unknown;
+    right: unknown;
   }) =>
     applyOperatorOrThrow({
       operators: binaryOperators,
       symbol,
-      operands: [evaluate(left), evaluate(right)],
+      operands: [left, right],
     });
 
-  switch (node.type) {
-    case 'LITERAL':
-      return node.value;
-    case 'VARIABLE': {
-      const [rootName = '', ...segments] = node.path.split('.');
+  const rules: ExpressionNodeEvaluationRules = {
+    readVariable: ({ path }) => {
+      const [rootName = '', ...segments] = path.split('.');
 
       if (scope.variableRootNames.has(rootName)) {
         return readExpressionVariablePathOrThrow({
@@ -219,12 +217,14 @@ export const evaluateNamedExpressionNode = ({
       }
 
       return readRecordPathOrThrow({
-        path: node.path,
+        path,
         recordContext: scope.recordContext,
       });
-    }
-    case 'FIELD': {
-      const [rootName = '', ...recordSegments] = (node.record ?? '').split('.');
+    },
+    readField: (fieldNode) => {
+      const [rootName = '', ...recordSegments] = (fieldNode.record ?? '').split(
+        '.',
+      );
 
       if (!scope.variableRootNames.has(rootName)) {
         throw new CustomError(
@@ -235,27 +235,20 @@ export const evaluateNamedExpressionNode = ({
 
       return readExpressionVariablePathOrThrow({
         value: scope.variables[rootName],
-        segments: [...recordSegments, ...scope.printField(node).split('.')],
+        segments: [
+          ...recordSegments,
+          ...scope.printField(fieldNode).split('.'),
+        ],
       });
-    }
-    case 'COMPARISON':
-      return applyBinary({
-        symbol: EXPRESSION_SYMBOL_BY_COMPARISON_OPERATOR[node.operator],
-        left: node.left,
-        right: node.right,
-      });
-    case 'ARITHMETIC':
-      return applyBinary({
-        symbol: EXPRESSION_SYMBOL_BY_ARITHMETIC_OPERATOR[node.operator],
-        left: node.left,
-        right: node.right,
-      });
-    case 'CONCATENATION':
-      return applyBinary({ symbol: '||', left: node.left, right: node.right });
-    case 'IN':
-      return applyBinary({ symbol: 'in', left: node.value, right: node.list });
-    case 'GROUP': {
-      const [firstChild, ...otherChildren] = node.children;
+    },
+    compare: ({ operator, left, right }) =>
+      applyBinary({
+        symbol: EXPRESSION_SYMBOL_BY_COMPARISON_OPERATOR[operator],
+        left,
+        right,
+      }),
+    combineGroup: ({ logicalOperator, children, evaluate }) => {
+      const [firstChild, ...otherChildren] = children;
 
       if (!isDefined(firstChild)) {
         throw new CustomError(
@@ -269,34 +262,38 @@ export const evaluateNamedExpressionNode = ({
         return evaluate(firstChild);
       }
 
-      return node.logicalOperator === 'AND'
-        ? node.children.every(evaluate)
-        : node.children.some(evaluate);
-    }
-    case 'NOT':
-      return applyOperatorOrThrow({
+      return logicalOperator === 'AND'
+        ? children.every(evaluate)
+        : children.some(evaluate);
+    },
+    negate: (value) =>
+      applyOperatorOrThrow({
         operators: unaryOperators,
         symbol: 'not',
-        operands: [evaluate(node.child)],
-      });
-    case 'UNARY':
-      return applyOperatorOrThrow({
-        operators: unaryOperators,
-        symbol: EXPRESSION_SYMBOL_BY_UNARY_OPERATOR[node.operator],
-        operands: [evaluate(node.operand)],
-      });
-    case 'LIST':
-      return node.items.map(evaluate);
-    case 'MEMBER':
-      return readMemberOrThrow({
-        value: evaluate(node.object),
-        property: node.property,
-      });
-    case 'FUNCTION_CALL':
-      return callFunctionOrThrow({
-        functionName: node.functionName,
-        functionArguments: node.arguments.map(evaluate),
-        scope,
-      });
-  }
+        operands: [value],
+      }),
+    callFunction: ({ functionName, functionArguments }) =>
+      callFunctionOrThrow({ functionName, functionArguments, scope }),
+    extended: {
+      applyArithmetic: ({ operator, left, right }) =>
+        applyBinary({
+          symbol: EXPRESSION_SYMBOL_BY_ARITHMETIC_OPERATOR[operator],
+          left,
+          right,
+        }),
+      concatenate: ({ left, right }) =>
+        applyBinary({ symbol: '||', left, right }),
+      applyUnary: ({ operator, operand }) =>
+        applyOperatorOrThrow({
+          operators: unaryOperators,
+          symbol: EXPRESSION_SYMBOL_BY_UNARY_OPERATOR[operator],
+          operands: [operand],
+        }),
+      isIn: ({ value, list }) =>
+        applyBinary({ symbol: 'in', left: value, right: list }),
+      readMember: readMemberOrThrow,
+    },
+  };
+
+  return evaluateExpressionNodeWithRules({ node, rules });
 };

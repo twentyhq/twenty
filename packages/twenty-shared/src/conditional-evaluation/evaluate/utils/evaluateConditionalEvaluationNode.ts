@@ -4,7 +4,9 @@ import { CONDITIONAL_EVALUATION_FUNCTIONS } from '@/conditional-evaluation/commo
 import { type ExpressionComparisonOperator } from '@/expression/types/ExpressionComparisonOperator';
 import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
 import { FORBIDDEN_PROPERTY_NAMES } from '@/constants/ForbiddenPropertyNames';
-import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
+import { type ExpressionNode } from '@/expression/types/ExpressionNode';
+import { type ExpressionNodeEvaluationRules } from '@/expression/types/ExpressionNodeEvaluationRules';
+import { evaluateExpressionNodeWithRules } from '@/expression/utils/internal/evaluateExpressionNodeWithRules';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
 import { isPlainObject } from '@/utils/typeguard/isPlainObject';
@@ -122,85 +124,72 @@ const findFieldOrThrow = ({
   return field;
 };
 
-const computeNodeValue = ({
-  node,
+const buildConditionalEvaluationRules = ({
   context,
   fields,
-  printField,
 }: {
-  node: ConditionalEvaluationNode;
   context: EvaluationContext;
   fields: ExpressionFieldDescriptor[];
-  printField: (fieldNode: ExpressionFieldNode) => string;
-}): unknown => {
-  const computeChildValue = (childNode: ConditionalEvaluationNode) =>
-    computeNodeValue({ node: childNode, context, fields, printField });
+}): ExpressionNodeEvaluationRules => {
+  const printField = buildExpressionFieldPrinter({ fields });
 
-  switch (node.type) {
-    case 'LITERAL':
-      return node.value;
-    case 'VARIABLE':
-      return readPathOrThrow({ path: node.path, context });
-    case 'FIELD': {
-      const record = readPathOrThrow({ path: node.record ?? '', context });
+  return {
+    readVariable: ({ path }) => readPathOrThrow({ path, context }),
+    readField: (fieldNode) => {
+      const record = readPathOrThrow({
+        path: fieldNode.record ?? '',
+        context,
+      });
 
       if (!isPlainObject(record)) {
-        throw new Error(`"${node.record}" is not a record`);
+        throw new Error(`"${fieldNode.record}" is not a record`);
       }
 
       const rootField = findFieldOrThrow({
         fields,
         universalIdentifier:
-          node.relationFieldUniversalIdentifier ??
-          node.fieldUniversalIdentifier,
+          fieldNode.relationFieldUniversalIdentifier ??
+          fieldNode.fieldUniversalIdentifier,
       });
 
-      if (isDefined(node.relationFieldUniversalIdentifier)) {
+      if (isDefined(fieldNode.relationFieldUniversalIdentifier)) {
         findFieldOrThrow({
           fields: rootField.relationTargetFields ?? [],
-          universalIdentifier: node.fieldUniversalIdentifier,
+          universalIdentifier: fieldNode.fieldUniversalIdentifier,
         });
       }
 
       return readPathOrThrow({
-        path: printField(node),
+        path: printField(fieldNode),
         context: record,
         readSegmentOrThrow: readFieldPathSegmentOrThrow,
       });
-    }
-    case 'COMPARISON':
-      return compareValues({
-        operator: node.operator,
-        left: computeChildValue(node.left),
-        right: computeChildValue(node.right),
-      });
-    case 'GROUP': {
-      const isChildTruthy = (childNode: ConditionalEvaluationNode) =>
-        Boolean(computeChildValue(childNode));
+    },
+    compare: compareValues,
+    combineGroup: ({ logicalOperator, children, evaluate }) => {
+      const isChildTruthy = (childNode: ExpressionNode) =>
+        Boolean(evaluate(childNode));
 
-      if (node.logicalOperator === 'AND') {
-        return node.children.every(isChildTruthy);
-      }
-
-      return node.children.some(isChildTruthy);
-    }
-    case 'NOT':
-      return !computeChildValue(node.child);
-    case 'FUNCTION_CALL': {
+      return logicalOperator === 'AND'
+        ? children.every(isChildTruthy)
+        : children.some(isChildTruthy);
+    },
+    negate: (value) => !value,
+    callFunction: ({ functionName, functionArguments }) => {
       const conditionalEvaluationFunction =
-        CONDITIONAL_EVALUATION_FUNCTION_BY_NAME.get(node.functionName);
+        CONDITIONAL_EVALUATION_FUNCTION_BY_NAME.get(functionName);
 
       if (!isDefined(conditionalEvaluationFunction)) {
-        throw new Error(`Unknown function "${node.functionName}"`);
+        throw new Error(`Unknown function "${functionName}"`);
       }
 
       return Reflect.apply(
         conditionalEvaluationFunction,
         undefined,
-        node.arguments.map(computeChildValue),
+        functionArguments,
       );
-    }
-  }
+    },
+  };
 };
 
 export const evaluateConditionalEvaluationNode = ({
@@ -218,11 +207,9 @@ export const evaluateConditionalEvaluationNode = ({
 
   try {
     return (
-      computeNodeValue({
+      evaluateExpressionNodeWithRules({
         node,
-        context,
-        fields,
-        printField: buildExpressionFieldPrinter({ fields }),
+        rules: buildConditionalEvaluationRules({ context, fields }),
       }) === true
     );
   } catch {

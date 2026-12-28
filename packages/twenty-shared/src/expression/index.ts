@@ -25,6 +25,7 @@ export type { ExpressionLiteralNode } from './types/ExpressionLiteralNode';
 export type { ExpressionLogicalOperator } from './types/ExpressionLogicalOperator';
 export type { ExpressionMemberNode } from './types/ExpressionMemberNode';
 export type { ExpressionNode } from './types/ExpressionNode';
+export type { ExpressionNodeEvaluationRules } from './types/ExpressionNodeEvaluationRules';
 export type { ExpressionNodeParseResult } from './types/ExpressionNodeParseResult';
 export type { ExpressionNotNode } from './types/ExpressionNotNode';
 export type { ExpressionUnaryNode } from './types/ExpressionUnaryNode';
