@@ -352,7 +352,7 @@ msgstr "{0, plural, one {Verdienen Sie {formattedInviteTeamCreditsRewardPerUser}
 
 #. js-lingui-id: euXSMb
 #. placeholder {0}: mcpServers.length
-#: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
+#: src/modules/ai/permissions/utils/getAiPermissionsApplicationToolsText.ts
 msgid "{0, plural, one {MCP server} other {# MCP servers}}"
 msgstr "{0, plural, one {MCP-Server} other {# MCP-Server}}"
 
@@ -1088,7 +1088,7 @@ msgid "{grantedCreditsDisplay} credits"
 msgstr "{grantedCreditsDisplay} Credits"
 
 #. js-lingui-id: dFZvoP
-#: src/modules/object-core/agents/utils/getCoreAgentApplicationPermissionsText.ts
+#: src/modules/ai/permissions/utils/getAiPermissionsApplicationPermissionsText.ts
 msgid "{grantedPermissionCount} of {permissionCount} permissions"
 msgstr "{grantedPermissionCount} von {permissionCount} Berechtigungen"
 
@@ -1210,7 +1210,7 @@ msgid "{keepModelId} (unavailable)"
 msgstr "{keepModelId} (nicht verfügbar)"
 
 #. js-lingui-id: g1WTce
-#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+#: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 msgid "{label} · MCP server"
 msgstr "{label} · MCP-Server"
 
@@ -1252,7 +1252,7 @@ msgid "{limit, plural, one {# item} other {# items}}"
 msgstr "{limit, plural, one {# Artikel} other {# Artikel}}"
 
 #. js-lingui-id: ZbrDwe
-#: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
+#: src/modules/ai/permissions/utils/getAiPermissionsApplicationToolsText.ts
 msgid "{logicFunctionNames} and {otherLogicFunctionCount} more"
 msgstr "{logicFunctionNames} und {otherLogicFunctionCount} weitere"
 
@@ -1402,11 +1402,6 @@ msgstr "{peopleCount, plural, one {{formattedPeopleCount} Person} other {{format
 msgid "{peopleCount, plural, one {# person} other {# people}}"
 msgstr "{peopleCount, plural, one {# Person} other {# Personen}}"
 
-#. js-lingui-id: fbTMCq
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
-msgid "{permissionLabel} (denied)"
-msgstr "{permissionLabel} (verweigert)"
-
 #. js-lingui-id: HpUf/k
 #: src/modules/object-record/record-merge/components/MergePrioritySettings.tsx
 msgid "{positionLabel} record holds priority"
@@ -1470,7 +1465,7 @@ msgid "{queuedMessage}, skipping {skipReasons}"
 msgstr "{queuedMessage}, {skipReasons} werden übersprungen"
 
 #. js-lingui-id: SmbuF4
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "{readOnlyFieldCount, plural, one {Can't edit # field} other {Can't edit # fields}}"
 msgstr "{readOnlyFieldCount, plural, one {# Feld kann nicht bearbeitet werden} other {# Felder können nicht bearbeitet werden}}"
 
@@ -1681,7 +1676,7 @@ msgid "{tabName}, needs your attention"
 msgstr "{tabName} erfordert deine Aufmerksamkeit"
 
 #. js-lingui-id: cXvK1e
-#: src/modules/object-core/agents/utils/getCoreAgentToolCountText.ts
+#: src/modules/ai/permissions/utils/getAiPermissionsToolCountText.ts
 msgid "{toolCount, plural, =0 {No tools} one {# tool} other {# tools}}"
 msgstr ""
 
@@ -1766,7 +1761,7 @@ msgid "{unloadedRecordCount, plural, one {# more related record} other {# more r
 msgstr "{unloadedRecordCount, plural, one {# weiterer zugehöriger Datensatz} other {# weitere zugehörige Datensätze}}"
 
 #. js-lingui-id: rU6wAU
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "{unreadableFieldCount, plural, one {Can't see # field} other {Can't see # fields}}"
 msgstr "{unreadableFieldCount, plural, one {# Feld kann nicht angezeigt werden} other {# Felder können nicht angezeigt werden}}"
 
@@ -2334,7 +2329,7 @@ msgid "Accepted and signed DPAs for this workspace, with their template version 
 msgstr "Akzeptierte und unterzeichnete AV-Verträge für diesen Arbeitsbereich mit deren Vorlagenversion und Datum."
 
 #. js-lingui-id: LuXP9q
-#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+#: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
@@ -2468,8 +2463,6 @@ msgstr "Zu genehmigende Aktion"
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/create-related-record/components/SidePanelCreateRelatedRecordPage.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Actions"
 msgstr "Aktionen"
@@ -3050,12 +3043,6 @@ msgstr "Personen oder einen Kanal hinzufügen"
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitation.tsx
 msgid "Add people or everyone"
 msgstr "Personen oder alle hinzufügen"
-
-#. js-lingui-id: aYtHO6
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
-msgid "Add permission"
-msgstr "Berechtigung hinzufügen"
 
 #. js-lingui-id: 7RdLYg
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
@@ -3912,7 +3899,6 @@ msgstr "Alle Anwendungen"
 
 #. js-lingui-id: 01+9hA
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
 msgid "All apps"
 msgstr "Alle Apps"
 
@@ -4008,11 +3994,6 @@ msgstr "Alle Nachrichten"
 msgid "All Metadata"
 msgstr "Alle Metadaten"
 
-#. js-lingui-id: vKmC3w
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionList.tsx
-msgid "all objects"
-msgstr "alle Objekte"
-
 #. js-lingui-id: zIk4M6
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
@@ -4032,7 +4013,7 @@ msgid "All operations"
 msgstr "Alle Vorgänge"
 
 #. js-lingui-id: hiSiTl
-#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+#: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "All permissions"
 msgstr "Alle Berechtigungen"
@@ -4043,13 +4024,13 @@ msgid "All reasons"
 msgstr "Alle Gründe"
 
 #. js-lingui-id: RQWvR0
+#: src/modules/ai/permissions/components/AiPermissionsRecordAccessSection.tsx
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
-#: src/modules/object-core/agents/components/SidePanelCoreAgentRecordAccessSection.tsx
 msgid "all records"
 msgstr "alle Datensätze"
 
 #. js-lingui-id: rAUKN+
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "All records"
 msgstr "Alle Datensätze"
@@ -4060,8 +4041,7 @@ msgid "All roles"
 msgstr "Alle Rollen"
 
 #. js-lingui-id: 2ls1gc
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
+#: src/modules/ai/permissions/utils/getGrantedSettingsPermissions.ts
 msgid "All settings"
 msgstr "Alle Einstellungen"
 
@@ -4089,11 +4069,6 @@ msgstr "Alle derzeit in diesem Arbeitsbereich installierten Apps"
 #: src/pages/settings/layout/SettingsLayout.tsx
 msgid "All the layout items declared on your workspace"
 msgstr "Alle in Ihrem Arbeitsbereich definierten Layout-Elemente"
-
-#. js-lingui-id: 35148H
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
-msgid "All tools"
-msgstr "Alle Werkzeuge"
 
 #. js-lingui-id: xYbZZH
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -4643,7 +4618,6 @@ msgstr "app"
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
-#: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -4900,7 +4874,7 @@ msgid "apps"
 msgstr "apps"
 
 #. js-lingui-id: VDvaN2
-#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
+#: src/modules/ai/permissions/components/AiPermissionsApplicationsSection.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesAppsSection.tsx
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -4915,7 +4889,6 @@ msgstr "apps"
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsApplicationList.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
@@ -6585,12 +6558,12 @@ msgid "Campaign unscheduled and back in your drafts"
 msgstr "Planung der Kampagne aufgehoben und zurück in Ihren Entwürfen"
 
 #. js-lingui-id: XOrfEk
-#: src/modules/object-core/agents/utils/getCoreAgentApplicationAccessText.ts
+#: src/modules/ai/permissions/utils/getAiPermissionsApplicationAccessText.ts
 msgid "Can use"
 msgstr "Kann verwendet werden"
 
 #. js-lingui-id: TTWSSc
-#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+#: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Can use {applicationName}"
 msgstr "Kann {applicationName} verwenden"
@@ -6622,12 +6595,12 @@ msgid "Can't scan? Copy the"
 msgstr "Kann nicht gescannt werden? Kopieren Sie das"
 
 #. js-lingui-id: ztvhPH
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Can't see"
 msgstr "Kann nicht sehen"
 
 #. js-lingui-id: TttG+V
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Can't use"
 msgstr "Kann nicht verwendet werden"
 
@@ -9913,12 +9886,6 @@ msgstr "Cron-Trigger übergeben keine Nutzlast — der Handler wird mit einem le
 msgid "Cron will be triggered at UTC time"
 msgstr "Cron wird bei UTC-Zeit ausgelöst"
 
-#. js-lingui-id: 174gCJ
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionList.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsCrudList.tsx
-msgid "CRUD"
-msgstr "CRUD"
-
 #. js-lingui-id: 8RWevB
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "CSV import & export"
@@ -10435,11 +10402,6 @@ msgstr "Dashboard-Widget · Beispieldaten"
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Data"
 msgstr "Daten"
-
-#. js-lingui-id: PDNS5Z
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
-msgid "Data access"
-msgstr "Datenzugriff"
 
 #. js-lingui-id: nxnCld
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -11616,7 +11578,6 @@ msgid "Did you see it this time?"
 msgstr "Haben Sie sie diesmal gesehen?"
 
 #. js-lingui-id: 23aX1b
-#: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection.tsx
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
@@ -12311,12 +12272,6 @@ msgstr "{label}, {description} bearbeiten"
 msgid "Edit {objectLabel}"
 msgstr "Bearbeiten {objectLabel}"
 
-#. js-lingui-id: GsbKaa
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
-msgid "Edit access"
-msgstr "Zugriff bearbeiten"
-
 #. js-lingui-id: 9B436y
 #: src/pages/settings/accounts/SettingsAccountsEditImapSmtpCaldavConnection.tsx
 #: src/pages/settings/accounts/SettingsAccountsEditImapSmtpCaldavConnection.tsx
@@ -12420,6 +12375,12 @@ msgstr "Nachricht bearbeiten"
 msgid "Edit payment method, see your invoices and more"
 msgstr "Zahlungsmethode bearbeiten, Rechnungen einsehen und mehr"
 
+#. js-lingui-id: TCOMOO
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
+msgid "Edit permissions"
+msgstr ""
+
 #. js-lingui-id: bQBJjz
 #. placeholder {0}: pinnedTab.title
 #: src/modules/page-layout/components/PageLayoutRecordIdentifierBar.tsx
@@ -12460,12 +12421,6 @@ msgstr "Tab-Symbol bearbeiten"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Edit this HTML in the block settings panel."
 msgstr "Bearbeiten Sie dieses HTML im Einstellungsbereich des Blocks."
-
-#. js-lingui-id: fVQaN/
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
-msgid "Edit tools"
-msgstr "Werkzeuge bearbeiten"
 
 #. js-lingui-id: /VLYQj
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
@@ -15045,11 +15000,6 @@ msgstr "Feldoptionen"
 msgid "field permission"
 msgstr "Feldberechtigung"
 
-#. js-lingui-id: XmkV4U
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
-msgid "Field permissions on {objectLabel}"
-msgstr "Feldberechtigungen für {objectLabel}"
-
 #. js-lingui-id: YZK9mj
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
 msgid "Field removed from search"
@@ -15385,16 +15335,6 @@ msgstr "Fertigstellen"
 #: src/modules/side-panel/pages/ask-ai/hooks/useExpandAskAiSidePanelPage.ts
 msgid "Finish editing the layout to expand chat"
 msgstr "Beenden Sie die Bearbeitung des Layouts, um den Chat zu erweitern"
-
-#. js-lingui-id: yJoako
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "Finish editing the layout to open AI"
-msgstr "Beenden Sie die Bearbeitung des Layouts, um KI zu öffnen"
-
-#. js-lingui-id: KstqNM
-#: src/modules/navigation/components/MainNavigationDrawerTabSwitcher.tsx
-msgid "Finish editing the layout to open Inbox"
-msgstr "Beenden Sie die Bearbeitung des Layouts, um den Posteingang zu öffnen"
 
 #. js-lingui-id: aFsDUw
 #: src/modules/navigation/components/MultiWorkspaceDropdown/MultiWorkspaceDropdownButton.tsx
@@ -15942,7 +15882,7 @@ msgid "Function step"
 msgstr "Funktionsschritt"
 
 #. js-lingui-id: xANKBj
-#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+#: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 msgid "Functions"
 msgstr "Funktionen"
@@ -15968,8 +15908,8 @@ msgid "Gemini CLI"
 msgstr "Gemini CLI"
 
 #. js-lingui-id: Weq9zb
+#: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 #: src/modules/keyboard-shortcut-menu/components/KeyboardShortcutMenuOpenContent.tsx
-#: src/modules/object-core/agents/components/SidePanelCoreAgentDataAccessPage.tsx
 #: src/modules/page-layout/widgets/fields/hooks/useFieldsWidgetGroupsForDisplay.ts
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -17453,13 +17393,13 @@ msgid "Including actions Twenty adds later"
 msgstr "Einschließlich Aktionen, die Twenty später hinzufügt"
 
 #. js-lingui-id: qcYtJm
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
-#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationsSection.tsx
+#: src/modules/ai/permissions/components/AiPermissionsApplicationsSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Including apps installed later"
 msgstr "Einschließlich später installierter Apps"
 
 #. js-lingui-id: 1SsUuo
-#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+#: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 msgid "Including ones added later"
 msgstr "Einschließlich später hinzugefügter"
 
@@ -22471,11 +22411,6 @@ msgstr "Keine Notizen"
 msgid "No objects found"
 msgstr "Keine Objekte gefunden"
 
-#. js-lingui-id: fq3TKy
-#: src/modules/object-core/agents/components/SidePanelCoreAgentDataAccessPage.tsx
-msgid "No objects match your search"
-msgstr "Keine Objekte passen zu Ihrer Suche"
-
 #. js-lingui-id: XIpopT
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartAggregateOperationSelectionDropdownContent.tsx
 msgid "No operations found"
@@ -22520,6 +22455,11 @@ msgstr "Keine Parameter"
 #: src/modules/settings/billing/hooks/useEndSubscriptionTrialPeriod.ts
 msgid "No payment method found. Please update your billing details."
 msgstr "Keine Zahlungsmethode gefunden. Bitte aktualisieren Sie Ihre Rechnungsdaten."
+
+#. js-lingui-id: 14WYuV
+#: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
+msgid "No permissions match your search"
+msgstr ""
 
 #. js-lingui-id: pRxlf6
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
@@ -22754,17 +22694,12 @@ msgid "No text content"
 msgstr "Kein Textinhalt"
 
 #. js-lingui-id: H+ph/B
-#: src/modules/object-core/agents/utils/getCoreAgentApplicationToolsText.ts
+#: src/modules/ai/permissions/utils/getAiPermissionsApplicationToolsText.ts
 msgid "No tools"
 msgstr "Keine Tools"
 
-#. js-lingui-id: h9Kktq
-#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
-msgid "No tools match your search"
-msgstr "Keine Werkzeuge passen zu Ihrer Suche"
-
 #. js-lingui-id: SCvh4h
-#: src/modules/object-core/agents/components/SidePanelCoreAgentApplicationSubPage.tsx
+#: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 msgid "No tools synced yet"
 msgstr "Noch keine Tools synchronisiert"
@@ -23450,7 +23385,6 @@ msgstr "Objekt eindeutige Felder"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsObjectsList.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
@@ -24343,11 +24277,6 @@ msgstr "Andere Posteingangskonversationen"
 msgid "Other objects"
 msgstr "Andere Objekte"
 
-#. js-lingui-id: lP+P1l
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
-msgid "Other permissions"
-msgstr "Andere Berechtigungen"
-
 #. js-lingui-id: 9LV44m
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Other security settings"
@@ -24979,6 +24908,7 @@ msgid "Permission flags"
 msgstr "Berechtigungs-Flags"
 
 #. js-lingui-id: 9cDpsw
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
@@ -26262,12 +26192,6 @@ msgstr "Erhalten Sie eine E-Mail mit einem Link zur Passwortaktualisierung"
 msgid "Receive an email containing password update link"
 msgstr "Erhalten Sie eine E-Mail mit einem Link zur Passwortaktualisierung"
 
-#. js-lingui-id: CCTop/
-#: src/modules/inbox/components/NavigationDrawerInboxContent.tsx
-#: src/modules/legacy-ai-chat/components/LegacyAiChatNavigationDrawerContent.tsx
-msgid "Recent"
-msgstr "Zuletzt verwendet"
-
 #. js-lingui-id: 3qyrqD
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatRecentsSection.tsx
@@ -26520,7 +26444,7 @@ msgid "Record Type"
 msgstr "Datensatztyp"
 
 #. js-lingui-id: Sn+a2t
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Record-level permission"
@@ -26596,10 +26520,10 @@ msgstr "Datensätze nach Datum"
 msgid "Records selected"
 msgstr "Datensätze ausgewählt"
 
-#. js-lingui-id: TZIC1Z
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
-msgid "Records this agent can see and change"
-msgstr "Datensätze, die dieser Agent sehen und ändern kann"
+#. js-lingui-id: 3mWDWi
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
+msgid "Records this agent can see and change, and tools it can use"
+msgstr ""
 
 #. js-lingui-id: sE6EHz
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -26874,7 +26798,7 @@ msgid "Remove {0} navigation menu items?"
 msgstr "{0} Navigationsmenüelemente entfernen?"
 
 #. js-lingui-id: iY5VbP
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Remove {applicationName}"
 msgstr "{applicationName} entfernen"
 
@@ -26896,6 +26820,7 @@ msgstr "{fileName} entfernen"
 #. js-lingui-id: HND1q3
 #: src/modules/ai-chat/composer/components/AiChatNewThreadRecipientField.tsx
 #: src/modules/chat/components/ChatRecipientChip.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Remove {label}"
 msgstr "{label} entfernen"
 
@@ -26919,28 +26844,23 @@ msgstr "{label}, {description} entfernen"
 msgid "Remove {origin}"
 msgstr "{origin} entfernen"
 
-#. js-lingui-id: wzdVhz
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
-msgid "Remove {toolName}"
-msgstr "{toolName} entfernen"
-
 #. js-lingui-id: kL4wuJ
 #: src/modules/object-record/record-sharing/components/RecordSharingAccessLevelOptions.tsx
 msgid "Remove access"
 msgstr "Zugriff entfernen"
 
 #. js-lingui-id: wf5QIp
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Remove access to {objectLabel}"
 msgstr "Zugriff auf {objectLabel} entfernen"
 
 #. js-lingui-id: 0oGgWX
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Remove access to all apps"
 msgstr "Zugriff auf alle Apps entfernen"
 
 #. js-lingui-id: EK2N/p
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Remove access to all records"
 msgstr "Zugriff auf alle Datensätze entfernen"
 
@@ -27075,11 +26995,6 @@ msgstr "Ausgabefeld entfernen"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 msgid "Remove override"
 msgstr "Überschreibung entfernen"
-
-#. js-lingui-id: cp/fZQ
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsGrantRow.tsx
-msgid "Remove permission"
-msgstr "Berechtigung entfernen"
 
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -28667,7 +28582,6 @@ msgid "Search members"
 msgstr "Mitglieder suchen"
 
 #. js-lingui-id: two5rl
-#: src/modules/object-core/agents/components/SidePanelCoreAgentDataAccessPage.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartDataSourceDropdownContent.tsx
@@ -28693,6 +28607,11 @@ msgstr "Optionen suchen"
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
 msgid "Search or ask..."
 msgstr "Suchen oder fragen..."
+
+#. js-lingui-id: T1qpIu
+#: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
+msgid "Search permissions"
+msgstr ""
 
 #. js-lingui-id: IMeaSJ
 #: src/modules/ai-chat/composer/components/AiChatAddMenuRecordsPage.tsx
@@ -28739,11 +28658,6 @@ msgstr "Skills suchen"
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownSteps.tsx
 msgid "Search steps and fields"
 msgstr "Schritte und Felder suchen"
-
-#. js-lingui-id: mW8qA2
-#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
-msgid "Search tools"
-msgstr "Werkzeuge suchen"
 
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
@@ -29868,6 +29782,7 @@ msgstr "Ihre <0>Datenbank</0> wird eingerichtet..."
 #. js-lingui-id: Tz0i8g
 #: src/modules/ai-chat/message-content/components/InternalMarkdownLink.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
+#: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
@@ -29884,7 +29799,6 @@ msgstr "Ihre <0>Datenbank</0> wird eingerichtet..."
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/settings/search/hooks/useSettingsSearchCommandMenuEntries.ts
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/applications/utils/__tests__/getSettingsMenuItemDisplayTitle.test.ts
@@ -29909,8 +29823,7 @@ msgid "Settings pages built into Twenty"
 msgstr "In Twenty integrierte Einstellungsseiten"
 
 #. js-lingui-id: sWdVbT
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
 msgid "Settings permission"
 msgstr "Einstellungsberechtigung"
 
@@ -30176,7 +30089,6 @@ msgstr "Verborgene Objekte anzeigen"
 #. js-lingui-id: 6lGV3K
 #: src/modules/ai-chat/composer/components/AiChatQueuedMessageList.tsx
 #: src/modules/ai-chat/messages/components/AiChatUserMessageCollapsibleContent.tsx
-#: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 msgid "Show less"
 msgstr "Weniger anzeigen"
 
@@ -30192,7 +30104,6 @@ msgstr "Nachrichtenvorschau anzeigen"
 
 #. js-lingui-id: fMPkxb
 #: src/modules/ai-chat/messages/components/AiChatUserMessageCollapsibleContent.tsx
-#: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
 msgid "Show more"
@@ -31754,9 +31665,6 @@ msgid "System fields"
 msgstr "Systemfelder"
 
 #. js-lingui-id: 0apULK
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsObjectsList.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsObjectsList.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
 msgid "System objects"
 msgstr ""
@@ -32781,25 +32689,15 @@ msgstr "Diese Aktion löscht diesen Ordner und das enthaltene Navigationsmenüel
 msgid "This address is already taken"
 msgstr "Diese Adresse ist bereits vergeben"
 
-#. js-lingui-id: Wg5iFS
-#: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
-msgid "This agent can't see any records yet."
-msgstr "Dieser Agent kann noch keine Datensätze sehen."
+#. js-lingui-id: 3/k/dA
+#: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
+msgid "This agent comes from an app, so its permissions can't be changed here."
+msgstr ""
 
-#. js-lingui-id: zJHUio
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
-msgid "This agent can't use any tools yet."
-msgstr "Dieser Agent kann noch keine Werkzeuge verwenden."
-
-#. js-lingui-id: N5v8kc
-#: src/modules/object-core/agents/components/SidePanelCoreAgentDataAccessPage.tsx
-msgid "This agent comes from an app, so its access can't be changed here."
-msgstr "Dieser Agent stammt aus einer App, daher kann sein Zugriff hier nicht geändert werden."
-
-#. js-lingui-id: EVX1ND
-#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsReadOnlyBanner.tsx
-msgid "This agent comes from an app, so its tools can't be changed here."
-msgstr "Dieser Agent stammt aus einer App, daher können seine Werkzeuge hier nicht geändert werden."
+#. js-lingui-id: ktP2O5
+#: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
+msgid "This agent has no permissions yet."
+msgstr ""
 
 #. js-lingui-id: h1DyDq
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
@@ -32821,15 +32719,10 @@ msgstr "Dieser Agent wird normalerweise gestartet, wenn seine App ein Ereignis a
 msgid "This agent only runs when a workflow, an app or the API calls it."
 msgstr "Dieser Agent wird nur ausgeführt, wenn ein Workflow, eine App oder die API ihn aufruft."
 
-#. js-lingui-id: RKKH61
-#: src/modules/object-core/agents/components/SidePanelCoreAgentDataAccessPage.tsx
-msgid "This agent shares its role with other members or agents. Change its access in Settings > Roles."
-msgstr "Dieser Agent teilt seine Rolle mit anderen Mitgliedern oder Agenten. Ändern Sie seinen Zugriff unter Einstellungen > Rollen."
-
-#. js-lingui-id: YMrA7j
-#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsReadOnlyBanner.tsx
-msgid "This agent shares its role with other members or agents. Change its tools in Settings > Roles."
-msgstr "Dieser Agent teilt seine Rolle mit anderen Mitgliedern oder Agenten. Ändern Sie seine Werkzeuge unter Einstellungen > Rollen."
+#. js-lingui-id: tj/H/Z
+#: src/modules/object-core/agents/components/SidePanelCoreAgentPermissionsPage.tsx
+msgid "This agent shares its role with other members or agents. Change its permissions in Settings > Roles."
+msgstr ""
 
 #. js-lingui-id: Debhph
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
@@ -33683,9 +33576,8 @@ msgid "Tool not found"
 msgstr "Tool nicht gefunden"
 
 #. js-lingui-id: xdA/+p
+#: src/modules/ai/permissions/components/AiPermissionsPanel.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
-#: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
@@ -34274,7 +34166,6 @@ msgstr "Geben Sie etwas ein oder drücken Sie / für Befehle"
 
 #. js-lingui-id: qzD6hf
 #: src/modules/side-panel/components/SidePanelTopBar.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 msgid "Type anything..."
 msgstr "Geben Sie irgendetwas ein..."
 
@@ -36683,11 +36574,6 @@ msgstr "Was dieses Feld enthält"
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field is called and what it holds"
 msgstr "Wie dieses Feld heißt und was es enthält"
-
-#. js-lingui-id: w7CKq8
-#: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
-msgid "What tools can this agent use for its mission"
-msgstr "Welche Werkzeuge kann dieser Agent für seine Aufgabe verwenden"
 
 #. js-lingui-id: RlSr4h
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
