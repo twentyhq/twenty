@@ -39,7 +39,7 @@ const VISIBILITY_TIER_RECORDS: PermissionTestRecordName[] = [
 ];
 
 const REACHES_READ_AND_UPDATE: PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: true,
     canUpdate: true,
     canSoftDelete: false,
@@ -50,7 +50,7 @@ const REACHES_READ_AND_UPDATE: PermissionTestExpectedAnswers = {
 };
 
 const REACHES_READ_ONLY: PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: true,
     canUpdate: false,
     canSoftDelete: false,
@@ -61,7 +61,7 @@ const REACHES_READ_ONLY: PermissionTestExpectedAnswers = {
 };
 
 const REACHES_NOTHING: PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: false,
     canUpdate: false,
     canSoftDelete: false,

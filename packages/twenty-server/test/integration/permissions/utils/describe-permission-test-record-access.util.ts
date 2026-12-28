@@ -52,8 +52,8 @@ export const describePermissionTestRecordAccess = ({
         };
 
         expect({
-          findRecordsActions: (
-            await recordPermissionsReadService.findRecordsActions({
+          findRecordsPermissions: (
+            await recordPermissionsReadService.findRecordsPermissions({
               authContext,
               objectNameSingular: workspace.objectNameSingular,
               recordIds: [recordId],

@@ -16996,11 +16996,6 @@ msgstr "Hierdie geselsie is nie in ’n kanaal nie."
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "Hierdie eis moet voltooi word in ’n blaaier waarin aangemeld is as die gebruiker wat dit begin het. Begin dit asseblief weer."
 
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "Hierdie kode behoort aan ’n gepubliseerde werkvloeiweergawe. Wysig dit vanaf ’n konsep."
-
 #. js-lingui-id: t/Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
 msgid "This column comes from an application, so the related record field it shows cannot be changed"
