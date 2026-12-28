@@ -12,6 +12,7 @@ export { CODE_STEP_SOURCE_MAX_LENGTH } from './constants/CodeStepSourceMaxLength
 export { CONTENT_TYPE_VALUES_HTTP_REQUEST } from './constants/ContentTypeValuesHttpRequest';
 export { OBJECTS_BLOCKED_FROM_AUTOMATION } from './constants/ObjectsBlockedFromAutomation';
 export { OBJECTS_SYNCED_FROM_CONNECTED_ACCOUNTS } from './constants/ObjectsSyncedFromConnectedAccounts';
+export { STEP_FILTER_EMPTINESS_OPERAND_BY_OPERAND } from './constants/StepFilterEmptinessOperandByOperand';
 export { STEP_RETRY_DELAYS_MS } from './constants/StepRetryDelaysMs';
 export { TRIGGER_STEP_ID } from './constants/TriggerStepId';
 export { WORKFLOW_ACTION_FEATURE_FLAGS } from './constants/WorkflowActionFeatureFlags';
@@ -139,6 +140,7 @@ export { workflowRunStepStatusSchema } from './schemas/workflow-run-step-status-
 export { workflowStepWaitSchema } from './schemas/workflow-step-wait-schema';
 export { workflowTriggerSchema } from './schemas/workflow-trigger-schema';
 export { workflowVariableReferenceSchema } from './schemas/workflow-variable-reference-schema';
+export { convertStepFiltersToExpressionNode } from './step-filter-expression/convertStepFiltersToExpressionNode';
 export type { EmailRecipients } from './types/EmailRecipients';
 export type { FunctionInput } from './types/FunctionInput';
 export type {
@@ -148,6 +150,11 @@ export type {
   InputSchemaProperty,
   InputSchema,
 } from './types/InputSchema';
+export type { StepFilterConversionEvent } from './types/StepFilterConversionEvent';
+export type { StepFilterConversionFailure } from './types/StepFilterConversionFailure';
+export type { StepFilterConversionFailureReason } from './types/StepFilterConversionFailureReason';
+export type { StepFilterConversionMode } from './types/StepFilterConversionMode';
+export type { StepFiltersToExpressionNodeConversion } from './types/StepFiltersToExpressionNodeConversion';
 export type { StepIfElseBranch } from './types/StepIfElseBranch';
 export { WorkflowActionType } from './types/WorkflowActionType';
 export type { WorkflowAttachment } from './types/WorkflowAttachment';

@@ -292,6 +292,99 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     expect(conditionErrorMessage).toContain('previous values only cover');
   });
 
+  it('should read the previous id of a relation from a stored tree', async () => {
+    const moved = buildEvent(
+      {
+        before: { companyId: 'company-1' },
+        after: { companyId: 'company-2' },
+        updatedFields: ['companyId'],
+      },
+      'moved',
+    );
+    const stayed = buildEvent(
+      {
+        before: { companyId: 'company-1' },
+        after: { companyId: 'company-1' },
+        updatedFields: ['stage'],
+      },
+      'stayed',
+    );
+    const findRelatedRecords = jest.fn();
+
+    const { events } = await filterEventsMatchingDatabaseEventTrigger({
+      events: [moved, stayed],
+      eventName: 'opportunity.updated',
+      conditionTree: {
+        type: 'COMPARISON',
+        operator: 'NOT_EQUAL',
+        left: {
+          type: 'FIELD',
+          fieldUniversalIdentifier: 'company-id',
+          relationFieldUniversalIdentifier: 'opportunity-company',
+          isPreviousValue: true,
+        },
+        right: {
+          type: 'FIELD',
+          fieldUniversalIdentifier: 'company-id',
+          relationFieldUniversalIdentifier: 'opportunity-company',
+        },
+      },
+      fields: FIELDS,
+      findRelatedRecords,
+    });
+
+    expect(events).toEqual([moved]);
+    expect(findRelatedRecords).not.toHaveBeenCalled();
+  });
+
+  it('should read what the event carries besides the record', async () => {
+    const byUser = {
+      ...buildEvent(
+        { before: {}, after: {}, updatedFields: ['stage'] },
+        'by-user',
+      ),
+      userId: 'user-1',
+    };
+    const byNobody = buildEvent(
+      { before: {}, after: {}, updatedFields: ['stage'] },
+      'by-nobody',
+    );
+    const onAnotherField = {
+      ...buildEvent(
+        { before: {}, after: {}, updatedFields: ['name'] },
+        'on-another-field',
+      ),
+      userId: 'user-1',
+    };
+
+    const { events } = await filterEventsMatchingDatabaseEventTrigger({
+      events: [byUser, byNobody, onAnotherField],
+      eventName: 'opportunity.updated',
+      conditionTree: {
+        type: 'GROUP',
+        logicalOperator: 'AND',
+        children: [
+          {
+            type: 'FUNCTION_CALL',
+            functionName: 'includes',
+            arguments: [
+              { type: 'VARIABLE', path: 'event.properties.updatedFields' },
+              { type: 'LITERAL', value: 'stage' },
+            ],
+          },
+          {
+            type: 'FUNCTION_CALL',
+            functionName: 'isDefined',
+            arguments: [{ type: 'VARIABLE', path: 'event.userId' }],
+          },
+        ],
+      },
+      fields: FIELDS,
+    });
+
+    expect(events).toEqual([byUser]);
+  });
+
   it('should match nothing and report why when the condition cannot be read', async () => {
     const result = await filterEventsMatchingDatabaseEventTrigger({
       events: [buildEvent({ after: { stage: 'WON' } })],
