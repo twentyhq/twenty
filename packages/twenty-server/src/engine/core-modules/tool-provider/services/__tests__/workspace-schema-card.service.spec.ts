@@ -1,10 +1,9 @@
 import { Test } from '@nestjs/testing';
 
 import { ToolCategory } from 'twenty-shared/ai';
-import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -49,26 +48,6 @@ const OPPORTUNITY_NAME_FIELD = buildField({
   name: 'name',
 });
 
-const LINK_ID = '20202020-0000-4000-8000-000000000004';
-const LINK_FIELDS = [
-  getFlatFieldMetadataMock({
-    universalIdentifier: 'source-opportunity',
-    objectMetadataId: LINK_ID,
-    relationTargetObjectMetadataId: OPPORTUNITY_ID,
-    name: 'source',
-    type: FieldMetadataType.RELATION,
-    settings: { relationType: RelationType.MANY_TO_ONE },
-  }),
-  getFlatFieldMetadataMock({
-    universalIdentifier: 'target-company',
-    objectMetadataId: LINK_ID,
-    relationTargetObjectMetadataId: COMPANY_ID,
-    name: 'targetCompany',
-    type: FieldMetadataType.MORPH_RELATION,
-    settings: { relationType: RelationType.MANY_TO_ONE },
-  }),
-];
-
 const FLAT_OBJECTS: FlatObjectMetadata[] = [
   getFlatObjectMetadataMock({
     universalIdentifier: COMPANY_ID,
@@ -91,14 +70,6 @@ const FLAT_OBJECTS: FlatObjectMetadata[] = [
     nameSingular: 'noteTarget',
     labelPlural: 'Note Targets',
     isSystem: true,
-  }),
-  getFlatObjectMetadataMock({
-    universalIdentifier: LINK_ID,
-    id: LINK_ID,
-    nameSingular: 'association',
-    labelPlural: 'Associations',
-    isSystem: true,
-    fieldIds: LINK_FIELDS.map((field) => field.id),
   }),
 ];
 
@@ -155,7 +126,6 @@ describe('WorkspaceSchemaCardService', () => {
                 COMPANY_NAME_FIELD,
                 COMPANY_SALARY_FIELD,
                 OPPORTUNITY_NAME_FIELD,
-                ...LINK_FIELDS,
               ]),
               flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
             }),
@@ -199,31 +169,6 @@ describe('WorkspaceSchemaCardService', () => {
         fields: [],
       },
     ]);
-  });
-
-  it('shows the join keys only when the caller can query both ends and read the links', async () => {
-    const buildCard = async (names: string[]) =>
-      buildWorkspaceSchemaCard(
-        await service.findQueryableObjects({
-          workspaceId: 'workspace-id',
-          authContext: AUTH_CONTEXT,
-          toolCatalog: names.map(buildFindEntry),
-        }),
-      );
-
-    const names = ['opportunity', 'company', 'association'];
-
-    expect(await buildCard(names)).toContain(
-      'association: sourceId → opportunity, targetCompanyId → company',
-    );
-    expect(await buildCard(['opportunity', 'association'])).not.toContain(
-      'targetCompanyId',
-    );
-    expect(await buildCard(['company', 'association'])).not.toContain(
-      'sourceId',
-    );
-    findUnreadableFields.mockResolvedValue(new Set([LINK_FIELDS[1].id]));
-    expect(await buildCard(names)).not.toContain('targetCompanyId');
   });
 
   it('should skip the permission lookup when the catalog reads no object', async () => {

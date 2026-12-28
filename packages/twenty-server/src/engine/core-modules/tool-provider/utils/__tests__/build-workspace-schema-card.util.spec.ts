@@ -94,34 +94,6 @@ describe('buildWorkspaceSchemaCard', () => {
     );
   });
 
-  it('omits oversized lists of join keys without displacing regular fields', () => {
-    const section = buildWorkspaceSchemaCard([
-      COMPANY,
-      {
-        nameSingular: 'association',
-        labelPlural: 'Associations',
-        isSystem: true,
-        fields: [
-          {
-            name: 'source',
-            type: FieldMetadataType.RELATION,
-            relationTargetObjectName: 'company',
-          },
-          ...Array.from({ length: 1000 }, (_, index) => ({
-            name: `target${index}`,
-            type: FieldMetadataType.MORPH_RELATION,
-            relationTargetObjectName: `custom${index}`,
-          })),
-        ],
-      },
-    ]);
-
-    expect(section.length).toBeLessThanOrEqual(16_000);
-    expect(section).toContain('company (Companies): employees NUMBER');
-    expect(section).toContain('Also queryable: association');
-    expect(section).not.toContain('target0Id');
-  });
-
   it('should list objects past the size budget by name only', () => {
     const largeObjects = Array.from({ length: 200 }, (_, index) => ({
       ...COMPANY,

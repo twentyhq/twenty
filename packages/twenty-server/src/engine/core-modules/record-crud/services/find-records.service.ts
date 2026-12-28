@@ -6,10 +6,6 @@ import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { type ObjectRecordOrderBy } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
 import { isNonEmptyArray } from '@sniptt/guards';
-import {
-  CommonQueryRunnerException,
-  CommonQueryRunnerExceptionCode,
-} from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { CommonFindManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-find-many-query-runner.service';
 import { DEFAULT_ID_ORDER_BY_TIEBREAKER } from 'src/engine/api/common/constants/default-id-order-by-tiebreaker.constant';
 import { buildRelationSelectionFromDepth } from 'src/engine/api/common/common-select-fields/utils/build-relation-selection-from-depth.util';
@@ -157,12 +153,7 @@ export class FindRecordsService {
 
       return {
         success: false,
-        message:
-          shouldBuildEffectiveSelectFields &&
-          error instanceof CommonQueryRunnerException &&
-          error.code === CommonQueryRunnerExceptionCode.INVALID_ARGS_FILTER
-            ? `Invalid filter on ${objectName}. Check the schema or list_fields. For indirect relationships, filter the link object first, then look up the returned IDs.`
-            : `Failed to find ${objectName} records`,
+        message: `Failed to find ${objectName} records`,
         error:
           error instanceof Error ? error.message : 'Failed to find records',
       };

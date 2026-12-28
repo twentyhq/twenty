@@ -11,7 +11,7 @@ import {
 } from 'src/engine/core-modules/record-crud/exceptions/record-crud.exception';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type UpdateManyRecordsParams } from 'src/engine/core-modules/record-crud/types/update-many-records-params.type';
-import { buildSlimRecordResults } from 'src/engine/core-modules/record-crud/utils/build-slim-record-results.util';
+import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
@@ -37,12 +37,15 @@ export class UpdateManyRecordsService {
     }
 
     try {
-      const context = await this.commonApiContextBuilder.build({
+      const {
+        queryRunnerContext,
+        selectedFields,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+      } = await this.commonApiContextBuilder.build({
         authContext,
         objectName,
       });
-      const { queryRunnerContext, selectedFields, flatObjectMetadata } =
-        context;
 
       if (
         !canObjectBeManagedByAutomation({
@@ -71,11 +74,14 @@ export class UpdateManyRecordsService {
         success: true,
         message: `Updated ${updatedRecords.length} records in ${objectName}`,
         result: params.slimResponse
-          ? buildSlimRecordResults({
-              context,
-              records: updatedRecords,
-              inputs: [cleanedData],
-            })
+          ? updatedRecords.map((record) => ({
+              id: record.id,
+              displayName: getRecordDisplayName(
+                record,
+                flatObjectMetadata,
+                flatFieldMetadataMaps,
+              ),
+            }))
           : updatedRecords,
       };
     } catch (error) {

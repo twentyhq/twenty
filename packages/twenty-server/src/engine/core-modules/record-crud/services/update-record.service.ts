@@ -11,7 +11,7 @@ import {
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type UpdateRecordParams } from 'src/engine/core-modules/record-crud/types/update-record-params.type';
 import { canFieldsBeUpdatedByAutomation } from 'src/engine/core-modules/record-crud/utils/can-fields-be-updated-by-automation.util';
-import { buildSlimRecordResults } from 'src/engine/core-modules/record-crud/utils/build-slim-record-results.util';
+import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { isRecordUpdateInterrupted } from 'src/engine/core-modules/record-crud/utils/is-record-update-interrupted.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -45,16 +45,15 @@ export class UpdateRecordService {
     let phase: 'preparing' | 'dispatched' | 'applied' = 'preparing';
 
     try {
-      const context = await this.commonApiContextBuilder.build({
-        authContext,
-        objectName,
-      });
       const {
         queryRunnerContext,
         selectedFields,
         flatObjectMetadata,
         flatFieldMetadataMaps,
-      } = context;
+      } = await this.commonApiContextBuilder.build({
+        authContext,
+        objectName,
+      });
 
       const fieldsToUpdateArray = fieldsToUpdate ?? Object.keys(objectRecord);
 
@@ -124,11 +123,14 @@ export class UpdateRecordService {
         success: true,
         message: `Record updated successfully in ${objectName}`,
         result: params.slimResponse
-          ? buildSlimRecordResults({
-              context,
-              records: [updatedRecord],
-              inputs: [cleanedRecord],
-            })[0]
+          ? {
+              id: objectRecordId,
+              displayName: getRecordDisplayName(
+                updatedRecord,
+                flatObjectMetadata,
+                flatFieldMetadataMaps,
+              ),
+            }
           : updatedRecord,
       };
     } catch (error) {

@@ -286,7 +286,7 @@ export class ToolCallCompletionService {
     let toolContext: Promise<ToolContext> | undefined;
 
     return {
-      executeTool: async ({ toolName, args, approvedRecordIds }) => {
+      executeTool: async ({ toolName, args }) => {
         // an approved record call reads the record again before running, so both calls share one context
         toolContext ??= this.buildAnswerToolContext({
           workspaceId,
@@ -297,8 +297,6 @@ export class ToolCallCompletionService {
         return this.toolRegistryService.resolveAndExecute(toolName, args, {
           ...(await toolContext),
           approvedToolName: toolName,
-          requiresRecordApproval: true,
-          approvedRecordIds,
         });
       },
     };

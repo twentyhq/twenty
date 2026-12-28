@@ -8,7 +8,11 @@ jest.mock(
   }),
 );
 
-const searchWithResponse = (post: jest.Mock) => {
+const search = (passages: string[]) => {
+  const content = passages.map((text) => ({ type: 'text', text }));
+  const post = jest.fn().mockResolvedValue({
+    data: `event: message\ndata: ${JSON.stringify({ result: { content } })}\n\n`,
+  });
   const tool = new SearchHelpCenterTool({
     getHttpClient: () => ({ post }),
   } as unknown as SecureHttpClientService);
@@ -16,16 +20,6 @@ const searchWithResponse = (post: jest.Mock) => {
   return tool.execute(
     { query: 'dashboard sharing' },
     { workspaceId: 'workspace-id' },
-  );
-};
-
-const search = (passages: string[]) => {
-  const content = passages.map((text) => ({ type: 'text', text }));
-
-  return searchWithResponse(
-    jest.fn().mockResolvedValue({
-      data: `event: message\ndata: ${JSON.stringify({ result: { content } })}\n\n`,
-    }),
   );
 };
 
@@ -48,24 +42,5 @@ describe('SearchHelpCenterTool', () => {
     expect(output.success).toBe(true);
     expect(output.result).toEqual([]);
     expect(output.message).toContain('No documentation found');
-    expect(output.message).toContain('For an authorized action');
   });
-
-  it.each([
-    ['unavailable service', jest.fn().mockRejectedValue(new Error('Offline'))],
-    ['unreadable response', jest.fn().mockResolvedValue({ data: 'invalid' })],
-  ])(
-    'distinguishes UI guidance from authorized work after an %s',
-    async (_, post) => {
-      const output = await searchWithResponse(post);
-
-      expect(output.success).toBe(false);
-      expect(output.error).toBeDefined();
-      expect(output.message).toContain(
-        'Never guess steps or make changes for a how-to question',
-      );
-      expect(output.message).toContain('For an authorized action, continue');
-      expect(output.message).toContain('Respect required approvals');
-    },
-  );
 });

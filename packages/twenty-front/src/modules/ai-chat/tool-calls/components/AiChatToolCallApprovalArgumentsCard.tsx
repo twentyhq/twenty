@@ -35,7 +35,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   const { pendingResponse, isAnswering, approve, reject } = approval;
 
   const store = useStore();
-  const [editedArguments, setEditedArguments] = useState<Record<
+  const [toolArguments, setToolArguments] = useState<Record<
     string,
     unknown
   > | null>(
@@ -48,18 +48,6 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   const { template } = proposal;
   const { objectNameSingular, recordId } =
     getProposedToolCallRecordTarget(proposal);
-
-  const isDestructiveRecordCall =
-    template === 'recordDelete' ||
-    (template === 'generic' &&
-      isDefined(objectNameSingular) &&
-      (proposal.toolName.startsWith('delete_many_') ||
-        proposal.toolName.startsWith('destroy_many_') ||
-        (proposal.toolName.startsWith('merge_many_') &&
-          proposal.arguments.dryRun !== true)));
-  const toolArguments = isDestructiveRecordCall
-    ? proposal.arguments
-    : editedArguments;
 
   const toolFrontComponentId = useFrontComponentIdByToolName().get(
     proposal.toolName,
@@ -84,7 +72,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
     : IconTool;
 
   const handleRecordFieldChange = (fieldName: string, value: unknown) => {
-    setEditedArguments((previousArguments) => ({
+    setToolArguments((previousArguments) => ({
       ...previousArguments,
       [fieldName]: value,
     }));
@@ -92,10 +80,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
 
   const getHint = () => {
     if (template === 'recordDelete') {
-      return [
-        proposal.summary,
-        t`It moves to Deleted, where you can restore it`,
-      ].join(' ');
+      return t`It moves to Deleted, where you can restore it`;
     }
 
     if (template === 'generic') {
@@ -111,9 +96,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
       ? ACTION_TOOL_APPROVE_LABELS[proposal.toolName]
       : undefined;
   const isActionNamed =
-    template !== 'generic' ||
-    isDestructiveRecordCall ||
-    isDefined(actionToolApproveLabel);
+    template !== 'generic' || isDefined(actionToolApproveLabel);
 
   const getApproveLabel = () => {
     if (isDefined(actionToolApproveLabel)) {
@@ -158,8 +141,8 @@ export const AiChatToolCallApprovalArgumentsCard = ({
           </Button>
           <Button
             size="sm"
-            variant={isDestructiveRecordCall ? 'outline' : 'solid'}
-            color={isDestructiveRecordCall ? 'danger' : 'accent'}
+            variant="solid"
+            color={template === 'recordDelete' ? 'danger' : 'accent'}
             disabled={isAnswering || !isDefined(toolArguments)}
             loading={pendingResponse?.decision === 'approve'}
             onClick={() => {
@@ -211,18 +194,14 @@ export const AiChatToolCallApprovalArgumentsCard = ({
       {template === 'generic' && (
         <AiChatToolCallApprovalArgumentsEditor
           defaultArguments={proposal.arguments}
-          readonly={isAnswering || isDestructiveRecordCall}
-          onChange={setEditedArguments}
+          readonly={isAnswering}
+          onChange={setToolArguments}
         />
       )}
     </AiChatToolCallApprovalCardLayout>
   );
 
-  if (
-    template !== 'generic' ||
-    isDestructiveRecordCall ||
-    !isDefined(toolFrontComponentId)
-  ) {
+  if (template !== 'generic' || !isDefined(toolFrontComponentId)) {
     return card;
   }
 

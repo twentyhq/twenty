@@ -27,7 +27,6 @@ import { UpdateRecordService } from 'src/engine/core-modules/record-crud/service
 import { UpsertManyRecordsService } from 'src/engine/core-modules/record-crud/services/upsert-many-records.service';
 import { type FindRecordsParams } from 'src/engine/core-modules/record-crud/types/find-records-params.type';
 import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provider/services/record-files-resolver.service';
-import { getRecordApprovalError } from 'src/engine/core-modules/tool-provider/utils/get-record-approval-error.util';
 import { buildRequiredToolAuthContext } from 'src/engine/core-modules/tool-provider/utils/build-required-tool-auth-context.util';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -109,17 +108,6 @@ export class DatabaseToolProvider implements ToolProvider {
   }: ToolProviderExecuteArgs): Promise<ToolOutput> {
     if (executionRef.kind !== 'database_crud') {
       throw new Error(`Expected a database CRUD ref (tool: ${name})`);
-    }
-
-    const approvalError = getRecordApprovalError({
-      operation: executionRef.operation,
-      toolName: name,
-      args,
-      context,
-    });
-
-    if (isDefined(approvalError)) {
-      return approvalError;
     }
 
     const authContext =

@@ -14,11 +14,6 @@ import { z } from 'zod';
 
 import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
-import { type ResolvedToolCallProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/proposed-tool-call-resolution.type';
-import {
-  readRecordMutationScope,
-  recordMutationScopeSchema,
-} from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-record-mutation-scope.util';
 import { definePausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/define-pausing-tool.util';
 import { readRecordFieldValues } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-record-field-values.util';
 import { recheckApplicationProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/recheck-application-proposal.util';
@@ -60,7 +55,7 @@ export const buildProposeToolCallPendingOutput = (
 // the person may run the proposed tool or one of the alternatives it offers, and an update
 // may only change the fields it proposed, since only those were snapshotted to detect a conflict
 const buildToolCallApprovalResponseSchema = (
-  proposal: ResolvedToolCallProposal,
+  proposal: ProposedToolCall,
 ): z.ZodType<ToolCallApprovalResponse> => {
   const allowedToolNames = new Set([
     proposal.toolName,
@@ -89,22 +84,6 @@ const buildToolCallApprovalResponseSchema = (
 
   return responseSchema.superRefine((response, context) => {
     if (
-      response.decision === 'approve' &&
-      (proposal.template === 'recordDelete' ||
-        isDefined(proposal.recordScope)) &&
-      ((isDefined(response.arguments) &&
-        !isEqual(response.arguments, proposal.arguments)) ||
-        (isDefined(response.toolName) &&
-          response.toolName !== proposal.toolName))
-    ) {
-      context.addIssue({
-        code: 'custom',
-        message:
-          'A deletion or merge must match the reviewed call. Propose changes separately.',
-      });
-    }
-
-    if (
       proposal.template === 'recordUpdate' &&
       response.decision === 'approve' &&
       Object.keys(response.arguments ?? {}).some(
@@ -119,17 +98,13 @@ const buildToolCallApprovalResponseSchema = (
   });
 };
 
-const resolvedProposalSchema = proposedToolCallSchema.and(
-  z.object({ recordScope: recordMutationScopeSchema.optional() }),
-);
-
 // a call whose resolved proposal cannot be read can still be shown, rejected or skipped as a
 // generic one, but never run: its record, snapshot and allowed edits are gone
 const readProposal = (
   input: ProposeToolCallToolInput,
   pendingToolOutput: unknown,
-): { proposal: ResolvedToolCallProposal; isReadable: boolean } => {
-  const parsedProposal = resolvedProposalSchema.safeParse(
+): { proposal: ProposedToolCall; isReadable: boolean } => {
+  const parsedProposal = proposedToolCallSchema.safeParse(
     isPlainObject(pendingToolOutput) && isPlainObject(pendingToolOutput.result)
       ? pendingToolOutput.result.proposal
       : undefined,
@@ -303,28 +278,6 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
 
     // the call was claimed as running before this, so it must end with an outcome rather than a throw
     try {
-      let approvedRecordIds: string[] | undefined;
-
-      if (isDefined(proposal.recordScope)) {
-        const latest = await readRecordMutationScope({
-          toolName: proposal.toolName,
-          operation: proposal.recordScope.operation,
-          args: proposal.arguments,
-          executeTool: context.executeTool,
-        });
-
-        if ('error' in latest || !isEqual(latest.scope, proposal.recordScope)) {
-          return buildApprovalCompletion({
-            success: false,
-            message:
-              'The approved records changed or could not be verified. Nothing ran. Check the current scope and propose again.',
-            result: { status: 'conflict', proposal },
-          });
-        }
-
-        approvedRecordIds = latest.ids;
-      }
-
       if (
         'currentValues' in approvedProposal &&
         isDefined(approvedProposal.currentValues) &&
@@ -365,13 +318,6 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
             },
           });
         }
-
-        if (
-          approvedProposal.template === 'recordDelete' &&
-          isDefined(currentValues.updatedAt)
-        ) {
-          approvedRecordIds = [recordId];
-        }
       }
 
       const applicationRecheck = await recheckApplicationProposal({
@@ -402,49 +348,8 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
 
       const toolOutput = await context.executeTool({
         toolName: approvedProposal.toolName,
-        args:
-          isDefined(proposal.recordScope) &&
-          proposal.recordScope.operation !== 'merge_many'
-            ? { filter: { id: { in: approvedRecordIds } } }
-            : approvedProposal.arguments,
-        ...(isDefined(approvedRecordIds) && { approvedRecordIds }),
+        args: approvedProposal.arguments,
       });
-
-      if (
-        toolOutput.success &&
-        isDefined(approvedRecordIds) &&
-        isDefined(proposal.recordScope) &&
-        proposal.recordScope.operation !== 'merge_many'
-      ) {
-        const receipt = z
-          .array(z.object({ id: z.guid() }))
-          .safeParse(toolOutput.result);
-        const returnedIds = new Set(
-          receipt.success ? receipt.data.map(({ id }) => id) : [],
-        );
-        const confirmedCount = approvedRecordIds.filter((id) =>
-          returnedIds.has(id),
-        ).length;
-
-        if (
-          confirmedCount !== approvedRecordIds.length ||
-          returnedIds.size !== confirmedCount
-        ) {
-          const message = `Deletion confirmed for ${confirmedCount} of ${approvedRecordIds.length} approved records. Check remaining records and permissions before proposing further changes. Do not repeat the batch.`;
-
-          return buildApprovalCompletion({
-            success: false,
-            message,
-            warnings: toolOutput.warnings,
-            result: {
-              status: 'failed',
-              proposal: approvedProposal,
-              output: toolOutput.result,
-              error: message,
-            },
-          });
-        }
-      }
 
       // Only these sequential tools return bounded, confirmed items on failure.
       const isPartialBatch =

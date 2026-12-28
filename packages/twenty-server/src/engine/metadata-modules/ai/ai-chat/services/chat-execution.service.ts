@@ -186,17 +186,7 @@ export class ChatExecutionService {
 
     const locale = userContext.locale as keyof typeof APP_LOCALES;
 
-    const isWorkspaceSetupConversation =
-      thread.id ===
-      buildWorkspaceSetupChatThreadId({
-        workspaceId: workspace.id,
-        userWorkspaceId,
-      });
-    const isWorkspaceSetupActive =
-      isWorkspaceSetupConversation &&
-      !hasSucceededWorkspaceSetupCompletion(messages);
     const toolContext: ToolContext = {
-      requiresRecordApproval: !isWorkspaceSetupActive,
       workspaceId: workspace.id,
       actorMetadata,
       userId,
@@ -220,8 +210,7 @@ export class ChatExecutionService {
     const executionProfile = await this.buildExecutionProfile({
       thread,
       workspace,
-      isWorkspaceSetupConversation,
-      isWorkspaceSetupActive,
+      userWorkspaceId,
       messages,
       browsingContext,
       toolContext,
@@ -361,8 +350,7 @@ export class ChatExecutionService {
   private async buildExecutionProfile({
     thread,
     workspace,
-    isWorkspaceSetupConversation,
-    isWorkspaceSetupActive,
+    userWorkspaceId,
     messages,
     browsingContext,
     toolContext,
@@ -372,8 +360,7 @@ export class ChatExecutionService {
       WorkspaceEntity,
       'id' | 'aiChatAssistantProfile' | 'aiAdditionalInstructions'
     >;
-    isWorkspaceSetupConversation: boolean;
-    isWorkspaceSetupActive: boolean;
+    userWorkspaceId: string;
     messages: ExtendedUIMessage[];
     browsingContext: BrowsingContextType | null;
     toolContext: ToolContext;
@@ -409,6 +396,12 @@ export class ChatExecutionService {
       };
     }
 
+    const isWorkspaceSetupConversation =
+      thread.id ===
+      buildWorkspaceSetupChatThreadId({
+        workspaceId: workspace.id,
+        userWorkspaceId,
+      });
     const latestUserMessage = [...messages]
       .reverse()
       .find((message) => message.role === InboxMessageRole.USER);
@@ -457,7 +450,10 @@ export class ChatExecutionService {
       hasFileTools: true,
     };
 
-    if (!isWorkspaceSetupActive) {
+    if (
+      !isWorkspaceSetupConversation ||
+      hasSucceededWorkspaceSetupCompletion(messages)
+    ) {
       return assistantProfile;
     }
 

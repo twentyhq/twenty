@@ -10,7 +10,7 @@ import {
 } from 'src/engine/core-modules/record-crud/exceptions/record-crud.exception';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type CreateRecordParams } from 'src/engine/core-modules/record-crud/types/create-record-params.type';
-import { buildSlimRecordResults } from 'src/engine/core-modules/record-crud/utils/build-slim-record-results.util';
+import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
@@ -29,12 +29,15 @@ export class CreateRecordService {
     const { objectName, objectRecord, authContext, shareWith } = params;
 
     try {
-      const context = await this.commonApiContextBuilder.build({
+      const {
+        queryRunnerContext,
+        selectedFields,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+      } = await this.commonApiContextBuilder.build({
         authContext,
         objectName,
       });
-      const { queryRunnerContext, selectedFields, flatObjectMetadata } =
-        context;
 
       if (
         !canObjectBeManagedByAutomation({
@@ -73,11 +76,14 @@ export class CreateRecordService {
         success: true,
         message: `Record created successfully in ${objectName}`,
         result: params.slimResponse
-          ? buildSlimRecordResults({
-              context,
-              records: [createdRecord],
-              inputs: [cleanedRecord],
-            })[0]
+          ? {
+              id: createdRecord.id,
+              displayName: getRecordDisplayName(
+                createdRecord,
+                flatObjectMetadata,
+                flatFieldMetadataMaps,
+              ),
+            }
           : createdRecord,
       };
     } catch (error) {

@@ -35,19 +35,6 @@ const setup = () => {
 };
 
 describe('createGenericRecordTools', () => {
-  it('directs chat to the approval flow without advertising it to MCP clients', () => {
-    const { tools, resolveAndExecuteDatabaseCrud } = setup();
-    const chatTools = createGenericRecordTools({
-      toolRegistry: { resolveAndExecuteDatabaseCrud },
-      context: { ...TOOL_CONTEXT, requiresRecordApproval: true },
-    });
-
-    for (const name of ['delete_records', 'destroy_records', 'merge_records']) {
-      expect(chatTools[name].description).toContain('propose_tool_call');
-      expect(tools[name].description).not.toContain('propose_tool_call');
-    }
-  });
-
   it('should expose the same tools whatever the workspace', () => {
     expect(GENERIC_RECORD_TOOL_NAMES).toEqual([
       'find_records',

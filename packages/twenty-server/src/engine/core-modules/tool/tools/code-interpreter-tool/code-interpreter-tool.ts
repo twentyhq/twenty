@@ -49,23 +49,6 @@ import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
-// Sandbox tokens can reach record APIs outside the approval flow. This scope
-// intersects the caller's existing access, preserving reads and imports.
-const CHAT_SANDBOX_LIMIT: AccessLimit = {
-  type: 'scope',
-  scope: {
-    canAccessAllApplications: true,
-    canAccessAllTools: true,
-    recordsPermissions: {
-      canReadAllRecords: true,
-      canCreateAllRecords: true,
-      canUpdateAllRecords: true,
-      canSoftDeleteAllRecords: false,
-      canDestroyAllRecords: false,
-    },
-  },
-};
-
 type SandboxPrincipal = {
   workspaceId: string;
   applicationId: string;
@@ -173,9 +156,6 @@ export class CodeInterpreterTool implements Tool {
       const sandboxToken = isDefined(sandboxPrincipal)
         ? await this.generateSandboxToken({
             ...sandboxPrincipal,
-            limits: context.requiresRecordApproval
-              ? [...sandboxPrincipal.limits, CHAT_SANDBOX_LIMIT]
-              : sandboxPrincipal.limits,
             agentId: context.agentId,
           })
         : undefined;

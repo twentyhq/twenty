@@ -10,8 +10,6 @@ export type ToolContext = {
   resolveExecutionContext?: () => Promise<ToolContext>;
   workspaceId: string;
   approvedToolName?: string;
-  requiresRecordApproval?: boolean;
-  approvedRecordIds?: readonly string[];
   authContext?: WorkspaceAuthContext;
   application?: FlatApplication;
   actorMetadata?: ActorMetadata;
