@@ -1,6 +1,7 @@
 export const ItemPermissionFlag = {
   WORKFLOW_READ: 'workflow.read',
   WORKFLOW_CREATE: 'workflow.create',
+  WORKFLOW_CREATE_PRIVATE: 'workflow.createPrivate',
   WORKFLOW_UPDATE: 'workflow.update',
   WORKFLOW_DELETE: 'workflow.delete',
   WORKFLOW_RUN: 'workflow.run',
@@ -11,6 +12,7 @@ export const ItemPermissionFlag = {
   LOGIC_FUNCTION_RUN: 'logicFunction.run',
   AGENT_READ: 'agent.read',
   AGENT_CREATE: 'agent.create',
+  AGENT_CREATE_PRIVATE: 'agent.createPrivate',
   AGENT_UPDATE: 'agent.update',
   AGENT_DELETE: 'agent.delete',
   AGENT_RUN: 'agent.run',

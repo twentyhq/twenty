@@ -16,7 +16,7 @@ export class AgentCronTriggerCronJob {
   @SentryCronMonitor(AgentCronTriggerCronJob.name, TRIGGER_CRON_PATTERN)
   async handle(): Promise<void> {
     await this.triggerDispatchWorkspaceService.enqueueDueCronTriggerDispatches({
-      targetTypes: ['AGENT'],
+      targetTypes: ['AGENT', 'CONVERSATION'],
     });
   }
 }

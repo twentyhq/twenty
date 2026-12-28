@@ -2,7 +2,6 @@ import { ApplicationGrantRoleLookupModule } from 'src/engine/core-modules/applic
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { ApplicationLookupModule } from 'src/engine/core-modules/application/application-lookup/application-lookup.module';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
 import { FileModule } from 'src/engine/core-modules/file/file.module';
@@ -69,7 +68,6 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AiBillingModule,
     AiAgentModule,
     AiAgentRoleModule,
-    ApplicationLookupModule,
     FileModule,
     FileUrlModule,
     MetricsModule,

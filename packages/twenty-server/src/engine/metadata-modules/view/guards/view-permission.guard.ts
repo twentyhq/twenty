@@ -7,13 +7,13 @@ import {
 import { GqlExecutionContext } from '@nestjs/graphql';
 
 import { isBoolean, isNonEmptyString } from '@sniptt/guards';
-import { type ItemPermissionFlagType } from 'twenty-shared/application';
 
 import { buildWorkspaceAuthContextFromRequest } from 'src/engine/core-modules/auth/utils/build-workspace-auth-context-from-request.util';
+import { type ViewPermissionFlag } from 'src/engine/metadata-modules/view/types/view-permission-flag.type';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 
 export const ViewPermissionGuard = (
-  permissionFlag: ItemPermissionFlagType,
+  permissionFlag: ViewPermissionFlag,
 ): Type<CanActivate> => {
   @Injectable()
   class ViewPermissionGuardMixin implements CanActivate {

@@ -193,6 +193,8 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 [
   "role",
   "permissionFlag",
+  "workflow",
+  "agentChatChannel",
 ]
 `;
 

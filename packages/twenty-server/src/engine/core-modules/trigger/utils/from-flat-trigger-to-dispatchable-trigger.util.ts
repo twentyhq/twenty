@@ -36,6 +36,10 @@ export const fromFlatTriggerToDispatchableTrigger = <
     return { ...base, type: 'CRON', settings: flatTrigger.settings };
   }
 
+  if (isTriggerOfType(flatTrigger, 'ONCE')) {
+    return { ...base, type: 'ONCE', settings: flatTrigger.settings };
+  }
+
   if (isTriggerOfType(flatTrigger, 'APP_EVENT')) {
     return { ...base, type: 'APP_EVENT', settings: flatTrigger.settings };
   }

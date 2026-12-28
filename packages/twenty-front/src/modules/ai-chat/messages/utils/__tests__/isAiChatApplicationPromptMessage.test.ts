@@ -7,6 +7,7 @@ type ApplicationPromptTestCase = {
   role: ExtendedUIMessage['role'];
   senderWorkspaceMemberId?: string | null;
   senderApplicationId?: string | null;
+  parts?: ExtendedUIMessage['parts'];
   expected: boolean;
 };
 
@@ -36,15 +37,43 @@ const TEST_CASES: ApplicationPromptTestCase[] = [
     senderWorkspaceMemberId: 'workspace-member',
     expected: false,
   },
+  {
+    name: 'recognizes a subscription firing in the name of its member',
+    role: 'user',
+    senderWorkspaceMemberId: 'workspace-member',
+    parts: [
+      {
+        type: 'text',
+        text: 'Check on Acme',
+        providerMetadata: {
+          twenty: {
+            agentTrigger: {
+              type: 'CRON',
+              agentId: null,
+              instructions: 'Check on Acme',
+            },
+          },
+        },
+      },
+    ],
+    expected: true,
+  },
 ];
 
 describe('isAiChatApplicationPromptMessage', () => {
   it.each(TEST_CASES)(
     '$name',
-    ({ role, senderWorkspaceMemberId, senderApplicationId, expected }) => {
+    ({
+      role,
+      senderWorkspaceMemberId,
+      senderApplicationId,
+      parts = [],
+      expected,
+    }) => {
       expect(
         isAiChatApplicationPromptMessage({
           role,
+          parts,
           metadata: { senderWorkspaceMemberId, senderApplicationId },
         }),
       ).toBe(expected);

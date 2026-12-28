@@ -1350,6 +1350,15 @@ export interface ChatConfiguration {
     __typename: 'ChatConfiguration'
 }
 
+export interface ChatFollowUp {
+    cronPattern?: Scalars['String']
+    expiresAt?: Scalars['DateTime']
+    id: Scalars['UUID']
+    instructions: Scalars['String']
+    runsOnceAt?: Scalars['DateTime']
+    __typename: 'ChatFollowUp'
+}
+
 export interface ChatStreamCatchupChunks {
     chunks: Scalars['JSON'][]
     error?: ChatStreamError
@@ -2806,6 +2815,7 @@ export interface Mutation {
     deleteApplicationRegistration: Scalars['Boolean']
     deleteApplicationRegistrationBillingPrice: ApplicationRegistration
     deleteApprovedAccessDomain: Scalars['Boolean']
+    deleteChatFollowUp: Scalars['Boolean']
     deleteCommandMenuItem: CommandMenuItem
     deleteConnectedAccount: ConnectedAccountPublicDTO
     deleteCurrentWorkspace: Workspace
@@ -3606,6 +3616,7 @@ export interface Query {
     calendarChannels: PublicCalendarChannel[]
     callRecordingIdForCalendarEvent?: Scalars['UUID']
     callRecordingIdForCall?: Scalars['UUID']
+    chatFollowUps: ChatFollowUp[]
     chatMessages: AgentMessage[]
     chatStreamCatchupChunks: ChatStreamCatchupChunks
     chatThread: AgentChatThread
@@ -6442,6 +6453,16 @@ export interface ChatConfigurationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ChatFollowUpGenqlSelection{
+    cronPattern?: boolean | number
+    expiresAt?: boolean | number
+    id?: boolean | number
+    instructions?: boolean | number
+    runsOnceAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ChatStreamCatchupChunksGenqlSelection{
     chunks?: boolean | number
     error?: ChatStreamErrorGenqlSelection
@@ -8173,6 +8194,7 @@ export interface MutationGenqlSelection{
     deleteApplicationRegistration?: { __args: {id: Scalars['String']} }
     deleteApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: DeleteApplicationRegistrationBillingPriceInput} })
     deleteApprovedAccessDomain?: { __args: {input: DeleteApprovedAccessDomainInput} }
+    deleteChatFollowUp?: { __args: {id: Scalars['UUID'], threadId: Scalars['UUID']} }
     deleteCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteConnectedAccount?: (ConnectedAccountPublicDTOGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteCurrentWorkspace?: WorkspaceGenqlSelection
@@ -9020,6 +9042,7 @@ export interface QueryGenqlSelection{
     calendarChannels?: PublicCalendarChannelGenqlSelection
     callRecordingIdForCalendarEvent?: { __args: {calendarEventId: Scalars['UUID']} }
     callRecordingIdForCall?: { __args: {callId: Scalars['UUID']} }
+    chatFollowUps?: (ChatFollowUpGenqlSelection & { __args: {threadId: Scalars['UUID']} })
     chatMessages?: (AgentMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatStreamCatchupChunks?: (ChatStreamCatchupChunksGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatThread?: (AgentChatThreadGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -11819,6 +11842,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isChatConfiguration = (obj?: { __typename?: any } | null): obj is ChatConfiguration => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isChatConfiguration"')
       return ChatConfiguration_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ChatFollowUp_possibleTypes: string[] = ['ChatFollowUp']
+    export const isChatFollowUp = (obj?: { __typename?: any } | null): obj is ChatFollowUp => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isChatFollowUp"')
+      return ChatFollowUp_possibleTypes.includes(obj.__typename)
     }
     
 

@@ -11,6 +11,6 @@ export const AGENT_CREATE_ACCESS_POLICY: AccessPolicy = {
   },
   requiredPermissionFlags: [
     ItemPermissionFlag.AGENT_READ,
-    ItemPermissionFlag.AGENT_CREATE,
+    ItemPermissionFlag.AGENT_CREATE_PRIVATE,
   ],
 };

@@ -18,7 +18,8 @@ import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { agentResponseFormatSchema } from 'twenty-shared/workflow';
 import { z } from 'zod';
 
-import { ApplicationLookupService } from 'src/engine/core-modules/application/application-lookup/application-lookup.service';
+import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type ApplicationCallerOperation } from 'src/engine/core-modules/application/types/application-caller-operation.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
@@ -109,7 +110,7 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
     private readonly agentRunSuspensionService: AgentRunSuspensionService,
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
     private readonly agentRunCallerContextService: AgentRunCallerContextService,
-    private readonly applicationLookupService: ApplicationLookupService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationAccessService: ApplicationAccessService,
     @InjectWorkspaceScopedRepository(AgentEntity)
     private readonly agentRepository: WorkspaceScopedRepository<AgentEntity>,
@@ -184,10 +185,14 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
       );
     }
 
-    const application = await this.applicationLookupService.findById({
-      id: agent.applicationId,
-      workspaceId: workspace.id,
-    });
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspace.id, [
+        'flatApplicationMaps',
+      ]);
+    const application = findActiveFlatApplicationById(
+      flatApplicationMaps,
+      agent.applicationId,
+    );
 
     if (!application) {
       throw new NotFoundException(

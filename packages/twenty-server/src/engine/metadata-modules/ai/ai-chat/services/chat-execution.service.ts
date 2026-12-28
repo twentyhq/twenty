@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { convertToModelMessages, hasToolCall, type ToolSet } from 'ai';
+import omit from 'lodash.omit';
 import {
   InboxThreadConversationType,
   ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
@@ -21,7 +22,11 @@ import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/service
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AGENT_WAIT_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/agent-wait-prompt.constant';
+import { WAIT_FOR_DURATION_TOOL_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/wait-for-duration-tool-name.constant';
+import { CHAT_WAIT_PROMPT } from 'src/engine/metadata-modules/ai/ai-chat/constants/chat-wait-prompt.constant';
+import { CONVERSATION_SUBSCRIPTION_PROMPT } from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-prompt.constant';
+import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { ConversationSubscriptionToolService } from 'src/engine/metadata-modules/ai/ai-chat/services/conversation-subscription-tool.service';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import {
   type AgentStepLoopInput,
@@ -136,6 +141,7 @@ export class ChatExecutionService {
     private readonly agentTurnService: AgentTurnService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
+    private readonly conversationSubscriptionToolService: ConversationSubscriptionToolService,
   ) {}
 
   async streamChat({
@@ -215,6 +221,7 @@ export class ChatExecutionService {
       browsingContext,
       waitTools,
       toolContext,
+      authContext,
     });
 
     let lastUnderlyingStreamError: unknown;
@@ -356,6 +363,7 @@ export class ChatExecutionService {
     browsingContext,
     waitTools,
     toolContext,
+    authContext,
   }: Pick<ChatExecutionOptions, 'waitTools'> & {
     thread: Pick<InboxThreadWorkspaceEntity, 'id' | 'conversationType'>;
     workspace: Pick<
@@ -366,6 +374,7 @@ export class ChatExecutionService {
     messages: ExtendedUIMessage[];
     browsingContext: BrowsingContextType | null;
     toolContext: ToolContext;
+    authContext: UserWorkspaceAuthContext;
   }): Promise<ChatExecutionProfile> {
     const isAiChatInboxEnabled = await this.featureFlagService.isFeatureEnabled(
       FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -404,18 +413,32 @@ export class ChatExecutionService {
         workspaceId: workspace.id,
         userWorkspaceId,
       });
+    const isSettingUpWorkspace =
+      isWorkspaceSetupConversation &&
+      !hasSucceededWorkspaceSetupCompletion(messages);
+    const canSubscribe = isAiChatInboxEnabled && !isSettingUpWorkspace;
     const latestUserMessage = [...messages]
       .reverse()
       .find((message) => message.role === InboxMessageRole.USER);
     // a paused conversation shows as waiting in the inbox only
-    const offeredWaitTools = isAiChatInboxEnabled ? waitTools : {};
+    const offeredWaitTools = isAiChatInboxEnabled
+      ? omit(waitTools ?? {}, [WAIT_FOR_DURATION_TOOL_NAME])
+      : {};
     const assistantProfile: ChatExecutionProfile = {
       ...baseProfile,
       instructionSections: [
         ...baseProfile.instructionSections,
         ...(isEmptyObject(offeredWaitTools)
           ? []
-          : [{ title: 'Waiting', content: AGENT_WAIT_PROMPT }]),
+          : [{ title: 'Waiting', content: CHAT_WAIT_PROMPT }]),
+        ...(canSubscribe
+          ? [
+              {
+                title: 'Coming back later',
+                content: CONVERSATION_SUBSCRIPTION_PROMPT,
+              },
+            ]
+          : []),
       ],
       toolset: {
         registryAccess: {
@@ -433,8 +456,15 @@ export class ChatExecutionService {
         },
         pausingTools: { ...createHumanInputTools(), ...offeredWaitTools },
         canProposeToolCalls: true,
-        extraTools:
-          isAiChatInboxEnabled && isDefined(latestUserMessage)
+        extraTools: {
+          ...(canSubscribe
+            ? this.conversationSubscriptionToolService.createTools({
+                workspaceId: workspace.id,
+                threadId: thread.id,
+                authContext,
+              })
+            : {}),
+          ...(isAiChatInboxEnabled && isDefined(latestUserMessage)
             ? {
                 [REACT_TO_MESSAGE_TOOL_NAME]: createReactToMessageTool({
                   reactToLatestMemberMessage: (emoji) =>
@@ -446,7 +476,8 @@ export class ChatExecutionService {
                     }),
                 }),
               }
-            : {},
+            : {}),
+        },
       },
       browsingContext,
       loadSkillContext: async () => ({
@@ -460,10 +491,7 @@ export class ChatExecutionService {
       hasFileTools: true,
     };
 
-    if (
-      !isWorkspaceSetupConversation ||
-      hasSucceededWorkspaceSetupCompletion(messages)
-    ) {
+    if (!isSettingUpWorkspace) {
       return assistantProfile;
     }
 
