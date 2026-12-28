@@ -685,7 +685,12 @@ describe('evaluating an expression tree directly', () => {
   it.each(['jsonIncludes(payload, "pro")', 'not looseEquals(name, 5)'])(
     'should refuse the internal function of %s as a name it does not know, unless the compilation allows them',
     (expression) => {
-      const node = toTree(expression) ?? { type: 'LITERAL', value: false };
+      const node = toTree(expression);
+
+      if (!isDefined(node)) {
+        throw new Error(`"${expression}" does not parse`);
+      }
+
       const refusal = expect.objectContaining({
         isValid: false,
         errorCode: 'UNKNOWN_FIELD',

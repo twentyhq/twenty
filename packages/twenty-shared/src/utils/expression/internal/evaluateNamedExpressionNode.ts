@@ -211,15 +211,17 @@ export const evaluateNamedExpressionNode = ({
     case 'VARIABLE': {
       const [rootName = '', ...segments] = node.path.split('.');
 
-      return scope.variableRootNames.has(rootName)
-        ? readExpressionVariablePathOrThrow({
-            value: scope.variables[rootName],
-            segments,
-          })
-        : readRecordPathOrThrow({
-            path: node.path,
-            recordContext: scope.recordContext,
-          });
+      if (scope.variableRootNames.has(rootName)) {
+        return readExpressionVariablePathOrThrow({
+          value: scope.variables[rootName],
+          segments,
+        });
+      }
+
+      return readRecordPathOrThrow({
+        path: node.path,
+        recordContext: scope.recordContext,
+      });
     }
     case 'FIELD': {
       const [rootName = '', ...recordSegments] = (node.record ?? '').split('.');
