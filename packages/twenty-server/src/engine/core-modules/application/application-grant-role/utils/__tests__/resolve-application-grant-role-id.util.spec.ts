@@ -58,13 +58,14 @@ describe('resolveApplicationGrantRoleId', () => {
     ).toBe('custom-application-role-id');
   });
 
-  it('resolves an OAuth-only application to no role', () => {
+  it('resolves an OAuth-only application to its grant, although it requests nothing', () => {
     expect(
       resolve({
+        requestedRoleId: null,
         sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
         grantRoleId: 'grant-role-id',
       }),
-    ).toBeUndefined();
+    ).toBe('grant-role-id');
   });
 
   it('resolves an application without a requested role to no role, even with a leftover grant', () => {
