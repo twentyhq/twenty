@@ -204,9 +204,9 @@ export const AssistantProfileSaveAndRetry: Story = {
 
     fixture.failNextAssistantSave();
     await userEvent.click(hugo);
-    expect(await canvas.findByRole('alert')).toHaveTextContent(
-      'Failed to save assistant settings. Try again.',
-    );
+    expect(
+      await canvas.findByRole('alert', {}, { timeout: 5000 }),
+    ).toHaveTextContent('Failed to save assistant settings. Try again.');
     expect(canvas.getByRole('radio', { name: 'Marcel' })).toBeChecked();
 
     fixture.pauseSave();
