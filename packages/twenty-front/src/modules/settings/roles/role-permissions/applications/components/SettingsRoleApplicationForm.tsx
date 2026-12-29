@@ -92,6 +92,19 @@ export const SettingsRoleApplicationForm = ({
     application,
   });
 
+  const requestingApplicationName =
+    editableApplicationGrant?.constraints.applicationName;
+
+  const getAccessDescription = () => {
+    if (requiredAccess.canAccessApplication) {
+      return t`Requested by ${requestingApplicationName}`;
+    }
+
+    return isOAuthClient
+      ? t`Lets members connect it to their account. Turning it off cuts existing connections.`
+      : t`Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts.`;
+  };
+
   const updateAccess = (accessUpdate: Partial<ApplicationAccess>) =>
     setSettingsDraftRole((currentSettingsDraftRole) =>
       getRoleWithApplicationAccess({
@@ -118,11 +131,7 @@ export const SettingsRoleApplicationForm = ({
           <SettingsOptionCardContentSwitch
             Icon={IconApps}
             title={t`Can use ${applicationName}`}
-            description={
-              isOAuthClient
-                ? t`Lets members connect it to their account. Turning it off cuts existing connections.`
-                : t`Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts.`
-            }
+            description={getAccessDescription()}
             checked={access.canAccessApplication}
             disabled={!isEditable || requiredAccess.canAccessApplication}
             onChange={() =>
@@ -140,7 +149,11 @@ export const SettingsRoleApplicationForm = ({
             <SettingsOptionCardContentSwitch
               Icon={IconLock}
               title={t`All permissions`}
-              description={t`Including permissions ${applicationName} adds later`}
+              description={
+                requiredAccess.canAccessAllPermissionFlags
+                  ? t`Requested by ${requestingApplicationName}`
+                  : t`Including permissions ${applicationName} adds later`
+              }
               checked={access.canAccessAllPermissionFlags}
               disabled={
                 !isEditable ||
