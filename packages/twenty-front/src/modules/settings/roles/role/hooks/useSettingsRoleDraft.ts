@@ -13,13 +13,10 @@ import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 type UseSettingsRoleDraftArgs = Omit<
   Parameters<typeof useSaveDraftRoleToDB>[0],
   'draftRole'
-> & {
-  getRoleToSave?: (draftRole: RoleManifest) => RoleManifest;
-};
+>;
 
 export const useSettingsRoleDraft = ({
   roleId,
-  getRoleToSave,
   ...saveOptions
 }: UseSettingsRoleDraftArgs) => {
   const settingsDraftRole = useAtomFamilyStateValue(
@@ -42,11 +39,11 @@ export const useSettingsRoleDraft = ({
   const { saveDraftRoleToDB } = useSaveDraftRoleToDB({
     ...saveOptions,
     roleId,
-    draftRole: getRoleToSave?.(settingsDraftRole) ?? settingsDraftRole,
+    draftRole: settingsDraftRole,
   });
 
-  const saveDraftRole = async () => {
-    const savedRole = await saveDraftRoleToDB();
+  const saveDraftRole = async (roleToSave?: RoleManifest) => {
+    const savedRole = await saveDraftRoleToDB(roleToSave);
 
     setSettingsInitialDraftRole(savedRole.manifest);
     setSettingsDraftRole((currentDraftRole) =>

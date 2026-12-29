@@ -24,7 +24,6 @@ export const useApplicationAccess = ({
   const [isSaving, setIsSaving] = useState(false);
   const canEditApplicationAccess = useCanEditApplicationAccess();
 
-  const grantRoleManifest = useSettingsPersistedRoleManifest(grantRoleId ?? '');
   const requestedRoleManifest = useSettingsPersistedRoleManifest(
     requestedRoleId ?? '',
   );
@@ -39,14 +38,6 @@ export const useApplicationAccess = ({
     roleId: grantRoleId ?? '',
     isCreateMode: false,
     newRoleTargets: {},
-    getRoleToSave: (role) =>
-      getRoleWithRequiredCreateAccess({
-        role,
-        applicationGrantConstraints: {
-          requestedRole: requestedRoleManifest ?? {},
-          grantedRole: grantRoleManifest ?? {},
-        },
-      }),
   });
 
   // LOCAL apps' grant mirrors their request on every sync, so there is nothing to extend
@@ -66,7 +57,15 @@ export const useApplicationAccess = ({
     setIsSaving(true);
 
     try {
-      await saveDraftRole();
+      await saveDraftRole(
+        getRoleWithRequiredCreateAccess({
+          role: settingsDraftRole,
+          applicationGrantConstraints: {
+            requestedRole: requestedRoleManifest ?? {},
+            grantedRole: settingsPersistedRole?.manifest ?? {},
+          },
+        }),
+      );
       enqueueToast({ status: 'success', children: t`Access saved` });
     } catch (error) {
       enqueueToast(getToastOptionsFromError({ error }));
