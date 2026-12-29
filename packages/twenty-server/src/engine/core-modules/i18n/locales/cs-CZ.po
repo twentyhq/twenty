@@ -21237,7 +21237,7 @@ msgstr "Vaše role nemůže odstranit některé z těchto záznamů, takže je n
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Vaše role neposkytuje přístup k {applicationName}. Požádejte správce, aby jej povolil."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

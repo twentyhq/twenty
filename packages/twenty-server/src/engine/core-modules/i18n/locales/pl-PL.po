@@ -21237,7 +21237,7 @@ msgstr "Twoja rola nie może usunąć niektórych z tych rekordów, więc nie mo
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Twoja rola nie zapewnia dostępu do {applicationName}. Poproś administratora o jego przyznanie."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

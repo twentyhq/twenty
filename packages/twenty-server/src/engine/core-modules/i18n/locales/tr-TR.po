@@ -21237,7 +21237,7 @@ msgstr "Rolünüz bu kayıtların bazılarını silemez, bu nedenle birleştiril
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Rolünüz {applicationName} uygulamasına erişim sağlamıyor. Bir yöneticiden buna izin vermesini isteyin."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

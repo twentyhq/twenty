@@ -21237,7 +21237,7 @@ msgstr "Rolul tău nu poate șterge unele dintre aceste înregistrări, deci ace
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Rolul dvs. nu vă oferă acces la {applicationName}. Cereți unui administrator să permită accesul."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

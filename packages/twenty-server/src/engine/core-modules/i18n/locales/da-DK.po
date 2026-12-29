@@ -21237,7 +21237,7 @@ msgstr "Din rolle kan ikke slette nogle af disse poster, så de kan ikke flettes
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Din rolle giver ikke adgang til {applicationName}. Bed en administrator om at tillade det."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

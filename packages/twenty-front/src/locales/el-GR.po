@@ -720,7 +720,7 @@ msgstr "Το {applicationName} δεν μπορεί πλέον να αποκτή�
 #. js-lingui-id: Xy5tH4
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "{applicationName} connects to this workspace on behalf of members"
-msgstr ""
+msgstr "Το {applicationName} συνδέεται με αυτόν τον χώρο εργασίας εκ μέρους των μελών"
 
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
@@ -4913,7 +4913,7 @@ msgstr "Εφαρμογές"
 #. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace or connected by its members"
-msgstr ""
+msgstr "Εφαρμογές που έχουν εγκατασταθεί σε αυτόν τον χώρο εργασίας ή έχουν συνδεθεί από τα μέλη του"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -19147,7 +19147,7 @@ msgstr "Ας το ρυθμίσουμε με βάση τον τρόπο που ε
 #. js-lingui-id: u9M96g
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Lets members connect it to their account. Turning it off cuts existing connections."
-msgstr ""
+msgstr "Επιτρέπει στα μέλη να τη συνδέσουν με τον λογαριασμό τους. Η απενεργοποίησή της διακόπτει τις υπάρχουσες συνδέσεις."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

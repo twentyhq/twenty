@@ -21237,7 +21237,7 @@ msgstr "A szerepköröd nem törölhet néhányat ezek közül a rekordok közü
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "A szerepköre nem biztosít hozzáférést ehhez: {applicationName}. Kérjen engedélyt egy rendszergazdától."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

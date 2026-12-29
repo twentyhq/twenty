@@ -21237,7 +21237,7 @@ msgstr "현재 역할로는 이러한 레코드 중 일부를 삭제할 수 없�
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "현재 역할로는 {applicationName}에 접근할 수 없습니다. 관리자에게 허용을 요청하세요."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

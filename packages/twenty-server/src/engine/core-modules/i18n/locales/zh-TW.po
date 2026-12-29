@@ -21237,7 +21237,7 @@ msgstr "您的角色無法刪除其中一些記錄，因此無法合併。"
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "您的角色無法存取 {applicationName}。請要求管理員允許存取。"
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

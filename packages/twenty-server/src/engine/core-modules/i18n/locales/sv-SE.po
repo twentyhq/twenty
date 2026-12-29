@@ -21243,7 +21243,7 @@ msgstr "Din roll kan inte ta bort vissa av dessa poster, så de kan inte sammanf
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Din roll ger inte åtkomst till {applicationName}. Be en administratör att tillåta det."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
