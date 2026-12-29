@@ -6,7 +6,7 @@ import { RecordGroupContext } from '@/object-record/record-group/states/context/
 import { emptyRecordGroupByIdComponentFamilyState } from '@/object-record/record-group/states/emptyRecordGroupByIdComponentFamilyState';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
-import { useSelectNewlyLoadedRecordsWhenAllSelected } from '@/object-record/record-selection/hooks/useSelectNewlyLoadedRecordsWhenAllSelected';
+import { useSelectLoadedRecordsWhenAllSelected } from '@/object-record/record-selection/hooks/useSelectLoadedRecordsWhenAllSelected';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
@@ -40,8 +40,8 @@ export const RecordListRecordsEffect = ({
     recordGroupFamilyKey,
   );
 
-  const { selectNewlyLoadedRecordsWhenAllSelected } =
-    useSelectNewlyLoadedRecordsWhenAllSelected();
+  const { selectLoadedRecordsWhenAllSelected } =
+    useSelectLoadedRecordsWhenAllSelected();
 
   useEffect(() => {
     upsertRecordsInStore({ partialRecords: records });
@@ -58,17 +58,19 @@ export const RecordListRecordsEffect = ({
     store.set(recordIndexRecordIdsByGroup, loadedRecordIds);
     setEmptyRecordGroupById(records.length === 0);
 
-    selectNewlyLoadedRecordsWhenAllSelected({
+    selectLoadedRecordsWhenAllSelected({
       previouslyLoadedRecordIds,
       loadedRecordIds,
+      recordGroupId,
     });
   }, [
     error,
     loading,
     recordGroupFamilyKey,
+    recordGroupId,
     recordIndexRecordIdsByGroupFamilyState,
     records,
-    selectNewlyLoadedRecordsWhenAllSelected,
+    selectLoadedRecordsWhenAllSelected,
     setEmptyRecordGroupById,
     store,
     upsertRecordsInStore,

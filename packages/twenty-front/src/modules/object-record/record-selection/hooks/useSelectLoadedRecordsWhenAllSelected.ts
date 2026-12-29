@@ -1,15 +1,17 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
-import { recordIndexSelectableRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexSelectableRecordIdsComponentSelector';
+import { activeRecordGroupTabIdComponentSelector } from '@/object-record/record-group/states/selectors/activeRecordGroupTabIdComponentSelector';
+import { isRecordGroupTabsDisplayedComponentSelector } from '@/object-record/record-group/states/selectors/isRecordGroupTabsDisplayedComponentSelector';
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
-import { getNewlyLoadedSelectableRecordIds } from '@/object-record/record-selection/utils/getNewlyLoadedSelectableRecordIds';
+import { getRecordIdsToSelectAfterLoad } from '@/object-record/record-selection/utils/getRecordIdsToSelectAfterLoad';
 import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
 import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 
-export const useSelectNewlyLoadedRecordsWhenAllSelected = () => {
+export const useSelectLoadedRecordsWhenAllSelected = () => {
   const hasUserSelectedAllRecords = useAtomComponentStateCallbackState(
     hasUserSelectedAllRecordsComponentState,
   );
@@ -18,41 +20,53 @@ export const useSelectNewlyLoadedRecordsWhenAllSelected = () => {
     isRecordSelectedComponentFamilyState,
   );
 
-  const selectableRecordIds = useAtomComponentSelectorCallbackState(
-    recordIndexSelectableRecordIdsComponentSelector,
+  const isRecordGroupTabsDisplayed = useAtomComponentSelectorCallbackState(
+    isRecordGroupTabsDisplayedComponentSelector,
+  );
+
+  const activeRecordGroupTabId = useAtomComponentSelectorCallbackState(
+    activeRecordGroupTabIdComponentSelector,
   );
 
   const store = useStore();
 
-  const selectNewlyLoadedRecordsWhenAllSelected = useCallback(
+  const selectLoadedRecordsWhenAllSelected = useCallback(
     ({
       previouslyLoadedRecordIds,
       loadedRecordIds,
+      recordGroupId,
     }: {
       previouslyLoadedRecordIds: string[];
       loadedRecordIds: string[];
+      recordGroupId?: string;
     }) => {
-      if (!store.get(hasUserSelectedAllRecords)) {
+      const isRecordGroupHiddenByTabs =
+        store.get(isRecordGroupTabsDisplayed) &&
+        isDefined(recordGroupId) &&
+        recordGroupId !== store.get(activeRecordGroupTabId);
+
+      if (!store.get(hasUserSelectedAllRecords) || isRecordGroupHiddenByTabs) {
         return;
       }
 
-      const newlyLoadedSelectableRecordIds = getNewlyLoadedSelectableRecordIds({
+      const recordIdsToSelect = getRecordIdsToSelectAfterLoad({
         previouslyLoadedRecordIds,
         loadedRecordIds,
-        selectableRecordIds: store.get(selectableRecordIds),
+        isRecordGroup: isDefined(recordGroupId),
       });
 
-      for (const recordId of newlyLoadedSelectableRecordIds) {
+      for (const recordId of recordIdsToSelect) {
         store.set(isRecordSelectedFamilyState(recordId), true);
       }
     },
     [
+      activeRecordGroupTabId,
       hasUserSelectedAllRecords,
+      isRecordGroupTabsDisplayed,
       isRecordSelectedFamilyState,
-      selectableRecordIds,
       store,
     ],
   );
 
-  return { selectNewlyLoadedRecordsWhenAllSelected };
+  return { selectLoadedRecordsWhenAllSelected };
 };
