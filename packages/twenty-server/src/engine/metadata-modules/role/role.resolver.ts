@@ -212,42 +212,22 @@ export class RoleResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
-    const actingRoleIds = await this.getActingRoleIds({
-      workspaceId: workspace.id,
-      actingUserWorkspaceId,
+    await this.applicationGrantRoleEditService.assertCanEditRole({
+      workspace,
+      authContext,
+      roleUniversalIdentifier: await this.findRoleUniversalIdentifierOrThrow({
+        workspaceId: workspace.id,
+        roleId: updateRoleInput.id,
+      }),
     });
 
-    const updateRole = () =>
-      this.roleService.updateRole({
-        input: updateRoleInput,
-        workspaceId: workspace.id,
-        actingRoleIds,
-      });
-
-    const grantedApplicationUniversalIdentifier =
-      await this.applicationGrantRoleEditService.findGrantedApplicationUniversalIdentifier(
-        {
-          workspace,
-          roleUniversalIdentifier:
-            await this.findRoleUniversalIdentifierOrThrow({
-              workspaceId: workspace.id,
-              roleId: updateRoleInput.id,
-            }),
-        },
-      );
-
-    if (!isDefined(grantedApplicationUniversalIdentifier)) {
-      return updateRole();
-    }
-
-    await this.applicationGrantRoleEditService.assertCanEditApplicationGrant(
-      authContext,
-    );
-
-    return this.applicationGrantRoleEditService.withApplicationLock({
+    return this.roleService.updateRole({
+      input: updateRoleInput,
       workspaceId: workspace.id,
-      applicationUniversalIdentifier: grantedApplicationUniversalIdentifier,
-      edit: updateRole,
+      actingRoleIds: await this.getActingRoleIds({
+        workspaceId: workspace.id,
+        actingUserWorkspaceId,
+      }),
     });
   }
 
@@ -260,38 +240,19 @@ export class RoleResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
-    const actingRoleIds = await this.getActingRoleIds({
-      workspaceId: workspace.id,
-      actingUserWorkspaceId,
+    await this.applicationGrantRoleEditService.assertCanEditRole({
+      workspace,
+      authContext,
+      roleUniversalIdentifier: role.universalIdentifier,
     });
 
-    const saveRole = () =>
-      this.roleService.saveRole({
-        roleManifest: role,
-        workspaceId: workspace.id,
-        actingRoleIds,
-      });
-
-    const grantedApplicationUniversalIdentifier =
-      await this.applicationGrantRoleEditService.findGrantedApplicationUniversalIdentifier(
-        {
-          workspace,
-          roleUniversalIdentifier: role.universalIdentifier,
-        },
-      );
-
-    if (!isDefined(grantedApplicationUniversalIdentifier)) {
-      return saveRole();
-    }
-
-    await this.applicationGrantRoleEditService.assertCanEditApplicationGrant(
-      authContext,
-    );
-
-    return this.applicationGrantRoleEditService.withApplicationLock({
+    return this.roleService.saveRole({
+      roleManifest: role,
       workspaceId: workspace.id,
-      applicationUniversalIdentifier: grantedApplicationUniversalIdentifier,
-      edit: saveRole,
+      actingRoleIds: await this.getActingRoleIds({
+        workspaceId: workspace.id,
+        actingUserWorkspaceId,
+      }),
     });
   }
 
@@ -371,43 +332,24 @@ export class RoleResolver {
     upsertObjectPermissionsInput: UpsertObjectPermissionsInput,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ObjectPermissionDTO[]> {
-    const upsertObjectPermissions = async () => {
-      const flatObjectPermissions =
-        await this.objectPermissionService.upsertObjectPermissions({
-          workspaceId: workspace.id,
-          input: upsertObjectPermissionsInput,
-        });
-
-      return flatObjectPermissions.map(
-        fromFlatObjectPermissionToObjectPermissionDto,
-      );
-    };
-
-    const grantedApplicationUniversalIdentifier =
-      await this.applicationGrantRoleEditService.findGrantedApplicationUniversalIdentifier(
-        {
-          workspace,
-          roleUniversalIdentifier:
-            await this.findRoleUniversalIdentifierOrThrow({
-              workspaceId: workspace.id,
-              roleId: upsertObjectPermissionsInput.roleId,
-            }),
-        },
-      );
-
-    if (!isDefined(grantedApplicationUniversalIdentifier)) {
-      return upsertObjectPermissions();
-    }
-
-    await this.applicationGrantRoleEditService.assertCanEditApplicationGrant(
+    await this.applicationGrantRoleEditService.assertCanEditRole({
+      workspace,
       authContext,
-    );
-
-    return this.applicationGrantRoleEditService.withApplicationLock({
-      workspaceId: workspace.id,
-      applicationUniversalIdentifier: grantedApplicationUniversalIdentifier,
-      edit: upsertObjectPermissions,
+      roleUniversalIdentifier: await this.findRoleUniversalIdentifierOrThrow({
+        workspaceId: workspace.id,
+        roleId: upsertObjectPermissionsInput.roleId,
+      }),
     });
+
+    const flatObjectPermissions =
+      await this.objectPermissionService.upsertObjectPermissions({
+        workspaceId: workspace.id,
+        input: upsertObjectPermissionsInput,
+      });
+
+    return flatObjectPermissions.map(
+      fromFlatObjectPermissionToObjectPermissionDto,
+    );
   }
 
   @Mutation(() => [RolePermissionFlagDTO])
