@@ -42307,24 +42307,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:^8.0.2":
-  version: 8.1.4
-  resolution: "tar@npm:8.1.4"
-  checksum: 10c0/742611a44fe46338d9f13e82b260db0171fc262ffbac794b62ae3d0d61ece925687e7c93a7bafbb2680f28d3537d5ca2ca8981879e61161568496942bde948f7
-  languageName: node
-  linkType: hard
-
-"tar@npm:^8.0.5":
-  version: 8.0.5
-  resolution: "tar@npm:8.0.5"
-  checksum: 10c0/7cd9daf67c4e0892122205185dc76bed338f0c7fde888d87fbb4be3a77dc7ef063eefbf7600da92d12373f0da5d570296ededf201573e09721d83cb225067fc3
-  languageName: node
-  linkType: hard
-
-"tar@npm:^8.1.4":
-  version: 8.1.8
-  resolution: "tar@npm:8.1.8"
-  checksum: 10c0/e32426b6256d49d1247b6c0c9b641252d475281a4cbde9e9addba5049c18336747b7bbf2a30a17672f7247557584f8ba2599b14463aa9eaaab402930a1a038d5
+"tar@npm:^8.0.2, tar@npm:^8.0.5, tar@npm:^8.1.4":
+  version: 8.2.1
+  resolution: "tar@npm:8.2.1"
+  checksum: 10c0/05d4f131464f5c969c9112a1a659b229196fe0db67ca718eba94b240270654edc1b634ad2d4ba3c2cb82b18edee924f2db1e51675f411fe9549deee98f7b601a
   languageName: node
   linkType: hard
 
