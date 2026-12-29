@@ -1,3 +1,4 @@
+import { isNonEmptyArray } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -61,26 +62,57 @@ export class AircallNamesakeMatchingService {
       );
     }
 
-    // A failed update may still have been saved, so the call goes to this person instead of a new one
+    const canLinkNamesake = await this.addNumberOrWarn({
+      personId: namesake.id,
+      phoneHandle,
+    });
+
+    if (canLinkNamesake) {
+      return namesake;
+    }
+
+    const person =
+      await this.personMatchingService.findPersonByPhoneOrThrow(externalNumber);
+
+    // The namesake may have just got another number, and a retry then no longer finds them by name
+    if (!isDefined(person)) {
+      throw new AircallCallSyncError({
+        message: `Person ${namesake.id} changed while the caller's number was being added`,
+      });
+    }
+
+    return person;
+  }
+
+  private async addNumberOrWarn({
+    personId,
+    phoneHandle,
+  }: {
+    personId: string;
+    phoneHandle: string;
+  }): Promise<boolean> {
     try {
-      await this.coreApiClient.mutation({
+      const { updatePeople } = await this.coreApiClient.mutation({
         updatePeople: {
           __args: {
             filter: {
-              and: [{ id: { eq: namesake.id } }, PERSON_WITHOUT_PHONE_FILTER],
+              and: [{ id: { eq: personId } }, PERSON_WITHOUT_PHONE_FILTER],
             },
             data: { phones: { primaryPhoneNumber: phoneHandle } },
           },
           id: true,
         },
       });
+
+      return isNonEmptyArray(updatePeople);
     } catch (error) {
       console.warn(
-        `[aircall] Could not add the caller's number to person ${namesake.id}: ${toErrorMessage(error)}`,
+        `[aircall] Could not add the caller's number to person ${personId}: ${toErrorMessage(error)}`,
       );
-    }
 
-    return namesake;
+      // The number may still have been saved, so creating someone else could make a duplicate
+      return true;
+    }
   }
 
   private async findOnlyNamesakeWithoutPhoneOrThrow({

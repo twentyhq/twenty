@@ -416,6 +416,28 @@ describe('aircallWebhookHandler', () => {
       ]);
     });
 
+    it('should link each call to its own number when two callers with the same name call at once', async () => {
+      const otherBody = {
+        ...BODY,
+        data: { ...BODY.data, id: 813, raw_digits: '+1 800-123-9999' },
+      };
+
+      fakeCoreApi.people.push(structuredClone(NAMESAKE));
+      await Promise.allSettled([
+        deliver({ body: BODY }),
+        deliver({ body: otherBody }),
+      ]);
+      await deliver({ body: BODY });
+      await deliver({ body: otherBody });
+
+      expect(
+        fakeCoreApi.people.map(({ phones }) => phones?.primaryPhoneNumber),
+      ).toEqual(['18001234567', '18001239999']);
+      expect([...fakeCoreApi.callTargets.values()]).toMatchObject(
+        fakeCoreApi.people.map(({ id }) => ({ targetPersonId: id })),
+      );
+    });
+
     it('should not create anyone when a second event starts while the first one adds the number', async () => {
       for (let delay = 0; delay < 40; delay++) {
         fakeCoreApi.reset();
