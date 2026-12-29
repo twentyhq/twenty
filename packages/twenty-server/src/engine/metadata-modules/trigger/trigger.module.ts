@@ -3,8 +3,8 @@ import { Module } from '@nestjs/common';
 import { ApplicationLookupModule } from 'src/engine/core-modules/application/application-lookup/application-lookup.module';
 import { ApplicationRegistrationLookupModule } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
-import { ConnectedAccountMetadataModule } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
+import { ConversationTriggerModule } from 'src/engine/metadata-modules/trigger/conversation-trigger.module';
 import { TriggerTargetAccessService } from 'src/engine/metadata-modules/trigger/services/trigger-target-access.service';
 import { TriggerService } from 'src/engine/metadata-modules/trigger/services/trigger.service';
 import { TriggerResolver } from 'src/engine/metadata-modules/trigger/trigger.resolver';
@@ -19,7 +19,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     ApplicationLookupModule,
     ApplicationModule,
     ApplicationRegistrationLookupModule,
-    ConnectedAccountMetadataModule,
+    ConversationTriggerModule,
     ItemAccessModule,
     MetadataVisibilityModule,
     PermissionsModule,

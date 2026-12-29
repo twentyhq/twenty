@@ -1,17 +1,16 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import {
-  type TriggerAppEventSettings,
   type TriggerDatabaseEventSettings,
   type TriggerSettings,
 } from 'twenty-shared/application';
-import { EXPRESSION_EVENT_VARIABLE_NAME } from 'twenty-shared/constants';
-import { type StoredExpressionTree } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { type z } from 'zod';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { TRIGGER_SETTINGS_INPUT_SCHEMA_BY_TYPE } from 'src/engine/metadata-modules/trigger/schemas/trigger-settings-input.schema';
 import { type AuthorableTriggerType } from 'src/engine/metadata-modules/trigger/types/authorable-trigger-type.type';
+import { type FollowableAppEvent } from 'src/engine/metadata-modules/trigger/types/followable-app-event.type';
+import { computeAppEventSettingsOrThrow } from 'src/engine/metadata-modules/trigger/utils/compute-app-event-settings-or-throw.util';
+import { computeTriggerConditionTreeOrThrow } from 'src/engine/metadata-modules/trigger/utils/compute-trigger-condition-tree-or-throw.util';
 import { printTriggerCondition } from 'src/engine/metadata-modules/trigger/utils/print-trigger-condition.util';
 import { throwInvalidTriggerInput } from 'src/engine/metadata-modules/trigger/utils/throw-invalid-trigger-input.util';
 import { buildValidationRuleFieldDescriptors } from 'src/engine/metadata-modules/validation-rule/utils/build-validation-rule-field-descriptors.util';
@@ -42,38 +41,6 @@ const parseSettingsOrThrow = <TSchema extends z.ZodType>(
   return parsing.data;
 };
 
-const computeConditionTreeOrThrow = ({
-  condition,
-  storedSettings,
-  compile,
-  ...maps
-}: ConditionMaps & {
-  condition: string | null | undefined;
-  storedSettings: TriggerSettings | undefined;
-  compile: (expression: string) => ReturnType<typeof compileValidationRuleTree>;
-}): StoredExpressionTree | undefined => {
-  if (!isNonEmptyString(condition)) {
-    return undefined;
-  }
-
-  // A stored condition whose field was later deleted must not block unrelated edits
-  if (
-    isDefined(storedSettings) &&
-    'conditionTree' in storedSettings &&
-    printTriggerCondition({ settings: storedSettings, ...maps }) === condition
-  ) {
-    return storedSettings.conditionTree;
-  }
-
-  const compilation = compile(condition);
-
-  return compilation.isValid
-    ? compilation.tree
-    : throwInvalidTriggerInput(
-        `Condition "${condition}" is invalid: ${compilation.errorMessage}`,
-      );
-};
-
 const computeDatabaseEventSettingsOrThrow = ({
   settings: {
     objectMetadataId,
@@ -90,14 +57,18 @@ const computeDatabaseEventSettingsOrThrow = ({
   >;
   storedSettings: TriggerSettings | undefined;
 }): TriggerDatabaseEventSettings => {
-  const conditionTree = computeConditionTreeOrThrow({
+  const comparableStoredSettings =
+    isDefined(storedSettings) &&
+    'objectMetadataId' in storedSettings &&
+    storedSettings.objectMetadataId === objectMetadataId
+      ? storedSettings
+      : undefined;
+  const conditionTree = computeTriggerConditionTreeOrThrow({
     condition,
-    storedSettings:
-      isDefined(storedSettings) &&
-      'objectMetadataId' in storedSettings &&
-      storedSettings.objectMetadataId === objectMetadataId
-        ? storedSettings
-        : undefined,
+    storedCondition: isDefined(comparableStoredSettings)
+      ? printTriggerCondition({ settings: comparableStoredSettings, ...maps })
+      : undefined,
+    storedConditionTree: comparableStoredSettings?.conditionTree,
     compile: (expression) =>
       isDefined(objectMetadataId)
         ? compileValidationRuleTree({
@@ -112,7 +83,6 @@ const computeDatabaseEventSettingsOrThrow = ({
             isValid: false,
             errorMessage: 'a condition needs a trigger on one known object',
           },
-    ...maps,
   });
 
   return {
@@ -125,44 +95,17 @@ const computeDatabaseEventSettingsOrThrow = ({
   };
 };
 
-const computeAppEventSettingsOrThrow = ({
-  settings: { eventUniversalIdentifier, connectedAccountId, condition },
-  storedSettings,
-  ...maps
-}: ConditionMaps & {
-  settings: z.infer<
-    (typeof TRIGGER_SETTINGS_INPUT_SCHEMA_BY_TYPE)['APP_EVENT']
-  >;
-  storedSettings: TriggerSettings | undefined;
-}): TriggerAppEventSettings => {
-  const conditionTree = computeConditionTreeOrThrow({
-    condition,
-    storedSettings,
-    compile: (expression) =>
-      compileValidationRuleTree({
-        expression,
-        fields: [],
-        variableRootNames: [EXPRESSION_EVENT_VARIABLE_NAME],
-      }),
-    ...maps,
-  });
-
-  return {
-    eventUniversalIdentifier,
-    ...(isDefined(connectedAccountId) && { connectedAccountId }),
-    ...(isDefined(conditionTree) && { conditionTree }),
-  };
-};
-
 export const computeTriggerSettingsOrThrow = ({
   type,
   settings,
   storedSettings,
+  followableAppEvents,
   ...maps
 }: ConditionMaps & {
   type: AuthorableTriggerType;
   settings: unknown;
   storedSettings?: TriggerSettings;
+  followableAppEvents: FollowableAppEvent[];
 }): TriggerSettings => {
   switch (type) {
     case 'CRON': {
@@ -184,12 +127,18 @@ export const computeTriggerSettingsOrThrow = ({
       });
     case 'APP_EVENT':
       return computeAppEventSettingsOrThrow({
-        settings: parseSettingsOrThrow(
+        appEvent: parseSettingsOrThrow(
           TRIGGER_SETTINGS_INPUT_SCHEMA_BY_TYPE.APP_EVENT,
           settings,
         ),
-        storedSettings,
-        ...maps,
+        storedSettings:
+          isDefined(storedSettings) &&
+          'eventUniversalIdentifier' in storedSettings
+            ? storedSettings
+            : undefined,
+        followableAppEvents,
+        // A function or an agent receives the events of its own application, whichever the account
+        isConnectedAccountRequired: false,
       });
     case 'ROUTE': {
       const { forwardedRequestHeaders, ...routeSettings } =

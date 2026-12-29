@@ -1675,6 +1675,8 @@ export type ChatConfiguration = {
 
 export type ChatFollowUp = {
   __typename?: 'ChatFollowUp';
+  appEventApplicationName?: Maybe<Scalars['String']['output']>;
+  appEventLabel?: Maybe<Scalars['String']['output']>;
   cronPattern?: Maybe<Scalars['String']['output']>;
   expiresAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['UUID']['output'];

@@ -213,9 +213,9 @@ const validateTriggerSettings = ({
       universalSettings: flatTrigger.universalSettings,
       triggerApplicationUniversalIdentifier:
         flatTrigger.applicationUniversalIdentifier,
-      canListenToOtherApplications: isDefined(
-        flatTrigger.workflowUniversalIdentifier,
-      ),
+      canListenToOtherApplications:
+        isDefined(flatTrigger.workflowUniversalIdentifier) ||
+        isDefined(flatTrigger.inboxThreadId),
       flatEventMetadataMaps,
     });
   }

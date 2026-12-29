@@ -1350,6 +1350,8 @@ export interface ChatConfiguration {
 }
 
 export interface ChatFollowUp {
+    appEventApplicationName?: Scalars['String']
+    appEventLabel?: Scalars['String']
     cronPattern?: Scalars['String']
     expiresAt?: Scalars['DateTime']
     id: Scalars['UUID']
@@ -6510,6 +6512,8 @@ export interface ChatConfigurationGenqlSelection{
 }
 
 export interface ChatFollowUpGenqlSelection{
+    appEventApplicationName?: boolean | number
+    appEventLabel?: boolean | number
     cronPattern?: boolean | number
     expiresAt?: boolean | number
     id?: boolean | number

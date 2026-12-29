@@ -1,11 +1,17 @@
 import { Injectable } from '@nestjs/common';
 
+import { type UniversalTriggerSettings } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { v4, v7 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
+import {
+  type UserWorkspaceAuthContext,
+  type WorkspaceAuthContext,
+} from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { FollowableAppEventService } from 'src/engine/metadata-modules/trigger/services/followable-app-event.service';
+import { computeAppEventSettingsOrThrow } from 'src/engine/metadata-modules/trigger/utils/compute-app-event-settings-or-throw.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 import { isFlatTriggerExpired } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-expired.util';
 import { type ConversationTriggerSchedule } from 'src/engine/metadata-modules/trigger/types/conversation-trigger-schedule.type';
@@ -20,6 +26,7 @@ export class ConversationTriggerService {
   constructor(
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly followableAppEventService: FollowableAppEventService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
 
@@ -60,7 +67,7 @@ export class ConversationTriggerService {
     schedule: ConversationTriggerSchedule;
     instructions: string;
     applicationId: string | null;
-    authContext: WorkspaceAuthContext;
+    authContext: UserWorkspaceAuthContext;
   }): Promise<FlatTrigger> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -72,14 +79,12 @@ export class ConversationTriggerService {
         'flatObjectMetadataMaps',
         'flatFieldMetadataMaps',
       ]);
-    const universalSettings =
-      schedule.type === 'DATABASE_EVENT'
-        ? computeUniversalRecordEventSettingsOrThrow({
-            recordEvent: schedule.settings,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-          })
-        : schedule.settings;
+    const universalSettings = await this.computeUniversalSettingsOrThrow({
+      schedule,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      authContext,
+    });
     const createdAt = new Date().toISOString();
     const flatTrigger: FlatTrigger = {
       id: v7(),
@@ -106,8 +111,7 @@ export class ConversationTriggerService {
       targetSettings: { instructions, applicationId },
       expiresAt: schedule.expiresAt?.toISOString() ?? null,
       isPrivate: true,
-      createdByUserWorkspaceId:
-        getUserWorkspaceIdFromAuthContext(authContext) ?? null,
+      createdByUserWorkspaceId: authContext.userWorkspaceId,
       createdAt,
       updatedAt: createdAt,
     };
@@ -186,6 +190,39 @@ export class ConversationTriggerService {
       applicationUniversalIdentifier:
         workspaceCustomFlatApplication.universalIdentifier,
     });
+  }
+
+  private async computeUniversalSettingsOrThrow({
+    schedule,
+    authContext,
+    ...flatMaps
+  }: {
+    schedule: ConversationTriggerSchedule;
+    authContext: UserWorkspaceAuthContext;
+  } & Pick<
+    AllFlatEntityMaps,
+    'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
+  >): Promise<UniversalTriggerSettings> {
+    switch (schedule.type) {
+      case 'DATABASE_EVENT':
+        return computeUniversalRecordEventSettingsOrThrow({
+          recordEvent: schedule.settings,
+          ...flatMaps,
+        });
+      case 'APP_EVENT':
+        return computeAppEventSettingsOrThrow({
+          appEvent: schedule.settings,
+          followableAppEvents:
+            await this.followableAppEventService.findFollowableAppEvents({
+              workspaceId: authContext.workspace.id,
+              authContext,
+              callingApplication: authContext.application,
+            }),
+          isConnectedAccountRequired: true,
+        });
+      default:
+        return schedule.settings;
+    }
   }
 
   private async runTriggerOperationOrThrow({

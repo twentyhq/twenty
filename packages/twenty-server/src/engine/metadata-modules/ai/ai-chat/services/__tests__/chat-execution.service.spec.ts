@@ -28,6 +28,7 @@ import {
 } from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-tool-names.constant';
 import { ConversationSubscriptionToolService } from 'src/engine/metadata-modules/ai/ai-chat/services/conversation-subscription-tool.service';
 import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
+import { FollowableAppEventService } from 'src/engine/metadata-modules/trigger/services/followable-app-event.service';
 import { WAIT_FOR_DURATION_TOOL_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/wait-for-duration-tool-name.constant';
 import { WAIT_FOR_EVENT_TOOL_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/wait-for-event-tool-name.constant';
 import { createAgentWaitTools } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/create-agent-wait-tools.util';
@@ -108,6 +109,7 @@ const streamChatAndCaptureTurn = async ({
       ChatExecutionService,
       ConversationSubscriptionToolService,
       { provide: ConversationTriggerService, useValue: {} },
+      { provide: FollowableAppEventService, useValue: {} },
       {
         provide: SkillService,
         useValue: {

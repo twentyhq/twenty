@@ -1556,6 +1556,8 @@ type ChatConfiguration {
 }
 
 type ChatFollowUp {
+  appEventApplicationName: String
+  appEventLabel: String
   cronPattern: String
   expiresAt: DateTime
   id: UUID!

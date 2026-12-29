@@ -1,26 +1,28 @@
 import { Injectable } from '@nestjs/common';
 
-import { type TriggerTargetSettings } from 'twenty-shared/application';
+import {
+  type TriggerTargetSettings,
+  type TriggerType,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { v4, v7 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
-import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 import { fromFlatTriggerToTriggerDto } from 'src/engine/metadata-modules/flat-trigger/utils/from-flat-trigger-to-trigger-dto.util';
 import { fromTriggerSettingsToUniversalTriggerSettings } from 'src/engine/metadata-modules/flat-trigger/utils/from-trigger-settings-to-universal-trigger-settings.util';
-import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 import { type CreateTriggerInput } from 'src/engine/metadata-modules/trigger/dtos/create-trigger.input';
 import { type TriggerDTO } from 'src/engine/metadata-modules/trigger/dtos/trigger.dto';
 import { type UpdateTriggerInput } from 'src/engine/metadata-modules/trigger/dtos/update-trigger.input';
+import { FollowableAppEventService } from 'src/engine/metadata-modules/trigger/services/followable-app-event.service';
 import { TriggerTargetAccessService } from 'src/engine/metadata-modules/trigger/services/trigger-target-access.service';
 import {
   TriggerException,
   TriggerExceptionCode,
 } from 'src/engine/metadata-modules/trigger/trigger.exception';
+import { type FollowableAppEvent } from 'src/engine/metadata-modules/trigger/types/followable-app-event.type';
 import { type TriggerCaller } from 'src/engine/metadata-modules/trigger/types/trigger-caller.type';
 import { type TriggerTargetIds } from 'src/engine/metadata-modules/trigger/types/trigger-target-ids.type';
 import { type TriggerTarget } from 'src/engine/metadata-modules/trigger/types/trigger-target.type';
@@ -36,7 +38,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 export class TriggerService {
   constructor(
     private readonly applicationService: ApplicationService,
-    private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
+    private readonly followableAppEventService: FollowableAppEventService,
     private readonly triggerTargetAccessService: TriggerTargetAccessService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
@@ -100,6 +102,10 @@ export class TriggerService {
     const settings = computeTriggerSettingsOrThrow({
       type: input.type,
       settings: input.settings,
+      followableAppEvents: await this.findFollowableAppEvents({
+        type: input.type,
+        caller,
+      }),
       ...maps,
     });
     const createdAt = new Date().toISOString();
@@ -142,7 +148,6 @@ export class TriggerService {
       updatedAt: createdAt,
     };
 
-    await this.assertConnectedAccountIsUsableOrThrow({ flatTrigger, caller });
     await this.runTriggerOperationOrThrow({
       operation: { flatEntityToCreate: [flatTrigger] },
       caller,
@@ -181,6 +186,10 @@ export class TriggerService {
             type: flatTrigger.type,
             settings: update.settings,
             storedSettings: flatTrigger.settings,
+            followableAppEvents: await this.findFollowableAppEvents({
+              type: flatTrigger.type,
+              caller,
+            }),
             ...maps,
           })
         : undefined;
@@ -206,11 +215,6 @@ export class TriggerService {
       updatedAt: new Date().toISOString(),
     };
 
-    await this.assertConnectedAccountIsUsableOrThrow({
-      flatTrigger: updatedFlatTrigger,
-      storedFlatTrigger: flatTrigger,
-      caller,
-    });
     await this.runTriggerOperationOrThrow({
       operation: { flatEntityToUpdate: [updatedFlatTrigger] },
       caller,
@@ -337,56 +341,16 @@ export class TriggerService {
     }
   }
 
-  private async assertConnectedAccountIsUsableOrThrow({
-    flatTrigger,
-    storedFlatTrigger,
+  private async findFollowableAppEvents({
+    type,
     caller,
   }: {
-    flatTrigger: FlatTrigger;
-    storedFlatTrigger?: FlatTrigger;
+    type: TriggerType;
     caller: TriggerCaller;
-  }): Promise<void> {
-    if (!isFlatTriggerOfType(flatTrigger, 'APP_EVENT')) {
-      return;
-    }
-
-    const { connectedAccountId, eventUniversalIdentifier } =
-      flatTrigger.settings;
-
-    if (
-      !isDefined(connectedAccountId) ||
-      (isDefined(storedFlatTrigger) &&
-        isFlatTriggerOfType(storedFlatTrigger, 'APP_EVENT') &&
-        storedFlatTrigger.settings.connectedAccountId === connectedAccountId &&
-        storedFlatTrigger.settings.eventUniversalIdentifier ===
-          eventUniversalIdentifier)
-    ) {
-      return;
-    }
-
-    const [connectedAccount, { flatEventMetadataMaps }] = await Promise.all([
-      this.connectedAccountMetadataService.verifyUsableByCaller({
-        id: connectedAccountId,
-        workspaceId: caller.workspaceId,
-        userWorkspaceId: isDefined(caller.authContext)
-          ? getUserWorkspaceIdFromAuthContext(caller.authContext)
-          : undefined,
-      }),
-      this.workspaceCacheService.getOrRecompute(caller.workspaceId, [
-        'flatEventMetadataMaps',
-      ]),
-    ]);
-    const flatEventMetadata =
-      flatEventMetadataMaps.byUniversalIdentifier[eventUniversalIdentifier];
-
-    if (
-      isDefined(flatEventMetadata) &&
-      connectedAccount.applicationId !== flatEventMetadata.applicationId
-    ) {
-      throwInvalidTriggerInput(
-        'The connected account belongs to another application than the event',
-      );
-    }
+  }): Promise<FollowableAppEvent[]> {
+    return type === 'APP_EVENT'
+      ? this.followableAppEventService.findFollowableAppEvents(caller)
+      : [];
   }
 
   private async runTriggerOperationOrThrow({
