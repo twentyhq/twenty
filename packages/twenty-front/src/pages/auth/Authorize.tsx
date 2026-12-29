@@ -9,6 +9,7 @@ import { AppPath } from 'twenty-shared/types';
 import { AppConnectionHeader } from '@/applications/components/AppConnectionHeader';
 import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActionButtons';
 import { AuthorizeClientIdentityNotice } from '@/applications/components/AuthorizeClientIdentityNotice';
+import { AuthorizeRecordsLimitNotice } from '@/applications/components/AuthorizeRecordsLimitNotice';
 import { OAUTH_SCOPE_LABELS } from '@/applications/constants/OAuthScopeLabels';
 import { getKnownOAuthClientLogoUrl } from '@/applications/utils/getKnownOAuthClientLogoUrl';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -370,6 +371,11 @@ export const Authorize = () => {
                 })}
               </StyledScopeList>
             </StyledPermissionSection>
+          )}
+          {isDefined(currentWorkspace) && (
+            <AuthorizeRecordsLimitNotice
+              applicationRegistrationId={applicationRegistration.id}
+            />
           )}
           {isNonEmptyString(redirectHost) && (
             <StyledRedirectNotice>

@@ -1,0 +1,1 @@
+export const ALL_OBJECTS_SELECT_WIDTH = 312;

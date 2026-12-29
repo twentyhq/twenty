@@ -42,6 +42,7 @@ const REFRESHED_APPLICATION: FindOneApplicationQuery['findOneApplication'] = {
   primaryPublicDomainId: null,
   isUninstallBlockedByOtherWorkspaceInstallations: false,
   grantRoleId: null,
+  oAuthClientRecordsLimit: null,
   autoUpgrade: false,
   createdAt: '2026-11-02T00:00:00.000Z',
   requestedRoleId: null,
