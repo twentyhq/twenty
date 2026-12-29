@@ -3,19 +3,21 @@ import { Test } from '@nestjs/testing';
 
 import { buildExecutionContextMock } from 'test/utils/build-execution-context-mock.util';
 
-import { McpAuthGuard } from 'src/engine/api/mcp/guards/mcp-auth.guard';
+import { OAuthBearerGuard } from 'src/engine/guards/oauth-bearer.guard';
 import { JwtAuthGuard } from 'src/engine/guards/jwt-auth.guard';
 
-describe('McpAuthGuard', () => {
-  let guard: McpAuthGuard;
+describe('OAuthBearerGuard', () => {
+  let guard: OAuthBearerGuard;
   let jwtAuthGuard: jest.Mocked<JwtAuthGuard>;
 
   const mockSetHeader = jest.fn();
-  const buildContext = (host = 'crm.example.com'): ExecutionContext =>
+  const buildContext = (originalUrl = '/mcp'): ExecutionContext =>
     buildExecutionContextMock({
       request: {
         protocol: 'https',
-        get: (name: string) => (name === 'host' ? host : undefined),
+        originalUrl,
+        get: (name: string) =>
+          name === 'host' ? 'acme.twenty.com' : undefined,
       },
       response: { setHeader: mockSetHeader },
     });
@@ -23,12 +25,12 @@ describe('McpAuthGuard', () => {
   beforeEach(async () => {
     const module = await Test.createTestingModule({
       providers: [
-        McpAuthGuard,
+        OAuthBearerGuard,
         { provide: JwtAuthGuard, useValue: { canActivate: jest.fn() } },
       ],
     }).compile();
 
-    guard = module.get(McpAuthGuard);
+    guard = module.get(OAuthBearerGuard);
     jwtAuthGuard = module.get(JwtAuthGuard);
     mockSetHeader.mockClear();
   });
@@ -42,16 +44,22 @@ describe('McpAuthGuard', () => {
     expect(mockSetHeader).not.toHaveBeenCalled();
   });
 
-  it('should set WWW-Authenticate using the request host and throw when auth fails', async () => {
-    jwtAuthGuard.canActivate.mockResolvedValue(false);
+  it.each([
+    ['/mcp', '/mcp'],
+    ['/oauth/userinfo', ''],
+  ])(
+    'should challenge %s with the metadata of its resource and throw when auth fails',
+    async (originalUrl, resourcePath) => {
+      jwtAuthGuard.canActivate.mockResolvedValue(false);
 
-    await expect(
-      guard.canActivate(buildContext('acme.twenty.com')),
-    ).rejects.toThrow(UnauthorizedException);
+      await expect(
+        guard.canActivate(buildContext(originalUrl)),
+      ).rejects.toThrow(UnauthorizedException);
 
-    expect(mockSetHeader).toHaveBeenCalledWith(
-      'WWW-Authenticate',
-      'Bearer resource_metadata="https://acme.twenty.com/.well-known/oauth-protected-resource/mcp", scope="api profile"',
-    );
-  });
+      expect(mockSetHeader).toHaveBeenCalledWith(
+        'WWW-Authenticate',
+        `Bearer resource_metadata="https://acme.twenty.com/.well-known/oauth-protected-resource${resourcePath}", scope="api profile"`,
+      );
+    },
+  );
 });
