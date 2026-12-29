@@ -9,19 +9,25 @@ import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types
 export const QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES: TriggerTargetType[] = [
   'LOGIC_FUNCTION',
   'AGENT',
+  'CONVERSATION',
 ];
 
 const findQueueDispatchedTargetType = ({
   logicFunctionId,
   agentId,
-}: Pick<FlatTrigger, 'logicFunctionId' | 'agentId'>):
+  inboxThreadId,
+}: Pick<FlatTrigger, 'logicFunctionId' | 'agentId' | 'inboxThreadId'>):
   | TriggerTargetType
   | undefined => {
   if (isDefined(logicFunctionId)) {
     return 'LOGIC_FUNCTION';
   }
 
-  return isDefined(agentId) ? 'AGENT' : undefined;
+  if (isDefined(agentId)) {
+    return 'AGENT';
+  }
+
+  return isDefined(inboxThreadId) ? 'CONVERSATION' : undefined;
 };
 
 // Naming the targets keeps a worker of 2.76, which reads `company.*` as including upserts, off the others
@@ -35,7 +41,12 @@ export const findTriggerTargetTypesListeningToRecordEvent = ({
         string,
         Pick<
           FlatTrigger,
-          'type' | 'settings' | 'isActive' | 'logicFunctionId' | 'agentId'
+          | 'type'
+          | 'settings'
+          | 'isActive'
+          | 'logicFunctionId'
+          | 'agentId'
+          | 'inboxThreadId'
         >
       >
     >;

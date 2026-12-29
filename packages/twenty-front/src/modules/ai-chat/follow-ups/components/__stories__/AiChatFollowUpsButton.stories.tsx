@@ -25,6 +25,7 @@ const FOLLOW_UPS: FollowUp[] = [
     instructions: 'Check whether Acme replied to the proposal',
     runsOnceAt: '2030-03-04T09:00:00.000Z',
     cronPattern: null,
+    recordEventName: null,
     expiresAt: null,
   },
   {
@@ -34,6 +35,16 @@ const FOLLOW_UPS: FollowUp[] = [
       'Review the open opportunities and list the ones without activity for two weeks',
     runsOnceAt: null,
     cronPattern: '0 9 * * 1',
+    recordEventName: null,
+    expiresAt: '2030-04-01T09:00:00.000Z',
+  },
+  {
+    __typename: 'ChatFollowUp',
+    id: 'won',
+    instructions: 'Tell me when a deal is won',
+    runsOnceAt: null,
+    cronPattern: null,
+    recordEventName: 'opportunity.updated',
     expiresAt: '2030-04-01T09:00:00.000Z',
   },
 ];
@@ -94,7 +105,7 @@ export const Default: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
-      await body.findByRole('button', { name: 'Follow-ups, 2 active' }),
+      await body.findByRole('button', { name: 'Follow-ups, 3 active' }),
     );
     await waitFor(() =>
       expect(
@@ -102,6 +113,8 @@ export const Default: Story = {
       ).toBeVisible(),
     );
     expect(await body.findByText(/UTC only on Monday · Until/)).toBeVisible();
+
+    expect(body.getByText(/Record is updated · Until/)).toBeVisible();
 
     for (const removeButton of body.getAllByRole('button', {
       name: 'Remove follow-up',
