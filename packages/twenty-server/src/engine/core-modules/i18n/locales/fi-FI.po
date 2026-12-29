@@ -922,9 +922,9 @@ msgstr "Keskusteluun viestejä lähettävä käynnistin ei voi käynnistyä usea
 msgid "A trigger that posts into a conversation is invalid"
 msgstr "Keskusteluun viestejä lähettävä käynnistin on virheellinen"
 
-#. js-lingui-id: mZWuDn
+#. js-lingui-id: k9aB8X
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
 msgstr ""
 
 #. js-lingui-id: 7WUH/d
@@ -933,9 +933,9 @@ msgstr ""
 msgid "A trigger that posts into a conversation must be private to a member"
 msgstr "Keskusteluun viestejä lähettävän käynnistimen on oltava yksityinen jäsenelle"
 
-#. js-lingui-id: MgewHL
+#. js-lingui-id: 2zFDXk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must follow a schedule or record changes"
+msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
 msgstr ""
 
 #. js-lingui-id: eNb5gh
@@ -18643,6 +18643,11 @@ msgstr "Tyyppi"
 msgid "Unable to access AI history. Please try again."
 msgstr "AI-historiaan ei päästy käsiksi. Yritä uudelleen."
 
+#. js-lingui-id: vTTIK4
+#: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
+msgid "Unable to clean up OAuth applications."
+msgstr ""
+
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
@@ -20920,6 +20925,11 @@ msgstr "Voit poistua työtilasta omista asetuksistasi, et työkalun kautta."
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
 msgstr "Voit yhdistää enintään {MUTATION_MAX_MERGE_RECORDS} tietuetta kerralla."
+
+#. js-lingui-id: WTQYBP
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
+msgstr ""
 
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts

@@ -4,12 +4,14 @@ import { isDefined } from 'twenty-shared/utils';
 import { IconInbox } from 'twenty-ui/icon';
 
 import { NavigationDrawerInboxCountBadge } from '@/inbox/components/NavigationDrawerInboxCountBadge';
+import { INBOX_LABEL } from '@/inbox/constants/InboxLabel';
 import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { useNavigateToDefaultInboxView } from '@/inbox/hooks/useNavigateToDefaultInboxView';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
+import { NavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSection';
 
 type NavigationDrawerPersonalInboxLinkProps = {
   label?: string;
@@ -31,10 +33,10 @@ export const NavigationDrawerPersonalInboxLink = ({
     isDefined(activeInboxView) && !isDefined(activeInboxView.channelId);
 
   return (
-    <>
+    <NavigationDrawerSection>
       <NavigationMenuTabFirstItemOpenEffect onOpen={openPersonalInbox} />
       <NavigationDrawerItem
-        label={label ?? t`Inbox`}
+        label={label ?? t(INBOX_LABEL)}
         Icon={IconInbox}
         isUnread={hasUnreadThreads}
         active={isPersonalInboxActive}
@@ -55,6 +57,6 @@ export const NavigationDrawerPersonalInboxLink = ({
         }
         alwaysShowRightOptions
       />
-    </>
+    </NavigationDrawerSection>
   );
 };
