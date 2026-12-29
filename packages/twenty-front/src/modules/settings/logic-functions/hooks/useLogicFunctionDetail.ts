@@ -25,10 +25,12 @@ export const useLogicFunctionDetail = ({
   logicFunctionId,
   applicationId,
   tabListComponentInstanceId,
+  hasTestTab = true,
 }: {
   logicFunctionId: string;
   applicationId: string | null | undefined;
   tabListComponentInstanceId: string;
+  hasTestTab?: boolean;
 }) => {
   const { t } = useLingui();
   const location = useLocation();
@@ -97,8 +99,8 @@ export const useLogicFunctionDetail = ({
       id: 'test',
       title: t`Test`,
       Icon: IconPlayerPlay,
-      disabled: !canTestFunction,
-      hide: !canTestFunction,
+      disabled: !canTestFunction || !hasTestTab,
+      hide: !canTestFunction || !hasTestTab,
     },
     { id: 'triggers', title: t`Triggers`, Icon: IconBolt },
   ];
@@ -119,6 +121,7 @@ export const useLogicFunctionDetail = ({
     isReadonly,
     serverRouteUrl,
     executeLogicFunction,
+    hasTestTab,
     openTestTabAndExecute,
     isExecuting,
     tabs,

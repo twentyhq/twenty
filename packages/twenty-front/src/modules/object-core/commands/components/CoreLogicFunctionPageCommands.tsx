@@ -1,6 +1,8 @@
+import { isDefined } from 'twenty-shared/utils';
 import { IconTrash } from 'twenty-ui/icon';
 
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { CoreLogicFunctionTestCommand } from '@/object-core/commands/components/CoreLogicFunctionTestCommand';
 import { CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionDeleteCurrentCommandId';
 import { useCoreLogicFunctionsCommands } from '@/object-core/commands/hooks/useCoreLogicFunctionsCommands';
 import { CORE_LOGIC_FUNCTION_DELETE_DIALOG_ID } from '@/object-core/logic-functions/constants/CoreLogicFunctionDeleteDialogId';
@@ -9,14 +11,15 @@ import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
 export const CoreLogicFunctionPageCommands = () => {
-  const { deleteCurrentCommandLabel, shouldDisplayDeleteCurrentCommand } =
-    useCoreLogicFunctionsCommands();
+  const {
+    currentCoreLogicFunction,
+    testCommandLabel,
+    shouldDisplayTestCommand,
+    deleteCurrentCommandLabel,
+    shouldDisplayDeleteCurrentCommand,
+  } = useCoreLogicFunctionsCommands();
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { openDialog } = useDialog();
-
-  if (!shouldDisplayDeleteCurrentCommand) {
-    return null;
-  }
 
   const handleDelete = () => {
     closeSidePanelMenu();
@@ -24,16 +27,26 @@ export const CoreLogicFunctionPageCommands = () => {
   };
 
   return (
-    <SelectableListItem
-      itemId={CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID}
-      onEnter={handleDelete}
-    >
-      <CommandMenuItem
-        id={CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID}
-        label={deleteCurrentCommandLabel}
-        Icon={IconTrash}
-        onClick={handleDelete}
-      />
-    </SelectableListItem>
+    <>
+      {shouldDisplayTestCommand && isDefined(currentCoreLogicFunction) && (
+        <CoreLogicFunctionTestCommand
+          logicFunctionId={currentCoreLogicFunction.id}
+          label={testCommandLabel}
+        />
+      )}
+      {shouldDisplayDeleteCurrentCommand && (
+        <SelectableListItem
+          itemId={CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID}
+          onEnter={handleDelete}
+        >
+          <CommandMenuItem
+            id={CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID}
+            label={deleteCurrentCommandLabel}
+            Icon={IconTrash}
+            onClick={handleDelete}
+          />
+        </SelectableListItem>
+      )}
+    </>
   );
 };

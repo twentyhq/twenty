@@ -2,16 +2,19 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useMemo } from 'react';
-import { IconBrandTypescript, IconTrash } from 'twenty-ui/icon';
+import { IconBrandTypescript, IconPlayerPlay, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { CommandMenuButton } from '@/command-menu/components/CommandMenuButton';
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { CoreObjectPinnedCommandMenuItems } from '@/object-core/commands/components/CoreObjectPinnedCommandMenuItems';
+import { CORE_LOGIC_FUNCTION_TEST_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionTestCommandId';
 import { CoreObjectIdentifierBar } from '@/object-core/components/CoreObjectIdentifierBar';
 import { CoreObjectShowPageTabList } from '@/object-core/components/CoreObjectShowPageTabList';
 import { CoreLogicFunctionDeleteConfirmationDialog } from '@/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog';
 import { CORE_LOGIC_FUNCTION_DELETE_DIALOG_ID } from '@/object-core/logic-functions/constants/CoreLogicFunctionDeleteDialogId';
+import { useOpenCoreLogicFunctionTestSidePanel } from '@/object-core/logic-functions/hooks/useOpenCoreLogicFunctionTestSidePanel';
 import { getCoreLogicFunctionBreadcrumbLinks } from '@/object-core/logic-functions/utils/getCoreLogicFunctionBreadcrumbLinks';
 import { RecordShowPageResourceEffect } from '@/object-record/record-show/components/RecordShowPageResourceEffect';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -41,6 +44,8 @@ export const CoreLogicFunctionContent = ({
   const { t } = useLingui();
   const theme = useTheme();
   const { openDialog } = useDialog();
+  const { openCoreLogicFunctionTestSidePanel } =
+    useOpenCoreLogicFunctionTestSidePanel();
 
   const tabListComponentInstanceId = `core-logic-function-${logicFunction.id}`;
 
@@ -48,6 +53,7 @@ export const CoreLogicFunctionContent = ({
     logicFunctionId: logicFunction.id,
     applicationId: logicFunction.applicationId,
     tabListComponentInstanceId,
+    hasTestTab: false,
   });
   const { formValues, onChange, loading, isReadonly, tabs, activeTabId } =
     logicFunctionDetail;
@@ -94,6 +100,19 @@ export const CoreLogicFunctionContent = ({
             links={getCoreLogicFunctionBreadcrumbLinks([{ children: title }])}
             actionButton={
               <>
+                {logicFunction.canRunOnDemand === true && (
+                  <CommandMenuButton
+                    command={{
+                      key: CORE_LOGIC_FUNCTION_TEST_COMMAND_ID,
+                      label: t`Test Function`,
+                      shortLabel: t`Test`,
+                      Icon: IconPlayerPlay,
+                    }}
+                    onClick={() =>
+                      openCoreLogicFunctionTestSidePanel(logicFunction.id)
+                    }
+                  />
+                )}
                 {!isReadonly && (
                   <Button
                     size="sm"

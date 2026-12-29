@@ -10,6 +10,7 @@ import { messages } from '~/locales/generated/en';
 import { type LogicFunction } from '@/logic-functions/types/LogicFunction';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionDeleteCurrentCommandId';
+import { CORE_LOGIC_FUNCTION_TEST_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionTestCommandId';
 import { CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionsCreateCommandId';
 import { useCoreLogicFunctionsCommands } from '@/object-core/commands/hooks/useCoreLogicFunctionsCommands';
 
@@ -21,6 +22,15 @@ const CUSTOM_FUNCTION_ID = 'custom-function';
 const APP_FUNCTION_ID = 'app-function';
 
 const mockHasPermission = jest.fn();
+const mockCanRunOnDemand = jest.fn();
+
+jest.mock('@/logic-functions/hooks/useGetOneLogicFunction', () => ({
+  useGetOneLogicFunction: ({ skip }: { skip?: boolean }) => ({
+    logicFunction:
+      skip === true ? null : { canRunOnDemand: mockCanRunOnDemand() },
+    loading: false,
+  }),
+}));
 
 jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
   useHasPermissionFlag: () => mockHasPermission(),
@@ -62,7 +72,10 @@ const renderCommandsAt = (pathname: string) => {
 };
 
 describe('useCoreLogicFunctionsCommands', () => {
-  beforeEach(() => mockHasPermission.mockReturnValue(true));
+  beforeEach(() => {
+    mockHasPermission.mockReturnValue(true);
+    mockCanRunOnDemand.mockReturnValue(true);
+  });
 
   it('offers creation on the functions list', () => {
     const commands = renderCommandsAt('/functions');
@@ -73,10 +86,11 @@ describe('useCoreLogicFunctionsCommands', () => {
     expect(commands.coreLogicFunctionPageCommandIds).toEqual([]);
   });
 
-  it('offers deletion on the page of a function the workspace wrote', () => {
+  it('offers testing and deletion on the page of a function the workspace wrote', () => {
     const commands = renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`);
 
     expect(commands.coreLogicFunctionPageCommandIds).toEqual([
+      CORE_LOGIC_FUNCTION_TEST_COMMAND_ID,
       CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID,
     ]);
     expect(commands.coreLogicFunctionSelectionSectionContext?.label).toBe(
@@ -84,11 +98,20 @@ describe('useCoreLogicFunctionsCommands', () => {
     );
   });
 
-  it('does not offer deletion of a function an app installed', () => {
+  it('only offers testing of a function an app installed', () => {
     expect(
       renderCommandsAt(`/function/${APP_FUNCTION_ID}`)
         .coreLogicFunctionPageCommandIds,
-    ).toEqual([]);
+    ).toEqual([CORE_LOGIC_FUNCTION_TEST_COMMAND_ID]);
+  });
+
+  it('does not offer testing of a function that cannot run on demand', () => {
+    mockCanRunOnDemand.mockReturnValue(false);
+
+    expect(
+      renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`)
+        .coreLogicFunctionPageCommandIds,
+    ).toEqual([CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID]);
   });
 
   it('offers nothing without the workflows permission', () => {

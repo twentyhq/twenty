@@ -19,6 +19,7 @@ export const SettingsLogicFunctionDetailTabContent = ({
     isReadonly,
     serverRouteUrl,
     executeLogicFunction,
+    hasTestTab,
     openTestTabAndExecute,
     isExecuting,
     activeTabId,
@@ -35,7 +36,7 @@ export const SettingsLogicFunctionDetailTabContent = ({
               language: 'typescript',
             },
           ]}
-          handleExecute={openTestTabAndExecute}
+          handleExecute={hasTestTab ? openTestTabAndExecute : undefined}
           onChange={onChange('sourceHandlerCode')}
           isTesting={isExecuting}
           applicationVariableKeys={applicationVariableKeys}
