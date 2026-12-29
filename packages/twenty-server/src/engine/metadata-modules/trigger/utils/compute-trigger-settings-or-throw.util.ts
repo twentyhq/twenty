@@ -1,3 +1,4 @@
+import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'twenty-shared/constants';
 import {
   type TriggerDatabaseEventSettings,
   type TriggerSettings,
@@ -15,7 +16,6 @@ import { printTriggerCondition } from 'src/engine/metadata-modules/trigger/utils
 import { throwInvalidTriggerInput } from 'src/engine/metadata-modules/trigger/utils/throw-invalid-trigger-input.util';
 import { buildValidationRuleFieldDescriptors } from 'src/engine/metadata-modules/validation-rule/utils/build-validation-rule-field-descriptors.util';
 import { compileValidationRuleTree } from 'src/engine/metadata-modules/validation-rule/utils/compile-validation-rule-tree.util';
-import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'src/engine/workspace-event-emitter/constants/database-event-trigger-condition-compile-options.constant';
 
 type ConditionMaps = Pick<
   AllFlatEntityMaps,

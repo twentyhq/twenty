@@ -10,12 +10,14 @@ import { TriggerType } from '~/generated-metadata/graphql';
 
 const mockCreateTrigger = jest.fn();
 const mockDeleteTrigger = jest.fn();
+const mockUpdateTriggerIsActive = jest.fn();
 
 jest.mock('@/triggers/hooks/usePersistTrigger', () => ({
   usePersistTrigger: () => ({
     createTrigger: mockCreateTrigger,
     deleteTrigger: mockDeleteTrigger,
     updateTriggerSettings: jest.fn(),
+    updateTriggerIsActive: mockUpdateTriggerIsActive,
     isPersistingTriggerList: false,
   }),
 }));
@@ -96,6 +98,32 @@ describe('SettingsLogicFunctionTriggerTypeSections', () => {
     await userEvent.click(screen.getAllByRole('switch', { name: 'Cron' })[1]);
 
     expect(mockDeleteTrigger).toHaveBeenCalledWith('second');
+  });
+
+  it('pauses but does not remove the trigger of an installed app', async () => {
+    renderSections({ triggers: [buildTrigger('shipped')], readonly: true });
+
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Pause Cron' }));
+
+    expect(mockUpdateTriggerIsActive).toHaveBeenCalledWith({
+      id: 'shipped',
+      isActive: false,
+    });
+  });
+
+  it('shows a paused trigger and resumes it', async () => {
+    renderSections({
+      triggers: [{ ...buildTrigger('paused'), isActive: false }],
+    });
+
+    expect(screen.getByText('Runs on a schedule · Paused')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Resume Cron' }));
+
+    expect(mockUpdateTriggerIsActive).toHaveBeenCalledWith({
+      id: 'paused',
+      isActive: true,
+    });
   });
 
   it('hides a type that an installed app does not use', () => {

@@ -14,6 +14,7 @@ import { useOpenCoreAgentSidePanelPage } from '@/object-core/agents/hooks/useOpe
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { type CoreAgentSectionListItem } from '@/object-core/agents/types/CoreAgentSectionListItem';
 import { getCoreAgentTriggerTypeLabelAndIcon } from '@/object-core/agents/utils/getCoreAgentTriggerTypeLabelAndIcon';
+import { TriggerPauseButton } from '@/triggers/components/TriggerPauseButton';
 import { usePersistTrigger } from '@/triggers/hooks/usePersistTrigger';
 import { useTriggersOfTarget } from '@/triggers/hooks/useTriggersOfTarget';
 
@@ -43,6 +44,12 @@ export const CoreAgentTriggersSection = ({
       label,
       description,
       icon: <CoreAgentTriggerTypeIcon trigger={trigger} />,
+      leadingAction: (
+        <TriggerPauseButton
+          trigger={trigger}
+          triggerLabel={`${label}, ${description}`}
+        />
+      ),
       edit: isReadOnly
         ? undefined
         : {

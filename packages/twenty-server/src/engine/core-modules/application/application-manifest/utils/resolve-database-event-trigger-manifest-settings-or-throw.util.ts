@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { isString } from '@sniptt/guards';
+import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'twenty-shared/constants';
 import {
   type RecordEventTriggerManifestSettings,
   type DatabaseEventTriggerSettings,
@@ -22,7 +23,6 @@ import {
 import { deriveUniversalTriggerDatabaseEventSettings } from 'src/engine/metadata-modules/flat-trigger/utils/derive-universal-trigger-database-event-settings.util';
 import { isTriggerDatabaseEventSettingsResolved } from 'src/engine/metadata-modules/flat-trigger/utils/is-trigger-database-event-settings-resolved.util';
 import { compileValidationRuleTree } from 'src/engine/metadata-modules/validation-rule/utils/compile-validation-rule-tree.util';
-import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'src/engine/workspace-event-emitter/constants/database-event-trigger-condition-compile-options.constant';
 
 const WILDCARD = '*';
 

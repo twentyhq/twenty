@@ -9,6 +9,7 @@ type SettingsLogicFunctionTriggerSectionProps = {
   disabled?: boolean;
   onEnabledChange: (enabled: boolean) => void;
   readonly: boolean;
+  leadingAction?: ReactNode;
   children?: ReactNode;
 };
 
@@ -22,6 +23,7 @@ export const SettingsLogicFunctionTriggerSection = ({
   disabled = false,
   onEnabledChange,
   readonly,
+  leadingAction,
   children,
 }: SettingsLogicFunctionTriggerSectionProps) => {
   if (readonly && !enabled) {
@@ -34,15 +36,18 @@ export const SettingsLogicFunctionTriggerSection = ({
         title={title}
         description={description}
         actions={
-          readonly ? undefined : (
-            <Switch
-              aria-label={title}
-              checked={enabled}
-              disabled={disabled}
-              onCheckedChange={onEnabledChange}
-              size="sm"
-            />
-          )
+          <>
+            {leadingAction}
+            {!readonly && (
+              <Switch
+                aria-label={title}
+                checked={enabled}
+                disabled={disabled}
+                onCheckedChange={onEnabledChange}
+                size="sm"
+              />
+            )}
+          </>
         }
       />
       {enabled && children}

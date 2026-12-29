@@ -29,6 +29,7 @@ export { CurrencyCode } from './CurrencyCode';
 export { CURRENCY_CODE_LABELS } from './CurrencyCodeLabels';
 export { DATABASE_EVENT_ACTIONS_READING_BEFORE_SNAPSHOT } from './DatabaseEventActionsReadingBeforeSnapshot';
 export { DATABASE_EVENT_ACTIONS_WITH_PREVIOUS_RECORD } from './DatabaseEventActionsWithPreviousRecord';
+export { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from './DatabaseEventTriggerConditionCompileOptions';
 export { DATE_TYPE_FORMAT } from './DateTypeFormat';
 export { DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE } from './DefaultFieldWidgetIsUIEditable';
 export { DEFAULT_NUMBER_OF_GROUPS_LIMIT } from './DefaultNumberOfGroupsLimit';

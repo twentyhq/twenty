@@ -6,7 +6,10 @@ import {
   type StoredExpressionTree,
   type ValidationRuleEvaluationResult,
 } from 'twenty-shared/types';
-import { EXPRESSION_EVENT_VARIABLE_NAME } from 'twenty-shared/constants';
+import {
+  DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS,
+  EXPRESSION_EVENT_VARIABLE_NAME,
+} from 'twenty-shared/constants';
 import { parseStoredExpressionTree } from 'twenty-shared/expression';
 import {
   compileValidationRuleExpressionNode,
@@ -19,7 +22,6 @@ import {
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
-import { DATABASE_EVENT_TRIGGER_CONDITION_COMPILE_OPTIONS } from 'src/engine/workspace-event-emitter/constants/database-event-trigger-condition-compile-options.constant';
 import { type DatabaseEventConditionRelation } from 'src/engine/workspace-event-emitter/types/database-event-condition-relation.type';
 import { type FindDatabaseEventRelatedRecords } from 'src/engine/workspace-event-emitter/types/find-database-event-related-records.type';
 import { filterEventsByUpdatedFields } from 'src/engine/workspace-event-emitter/utils/filter-events-by-updated-fields.util';

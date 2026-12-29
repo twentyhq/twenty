@@ -5,6 +5,7 @@ export type CoreAgentSectionListItem = {
   label: string;
   description?: string;
   icon: ReactNode;
+  leadingAction?: ReactNode;
   edit?: { label: string; onClick: () => void };
   remove?: { label: string; onClick: () => void };
 };

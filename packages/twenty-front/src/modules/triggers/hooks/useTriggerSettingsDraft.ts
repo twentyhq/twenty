@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { usePersistTrigger } from '@/triggers/hooks/usePersistTrigger';
 import { type TriggerSettings } from '@/triggers/types/TriggerSettings';
 import { areTriggerSettingsComplete } from '@/triggers/utils/areTriggerSettingsComplete';
@@ -15,6 +16,7 @@ export const useTriggerSettingsDraft = <TSettings extends TriggerSettings>({
   savedSettings: TSettings;
 }) => {
   const [settings, setSettings] = useState(savedSettings);
+  const { objectMetadataItems } = useObjectMetadataItems();
   const { updateTriggerSettings } = usePersistTrigger();
   const saveSettings = useDebouncedCallback(
     updateTriggerSettings,
@@ -31,7 +33,13 @@ export const useTriggerSettingsDraft = <TSettings extends TriggerSettings>({
     // An unfinished value also drops the previous pending save, which it replaces
     saveSettings.cancel();
 
-    if (areTriggerSettingsComplete(nextSettings)) {
+    if (
+      areTriggerSettingsComplete({
+        settings: nextSettings,
+        savedSettings,
+        objectMetadataItems,
+      })
+    ) {
       saveSettings({ id: triggerId, settings: nextSettings });
     }
   };

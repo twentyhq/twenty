@@ -38,13 +38,7 @@ const evictLogicFunctionTriggerTypes = ({
 export const usePersistTrigger = () => {
   const { enqueueToast } = useToast();
 
-  const mutationOptions = {
-    onError: (error: Error) => {
-      enqueueToast(getToastOptionsFromError({ error }));
-    },
-  };
   const listMutationOptions = {
-    ...mutationOptions,
     awaitRefetchQueries: true,
     refetchQueries: [FindTriggersOfTargetDocument],
   };
@@ -57,10 +51,7 @@ export const usePersistTrigger = () => {
         evictLogicFunctionTriggerTypes({ cache, trigger: data?.createTrigger }),
     },
   );
-  const [updateTriggerMutation] = useMutation(
-    UpdateTriggerDocument,
-    mutationOptions,
-  );
+  const [updateTriggerMutation] = useMutation(UpdateTriggerDocument);
   const [deleteTriggerMutation, { loading: isDeleting }] = useMutation(
     DeleteTriggerDocument,
     {
@@ -70,6 +61,16 @@ export const usePersistTrigger = () => {
     },
   );
 
+  const toastOnError = async <TResult>(
+    mutate: () => Promise<TResult>,
+  ): Promise<TResult | undefined> => {
+    try {
+      return await mutate();
+    } catch (error) {
+      enqueueToast(getToastOptionsFromError({ error }));
+    }
+  };
+
   const createTrigger = async ({
     targetId,
     type,
@@ -77,17 +78,19 @@ export const usePersistTrigger = () => {
   }: Pick<Trigger, 'type' | 'settings'> & {
     targetId: TriggerTargetId;
   }): Promise<Trigger | undefined> => {
-    const { data } = await createTriggerMutation({
-      variables: {
-        input: {
-          ...targetId,
-          type,
-          settings: buildTriggerSettingsInput(settings),
+    const result = await toastOnError(() =>
+      createTriggerMutation({
+        variables: {
+          input: {
+            ...targetId,
+            type,
+            settings: buildTriggerSettingsInput(settings),
+          },
         },
-      },
-    });
+      }),
+    );
 
-    return data?.createTrigger;
+    return result?.data?.createTrigger;
   };
 
   const updateTriggerSettings = async ({
@@ -97,23 +100,39 @@ export const usePersistTrigger = () => {
     id: string;
     settings: TriggerSettings;
   }): Promise<void> => {
-    await updateTriggerMutation({
-      variables: {
-        input: {
-          id,
-          update: { settings: buildTriggerSettingsInput(settings) },
+    await toastOnError(() =>
+      updateTriggerMutation({
+        variables: {
+          input: {
+            id,
+            update: { settings: buildTriggerSettingsInput(settings) },
+          },
         },
-      },
-    });
+      }),
+    );
+  };
+
+  const updateTriggerIsActive = async ({
+    id,
+    isActive,
+  }: Pick<Trigger, 'id' | 'isActive'>): Promise<void> => {
+    await toastOnError(() =>
+      updateTriggerMutation({
+        variables: { input: { id, update: { isActive } } },
+      }),
+    );
   };
 
   const deleteTrigger = async (id: string): Promise<void> => {
-    await deleteTriggerMutation({ variables: { input: { id } } });
+    await toastOnError(() =>
+      deleteTriggerMutation({ variables: { input: { id } } }),
+    );
   };
 
   return {
     createTrigger,
     updateTriggerSettings,
+    updateTriggerIsActive,
     deleteTrigger,
     isPersistingTriggerList: isCreating || isDeleting,
   };

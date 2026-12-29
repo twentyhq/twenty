@@ -11,6 +11,10 @@ jest.mock('@/triggers/hooks/usePersistTrigger', () => ({
   }),
 }));
 
+jest.mock('@/object-metadata/hooks/useObjectMetadataItems', () => ({
+  useObjectMetadataItems: () => ({ objectMetadataItems: [] }),
+}));
+
 const renderDraft = () =>
   renderHook(() =>
     useTriggerSettingsDraft({

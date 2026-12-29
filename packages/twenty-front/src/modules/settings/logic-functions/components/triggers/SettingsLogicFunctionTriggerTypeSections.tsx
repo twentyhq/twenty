@@ -1,8 +1,10 @@
 import { SettingsLogicFunctionTriggerFields } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerFields';
 import { SettingsLogicFunctionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerSection';
+import { TriggerPauseButton } from '@/triggers/components/TriggerPauseButton';
 import { usePersistTrigger } from '@/triggers/hooks/usePersistTrigger';
 import { type Trigger } from '@/triggers/types/Trigger';
 import { type TriggerSettings } from '@/triggers/types/TriggerSettings';
+import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { type TriggerType } from '~/generated-metadata/graphql';
 
@@ -25,6 +27,7 @@ export const SettingsLogicFunctionTriggerTypeSections = ({
   defaultSettings,
   readonly,
 }: SettingsLogicFunctionTriggerTypeSectionsProps) => {
+  const { t } = useLingui();
   const { createTrigger, deleteTrigger, isPersistingTriggerList } =
     usePersistTrigger();
 
@@ -53,8 +56,11 @@ export const SettingsLogicFunctionTriggerTypeSections = ({
     <SettingsLogicFunctionTriggerSection
       key={trigger.id}
       title={title}
-      description={description}
+      description={trigger.isActive ? description : t`${description} · Paused`}
       enabled
+      leadingAction={
+        <TriggerPauseButton trigger={trigger} triggerLabel={title} />
+      }
       disabled={isPersistingTriggerList}
       onEnabledChange={() => deleteTrigger(trigger.id)}
       readonly={readonly}
