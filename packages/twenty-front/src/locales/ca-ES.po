@@ -1658,7 +1658,7 @@ msgstr "{size} B"
 #. js-lingui-id: yZ9aUN
 #: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadsTargetedInContextStore.tsx
 msgid "{skippedInboxThreadCount, plural, one {# chat could not be assigned} other {# chats could not be assigned}}"
-msgstr ""
+msgstr "{skippedInboxThreadCount, plural, one {# xat no s'ha pogut assignar} other {# xats no s'han pogut assignar}}"
 
 #. js-lingui-id: LGYbkR
 #: src/modules/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue.ts
@@ -9557,7 +9557,7 @@ msgstr "Crea o actualitza un registre"
 #. js-lingui-id: Nmr3bb
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 msgid "Create private"
-msgstr ""
+msgstr "Crea privat"
 
 #. js-lingui-id: gSyzEV
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -17428,7 +17428,7 @@ msgstr "Inclòs"
 #. js-lingui-id: eHktnU
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow.tsx
 msgid "Included in {includedInLabel}"
-msgstr ""
+msgstr "Inclòs a {includedInLabel}"
 
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -27973,7 +27973,7 @@ msgstr "S'ha actualitzat la regla."
 #. js-lingui-id: 3JjdaA
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 msgid "Run"
-msgstr ""
+msgstr "Executa"
 
 #. js-lingui-id: 1GQ5z+
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
@@ -37010,7 +37010,7 @@ msgstr "Fluxos de treball"
 #. js-lingui-id: IEGx83
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Workflows, agents, functions, views, settings pages and actions"
-msgstr ""
+msgstr "Fluxos de treball, agents, funcions, vistes, pàgines de configuració i accions"
 
 #. js-lingui-id: H2Xc6F
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts

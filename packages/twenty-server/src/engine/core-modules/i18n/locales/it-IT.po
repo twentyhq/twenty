@@ -4779,7 +4779,7 @@ msgstr "Crea un'attività di avvio"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create agents"
-msgstr ""
+msgstr "Crea agenti"
 
 #. js-lingui-id: hcd55G
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4819,19 +4819,19 @@ msgstr "Crea caricamento file"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create functions"
-msgstr ""
+msgstr "Crea funzioni"
 
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private agents"
-msgstr ""
+msgstr "Crea agenti privati"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private workflows"
-msgstr ""
+msgstr "Crea workflow privati"
 
 #. js-lingui-id: oh0oix
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4849,7 +4849,7 @@ msgstr "Crea vista"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create views"
-msgstr ""
+msgstr "Crea viste"
 
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4861,7 +4861,7 @@ msgstr "Crea workflow"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create workflows"
-msgstr ""
+msgstr "Crea workflow"
 
 #. js-lingui-id: xvnKst
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5595,13 +5595,13 @@ msgstr "Elimina {objectLabel}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete agents"
-msgstr ""
+msgstr "Elimina agenti"
 
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete functions"
-msgstr ""
+msgstr "Elimina funzioni"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -5617,13 +5617,13 @@ msgstr "Elimina il campo relazione insieme ai relativi target"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete views"
-msgstr ""
+msgstr "Elimina viste"
 
 #. js-lingui-id: 78JFFU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete workflows"
-msgstr ""
+msgstr "Elimina i workflow"
 
 #. js-lingui-id: pYUji4
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6007,7 +6007,7 @@ msgstr "Modifica"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit agents"
-msgstr ""
+msgstr "Modifica agenti"
 
 #. js-lingui-id: AEhPtE
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6025,7 +6025,7 @@ msgstr "Modifica la struttura dei dati e i campi"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit functions"
-msgstr ""
+msgstr "Modifica funzioni"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6055,13 +6055,13 @@ msgstr "Modifica profilo"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit views"
-msgstr ""
+msgstr "Modifica viste"
 
 #. js-lingui-id: SMfHYb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit workflows"
-msgstr ""
+msgstr "Modifica workflow"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -14342,7 +14342,7 @@ msgstr "Regola"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Run agents"
-msgstr ""
+msgstr "Esegui agenti"
 
 #. js-lingui-id: BrGrSV
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -14354,13 +14354,13 @@ msgstr "Eseguire codice per analizzare file e dati"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Run functions"
-msgstr ""
+msgstr "Esegui funzioni"
 
 #. js-lingui-id: 2xAyNL
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Run workflows"
-msgstr ""
+msgstr "Esegui workflow"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14587,7 +14587,7 @@ msgstr "Sicurezza"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See agents"
-msgstr ""
+msgstr "Vedi agenti"
 
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14599,7 +14599,7 @@ msgstr "Vedi {objectLabelPlural} eliminati"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See functions"
-msgstr ""
+msgstr "Vedi funzioni"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14641,7 +14641,7 @@ msgstr "Vedi workflow"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See workflows"
-msgstr ""
+msgstr "Vedi workflow"
 
 #. js-lingui-id: qWQwt8
 #: src/engine/metadata-modules/flat-webhook/utils/from-create-webhook-input-to-flat-webhook-to-create-or-throw.util.ts
