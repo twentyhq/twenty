@@ -350,7 +350,7 @@ export default defineFrontComponent({
 
 Front components run browser-side in a Web Worker sandboxed inside an opaque-origin iframe, while [logic functions](/developers/extend/apps/logic/logic-functions) run server-side. There is no direct in-process call between the two — instead, a front component reaches a logic function over HTTP.
 
-A logic function declared with `httpRouteTriggerSettings` is reachable over HTTP at its route path. `RestApiClient` treats paths starting with `/s/` as app routes, resolves them to the URL your functions are served from, and authenticates them with `TWENTY_APP_ACCESS_TOKEN`.
+A logic function with a [`ROUTE` trigger](/developers/extend/apps/logic/triggers#run-on-an-http-request) is reachable over HTTP at its route path. `RestApiClient` treats paths starting with `/s/` as app routes, resolves them to the URL your functions are served from, and authenticates them with `TWENTY_APP_ACCESS_TOKEN`.
 
 > **On Twenty Cloud, HTTP-triggered logic functions are served on a dedicated per-workspace domain** at `https://<your-workspace-subdomain>.withtwenty.com<path>`. For external callers, copy the exact URL from the function's **HTTP trigger** settings or the application's **Settings** tab.
 
@@ -388,11 +388,13 @@ export default defineFrontComponent({
 });
 ```
 
-The path passed to `RestApiClient` is the logic function's `httpRouteTriggerSettings.path`, prefixed with `/s`. Keep `isAuthRequired: true`; the `TWENTY_APP_ACCESS_TOKEN` Twenty mints for your component authenticates the request:
+The path passed to `RestApiClient` is the `path` of the function's `ROUTE` trigger, prefixed with `/s`. Keep `isAuthRequired: true`; the `TWENTY_APP_ACCESS_TOKEN` Twenty mints for your component authenticates the request:
 
 ```ts src/logic-functions/fetch-prs.logic-function.ts
 import { defineLogicFunction } from 'twenty-sdk/define';
 import type { RoutePayload } from 'twenty-sdk/logic-function';
+
+import { FETCH_PRS_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 const handler = async (event: RoutePayload) => {
   const { owner, repo } = (event.body ?? {}) as { owner: string; repo: string };
@@ -401,12 +403,24 @@ const handler = async (event: RoutePayload) => {
 };
 
 export default defineLogicFunction({
-  universalIdentifier: '...',
+  universalIdentifier: FETCH_PRS_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'fetch-prs',
   handler,
-  httpRouteTriggerSettings: {
+});
+```
+
+```ts src/triggers/fetch-prs.trigger.ts
+import { defineTrigger, HTTPMethod } from 'twenty-sdk/define';
+
+import { FETCH_PRS_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
+export default defineTrigger({
+  universalIdentifier: '...',
+  logicFunctionUniversalIdentifier: FETCH_PRS_FUNCTION_UNIVERSAL_IDENTIFIER,
+  type: 'ROUTE',
+  settings: {
     path: '/github/fetch-prs',
-    httpMethod: 'POST',
+    httpMethods: [HTTPMethod.POST],
     isAuthRequired: true,
   },
 });

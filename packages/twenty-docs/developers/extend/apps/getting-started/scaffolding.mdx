@@ -15,10 +15,13 @@ twenty app add object --name invoice --name-plural invoices --no-input
 twenty app add field --name amount --type NUMBER --object <object-uuid> --no-input
 twenty app add validation-rule --name invoice-has-amount --object <object-uuid> --no-input
 twenty app add logic-function --name send-invoice --no-input
+twenty app add trigger --name nightly-sweep --type CRON --logic-function <logic-function-uuid> --no-input
 twenty app add front-component --name invoice-panel --no-input
 ```
 
 Without flags, interactive terminals prompt for missing values. For scripts and agents, supply the required fields and use `--no-input` or `--json`.
+
+A [trigger](/developers/extend/apps/logic/triggers) runs the function or agent you pass with `--logic-function` or `--agent`. Its `--type` is `CRON`, `EVENT` or `ROUTE`. An `EVENT` trigger also needs `--object` for record events, or `--event` for an event of your app.
 
 Object generation can also create a view, navigation item, and record page layout:
 

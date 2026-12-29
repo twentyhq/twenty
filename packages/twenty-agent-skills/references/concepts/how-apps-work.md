@@ -109,6 +109,7 @@ my-app/
     inbox-channels/                     # defineInboxChannel
     installed-applications/             # defineInstalledApplication (alpha, workspace Custom application only)
     logic-functions/                    # defineLogicFunction
+    triggers/                           # defineTrigger
   public/                               # Static assets (logos, screenshots, images)
   .github/workflows/                    # CI/CD automation (optional)
 ```

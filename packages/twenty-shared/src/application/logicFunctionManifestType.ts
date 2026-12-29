@@ -14,10 +14,13 @@ export type LogicFunctionManifest = SyncableEntityOptions & {
   jobFailureHandlerName?: string;
   // every flag must be granted to the caller's role; system flags or flags of the same application
   requiredPermissionFlagUniversalIdentifiers?: string[];
+  /** @deprecated Declare the trigger with `defineTrigger` instead. */
   cronTriggerSettings?: CronTriggerSettings;
+  /** @deprecated Declare the trigger with `defineTrigger` instead. */
   eventTriggerSettings?: EventTriggerManifestSettings;
-  /** @deprecated Use `eventTriggerSettings` instead. */
+  /** @deprecated Declare the trigger with `defineTrigger` instead. */
   databaseEventTriggerSettings?: DatabaseEventTriggerSettings;
+  /** @deprecated Declare the trigger with `defineTrigger` instead. */
   httpRouteTriggerSettings?: HttpRouteTriggerSettings;
   serverRouteTriggerSettings?: ServerRouteTriggerSettings;
   toolTriggerSettings?: ToolTriggerSettings;

@@ -32,26 +32,9 @@ export default defineLogicFunction({
   description: 'Add a description for your logic function',
   timeoutSeconds: 5,
   handler,
-    // Add your trigger here
-    // Route trigger example:
-    // httpRouteTriggerSettings: {
-    //   path: '/${kebabCaseName}',
-    //   httpMethod: 'POST',
-    //   isAuthRequired: true,
-    // },
-    // Cron trigger example:
-    // cronTriggerSettings: {
-    //   pattern: '0 0 * * *', // Daily at midnight
-    // },
-    // Record event trigger example:
-    // eventTriggerSettings: {
-    //   on: 'recordEvent',
-    //   objectUniversalIdentifier: '<object universal identifier>',
-    //   action: 'created',
-    //   // Optional: receive one call per batch of events instead of one per event,
-    //   // the handler payload then becomes { ...eventInfo, events: [...] }
-    //   batchMode: true,
-    // },
 });
+
+// Run it on a schedule, on an event or over HTTP:
+// twenty app add trigger --name ${kebabCaseName} --logic-function ${universalIdentifier}
 `;
 };

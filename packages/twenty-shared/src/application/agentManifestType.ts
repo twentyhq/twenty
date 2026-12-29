@@ -20,5 +20,6 @@ export type AgentManifest = SyncableEntityOptions & {
   modelConfiguration?: ModelConfiguration;
   isSystem?: boolean;
   roleUniversalIdentifier?: string;
+  /** @deprecated Declare each trigger with `defineTrigger` instead. */
   triggers?: AgentTriggerManifest[];
 };

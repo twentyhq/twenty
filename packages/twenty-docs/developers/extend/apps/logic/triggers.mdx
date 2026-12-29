@@ -1,0 +1,253 @@
+---
+title: Triggers
+description: Run a logic function or an agent on a schedule, on an event or over HTTP.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Overview
+
+A trigger starts one [logic function](/developers/extend/apps/logic/logic-functions) or one [agent](/developers/extend/apps/logic/skills-and-agents) of your app. Declare each trigger with `defineTrigger()`, in its own file:
+
+```ts src/triggers/nightly-sweep.trigger.ts
+import { defineTrigger } from 'twenty-sdk/define';
+
+import { SWEEP_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
+export default defineTrigger({
+  universalIdentifier: '5b0c8f3e-2a7d-4e1b-9c64-1f8a3d5e7b92',
+  logicFunctionUniversalIdentifier: SWEEP_FUNCTION_UNIVERSAL_IDENTIFIER,
+  type: 'CRON',
+  settings: { pattern: '0 3 * * *' },
+});
+```
+
+To generate one, run `twenty app add trigger`:
+
+```bash filename="Terminal"
+twenty app add trigger --name nightly-sweep --type CRON --logic-function {logic-function-uuid}
+twenty app add trigger --name new-person --type EVENT --object {object-uuid} --agent {agent-uuid}
+```
+
+A trigger has these properties:
+
+| Property | Description |
+| --- | --- |
+| `universalIdentifier` | A UUID that never changes. |
+| `logicFunctionUniversalIdentifier` or `agentUniversalIdentifier` | What the trigger runs. Set exactly one. |
+| `type` | `CRON`, `EVENT` or `ROUTE`. |
+| `settings` | Depends on `type`, as described below. |
+| `targetSettings` | Optional, for an agent only. See [Agent triggers](#agent-triggers). |
+| `isActive` | Optional, `true` by default. See [Pause a trigger](#pause-a-trigger). |
+
+<Note>
+  `defineTrigger` needs twenty-sdk 2.78 or later and a server on 2.78 or later. Declare `"engines": { "twenty": ">=2.78.0" }` in your app's `package.json`: an older server does not create these triggers.
+</Note>
+
+## What each target accepts
+
+| `type` | Logic function | Agent |
+| --- | --- | --- |
+| `CRON` | Yes | Yes |
+| `EVENT` on records | Yes, on one object or on all of them | Yes, on one object and one action |
+| `EVENT` on your app's events | Yes | Yes |
+| `ROUTE` | Yes | No |
+
+A logic function or an agent can have up to 20 triggers.
+
+Three other ways to call a logic function are not triggers of this kind. They stay on `defineLogicFunction()`: [server routes](/developers/extend/apps/logic/logic-functions#server-route-trigger) and [AI tools and workflow actions](/developers/extend/apps/logic/logic-functions#exposing-a-function-as-an-ai-tool-or-workflow-action). A workflow declares its own trigger in [`defineWorkflow()`](/developers/extend/apps/logic/workflows).
+
+## Run on a schedule
+
+A `CRON` trigger runs when its pattern matches, in the server's time zone.
+
+| Setting | Description |
+| --- | --- |
+| `pattern` | A cron expression, such as `0 9 * * 1` for every Monday at 09:00. |
+| `spreadMs` | Optional. Shifts the runs of each workspace, as described below. |
+
+### Spread a cron across workspaces
+
+A pattern matches at the same minute in every workspace that installed your app. Add `spreadMs` to shift each workspace's runs by its own offset:
+
+```ts src/triggers/nightly-sweep.trigger.ts
+export default defineTrigger({
+  universalIdentifier: '5b0c8f3e-2a7d-4e1b-9c64-1f8a3d5e7b92',
+  logicFunctionUniversalIdentifier: SWEEP_FUNCTION_UNIVERSAL_IDENTIFIER,
+  type: 'CRON',
+  settings: { pattern: '0 3 * * *', spreadMs: 60 * 60 * 1000 },
+});
+```
+
+Each workspace gets an offset in `[0, spreadMs)`, rounded down to the minute and derived from the workspace and the trigger's `universalIdentifier`, so it stays the same from one run to the next. The pattern is evaluated that much later in the workspace: with the example above, a workspace with a 37 minute offset runs at 03:37 every day.
+
+- `spreadMs` is an integer between `120000` (2 minutes) and `86400000` (24 hours).
+- The offset shifts when the cron runs, not how often. A cron that runs every minute still runs every minute, and an hourly cron with a 24 hour `spreadMs` still runs once an hour in each workspace.
+- There is no minimum gap between workspaces and no cap on how many run in the same minute: offsets are spread, not coordinated.
+- Changing `spreadMs` or the trigger's `universalIdentifier` changes the offset, so the run around the change can be skipped or happen twice.
+- Without `spreadMs`, the cron runs at the minute its pattern matches.
+
+## Run when a record changes
+
+An `EVENT` trigger with `on: 'recordEvent'` runs when a record is created, updated or deleted. This one runs when an opportunity moves to the customer stage:
+
+```ts src/triggers/opportunity-won.trigger.ts
+import {
+  defineTrigger,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+import { ONBOARDING_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
+const OPPORTUNITY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity;
+
+export default defineTrigger({
+  universalIdentifier: '9e2d4c7a-6b1f-4a83-8d50-7c3e1b9f2a64',
+  logicFunctionUniversalIdentifier: ONBOARDING_FUNCTION_UNIVERSAL_IDENTIFIER,
+  type: 'EVENT',
+  settings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      OPPORTUNITY.fields.stage.universalIdentifier,
+    ],
+    condition: "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'",
+  },
+});
+```
+
+| Setting | Description |
+| --- | --- |
+| `on` | `'recordEvent'`. |
+| `objectUniversalIdentifier` | The object to listen to. Leave it out to listen to every object. An agent needs one. |
+| `action` | `created`, `updated`, `deleted`, `destroyed`, `restored`, `upserted`, or `*` for all of them. An agent cannot use `*`. |
+| `watchedFieldUniversalIdentifiers` | Optional, for `updated` and `upserted`. Only changes to one of these fields of the object start a run. Relations to many records cannot be listed. |
+| `condition` | Optional [rule expression](/user-guide/data-model/capabilities/validation-rules#write-a-condition) the record must meet. Needs `objectUniversalIdentifier`. |
+| `batchMode` | Optional. When `true`, one run receives several records. A batch holds up to 200 records for a logic function and 20 for an agent. |
+
+The sync fails when an object or field is unknown, or when the condition reads a field the object does not have. A condition reads the record the way the API returns it, like a validation rule:
+
+- `company.id` is the related company, and `company.employees > 100` reads one of its fields. Related fields are read when the event is dispatched, with the application's permissions. A related record the application cannot read counts as empty.
+- `previous.` reads the record as it was before an update: its own fields and the id of a record it pointed to. `previous.company.id != company.id` is met when the company changed. No other field of a related record can be read as it was.
+- `event` reads the event itself, such as `event.userId` or `event.properties.updatedFields`.
+
+See [what the function receives](/developers/extend/apps/logic/logic-functions#database-event-trigger-payload) and [how to handle a batch](/developers/extend/apps/logic/logic-functions#batching-database-events). An agent is not started by its own changes.
+
+## Run on an event of your app
+
+An `EVENT` trigger with `on: 'appEvent'` runs each time your app emits one of its [events](/developers/extend/apps/logic/events):
+
+```ts src/triggers/message-added.trigger.ts
+import { defineTrigger } from 'twenty-sdk/define';
+
+import { ON_MESSAGE_ADDED_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/events/message-added.event';
+
+export default defineTrigger({
+  universalIdentifier: '2f7b9d1c-4e85-4c3a-b6d2-8a0e5f1c7b39',
+  logicFunctionUniversalIdentifier: ON_MESSAGE_ADDED_FUNCTION_UNIVERSAL_IDENTIFIER,
+  type: 'EVENT',
+  settings: {
+    on: 'appEvent',
+    eventUniversalIdentifier: MESSAGE_ADDED_EVENT_UNIVERSAL_IDENTIFIER,
+  },
+});
+```
+
+| Setting | Description |
+| --- | --- |
+| `on` | `'appEvent'`. |
+| `eventUniversalIdentifier` | An event your app declares. The sync fails on the event of another app. |
+| `condition` | Optional expression on the occurrence, read as `event`, such as `event.properties.text != ''`. |
+
+## Run on an HTTP request
+
+A `ROUTE` trigger exposes a logic function on a path:
+
+```ts src/triggers/create-post-card.trigger.ts
+import { defineTrigger, HTTPMethod } from 'twenty-sdk/define';
+
+import { CREATE_POST_CARD_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
+export default defineTrigger({
+  universalIdentifier: 'c6a18e5f-3d94-4b72-a0e7-5d2f9b8c1e43',
+  logicFunctionUniversalIdentifier: CREATE_POST_CARD_FUNCTION_UNIVERSAL_IDENTIFIER,
+  type: 'ROUTE',
+  settings: {
+    path: '/post-card/create',
+    httpMethods: [HTTPMethod.POST],
+    isAuthRequired: true,
+  },
+});
+```
+
+| Setting | Description |
+| --- | --- |
+| `path` | Starts with `/`. A segment such as `:id` is a parameter. |
+| `httpMethods` | One or more of `GET`, `POST`, `PUT`, `PATCH` and `DELETE`. |
+| `isAuthRequired` | `true` when the caller must present a valid token, `false` for a public route. Always declare it. |
+| `forwardedRequestHeaders` | Optional. The [request headers](/developers/extend/apps/logic/logic-functions#forwardedrequestheaders) the function receives. |
+
+Two routes of your app cannot share a method and a path. The names of the parameters do not count: `/orders/:id` and `/orders/:orderId` are the same route.
+
+In app code, prefix the path with `/s/` when using `RestApiClient`. See [what the function receives](/developers/extend/apps/logic/logic-functions#route-trigger-payload), and [how to call a route from a front component](/developers/extend/apps/layout/front-components#calling-a-logic-function).
+
+## Agent triggers
+
+A trigger can tell the agent what to do, and choose the conversation its runs write to:
+
+```ts src/triggers/deal-watcher-won.trigger.ts
+import {
+  defineTrigger,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+import { DEAL_WATCHER_AGENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+
+const OPPORTUNITY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity;
+
+export default defineTrigger({
+  universalIdentifier: 'c1f0a7b2-5d3e-4f6a-8b9c-0d1e2f3a4b5c',
+  agentUniversalIdentifier: DEAL_WATCHER_AGENT_UNIVERSAL_IDENTIFIER,
+  targetSettings: {
+    instructions: 'Draft the onboarding plan for this new customer.',
+  },
+  type: 'EVENT',
+  settings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
+    action: 'updated',
+    condition: "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'",
+  },
+});
+```
+
+- `instructions` (optional, up to 10,000 characters) are added to the agent's prompt for the runs this trigger starts.
+- `conversation` (optional) sets which conversation a run writes to. With `{ scope: 'RUN' }`, the default, each firing starts a new conversation. With `{ scope: 'TRIGGER' }`, every run of the trigger continues the same conversation, so the agent sees what it did on earlier firings. A firing that finds that conversation paused on a wait starts a conversation of its own.
+
+Each run shows up in the agent's runs, with the record or app event that started it. An agent's triggers share its run limit: once it is reached, the agent skips the firing.
+
+## Pause a trigger
+
+A workspace that installed your app sees its triggers on the page of the function or agent. It can pause and resume them. It cannot edit or delete them.
+
+`isActive` is only read when the trigger is first installed. Set it to `false` to ship a trigger the workspace turns on itself. Later syncs and upgrades keep what the workspace chose.
+
+## Move an inline trigger to its own file
+
+Before `defineTrigger()`, a trigger was written inside its function or agent. These forms are deprecated. They still work, so you can move at your own pace.
+
+| Inline form | In `defineTrigger()` |
+| --- | --- |
+| `cronTriggerSettings` on a function | `type: 'CRON'`, same settings |
+| `eventTriggerSettings` on a function | `type: 'EVENT'`, same settings |
+| `databaseEventTriggerSettings` on a function | `type: 'EVENT'`, with `on: 'recordEvent'` and identifiers in place of `eventName` and `updatedFields` |
+| `httpRouteTriggerSettings` on a function | `type: 'ROUTE'`, with a `httpMethods` list in place of `httpMethod` |
+| `triggers` on an agent | One file per trigger, with `instructions` and `conversation` under `targetSettings` |
+
+**For a function**, create the trigger file and remove the inline settings in the same change. Otherwise the function runs twice. The trigger gets a new identifier, so Twenty replaces the old one. A workspace that had paused it has to pause it again, and a `spreadMs` offset changes.
+
+**For an agent**, `twenty app pull` does it for you: it writes each trigger to its own file, with the identifier the server already uses, and removes `triggers` from the agent. A trigger you move by hand with another identifier is replaced, like a function's. With `{ scope: 'TRIGGER' }`, it then starts a new conversation.
+
+<PageBanner illustration="card-page-logic-functions" />

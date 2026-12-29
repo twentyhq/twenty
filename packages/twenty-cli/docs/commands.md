@@ -551,13 +551,14 @@ twenty app add object --name invoice --name-plural invoices --no-input
 twenty app add object --name invoice --name-plural invoices --create-view --create-navigation-menu-item --create-page-layout --no-input
 twenty app add field --name amount --type NUMBER --object <object-universal-identifier> --json
 twenty app add logic-function --name send-invoice --no-input
+twenty app add trigger --name nightly-sweep --type CRON --logic-function <logic-function-universal-identifier> --no-input
 twenty app add front-component --name invoice-panel --no-input
 ```
 
 `app add` creates definitions from the CLI's templates. It discovers the
 containing app, or accepts `--path <app-directory>`. No sign-in or workspace
-connection is needed. Use `object`, `field`, `logic-function`, `front-component`
-or `validation-rule`.
+connection is needed. Use `object`, `field`, `logic-function`, `trigger`,
+`front-component` or `validation-rule`.
 
 ### Object companions
 
@@ -577,10 +578,22 @@ when explicitly requested by flags.
 These flags are valid only for objects. View, navigation and layout files go
 under `src/views`, `src/navigation-menu-items` and `src/page-layouts`.
 
+### Triggers
+
+A trigger runs a logic function or an agent. Name it with `--logic-function` or
+`--agent`, not both. `--type` sets what starts it:
+
+- `CRON`, the default: a schedule, every day at midnight until you edit it.
+- `EVENT`: an event. Pass `--object` to run when a record of that object is
+  created, or `--event` to run on an event the app declares with `defineEvent`.
+- `ROUTE`: an authenticated `POST` to the trigger's name. Logic functions only.
+
+The file uses `defineTrigger`, which needs twenty-sdk 2.78 or later.
+
 ### Generated files
 
 Files are created under `src/objects`, `src/fields`, `src/logic-functions`,
-`src/front-components` and `src/validation-rules`, with kebab-case filenames and
+`src/triggers`, `src/front-components` and `src/validation-rules`, with kebab-case filenames and
 fresh universal UUIDs. Existing files are never replaced, including filename
 collisions after case normalization. Symlinked destination paths are refused.
 Both cases exit 6. JSON returns app-relative paths in `data.createdPaths`.
@@ -590,7 +603,7 @@ Both cases exit 6. JSON returns app-relative paths in `data.createdPaths`.
 Omitted values are prompted only in a human interactive terminal. With `--json`,
 `--no-input`, redirected stdin or CI, required values must be supplied
 explicitly or the command exits 2 before creating files. Labels default to the
-name; fields default to `TEXT`. `--object` requires the parent's universal
+name; fields default to `TEXT` and triggers to `CRON`. `--object` requires the parent's universal
 identifier, not its workspace database ID.
 
 Relations additionally require `--target-object` and `--target-field`;

@@ -23,7 +23,7 @@ records, queuing 100 separate writes adds 100 function runs and still costs
 | Many changes that require the same recalculation | [Queue a delayed job](/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) with one ID per affected record and time window. Recompute from current data after the window closes. |
 | A long import or backfill | Process [one page per job](/developers/extend/apps/logic/background-jobs#use-it-page-through-a-long-sync). Save the next cursor after the writes succeed and enqueue the next page. |
 | Independent calls to a rate-limited provider | Prefer its batch endpoint. If it only takes one record at a time, pace jobs with a [limiter](/developers/extend/apps/logic/background-jobs#pace-runs-with-a-limiter). |
-| A recurring sync across many installs | Set `spreadMs` and let the next run pick up missed work. Check [Scaling across workspaces](/developers/extend/apps/getting-started/good-practices) for shared limits. |
+| A recurring sync across many installs | Set [`spreadMs`](/developers/extend/apps/logic/triggers#spread-a-cron-across-workspaces) and let the next run pick up missed work. Check [Scaling across workspaces](/developers/extend/apps/getting-started/good-practices) for shared limits. |
 
 ## Track a bulk action
 
@@ -52,17 +52,13 @@ Use the universal identifier of your app's enrichment function for
 `ENRICH_COMPANY`. It receives `{ companyId }` and reads the current domain.
 
 ```ts src/logic-functions/queue-company-enrichment.ts
-import {
-  defineLogicFunction,
-  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
-} from 'twenty-sdk/define';
+import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   type DatabaseEventBatchPayload,
   enqueueJobs,
 } from 'twenty-sdk/logic-function';
 
 const ENRICH_COMPANY = '21fa87fe-0688-4547-bf49-fab30be9d374';
-const COMPANY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company;
 
 const handler = async ({ events }: DatabaseEventBatchPayload) => {
   const eventIdByCompanyId = new Map(
@@ -84,7 +80,23 @@ export default defineLogicFunction({
   universalIdentifier: '0e8a797d-200d-453d-9a9a-067e6aaec5db',
   name: 'queue-company-enrichment',
   timeoutSeconds: 10,
-  eventTriggerSettings: {
+  handler,
+});
+```
+
+```ts src/triggers/company-domain-updated.trigger.ts
+import {
+  defineTrigger,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+const COMPANY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company;
+
+export default defineTrigger({
+  universalIdentifier: '6c9f3a1e-8d47-4b52-9e06-3b7d5a2c8f14',
+  logicFunctionUniversalIdentifier: '0e8a797d-200d-453d-9a9a-067e6aaec5db',
+  type: 'EVENT',
+  settings: {
     on: 'recordEvent',
     objectUniversalIdentifier: COMPANY.universalIdentifier,
     action: 'updated',
@@ -93,7 +105,6 @@ export default defineLogicFunction({
     ],
     batchMode: true,
   },
-  handler,
 });
 ```
 

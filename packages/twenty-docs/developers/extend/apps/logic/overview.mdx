@@ -34,7 +34,11 @@ A Twenty app's **logic layer** is the code that *runs* — server-side TypeScrip
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/developers/extend/apps/logic/logic-functions" img="/images/user-guide/halftone/card-page-logic-functions.svg">
     <CardTitle>Logic Functions</CardTitle>
-    The core building block — trigger types, payloads, and the typed API client.
+    The core building block — handlers, payloads, and the typed API client.
+  </Card>
+  <Card href="/developers/extend/apps/logic/triggers" img="/images/user-guide/halftone/card-page-webhooks.svg">
+    <CardTitle>Triggers</CardTitle>
+    Run a function or an agent on a schedule, on an event or over HTTP.
   </Card>
   <Card href="/developers/extend/apps/logic/skills-and-agents" img="/images/documentation/topic-icons-v1/agents.svg">
     <CardTitle>Skills & Agents</CardTitle>
@@ -72,14 +76,14 @@ A Twenty app's **logic layer** is the code that *runs* — server-side TypeScrip
 
 ## Trigger types at a glance
 
-A logic function picks one or more triggers — every entry below is a separate field on `defineLogicFunction()`:
+A logic function can have several of these. The first four are [triggers](/developers/extend/apps/logic/triggers), each in its own `defineTrigger()` file. All of them except HTTP routes can also run an agent. The last two are settings of `defineLogicFunction()`.
 
 | Trigger | When it runs | Setting |
 |---------|--------------|---------|
-| **HTTP route** | A request hits your `/s/<path>` endpoint | `httpRouteTriggerSettings` |
-| **Cron** | A CRON expression matches | `cronTriggerSettings` |
-| **Database event** | A workspace record is created, updated, or deleted | `eventTriggerSettings` with `on: 'recordEvent'` |
-| **App event** | Your app emits one of its [events](/developers/extend/apps/logic/events) | `eventTriggerSettings` with `on: 'appEvent'` |
+| **HTTP route** | A request hits your `/s/<path>` endpoint | `defineTrigger()` with `type: 'ROUTE'` |
+| **Cron** | A CRON expression matches | `defineTrigger()` with `type: 'CRON'` |
+| **Record event** | A workspace record is created, updated, or deleted | `defineTrigger()` with `type: 'EVENT'` and `on: 'recordEvent'` |
+| **App event** | Your app emits one of its [events](/developers/extend/apps/logic/events) | `defineTrigger()` with `type: 'EVENT'` and `on: 'appEvent'` |
 | **AI tool** | A Twenty AI feature decides to call your function | `toolTriggerSettings` |
 | **Workflow action** | A workflow step invokes your function | `workflowActionTriggerSettings` |
 

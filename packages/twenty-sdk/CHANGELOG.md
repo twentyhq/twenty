@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **`defineTrigger` in `twenty-sdk/define`.** Declares what starts a logic function or an agent, one file per trigger: a schedule (`CRON`), a record event or an event of your app (`EVENT`), or an HTTP route (`ROUTE`, for a logic function). A function or an agent can have up to 20 triggers. A workspace can pause the triggers your app ships, and a sync keeps that choice. `twenty app add trigger` creates one. Requires Twenty 2.78.
+
 - **`creditsUsedMicro` is optional on `chargeCredits` for a declared operation.** `chargeCredits({ operation: 'recordMeeting', quantity: 12 })` charges the amount per unit set for the operation under **Operation credits**, in the **Config** tab of your app in **Settings > Developers > Apps**. A workspace keeps the amount it installed your app with. Sending `creditsUsedMicro` still charges that amount instead, and it stays required without `operation`. A charge with no amount sent and none set is refused and logged. Requires Twenty 2.75.
 
 - **Visibility rules written as text or with `ruleExpression` for tabs, widgets, navigation menu items and view fields.** Write `conditionalAvailability: 'currentRecord.stage == "PROPOSAL"'` or `eq(field('currentRecord.stage'), 'PROPOSAL')`. `ruleExpression` now also has the array functions visibility rules use, such as `everyEquals` and `someDefined`. View fields now accept `conditionalAvailability`, and `twenty app pull` writes these rules as text. Requires Twenty 2.75.
@@ -40,6 +42,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Deprecated
 
+- **Triggers written inside a function or an agent.** `cronTriggerSettings`, `eventTriggerSettings` and `httpRouteTriggerSettings` on `defineLogicFunction`, and `triggers` on `defineAgent`, keep working and are marked `@deprecated`. Use `defineTrigger` instead, and remove the inline form in the same change, or the function or agent runs twice. `twenty app pull` moves an agent's triggers to their own files and keeps their identifiers. See [Move an inline trigger to its own file](https://docs.twenty.com/developers/extend/apps/logic/triggers#move-an-inline-trigger-to-its-own-file).
+
 - **References written as `{ universalIdentifier }` on connection providers, messaging providers and MCP servers.** Write them as a universal identifier instead, like every other reference in an app: `identifyAccountLogicFunctionUniversalIdentifier`, `onConnectLogicFunctionUniversalIdentifier`, `onDisconnectLogicFunctionUniversalIdentifier`, `custom.authorizeLogicFunctionUniversalIdentifier` and `custom.callbackLogicFunctionUniversalIdentifier` on `defineConnectionProvider`; `connectionProviderUniversalIdentifier`, `sendMessageLogicFunctionUniversalIdentifier` and `markThreadAsReadLogicFunctionUniversalIdentifier` on `defineMessagingProvider`; `connectionProviderUniversalIdentifier` on `defineMcpServer`. The object form (`onConnectLogicFunction: { universalIdentifier }` and so on) keeps working and is marked `@deprecated`. When both are set, the universal identifier wins. The CLI writes both forms into the built manifest, so an app using the new spelling still syncs to a server older than 2.63.
 
 - **`databaseEventTriggerSettings`, the `payloads` argument of `enqueueJobs` and the `jobIds` field of its result are now marked `@deprecated`.** They keep working. Use `eventTriggerSettings`, the `jobs` argument and the `jobs` result field instead. `enqueueJob` was already marked.
@@ -53,6 +57,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`INBOX_ASSISTANT_MENTION` now writes a canonical assistant reference instead of plain `@Ada` text.** The inbox keeps the saved label and assistant identity when rendering the message. Existing plain text is unchanged. This does not change assistant participation or reply selection for application messages.
 
 ### Breaking Changes
+
+- **`SidePanelPages.AgentCoreTriggerType` and `SidePanelPages.AgentCoreTrigger` are now `TriggerType` and `Trigger`.** These side panel pages now open the triggers of a logic function too.
+
+- **Twenty 2.78 refuses to sync an app with an invalid trigger.** An invalid cron pattern, an unknown event, a route path that can never match, or two routes with the same method and path now fail the sync. The errors are reported under `trigger`, no longer under `logicFunction` or `agent`.
+
+- **From Twenty 2.78, syncing the workspace Custom application deletes the triggers missing from its manifest.** This includes triggers added in Twenty or through the API. Run `twenty app pull` before you apply.
+
+- **Triggers left the logic function and agent types of the metadata API in Twenty 2.78.** `cronTriggerSettings`, `databaseEventTriggerSettings` and `httpRouteTriggerSettings` are gone from the logic function output and inputs, and `triggers` from the agent ones. Use the `triggers` query and the `createTrigger`, `updateTrigger` and `deleteTrigger` mutations.
 
 - **`defineRole` writes `canAccessAllInboxChannels` as you set it, no longer copied to `canAccessAllAgentChatChannels`.** Servers older than Twenty 2.74 only read the old key, so an app built with this version gets no access to all inbox channels there. `canAccessAllAgentChatChannels` still works, with a deprecation warning, and `canAccessAllInboxChannels` wins when a role sets both. `PermissionsApprovalPayload` now carries only `canAccessAllInboxChannels`.
 
