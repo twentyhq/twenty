@@ -11,11 +11,9 @@ import { WorkspaceIteratorService } from 'src/database/commands/command-runners/
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
 import { buildApplicationGrantRoleFromToFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
-import { fromFlatRoleToRolePermissionGrants } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-role-permission-grants.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -87,11 +85,10 @@ export class BackfillOAuthClientGrantRolesCommand extends ProvisionedWorkspaceCo
     const { featureFlagsMap, billingEntitlements, ...flatEntityMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         ...APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS,
-        'flatAgentChatChannelRoleMaps',
         'featureFlagsMap',
         'billingEntitlements',
       ]);
-    const { flatRoleMaps, flatAgentChatChannelRoleMaps } = flatEntityMaps;
+    const { flatRoleMaps } = flatEntityMaps;
     const now = new Date().toISOString();
     const createdRolesByUniversalIdentifier: typeof flatRoleMaps.byUniversalIdentifier =
       {};
@@ -99,15 +96,9 @@ export class BackfillOAuthClientGrantRolesCommand extends ProvisionedWorkspaceCo
 
     // One migration for all of them: clients that register themselves can be many, and each migration recomputes the caches
     for (const flatApplication of oAuthClientsWithoutRole) {
-      const requestedFlatRole = isDefined(flatApplication.requestedRoleId)
-        ? findFlatEntityByIdInFlatEntityMaps({
-            flatEntityId: flatApplication.requestedRoleId,
-            flatEntityMaps: flatRoleMaps,
-          })
-        : undefined;
       const grantRoleFromTo = buildApplicationGrantRoleFromToFlatEntityMaps({
         targetFlatApplication: flatApplication,
-        requestedFlatRole,
+        requestedFlatRole: undefined,
         existingGrantRole: undefined,
         workspaceCustomApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
@@ -121,13 +112,7 @@ export class BackfillOAuthClientGrantRolesCommand extends ProvisionedWorkspaceCo
             },
           },
         },
-        flatAgentChatChannelRoleMaps,
-        grantPermissions: isDefined(requestedFlatRole)
-          ? fromFlatRoleToRolePermissionGrants({
-              flatRole: requestedFlatRole,
-              ...flatEntityMaps,
-            })
-          : FULL_ACCESS,
+        grantPermissions: FULL_ACCESS,
         now,
       });
 

@@ -20,7 +20,6 @@ export const resolveApplicationGrantRoleId = ({
     return flatApplication.requestedRoleId ?? undefined;
   }
 
-  // An application that ships code gets nothing it does not request, while an OAuth client has nothing to request with
   if (
     !isDefined(flatApplication.requestedRoleId) &&
     !isOAuthOnlyApplication(flatApplication)

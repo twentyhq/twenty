@@ -11,6 +11,9 @@ import { findRoleManifest } from 'test/integration/metadata/suites/application-g
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
+import { upsertFieldPermissions } from 'test/integration/metadata/suites/field-permission/utils/upsert-field-permissions.util';
+import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
+import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { saveRole } from 'test/integration/metadata/suites/role/utils/save-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
@@ -21,16 +24,20 @@ import {
 } from 'test/integration/oauth/utils/connect-oauth-client.util';
 import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { buildRecordsPermissions } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type BackfillOAuthClientGrantRolesCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798548450024-backfill-oauth-client-grant-roles.command';
 import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
 import { type UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { type SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -161,7 +168,7 @@ describe('Role of an OAuth client', () => {
   });
 
   afterEach(async () => {
-    if ((await findGrantRole()) !== undefined) {
+    if (isDefined(await findGrantRole())) {
       await saveRecordsPermissions({ recordsPermissions: FULL_ACCESS });
     }
   });
@@ -352,6 +359,74 @@ describe('Role of an OAuth client', () => {
     expect((await create({ token })).errors).toBeDefined();
   });
 
+  it('leaves what a client requests in force on top of its own role', async () => {
+    const { data } = await createOneRole({
+      input: {
+        label: `Requested by a client ${randomUUID()}`,
+        canReadAllObjectRecords: true,
+        canUpdateAllSettings: false,
+      },
+      expectToFail: false,
+    });
+    const requestedRoleId = data.createOneRole.id;
+    const setRequestedRole = async (roleId: string | null) => {
+      await global.testDataSource.query(
+        `UPDATE core."application" SET "requestedRoleId" = $1 WHERE id = $2`,
+        [roleId, applicationId],
+      );
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+        'flatApplicationMaps',
+      ]);
+    };
+    const readCompany = async (gqlFields: string) =>
+      (
+        await findOneOperation({
+          objectMetadataSingularName: 'company',
+          gqlFields,
+          filter: { id: { eq: companyId } },
+          token: adminClientToken,
+        })
+      ).errors;
+
+    const objectMetadataId = await findObjectMetadataIdByName('company');
+
+    await upsertFieldPermissions({
+      input: {
+        roleId: requestedRoleId,
+        fieldPermissions: [
+          {
+            objectMetadataId,
+            fieldMetadataId: await findFieldMetadataIdByName({
+              objectMetadataId,
+              fieldName: 'linkedinLink',
+            }),
+            canReadFieldValue: false,
+          },
+        ],
+      },
+      expectToFail: false,
+    });
+
+    try {
+      expect(
+        await readCompany('id linkedinLink { primaryLinkUrl }'),
+      ).toBeUndefined();
+
+      await setRequestedRole(requestedRoleId);
+
+      expect(await readCompany('id')).toBeUndefined();
+      expect(
+        await readCompany('id linkedinLink { primaryLinkUrl }'),
+      ).toBeDefined();
+      expect((await create({ token: adminClientToken })).errors).toBeDefined();
+    } finally {
+      await setRequestedRole(null);
+      await deleteOneRole({ input: { idToDelete: requestedRoleId } });
+    }
+  });
+
   it('gives the client no rights when it acts without a member', async () => {
     const memberlessToken = await connectOAuthClientWithoutMember(clientId);
     const { data, errors } = await findOneOperation({
@@ -455,7 +530,6 @@ describe('Role of an OAuth client', () => {
       });
     }
 
-    // Until then, the client keeps the rights of its member
     expect((await create({ token: adminClientToken })).errors).toBeUndefined();
 
     await runUpgrade(true);

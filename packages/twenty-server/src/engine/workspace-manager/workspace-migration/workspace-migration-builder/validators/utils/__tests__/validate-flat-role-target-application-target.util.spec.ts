@@ -98,10 +98,13 @@ const emptyFlatRoleTargetMaps = {
   byUniversalIdentifier: {},
 } as MetadataUniversalFlatEntityMaps<'roleTarget'>;
 
-const validate = (
-  targetApplicationUniversalIdentifier: string,
-  { isSystemBuild }: { isSystemBuild: boolean } = { isSystemBuild: true },
-) =>
+const validate = ({
+  targetApplicationUniversalIdentifier,
+  isSystemBuild = true,
+}: {
+  targetApplicationUniversalIdentifier: string;
+  isSystemBuild?: boolean;
+}) =>
   validateFlatRoleTargetApplicationTarget({
     flatRole: grantFlatRole,
     flatRoleTarget: buildApplicationFlatRoleTarget(
@@ -113,17 +116,34 @@ const validate = (
 
 describe('validateFlatRoleTargetApplicationTarget', () => {
   it('should accept an installed application', () => {
-    expect(validate(installedApplication.universalIdentifier)).toEqual([]);
+    expect(
+      validate({
+        targetApplicationUniversalIdentifier:
+          installedApplication.universalIdentifier,
+      }),
+    ).toEqual([]);
   });
 
   it('should accept the twenty standard application', () => {
-    expect(validate(twentyStandardApplication.universalIdentifier)).toEqual([]);
+    expect(
+      validate({
+        targetApplicationUniversalIdentifier:
+          twentyStandardApplication.universalIdentifier,
+      }),
+    ).toEqual([]);
   });
 
   it('should accept an OAuth-only application only from the system', () => {
-    expect(validate(oauthOnlyApplication.universalIdentifier)).toEqual([]);
     expect(
-      validate(oauthOnlyApplication.universalIdentifier, {
+      validate({
+        targetApplicationUniversalIdentifier:
+          oauthOnlyApplication.universalIdentifier,
+      }),
+    ).toEqual([]);
+    expect(
+      validate({
+        targetApplicationUniversalIdentifier:
+          oauthOnlyApplication.universalIdentifier,
         isSystemBuild: false,
       }),
     ).toEqual([
@@ -134,7 +154,12 @@ describe('validateFlatRoleTargetApplicationTarget', () => {
   });
 
   it('should reject the workspace custom application', () => {
-    expect(validate(workspaceCustomApplication.universalIdentifier)).toEqual([
+    expect(
+      validate({
+        targetApplicationUniversalIdentifier:
+          workspaceCustomApplication.universalIdentifier,
+      }),
+    ).toEqual([
       expect.objectContaining({
         code: RoleTargetExceptionCode.ROLE_CANNOT_BE_ASSIGNED_TO_ENTITY,
       }),

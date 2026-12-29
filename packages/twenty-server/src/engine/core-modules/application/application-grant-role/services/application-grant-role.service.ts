@@ -80,16 +80,17 @@ export class ApplicationGrantRoleService {
       grantFlatRole,
     } = grantRole;
 
+    // The role of an OAuth client belongs to the admins: what the client requests limits it on top, at runtime
+    if (isOAuthOnlyApplication(flatApplication)) {
+      return { hasPendingPermissions: false };
+    }
+
     if (!isDefined(requestedFlatRole)) {
       this.logger.log(
         `Application ${flatApplication.universalIdentifier} has no default role in workspace ${workspaceId}, it gets no grant role`,
       );
 
-      // Requesting nothing is the normal case of an OAuth client, whose role an admin may have limited
-      if (
-        isDefined(grantFlatRole) &&
-        !isOAuthOnlyApplication(flatApplication)
-      ) {
+      if (isDefined(grantFlatRole)) {
         await this.deleteFlatGrantRole({
           workspaceId,
           grantFlatRole,
@@ -190,22 +191,11 @@ export class ApplicationGrantRoleService {
       return;
     }
 
-    const { flatApplication, requestedFlatRole, grantFlatRole } = grantRole;
-
     await this.writeGrantRole({
       workspaceId,
       grantRole,
-      requestedFlatRole,
-      grantPermissions: isDefined(requestedFlatRole)
-        ? (
-            await this.findGrantRolePermissionsComparison({
-              workspaceId,
-              flatApplication,
-              requestedFlatRole,
-              grantFlatRole,
-            })
-          ).requestedPermissions
-        : FULL_ACCESS_ROLE_PERMISSION_GRANTS,
+      requestedFlatRole: undefined,
+      grantPermissions: FULL_ACCESS_ROLE_PERMISSION_GRANTS,
     });
   }
 

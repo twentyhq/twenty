@@ -206,7 +206,6 @@ export class UserWorkspaceAuthContextService {
       'id' | 'universalIdentifier' | 'requestedRoleId' | 'sourceType'
     >;
   }): Promise<boolean> {
-    // An OAuth client needs the member's approval, whatever its role
     if (isOAuthOnlyApplication(application)) {
       return (
         (await this.oAuthClientAccessService.canMemberUseApplication({

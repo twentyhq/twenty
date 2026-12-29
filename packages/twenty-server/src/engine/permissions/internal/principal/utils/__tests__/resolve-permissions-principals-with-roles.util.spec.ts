@@ -19,6 +19,7 @@ const roleMaps: PermissionsPrincipalsRoleMaps = {
     targetApplicationId: {
       'installed-application': ['installed-application-role'],
       'oauth-client': ['oauth-client-role'],
+      'oauth-client-with-request': ['own-role'],
     },
     userWorkspaceId: { 'user-workspace-id': ['member-role'] },
   },
@@ -39,6 +40,12 @@ const roleMaps: PermissionsPrincipalsRoleMaps = {
       'oauth-client-without-role': {
         id: 'oauth-client-without-role',
         requestedRoleId: null,
+        sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
+        deletedAt: null,
+      },
+      'oauth-client-with-request': {
+        id: 'oauth-client-with-request',
+        requestedRoleId: 'requested-role',
         sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
         deletedAt: null,
       },
@@ -132,6 +139,24 @@ describe('resolvePermissionsPrincipalsWithRoles for an OAuth client', () => {
       });
     },
   );
+
+  it('is limited by the role it requests on top of its own', () => {
+    const principals = resolveMember('oauth-client-with-request');
+
+    expect(principals?.applicationPrincipal).toMatchObject({
+      roleId: 'own-role',
+    });
+    expect(getPermissionsPrincipalsLimitingRoleIds(principals!)).toContain(
+      'requested-role',
+    );
+    expect(
+      getPermissionsPrincipalsLimitingRoleIds(
+        resolve([
+          { type: 'application', applicationId: 'oauth-client-with-request' },
+        ])!,
+      ),
+    ).toEqual(['step-agent-role', 'own-role', 'requested-role']);
+  });
 
   it.each([
     { name: 'alone' },

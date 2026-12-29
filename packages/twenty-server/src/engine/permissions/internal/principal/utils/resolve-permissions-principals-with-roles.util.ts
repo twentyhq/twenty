@@ -22,7 +22,7 @@ import {
   type PermissionsPrincipalsWithRolesContext,
 } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { resolveMemberlessApplicationRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-memberless-application-role-id.util';
-import { resolveApplicationRoleId } from 'src/engine/permissions/internal/principal/utils/resolve-application-role-id.util';
+import { resolveApplicationGrantRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-application-grant-role-id.util';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
@@ -64,11 +64,22 @@ const findApplicationRoleId = ({
   flatApplication: PermissionsPrincipalsFlatApplication;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string | undefined =>
-  resolveApplicationRoleId({
-    application: flatApplication,
+  resolveApplicationGrantRoleId({
+    flatApplication,
     workspaceCustomApplicationId: roleMaps.workspaceCustomApplicationId,
     roleIdsByTarget: roleMaps.roleIdsByTarget,
   });
+
+// An installed application gets what it requests as a grant. An OAuth client starts with full access instead,
+// so what it may request, once a manifest was synced onto it, limits it on top of its own role
+const findRequestedLimitingRoleIds = (
+  flatApplication: PermissionsPrincipalsFlatApplication | undefined,
+): string[] =>
+  isDefined(flatApplication) &&
+  isOAuthOnlyApplication(flatApplication) &&
+  isDefined(flatApplication.requestedRoleId)
+    ? [flatApplication.requestedRoleId]
+    : [];
 
 const findMainPrincipalRoleIds = ({
   mainPrincipal,
@@ -205,10 +216,12 @@ const findLimitRoleIds = ({
     roleMaps,
   });
 
-  return !isDefined(applicationRoleId) &&
-    isOAuthOnlyApplication(flatApplication)
-    ? []
-    : [applicationRoleId];
+  return [
+    ...(!isDefined(applicationRoleId) && isOAuthOnlyApplication(flatApplication)
+      ? []
+      : [applicationRoleId]),
+    ...findRequestedLimitingRoleIds(flatApplication),
+  ];
 };
 
 type PermissionsIdentities = {
@@ -363,9 +376,19 @@ export const resolvePermissionsPrincipalsWithRoles = ({
     return undefined;
   }
 
-  const inheritedLimitingRoleIds = (identities.limits ?? [])
-    .filter((limit) => limit.type !== 'scope')
-    .flatMap((limit) => findLimitRoleIds({ limit, roleMaps }));
+  const inheritedLimitingRoleIds = [
+    ...(applicationPrincipal.type === 'application'
+      ? findRequestedLimitingRoleIds(
+          findActiveFlatApplication({
+            applicationId: applicationPrincipal.applicationId,
+            roleMaps,
+          }),
+        )
+      : []),
+    ...(identities.limits ?? [])
+      .filter((limit) => limit.type !== 'scope')
+      .flatMap((limit) => findLimitRoleIds({ limit, roleMaps })),
+  ];
 
   if (!inheritedLimitingRoleIds.every(isDefined)) {
     return undefined;
