@@ -138,7 +138,10 @@ const isLegacyFieldWatchedAs = ({
   fieldRow: { name, type, relationType, relationTargetObjectMetadataId },
   watchedFieldName,
 }: {
-  fieldRow: LegacyWorkflowTriggerFieldRow;
+  fieldRow: Pick<
+    LegacyWorkflowTriggerFieldRow,
+    'name' | 'type' | 'relationType' | 'relationTargetObjectMetadataId'
+  >;
   watchedFieldName: string;
 }): boolean => {
   if (

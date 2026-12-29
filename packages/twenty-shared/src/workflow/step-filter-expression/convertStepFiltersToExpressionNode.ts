@@ -109,7 +109,6 @@ const readValueTextOrThrow = ({
 
 const TYPES_PARSING_THE_FILTERED_VALUE = ['DATE', 'DATE_TIME', 'RATING'];
 
-// The emptiness of a date is read without parsing it, unlike its other comparisons and unlike a rating
 const isFilteredTextParsed = ({
   type,
   operand,
