@@ -19,6 +19,7 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { WorkspaceInvitationModule } from 'src/engine/core-modules/workspace-invitation/workspace-invitation.module';
 import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
+import { OAuthClientAccessModule } from 'src/engine/permissions/application-access/oauth-client-access.module';
 import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/role-assignment.module';
 
 @Module({
@@ -40,6 +41,7 @@ import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/rol
     CoreEntityCacheModule,
     ApplicationGrantRoleLookupModule,
     ApplicationAuthorizationModule,
+    OAuthClientAccessModule,
   ],
   exports: [UserWorkspaceService, UserWorkspaceAuthContextService],
   providers: [
