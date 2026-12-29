@@ -343,10 +343,10 @@ msgstr "대시보드"
 msgid "A database event trigger in this application is invalid."
 msgstr "이 애플리케이션의 데이터베이스 이벤트 트리거가 유효하지 않습니다."
 
-#. js-lingui-id: cj99Z3
+#. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A database event trigger that starts an agent needs one object and one action"
-msgstr "에이전트를 시작하는 데이터베이스 이벤트 트리거에는 하나의 객체와 하나의 작업이 필요합니다"
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -922,10 +922,10 @@ msgstr "대화에 게시하는 트리거는 한 시간에 두 번 이상 실행�
 msgid "A trigger that posts into a conversation is invalid"
 msgstr "대화에 게시하는 트리거가 유효하지 않습니다"
 
-#. js-lingui-id: gsPsqO
+#. js-lingui-id: mZWuDn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
-msgstr "대화에 게시하는 트리거는 CRON 또는 ONCE 유형이어야 합니다"
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
+msgstr ""
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -933,10 +933,10 @@ msgstr "대화에 게시하는 트리거는 CRON 또는 ONCE 유형이어야 합
 msgid "A trigger that posts into a conversation must be private to a member"
 msgstr "대화에 게시하는 트리거는 멤버에게 비공개여야 합니다"
 
-#. js-lingui-id: W7t5Hp
+#. js-lingui-id: MgewHL
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must follow a schedule"
-msgstr "대화에 게시하는 트리거는 일정을 따라야 합니다"
+msgid "A trigger that posts into a conversation must follow a schedule or record changes"
+msgstr ""
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -961,16 +961,16 @@ msgstr "논리 함수를 시작하는 트리거에는 대상 설정이 없습니
 msgid "A trigger that starts a workflow takes no target settings"
 msgstr "워크플로를 시작하는 트리거에는 대상 설정이 없습니다"
 
-#. js-lingui-id: pLJDmp
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A trigger that starts an agent needs one object and one action"
-msgstr "에이전트를 시작하는 트리거에는 하나의 객체와 하나의 작업이 필요합니다"
-
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
 msgstr "에이전트를 시작하는 트리거에는 대상 설정이 필요합니다"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
@@ -3623,6 +3623,11 @@ msgstr "역할을 변경하도록 프레디케이트를 수정할 수 없습니�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "역할을 {existingRoleIdentifier}에서 {updatedRoleIdentifier}(으)로 변경하도록 프레디케이트를 수정할 수 없습니다."
+
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr ""
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -15880,6 +15885,12 @@ msgstr "찾고 있는 에이전트를 찾을 수 없습니다. 삭제되었거�
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "옵션 \"{optionLabel}\"의 API 값은 필드와 함께 제공되며 변경할 수 없습니다."
 
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr ""
+
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -21159,6 +21170,11 @@ msgstr "차단 목록을 관리하려면 인증이 필요합니다."
 msgid "You must be authenticated to perform this action."
 msgstr "이 작업을 수행하려면 인증이 필요합니다."
 
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr ""
+
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
@@ -21237,7 +21253,7 @@ msgstr "현재 역할로는 이러한 레코드 중 일부를 삭제할 수 없�
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "현재 역할로는 {applicationName}에 접근할 수 없습니다. 관리자에게 허용을 요청하세요."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

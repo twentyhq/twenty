@@ -32,6 +32,8 @@ import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/
 import { isFieldRelationOneToMany } from '@/object-record/record-field/ui/types/guards/isFieldRelationOneToMany';
 import { isDefined } from 'twenty-shared/utils';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
+import { RecordFieldDisplayOverridesContext } from '@/object-record/record-field/ui/contexts/RecordFieldDisplayOverridesContext';
+import { getMatchingRecordFieldDisplayOverrides } from '@/object-record/record-field/ui/utils/getMatchingRecordFieldDisplayOverrides';
 import { AddressFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/AddressFieldDisplay';
 import { ChipFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/ChipFieldDisplay';
 import { IconFieldDisplay } from '@/object-record/record-field/ui/meta-types/display/components/IconFieldDisplay';
@@ -77,8 +79,24 @@ export const FieldDisplay = () => {
     fieldName: fieldDefinition.metadata.fieldName,
   });
 
+  const recordFieldDisplayOverrides = useContext(
+    RecordFieldDisplayOverridesContext,
+  );
+
+  const recordFieldDisplayOverride = getMatchingRecordFieldDisplayOverrides({
+    recordFieldDisplayOverrides,
+    objectNameSingular: fieldDefinition.metadata.objectMetadataNameSingular,
+    fieldNames: [fieldDefinition.metadata.fieldName],
+  }).at(0);
+
   if (isDefined(isForbidden) && isForbidden) {
     return <ForbiddenFieldDisplay />;
+  }
+
+  if (isDefined(recordFieldDisplayOverride)) {
+    const { FieldDisplayOverride } = recordFieldDisplayOverride;
+
+    return <FieldDisplayOverride />;
   }
 
   if (isDefined(coreRecordReferenceField)) {

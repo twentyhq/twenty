@@ -10,6 +10,8 @@ import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types
 import { isFlatTriggerExpired } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-expired.util';
 import { type ConversationTriggerSchedule } from 'src/engine/metadata-modules/trigger/types/conversation-trigger-schedule.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { fromUniversalTriggerSettingsToTriggerSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/trigger/services/utils/from-universal-trigger-settings-to-trigger-settings.util';
+import { computeUniversalRecordEventSettingsOrThrow } from 'src/engine/metadata-modules/trigger/utils/compute-universal-record-event-settings-or-throw.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -48,7 +50,7 @@ export class ConversationTriggerService {
   async createConversationTrigger({
     workspaceId,
     inboxThreadId,
-    schedule: { type, settings, expiresAt },
+    schedule,
     instructions,
     applicationId,
     authContext,
@@ -64,6 +66,20 @@ export class ConversationTriggerService {
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
+    const { flatTriggerMaps, flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatTriggerMaps',
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
+      ]);
+    const universalSettings =
+      schedule.type === 'DATABASE_EVENT'
+        ? computeUniversalRecordEventSettingsOrThrow({
+            recordEvent: schedule.settings,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+          })
+        : schedule.settings;
     const createdAt = new Date().toISOString();
     const flatTrigger: FlatTrigger = {
       id: v7(),
@@ -72,9 +88,13 @@ export class ConversationTriggerService {
       applicationId: workspaceCustomFlatApplication.id,
       applicationUniversalIdentifier:
         workspaceCustomFlatApplication.universalIdentifier,
-      type,
-      settings,
-      universalSettings: settings,
+      type: schedule.type,
+      settings: fromUniversalTriggerSettingsToTriggerSettings({
+        universalSettings,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+      }),
+      universalSettings,
       isActive: true,
       logicFunctionId: null,
       logicFunctionUniversalIdentifier: null,
@@ -84,7 +104,7 @@ export class ConversationTriggerService {
       workflowUniversalIdentifier: null,
       inboxThreadId,
       targetSettings: { instructions, applicationId },
-      expiresAt: expiresAt?.toISOString() ?? null,
+      expiresAt: schedule.expiresAt?.toISOString() ?? null,
       isPrivate: true,
       createdByUserWorkspaceId:
         getUserWorkspaceIdFromAuthContext(authContext) ?? null,
@@ -95,6 +115,14 @@ export class ConversationTriggerService {
     await this.runTriggerOperationOrThrow({
       workspaceId,
       flatTriggersToCreate: [flatTrigger],
+      // An expired one is removed when it next fires, which may never come for a record event
+      flatTriggersToDelete: Object.values(flatTriggerMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .filter(
+          (existingFlatTrigger) =>
+            isDefined(existingFlatTrigger.inboxThreadId) &&
+            isFlatTriggerExpired(existingFlatTrigger),
+        ),
       authContext,
       applicationUniversalIdentifier:
         workspaceCustomFlatApplication.universalIdentifier,

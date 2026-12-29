@@ -166,6 +166,10 @@ Punctul final MCP, punctele finale OAuth și metadatele de descoperire derivă t
 * OAuth: reautorizează ștergând tokenurile stocate din clientul tău MCP și reconectează-te.
 * Cheie API: verifică dacă cheia este validă și nu a expirat. Regenereaz-o dacă este necesar.
 
+**Eroare 403 cu `insufficient_scope`**
+
+* Conexiunea acoperă doar profilul membrului. Reconectați-vă folosind un client înregistrat cu [domeniul de aplicare](/ro/developers/extend/oauth#scopes) `api`.
+
 **Fluxul OAuth nu deschide un browser**
 
 * Asigură-te că clientul tău MCP suportă MCP Authorization. Dacă nu, revino la metoda cu Cheie API.

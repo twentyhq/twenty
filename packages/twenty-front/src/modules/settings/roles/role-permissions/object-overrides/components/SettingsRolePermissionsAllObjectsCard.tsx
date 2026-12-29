@@ -17,11 +17,15 @@ const ALL_OBJECTS_SELECT_WIDTH = 312;
 type SettingsRolePermissionsAllObjectsCardProps = {
   roleId: string;
   isEditable: boolean;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  requestingApplicationName?: string;
 };
 
 export const SettingsRolePermissionsAllObjectsCard = ({
   roleId,
   isEditable,
+  requiredOperations,
+  requestingApplicationName,
 }: SettingsRolePermissionsAllObjectsCardProps) => {
   const { t } = useLingui();
   const settingsDraftRole = useAtomFamilyStateValue(
@@ -60,6 +64,8 @@ export const SettingsRolePermissionsAllObjectsCard = ({
             })}
             onChange={handleChange}
             disabled={!isEditable}
+            requiredOperations={requiredOperations}
+            requestingApplicationName={requestingApplicationName}
           />
         </SettingsOptionCardContentSelect>
       </Card.Root>

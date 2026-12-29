@@ -10,46 +10,8 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { addOwnGrantsToGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/add-own-grants-to-grant-role-permissions.util';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
-
-const addOwnGrants = ({
-  grantPermissions,
-  ownObjectUniversalIdentifiers,
-  ownApplicationUniversalIdentifier,
-}: Pick<
-  ApplicationGrantRolePermissionsComparison,
-  | 'grantPermissions'
-  | 'ownObjectUniversalIdentifiers'
-  | 'ownApplicationUniversalIdentifier'
->): RolePermissionGrants => ({
-  ...grantPermissions,
-  recordsPermissions: {
-    ...grantPermissions.recordsPermissions,
-    objects: [
-      ...(grantPermissions.recordsPermissions?.objects ?? []).filter(
-        ({ objectUniversalIdentifier }) =>
-          !ownObjectUniversalIdentifiers.has(objectUniversalIdentifier),
-      ),
-      ...[...ownObjectUniversalIdentifiers].map(
-        (objectUniversalIdentifier) => ({
-          objectUniversalIdentifier,
-          ...buildRecordsPermissions(() => true),
-        }),
-      ),
-    ],
-  },
-  applicationPermissions: [
-    ...(grantPermissions.applicationPermissions ?? []).filter(
-      ({ applicationUniversalIdentifier }) =>
-        applicationUniversalIdentifier !== ownApplicationUniversalIdentifier,
-    ),
-    {
-      applicationUniversalIdentifier: ownApplicationUniversalIdentifier,
-      canAccessApplication: true,
-      canAccessAllPermissionFlags: true,
-    },
-  ],
-});
 
 const isCoveredByPendingRoleWideGrant = ({
   grant,
@@ -180,7 +142,7 @@ export const computeApplicationGrantRolePermissions = (
   requestedPermissionsWithoutPending: RolePermissionGrants;
 } => {
   const { requestedPermissions } = comparison;
-  const grantPermissions = addOwnGrants(comparison);
+  const grantPermissions = addOwnGrantsToGrantRolePermissions(comparison);
   const pendingGrants = diffGrants({
     requested: requestedPermissions,
     granted: grantPermissions,

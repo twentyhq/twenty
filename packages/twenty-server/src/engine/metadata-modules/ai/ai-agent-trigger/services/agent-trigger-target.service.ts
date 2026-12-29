@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
 
 import chunk from 'lodash.chunk';
+import { DataSource } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -8,6 +10,7 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type AgentTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-run-limits.constant';
@@ -15,6 +18,8 @@ import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trig
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
 import { collectAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/collect-agent-triggers.util';
+import { getAgentTriggerCronSpreadIdentifier } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/get-agent-trigger-cron-spread-identifier.util';
+import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
 import { isDatabaseEventCausedByAgent } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/is-database-event-caused-by-agent.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -26,6 +31,8 @@ type AgentTriggerTargetServiceContract =
 export class AgentTriggerTargetService implements AgentTriggerTargetServiceContract {
   readonly type = 'AGENT';
 
+  readonly canListenToOtherApplications = false;
+
   private readonly logger = new Logger(AgentTriggerTargetService.name);
 
   constructor(
@@ -35,6 +42,9 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
     private readonly agentTriggerThrottlerService: AgentTriggerThrottlerService,
     @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
     private readonly cacheStorage: CacheStorageService,
+    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   getActingAgentId: AgentTriggerTargetServiceContract['getActingAgentId'] = (
@@ -44,13 +54,43 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
   findTriggers: AgentTriggerTargetServiceContract['findTriggers'] = async (
     workspaceId,
   ) => {
-    const { flatAgentMaps } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['flatAgentMaps'],
-    );
+    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
+    if (
+      !(await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT'))
+    ) {
+      const { flatAgentMaps } = await this.workspaceCacheService.getOrRecompute(
+        workspaceId,
+        ['flatAgentMaps'],
+      );
 
-    return collectAgentTriggers(flatAgentMaps);
+      return collectAgentTriggers(flatAgentMaps);
+    }
+
+    const { flatTriggerMaps, flatAgentMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatTriggerMaps',
+        'flatAgentMaps',
+      ]);
+
+    return findDispatchableAgentTriggers({ flatTriggerMaps, flatAgentMaps });
   };
+
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: AgentTriggerTargetServiceContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
+    async () => {
+      if (await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT')) {
+        return [];
+      }
+
+      const workspaces = await this.dataSource.query<{ id: string }[]>(
+        `SELECT DISTINCT "agent"."workspaceId" AS id
+        FROM "core"."agent" "agent"
+        WHERE "agent"."triggers" @> '[{"type": "CRON"}]'
+          AND "agent"."deletedAt" IS NULL`,
+      );
+
+      return workspaces.map(({ id }) => id);
+    };
 
   // Masking can drop the actor fields, so the agent's own writes are skipped before permissions apply
   prepareRecordEventBatch: AgentTriggerTargetServiceContract['prepareRecordEventBatch'] =
@@ -115,6 +155,9 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
       }
     };
 
+  getCronSpreadIdentifier: AgentTriggerTargetServiceContract['getCronSpreadIdentifier'] =
+    getAgentTriggerCronSpreadIdentifier;
+
   resolveCronDeduplicationKey: AgentTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
     async ({ workspaceId, trigger }) =>
       `agent-cron:${workspaceId}:${trigger.target.agentId}:${trigger.target.agentTriggerId}`;
@@ -149,11 +192,6 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
       },
     );
   };
-
-  // Only the emitting app's agents, so an event never runs another app's agent
-  isListeningToAppEventEmitter: AgentTriggerTargetServiceContract['isListeningToAppEventEmitter'] =
-    ({ trigger, emittingApplicationId }) =>
-      trigger.applicationId === emittingApplicationId;
 
   enqueueAppEventRuns: AgentTriggerTargetServiceContract['enqueueAppEventRuns'] =
     async ({ workspaceId, occurrence, triggers }) => {

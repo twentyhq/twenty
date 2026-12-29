@@ -1,3 +1,4 @@
+import assert from 'node:assert';
 import { randomUUID } from 'node:crypto';
 
 import { isDefined } from 'twenty-shared/utils';
@@ -8,6 +9,8 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
 
+import { buildValidationRuleFieldDescriptors } from 'src/engine/metadata-modules/validation-rule/utils/build-validation-rule-field-descriptors.util';
+import { compileValidationRuleTree } from 'src/engine/metadata-modules/validation-rule/utils/compile-validation-rule-tree.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type DatabaseEventTriggerConditionService } from 'src/engine/workspace-event-emitter/services/database-event-trigger-condition.service';
@@ -65,11 +68,15 @@ describe('Database event trigger conditions on related records', () => {
   }) => {
     const workspaceCacheService =
       getAppProviderByClassName<WorkspaceCacheService>('WorkspaceCacheService');
-    const { flatApplicationMaps, flatObjectMetadataMaps } =
-      await workspaceCacheService.getOrRecompute(SEED_APPLE_WORKSPACE_ID, [
-        'flatApplicationMaps',
-        'flatObjectMetadataMaps',
-      ]);
+    const {
+      flatApplicationMaps,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    } = await workspaceCacheService.getOrRecompute(SEED_APPLE_WORKSPACE_ID, [
+      'flatApplicationMaps',
+      'flatObjectMetadataMaps',
+      'flatFieldMetadataMaps',
+    ]);
     const application = Object.values(flatApplicationMaps.byId).find(
       (candidate) => isDefined(candidate?.requestedRoleId),
     );
@@ -81,6 +88,17 @@ describe('Database event trigger conditions on related records', () => {
       throw new Error('The seeded workspace has no application or opportunity');
     }
 
+    const compilation = compileValidationRuleTree({
+      expression: condition,
+      fields: buildValidationRuleFieldDescriptors({
+        objectMetadataId: objectMetadata.id,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+      }),
+    });
+
+    assert(compilation.isValid, `"${condition}" does not compile`);
+
     return getAppProviderByClassName<DatabaseEventTriggerConditionService>(
       'DatabaseEventTriggerConditionService',
     ).filterMatchingEvents({
@@ -88,7 +106,7 @@ describe('Database event trigger conditions on related records', () => {
       objectMetadata,
       events,
       eventName: 'opportunity.created',
-      condition,
+      conditionTree: compilation.tree,
       application,
     });
   };

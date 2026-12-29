@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { getDataSourceToken } from '@nestjs/typeorm';
 
 import { type EventOccurrence } from 'twenty-shared/application';
 
@@ -8,6 +9,7 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
+import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
@@ -71,7 +73,7 @@ const buildDatabaseEventTrigger = (
 ): DispatchableDatabaseEventTrigger<AgentTriggerTarget> => ({
   ...TRIGGER_BASE,
   type: 'DATABASE_EVENT',
-  settings: { eventName: 'person.created', batchMode },
+  settings: { objectMetadataId: 'person-id', action: 'created', batchMode },
 });
 
 const buildEvent = (
@@ -107,11 +109,15 @@ describe('AgentTriggerTargetService', () => {
   let messageQueueService: { add: jest.Mock; bulkAdd: jest.Mock };
   let throttler: { consumeAvailableRuns: jest.Mock; refundRuns: jest.Mock };
   let roleIdsByTarget: { agentId: Record<string, string[]> };
+  let areTriggerRowsReady: jest.Mock;
+  let query: jest.Mock;
   let service: AgentTriggerTargetService;
 
   beforeEach(async () => {
     claims.clear();
     roleIdsByTarget = { agentId: { [AGENT_ID]: ['agent-role-id'] } };
+    areTriggerRowsReady = jest.fn().mockResolvedValue(true);
+    query = jest.fn();
     messageQueueService = {
       add: jest.fn().mockResolvedValue(undefined),
       bulkAdd: jest.fn().mockResolvedValue(undefined),
@@ -157,6 +163,11 @@ describe('AgentTriggerTargetService', () => {
           provide: CacheStorageNamespace.EngineWorkspace,
           useValue: cacheStorage,
         },
+        {
+          provide: TriggerRowsReadinessService,
+          useValue: { areTriggerRowsReady },
+        },
+        { provide: getDataSourceToken(), useValue: { query } },
       ],
     }).compile();
 
@@ -165,6 +176,27 @@ describe('AgentTriggerTargetService', () => {
 
   it('should act as the agent of the trigger', () => {
     expect(service.getActingAgentId?.(TRIGGER_BASE.target)).toBe(AGENT_ID);
+  });
+
+  describe('until the trigger rows are ready', () => {
+    beforeEach(() => {
+      areTriggerRowsReady.mockResolvedValue(false);
+    });
+
+    it('should name the workspaces whose agents store a cron trigger', async () => {
+      query.mockResolvedValue([{ id: 'workspace-1' }]);
+
+      await expect(
+        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+      ).resolves.toEqual(['workspace-1']);
+    });
+  });
+
+  it('should name no workspace having cron triggers outside trigger rows once the rows are ready', async () => {
+    await expect(
+      service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+    ).resolves.toEqual([]);
+    expect(query).not.toHaveBeenCalled();
   });
 
   describe('record events', () => {
@@ -358,18 +390,6 @@ describe('AgentTriggerTargetService', () => {
         occurrence: OCCURRENCE,
         triggers: [{ trigger: APP_EVENT_TRIGGER, application: APPLICATION }],
       });
-
-    it('should only listen to the events the application of the agent emits', () => {
-      const isListening = (emittingApplicationId: string) =>
-        service.isListeningToAppEventEmitter({
-          trigger: APP_EVENT_TRIGGER,
-          emittingApplicationId,
-          connectedAccountId: undefined,
-        });
-
-      expect(isListening(APPLICATION_ID)).toBe(true);
-      expect(isListening('dddddddd-dddd-4ddd-8ddd-dddddddddddd')).toBe(false);
-    });
 
     it('should spend one run and queue the agent once for a retried occurrence', async () => {
       await enqueueAppEventRuns();

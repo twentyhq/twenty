@@ -1,16 +1,19 @@
 import { Injectable } from '@nestjs/common';
 
+import { type ConversationTriggerTargetSettings } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
+import { fromFlatTriggerToDispatchableTrigger } from 'src/engine/core-modules/trigger/utils/from-flat-trigger-to-dispatchable-trigger.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type ConversationTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
+import { CONVERSATION_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-limits.constant';
+import { isDatabaseEventCausedByAssistantOfMember } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/utils/is-database-event-caused-by-assistant-of-member.util';
 import { RunConversationTriggerJob } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/jobs/run-conversation-trigger.job';
 import { type RunConversationTriggerJobData } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/types/run-conversation-trigger-job-data.type';
-import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type ConversationTriggerTargetServiceContract =
@@ -19,6 +22,8 @@ type ConversationTriggerTargetServiceContract =
 @Injectable()
 export class ConversationTriggerTargetService implements ConversationTriggerTargetServiceContract {
   readonly type = 'CONVERSATION';
+
+  readonly canListenToOtherApplications = false;
 
   constructor(
     @InjectMessageQueue(MessageQueue.aiQueue)
@@ -33,42 +38,32 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
           'flatTriggerMaps',
         ]);
 
-      return Object.values(flatTriggerMaps.byUniversalIdentifier).flatMap(
-        (flatTrigger): DispatchableTrigger<ConversationTriggerTarget>[] => {
-          if (!flatTrigger?.isActive || !isDefined(flatTrigger.inboxThreadId)) {
-            return [];
-          }
-
-          const { universalIdentifier, applicationId, inboxThreadId } =
-            flatTrigger;
-          const trigger = {
-            universalIdentifier,
-            applicationId,
-            target: { type: 'CONVERSATION' as const, inboxThreadId },
-          };
-
-          if (isFlatTriggerOfType(flatTrigger, 'CRON')) {
-            return [
-              {
-                ...trigger,
-                type: 'CRON',
-                settings: flatTrigger.universalSettings,
-              },
-            ];
-          }
-
-          return isFlatTriggerOfType(flatTrigger, 'ONCE')
-            ? [
-                {
-                  ...trigger,
-                  type: 'ONCE',
-                  settings: flatTrigger.universalSettings,
+      return Object.values(flatTriggerMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .map((flatTrigger) =>
+          isDefined(flatTrigger.inboxThreadId) &&
+          isDefined(flatTrigger.createdByUserWorkspaceId)
+            ? fromFlatTriggerToDispatchableTrigger<ConversationTriggerTarget>({
+                flatTrigger,
+                target: {
+                  type: 'CONVERSATION',
+                  inboxThreadId: flatTrigger.inboxThreadId,
+                  userWorkspaceId: flatTrigger.createdByUserWorkspaceId,
+                  memberApplicationId: (
+                    flatTrigger.targetSettings as ConversationTriggerTargetSettings
+                  ).applicationId,
                 },
-              ]
-            : [];
-        },
-      );
+              })
+            : undefined,
+        )
+        .filter(isDefined);
     };
+
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: ConversationTriggerTargetServiceContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
+    async () => [];
+
+  getCronSpreadIdentifier: ConversationTriggerTargetServiceContract['getCronSpreadIdentifier'] =
+    ({ universalIdentifier }) => universalIdentifier;
 
   resolveCronDeduplicationKey: ConversationTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
     async ({ workspaceId, trigger }) =>
@@ -90,12 +85,70 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
         occurredAt: trigger.settings.at,
       });
 
-  // A conversation only follows schedules, which validation enforces
-  enqueueRecordEventRuns: ConversationTriggerTargetServiceContract['enqueueRecordEventRuns'] =
-    async () => {};
+  getActingMember: ConversationTriggerTargetServiceContract['getActingMember'] =
+    ({ userWorkspaceId, memberApplicationId }) => ({
+      userWorkspaceId,
+      applicationId: memberApplicationId,
+    });
 
-  isListeningToAppEventEmitter: ConversationTriggerTargetServiceContract['isListeningToAppEventEmitter'] =
-    () => false;
+  // Masking can drop the actor fields, so the assistant's own writes are skipped before permissions apply
+  prepareRecordEventBatch: ConversationTriggerTargetServiceContract['prepareRecordEventBatch'] =
+    async ({ workspaceEventBatch: { workspaceId, events } }) => {
+      const { flatWorkspaceMemberMaps } =
+        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatWorkspaceMemberMaps',
+        ]);
+      const workspaceMemberIdByUserWorkspaceId = new Map(
+        Object.entries(flatWorkspaceMemberMaps.userWorkspaceIdByUserId).map(
+          ([userId, userWorkspaceId]) => [
+            userWorkspaceId,
+            flatWorkspaceMemberMaps.idByUserId[userId],
+          ],
+        ),
+      );
+
+      return ({ trigger }) => {
+        const workspaceMemberId = workspaceMemberIdByUserWorkspaceId.get(
+          trigger.target.userWorkspaceId,
+        );
+
+        return isDefined(workspaceMemberId)
+          ? events.filter(
+              (event) =>
+                !isDatabaseEventCausedByAssistantOfMember({
+                  event,
+                  workspaceMemberId,
+                }),
+            )
+          : [];
+      };
+    };
+
+  // One message for the whole batch, so an import does not flood the conversation
+  enqueueRecordEventRuns: ConversationTriggerTargetServiceContract['enqueueRecordEventRuns'] =
+    async ({ workspaceEventBatch, matches, dispatchId = v4() }) => {
+      const { workspaceId, name, objectMetadata } = workspaceEventBatch;
+      const occurredAt = new Date().toISOString();
+
+      for (const { trigger, events } of matches) {
+        await this.enqueueRun({
+          workspaceId,
+          triggerUniversalIdentifier: trigger.universalIdentifier,
+          occurredAt,
+          occurrenceId: dispatchId,
+          recordEventPayload: {
+            type: 'DATABASE_EVENT',
+            eventName: name,
+            objectNameSingular: objectMetadata.nameSingular,
+            events: events.slice(
+              0,
+              CONVERSATION_TRIGGER_RUN_LIMITS.MAX_EVENTS_PER_MESSAGE,
+            ),
+            matchedEventCount: events.length,
+          },
+        });
+      }
+    };
 
   enqueueAppEventRuns: ConversationTriggerTargetServiceContract['enqueueAppEventRuns'] =
     async () => {};
@@ -105,7 +158,8 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
       RunConversationTriggerJob.name,
       data,
       {
-        id: `conversation-trigger.${data.triggerUniversalIdentifier}.${Date.parse(data.occurredAt)}`,
+        id: `conversation-trigger.${data.triggerUniversalIdentifier}.${data.occurrenceId ?? Date.parse(data.occurredAt)}`,
+        doNotCheckDuplicatesBasedOnPrefix: isDefined(data.occurrenceId),
         workspaceId: data.workspaceId,
         isWorkspaceJob: true,
       },

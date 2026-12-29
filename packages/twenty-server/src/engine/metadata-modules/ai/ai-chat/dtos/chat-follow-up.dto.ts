@@ -16,6 +16,10 @@ export class ChatFollowUpDTO {
   @Field(() => String, { nullable: true })
   cronPattern: string | null;
 
+  // Such as opportunity.updated
+  @Field(() => String, { nullable: true })
+  recordEventName: string | null;
+
   @Field(() => Date, { nullable: true })
   expiresAt: Date | null;
 }
