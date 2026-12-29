@@ -1,7 +1,7 @@
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { getLinkFaviconUrl, isDefined } from 'twenty-shared/utils';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { type IconComponent } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 

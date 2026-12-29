@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { LightIconButton } from 'twenty-ui/components/input';
 import {
   IconBuildingSkyscraper,
@@ -8,7 +9,6 @@ import {
 } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { BackgroundMockTable } from '@/sign-in-background-mock/components/BackgroundMockTable';
 import { BackgroundMockViewBar } from '@/sign-in-background-mock/components/BackgroundMockViewBar';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';

@@ -4,6 +4,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useContext, useState } from 'react';
 import { CORE_PICTURE_MIME_TYPES } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { EmojiPicker, SegmentedControl } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconCircle, IconColorSwatch, IconTrash } from 'twenty-ui/icon';
@@ -22,7 +23,6 @@ import { type AvatarFieldInputKind } from '@/object-record/record-field/ui/meta-
 import { getAvatarFieldInputInitialKind } from '@/object-record/record-field/ui/meta-types/input/utils/getAvatarFieldInputInitialKind';
 import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecordFieldValue';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { IconPickerMenu } from '@/ui/input/components/IconPickerMenu';
 import { ICON_PICKER_DEFAULT_VISIBLE_COUNT } from '@/ui/input/components/constants/IconPickerDefaultVisibleCount';
 import { iconPickerVisibleCountState } from '@/ui/input/states/iconPickerVisibleCountState';

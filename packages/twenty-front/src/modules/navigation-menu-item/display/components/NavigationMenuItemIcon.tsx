@@ -1,12 +1,14 @@
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { NavigationMenuItemIconWithOverlay } from '@/navigation-menu-item/display/components/NavigationMenuItemIconWithOverlay';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import {
   type NativePageKey,
   NavigationMenuItemType,
 } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
-import { getIconTileColorShades } from 'twenty-ui/components/data-display';
+import {
+  ColoredIcon,
+  getIconTileColorShades,
+} from 'twenty-ui/components/data-display';
 import {
   IconCompass,
   IconLink,

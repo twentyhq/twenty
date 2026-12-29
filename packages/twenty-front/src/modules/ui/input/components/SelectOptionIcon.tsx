@@ -1,5 +1,5 @@
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { isDefined } from 'twenty-shared/utils';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { type IconComponent } from 'twenty-ui/icon';
 import { type ThemeColor, useTheme } from 'twenty-ui/theme';
 

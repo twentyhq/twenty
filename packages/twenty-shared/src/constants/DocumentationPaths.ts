@@ -166,6 +166,8 @@ export const DOCUMENTATION_PATHS = {
   UI_COMPONENTS_DATA_DISPLAY_BOOLEAN_VALUE:
     '/ui/components/data-display/boolean-value',
   UI_COMPONENTS_DATA_DISPLAY_CHIP_LINK: '/ui/components/data-display/chip-link',
+  UI_COMPONENTS_DATA_DISPLAY_COLORED_ICON:
+    '/ui/components/data-display/colored-icon',
   UI_COMPONENTS_DATA_DISPLAY_COMMAND_BLOCK:
     '/ui/components/data-display/command-block',
   UI_COMPONENTS_DATA_DISPLAY_DETAILS_ROW:

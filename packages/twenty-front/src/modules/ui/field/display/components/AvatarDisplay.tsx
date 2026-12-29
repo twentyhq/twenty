@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
+  ColoredIcon,
   TintedIconTile,
   type TintedIconTileSize,
 } from 'twenty-ui/components/data-display';
@@ -9,7 +10,6 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { useTheme } from 'twenty-ui/theme';
 
 import { AVATAR_DISPLAY_EMOJI_TO_ICON_SIZE_RATIO } from '@/ui/field/display/constants/AvatarDisplayEmojiToIconSizeRatio';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const StyledEmoji = styled.span<{ boxSize: number; emojiSize: number }>`
