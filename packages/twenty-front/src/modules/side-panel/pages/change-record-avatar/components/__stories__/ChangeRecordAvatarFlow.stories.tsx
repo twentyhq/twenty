@@ -135,6 +135,7 @@ const ChangeRecordAvatarSidePanel = () => {
 
 type ChangeRecordAvatarFlowProps = {
   isCommandScopedToSelectedRecordObject: boolean;
+  isAvatarInRecordStore: boolean;
 };
 
 type ChangeRecordAvatarFlowSetupEffectProps = ChangeRecordAvatarFlowProps & {
@@ -143,6 +144,7 @@ type ChangeRecordAvatarFlowSetupEffectProps = ChangeRecordAvatarFlowProps & {
 
 const ChangeRecordAvatarFlowSetupEffect = ({
   isCommandScopedToSelectedRecordObject,
+  isAvatarInRecordStore,
   onSetupDone,
 }: ChangeRecordAvatarFlowSetupEffectProps) => {
   const store = useStore();
@@ -174,7 +176,7 @@ const ChangeRecordAvatarFlowSetupEffect = ({
     applyChanges();
     store.set(recordStoreFamilyState.atomFamily(personRecord.id), {
       ...personRecord,
-      mark: EMPTY_PERSON_AVATAR,
+      ...(isAvatarInRecordStore ? { mark: EMPTY_PERSON_AVATAR } : {}),
     });
     store.set(
       contextStoreCurrentObjectMetadataItemIdComponentState.atomFamily(
@@ -204,6 +206,7 @@ const ChangeRecordAvatarFlowSetupEffect = ({
   }, [
     addToDraft,
     applyChanges,
+    isAvatarInRecordStore,
     isCommandScopedToSelectedRecordObject,
     onSetupDone,
     replaceDraft,
@@ -215,6 +218,7 @@ const ChangeRecordAvatarFlowSetupEffect = ({
 
 const ChangeRecordAvatarFlow = ({
   isCommandScopedToSelectedRecordObject,
+  isAvatarInRecordStore,
 }: ChangeRecordAvatarFlowProps) => {
   const [isReady, setIsReady] = useState(false);
 
@@ -224,6 +228,7 @@ const ChangeRecordAvatarFlow = ({
         isCommandScopedToSelectedRecordObject={
           isCommandScopedToSelectedRecordObject
         }
+        isAvatarInRecordStore={isAvatarInRecordStore}
         onSetupDone={() => setIsReady(true)}
       />
     );
@@ -269,6 +274,34 @@ const updatePersonAvatarHandler = graphql.mutation(
   },
 );
 
+const findPersonWithSavedAvatarHandler = graphql.query('FindManyPeople', () =>
+  HttpResponse.json({
+    data: {
+      people: {
+        __typename: 'PersonConnection',
+        edges: [
+          {
+            __typename: 'PersonEdge',
+            node: {
+              __typename: 'Person',
+              id: personRecord.id,
+              mark: { ...EMPTY_PERSON_AVATAR, iconName: 'IconRocket' },
+            },
+            cursor: '',
+          },
+        ],
+        pageInfo: {
+          __typename: 'PageInfo',
+          hasNextPage: false,
+          hasPreviousPage: false,
+          startCursor: null,
+          endCursor: null,
+        },
+      },
+    },
+  }),
+);
+
 const meta = {
   title: 'Modules/SidePanel/ChangeRecordAvatarFlow',
   component: ChangeRecordAvatarFlow,
@@ -279,7 +312,10 @@ const meta = {
     MemoryRouterDecorator,
     ComponentDecorator,
   ],
-  args: { isCommandScopedToSelectedRecordObject: true },
+  args: {
+    isCommandScopedToSelectedRecordObject: true,
+    isAvatarInRecordStore: true,
+  },
   parameters: {
     container: { width: 420, height: 600 },
     msw: {
@@ -392,6 +428,34 @@ export const DropsAnImage: Story = {
       ),
     );
     expect(updatePersonAvatar).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const KeepsTheSavedIconWhenChangingItsColor: Story = {
+  args: { isAvatarInRecordStore: false },
+  parameters: {
+    msw: {
+      handlers: [
+        findPersonWithSavedAvatarHandler,
+        updatePersonAvatarHandler,
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await body.findByText('Change avatar'));
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Icon color' }),
+    );
+    await userEvent.click(await body.findByRole('option', { name: 'Blue' }));
+
+    await waitFor(() =>
+      expect(updatePersonAvatar).toHaveBeenCalledWith(
+        expect.objectContaining({ iconName: 'IconRocket', iconColor: 'blue' }),
+      ),
+    );
   },
 };
 

@@ -10,11 +10,11 @@ export const ChangeRecordAvatarSingleRecordCommand = () => {
   const { openChangeRecordAvatarInSidePanel } =
     useOpenChangeRecordAvatarInSidePanel();
 
-  const handleExecute = () => {
+  const handleExecute = async () => {
     const [record] = selectedRecords;
 
     if (isDefined(objectMetadataItem) && isDefined(record)) {
-      openChangeRecordAvatarInSidePanel({
+      await openChangeRecordAvatarInSidePanel({
         objectMetadataItemId: objectMetadataItem.id,
         recordId: record.id,
       });
