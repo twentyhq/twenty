@@ -761,7 +761,7 @@ msgstr "{assistantDisplayName} 可以加入"
 #. js-lingui-id: 4NMdHq
 #: src/modules/inbox/components/InboxThreadAssistantTypingIndicator.tsx
 msgid "{assistantDisplayName} is typing"
-msgstr ""
+msgstr "{assistantDisplayName} 正在輸入"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -2362,7 +2362,7 @@ msgstr "存取金鑰 ID"
 #. js-lingui-id: zy3xay
 #: src/modules/settings/applications/hooks/useApplicationAccess.ts
 msgid "Access saved"
-msgstr ""
+msgstr "存取權已儲存"
 
 #. js-lingui-id: 6hdTJw
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -4648,7 +4648,7 @@ msgstr "應用程式"
 #. js-lingui-id: MoTJs0
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "App access editing"
-msgstr ""
+msgstr "應用程式存取權編輯"
 
 #. js-lingui-id: Y5ZsYw
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
@@ -7143,7 +7143,7 @@ msgstr "聊天"
 #: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
-msgstr ""
+msgstr "聊天"
 
 #. js-lingui-id: 6PmRvN
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
@@ -17403,7 +17403,7 @@ msgstr "收件箱"
 #: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox threads"
-msgstr ""
+msgstr "收件匣對話串"
 
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
@@ -19118,7 +19118,7 @@ msgstr "允許 {host} 使用您的麥克風和相機"
 #. js-lingui-id: c/H8B+
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab."
-msgstr ""
+msgstr "允許管理員透過應用程式的「存取權」分頁，授予已安裝的 Marketplace 應用程式超出其要求的記錄存取權。"
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -27310,7 +27310,7 @@ msgstr "請求表單"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "Requested by {requestingApplicationName}"
-msgstr ""
+msgstr "由 {requestingApplicationName} 請求"
 
 #. js-lingui-id: Vhxipp
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts

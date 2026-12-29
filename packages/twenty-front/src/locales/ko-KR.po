@@ -761,7 +761,7 @@ msgstr "{assistantDisplayName}도 참여할 수 있습니다"
 #. js-lingui-id: 4NMdHq
 #: src/modules/inbox/components/InboxThreadAssistantTypingIndicator.tsx
 msgid "{assistantDisplayName} is typing"
-msgstr ""
+msgstr "{assistantDisplayName}님이 입력 중"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -2362,7 +2362,7 @@ msgstr "액세스 키 ID"
 #. js-lingui-id: zy3xay
 #: src/modules/settings/applications/hooks/useApplicationAccess.ts
 msgid "Access saved"
-msgstr ""
+msgstr "접근 권한이 저장되었습니다"
 
 #. js-lingui-id: 6hdTJw
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -4648,7 +4648,7 @@ msgstr "앱"
 #. js-lingui-id: MoTJs0
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "App access editing"
-msgstr ""
+msgstr "앱 접근 권한 편집"
 
 #. js-lingui-id: Y5ZsYw
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
@@ -7143,7 +7143,7 @@ msgstr "채팅"
 #: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
-msgstr ""
+msgstr "채팅"
 
 #. js-lingui-id: 6PmRvN
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
@@ -17403,7 +17403,7 @@ msgstr "받은 편지함"
 #: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox threads"
-msgstr ""
+msgstr "받은편지함 스레드"
 
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
@@ -19118,7 +19118,7 @@ msgstr "{host}에서 마이크와 카메라를 사용하도록 허용"
 #. js-lingui-id: c/H8B+
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab."
-msgstr ""
+msgstr "관리자가 앱의 접근 권한 탭에서 설치된 마켓플레이스 앱이 요청하는 범위를 넘어 레코드 접근 권한을 부여할 수 있도록 합니다."
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -27310,7 +27310,7 @@ msgstr "요청 양식"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "Requested by {requestingApplicationName}"
-msgstr ""
+msgstr "요청자: {requestingApplicationName}"
 
 #. js-lingui-id: Vhxipp
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts

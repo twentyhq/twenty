@@ -761,7 +761,7 @@ msgstr "{assistantDisplayName} može da se pridruži"
 #. js-lingui-id: 4NMdHq
 #: src/modules/inbox/components/InboxThreadAssistantTypingIndicator.tsx
 msgid "{assistantDisplayName} is typing"
-msgstr ""
+msgstr "{assistantDisplayName} kuca"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -2362,7 +2362,7 @@ msgstr "ID ključa za pristup"
 #. js-lingui-id: zy3xay
 #: src/modules/settings/applications/hooks/useApplicationAccess.ts
 msgid "Access saved"
-msgstr ""
+msgstr "Pristup sačuvan"
 
 #. js-lingui-id: 6hdTJw
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -4648,7 +4648,7 @@ msgstr "Aplikacija"
 #. js-lingui-id: MoTJs0
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "App access editing"
-msgstr ""
+msgstr "Uređivanje pristupa aplikaciji"
 
 #. js-lingui-id: Y5ZsYw
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
@@ -7143,7 +7143,7 @@ msgstr "Ćaskanja"
 #: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
-msgstr ""
+msgstr "Ćaskanja"
 
 #. js-lingui-id: 6PmRvN
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
@@ -17403,7 +17403,7 @@ msgstr "Prijemno sanduče"
 #: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox threads"
-msgstr ""
+msgstr "Niti prijemnog sandučeta"
 
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
@@ -19118,7 +19118,7 @@ msgstr "Dozvolite da {host} koristi vaš mikrofon i kameru"
 #. js-lingui-id: c/H8B+
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab."
-msgstr ""
+msgstr "Omogućite administratorima da instaliranoj aplikaciji sa tržišta dodele pristup zapisima izvan onoga što aplikacija zahteva, na kartici Pristup aplikacije."
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -27310,7 +27310,7 @@ msgstr "Obrazac zahteva"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "Requested by {requestingApplicationName}"
-msgstr ""
+msgstr "Zatražio/la je {requestingApplicationName}"
 
 #. js-lingui-id: Vhxipp
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts

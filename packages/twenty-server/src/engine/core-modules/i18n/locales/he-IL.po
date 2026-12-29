@@ -325,7 +325,7 @@ msgstr "לשיחה לא יכולים להיות יותר מ-{maxTriggers} טרי
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A conversation in the inbox"
-msgstr ""
+msgstr "שיחה בתיבת הדואר הנכנס"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -352,7 +352,7 @@ msgstr "מפעיל אירועי מסד נתונים ביישום זה אינו �
 #. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "טריגר של אירוע מסד נתונים שמפעיל סוכן או מפרסם בשיחה דורש אובייקט אחד ופעולה אחת"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -528,7 +528,7 @@ msgstr "ניתן להקצות תפקיד של יישום זירת מסחר רק 
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A message in an inbox thread"
-msgstr ""
+msgstr "הודעה בשרשור בתיבת הדואר הנכנס"
 
 #. js-lingui-id: Spm4/x
 #: src/engine/metadata-modules/message-channel/services/application-message-send.service.ts
@@ -696,7 +696,7 @@ msgstr "אירוע רשומה יכול לעקוב רק אחר קשרים המפ�
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A record linked to an inbox thread"
-msgstr ""
+msgstr "רשומה המקושרת לשרשור בתיבת הדואר הנכנס"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -943,7 +943,7 @@ msgstr "טריגר שמפרסם בשיחה אינו תקין"
 #. js-lingui-id: k9aB8X
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
-msgstr ""
+msgstr "טריגר שמפרסם בשיחה חייב להיות מסוג CRON, ONCE, DATABASE_EVENT או APP_EVENT"
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -954,7 +954,7 @@ msgstr "טריגר שמפרסם בשיחה חייב להיות פרטי לחבר
 #. js-lingui-id: 2zFDXk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
-msgstr ""
+msgstr "טריגר שמפרסם בשיחה חייב לפעול לפי לוח זמנים, שינויים ברשומות או אירועי אפליקציה"
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -988,7 +988,7 @@ msgstr "מפעיל שמתחיל סוכן זקוק להגדרות יעד"
 #. js-lingui-id: k1dxmY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "טריגר שמפעיל סוכן או מפרסם בשיחה דורש אובייקט אחד ופעולה אחת"
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
@@ -1731,7 +1731,7 @@ msgstr "אווטאר מכיל רק אחד מבין סמל, אמוג'י או תמ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "An emoji reaction to an inbox message"
-msgstr ""
+msgstr "תגובת אמוג'י להודעה בתיבת הדואר הנכנס"
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -3597,7 +3597,7 @@ msgstr "לא ניתן לשנות תנאי כדי לשנות את התפקיד ש
 #. js-lingui-id: rZkW9f
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
 msgid "Cannot remove a permission the application requests"
-msgstr ""
+msgstr "לא ניתן להסיר הרשאה שהיישום מבקש"
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -8032,73 +8032,73 @@ msgstr "תיבת הדואר הנכנס אינה מופעלת בסביבת עבו
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox message"
-msgstr ""
+msgstr "הודעה בתיבת הדואר הנכנס"
 
 #. js-lingui-id: WuG4bG
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox message part"
-msgstr ""
+msgstr "חלק מהודעה בתיבת הדואר הנכנס"
 
 #. js-lingui-id: OpkasV
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox message parts"
-msgstr ""
+msgstr "חלקי הודעה בתיבת הדואר הנכנס"
 
 #. js-lingui-id: NxVafu
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox message reaction"
-msgstr ""
+msgstr "תגובה להודעה בתיבת הדואר הנכנס"
 
 #. js-lingui-id: DP+tL3
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox message reactions"
-msgstr ""
+msgstr "תגובות להודעות בתיבת הדואר הנכנס"
 
 #. js-lingui-id: 1H/jV5
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox messages"
-msgstr ""
+msgstr "הודעות בתיבת הדואר הנכנס"
 
 #. js-lingui-id: CU8Jy9
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox thread"
-msgstr ""
+msgstr "שרשור בתיבת הדואר הנכנס"
 
 #. js-lingui-id: rRd2kS
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox thread participant"
-msgstr ""
+msgstr "משתתף בשרשור בתיבת הדואר הנכנס"
 
 #. js-lingui-id: xgF00F
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox thread participants"
-msgstr ""
+msgstr "משתתפים בשרשור בתיבת הדואר הנכנס"
 
 #. js-lingui-id: v6k2dI
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox thread target"
-msgstr ""
+msgstr "יעד של שרשור בתיבת הדואר הנכנס"
 
 #. js-lingui-id: 3+se/Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox thread targets"
-msgstr ""
+msgstr "יעדים של שרשור בתיבת הדואר הנכנס"
 
 #. js-lingui-id: fgdf8I
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox threads"
-msgstr ""
+msgstr "שרשורים בתיבת הדואר הנכנס"
 
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
@@ -12367,7 +12367,7 @@ msgstr "parentId ו-folderId חייבים להתאים. השימוש ב-folderId
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Part of an inbox message"
-msgstr ""
+msgstr "חלק מהודעה בתיבת הדואר הנכנס"
 
 #. js-lingui-id: EBFc2s
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13124,7 +13124,7 @@ msgstr "קריאת מידע על ערוצים פרטיים"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Read status and inbox state for a member of a thread"
-msgstr ""
+msgstr "סטטוס קריאה ומצב תיבת הדואר הנכנס עבור חבר בשרשור"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -15889,7 +15889,7 @@ msgstr "ערך ה-API של האפשרות \"{optionLabel}\" מגיע עם השד
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
 msgid "The app asks for this permission, so it can't be turned off."
-msgstr ""
+msgstr "היישום מבקש הרשאה זו, ולכן לא ניתן להשבית אותה."
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -18646,7 +18646,7 @@ msgstr "אין אפשרות לגשת להיסטוריית AI. נא לנסות ש
 #. js-lingui-id: vTTIK4
 #: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
 msgid "Unable to clean up OAuth applications."
-msgstr ""
+msgstr "לא ניתן לנקות יישומי OAuth."
 
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
@@ -20929,7 +20929,7 @@ msgstr "באפשרותך למזג עד {MUTATION_MAX_MERGE_RECORDS} רשומות
 #. js-lingui-id: WTQYBP
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
-msgstr ""
+msgstr "באפשרותך להקצות עד {QUERY_MAX_RECORDS} צ'אטים בבת אחת."
 
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
@@ -21183,7 +21183,7 @@ msgstr "עליך להזדהות כדי לבצע פעולה זו."
 #. js-lingui-id: 6FK6on
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
 msgid "You need the Applications permission to change what an app can access."
-msgstr ""
+msgstr "נדרשת לך הרשאת יישומים כדי לשנות למה יישום יכול לגשת."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
