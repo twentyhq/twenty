@@ -1,5 +1,5 @@
 import { getAvatarGlyph } from '@/object-metadata/utils/getAvatarGlyph';
-import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { type FieldIconValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { FieldMetadataType } from 'twenty-shared/types';
 
 const avatarFieldMetadataItem = {
@@ -7,7 +7,7 @@ const avatarFieldMetadataItem = {
   type: FieldMetadataType.ICON,
 };
 
-const buildRecord = (mark: Partial<FieldAvatarValue>) => ({
+const buildRecord = (mark: Partial<FieldIconValue>) => ({
   __typename: 'Pet',
   id: 'record-id',
   mark: {
@@ -65,7 +65,7 @@ describe('getAvatarGlyph', () => {
     ).toBeUndefined();
   });
 
-  it('returns undefined when the image identifier is not an Avatar field', () => {
+  it('returns undefined when the image identifier is not an Icon field', () => {
     expect(
       getAvatarGlyph({
         record: {

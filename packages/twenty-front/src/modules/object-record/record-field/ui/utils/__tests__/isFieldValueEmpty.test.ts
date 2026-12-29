@@ -116,8 +116,8 @@ describe('isFieldValueEmpty', () => {
     ).toBe(false);
   });
 
-  it('should return correct value for avatar field', () => {
-    const emptyAvatar = {
+  it('should return correct value for icon field', () => {
+    const emptyIconFieldValue = {
       iconName: null,
       iconColor: 'blue',
       emoji: null,
@@ -128,20 +128,20 @@ describe('isFieldValueEmpty', () => {
     expect(
       isFieldValueEmpty({
         fieldDefinition: { type: FieldMetadataType.ICON },
-        fieldValue: emptyAvatar,
+        fieldValue: emptyIconFieldValue,
       }),
     ).toBe(true);
     expect(
       isFieldValueEmpty({
         fieldDefinition: { type: FieldMetadataType.ICON },
-        fieldValue: { ...emptyAvatar, emoji: '🚀' },
+        fieldValue: { ...emptyIconFieldValue, emoji: '🚀' },
       }),
     ).toBe(false);
     expect(
       isFieldValueEmpty({
         fieldDefinition: { type: FieldMetadataType.ICON },
         fieldValue: {
-          ...emptyAvatar,
+          ...emptyIconFieldValue,
           files: [{ fileId: 'file-id', label: 'picture.png' }],
         },
       }),

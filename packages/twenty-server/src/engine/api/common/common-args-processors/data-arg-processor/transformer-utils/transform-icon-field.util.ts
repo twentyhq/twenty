@@ -1,9 +1,9 @@
 import { transformTextField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-text-field.util';
-import { type AvatarFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/avatar-field-input.type';
+import { type IconFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/icon-field-input.type';
 
-export const transformAvatarField = (
-  value: AvatarFieldInput | null,
-): Required<AvatarFieldInput> => ({
+export const transformIconField = (
+  value: IconFieldInput | null,
+): Required<IconFieldInput> => ({
   iconName: transformTextField(value?.iconName ?? null),
   iconColor: transformTextField(value?.iconColor ?? null),
   emoji: transformTextField(value?.emoji ?? null),

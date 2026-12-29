@@ -1,14 +1,14 @@
 import { useContext } from 'react';
 
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
-import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { type FieldIconValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecordFieldValue';
 import { AvatarDisplay } from '@/ui/field/display/components/AvatarDisplay';
 
-export const AvatarFieldDisplay = () => {
+export const IconFieldDisplay = () => {
   const { recordId, fieldDefinition } = useContext(FieldContext);
 
-  const fieldValue = useRecordFieldValue<FieldAvatarValue | null>(
+  const fieldValue = useRecordFieldValue<FieldIconValue | null>(
     recordId,
     fieldDefinition.metadata.fieldName,
     fieldDefinition,

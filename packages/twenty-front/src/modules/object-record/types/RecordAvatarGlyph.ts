@@ -1,6 +1,6 @@
-import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { type FieldIconValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 
 export type RecordAvatarGlyph = Pick<
-  FieldAvatarValue,
+  FieldIconValue,
   'iconName' | 'iconColor' | 'emoji' | 'backgroundColor'
 >;

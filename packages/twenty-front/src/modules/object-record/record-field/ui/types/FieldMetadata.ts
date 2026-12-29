@@ -105,7 +105,7 @@ export type FieldFullNameMetadata = BaseFieldMetadata & {
   settings?: null;
 };
 
-export type FieldAvatarMetadata = BaseFieldMetadata & {
+export type FieldIconMetadata = BaseFieldMetadata & {
   settings?: FieldMetadataMultiItemSettings | null;
 };
 
@@ -219,7 +219,7 @@ export type FieldFilesMetadata = BaseFieldMetadata & {
 };
 
 export type FieldMetadata =
-  | FieldAvatarMetadata
+  | FieldIconMetadata
   | FieldBooleanMetadata
   | FieldCurrencyMetadata
   | FieldDateTimeMetadata
@@ -284,7 +284,7 @@ export type FormFieldCurrencyValue = {
   amountMicros: number | string | null;
 };
 export type FieldFullNameValue = { firstName: string; lastName: string };
-export type FieldAvatarValue = IconFieldValue;
+export type FieldIconValue = IconFieldValue;
 export type FieldAddressValue = {
   addressStreet1: string | null;
   addressStreet2: string | null;

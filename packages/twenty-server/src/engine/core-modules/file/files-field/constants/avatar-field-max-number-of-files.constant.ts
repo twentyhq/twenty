@@ -1,1 +1,0 @@
-export const AVATAR_FIELD_MAX_NUMBER_OF_FILES = 1;

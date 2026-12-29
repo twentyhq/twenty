@@ -50,7 +50,7 @@ describe('MCP inbox thread tool (integration)', () => {
     await destroyInboxThread({ threadId });
   });
 
-  it('should describe the avatar as any Avatar field is described', async () => {
+  it('should describe the avatar as any Icon field is described', async () => {
     const { body } = await listMcpTools({
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });

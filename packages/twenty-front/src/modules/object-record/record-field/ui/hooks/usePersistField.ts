@@ -7,8 +7,8 @@ import {
   type FieldMorphRelationMetadata,
   type FieldRelationMetadata,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { isFieldAvatar } from '@/object-record/record-field/ui/types/guards/isFieldAvatar';
-import { isFieldAvatarValue } from '@/object-record/record-field/ui/types/guards/isFieldAvatarValue';
+import { isFieldIcon } from '@/object-record/record-field/ui/types/guards/isFieldIcon';
+import { isFieldIconValue } from '@/object-record/record-field/ui/types/guards/isFieldIconValue';
 import { isFieldAddress } from '@/object-record/record-field/ui/types/guards/isFieldAddress';
 import { isFieldAddressValue } from '@/object-record/record-field/ui/types/guards/isFieldAddressValue';
 import { isFieldDate } from '@/object-record/record-field/ui/types/guards/isFieldDate';
@@ -164,8 +164,8 @@ export const usePersistField = ({
       const fieldIsFiles =
         isFieldFiles(fieldDefinition) && isFieldFilesValue(valueToPersist);
 
-      const fieldIsAvatar =
-        isFieldAvatar(fieldDefinition) && isFieldAvatarValue(valueToPersist);
+      const fieldIsIcon =
+        isFieldIcon(fieldDefinition) && isFieldIconValue(valueToPersist);
 
       const fieldIsUIReadOnly = !(
         fieldDefinition.metadata.isUIEditable ?? true
@@ -196,7 +196,7 @@ export const usePersistField = ({
         fieldIsArray ||
         fieldIsFiles ||
         fieldIsRichText ||
-        fieldIsAvatar;
+        fieldIsIcon;
 
       if (isValuePersistable) {
         const fieldName = fieldDefinition.metadata.fieldName;

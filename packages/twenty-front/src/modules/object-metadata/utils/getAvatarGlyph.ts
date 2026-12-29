@@ -3,7 +3,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { isFieldAvatarValue } from '@/object-record/record-field/ui/types/guards/isFieldAvatarValue';
+import { isFieldIconValue } from '@/object-record/record-field/ui/types/guards/isFieldIconValue';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type RecordAvatarGlyph } from '@/object-record/types/RecordAvatarGlyph';
 
@@ -22,7 +22,7 @@ export const getAvatarGlyph = ({
 
   const fieldValue = record[imageIdentifierFieldMetadataItem.name];
 
-  if (!isFieldAvatarValue(fieldValue) || isNonEmptyArray(fieldValue.files)) {
+  if (!isFieldIconValue(fieldValue) || isNonEmptyArray(fieldValue.files)) {
     return undefined;
   }
 

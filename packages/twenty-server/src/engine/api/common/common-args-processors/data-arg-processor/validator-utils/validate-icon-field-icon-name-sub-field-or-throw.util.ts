@@ -1,7 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { normalizeEmoji } from 'twenty-shared/glyph';
-import { isDefined } from 'twenty-shared/utils';
+import { isIconName } from 'twenty-shared/glyph';
 
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
@@ -9,28 +8,22 @@ import {
   CommonQueryRunnerExceptionCode,
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 
-export const validateAvatarEmojiSubFieldOrThrow = ({
+export const validateIconFieldIconNameSubFieldOrThrow = ({
   value,
   fieldName,
 }: {
   value: unknown;
   fieldName: string;
 }): string | null => {
-  const emoji = validateTextFieldOrThrow(value, fieldName);
+  const iconName = validateTextFieldOrThrow(value, fieldName);
 
-  if (!isNonEmptyString(emoji)) {
-    return emoji;
-  }
-
-  const normalizedEmoji = normalizeEmoji(emoji);
-
-  if (!isDefined(normalizedEmoji)) {
+  if (isNonEmptyString(iconName) && !isIconName(iconName)) {
     throw new CommonQueryRunnerException(
-      `Unknown emoji "${emoji}" for avatar field "${fieldName}"`,
+      `Unknown icon "${iconName}" for icon field "${fieldName}". Expected a Tabler icon name in PascalCase with the "Icon" prefix, for example "IconRocket".`,
       CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
-      { userFriendlyMessage: msg`Unknown emoji for avatar.` },
+      { userFriendlyMessage: msg`Unknown icon for the icon field.` },
     );
   }
 
-  return normalizedEmoji;
+  return iconName;
 };

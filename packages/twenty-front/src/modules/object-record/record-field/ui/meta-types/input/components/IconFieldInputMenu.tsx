@@ -15,12 +15,12 @@ import { useFileUpload } from '@/file-upload/hooks/useFileUpload';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useUploadFilesFieldFile } from '@/object-record/record-field/ui/meta-types/hooks/useUploadFilesFieldFile';
-import { AvatarFieldInputColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputColorPicker';
-import { AvatarFieldInputImagePanel } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel';
-import { AVATAR_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/AvatarFieldInputDropdownWidth';
-import { type AvatarFieldInputKind } from '@/object-record/record-field/ui/meta-types/input/types/AvatarFieldInputKind';
-import { getAvatarFieldInputInitialKind } from '@/object-record/record-field/ui/meta-types/input/utils/getAvatarFieldInputInitialKind';
-import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { IconFieldInputColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/IconFieldInputColorPicker';
+import { IconFieldInputImagePanel } from '@/object-record/record-field/ui/meta-types/input/components/IconFieldInputImagePanel';
+import { ICON_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/IconFieldInputDropdownWidth';
+import { type IconFieldInputKind } from '@/object-record/record-field/ui/meta-types/input/types/IconFieldInputKind';
+import { getIconFieldInputInitialKind } from '@/object-record/record-field/ui/meta-types/input/utils/getIconFieldInputInitialKind';
+import { type FieldIconValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecordFieldValue';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { IconPickerMenu } from '@/ui/input/components/IconPickerMenu';
@@ -28,7 +28,7 @@ import { ICON_PICKER_DEFAULT_VISIBLE_COUNT } from '@/ui/input/components/constan
 import { iconPickerVisibleCountState } from '@/ui/input/states/iconPickerVisibleCountState';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 
-const CLEARED_AVATAR_KINDS = { iconName: null, emoji: null, files: null };
+const CLEARED_ICON_FIELD_KINDS = { iconName: null, emoji: null, files: null };
 
 const StyledKindSwitcherRow = styled.div`
   align-items: center;
@@ -42,13 +42,11 @@ const StyledKindSwitcher = styled.div`
   min-width: 0;
 `;
 
-type AvatarFieldInputMenuProps = {
+type IconFieldInputMenuProps = {
   dropdownId: string;
 };
 
-export const AvatarFieldInputMenu = ({
-  dropdownId,
-}: AvatarFieldInputMenuProps) => {
+export const IconFieldInputMenu = ({ dropdownId }: IconFieldInputMenuProps) => {
   const { t } = useLingui();
   const { recordId, fieldDefinition } = useContext(FieldContext);
   const { onSubmit } = useContext(FieldInputEventContext);
@@ -60,66 +58,69 @@ export const AvatarFieldInputMenu = ({
     dropdownId,
   );
 
-  const avatarValue = useRecordFieldValue<FieldAvatarValue | null>(
+  const iconFieldValue = useRecordFieldValue<FieldIconValue | null>(
     recordId,
     fieldDefinition.metadata.fieldName,
     fieldDefinition,
   );
 
   const [colorsPickedBeforeGlyph, setColorsPickedBeforeGlyph] = useState<
-    Pick<FieldAvatarValue, 'iconColor' | 'backgroundColor'>
+    Pick<FieldIconValue, 'iconColor' | 'backgroundColor'>
   >({ iconColor: null, backgroundColor: null });
 
   const hasIconOrEmoji =
-    isNonEmptyString(avatarValue?.iconName) ||
-    isNonEmptyString(avatarValue?.emoji);
-  const hasGlyph = hasIconOrEmoji || isNonEmptyArray(avatarValue?.files);
+    isNonEmptyString(iconFieldValue?.iconName) ||
+    isNonEmptyString(iconFieldValue?.emoji);
+  const hasGlyph = hasIconOrEmoji || isNonEmptyArray(iconFieldValue?.files);
   const colors = hasGlyph
     ? {
-        iconColor: avatarValue?.iconColor ?? null,
-        backgroundColor: avatarValue?.backgroundColor ?? null,
+        iconColor: iconFieldValue?.iconColor ?? null,
+        backgroundColor: iconFieldValue?.backgroundColor ?? null,
       }
     : colorsPickedBeforeGlyph;
 
-  const currentAvatarValue: FieldAvatarValue = {
+  const currentIconFieldValue: FieldIconValue = {
     ...colors,
-    iconName: avatarValue?.iconName ?? null,
-    emoji: avatarValue?.emoji ?? null,
-    files: avatarValue?.files ?? null,
+    iconName: iconFieldValue?.iconName ?? null,
+    emoji: iconFieldValue?.emoji ?? null,
+    files: iconFieldValue?.files ?? null,
   };
 
-  const [activeKind, setActiveKind] = useState<AvatarFieldInputKind>(
-    getAvatarFieldInputInitialKind(currentAvatarValue),
+  const [activeKind, setActiveKind] = useState<IconFieldInputKind>(
+    getIconFieldInputInitialKind(currentIconFieldValue),
   );
   const [isUploading, setIsUploading] = useState(false);
 
-  const submitAndClose = (newValue: FieldAvatarValue) =>
-    onSubmit?.({ newValue });
+  const submitAndClose = (newValue: FieldIconValue) => onSubmit?.({ newValue });
 
-  const submitAndStayOpen = (newValue: FieldAvatarValue) =>
+  const submitAndStayOpen = (newValue: FieldIconValue) =>
     onSubmit?.({ newValue, skipClose: true });
 
   const handleIconChange = ({ iconKey }: { iconKey: string }) => {
     setIconPickerVisibleCount(ICON_PICKER_DEFAULT_VISIBLE_COUNT);
     submitAndClose({
-      ...currentAvatarValue,
-      ...CLEARED_AVATAR_KINDS,
+      ...currentIconFieldValue,
+      ...CLEARED_ICON_FIELD_KINDS,
       iconName: iconKey,
     });
   };
 
   const handleEmojiSelect = (emoji: string) => {
-    submitAndClose({ ...currentAvatarValue, ...CLEARED_AVATAR_KINDS, emoji });
+    submitAndClose({
+      ...currentIconFieldValue,
+      ...CLEARED_ICON_FIELD_KINDS,
+      emoji,
+    });
   };
 
   const handleRemove = () => {
-    submitAndClose({ ...currentAvatarValue, ...CLEARED_AVATAR_KINDS });
+    submitAndClose({ ...currentIconFieldValue, ...CLEARED_ICON_FIELD_KINDS });
   };
 
   // A value without an icon, an emoji or an image is stored as null, colors included
   const changeColors = (
     changedColors: Partial<
-      Pick<FieldAvatarValue, 'iconColor' | 'backgroundColor'>
+      Pick<FieldIconValue, 'iconColor' | 'backgroundColor'>
     >,
   ) => {
     if (!hasGlyph) {
@@ -128,7 +129,7 @@ export const AvatarFieldInputMenu = ({
       return;
     }
 
-    submitAndStayOpen({ ...currentAvatarValue, ...changedColors });
+    submitAndStayOpen({ ...currentIconFieldValue, ...changedColors });
   };
 
   const handleIconColorChange = (iconColor: ThemeColor | null) => {
@@ -155,8 +156,8 @@ export const AvatarFieldInputMenu = ({
       );
 
       submitAndClose({
-        ...currentAvatarValue,
-        ...CLEARED_AVATAR_KINDS,
+        ...currentIconFieldValue,
+        ...CLEARED_ICON_FIELD_KINDS,
         files: [{ fileId: uploadedFile.fileId, label: uploadedFile.label }],
       });
     } finally {
@@ -173,7 +174,7 @@ export const AvatarFieldInputMenu = ({
   };
 
   const iconColorPicker = (
-    <AvatarFieldInputColorPicker
+    <IconFieldInputColorPicker
       dropdownId={`${dropdownId}-icon-color`}
       label={t`Icon color`}
       emptyColorLabel={t`Default`}
@@ -181,31 +182,31 @@ export const AvatarFieldInputMenu = ({
       triggerIcon={
         <ColoredIcon
           Icon={IconColorSwatch}
-          color={currentAvatarValue.iconColor}
+          color={currentIconFieldValue.iconColor}
         />
       }
-      selectedColor={currentAvatarValue.iconColor}
+      selectedColor={currentIconFieldValue.iconColor}
       onColorChange={handleIconColorChange}
     />
   );
 
   const backgroundColorPicker = (
-    <AvatarFieldInputColorPicker
+    <IconFieldInputColorPicker
       dropdownId={`${dropdownId}-background-color`}
       label={t`Background color`}
       emptyColorLabel={t`No background`}
       emptyColorIcon={<IconCircle />}
       triggerIcon={
-        isDefined(currentAvatarValue.backgroundColor) ? (
+        isDefined(currentIconFieldValue.backgroundColor) ? (
           <ColorSample
-            colorName={currentAvatarValue.backgroundColor}
+            colorName={currentIconFieldValue.backgroundColor}
             size="md"
           />
         ) : (
           <IconCircle />
         )
       }
-      selectedColor={currentAvatarValue.backgroundColor}
+      selectedColor={currentIconFieldValue.backgroundColor}
       onColorChange={handleBackgroundColorChange}
     />
   );
@@ -233,9 +234,9 @@ export const AvatarFieldInputMenu = ({
       {activeKind === 'icon' && (
         <IconPickerMenu
           dropdownId={dropdownId}
-          dropdownWidth={AVATAR_FIELD_INPUT_DROPDOWN_WIDTH}
-          selectedIconKey={currentAvatarValue.iconName ?? undefined}
-          iconColor={currentAvatarValue.iconColor ?? undefined}
+          dropdownWidth={ICON_FIELD_INPUT_DROPDOWN_WIDTH}
+          selectedIconKey={currentIconFieldValue.iconName ?? undefined}
+          iconColor={currentIconFieldValue.iconColor ?? undefined}
           searchRowActions={
             <>
               {iconColorPicker}
@@ -256,8 +257,8 @@ export const AvatarFieldInputMenu = ({
         />
       )}
       {activeKind === 'image' && (
-        <AvatarFieldInputImagePanel
-          imageUrl={currentAvatarValue.files?.[0]?.url}
+        <IconFieldInputImagePanel
+          imageUrl={currentIconFieldValue.files?.[0]?.url}
           isUploading={isUploading}
           onUploadClick={handleUploadClick}
           onRemoveClick={handleRemove}

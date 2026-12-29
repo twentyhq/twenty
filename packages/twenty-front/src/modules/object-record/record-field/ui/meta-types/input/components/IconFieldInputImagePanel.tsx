@@ -14,19 +14,19 @@ const StyledImagePreview = styled.div`
   padding: ${themeCssVariables.spacing[4]} ${themeCssVariables.spacing[2]};
 `;
 
-type AvatarFieldInputImagePanelProps = {
+type IconFieldInputImagePanelProps = {
   imageUrl?: string | null;
   isUploading: boolean;
   onUploadClick: () => void;
   onRemoveClick: () => void;
 };
 
-export const AvatarFieldInputImagePanel = ({
+export const IconFieldInputImagePanel = ({
   imageUrl,
   isUploading,
   onUploadClick,
   onRemoveClick,
-}: AvatarFieldInputImagePanelProps) => {
+}: IconFieldInputImagePanelProps) => {
   const { t } = useLingui();
   const hasImage = isNonEmptyString(imageUrl);
   const uploadLabel = hasImage ? t`Replace image` : t`Upload image`;

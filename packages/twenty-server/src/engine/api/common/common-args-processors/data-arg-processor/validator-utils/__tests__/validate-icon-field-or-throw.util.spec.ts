@@ -1,4 +1,4 @@
-import { validateAvatarFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util';
+import { validateIconFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util';
 import { CommonQueryRunnerException } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 
 const FILE = {
@@ -11,28 +11,28 @@ const OTHER_FILE = {
 };
 
 const validate = (value: unknown) =>
-  validateAvatarFieldOrThrow({
+  validateIconFieldOrThrow({
     value,
     fieldName: 'testField',
   });
 
-describe('validateAvatarFieldOrThrow', () => {
+describe('validateIconFieldOrThrow', () => {
   it.each([
     { iconName: 'IconBug', iconColor: 'blue', backgroundColor: 'turquoise' },
     { emoji: '🚀', backgroundColor: 'red' },
     { files: [FILE] },
     { iconName: 'IconBug', emoji: '', files: [] },
     { iconColor: null, backgroundColor: '' },
-  ])('should accept %j', (avatarValue) => {
-    expect(validate(avatarValue)).toEqual(avatarValue);
+  ])('should accept %j', (iconValue) => {
+    expect(validate(iconValue)).toEqual(iconValue);
   });
 
   it.each([
     { iconName: 'IconBug', emoji: '🚀' },
     { iconName: 'IconBug', files: [FILE] },
     { emoji: '🚀', files: [FILE] },
-  ])('should throw when two kinds are set together: %j', (avatarValue) => {
-    expect(() => validate(avatarValue)).toThrow(
+  ])('should throw when two kinds are set together: %j', (iconValue) => {
+    expect(() => validate(iconValue)).toThrow(
       'holds only one of an icon, an emoji or an image',
     );
   });
@@ -51,8 +51,8 @@ describe('validateAvatarFieldOrThrow', () => {
     { emoji: 'rocket' },
     { emoji: ':rocket:' },
     { emoji: '🚀🚀' },
-  ])('should throw on an unknown icon or emoji: %j', (avatarValue) => {
-    expect(() => validate(avatarValue)).toThrow(/Unknown (icon|emoji)/);
+  ])('should throw on an unknown icon or emoji: %j', (iconValue) => {
+    expect(() => validate(iconValue)).toThrow(/Unknown (icon|emoji)/);
   });
 
   it('should accept a skin tone variant and a joined sequence', () => {

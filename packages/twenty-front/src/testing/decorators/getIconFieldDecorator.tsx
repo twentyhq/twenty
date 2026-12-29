@@ -2,15 +2,15 @@ import { type Decorator } from '@storybook/react-vite';
 
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
-import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { type FieldIconValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 const RECORD_ID = '20202020-0000-4000-8000-000000000011';
 
-export const getAvatarFieldDecorator =
-  (fieldValue: Partial<FieldAvatarValue>): Decorator =>
+export const getIconFieldDecorator =
+  (fieldValue: Partial<FieldIconValue>): Decorator =>
   (Story) => {
     jotaiStore.set(recordStoreFamilyState.atomFamily(RECORD_ID), {
       __typename: 'Company',
@@ -27,7 +27,7 @@ export const getAvatarFieldDecorator =
 
     return (
       <RecordFieldComponentInstanceContext.Provider
-        value={{ instanceId: 'avatar-field-component-instance-id' }}
+        value={{ instanceId: 'icon-field-component-instance-id' }}
       >
         <FieldContext.Provider
           value={{
@@ -35,7 +35,7 @@ export const getAvatarFieldDecorator =
             isLabelIdentifier: false,
             isRecordFieldReadOnly: false,
             fieldDefinition: {
-              fieldMetadataId: 'avatar-field-metadata-id',
+              fieldMetadataId: 'icon-field-metadata-id',
               label: 'Avatar',
               iconName: 'IconUserCircle',
               type: FieldMetadataType.ICON,

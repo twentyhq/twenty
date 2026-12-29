@@ -7,7 +7,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-import { type AvatarFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/avatar-field-input.type';
+import { type IconFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/icon-field-input.type';
 import { filesFieldSchema } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
 import { CommonUpdateOneQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-update-one-query-runner.service';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -25,7 +25,7 @@ const FAILURE_MESSAGE = 'Failed to update inbox thread';
 
 const avatarSubFieldInputSchema = z.string().nullable().optional();
 
-// Only the shape is checked here: the record update owns the Avatar rules
+// Only the shape is checked here: the record update owns the Icon field rules
 const avatarInputSchema = z
   .strictObject({
     iconName: avatarSubFieldInputSchema,
@@ -36,7 +36,7 @@ const avatarInputSchema = z
   })
   .meta(
     SHARED_VALUE_JSON_SCHEMAS.IconValue,
-  ) satisfies z.ZodType<AvatarFieldInput>;
+  ) satisfies z.ZodType<IconFieldInput>;
 
 const updateInboxThreadInputSchema = z.strictObject({
   id: z

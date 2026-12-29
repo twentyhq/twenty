@@ -9,7 +9,7 @@ import {
   CommonQueryRunnerExceptionCode,
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 
-export const validateAvatarColorSubFieldOrThrow = ({
+export const validateIconFieldColorSubFieldOrThrow = ({
   value,
   fieldName,
 }: {
@@ -20,9 +20,9 @@ export const validateAvatarColorSubFieldOrThrow = ({
 
   if (isNonEmptyString(color) && !isTagColor(color)) {
     throw new CommonQueryRunnerException(
-      `Invalid color "${color}" for avatar field "${fieldName}". Supported colors: ${TAG_COLORS.join(', ')}`,
+      `Invalid color "${color}" for icon field "${fieldName}". Supported colors: ${TAG_COLORS.join(', ')}`,
       CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
-      { userFriendlyMessage: msg`Invalid color for avatar.` },
+      { userFriendlyMessage: msg`Invalid color for the icon field.` },
     );
   }
 

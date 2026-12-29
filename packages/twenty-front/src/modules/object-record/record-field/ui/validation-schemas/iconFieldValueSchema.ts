@@ -1,9 +1,9 @@
 import { TAG_COLORS } from 'twenty-shared/constants';
 import { z } from 'zod';
 
-import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { type FieldIconValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 
-export const avatarFieldValueSchema = z.object({
+export const iconFieldValueSchema = z.object({
   iconName: z.string().nullable(),
   iconColor: z.enum(TAG_COLORS).nullable(),
   emoji: z.string().nullable(),
@@ -18,4 +18,4 @@ export const avatarFieldValueSchema = z.object({
       }),
     )
     .nullable(),
-}) satisfies z.ZodType<FieldAvatarValue>;
+}) satisfies z.ZodType<FieldIconValue>;

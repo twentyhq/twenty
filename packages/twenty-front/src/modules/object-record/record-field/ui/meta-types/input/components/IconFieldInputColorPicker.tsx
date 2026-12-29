@@ -13,7 +13,7 @@ const StyledPopupScope = styled.div`
   display: contents;
 `;
 
-type AvatarFieldInputColorPickerProps = {
+type IconFieldInputColorPickerProps = {
   dropdownId: string;
   label: string;
   emptyColorLabel: string;
@@ -23,7 +23,7 @@ type AvatarFieldInputColorPickerProps = {
   onColorChange: (color: ThemeColor | null) => void;
 };
 
-export const AvatarFieldInputColorPicker = ({
+export const IconFieldInputColorPicker = ({
   dropdownId,
   label,
   emptyColorLabel,
@@ -31,7 +31,7 @@ export const AvatarFieldInputColorPicker = ({
   triggerIcon,
   selectedColor,
   onColorChange,
-}: AvatarFieldInputColorPickerProps) => (
+}: IconFieldInputColorPickerProps) => (
   <DropdownRoot dropdownId={dropdownId} type="picker">
     <Dropdown.Trigger
       render={

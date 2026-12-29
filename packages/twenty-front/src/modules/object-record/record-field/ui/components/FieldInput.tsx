@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 
 import { AddressFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/AddressFieldInput';
-import { AvatarFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInput';
+import { IconFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/IconFieldInput';
 import { DateFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/DateFieldInput';
 import { EmailsFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/EmailsFieldInput';
 import { FilesFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/FilesFieldInput';
@@ -25,7 +25,7 @@ import { isFieldBoolean } from '@/object-record/record-field/ui/types/guards/isF
 import { isFieldCurrency } from '@/object-record/record-field/ui/types/guards/isFieldCurrency';
 import { isFieldDate } from '@/object-record/record-field/ui/types/guards/isFieldDate';
 import { isFieldDateTime } from '@/object-record/record-field/ui/types/guards/isFieldDateTime';
-import { isFieldAvatar } from '@/object-record/record-field/ui/types/guards/isFieldAvatar';
+import { isFieldIcon } from '@/object-record/record-field/ui/types/guards/isFieldIcon';
 import { isFieldEmails } from '@/object-record/record-field/ui/types/guards/isFieldEmails';
 import { isFieldFiles } from '@/object-record/record-field/ui/types/guards/isFieldFiles';
 import { isFieldFullName } from '@/object-record/record-field/ui/types/guards/isFieldFullName';
@@ -98,8 +98,8 @@ export const FieldInput = () => {
         <ArrayFieldInput />
       ) : isFieldRichText(fieldDefinition) ? (
         <RichTextFieldInput />
-      ) : isFieldAvatar(fieldDefinition) ? (
-        <AvatarFieldInput />
+      ) : isFieldIcon(fieldDefinition) ? (
+        <IconFieldInput />
       ) : (
         <></>
       )}

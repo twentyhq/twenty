@@ -18,8 +18,8 @@ import {
   type FieldInputEvent,
 } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { usePersistField } from '@/object-record/record-field/ui/hooks/usePersistField';
-import { AvatarFieldInputMenu } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu';
-import { AVATAR_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/AvatarFieldInputDropdownWidth';
+import { IconFieldInputMenu } from '@/object-record/record-field/ui/meta-types/input/components/IconFieldInputMenu';
+import { ICON_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/IconFieldInputDropdownWidth';
 import { type ObjectRecordIdentifier } from '@/object-record/types/ObjectRecordIdentifier';
 import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
 import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
@@ -140,11 +140,11 @@ export const RecordIdentifierBarAvatarPicker = ({
       <DropdownContent
         aria-label={t`Avatar`}
         align="start"
-        width={AVATAR_FIELD_INPUT_DROPDOWN_WIDTH}
+        width={ICON_FIELD_INPUT_DROPDOWN_WIDTH}
       >
         <FieldContext.Provider value={avatarFieldContextValue}>
           <FieldInputEventContext.Provider value={{ onSubmit: handleSubmit }}>
-            <AvatarFieldInputMenu dropdownId={dropdownId} />
+            <IconFieldInputMenu dropdownId={dropdownId} />
           </FieldInputEventContext.Provider>
         </FieldContext.Provider>
       </DropdownContent>

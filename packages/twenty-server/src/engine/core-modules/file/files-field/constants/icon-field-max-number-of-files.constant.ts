@@ -1,0 +1,1 @@
+export const ICON_FIELD_MAX_NUMBER_OF_FILES = 1;

@@ -1,0 +1,1 @@
+export const ICON_FIELD_INPUT_DROPDOWN_WIDTH = 296;

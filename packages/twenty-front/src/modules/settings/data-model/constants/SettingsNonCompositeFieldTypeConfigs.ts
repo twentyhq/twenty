@@ -2,7 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { type MessageDescriptor } from '@lingui/core';
 import {
   type FieldArrayValue,
-  type FieldAvatarValue,
+  type FieldIconValue,
   type FieldBooleanValue,
   type FieldDateTimeValue,
   type FieldDateValue,
@@ -177,7 +177,7 @@ export const SETTINGS_NON_COMPOSITE_FIELD_TYPE_CONFIGS: SettingsNonCompositeFiel
           files: null,
         },
       ]),
-    } as const satisfies SettingsFieldTypeConfig<FieldAvatarValue>,
+    } as const satisfies SettingsFieldTypeConfig<FieldIconValue>,
     [FieldMetadataType.FILES]: {
       label: msg({ message: `Files`, context: 'Field type' }),
       Icon: IllustrationIconFile,

@@ -13,8 +13,8 @@ import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { FieldMetadataType } from 'twenty-shared/types';
 
-const OBJECT_NAME_SINGULAR = 'avatarTestObject';
-const OBJECT_NAME_PLURAL = 'avatarTestObjects';
+const OBJECT_NAME_SINGULAR = 'iconTestObject';
+const OBJECT_NAME_PLURAL = 'iconTestObjects';
 
 const RECORD_GQL_FIELDS = `
   id
@@ -34,7 +34,7 @@ const RECORD_GQL_FIELDS = `
 
 const EMPTY_PICTURE_FILTER = { picture: { is: 'NULL' } };
 
-describe('Avatar field', () => {
+describe('Icon field', () => {
   let objectMetadataId = '';
   let pictureFieldMetadataId = '';
 
@@ -90,8 +90,8 @@ describe('Avatar field', () => {
       input: {
         nameSingular: OBJECT_NAME_SINGULAR,
         namePlural: OBJECT_NAME_PLURAL,
-        labelSingular: 'Avatar Test Object',
-        labelPlural: 'Avatar Test Objects',
+        labelSingular: 'Icon Test Object',
+        labelPlural: 'Icon Test Objects',
         icon: 'IconUserCircle',
       },
     });
@@ -136,9 +136,9 @@ describe('Avatar field', () => {
 
     expect(created.body.errors).toBeUndefined();
 
-    const recordId: string = created.body.data.createAvatarTestObject.id;
+    const recordId: string = created.body.data.createIconTestObject.id;
 
-    expect(created.body.data.createAvatarTestObject.picture).toMatchObject({
+    expect(created.body.data.createIconTestObject.picture).toMatchObject({
       iconName: 'IconStar',
       iconColor: 'blue',
       emoji: null,
@@ -151,7 +151,7 @@ describe('Avatar field', () => {
     });
 
     expect(withEmoji.body.errors).toBeUndefined();
-    expect(withEmoji.body.data.updateAvatarTestObject.picture).toEqual({
+    expect(withEmoji.body.data.updateIconTestObject.picture).toEqual({
       iconName: null,
       iconColor: 'blue',
       emoji: '🚀',
@@ -174,7 +174,7 @@ describe('Avatar field', () => {
     });
 
     expect(withImage.body.errors).toBeUndefined();
-    expect(withImage.body.data.updateAvatarTestObject.picture).toEqual({
+    expect(withImage.body.data.updateIconTestObject.picture).toEqual({
       iconName: null,
       iconColor: 'blue',
       emoji: null,
@@ -196,7 +196,7 @@ describe('Avatar field', () => {
     });
 
     expect(withIcon.status).toBe(200);
-    expect(withIcon.body.data.updateAvatarTestObject.picture).toMatchObject({
+    expect(withIcon.body.data.updateIconTestObject.picture).toMatchObject({
       iconName: 'IconBug',
       iconColor: null,
       emoji: null,
@@ -207,7 +207,7 @@ describe('Avatar field', () => {
 
   it('should take an image uploaded for an AI tool', async () => {
     const created = await createRecord({ iconName: 'IconStar' });
-    const recordId: string = created.body.data.createAvatarTestObject.id;
+    const recordId: string = created.body.data.createIconTestObject.id;
     const uploadedFile = await uploadFileWithDirectUpload({
       filename: 'picture.png',
       content: ONE_BY_ONE_TRANSPARENT_PNG,
@@ -242,7 +242,7 @@ describe('Avatar field', () => {
 
     expect(response.body.errors).toBeUndefined();
 
-    const { picture } = response.body.data.avatarTestObjects.edges[0].node;
+    const { picture } = response.body.data.iconTestObjects.edges[0].node;
 
     expect(picture).toMatchObject({
       iconName: null,
@@ -282,9 +282,9 @@ describe('Avatar field', () => {
   it('should match the empty filter once it holds no icon, emoji or image', async () => {
     const withEmoji = await createRecord({ emoji: '🚀' });
     const withRemovedIcon = await createRecord({ iconName: 'IconStar' });
-    const withEmojiId: string = withEmoji.body.data.createAvatarTestObject.id;
+    const withEmojiId: string = withEmoji.body.data.createIconTestObject.id;
     const withRemovedIconId: string =
-      withRemovedIcon.body.data.createAvatarTestObject.id;
+      withRemovedIcon.body.data.createIconTestObject.id;
 
     await updateRecord({
       recordId: withRemovedIconId,
@@ -302,7 +302,7 @@ describe('Avatar field', () => {
 
     expect(response.body.errors).toBeUndefined();
 
-    const emptyRecordIds = response.body.data.avatarTestObjects.edges.map(
+    const emptyRecordIds = response.body.data.iconTestObjects.edges.map(
       (edge: { node: { id: string } }) => edge.node.id,
     );
 
@@ -311,8 +311,8 @@ describe('Avatar field', () => {
 
     const aggregateResponse = await makeGraphqlApiRequest({
       query: gql`
-        query AvatarTestObjects($filter: AvatarTestObjectFilterInput) {
-          avatarTestObjects(filter: $filter) {
+        query IconTestObjects($filter: IconTestObjectFilterInput) {
+          iconTestObjects(filter: $filter) {
             countEmptyPicture
             countNotEmptyPicture
           }
@@ -322,7 +322,7 @@ describe('Avatar field', () => {
     });
 
     expect(aggregateResponse.body.errors).toBeUndefined();
-    expect(aggregateResponse.body.data.avatarTestObjects).toEqual({
+    expect(aggregateResponse.body.data.iconTestObjects).toEqual({
       countEmptyPicture: 1,
       countNotEmptyPicture: 1,
     });
@@ -332,7 +332,7 @@ describe('Avatar field', () => {
     const response = await createRecord({ iconName: 'IconStar', emoji: '🚀' });
 
     expect(response.body.errors[0].extensions.userFriendlyMessage).toBe(
-      'An avatar holds only one of an icon, an emoji or an image.',
+      'An icon field holds only one of an icon, an emoji or an image.',
     );
   });
 
