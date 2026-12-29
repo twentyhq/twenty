@@ -123,10 +123,10 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
       );
 
     if (!isVerifiedOAuthClientRegistration(storeCardRegistration)) {
-      throw new OAuthApplicationCleanupException(
-        `The identifier of the ${storeCard.name} card is held by another registration`,
-        'STORE_CARD_IDENTIFIER_TAKEN',
-      );
+      throw new OAuthApplicationCleanupException({
+        message: `The identifier of the ${storeCard.name} card is held by another registration`,
+        code: 'STORE_CARD_IDENTIFIER_TAKEN',
+      });
     }
 
     // A refresh needs the application to be on the registration its client resolves to, so both change at once
@@ -240,7 +240,7 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
     storeCard,
   }: {
     conflictingWorkspaceIds: string[];
-    storeCard: MarketplaceConnectListing;
+    storeCard: Pick<MarketplaceConnectListing, 'name'>;
   }): void {
     if (!isNonEmptyArray(conflictingWorkspaceIds)) {
       return;
@@ -260,7 +260,7 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
   }: {
     perUrlApplications: PerUrlApplication[];
     applicationsTakingIdentity: PerUrlApplication[];
-    storeCard: MarketplaceConnectListing;
+    storeCard: Pick<MarketplaceConnectListing, 'name'>;
     perUrlRegistrations: Pick<
       ApplicationRegistrationEntity,
       'id' | 'oAuthClientId'
@@ -314,10 +314,10 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
     }
 
     if (isNonEmptyArray(failedWorkspaceIds)) {
-      throw new OAuthApplicationCleanupException(
-        `The move is done, but run cache:flush: ${failedWorkspaceIds.length} workspace(s) may still serve the former applications`,
-        'CACHE_RECOMPUTE_FAILED',
-      );
+      throw new OAuthApplicationCleanupException({
+        message: `The move is done, but run cache:flush: ${failedWorkspaceIds.length} workspace(s) may still serve the former applications`,
+        code: 'CACHE_RECOMPUTE_FAILED',
+      });
     }
   }
 }

@@ -119,7 +119,9 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
       }
 
       try {
-        await this.applicationService.delete(universalIdentifier, workspaceId, {
+        await this.applicationService.delete({
+          universalIdentifier,
+          workspaceId,
           assertDeletable: (entityManager) =>
             this.lockAndAssertStillDeletableOrThrow({
               entityManager,
@@ -148,7 +150,7 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
     application: { id, workspaceId, createdAt },
   }: {
     entityManager: EntityManager;
-    application: ApplicationEntity;
+    application: Pick<ApplicationEntity, 'id' | 'workspaceId' | 'createdAt'>;
   }): Promise<void> {
     await entityManager.findOne(ApplicationEntity, {
       select: { id: true },
@@ -179,10 +181,10 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
         refreshTokenCutoff: this.getRefreshTokenCutoff(),
       })
     ) {
-      throw new OAuthApplicationCleanupException(
-        'a member signed in or a role changed meanwhile',
-        'APPLICATION_IN_USE',
-      );
+      throw new OAuthApplicationCleanupException({
+        message: 'a member signed in or a role changed meanwhile',
+        code: 'APPLICATION_IN_USE',
+      });
     }
   }
 
@@ -266,10 +268,11 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
       !isDefined(tableCreation) ||
       tableCreation.createdAt >= this.getRefreshTokenCutoff()
     ) {
-      throw new OAuthApplicationCleanupException(
-        'Application authorizations have not been recorded for a full refresh token lifetime yet, so unused applications cannot be told apart. Run this command later.',
-        'AUTHORIZATIONS_RECORDED_TOO_RECENTLY',
-      );
+      throw new OAuthApplicationCleanupException({
+        message:
+          'Application authorizations have not been recorded for a full refresh token lifetime yet, so unused applications cannot be told apart. Run this command later.',
+        code: 'AUTHORIZATIONS_RECORDED_TOO_RECENTLY',
+      });
     }
   }
 

@@ -9,7 +9,13 @@ export type OAuthApplicationCleanupExceptionCode =
   | 'CACHE_RECOMPUTE_FAILED';
 
 export class OAuthApplicationCleanupException extends CustomException<OAuthApplicationCleanupExceptionCode> {
-  constructor(message: string, code: OAuthApplicationCleanupExceptionCode) {
+  constructor({
+    message,
+    code,
+  }: {
+    message: string;
+    code: OAuthApplicationCleanupExceptionCode;
+  }) {
     super(message, code, {
       userFriendlyMessage: msg`Unable to clean up OAuth applications.`,
     });

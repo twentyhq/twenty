@@ -994,15 +994,15 @@ export class ApplicationService {
     return updatedApplication;
   }
 
-  async delete(
-    universalIdentifier: string,
-    workspaceId: string,
-    {
-      assertDeletable,
-    }: {
-      assertDeletable?: (entityManager: EntityManager) => Promise<void>;
-    } = {},
-  ) {
+  async delete({
+    universalIdentifier,
+    workspaceId,
+    assertDeletable,
+  }: {
+    universalIdentifier: string;
+    workspaceId: string;
+    assertDeletable?: (entityManager: EntityManager) => Promise<void>;
+  }) {
     const application =
       await this.applicationLookupService.findByUniversalIdentifier({
         universalIdentifier,
