@@ -187,6 +187,7 @@ describe('MCP agent tools (integration)', () => {
     expect(paused.result).toEqual({
       ...onNewDeal.result,
       isActive: false,
+      updatedAt: expect.any(String),
       agentRun: {
         instructions: 'Write a note about the opportunity.',
         conversation: { scope: 'TRIGGER' },

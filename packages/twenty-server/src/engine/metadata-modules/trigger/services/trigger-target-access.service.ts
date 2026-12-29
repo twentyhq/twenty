@@ -72,7 +72,7 @@ export class TriggerTargetAccessService {
       }))
     ) {
       throw new TriggerException({
-        message: `Trigger target ${target.id} not found`,
+        message: 'Trigger target not found',
         code: TriggerExceptionCode.TRIGGER_TARGET_NOT_FOUND,
       });
     }

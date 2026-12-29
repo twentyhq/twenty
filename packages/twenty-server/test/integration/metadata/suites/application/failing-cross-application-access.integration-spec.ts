@@ -44,6 +44,9 @@ import { deleteSkill } from 'test/integration/metadata/suites/skill/utils/delete
 import { findSkill } from 'test/integration/metadata/suites/skill/utils/find-skill.util';
 import { findSkills } from 'test/integration/metadata/suites/skill/utils/find-skills.util';
 import { updateSkill } from 'test/integration/metadata/suites/skill/utils/update-skill.util';
+import { deleteTrigger } from 'test/integration/metadata/suites/trigger/utils/delete-trigger.util';
+import { findTriggers } from 'test/integration/metadata/suites/trigger/utils/find-triggers.util';
+import { updateTrigger } from 'test/integration/metadata/suites/trigger/utils/update-trigger.util';
 import {
   createMcpServer,
   deleteMcpServer,
@@ -287,6 +290,42 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
         requestOtherApplication: ({ otherApplication, token }) =>
           deleteOneAgent({
             input: { id: otherApplication.agentId },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'triggers',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          findTriggers({
+            input: { agentId: otherApplication.agentId },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'updateTrigger',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          updateTrigger({
+            input: {
+              id: otherApplication.agentTriggerId,
+              update: { isActive: true },
+            },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'deleteTrigger',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          deleteTrigger({
+            input: { id: otherApplication.agentTriggerId },
             token,
             expectToFail: true,
           }),
