@@ -1,6 +1,7 @@
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
+import { type WorkspaceMigrationBuilderAdditionalCacheDataMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-builder-additional-cache-data-maps.type';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 import { FlatRolePermissionFlagValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service';
 
@@ -60,9 +61,15 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     flatRolePermissionFlagMaps: { byUniversalIdentifier: {} },
     flatWorkflowMaps: { byUniversalIdentifier: {} },
     flatAgentChatChannelMaps: { byUniversalIdentifier: {} },
+    flatRoleTargetMaps: { byUniversalIdentifier: {} },
     flatRoleMaps: {
       byUniversalIdentifier: { [ROLE_UNIVERSAL_IDENTIFIER]: FLAT_ROLE },
     },
+  },
+  additionalCacheDataMaps: {
+    featureFlagsMap:
+      {} as WorkspaceMigrationBuilderAdditionalCacheDataMaps['featureFlagsMap'],
+    billingEntitlements: {},
   },
   buildOptions: {
     isSystemBuild: false,

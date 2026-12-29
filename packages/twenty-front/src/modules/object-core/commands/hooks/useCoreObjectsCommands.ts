@@ -18,9 +18,10 @@ import { coreWorkflowsFilterSettingsState } from '@/object-core/workflows/states
 import { coreWorkflowsSelectionState } from '@/object-core/workflows/states/coreWorkflowsSelectionState';
 import { getSelectedCoreWorkflowRowIds } from '@/object-core/workflows/utils/getSelectedCoreWorkflowRowIds';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { PermissionFlagType } from 'twenty-shared/constants';
+
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useCoreObjectsCommands = () => {
   const { t } = useLingui();
@@ -28,7 +29,9 @@ export const useCoreObjectsCommands = () => {
     useContext(CommandMenuContext);
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
 
-  const canManageWorkflows = useHasPermissionFlag(PermissionFlagType.WORKFLOWS);
+  const canDeleteWorkflows = useHasPermissionFlag(
+    PermissionFlagType.WORKFLOW_DELETE,
+  );
 
   const coreWorkflowsSelection = useAtomStateValue(coreWorkflowsSelectionState);
   const coreWorkflowsFilterSettings = useAtomStateValue(
@@ -86,7 +89,10 @@ export const useCoreObjectsCommands = () => {
     (isOnCoreWorkflowsIndex || isOnCoreWorkflowShowPage) &&
     !isInPreviewMode &&
     isNonEmptyArray(selectedCoreWorkflowIds) &&
-    canManageWorkflows &&
+    canDeleteWorkflows &&
+    !commandMenuContextApi.selectedRecords.some(
+      ({ recordPermissions }) => recordPermissions?.canSoftDelete === false,
+    ) &&
     matchesSidePanelSearch(coreWorkflowsDeleteCommandLabel);
 
   const coreObjectCommandIds = [

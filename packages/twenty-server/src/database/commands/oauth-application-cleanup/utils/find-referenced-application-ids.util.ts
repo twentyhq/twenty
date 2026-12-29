@@ -2,6 +2,7 @@ import { type DataSource } from 'typeorm';
 
 import { ApplicationAuthorizationEntity } from 'src/engine/core-modules/application/application-authorization/application-authorization.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
+import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
 import { RoleApplicationEntity } from 'src/engine/metadata-modules/role-application/role-application.entity';
 
 const isDeletableWithApplication = ({
@@ -13,7 +14,8 @@ const isDeletableWithApplication = ({
 }): boolean =>
   target === ApplicationAuthorizationEntity ||
   (target === RoleApplicationEntity &&
-    columnName === 'authorizedApplicationId');
+    columnName === 'authorizedApplicationId') ||
+  (target === RoleTargetEntity && columnName === 'targetApplicationId');
 
 export const findReferencedApplicationIds = async ({
   dataSource,

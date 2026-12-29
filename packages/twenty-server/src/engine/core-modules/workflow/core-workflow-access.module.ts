@@ -6,7 +6,7 @@ import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { ItemAccessModule } from 'src/engine/permissions/metadata-permissions/item-access.module';
-import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
+import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
@@ -17,7 +17,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     TypeOrmModule.forFeature([WorkflowEntity, WorkflowVersionEntity]),
     WorkspaceCacheModule,
     ItemAccessModule,
-    MetadataVisibilityModule,
+    PermissionsModule,
   ],
   providers: [
     CoreWorkflowAccessService,
