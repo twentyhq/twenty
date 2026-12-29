@@ -13,6 +13,7 @@ import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic
 import { LogicFunctionTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger.service';
 import { RouteTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/route-trigger.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { TriggerEntity } from 'src/engine/metadata-modules/trigger/entities/trigger.entity';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -21,7 +22,11 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([TriggerEntity, WorkspaceEntity]),
+    TypeOrmModule.forFeature([
+      LogicFunctionEntity,
+      TriggerEntity,
+      WorkspaceEntity,
+    ]),
     TokenModule,
     WorkspaceDomainsModule,
     WorkspaceCacheModule,
@@ -31,6 +36,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     PermissionsModule,
   ],
   providers: [
+    provideWorkspaceScopedRepository(LogicFunctionEntity),
     provideWorkspaceScopedRepository(TriggerEntity),
     LogicFunctionTriggerJob,
     ApplicationLifecycleHookJob,
