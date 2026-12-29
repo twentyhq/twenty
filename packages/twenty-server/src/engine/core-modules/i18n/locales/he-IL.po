@@ -1681,6 +1681,11 @@ msgstr "סוכן בשם זה כבר קיים"
 msgid "An agent with this name already exists."
 msgstr "סוכן בשם זה כבר קיים."
 
+#. js-lingui-id: 3fi2Kw
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "An app can't change its own access. Do it from the app's settings."
+msgstr ""
+
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
@@ -3595,7 +3600,7 @@ msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} 
 msgstr "לא ניתן לשנות תנאי כדי לשנות את התפקיד שלו מ{existingRoleIdentifier} ל{updatedRoleIdentifier}"
 
 #. js-lingui-id: rZkW9f
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "Cannot remove a permission the application requests"
 msgstr "לא ניתן להסיר הרשאה שהיישום מבקש"
 
@@ -4779,7 +4784,7 @@ msgstr "צור משימת התנעה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create agents"
-msgstr ""
+msgstr "צור סוכנים"
 
 #. js-lingui-id: hcd55G
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -4819,19 +4824,19 @@ msgstr "יצירת העלאת קובץ"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create functions"
-msgstr ""
+msgstr "צור פונקציות"
 
 #. js-lingui-id: XpC2Gp
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private agents"
-msgstr ""
+msgstr "צור סוכנים פרטיים"
 
 #. js-lingui-id: b0Usph
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create private workflows"
-msgstr ""
+msgstr "צור תהליכי עבודה פרטיים"
 
 #. js-lingui-id: oh0oix
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4849,7 +4854,7 @@ msgstr "צור תצוגה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create views"
-msgstr ""
+msgstr "צור תצוגות"
 
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4861,7 +4866,7 @@ msgstr "צור תהליך עבודה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create workflows"
-msgstr ""
+msgstr "צור תהליכי עבודה"
 
 #. js-lingui-id: xvnKst
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5595,13 +5600,13 @@ msgstr "מחיקת {objectLabel}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete agents"
-msgstr ""
+msgstr "מחק סוכנים"
 
 #. js-lingui-id: GncdyH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete functions"
-msgstr ""
+msgstr "מחק פונקציות"
 
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
@@ -5617,13 +5622,13 @@ msgstr "מחק את שדה הקשר יחד עם יעדי הקשר שלו"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete views"
-msgstr ""
+msgstr "מחק תצוגות"
 
 #. js-lingui-id: 78JFFU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete workflows"
-msgstr ""
+msgstr "מחק זרימות עבודה"
 
 #. js-lingui-id: pYUji4
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6007,7 +6012,7 @@ msgstr "ערוך"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit agents"
-msgstr ""
+msgstr "ערוך סוכנים"
 
 #. js-lingui-id: AEhPtE
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6025,7 +6030,7 @@ msgstr "ערוך מבנה נתונים ושדות"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit functions"
-msgstr ""
+msgstr "ערוך פונקציות"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6055,13 +6060,13 @@ msgstr "עריכת פרופיל"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit views"
-msgstr ""
+msgstr "ערוך תצוגות"
 
 #. js-lingui-id: SMfHYb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit workflows"
-msgstr ""
+msgstr "ערוך תהליכי עבודה"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -14342,7 +14347,7 @@ msgstr "כלל"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Run agents"
-msgstr ""
+msgstr "הפעל סוכנים"
 
 #. js-lingui-id: BrGrSV
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -14354,13 +14359,13 @@ msgstr "הרצת קוד לניתוח קבצים ונתונים"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Run functions"
-msgstr ""
+msgstr "הפעל פונקציות"
 
 #. js-lingui-id: 2xAyNL
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Run workflows"
-msgstr ""
+msgstr "הפעל תהליכי עבודה"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14587,7 +14592,7 @@ msgstr "אבטחה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See agents"
-msgstr ""
+msgstr "ראה סוכנים"
 
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14599,7 +14604,7 @@ msgstr "צפה ב-{objectLabelPlural} שנמחקו"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See functions"
-msgstr ""
+msgstr "צפה בפונקציות"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14641,7 +14646,7 @@ msgstr "צפה בתהליך העבודה"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See workflows"
-msgstr ""
+msgstr "ראה תהליכי עבודה"
 
 #. js-lingui-id: qWQwt8
 #: src/engine/metadata-modules/flat-webhook/utils/from-create-webhook-input-to-flat-webhook-to-create-or-throw.util.ts
@@ -16007,7 +16012,7 @@ msgstr "ערך ה-API של האפשרות \"{optionLabel}\" מגיע עם השד
 
 #. js-lingui-id: 1sqLDT
 #: src/engine/permissions/permissions.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "The app asks for this permission, so it can't be turned off."
 msgstr "היישום מבקש הרשאה זו, ולכן לא ניתן להשבית אותה."
 
