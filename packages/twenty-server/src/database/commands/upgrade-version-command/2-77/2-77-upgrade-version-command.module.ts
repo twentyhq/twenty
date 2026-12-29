@@ -6,6 +6,7 @@ import { FillMissingRunIdentitiesCommand } from 'src/database/commands/upgrade-v
 import { HideInboxThreadLastMessageSenderViewFieldsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798537010777-hide-inbox-thread-last-message-sender-view-fields.command';
 import { BackfillOAuthApplicationLogosCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798548373000-backfill-oauth-application-logos.command';
 import { UpdateInboxObjectLabelsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798553622962-update-inbox-object-labels.command';
+import { CreateItemPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798559772553-create-item-permission-flags.command';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { RoleTargetModule } from 'src/engine/metadata-modules/role-target/role-target.module';
@@ -27,6 +28,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     HideInboxThreadLastMessageSenderViewFieldsCommand,
     BackfillOAuthApplicationLogosCommand,
     UpdateInboxObjectLabelsCommand,
+    CreateItemPermissionFlagsCommand,
     provideWorkspaceScopedRepository(ApplicationEntity),
   ],
 })
