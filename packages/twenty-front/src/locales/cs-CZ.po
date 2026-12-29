@@ -1655,6 +1655,11 @@ msgstr "{shortName} je online"
 msgid "{size} B"
 msgstr "{size} B"
 
+#. js-lingui-id: yZ9aUN
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadsTargetedInContextStore.tsx
+msgid "{skippedInboxThreadCount, plural, one {# chat could not be assigned} other {# chats could not be assigned}}"
+msgstr ""
+
 #. js-lingui-id: LGYbkR
 #: src/modules/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue.ts
 msgid "{sourceCount} source types"
@@ -10610,7 +10615,7 @@ msgid "Day"
 msgstr "Den"
 
 #. js-lingui-id: 5w8B/7
-#: src/modules/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage.tsx
+#: src/modules/side-panel/pages/snooze-ai-chat/components/SnoozeInboxThreadOptions.tsx
 msgid "Day & Time"
 msgstr "Den a čas"
 
@@ -21997,7 +22002,7 @@ msgstr "Žádné aplikace nebyly nalezeny"
 
 #. js-lingui-id: 3bvkPk
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsAssigneeItem.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "No assignee"
 msgstr "Bez přiřazení"
 
@@ -22419,7 +22424,7 @@ msgid "No members assigned"
 msgstr "Žádní členové přiřazeni"
 
 #. js-lingui-id: /nLvVj
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "No members match your search"
 msgstr "Žádní členové neodpovídají vašemu vyhledávání"
@@ -28652,7 +28657,7 @@ msgstr "Hledat ikonu"
 #. js-lingui-id: AaDUlx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "Search members"
 msgstr "Hledat členy"
 
@@ -37433,7 +37438,7 @@ msgstr "Včera"
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "You"
 msgstr "Vy"
 
