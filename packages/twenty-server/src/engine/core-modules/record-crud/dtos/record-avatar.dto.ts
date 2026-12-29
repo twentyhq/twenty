@@ -1,7 +1,7 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 
-@ObjectType('RecordIcon')
-export class RecordIconDTO {
+@ObjectType('RecordAvatar')
+export class RecordAvatarDTO {
   @Field(() => String, { nullable: true })
   url: string | null;
 

@@ -3,14 +3,14 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
 import { getBasePathToShowPage } from '@/object-metadata/utils/getBasePathToShowPage';
 import { type ObjectRecordIdentifier } from '@/object-record/types/ObjectRecordIdentifier';
-import { type RecordSummaryIcon } from '@/object-record/types/RecordSummaryIcon';
+import { type RecordSummaryAvatar } from '@/object-record/types/RecordSummaryAvatar';
 import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 import { isDefined } from 'twenty-shared/utils';
 
 type RecordIdentifierDTO = {
   id: string;
   labelIdentifier: string;
-  icon?: RecordSummaryIcon | null;
+  avatar?: RecordSummaryAvatar | null;
 };
 
 export const recordIdentifierToObjectRecordIdentifier = ({
@@ -47,9 +47,9 @@ export const recordIdentifierToObjectRecordIdentifier = ({
   return {
     id: recordIdentifier.id,
     name: recordIdentifier.labelIdentifier,
-    avatarUrl: recordIdentifier.icon?.url ?? undefined,
+    avatarUrl: recordIdentifier.avatar?.url ?? undefined,
     avatarShape,
-    avatarGlyph: getRecordSummaryAvatarGlyph(recordIdentifier.icon),
+    avatarGlyph: getRecordSummaryAvatarGlyph(recordIdentifier.avatar),
     linkToShowPage,
   };
 };

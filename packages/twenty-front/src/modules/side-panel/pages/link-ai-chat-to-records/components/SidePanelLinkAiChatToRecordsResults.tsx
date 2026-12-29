@@ -88,8 +88,8 @@ export const SidePanelLinkAiChatToRecordsResults = ({
           objectNameSingular={searchRecord.objectNameSingular}
           objectLabelSingular={searchRecord.objectLabelSingular}
           label={searchRecord.label}
-          imageUrl={searchRecord.icon?.url}
-          avatarGlyph={getRecordSummaryAvatarGlyph(searchRecord.icon)}
+          imageUrl={searchRecord.avatar?.url}
+          avatarGlyph={getRecordSummaryAvatarGlyph(searchRecord.avatar)}
           isLinked={isLinked}
           onToggle={handleToggle}
         />

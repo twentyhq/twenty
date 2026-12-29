@@ -1,4 +1,4 @@
-import { buildRecordIcon } from 'src/engine/core-modules/record-crud/utils/build-record-icon.util';
+import { buildRecordAvatar } from 'src/engine/core-modules/record-crud/utils/build-record-avatar.util';
 
 const AVATAR_GLYPH = {
   iconName: 'IconRocket',
@@ -7,10 +7,10 @@ const AVATAR_GLYPH = {
   backgroundColor: 'sky',
 };
 
-describe('buildRecordIcon', () => {
+describe('buildRecordAvatar', () => {
   it('should carry the image alone when the record has one', () => {
     expect(
-      buildRecordIcon({
+      buildRecordAvatar({
         url: 'https://example.com/logo.png',
         avatarGlyph: AVATAR_GLYPH,
       }),
@@ -24,13 +24,13 @@ describe('buildRecordIcon', () => {
   });
 
   it('should carry the glyph when the record has no image', () => {
-    expect(buildRecordIcon({ url: '', avatarGlyph: AVATAR_GLYPH })).toEqual({
+    expect(buildRecordAvatar({ url: '', avatarGlyph: AVATAR_GLYPH })).toEqual({
       url: null,
       ...AVATAR_GLYPH,
     });
   });
 
   it('should be null when the record has neither', () => {
-    expect(buildRecordIcon({ url: null, avatarGlyph: null })).toBeNull();
+    expect(buildRecordAvatar({ url: null, avatarGlyph: null })).toBeNull();
   });
 });

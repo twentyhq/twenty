@@ -73,8 +73,8 @@ export const MultipleRecordPickerMenuItemContent = ({
             recordId: searchRecord.recordId,
             name: displayText,
             avatarShape: getAvatarShape(objectMetadataItem),
-            avatarUrl: searchRecord.icon?.url ?? '',
-            avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord.icon),
+            avatarUrl: searchRecord.avatar?.url ?? '',
+            avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord.avatar),
           }}
           size="md"
         />

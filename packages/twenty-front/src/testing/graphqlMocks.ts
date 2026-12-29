@@ -287,7 +287,7 @@ export const graphqlMocks = {
             objectLabelSingular: 'Person',
             label:
               `${(person.name as Record<string, string>)?.firstName ?? ''} ${(person.name as Record<string, string>)?.lastName ?? ''}`.trim(),
-            icon: null,
+            avatar: null,
             tsRankCD: 0.2,
             tsRank: 0.12158542,
           },
@@ -303,7 +303,7 @@ export const graphqlMocks = {
             objectNameSingular: 'company',
             objectLabelSingular: 'Company',
             label: company.name,
-            icon: null,
+            avatar: null,
             tsRankCD: 0.2,
             tsRank: 0.12158542,
           },

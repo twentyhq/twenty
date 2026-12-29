@@ -105,8 +105,8 @@ export const useSidePanelSearchRecords = ({
       label: searchRecord.label,
       objectNameSingular: searchRecord.objectNameSingular,
       recordId: searchRecord.recordId,
-      imageUrl: searchRecord.icon?.url,
-      avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord.icon),
+      imageUrl: searchRecord.avatar?.url,
+      avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord.avatar),
       objectLabel:
         readableObjectMetadataItems.find(
           (item) => item.nameSingular === searchRecord.objectNameSingular,

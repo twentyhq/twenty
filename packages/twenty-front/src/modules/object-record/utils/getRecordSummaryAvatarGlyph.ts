@@ -2,16 +2,16 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isTagColor } from 'twenty-shared/utils';
 
 import { type RecordAvatarGlyph } from '@/object-record/types/RecordAvatarGlyph';
-import { type RecordSummaryIcon } from '@/object-record/types/RecordSummaryIcon';
+import { type RecordSummaryAvatar } from '@/object-record/types/RecordSummaryAvatar';
 
 export const getRecordSummaryAvatarGlyph = (
-  recordSummaryIcon: RecordSummaryIcon | null | undefined,
+  recordSummaryAvatar: RecordSummaryAvatar | null | undefined,
 ): RecordAvatarGlyph | undefined => {
-  if (!isDefined(recordSummaryIcon)) {
+  if (!isDefined(recordSummaryAvatar)) {
     return undefined;
   }
 
-  const { iconName, iconColor, emoji, backgroundColor } = recordSummaryIcon;
+  const { iconName, iconColor, emoji, backgroundColor } = recordSummaryAvatar;
 
   if (!isNonEmptyString(iconName) && !isNonEmptyString(emoji)) {
     return undefined;

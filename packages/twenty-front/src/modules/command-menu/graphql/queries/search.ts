@@ -23,7 +23,7 @@ export const SEARCH_QUERY = gql`
           objectNameSingular
           objectLabelSingular
           label
-          icon {
+          avatar {
             url
             iconName
             iconColor

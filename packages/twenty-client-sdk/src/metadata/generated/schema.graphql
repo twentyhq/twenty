@@ -5050,6 +5050,14 @@ type RatioAggregateConfig {
   optionValue: String!
 }
 
+type RecordAvatar {
+  backgroundColor: String
+  emoji: String
+  iconColor: String
+  iconName: String
+  url: String
+}
+
 type RecordExport {
   downloadPath: String
   errorMessage: String
@@ -5058,18 +5066,10 @@ type RecordExport {
   progress: Int!
 }
 
-type RecordIcon {
-  backgroundColor: String
-  emoji: String
-  iconColor: String
-  iconName: String
-  url: String
-}
-
 type RecordIdentifier {
-  icon: RecordIcon
+  avatar: RecordAvatar
   id: UUID!
-  imageIdentifier: String @deprecated(reason: "Use icon.url instead.")
+  imageIdentifier: String @deprecated(reason: "Use avatar.url instead.")
   labelIdentifier: String!
 }
 

@@ -57,7 +57,7 @@ describe('navigation record search duplicates', () => {
       recordId: 'ivan',
       objectNameSingular: 'person',
       label: 'Ivan Zhao',
-      icon: null,
+      avatar: null,
     };
     jest.mocked(useObjectRecordSearchRecords).mockReturnValue({
       loading: false,

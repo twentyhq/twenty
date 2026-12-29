@@ -24,7 +24,7 @@ const buildSearchResult = ({
         objectNameSingular: 'person',
         objectLabelSingular: 'Person',
         label,
-        icon: null,
+        avatar: null,
         tsRankCD: 1,
         tsRank: 1,
       },

@@ -3768,6 +3768,15 @@ export interface RatioAggregateConfig {
     __typename: 'RatioAggregateConfig'
 }
 
+export interface RecordAvatar {
+    backgroundColor?: Scalars['String']
+    emoji?: Scalars['String']
+    iconColor?: Scalars['String']
+    iconName?: Scalars['String']
+    url?: Scalars['String']
+    __typename: 'RecordAvatar'
+}
+
 export interface RecordExport {
     downloadPath?: Scalars['String']
     errorMessage?: Scalars['String']
@@ -3777,19 +3786,10 @@ export interface RecordExport {
     __typename: 'RecordExport'
 }
 
-export interface RecordIcon {
-    backgroundColor?: Scalars['String']
-    emoji?: Scalars['String']
-    iconColor?: Scalars['String']
-    iconName?: Scalars['String']
-    url?: Scalars['String']
-    __typename: 'RecordIcon'
-}
-
 export interface RecordIdentifier {
-    icon?: RecordIcon
+    avatar?: RecordAvatar
     id: Scalars['UUID']
-    /** @deprecated Use icon.url instead. */
+    /** @deprecated Use avatar.url instead. */
     imageIdentifier?: Scalars['String']
     labelIdentifier: Scalars['String']
     __typename: 'RecordIdentifier'
@@ -9219,6 +9219,16 @@ export interface RatioAggregateConfigGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface RecordAvatarGenqlSelection{
+    backgroundColor?: boolean | number
+    emoji?: boolean | number
+    iconColor?: boolean | number
+    iconName?: boolean | number
+    url?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface RecordExportGenqlSelection{
     downloadPath?: boolean | number
     errorMessage?: boolean | number
@@ -9229,20 +9239,10 @@ export interface RecordExportGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface RecordIconGenqlSelection{
-    backgroundColor?: boolean | number
-    emoji?: boolean | number
-    iconColor?: boolean | number
-    iconName?: boolean | number
-    url?: boolean | number
-    __typename?: boolean | number
-    __scalar?: boolean | number
-}
-
 export interface RecordIdentifierGenqlSelection{
-    icon?: RecordIconGenqlSelection
+    avatar?: RecordAvatarGenqlSelection
     id?: boolean | number
-    /** @deprecated Use icon.url instead. */
+    /** @deprecated Use avatar.url instead. */
     imageIdentifier?: boolean | number
     labelIdentifier?: boolean | number
     __typename?: boolean | number
@@ -13277,18 +13277,18 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
-    const RecordExport_possibleTypes: string[] = ['RecordExport']
-    export const isRecordExport = (obj?: { __typename?: any } | null): obj is RecordExport => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isRecordExport"')
-      return RecordExport_possibleTypes.includes(obj.__typename)
+    const RecordAvatar_possibleTypes: string[] = ['RecordAvatar']
+    export const isRecordAvatar = (obj?: { __typename?: any } | null): obj is RecordAvatar => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isRecordAvatar"')
+      return RecordAvatar_possibleTypes.includes(obj.__typename)
     }
     
 
 
-    const RecordIcon_possibleTypes: string[] = ['RecordIcon']
-    export const isRecordIcon = (obj?: { __typename?: any } | null): obj is RecordIcon => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isRecordIcon"')
-      return RecordIcon_possibleTypes.includes(obj.__typename)
+    const RecordExport_possibleTypes: string[] = ['RecordExport']
+    export const isRecordExport = (obj?: { __typename?: any } | null): obj is RecordExport => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isRecordExport"')
+      return RecordExport_possibleTypes.includes(obj.__typename)
     }
     
 

@@ -2,15 +2,15 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type RecordAvatarGlyph } from 'src/engine/core-modules/record-crud/types/record-avatar-glyph.type';
-import { type RecordIcon } from 'src/engine/core-modules/record-crud/types/record-icon.type';
+import { type RecordAvatar } from 'src/engine/core-modules/record-crud/types/record-avatar.type';
 
-export const buildRecordIcon = ({
+export const buildRecordAvatar = ({
   url,
   avatarGlyph,
 }: {
   url: string | null | undefined;
   avatarGlyph: RecordAvatarGlyph | null;
-}): RecordIcon | null => {
+}): RecordAvatar | null => {
   if (isNonEmptyString(url)) {
     return {
       url,
