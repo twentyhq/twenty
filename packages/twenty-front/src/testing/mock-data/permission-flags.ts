@@ -74,7 +74,7 @@ export const mockedPermissionFlags: GetPermissionFlagsQuery['getPermissionFlags'
     buildTwentyPermissionFlag({
       key: 'UPLOAD_FILE',
       label: 'Upload Files',
-      description: 'Allow uploading files and attachments',
+      description: 'Upload files and attachments',
       icon: 'IconFileUpload',
       permissionType: 'tool',
       isRelevantForAgents: false,

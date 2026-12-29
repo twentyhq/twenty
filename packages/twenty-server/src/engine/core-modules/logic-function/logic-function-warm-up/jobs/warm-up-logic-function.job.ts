@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import {
   WARM_UP_LOGIC_FUNCTION_JOB_NAME,
   type WarmUpLogicFunctionJobData,
@@ -16,6 +17,7 @@ export class WarmUpLogicFunctionJob {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
+    private readonly logicFunctionResourceService: LogicFunctionResourceService,
   ) {}
 
   @Process(WARM_UP_LOGIC_FUNCTION_JOB_NAME)
@@ -39,6 +41,19 @@ export class WarmUpLogicFunctionJob {
       flatLogicFunction.applicationId !== applicationId ||
       !isLogicFunctionReadyForPrebuiltInstall(flatLogicFunction)
     ) {
+      return;
+    }
+
+    // A sync does not check that the built file was uploaded, and retrying cannot make it appear.
+    const isBuiltFileUploaded =
+      await this.logicFunctionResourceService.builtFileExists({
+        workspaceId,
+        applicationUniversalIdentifier:
+          flatLogicFunction.applicationUniversalIdentifier,
+        builtHandlerPath: flatLogicFunction.builtHandlerPath,
+      });
+
+    if (!isBuiltFileUploaded) {
       return;
     }
 

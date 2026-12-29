@@ -35,7 +35,10 @@ const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
   role: ['fieldMetadata'],
   rowLevelPermissionPredicateGroup: ['fieldMetadata'],
   rowLevelPermissionRule: ['fieldMetadata'],
-  workflow: ['workflowVersion'],
+  workflow: ['workflowVersion', 'trigger'],
+  // Triggers have no inverse relation on their target, whose delete cascades to them
+  agent: ['trigger'],
+  logicFunction: ['trigger'],
 };
 
 const getUpdateAffectedMetadataNames = ({

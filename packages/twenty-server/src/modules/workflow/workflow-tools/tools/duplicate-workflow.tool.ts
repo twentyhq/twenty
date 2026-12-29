@@ -26,7 +26,7 @@ const duplicateWorkflowSchema = z.strictObject({
   category: ToolCategory.WORKFLOW,
   accessPolicy: {
     authPrincipals: WORKFLOW_TOOL_AUTH_PRINCIPALS,
-    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE],
+    requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE],
   },
   icon: 'IconSettingsAutomation',
   description:

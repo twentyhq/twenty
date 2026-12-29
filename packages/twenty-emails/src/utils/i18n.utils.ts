@@ -16,6 +16,7 @@ import { messages as frMessages } from '@/locales/generated/fr-FR';
 import { messages as heMessages } from '@/locales/generated/he-IL';
 import { messages as huMessages } from '@/locales/generated/hu-HU';
 import { messages as hyMessages } from '@/locales/generated/hy-AM';
+import { messages as idMessages } from '@/locales/generated/id-ID';
 import { messages as itMessages } from '@/locales/generated/it-IT';
 import { messages as jaMessages } from '@/locales/generated/ja-JP';
 import { messages as koMessages } from '@/locales/generated/ko-KR';
@@ -54,6 +55,7 @@ const messages: Record<keyof typeof APP_LOCALES, Messages> = {
   'he-IL': heMessages,
   'hu-HU': huMessages,
   'hy-AM': hyMessages,
+  'id-ID': idMessages,
   'it-IT': itMessages,
   'ja-JP': jaMessages,
   'ko-KR': koMessages,

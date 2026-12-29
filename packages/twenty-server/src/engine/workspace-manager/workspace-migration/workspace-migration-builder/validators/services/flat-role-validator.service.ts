@@ -210,7 +210,6 @@ export class FlatRoleValidatorService {
       ...validateRoleBelongsToCallerApplication({
         referencedRole: fromFlatRole,
         buildOptions,
-        isRecordPermissionsChange: isRoleWideRecordPermissionsUpdate,
       }),
     );
 

@@ -84,13 +84,11 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
   compute({
     manifest,
     ownerFlatApplication,
-    fromAllFlatEntityMaps,
     existingAllFlatEntityMaps,
     now,
   }: {
     manifest: Manifest;
     ownerFlatApplication: FlatApplication;
-    fromAllFlatEntityMaps: AllFlatEntityMaps;
     // Triggers can listen on any object of the workspace, not only the app's own
     existingAllFlatEntityMaps: AllFlatEntityMaps;
     now: string;
@@ -303,8 +301,6 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
                 : logicFunctionManifest,
             applicationUniversalIdentifier,
             applicationSourceType,
-            existingFlatLogicFunctionMaps:
-              fromAllFlatEntityMaps.flatLogicFunctionMaps,
             connectionFlowLogicFunctionUniversalIdentifiers,
             now,
           }),

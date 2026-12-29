@@ -51,6 +51,19 @@ describe('computeOptimisticRecordFromInput', () => {
     });
   });
 
+  it('preserves explicit clears of nullable fields and ignores missing or required values', () => {
+    const result = computeOptimisticRecordFromInput({
+      currentWorkspaceMember,
+      objectMetadataItems: getTestEnrichedObjectMetadataItemsMock(),
+      objectMetadataItem: getMockObjectMetadataItemOrThrow('person'),
+      recordInput: { deletedAt: null, city: undefined, createdAt: null },
+      cache: new InMemoryCache(),
+      objectPermissionsByObjectMetadataId: {},
+    });
+
+    expect(result).toStrictEqual({ deletedAt: null });
+  });
+
   it('should generate correct optimistic record with actor field', () => {
     const cache = new InMemoryCache();
     const personObjectMetadataItem = getMockObjectMetadataItemOrThrow('person');

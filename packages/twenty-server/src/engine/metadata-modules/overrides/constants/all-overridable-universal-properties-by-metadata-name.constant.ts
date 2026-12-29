@@ -116,6 +116,7 @@ export const ALL_OVERRIDABLE_UNIVERSAL_PROPERTIES_BY_METADATA_NAME: Record<
   eventMetadata: getOverridableUniversalProperties(
     ALL_METADATA_NAME.eventMetadata,
   ),
+  trigger: getOverridableUniversalProperties(ALL_METADATA_NAME.trigger),
   searchFieldMetadata: getOverridableUniversalProperties(
     ALL_METADATA_NAME.searchFieldMetadata,
   ),
