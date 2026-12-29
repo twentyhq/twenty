@@ -1,0 +1,74 @@
+import { useLingui } from '@lingui/react/macro';
+import { isDefined } from 'twenty-shared/utils';
+
+import { TriggerAppEventFields } from '@/triggers/components/TriggerAppEventFields';
+import { TriggerConditionInput } from '@/triggers/components/TriggerConditionInput';
+import { useAppEvents } from '@/triggers/hooks/useAppEvents';
+import { type TriggerAppEventSettings } from '@/triggers/types/TriggerSettings';
+import { buildAppEventConditionEditorFields } from '@/triggers/utils/buildAppEventConditionEditorFields';
+import { compileAppEventTriggerCondition } from '@/triggers/utils/compileAppEventTriggerCondition';
+import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
+
+type TriggerAppEventFormProps = {
+  triggerId: string;
+  applicationId: string;
+  settings: TriggerAppEventSettings;
+  onSettingsChange: (nextSettings: TriggerAppEventSettings) => void;
+  isReadOnly: boolean;
+};
+
+export const TriggerAppEventForm = ({
+  triggerId,
+  applicationId,
+  settings,
+  onSettingsChange,
+  isReadOnly,
+}: TriggerAppEventFormProps) => {
+  const { t } = useLingui();
+  const { appEvents } = useAppEvents();
+  const appEvent = appEvents.find(
+    ({ universalIdentifier }) =>
+      universalIdentifier === settings.eventUniversalIdentifier,
+  );
+
+  return (
+    <>
+      <TriggerAppEventFields
+        dropdownId={`trigger-app-event-${triggerId}`}
+        eventUniversalIdentifier={settings.eventUniversalIdentifier}
+        savedEventLabel={APP_EVENT_TRIGGER.defaultLabel}
+        emittingApplicationId={applicationId}
+        noAccountLabel={t`All accounts`}
+        connectedAccountId={settings.connectedAccountId ?? undefined}
+        isReadOnly={isReadOnly}
+        onAppEventChange={({ universalIdentifier }) =>
+          onSettingsChange({
+            ...settings,
+            eventUniversalIdentifier: universalIdentifier,
+            connectedAccountId: null,
+            condition: null,
+          })
+        }
+        onConnectedAccountIdChange={(connectedAccountId) =>
+          onSettingsChange({
+            ...settings,
+            connectedAccountId: connectedAccountId ?? null,
+          })
+        }
+      />
+      {isDefined(appEvent) && (
+        <TriggerConditionInput
+          key={appEvent.universalIdentifier}
+          condition={settings.condition}
+          onConditionChange={(condition) =>
+            onSettingsChange({ ...settings, condition })
+          }
+          isReadOnly={isReadOnly}
+          fields={[]}
+          editorFields={buildAppEventConditionEditorFields(appEvent)}
+          compileExpression={compileAppEventTriggerCondition}
+        />
+      )}
+    </>
+  );
+};

@@ -16,12 +16,12 @@ import { getGrantedSettingsPermissions } from '@/ai/permissions/utils/getGranted
 import { getGrantedToolFlags } from '@/ai/permissions/utils/getGrantedToolFlags';
 import { getGrantsWithToolFlags } from '@/ai/permissions/utils/getGrantsWithToolFlags';
 import { AppChip } from '@/applications/components/AppChip';
-import { CoreAgentSectionBody } from '@/object-core/agents/components/CoreAgentSectionBody';
-import { CoreAgentSectionList } from '@/object-core/agents/components/CoreAgentSectionList';
+import { SectionListBody } from '@/ui/layout/section-list/components/SectionListBody';
+import { SectionList } from '@/ui/layout/section-list/components/SectionList';
 import { useCoreAgentRole } from '@/object-core/agents/hooks/useCoreAgentRole';
 import { useOpenCoreAgentSidePanelPage } from '@/object-core/agents/hooks/useOpenCoreAgentSidePanelPage';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
-import { type CoreAgentSectionListItem } from '@/object-core/agents/types/CoreAgentSectionListItem';
+import { type SectionListItem } from '@/ui/layout/section-list/types/SectionListItem';
 import { getCoreAgentObjectRules } from '@/object-core/agents/utils/getCoreAgentObjectRules';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { getRoleWithApplicationToggled } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationToggled';
@@ -95,7 +95,7 @@ export const CoreAgentPermissionsSection = ({
     ? getObjectOperations({ role })
     : [];
 
-  const allRecordsItems: CoreAgentSectionListItem[] =
+  const allRecordsItems: SectionListItem[] =
     allRecordsOperations.length > 0
       ? [
           {
@@ -120,7 +120,7 @@ export const CoreAgentPermissionsSection = ({
         ]
       : [];
 
-  const objectItems: CoreAgentSectionListItem[] = isDefined(role)
+  const objectItems: SectionListItem[] = isDefined(role)
     ? objectMetadataItemsThatCanHavePermission.flatMap((objectMetadataItem) => {
         const objectUniversalIdentifier =
           objectMetadataItem.universalIdentifier;
@@ -181,7 +181,7 @@ export const CoreAgentPermissionsSection = ({
     toolFlagUniversalIdentifiers,
   });
 
-  const toolItems: CoreAgentSectionListItem[] = toolPermissions
+  const toolItems: SectionListItem[] = toolPermissions
     .filter(
       ({ isRelevantForAgents, universalIdentifier }) =>
         isRelevantForAgents && grantedToolFlags.includes(universalIdentifier),
@@ -213,31 +213,30 @@ export const CoreAgentPermissionsSection = ({
 
   const canAccessAllApplications = role?.canAccessAllApplications ?? false;
 
-  const allApplicationsItems: CoreAgentSectionListItem[] =
-    canAccessAllApplications
-      ? [
-          {
-            id: AI_PERMISSIONS_ALL_APPLICATIONS_ITEM_ID,
-            label: t(
-              SETTINGS_ROLE_FORM_DEFINITION.canAccessAllApplications.label,
-            ),
-            description: t`Including apps installed later`,
-            icon: <IconApps size={theme.icon.size.md} />,
-            remove: canRemove
-              ? {
-                  label: t`Remove access to all apps`,
-                  onClick: () =>
-                    updateRole((currentRole) => ({
-                      ...currentRole,
-                      canAccessAllApplications: false,
-                    })),
-                }
-              : undefined,
-          },
-        ]
-      : [];
+  const allApplicationsItems: SectionListItem[] = canAccessAllApplications
+    ? [
+        {
+          id: AI_PERMISSIONS_ALL_APPLICATIONS_ITEM_ID,
+          label: t(
+            SETTINGS_ROLE_FORM_DEFINITION.canAccessAllApplications.label,
+          ),
+          description: t`Including apps installed later`,
+          icon: <IconApps size={theme.icon.size.md} />,
+          remove: canRemove
+            ? {
+                label: t`Remove access to all apps`,
+                onClick: () =>
+                  updateRole((currentRole) => ({
+                    ...currentRole,
+                    canAccessAllApplications: false,
+                  })),
+              }
+            : undefined,
+        },
+      ]
+    : [];
 
-  const applicationItems: CoreAgentSectionListItem[] = applications.flatMap(
+  const applicationItems: SectionListItem[] = applications.flatMap(
     (application) => {
       const { canAccessApplication } = application.access;
       const permissionsText =
@@ -280,7 +279,7 @@ export const CoreAgentPermissionsSection = ({
     },
   );
 
-  const settingsPermissionItems: CoreAgentSectionListItem[] =
+  const settingsPermissionItems: SectionListItem[] =
     getGrantedSettingsPermissions({
       grants: role ?? {},
       settingsPermissions,
@@ -297,8 +296,8 @@ export const CoreAgentPermissionsSection = ({
         title={t`Permissions`}
         description={t`Records this agent can see and change, and tools it can use`}
       />
-      <CoreAgentSectionBody>
-        <CoreAgentSectionList
+      <SectionListBody>
+        <SectionList
           items={[
             ...allRecordsItems,
             ...objectItems,
@@ -323,7 +322,7 @@ export const CoreAgentPermissionsSection = ({
             }
           >{t`Edit permissions`}</Button>
         )}
-      </CoreAgentSectionBody>
+      </SectionListBody>
     </Section.Root>
   );
 };

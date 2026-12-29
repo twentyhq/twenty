@@ -2,36 +2,26 @@ import { LogicFunctionExecutionResult } from '@/logic-functions/components/Logic
 import { LogicFunctionLogs } from '@/logic-functions/components/LogicFunctionLogs';
 import { type LogicFunctionFormValues } from '@/logic-functions/hooks/useLogicFunctionUpdateFormState';
 import { useExecuteLogicFunction } from '@/logic-functions/hooks/useExecuteLogicFunction';
-import {
-  buildDatabaseEventPayload,
-  buildHttpPayload,
-  buildToolPayloadFromSchema,
-  type TriggerKind,
-} from '@/settings/logic-functions/utils/getTriggerSamplePayload';
-import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
-import { getTriggerRecordEvent } from '@/settings/logic-functions/utils/getTriggerRecordEvent';
+import { buildToolPayloadFromSchema } from '@/settings/logic-functions/utils/buildToolPayloadFromSchema';
+import { useBuildTriggerSamplePayload } from '@/triggers/hooks/useBuildTriggerSamplePayload';
+import { useGetTriggerDescription } from '@/triggers/hooks/useGetTriggerDescription';
 import { type Trigger } from '@/triggers/types/Trigger';
-import { type TriggerSettings } from '@/triggers/types/TriggerSettings';
+import { getTriggerTypeLabelAndIcon } from '@/triggers/utils/getTriggerTypeLabelAndIcon';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { CodeEditor, CodeEditorHeader } from 'twenty-ui/components/code-editor';
-import {
-  IconClock,
-  IconDatabase,
-  IconPlayerPlay,
-  IconTool,
-  IconWebhook,
-  type IconComponent,
-} from 'twenty-ui/icon';
+import { type IconComponent, IconPlayerPlay, IconTool } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-type TriggerButton = {
-  kind: TriggerKind;
+type SampleInput = {
+  id: string;
   label: string;
   Icon: IconComponent;
+  buildPayload: () => object;
 };
 
 const StyledInputsContainer = styled.div`
@@ -77,44 +67,34 @@ export const SettingsLogicFunctionTestTab = ({
       logicFunctionId,
     });
 
-  const { objectMetadataItems } = useFilteredObjectMetadataItems();
+  const { getIcon } = useIcons();
+  const { getTriggerDescription } = useGetTriggerDescription();
+  const { buildTriggerSamplePayload } = useBuildTriggerSamplePayload();
   const { toolTriggerSettings } = formValues;
 
-  const findTriggerSettings = <TTypename extends TriggerSettings['__typename']>(
-    typename: TTypename,
-  ) =>
-    triggers
-      .map(({ settings }) => settings)
-      .find(
-        (
-          settings,
-        ): settings is Extract<TriggerSettings, { __typename: TTypename }> =>
-          settings.__typename === typename,
-      );
+  const sampleInputs: SampleInput[] = [
+    ...triggers.map((trigger) => {
+      const { label, icon } = getTriggerTypeLabelAndIcon(trigger);
 
-  const routeSettings = findTriggerSettings('TriggerRouteSettings');
-  const cronSettings = findTriggerSettings('TriggerCronSettings');
-  const recordEventSettings = findTriggerSettings(
-    'TriggerDatabaseEventSettings',
-  );
-
-  const triggerButtons: TriggerButton[] = [];
-  if (isDefined(routeSettings)) {
-    triggerButtons.push({ kind: 'http', label: t`HTTP`, Icon: IconWebhook });
-  }
-  if (isDefined(cronSettings)) {
-    triggerButtons.push({ kind: 'cron', label: t`Cron`, Icon: IconClock });
-  }
-  if (isDefined(recordEventSettings)) {
-    triggerButtons.push({
-      kind: 'databaseEvent',
-      label: t`Database event`,
-      Icon: IconDatabase,
-    });
-  }
-  if (isDefined(toolTriggerSettings)) {
-    triggerButtons.push({ kind: 'tool', label: t`AI tool`, Icon: IconTool });
-  }
+      return {
+        id: trigger.id,
+        label: `${label} · ${getTriggerDescription({ ...trigger, isActive: true })}`,
+        Icon: getIcon(icon),
+        buildPayload: () => buildTriggerSamplePayload(trigger.settings),
+      };
+    }),
+    ...(isDefined(toolTriggerSettings)
+      ? [
+          {
+            id: 'tool',
+            label: t`AI tool`,
+            Icon: IconTool,
+            buildPayload: () =>
+              buildToolPayloadFromSchema(toolTriggerSettings.inputSchema),
+          },
+        ]
+      : []),
+  ];
 
   const onChange = (value: string | undefined) => {
     if (!isDefined(value)) {
@@ -128,31 +108,6 @@ export const SettingsLogicFunctionTestTab = ({
     }
   };
 
-  const fillSamplePayload = (kind: TriggerKind) => {
-    const payload = (() => {
-      switch (kind) {
-        case 'http':
-          return isDefined(routeSettings)
-            ? buildHttpPayload(routeSettings)
-            : {};
-        case 'cron':
-          return {};
-        case 'databaseEvent':
-          return isDefined(recordEventSettings)
-            ? buildDatabaseEventPayload(
-                getTriggerRecordEvent({
-                  settings: recordEventSettings,
-                  objectMetadataItems,
-                }),
-              )
-            : {};
-        case 'tool':
-          return buildToolPayloadFromSchema(toolTriggerSettings?.inputSchema);
-      }
-    })();
-    updateLogicFunctionInput(payload);
-  };
-
   return (
     <Section.Root>
       <Section.Header
@@ -160,21 +115,19 @@ export const SettingsLogicFunctionTestTab = ({
         description={t`Insert a JSON input, then press "Run Function".`}
       />
       <StyledInputsContainer>
-        {triggerButtons.length > 0 && (
+        {isNonEmptyArray(sampleInputs) && (
           <div>
             <StyledTriggerLabel>{t`Fill with sample input from`}</StyledTriggerLabel>
             <StyledTriggerButtonRow>
-              {triggerButtons.map((trigger) => (
+              {sampleInputs.map(({ id, label, Icon, buildPayload }) => (
                 <Button
-                  key={trigger.kind}
-                  startIcon={
-                    isDefined(trigger.Icon) ? <trigger.Icon /> : undefined
-                  }
+                  key={id}
+                  startIcon={<Icon />}
                   size="sm"
-                  onClick={() => fillSamplePayload(trigger.kind)}
+                  onClick={() => updateLogicFunctionInput(buildPayload())}
                   variant="outline"
                 >
-                  {trigger.label}
+                  {label}
                 </Button>
               ))}
             </StyledTriggerButtonRow>
