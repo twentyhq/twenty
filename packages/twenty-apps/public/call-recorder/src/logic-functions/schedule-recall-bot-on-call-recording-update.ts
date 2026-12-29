@@ -3,6 +3,7 @@ import {
   defineLogicFunction,
   type DatabaseEventPayload,
   type ObjectRecordBaseEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 
 import { SCHEDULE_RECALL_BOT_ON_CALL_RECORDING_UPDATE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -130,6 +131,8 @@ const resolveDiffAfterValues = (
   };
 };
 
+const CALL_RECORDING = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording;
+
 export default defineLogicFunction({
   universalIdentifier:
     SCHEDULE_RECALL_BOT_ON_CALL_RECORDING_UPDATE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -138,8 +141,15 @@ export default defineLogicFunction({
     'Resumes Recall bot scheduling as soon as a call recording transitions back to pending, and arms its follow-up in case that fails.',
   timeoutSeconds: 60,
   handler: scheduleRecallBotOnCallRecordingUpdateHandler,
-  databaseEventTriggerSettings: {
-    eventName: `${CALL_RECORDING_OBJECT_NAME}.updated`,
-    updatedFields: PENDING_TRANSITION_FIELDS,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: CALL_RECORDING.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      CALL_RECORDING.fields.recordingRequestStatus.universalIdentifier,
+      CALL_RECORDING.fields.status.universalIdentifier,
+      CALL_RECORDING.fields.externalBotId.universalIdentifier,
+      CALL_RECORDING.fields.calendarEvent.universalIdentifier,
+    ],
   },
 });

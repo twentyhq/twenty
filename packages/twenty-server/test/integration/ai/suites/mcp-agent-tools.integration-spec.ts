@@ -8,9 +8,17 @@ import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util
 import { ToolCategory } from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
-const AGENT_WRITE_TOOL_NAMES = ['create_agent', 'update_agent', 'delete_agent'];
+const AGENT_WRITE_PERMISSION_LABEL_BY_TOOL_NAME = {
+  create_agent: 'Create private agents',
+  update_agent: 'Edit agents',
+  delete_agent: 'Delete agents',
+};
 
-const AGENT_TOOL_NAMES = ['list_agents', ...AGENT_WRITE_TOOL_NAMES];
+const AGENT_TOOL_NAMES = [
+  'list_agents',
+  ...Object.keys(AGENT_WRITE_PERMISSION_LABEL_BY_TOOL_NAME),
+  'run_agent',
+];
 
 type AgentSummary = {
   id: string;
@@ -21,6 +29,7 @@ type AgentSummary = {
     type: string;
     isActive: boolean;
     instructions: string | null;
+    conversation?: { scope: string };
     settings: Record<string, unknown>;
   }[];
 };
@@ -145,7 +154,11 @@ describe('MCP agent tools (integration)', () => {
           instructions: 'Write a note about the new opportunity.',
           settings: { eventName: 'opportunity.created' },
         },
-        { type: 'CRON', settings: { pattern: '0 9 * * 1' } },
+        {
+          type: 'CRON',
+          conversation: { scope: 'TRIGGER' },
+          settings: { pattern: '0 9 * * 1' },
+        },
       ],
     });
 
@@ -162,6 +175,11 @@ describe('MCP agent tools (integration)', () => {
       isActive: true,
       instructions: 'Write a note about the new opportunity.',
       settings: { eventName: 'opportunity.created' },
+    });
+    expect(agent.triggers[0].conversation).toBeUndefined();
+    expect(agent.triggers[1]).toMatchObject({
+      type: 'CRON',
+      conversation: { scope: 'TRIGGER' },
     });
     expect(await listAgentIds()).toContain(agent.id);
 
@@ -201,15 +219,26 @@ describe('MCP agent tools (integration)', () => {
     expect(created.error).toContain('cron');
   });
 
+  it('refuses to run an agent that does not exist', async () => {
+    const run = await executeTool('run_agent', {
+      agentId: randomUUID(),
+      input: 'Summarise the open deals.',
+    });
+
+    expect(run.success).toBe(false);
+    expect(run.error).toContain('not found');
+  });
+
   // The member's canAccessAllTools grants AI but not AI_SETTINGS, a settings flag
   describe('for a member without AI_SETTINGS', () => {
-    it('should list only list_agents in the agent category', async () => {
+    it('should list only the agent tools that change no agent', async () => {
       const catalog = await getMcpToolCatalog({
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
       });
 
       expect(catalog[ToolCategory.AGENT]?.map(({ name }) => name)).toEqual([
         'list_agents',
+        'run_agent',
       ]);
     });
 
@@ -226,13 +255,16 @@ describe('MCP agent tools (integration)', () => {
       });
     });
 
-    it.each(AGENT_WRITE_TOOL_NAMES)('should refuse %s', async (toolName) => {
-      await expectToolRefused({
-        toolName,
-        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        refusal: 'needs the "AI" permission',
-      });
-    });
+    it.each(Object.entries(AGENT_WRITE_PERMISSION_LABEL_BY_TOOL_NAME))(
+      'should refuse %s',
+      async (toolName, permissionLabel) => {
+        await expectToolRefused({
+          toolName,
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+          refusal: `needs the "${permissionLabel}" permission`,
+        });
+      },
+    );
   });
 
   // The seeded guest role cannot access tools, so it lacks AI
@@ -249,7 +281,10 @@ describe('MCP agent tools (integration)', () => {
       await expectToolRefused({
         toolName,
         token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
-        refusal: 'needs the "Ask AI"',
+        refusal:
+          toolName === 'run_agent'
+            ? 'needs the "Run agents"'
+            : 'needs the "See agents"',
       });
     });
   });

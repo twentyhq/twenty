@@ -9,7 +9,7 @@ import { Repository } from 'typeorm';
 
 import { ClickHouseService } from 'src/database/clickhouse/clickhouse.service';
 import { formatDateTimeForClickHouse } from 'src/database/clickhouse/utils/format-date-time-for-clickhouse.util';
-import { type ReachableApplications } from 'src/engine/core-modules/application/types/reachable-applications.type';
+import { type CallingApplicationScope } from 'src/engine/core-modules/application/types/calling-application-scope.type';
 import { BillingService } from 'src/engine/core-modules/billing/services/billing.service';
 import { EnterprisePlanService } from 'src/engine/core-modules/enterprise/services/enterprise-plan.service';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
@@ -48,7 +48,9 @@ export class EventLogsService {
   async queryEventLogs(
     workspace: Pick<WorkspaceEntity, 'id' | 'eventLogRetentionDays'>,
     input: EventLogQueryInput,
-    { reachableApplications }: { reachableApplications: ReachableApplications },
+    {
+      callingApplicationScope,
+    }: { callingApplicationScope: CallingApplicationScope },
   ): Promise<EventLogQueryResult> {
     const workspaceId = workspace.id;
 
@@ -75,10 +77,10 @@ export class EventLogsService {
 
     if (
       input.table === EventLogTable.APPLICATION_LOG &&
-      reachableApplications.type === 'own'
+      callingApplicationScope.type === 'own'
     ) {
       whereClauses.push('"applicationId" = {reachableApplicationId:String}');
-      params.reachableApplicationId = reachableApplications.applicationId;
+      params.reachableApplicationId = callingApplicationScope.applicationId;
     }
 
     await this.applyFilters(

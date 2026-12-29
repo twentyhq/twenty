@@ -9,10 +9,12 @@ import { createUnipileHostedAuthLink } from 'src/unipile/utils/create-unipile-ho
 
 export const linkedinAuthorizeHandler = async ({
   callbackUrl,
+  reconnectingConnection,
 }: AuthorizeConnectionPayload): Promise<AuthorizeConnectionResult> => ({
   authorizationUrl: await createUnipileHostedAuthLink({
     provider: 'linkedin',
     callbackUrl,
+    reconnectingAccountId: reconnectingConnection?.externalAccountId,
   }),
 });
 

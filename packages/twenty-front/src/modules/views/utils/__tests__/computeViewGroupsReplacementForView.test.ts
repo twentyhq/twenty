@@ -22,6 +22,7 @@ const buildUpdatedViewGroup = (
 >[0]['updatedViewGroups'][number] => ({
   __typename: 'ViewGroup',
   ...buildExistingViewGroup(viewGroup),
+  isActive: true,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 });
@@ -47,6 +48,7 @@ describe('computeViewGroupsReplacementForView', () => {
         fieldValue: '',
         position: 0,
         isVisible: true,
+        isActive: true,
       },
     ]);
   });

@@ -49,9 +49,23 @@ Imposta `canAccessAllInboxChannels` su `true` per richiedere l'accesso a ogni ca
 Con `false` o senza alcun valore, il ruolo ha accesso solo ai canali che lo elencano.
 Anche ogni ruolo limitante deve consentire il canale.
 
+Ogni ruolo specifica anche quali app installate possono utilizzare i relativi titolari. Le app che un ruolo non consente vedono le loro
+funzioni (come strumenti AI, passaggi e percorsi dei workflow), agenti, competenze e server MCP negati. I relativi componenti front-end
+e comandi vengono comunque visualizzati dove i layout di pagina li collocano e non riescono con l'errore della funzione
+quando ne chiamano una; nascondili da un ruolo con una regola di visibilità del layout. Imposta
+`canAccessAllApplications` su `true` quando il tuo ruolo deve chiamare funzioni di altre app: concede a ogni
+app tutte le relative autorizzazioni. Per consentire invece app specifiche, elencale in `applicationPermissions`,
+ciascuna con `applicationUniversalIdentifier`, `canAccessApplication` e `canAccessAllPermissionFlags`
+(non impostato significa `false`); una voce prevale su `canAccessAllApplications` per la propria app. Il token della tua app
+raggiunge sempre le proprie funzioni e gli amministratori dello spazio di lavoro scelgono l'accesso di ogni app nelle impostazioni del ruolo.
+Richiede `"engines": { "twenty": ">=2.76.0" }`.
+
+`canUpdateAllSettings` e `canAccessAllTools` coprono solo i flag di autorizzazione di Twenty. Un flag di autorizzazione
+che un'app dichiara è disponibile con l'accesso a quell'app o con il relativo identificatore universale in
+`permissionFlagUniversalIdentifiers`.
+
 `canAccessAllAgentChatChannels` è deprecato. Usa `canAccessAllInboxChannels` nei nuovi
-ruoli. I manifest esistenti continuano a funzionare. Se sono presenti entrambi i nomi, i relativi valori devono
-coincidere. L'SDK scrive la chiave precedente affinché i server precedenti possano leggere la concessione.
+ruoli. I manifest esistenti continuano a funzionare. Se sono presenti entrambi i nomi, prevale `canAccessAllInboxChannels`.
 
 `recordsPermissions` contiene tutto ciò che un ruolo può fare sui record:
 
@@ -377,8 +391,8 @@ Un'app legge ciò che è ancora in attesa con il proprio token, tramite `findOne
 
 * `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: autorizzazioni su ogni oggetto.
 * `recordsPermissions.objects`: autorizzazioni su un oggetto, indicizzato da `objectUniversalIdentifier`, con gli stessi campi `can…AllRecords`.
-* `canUpdateAllSettings`, `canAccessAllTools` e `canAccessAllInboxChannels`. Per gli eventi di approvazione
-  accodati dai server precedenti, leggere `canAccessAllInboxChannels ?? canAccessAllAgentChatChannels` da `approvedPermissions`.
+* `canUpdateAllSettings`, `canAccessAllTools`, `canAccessAllApplications` e `canAccessAllInboxChannels`.
+* `applicationPermissions`: accesso a un'app, identificato da `applicationUniversalIdentifier`, con `canAccessApplication` e `canAccessAllPermissionFlags`.
 * `permissionFlagUniversalIdentifiers`: flag di autorizzazione.
 
 Verificalo prima che una funzionalità utilizzi ciò che richiede una nuova versione e mantieni disattivata la funzionalità finché non viene approvata:

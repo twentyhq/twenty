@@ -64,6 +64,10 @@ export const useBillingWording = () => {
 
   const currentPlanKey = getSubscriptionPlanKey(currentBillingSubscription);
 
+  const hasSameLabelAsCurrentPlan = (planKey: BillingPlanKey) =>
+    isDefined(currentPlanKey) &&
+    getBillingPlanLabel(planKey) === getBillingPlanLabel(currentPlanKey);
+
   const yearlyPrice = isDefined(currentPlanKey)
     ? formatPrices[currentPlanKey]?.[SubscriptionInterval.Year]
     : undefined;
@@ -83,5 +87,6 @@ export const useBillingWording = () => {
     getIntervalLabel,
     getIntervalLabelAsAdjectiveCapitalize,
     getYearlyDiscountPercent,
+    hasSameLabelAsCurrentPlan,
   };
 };

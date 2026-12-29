@@ -3858,9 +3858,7 @@ describe('call recorder app lifecycle (integration)', () => {
       });
 
       it('reports a failed upgrade sweep enqueue as retryable', async () => {
-        await createPendingCallRecording({
-          calendarEventId: await createCalendarEvent(),
-        });
+        await createPendingCallRecording({});
 
         // A workspace token can read recordings, but enqueueing requires an application token.
         vi.stubEnv(

@@ -30,17 +30,4 @@ describe('isSidebarCustomizationAllowedOnPage', () => {
       }),
     ).toBe(true);
   });
-
-  it.each(['/inbox', '/objects/companies'])(
-    'does not allow customizing the sidebar on %s while the drawer lists the chat history',
-    (pathname) => {
-      expect(
-        isSidebarCustomizationAllowedOnPage({
-          pathname,
-          activeNavigationDrawerTab: NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-          isLayoutCustomizationAllowedOnCurrentPage: true,
-        }),
-      ).toBe(false);
-    },
-  );
 });

@@ -7,7 +7,8 @@ export const permissionRestApiExceptionCodeToHttpStatus = (
 ): number => {
   switch (code) {
     case PermissionsExceptionCode.PERMISSION_DENIED:
-    case PermissionsExceptionCode.NO_AUTHENTICATION_CONTEXT:
+    case PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED:
+    case PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED:
     case PermissionsExceptionCode.ROLE_LABEL_ALREADY_EXISTS:
     case PermissionsExceptionCode.CANNOT_UNASSIGN_LAST_ADMIN:
     case PermissionsExceptionCode.CANNOT_UPDATE_SELF_ROLE:
@@ -16,6 +17,7 @@ export const permissionRestApiExceptionCodeToHttpStatus = (
     case PermissionsExceptionCode.CANNOT_DELETE_LAST_ADMIN_USER:
     case PermissionsExceptionCode.CANNOT_DELETE_LAST_SERVER_ADMIN:
     case PermissionsExceptionCode.ROLE_NOT_EDITABLE:
+    case PermissionsExceptionCode.CANNOT_REMOVE_REQUESTED_APPLICATION_PERMISSION:
     case PermissionsExceptionCode.RECORD_NOT_EDITABLE:
     case PermissionsExceptionCode.DEFAULT_ROLE_CANNOT_BE_DELETED:
     case PermissionsExceptionCode.MEMBER_ROLE_CANNOT_BE_DELETED:
@@ -43,24 +45,12 @@ export const permissionRestApiExceptionCodeToHttpStatus = (
     case PermissionsExceptionCode.PERMISSION_NOT_FOUND:
     case PermissionsExceptionCode.WORKSPACE_MEMBER_NOT_FOUND:
       return 404;
-    case PermissionsExceptionCode.UPSERT_FIELD_PERMISSION_FAILED:
     case PermissionsExceptionCode.DEFAULT_ROLE_NOT_FOUND:
-    case PermissionsExceptionCode.WORKSPACE_ID_ROLE_USER_WORKSPACE_MISMATCH:
-    case PermissionsExceptionCode.TOO_MANY_ADMIN_CANDIDATES:
-    case PermissionsExceptionCode.USER_WORKSPACE_ALREADY_HAS_ROLE:
-    case PermissionsExceptionCode.ADMIN_ROLE_NOT_FOUND:
     case PermissionsExceptionCode.UNKNOWN_OPERATION_NAME:
-    case PermissionsExceptionCode.UNKNOWN_REQUIRED_PERMISSION:
     case PermissionsExceptionCode.NO_ROLE_FOUND_FOR_USER_WORKSPACE:
-    case PermissionsExceptionCode.NO_PERMISSIONS_FOUND_IN_DATASOURCE:
-    case PermissionsExceptionCode.METHOD_NOT_ALLOWED:
-    case PermissionsExceptionCode.RAW_SQL_NOT_ALLOWED:
     case PermissionsExceptionCode.OBJECT_PERMISSION_NOT_FOUND:
-    case PermissionsExceptionCode.API_KEY_ROLE_NOT_FOUND:
-    case PermissionsExceptionCode.JOIN_COLUMN_NAME_REQUIRED:
     case PermissionsExceptionCode.COMPOSITE_TYPE_NOT_FOUND:
     case PermissionsExceptionCode.USER_WORKSPACE_NOT_FOUND:
-    case PermissionsExceptionCode.APPLICATION_ROLE_NOT_FOUND:
     case PermissionsExceptionCode.ROLE_BELONGS_TO_ANOTHER_APPLICATION:
     case PermissionsExceptionCode.RECORD_PERMISSION_QUERY_FAILED:
     case PermissionsExceptionCode.RLS_PREDICATE_FIELD_NOT_FOUND:

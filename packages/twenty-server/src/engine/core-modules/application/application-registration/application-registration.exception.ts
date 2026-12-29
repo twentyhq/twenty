@@ -23,6 +23,7 @@ export enum ApplicationRegistrationExceptionCode {
   PROVENANCE_CHECK_UNAVAILABLE = 'PROVENANCE_CHECK_UNAVAILABLE',
   GITHUB_AUTH_FAILED = 'GITHUB_AUTH_FAILED',
   GITHUB_ORG_OWNERSHIP_REQUIRED = 'GITHUB_ORG_OWNERSHIP_REQUIRED',
+  CLAIM_BROWSER_NOT_SIGNED_IN = 'CLAIM_BROWSER_NOT_SIGNED_IN',
   TARBALL_UPLOAD_NOT_FOUND = 'TARBALL_UPLOAD_NOT_FOUND',
   TARBALL_UPLOAD_COMPLETION_IN_PROGRESS = 'TARBALL_UPLOAD_COMPLETION_IN_PROGRESS',
 }
@@ -67,6 +68,8 @@ const getExceptionUserFriendlyMessage = (
       return msg`GitHub authentication failed. Try connecting your GitHub account again.`;
     case ApplicationRegistrationExceptionCode.GITHUB_ORG_OWNERSHIP_REQUIRED:
       return msg`Your GitHub account does not own the organization that publishes this package. If you are an owner, make sure you granted this app access to the organization on GitHub's authorization screen (Organization access section).`;
+    case ApplicationRegistrationExceptionCode.CLAIM_BROWSER_NOT_SIGNED_IN:
+      return msg`This claim must finish in a browser signed in as the user who started it. Please start it again.`;
     case ApplicationRegistrationExceptionCode.TARBALL_UPLOAD_NOT_FOUND:
       return msg`Tarball upload not found.`;
     case ApplicationRegistrationExceptionCode.TARBALL_UPLOAD_COMPLETION_IN_PROGRESS:

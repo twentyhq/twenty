@@ -1,23 +1,15 @@
-import { useParams } from 'react-router-dom';
-
-import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
-import { useObjectNameSingularFromPlural } from '@/object-metadata/hooks/useObjectNameSingularFromPlural';
+import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { useRecordIndexLabel } from '@/object-record/record-index/hooks/useRecordIndexLabel';
 import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 
 export const ViewBarPageTitle = () => {
-  const { objectNamePlural } = useParams();
+  const { objectMetadataItem } = useRecordIndexContextOrThrow();
   const { currentView } = useGetCurrentViewOnly();
-
-  const { objectNameSingular } = useObjectNameSingularFromPlural({
-    objectNamePlural: objectNamePlural ?? '',
-  });
-
-  const { objectMetadataItem } = useObjectMetadataItem({ objectNameSingular });
-
+  const label = useRecordIndexLabel(objectMetadataItem);
   const pageTitle = currentView?.name
-    ? `${currentView?.name} - ${objectMetadataItem.labelPlural}`
-    : objectMetadataItem.labelPlural;
+    ? `${currentView.name} - ${label}`
+    : label;
 
   return <PageTitle title={pageTitle} />;
 };

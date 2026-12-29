@@ -22,9 +22,11 @@ import { AGENT_RUN_STOPPED_ERROR } from 'src/engine/metadata-modules/ai/ai-agent
 import { RUN_AGENT_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/run-agent-job-name.constant';
 import { AGENT_WAIT_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/agent-wait-prompt.constant';
 import { findAwaitingPausingToolParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/find-awaiting-pausing-tool-parts.util';
+import { type AgentRunDelegation } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/agent-run-delegation.type';
 import { createAgentWaitTools } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/create-agent-wait-tools.util';
 import { findAgentRunWait } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/wait-tools/find-agent-run-wait.util';
 import { AgentRunCallerHandlerRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-handler-registry.service';
+import { AgentRunDelegationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-delegation.service';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentRunJobScopeService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-job-scope.service';
 import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
@@ -75,6 +77,7 @@ export class AgentRunnerService {
   constructor(
     private readonly agentRunTurnService: AgentRunTurnService,
     private readonly agentRunConversationService: AgentRunConversationService,
+    private readonly agentRunDelegationService: AgentRunDelegationService,
     private readonly conversationReaderService: AgentConversationReaderService,
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly agentRunSuspensionService: AgentRunSuspensionService,
@@ -352,9 +355,12 @@ export class AgentRunnerService {
     const { workspaceId, spec, persona, prompt, executionContext } = input;
     const canPause = isDefined(stream);
 
+    const isAssistant = persona.type === 'assistant';
     const startedAtMs = Date.now();
     const turnInput = {
       persona,
+      turnId,
+      streamId: stream?.claim.streamId,
       messages: prompt?.messages ?? [],
       priorMessages,
       // every run here goes on in the background, unlike a chat, so it can wait. The wait tools are
@@ -364,7 +370,9 @@ export class AgentRunnerService {
         ...(canPause ? [AGENT_WAIT_PROMPT] : []),
         ...(isNonEmptyString(spec.instructions) ? [spec.instructions] : []),
       ].join('\n\n'),
-      pausingTools: canPause ? createAgentWaitTools() : {},
+      pausingTools: canPause
+        ? createAgentWaitTools({ delegation: await this.findDelegation(input) })
+        : {},
       canAskHumans: canPause && spec.capabilities.canAskHumans,
       responseFormat:
         spec.responseFormat ?? persona.responseFormat ?? undefined,
@@ -379,6 +387,7 @@ export class AgentRunnerService {
 
     // the toolset and prompt come from the spec alone, so a continued run gets those it paused with
     const {
+      streamed,
       completion: { execution, wait, isAborted, continuationCompletion },
       finish,
     } = await withDedicatedAiTrace(() =>
@@ -388,8 +397,10 @@ export class AgentRunnerService {
         streamChannelId,
         turnId,
         agentId: persona.agentId,
+        isBuiltInAssistant: isAssistant,
         abortSignal,
-        startTurn: () => this.agentRunTurnService.startTurn(turnInput),
+        startTurn: (writer) =>
+          this.agentRunTurnService.startTurn({ ...turnInput, writer }),
         completeTurn: async (streamed) => {
           if (isDefined(streamed.streamError)) {
             throw streamed.streamError;
@@ -440,8 +451,13 @@ export class AgentRunnerService {
             ),
           };
         },
-        isBackgroundRun: true,
+        // the assistant's reply is the member's to read, where another run's result goes to its caller
+        isBackgroundRun: !isAssistant,
       }),
+    );
+
+    await this.tryRecording(`finish turn ${turnId} for its builder`, async () =>
+      streamed.started.onFinished?.({ streamed, finish }),
     );
 
     const threadBefore = finish?.threadBefore;
@@ -470,11 +486,16 @@ export class AgentRunnerService {
           durationMs: Date.now() - startedAtMs,
         }),
       });
-    if (isAborted) {
+    // a pause needs its conversation, which a turn that was taken over or lost its thread no longer has
+    const hasLostConversation =
+      execution.isPaused && finish?.isSuperseded === true;
+
+    if (isAborted || hasLostConversation) {
       return {
         summary,
         outcome: { status: 'FAILED', error: AGENT_RUN_STOPPED_ERROR },
         continuationCompletion,
+        turnOutcome: finish?.outcome,
       };
     }
 
@@ -488,7 +509,48 @@ export class AgentRunnerService {
       stream,
     });
 
-    return { summary, outcome, continuationCompletion };
+    return {
+      summary,
+      outcome,
+      continuationCompletion,
+      turnOutcome: finish?.outcome,
+    };
+  }
+
+  private async findDelegation({
+    workspaceId,
+    conversation,
+    caller,
+    spec,
+    persona,
+    executionContext,
+  }: Pick<
+    AgentRunnerRunInput,
+    | 'workspaceId'
+    | 'conversation'
+    | 'caller'
+    | 'spec'
+    | 'persona'
+    | 'executionContext'
+  >): Promise<AgentRunDelegation | undefined> {
+    if (
+      spec.capabilities.canDelegate !== true ||
+      !isDefined(conversation) ||
+      !isDefined(caller)
+    ) {
+      return undefined;
+    }
+
+    return this.agentRunDelegationService.findDelegation({
+      workspaceId,
+      parent: {
+        threadId: conversation.threadId,
+        caller,
+        persona,
+        executionContext,
+      },
+      startRun: (run) => this.start(run),
+    });
   }
 
   private async recordContinuationCompletion({
@@ -652,7 +714,8 @@ export class AgentRunnerService {
       | Pick<NonNullable<ReturnType<typeof findAgentRunWait>>, 'condition'>
       | undefined;
     isAwaitingAnswer: boolean;
-    summary: AgentRunSummary;
+    // null for a turn that keeps no count of what it spent
+    summary: AgentRunSummary | null;
     suspension: AgentRunSuspension | null;
     stream: AgentRunStream | null;
   }): Promise<AgentRunnerOutcome> {

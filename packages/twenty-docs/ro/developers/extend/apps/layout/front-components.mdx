@@ -169,7 +169,7 @@ Declarați câte aveți nevoie. Propria filă **Prezentare generală** a Twenty 
 
 Fila fiecărui element este identificată printr-un hash în URL-ul paginii, astfel încât să puteți crea direct un link către aceasta, de exemplu `/settings/applications/\<applicationId>#sync` sau `/settings/app-preferences/\<applicationId>#sync`. Setați `slug` pentru a alege acel hash; fără acesta, fila este identificată prin `universalIdentifier` al elementului. Adăugarea ulterioară a unui slug păstrează funcționale linkurile care folosesc `universalIdentifier`: acestea deschid aceeași filă.
 
-Un slug este în format kebab-case cu litere mici (litere, cifre și cratime simple, precum `sync` sau `sync-settings`) și are cel mult 64 de caractere. `general` și `variables` sunt rezervate pentru filele integrate, un slug în format UUID este respins deoarece ar putea masca linkul altei file, iar două elemente ale aceleiași aplicații nu pot partaja un slug, nici chiar în scopuri diferite. Atât buildul, cât și sincronizarea resping un slug care încalcă aceste reguli.
+Un slug este în format kebab-case cu litere mici (litere, cifre și cratime simple, precum `sync` sau `sync-settings`) și are cel mult 64 de caractere. `general`, `variables` și `access` sunt rezervate pentru filele integrate, un slug în format UUID este refuzat deoarece ar putea eclipsa linkul altei file, iar două elemente ale aceleiași aplicații nu pot avea același slug, nici măcar în domenii diferite. Atât buildul, cât și sincronizarea resping un slug care încalcă aceste reguli.
 
 După ce un membru conectează sau reconectează un cont în **Setări > Preferințe aplicație**, ajunge la prima filă de element `USER` a aplicației, în ordinea `position`, sau la **Prezentare generală** când aplicația nu declară niciunul.
 
@@ -416,7 +416,9 @@ export default defineLogicFunction({
 
 ### Apelarea API-ului REST Twenty {#calling-the-twenty-rest-api}
 
-Pentru a apela rute HTTP ale aplicației sau pentru a citi și scrie înregistrări Twenty dintr-un front component, folosește `RestApiClient` din `twenty-client-sdk/rest`. Trimite căile de forma `/s/...` către URL-ul de bază al funcțiilor spațiului tău de lucru, iar orice altă cale, inclusiv `/rest/...`, către `TWENTY_API_URL`.
+Pentru a apela rutele HTTP ale aplicației tale dintr-un front component, folosește `RestApiClient` din `twenty-client-sdk/rest`. Trimite căile de forma `/s/...` către URL-ul de bază al funcțiilor spațiului tău de lucru, iar orice altă cale, inclusiv `/rest/...`, către `TWENTY_API_URL`.
+
+Pentru a citi și scrie înregistrări Twenty, preferă [`CoreApiClient`](/ro/developers/extend/apps/logic/logic-functions#typed-api-clients-twenty-client-sdk): este generat din schema workspace-ului tău, în timp ce un răspuns `/rest/...` nu este tipizat.
 
 Acționează întotdeauna ca persoana care se uită la pagină. `runAs: 'application'` este o opțiune exclusivă pentru funcțiile logice: o componentă nu primește niciodată propriul token al aplicației tale, astfel că solicitarea lui aici generează o eroare. Pune activitatea care necesită propriul acces al aplicației în spatele unei funcții logice și apeleaz-o în schimb pe aceasta.
 
@@ -449,8 +451,9 @@ import { RestApiClient, RestApiClientError } from 'twenty-client-sdk/rest';
 const client = new RestApiClient();
 
 try {
-  const people = await client.get('/rest/people', {
-    query: { limit: 10 },
+  await client.post('/s/github/fetch-prs', {
+    owner: 'twentyhq',
+    repo: 'twenty',
   });
 } catch (error) {
   if (error instanceof RestApiClientError) {
@@ -699,16 +702,18 @@ const routeUrl = `${process.env.TWENTY_FUNCTIONS_URL || `${process.env.TWENTY_AP
 
 Componentele front-end pot declanșa navigare, ferestre modale și notificări folosind funcții din `twenty-sdk/front-component`:
 
-| Funcție                                            | Descriere                                                                                                                                                                                      |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigate(to, params?, queryParams?, options?)`    | Navigați la o pagină din aplicație                                                                                                                                                             |
-| `openSidePanelPage(params)`                        | Deschideți un panou lateral                                                                                                                                                                    |
-| `closeSidePanel()`                                 | Închideți panoul lateral                                                                                                                                                                       |
-| `openCommandConfirmationModal(params)`             | Afișați un dialog de confirmare                                                                                                                                                                |
-| `enqueueSnackbar(params)`                          | Afișați o notificare tip toast                                                                                                                                                                 |
-| `unmountFrontComponent()`                          | Demontați componenta                                                                                                                                                                           |
-| `updateProgress(progress)`                         | Actualizați un indicator de progres                                                                                                                                                            |
-| `uploadFile(file, { fieldMetadataId, fileName? })` | Încarcă un `Blob` într-un câmp FILES; returnează `{ status: 'uploaded', file: { fileId, path, url, size, mimeType } }` sau `{ status: 'failed', reason: 'invalid-params' \| 'upload-failed' }` |
+| Funcție                                         | Descriere                                                                                                                                                                                      |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigate(to, params?, queryParams?, options?)` | Navigați la o pagină din aplicație                                                                                                                                                             |
+| `openSidePanelPage(params)`                     | Deschideți un panou lateral                                                                                                                                                                    |
+| `closeSidePanel()`                              | Închideți panoul lateral                                                                                                                                                                       |
+| `openCommandConfirmationModal(params)`          | Afișați un dialog de confirmare                                                                                                                                                                |
+| `enqueueSnackbar(params)`                       | Afișați o notificare tip toast                                                                                                                                                                 |
+| `unmountFrontComponent()`                       | Demontați componenta                                                                                                                                                                           |
+| `updateProgress(progress)`                      | Actualizați un indicator de progres                                                                                                                                                            |
+| `uploadFile(file, params)`                      | Încarcă un `Blob` într-un câmp FILES; returnează `{ status: 'uploaded', file: { fileId, path, url, size, mimeType } }` sau `{ status: 'failed', reason: 'invalid-params' \| 'upload-failed' }` |
+
+`uploadFile` acceptă `{ fieldMetadataUniversalIdentifier, fileName? }`: câmpul este denumit prin identificatorul universal pe care aplicația îl declară pentru acesta, ca în `MetadataApiClient.uploadFile` dintr-o funcție logică. Aceasta necesită Twenty 2.76.0 sau o versiune ulterioară. `fieldMetadataId` este încă acceptat, dar este nerecomandat, deoarece ID-ul unui câmp diferă în fiecare spațiu de lucru.
 
 Utilizați `openCommandConfirmationModal` din `twenty-sdk/front-component` pentru casete de dialog. Aceasta acceptă opțiuni structurate pentru titlu, subtitlu și butoane și se rezolvă la `'confirm'` sau `'cancel'`. Twenty gestionează fereastra modală, gestionarea focalizării, închiderea și derularea paginii. Componentele front-end nu trebuie să redea direct componentele `Dialog`, `AlertDialog`, elementele `dialog` native sau ferestrele popover native ale browserului. Furnizarea unui container de portal local nu face ca modalitatea deținută direct de aplicație să fie acceptată.
 

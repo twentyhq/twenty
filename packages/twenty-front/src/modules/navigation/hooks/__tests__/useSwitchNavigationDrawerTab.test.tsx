@@ -9,7 +9,6 @@ import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePat
 import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNavigationDrawerTab';
 import { currentMobileNavigationDrawerState } from '@/navigation/states/currentMobileNavigationDrawerState';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
-import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
 import { navigationDrawerExpandedMemorizedState } from '@/ui/navigation/states/navigationDrawerExpandedMemorizedState';
 import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { navigationMemorizedUrlState } from '@/ui/navigation/states/navigationMemorizedUrlState';
@@ -234,9 +233,6 @@ describe('useSwitchNavigationDrawerTab', () => {
 
     expect(result.current.location.pathname).toBe('/objects/people');
     expect(store.get(isNavigationDrawerExpandedState.atom)).toBe(false);
-    expect(store.get(navigationDrawerActiveTabState.atom)).toBe(
-      NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-    );
   });
 
   it('leaves settings for the default home page when it was opened from the chat', () => {
@@ -253,52 +249,6 @@ describe('useSwitchNavigationDrawerTab', () => {
 
     expect(result.current.location.pathname).toBe(DEFAULT_HOME_PAGE_PATH);
   });
-
-  it('opens the chat page from the settings mode', () => {
-    const { result, store } = renderSwitchNavigationDrawerMode({
-      pathname: '/settings/profile',
-    });
-
-    act(() =>
-      result.current.switchNavigationDrawerTab(
-        NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-      ),
-    );
-
-    expect(mockSwitchToNewChat).toHaveBeenCalled();
-    expect(store.get(navigationDrawerActiveTabState.atom)).toBe(
-      NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-    );
-  });
-
-  it('opens the chat page when the chat history is listed on another page', () => {
-    const { result } = renderSwitchNavigationDrawerMode({
-      pathname: '/objects/people',
-    });
-
-    act(() =>
-      result.current.switchNavigationDrawerTab(
-        NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-      ),
-    );
-
-    expect(mockSwitchToNewChat).toHaveBeenCalled();
-  });
-
-  it.each([AI_CHAT_PATH, '/inbox'])(
-    'does not start a new chat when %s is already open',
-    (pathname) => {
-      const { result } = renderSwitchNavigationDrawerMode({ pathname });
-
-      act(() =>
-        result.current.switchNavigationDrawerTab(
-          NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-        ),
-      );
-
-      expect(mockSwitchToNewChat).not.toHaveBeenCalled();
-    },
-  );
 
   it.each([false, true])(
     'preserves desktop sidebar expansion (%s) when opening settings and returning home',
@@ -380,9 +330,6 @@ describe('useSwitchNavigationDrawerTab', () => {
 
     expect(result.current.location.pathname).toBe('/settings/profile');
     expect(store.get(navigationMemorizedUrlState.atom)).toBe('/objects/people');
-    expect(store.get(navigationDrawerActiveTabState.atom)).toBe(
-      NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-    );
   });
 
   it('opens settings from a page the mobile drawer only thinks is settings', () => {

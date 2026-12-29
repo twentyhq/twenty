@@ -477,7 +477,7 @@ For permanent deletes, use `.destroyed`.
 | `condition`                 | Optional [rule expression](/user-guide/data-model/capabilities/validation-rules#write-a-condition) the record must meet. `previous.<field>` reads it before an update. Needs `objectUniversalIdentifier`. |
 | `batchMode`                 | Optional boolean. When `true`, the handler is called once per batch of records instead of once per record. The server decides how many records a batch holds, up to 200. |
 
-The build fails when an object or field is unknown, or when the condition reads a field the object does not have. A condition reads the record the way the API returns it, like a validation rule: `company.id` for the related company, `company.employees > 100` for one of its fields. Related fields are read when the event is dispatched, with the application's permissions, so a related record the application cannot read counts as empty. `previous.` only covers the record's own fields.
+The build fails when an object or field is unknown, or when the condition reads a field the object does not have. A condition reads the record the way the API returns it, like a validation rule: `company.id` for the related company, `company.employees > 100` for one of its fields. Related fields are read when the event is dispatched, with the application's permissions, so a related record the application cannot read counts as empty. `previous.` covers the record's own fields and the id of a record it pointed to, so `previous.company.id != company.id` is met when the company changed; no other field of a related record can be read as it was. `event` reads the event itself, such as `event.userId` or `event.properties.updatedFields`.
 
 <Note>
   The earlier `databaseEventTriggerSettings`, with `eventName` (such as
@@ -807,6 +807,45 @@ export default defineLogicFunction({
   },
 });
 ```
+
+##### Limiting who can call a function
+
+List permission flags in `requiredPermissionFlagUniversalIdentifiers` to decide which roles may call a function. Use system flags (`SystemPermissionFlag`) or flags your app declares with [`definePermissionFlag()`](/developers/extend/apps/config/roles). The caller's role must grant every flag in the list:
+
+```ts src/permission-flags/use-web-search.permission-flag.ts
+import { definePermissionFlag } from 'twenty-sdk/define';
+
+export const USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER =
+  '6f0b8d2e-3c41-4a7e-9b55-1d2f3a4b5c6d';
+
+export default definePermissionFlag({
+  universalIdentifier: USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  key: 'USE_WEB_SEARCH',
+  label: 'Web Search',
+  description: 'Search the web, as an AI tool or a workflow step',
+  permissionType: 'tool',
+});
+```
+
+```ts src/logic-functions/web-search.function.ts
+import { defineLogicFunction } from 'twenty-sdk/define';
+
+import { USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from 'src/permission-flags/use-web-search.permission-flag';
+
+export default defineLogicFunction({
+  // ...
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_WEB_SEARCH_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
+  toolTriggerSettings: {},
+});
+```
+
+- The check covers calls from the AI chat, agents, MCP and server routes that require authentication. A workflow step that runs the function is checked when it runs, against whoever the run acts as: the member who started a manual run, the workflow's creator for an automatic run, or the app itself for a workflow your app ships.
+- Runs that a trigger starts (cron, database events, public routes) and calls made with your app's own token are not checked.
+- A function without flags can be called by every role that may use your app; see [authorized apps](/developers/extend/apps/config/roles).
+- An AI agent gets the function as a tool only when its role allows your app and grants the flags.
+- Requires `"engines": { "twenty": ">=2.76.0" }`.
 
 ##### Rendering a tool call with a front component
 

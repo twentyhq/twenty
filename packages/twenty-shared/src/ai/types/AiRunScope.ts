@@ -1,13 +1,5 @@
 import { type z } from 'zod';
 
-import { type aiRunScopeSchema } from '@/ai/schemas/internal/ai-run-scope-schema';
+import { type currentAiRunScopeSchema } from '@/application/internal/currentAiRunScopeSchema';
 
-export type AiRunScope = z.infer<typeof aiRunScopeSchema>;
-
-export type AiRunScopeObjectPermission = NonNullable<
-  AiRunScope['objectPermissions']
->[number];
-
-export type AiRunScopeFieldPermission = NonNullable<
-  AiRunScope['fieldPermissions']
->[number];
+export type AiRunScope = z.infer<typeof currentAiRunScopeSchema>;

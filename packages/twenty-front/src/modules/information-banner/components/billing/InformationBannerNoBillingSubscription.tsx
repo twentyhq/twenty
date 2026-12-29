@@ -22,7 +22,6 @@ const InformationBannerNoBillingSubscriptionContent = ({
   const { t } = useLingui();
   const { handleCheckoutSession, isSubmitting } = useHandleCheckoutSession({
     recurringInterval: BILLING_CHECKOUT_SESSION_DEFAULT_VALUE.interval,
-    plan: planKey,
     requirePaymentMethod: true,
     successUrlPath: getSettingsPath(SettingsPath.Billing),
   });
@@ -42,7 +41,7 @@ const InformationBannerNoBillingSubscriptionContent = ({
           : t`Your workspace doesn't have an active subscription. Please contact your admin.`
       }
       buttonTitle={hasPermissionToSubscribe ? t`Subscribe` : undefined}
-      buttonOnClick={() => handleCheckoutSession()}
+      buttonOnClick={() => handleCheckoutSession(planKey)}
       isButtonDisabled={isSubmitting}
     />
   );

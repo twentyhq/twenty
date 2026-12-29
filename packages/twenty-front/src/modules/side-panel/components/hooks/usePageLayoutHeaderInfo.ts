@@ -1,4 +1,4 @@
-import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
+import { getDashboardFilterIcon } from '@/page-layout/dashboard-filters/utils/getDashboardFilterIcon';
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
@@ -143,17 +143,15 @@ export const usePageLayoutHeaderInfo = ({
       }
 
       return {
-        headerIcon: isDefined(filter.icon)
-          ? getIcon(filter.icon)
-          : DASHBOARD_FILTER_TYPE_ICONS[filter.type],
+        headerIcon: getDashboardFilterIcon({ filter, getIcon }),
         headerIconColor: iconColor,
         headerType: t`Dashboard filter`,
         title: isDefined(editedTitle) ? editedTitle : filter.label,
         isReadonly: false,
         tab: undefined,
         widgetInEditMode: undefined,
-        isIconEditable: false,
-        selectedIconKey: null,
+        isIconEditable: true,
+        selectedIconKey: filter.icon ?? null,
       };
     }
 

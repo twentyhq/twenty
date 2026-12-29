@@ -6,7 +6,6 @@ import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceSta
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
 import { useLoadMockedMetadata } from '~/testing/hooks/useLoadMockedMetadata';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
@@ -46,11 +45,5 @@ export const ObjectMetadataItemsDecorator: Decorator = (
     loadMockedMetadataAtomic,
   ]);
 
-  return (
-    <>
-      <PreComputedChipGeneratorsProvider>
-        {!!objectMetadataItems.length && <Story />}
-      </PreComputedChipGeneratorsProvider>
-    </>
-  );
+  return <>{!!objectMetadataItems.length && <Story />}</>;
 };

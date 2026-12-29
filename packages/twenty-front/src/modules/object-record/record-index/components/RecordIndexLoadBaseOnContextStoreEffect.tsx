@@ -1,5 +1,6 @@
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { useIsRecordIndexRestoredFromSplitView } from '@/object-record/record-index/hooks/useIsRecordIndexRestoredFromSplitView';
 import { useApplyQueryParamsToRecordIndexStates } from '@/object-record/record-index/hooks/useApplyQueryParamsToRecordIndexStates';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -16,7 +17,7 @@ export const RecordIndexLoadBaseOnContextStoreEffect = () => {
     contextStoreCurrentViewIdComponentState,
   );
 
-  const [loadedViewKey, setLoadedViewKey] = useState<string | undefined>();
+  const isRestoredFromSplitView = useIsRecordIndexRestoredFromSplitView();
 
   const view = useAtomFamilySelectorValue(viewFromViewIdFamilySelector, {
     viewId: contextStoreCurrentViewId ?? '',
@@ -32,6 +33,10 @@ export const RecordIndexLoadBaseOnContextStoreEffect = () => {
   const currentViewLoadKey = isDefined(contextStoreCurrentViewId)
     ? `${contextStoreCurrentViewId}-${viewGroupsSignature}-${hasViewFields}`
     : undefined;
+
+  const [loadedViewKey, setLoadedViewKey] = useState(
+    isRestoredFromSplitView ? currentViewLoadKey : undefined,
+  );
 
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
 

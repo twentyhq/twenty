@@ -664,6 +664,128 @@ describe('BullMQDriver queue job count gauges', () => {
 
     expect(mockGetJobCountByTypes).toHaveBeenCalledWith('delayed');
   });
+
+  it('reports the jobs being processed on their own gauge', async () => {
+    await expect(
+      collectGauge('twenty_queue_jobs_active_total'),
+    ).resolves.toEqual([
+      { value: 3, attributes: { queue: MessageQueue.workflowQueue } },
+    ]);
+
+    expect(mockGetJobCountByTypes).toHaveBeenCalledWith('active');
+  });
+});
+
+describe('BullMQDriver worker capacity gauges', () => {
+  const NOW = 1_000_000;
+  const createMultiObservableGauge = jest.fn();
+  const driver = new BullMQDriver(
+    {} as never,
+    { createMultiObservableGauge } as never,
+    mockTwentyConfigService as never,
+    {} as never,
+  );
+
+  driver.register(MessageQueue.workflowQueue);
+  driver.register(MessageQueue.recordExportQueue);
+  driver.register(MessageQueue.webhookQueue);
+
+  const collectGauge = async (metricName: string) => {
+    const gauge = createMultiObservableGauge.mock.calls
+      .map(([options]) => options)
+      .find((options) => options.metricName === metricName);
+
+    if (!gauge) {
+      throw new Error(`Gauge ${metricName} was not registered`);
+    }
+
+    return gauge.callback();
+  };
+
+  beforeAll(() => {
+    driver.work(MessageQueue.workflowQueue, jest.fn(), { concurrency: 20 });
+    driver.work(MessageQueue.recordExportQueue, jest.fn(), {
+      concurrency: 1,
+      globalConcurrency: 2,
+    });
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(Date, 'now').mockReturnValue(NOW);
+    mockGetJobs.mockResolvedValue([]);
+    driver.onModuleInit();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('reports the concurrency of the queues this process works on', async () => {
+    await expect(
+      collectGauge('twenty_queue_worker_concurrency'),
+    ).resolves.toEqual([
+      { value: 20, attributes: { queue: MessageQueue.workflowQueue } },
+      { value: 1, attributes: { queue: MessageQueue.recordExportQueue } },
+    ]);
+  });
+
+  it('reports the global concurrency only for the queues that set one', async () => {
+    await expect(
+      collectGauge('twenty_queue_global_concurrency'),
+    ).resolves.toEqual([
+      { value: 2, attributes: { queue: MessageQueue.recordExportQueue } },
+    ]);
+  });
+
+  it('reports how long the next job to start has been waiting', async () => {
+    mockGetJobs.mockResolvedValue([
+      { timestamp: NOW - 9_000, opts: { delay: 2_000 }, attemptsStarted: 0 },
+    ]);
+
+    await expect(
+      collectGauge('twenty_queue_head_job_wait_ms'),
+    ).resolves.toEqual([
+      { value: 7_000, attributes: { queue: MessageQueue.workflowQueue } },
+      { value: 7_000, attributes: { queue: MessageQueue.recordExportQueue } },
+    ]);
+
+    expect(mockGetJobs).toHaveBeenCalledWith(
+      ['waiting', 'paused', 'prioritized'],
+      0,
+      0,
+      true,
+    );
+  });
+
+  it('measures the waiting list head before an older prioritized job', async () => {
+    mockGetJobs.mockResolvedValue([
+      { timestamp: NOW - 30_000, opts: {}, attemptsStarted: 0 },
+      { timestamp: NOW - 600_000, opts: {}, attemptsStarted: 0 },
+    ]);
+
+    await expect(
+      collectGauge('twenty_queue_head_job_wait_ms'),
+    ).resolves.toEqual([
+      { value: 30_000, attributes: { queue: MessageQueue.workflowQueue } },
+      { value: 30_000, attributes: { queue: MessageQueue.recordExportQueue } },
+    ]);
+  });
+
+  it('reports no wait when no job waits or the head job already ran once', async () => {
+    mockGetJobs
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { timestamp: NOW - 60_000, opts: {}, attemptsStarted: 1 },
+      ]);
+
+    await expect(
+      collectGauge('twenty_queue_head_job_wait_ms'),
+    ).resolves.toEqual([
+      { value: 0, attributes: { queue: MessageQueue.workflowQueue } },
+      { value: 0, attributes: { queue: MessageQueue.recordExportQueue } },
+    ]);
+  });
 });
 
 describe('BullMQDriver global concurrency', () => {

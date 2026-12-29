@@ -7,6 +7,7 @@ import { ALLO_SUMMARY_UPDATED_TOPIC } from 'src/constants/allo-summary-updated-t
 import { type AlloCallAnsweredEvent } from 'src/logic-functions/types/allo-call-answered-event.type';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { type AlloSummaryUpdatedEvent } from 'src/logic-functions/types/allo-summary-updated-event.type';
+import { isAlloCallDirection } from 'src/logic-functions/utils/is-allo-call-direction.util';
 import {
   isJsonRecord,
   type JsonRecord,
@@ -27,8 +28,9 @@ const parseCallCompleted = (
   data: JsonRecord,
 ): AlloCallCompletedEvent | null => {
   const id = readAlloString({ data, key: 'id' });
+  const type = readAlloString({ data, key: 'type' });
 
-  if (!isDefined(id)) {
+  if (!isDefined(id) || !isAlloCallDirection(type)) {
     return null;
   }
 
@@ -40,7 +42,7 @@ const parseCallCompleted = (
   return {
     id,
     startDate: readAlloDate({ data, key: 'start_date', callId: id }),
-    type: readAlloString({ data, key: 'type' }),
+    type,
     result: readAlloString({ data, key: 'result' }),
     fromNumber: readAlloString({ data, key: 'from_number' }),
     fromName: readAlloString({ data, key: 'from_name' }),

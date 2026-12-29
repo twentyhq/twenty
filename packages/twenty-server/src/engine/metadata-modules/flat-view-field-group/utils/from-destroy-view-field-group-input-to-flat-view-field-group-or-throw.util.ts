@@ -5,13 +5,13 @@ import {
 } from 'twenty-shared/utils';
 
 import { type FlatViewFieldGroupMaps } from 'src/engine/metadata-modules/flat-view-field-group/types/flat-view-field-group-maps.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
 import { type DestroyViewFieldGroupInput } from 'src/engine/metadata-modules/view-field-group/dtos/inputs/destroy-view-field-group.input';
 import {
   ViewFieldGroupException,
   ViewFieldGroupExceptionCode,
 } from 'src/engine/metadata-modules/view-field-group/exceptions/view-field-group.exception';
-import { type UniversalFlatViewFieldGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-field-group.type';
+import { type FlatViewFieldGroup } from 'src/engine/metadata-modules/flat-view-field-group/types/flat-view-field-group.type';
 
 export const fromDestroyViewFieldGroupInputToFlatViewFieldGroupOrThrow = ({
   destroyViewFieldGroupInput,
@@ -19,17 +19,17 @@ export const fromDestroyViewFieldGroupInputToFlatViewFieldGroupOrThrow = ({
 }: {
   destroyViewFieldGroupInput: DestroyViewFieldGroupInput;
   flatViewFieldGroupMaps: FlatViewFieldGroupMaps;
-}): UniversalFlatViewFieldGroup => {
+}): FlatViewFieldGroup => {
   const { id: viewFieldGroupId } = extractAndSanitizeObjectStringFields(
     destroyViewFieldGroupInput,
     ['id'],
   );
 
-  const existingFlatViewFieldGroupToDestroy =
-    findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: viewFieldGroupId,
-      flatEntityMaps: flatViewFieldGroupMaps,
-    });
+  const existingFlatViewFieldGroupToDestroy = findActiveFlatEntityById({
+    metadataName: 'viewFieldGroup',
+    flatEntityId: viewFieldGroupId,
+    flatEntityMaps: flatViewFieldGroupMaps,
+  });
 
   if (!isDefined(existingFlatViewFieldGroupToDestroy)) {
     throw new ViewFieldGroupException(

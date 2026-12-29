@@ -1,25 +1,40 @@
+import {
+  type ComponentProps,
+  type FocusEventHandler,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useFieldMetadataItemByIdOrThrow';
-import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
-import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { isValidSubFieldName } from '@/settings/data-model/utils/isValidSubFieldName';
-import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { useGetRecordFilterChipLabelValue } from '@/views/hooks/useGetRecordFilterChipLabelValue';
+import { getRecordFilterOperands } from '@/object-record/record-filter/utils/getRecordFilterOperands';
+import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
+import { getRecordFilterChipFieldLabel } from '@/views/editable-chip/utils/getRecordFilterChipFieldLabel';
+import { useGetRecordFilterValueLabel } from '@/object-record/record-filter/hooks/useGetRecordFilterValueLabel';
 
-import { isNonEmptyString } from '@sniptt/guards';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 type EditableFilterChipProps = {
   recordFilter: RecordFilter;
   onRemove: () => void;
-  onClick?: () => void;
+  onSegmentClick?: ComponentProps<typeof RecordFilterChip>['onSegmentClick'];
+  openedSegment?: ComponentProps<typeof RecordFilterChip>['openedSegment'];
+  onBlur?: FocusEventHandler<HTMLDivElement>;
+  clickOutsideId?: string;
+  valueSegmentRef?: Ref<HTMLElement>;
+  ref?: Ref<HTMLDivElement>;
+  valueInput?: ReactNode;
 };
 
 export const EditableFilterChip = ({
   recordFilter,
   onRemove,
-  onClick,
+  onSegmentClick,
+  openedSegment,
+  onBlur,
+  clickOutsideId,
+  valueSegmentRef,
+  ref,
+  valueInput,
 }: EditableFilterChipProps) => {
   const { getIcon } = useIcons();
 
@@ -27,42 +42,34 @@ export const EditableFilterChip = ({
     recordFilter.fieldMetadataId,
   );
 
-  const { getRecordFilterChipLabelValue } = useGetRecordFilterChipLabelValue();
+  const { getRecordFilterValueLabel } = useGetRecordFilterValueLabel();
 
   const FieldMetadataItemIcon = getIcon(fieldMetadataItem.icon);
 
-  const recordFilterSubFieldName = recordFilter.subFieldName;
-
-  const subFieldLabel =
-    isCompositeFieldType(fieldMetadataItem.type) &&
-    fieldMetadataItem.type !== FieldMetadataType.ACTOR &&
-    isNonEmptyString(recordFilterSubFieldName) &&
-    isValidSubFieldName(recordFilterSubFieldName)
-      ? getCompositeSubFieldLabel(
-          fieldMetadataItem.type,
-          recordFilterSubFieldName,
-        )
-      : '';
-
-  const fieldNameLabel = isNonEmptyString(subFieldLabel)
-    ? `${recordFilter.label} / ${subFieldLabel}`
-    : recordFilter.label;
-
-  const labelKey = `${fieldNameLabel}`;
-  const labelValue = getRecordFilterChipLabelValue({
-    recordFilter,
-  });
+  const isOperandEditable =
+    getRecordFilterOperands({
+      filterType: recordFilter.type,
+      subFieldName: recordFilter.subFieldName,
+    }).length > 1;
 
   return (
-    <SortOrFilterChip
-      key={recordFilter.id}
-      testId={recordFilter.id}
-      labelKey={labelKey}
-      labelValue={labelValue}
+    <RecordFilterChip
+      fieldLabel={getRecordFilterChipFieldLabel({
+        recordFilter,
+        fieldType: fieldMetadataItem.type,
+      })}
+      operand={recordFilter.operand}
+      valueLabel={getRecordFilterValueLabel(recordFilter)}
       Icon={FieldMetadataItemIcon}
+      isOperandEditable={isOperandEditable}
       onRemove={onRemove}
-      onClick={onClick}
-      type="filter"
+      onSegmentClick={onSegmentClick}
+      openedSegment={openedSegment}
+      onBlur={onBlur}
+      clickOutsideId={clickOutsideId}
+      valueSegmentRef={valueSegmentRef}
+      ref={ref}
+      valueInput={valueInput}
     />
   );
 };

@@ -1,4 +1,7 @@
-import { defineLogicFunction } from 'twenty-sdk/define';
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
 import {
   type DatabaseEventBatchPayload,
   type ObjectRecordCreateEvent,
@@ -14,6 +17,8 @@ export const teamsSummarizeCreatedCallRecordingsHandler = (
   >,
 ) => enqueueTeamsTranscriptSummariesOrThrow(batch.events);
 
+const CALL_RECORDING = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording;
+
 export default defineLogicFunction({
   universalIdentifier:
     TEAMS_SUMMARIZE_CREATED_CALL_RECORDINGS_UNIVERSAL_IDENTIFIER,
@@ -21,8 +26,10 @@ export default defineLogicFunction({
   description:
     'Queues an AI summary for each Call Recording that Microsoft Teams created with a transcript.',
   handler: teamsSummarizeCreatedCallRecordingsHandler,
-  databaseEventTriggerSettings: {
-    eventName: 'callRecording.created',
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: CALL_RECORDING.universalIdentifier,
+    action: 'created',
     batchMode: true,
   },
 });

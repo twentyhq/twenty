@@ -2,10 +2,6 @@ import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkflowVersionStatus as CoreWorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
-import {
-  WorkflowVersionValidationException,
-  WorkflowVersionValidationExceptionCode,
-} from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
 import { GetWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/get-workflow.tool';
 import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
 
@@ -18,10 +14,17 @@ const AUTH_CONTEXT = {
   workspace: { id: WORKSPACE_ID },
 } as WorkspaceAuthContext;
 
-const ISSUE: WorkflowValidationIssue = {
+const BLOCKING_ISSUE: WorkflowValidationIssue = {
   severity: 'error',
   code: 'NO_STEPS',
   message: 'The workflow has no steps',
+};
+
+const NON_BLOCKING_ISSUE: WorkflowValidationIssue = {
+  severity: 'error',
+  code: 'UNREACHABLE_STEP',
+  message: 'Step "Orphan" is not reachable from the trigger',
+  stepId: 'orphan-step-id',
 };
 
 const buildVersion = (id: string, status: CoreWorkflowVersionStatus) => ({
@@ -57,7 +60,7 @@ const buildTool = () => {
       ),
   };
   const coreWorkflowLifecycleService = {
-    validateCoreWorkflowVersion: jest.fn().mockResolvedValue(undefined),
+    validateCoreWorkflowVersion: jest.fn().mockResolvedValue([]),
   };
 
   return {
@@ -88,6 +91,7 @@ describe('GetWorkflowTool', () => {
           coreWorkflowVersionId: DRAFT_VERSION_ID,
           status: CoreWorkflowVersionStatus.DRAFT,
           issues: [],
+          warnings: [],
         }),
         versions: [
           expect.objectContaining({ coreWorkflowVersionId: ACTIVE_VERSION_ID }),
@@ -114,15 +118,13 @@ describe('GetWorkflowTool', () => {
     );
   });
 
-  it('returns the validation issues of the version', async () => {
+  it('separates the issues that block activation from the warnings', async () => {
     const { tool, coreWorkflowLifecycleService } = buildTool();
 
-    coreWorkflowLifecycleService.validateCoreWorkflowVersion.mockRejectedValue(
-      new WorkflowVersionValidationException(
-        WorkflowVersionValidationExceptionCode.NON_ACTIVABLE_WORKFLOW_VERSION,
-        [ISSUE],
-      ),
-    );
+    coreWorkflowLifecycleService.validateCoreWorkflowVersion.mockResolvedValue([
+      BLOCKING_ISSUE,
+      NON_BLOCKING_ISSUE,
+    ]);
 
     const result = await tool.execute({ coreWorkflowId: CORE_WORKFLOW_ID });
 
@@ -130,7 +132,16 @@ describe('GetWorkflowTool', () => {
       expect.objectContaining({
         version: expect.objectContaining({
           issues: [
-            { code: ISSUE.code, message: ISSUE.message, stepId: undefined },
+            expect.objectContaining({
+              code: BLOCKING_ISSUE.code,
+              message: BLOCKING_ISSUE.message,
+            }),
+          ],
+          warnings: [
+            expect.objectContaining({
+              code: NON_BLOCKING_ISSUE.code,
+              stepId: NON_BLOCKING_ISSUE.stepId,
+            }),
           ],
         }),
       }),

@@ -160,7 +160,7 @@ export class SearchRecordsTool extends BaseTool<
           readableObjectMetadataIds.has(flatObject.id) &&
           (!isDefined(explicitPermissionByObjectId) ||
             (explicitPermissionByObjectId.get(flatObject.id)
-              ?.canReadObjectRecords ??
+              ?.canReadAllRecords ??
               false)),
       );
 

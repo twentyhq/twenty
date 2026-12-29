@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type ResolvedPaneRoutes } from '@/app/routing/split-view/types/ResolvedPaneRoutes';
 import { getPaneRoute } from '@/app/routing/split-view/utils/getPaneRoute';
 import { isSplitViewPaneRoute } from '@/app/routing/split-view/utils/isSplitViewPaneRoute';
+import { isSplitViewSecondPaneRoute } from '@/app/routing/split-view/utils/isSplitViewSecondPaneRoute';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 
@@ -32,7 +33,7 @@ export const resolvePaneRoutes = ({
     location: paneLocations.secondPaneLocation,
   });
 
-  if (!isSplitViewPaneRoute(second)) {
+  if (!isSplitViewSecondPaneRoute(second)) {
     return { type: 'redirect', to: AppPath.NotFound };
   }
 

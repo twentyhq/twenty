@@ -155,8 +155,42 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
         position: 4,
         defaultValue: { operand: ViewFilterOperand.IS, value: '2026-12-04' },
         bindings: [
-          { pageLayoutWidgetId: 'bar-chart', fieldMetadataId: 'close-date' },
+          {
+            pageLayoutWidgetId: 'bar-chart',
+            fieldMetadataId: 'close-date',
+            relationTargetFieldMetadataId: null,
+            subFieldName: null,
+          },
         ],
+      },
+    ]);
+  });
+
+  it('should send the relation and part a binding filters through', () => {
+    const binding = {
+      __typename: 'PageLayoutFilterBinding' as const,
+      id: 'created-by-binding',
+      pageLayoutWidgetId: 'bar-chart',
+      fieldMetadataId: 'created-by',
+      relationTargetFieldMetadataId: 'company-account-owner',
+      subFieldName: 'workspaceMemberId',
+    };
+    const draft = {
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [{ ...savedDateFilter, bindings: [binding] }],
+    };
+
+    expect(
+      convertPageLayoutDraftToUpdateInput({
+        pageLayoutDraft: draft,
+        isDashboardFiltersEnabled: true,
+      }).filters?.[0].bindings,
+    ).toEqual([
+      {
+        pageLayoutWidgetId: 'bar-chart',
+        fieldMetadataId: 'created-by',
+        relationTargetFieldMetadataId: 'company-account-owner',
+        subFieldName: 'workspaceMemberId',
       },
     ]);
   });

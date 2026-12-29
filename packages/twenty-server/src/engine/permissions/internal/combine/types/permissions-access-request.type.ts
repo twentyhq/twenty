@@ -28,26 +28,17 @@ export type PermissionsMetadataMaps = {
   flatWorkspaceMemberMaps?: FlatWorkspaceMemberMaps;
   rlsWorkspaceMemberRelationValueMaps?: RlsWorkspaceMemberRelationValueMaps;
   flatRelatedRecordPathMaps?: FlatRelatedRecordPathMaps;
-  // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
+  // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for API keys, only to unblock customers who reported broken links, merges and deletes
   temporaryChannelWriteAccess?: TemporaryChannelWriteAccess;
 };
 
-export type PermissionsRowAccessRequest = {
+export type PermissionsAccessRequest = {
   principals: PermissionsPrincipalsWithRolesContext;
   metadataMaps: PermissionsMetadataMaps;
   computedRecordPermissions: RoleRecordsPermissions;
   flatObjectMetadata: FlatObjectMetadata;
   operationType: ObjectRecordsOperationType;
 };
-
-export type PermissionsObjectAccessRequest = Pick<
-  PermissionsRowAccessRequest,
-  | 'principals'
-  | 'metadataMaps'
-  | 'computedRecordPermissions'
-  | 'flatObjectMetadata'
-  | 'operationType'
->;
 
 export type RowAccessRecord = { id: string } & Record<string, unknown>;
 
@@ -70,13 +61,12 @@ export type RowAccessEvaluationContext = {
   }) => Promise<string[]>;
 };
 
-export type PermissionsRowAccessEvaluationRequest =
-  PermissionsRowAccessRequest & {
-    records: RowAccessRecord[];
-    context: RowAccessEvaluationContext;
-  };
+export type PermissionsRowAccessEvaluationRequest = PermissionsAccessRequest & {
+  records: RowAccessRecord[];
+  context: RowAccessEvaluationContext;
+};
 
-export type PermissionsRowAccessSqlRequest = PermissionsRowAccessRequest & {
+export type PermissionsRowAccessSqlRequest = PermissionsAccessRequest & {
   recordShareTableExpression: string;
   tableAlias: string;
   principalsAccessGroupCompactIds?: number[];

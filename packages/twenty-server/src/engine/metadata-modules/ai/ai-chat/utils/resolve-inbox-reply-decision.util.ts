@@ -17,7 +17,7 @@ export const resolveInboxReplyDecision = ({
   isReplyRequested?: boolean;
 }): InboxReplyDecision => {
   if (audience === InboxAudience.ASSISTANT_CHAT) {
-    return InboxReplyDecision.ASSISTANT_CHAT_REPLY;
+    return InboxReplyDecision.REPLY;
   }
 
   if (!isReplyRequested) {

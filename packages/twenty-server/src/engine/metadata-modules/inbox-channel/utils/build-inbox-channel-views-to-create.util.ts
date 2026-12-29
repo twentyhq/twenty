@@ -85,6 +85,8 @@ export const buildInboxChannelViewsToCreate = ({
         createdAt: view.createdAt,
         updatedAt: view.createdAt,
         deletedAt: null,
+        isActive: true,
+        universalOverrides: null,
       });
     }
   }

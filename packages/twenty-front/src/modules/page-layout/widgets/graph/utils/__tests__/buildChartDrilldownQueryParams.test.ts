@@ -1,3 +1,4 @@
+import { buildDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/utils/buildDashboardWidgetRecordFilters';
 import { buildChartDrilldownQueryParams } from '@/page-layout/widgets/graph/utils/buildChartDrilldownQueryParams';
 import {
   FirstDayOfTheWeek,
@@ -224,6 +225,40 @@ describe('buildChartDrilldownQueryParams', () => {
     expect(params.get('filterGroup[filters][0][field]')).toBe('company');
     expect(params.get('filterGroup[filters][0][relationTargetField]')).toBe(
       'accountOwner',
+    );
+  });
+
+  it('opens the record list with a relative dashboard date in the viewer time zone and week start', () => {
+    const params = getRecordListParams({
+      configuration: {
+        ...TEST_BAR_CHART_CONFIGURATION,
+        primaryAxisGroupByFieldMetadataId: stageField.id,
+      },
+      primaryBucketRawValue: 'NEW',
+      dashboardRecordFilters: buildDashboardWidgetRecordFilters({
+        filterValues: [
+          {
+            pageLayoutFilterId: 'close-period',
+            fieldMetadataId: closeDateField.id,
+            operand: ViewFilterOperand.IS_RELATIVE,
+            value: 'PAST_30_DAY;;Pacific/Kiritimati;;SUNDAY;;',
+          },
+        ],
+        objectMetadataId: opportunity.id,
+        fieldMetadataItemByIdMap: new Map([
+          [
+            closeDateField.id,
+            { ...closeDateField, objectMetadataId: opportunity.id },
+          ],
+        ]),
+        timeZone: 'Asia/Kolkata',
+        firstDayOfTheWeek: FirstDayOfTheWeek.MONDAY,
+      }),
+    });
+
+    expect(params.get('filterGroup[filters][0][op]')).toBe('IS_RELATIVE');
+    expect(params.get('filterGroup[filters][0][value]')).toBe(
+      'PAST_30_DAY;;Asia/Kolkata;;MONDAY;;',
     );
   });
 

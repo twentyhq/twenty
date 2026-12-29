@@ -1,4 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
+import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -52,6 +54,7 @@ type SandboxPrincipal = {
   applicationId: string;
   userId?: string;
   userWorkspaceId?: string;
+  limits: AccessLimit[];
 };
 
 @Injectable()
@@ -388,9 +391,14 @@ export class CodeInterpreterTool implements Tool {
     }
 
     const workspaceId = authContext.workspace.id;
+    const limits = getAuthContextLimits(authContext);
 
     if (isApplicationAuthContext(authContext)) {
-      return { workspaceId, applicationId: authContext.application.id };
+      return {
+        workspaceId,
+        applicationId: authContext.application.id,
+        limits,
+      };
     }
 
     if (!isUserAuthContext(authContext)) {
@@ -406,6 +414,7 @@ export class CodeInterpreterTool implements Tool {
       applicationId,
       userId: authContext.user.id,
       userWorkspaceId: authContext.userWorkspaceId,
+      limits,
     };
   }
 

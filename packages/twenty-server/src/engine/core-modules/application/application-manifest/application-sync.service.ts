@@ -2,8 +2,10 @@ import { ApplicationSourceService } from 'src/engine/core-modules/application/ap
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { type Manifest } from 'twenty-shared/application';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { PackageJson } from 'type-fest';
 import { v4 } from 'uuid';
 
@@ -32,16 +34,19 @@ import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
-import { ApplicationLookupService } from 'src/engine/core-modules/application/application-lookup/application-lookup.service';
 import { ApplicationDependencyFilesService } from 'src/engine/core-modules/application/application-package/application-dependency-files.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { ApplicationState } from 'src/engine/core-modules/application/enums/application-state.enum';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LOGIC_FUNCTION_DRIVER_FACTORY_TOKEN } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-driver-factory.token';
 import { type LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
+import { findInstalledApplicationMismatches } from 'src/engine/core-modules/application/application-manifest/utils/find-installed-application-mismatches.util';
+import { toInstalledApplicationsOrThrow } from 'src/engine/core-modules/application/utils/to-installed-applications-or-throw.util';
 import { findReservedVariableNamesInApplicationManifest } from 'src/engine/core-modules/application/utils/find-reserved-variable-names-in-application-manifest.util';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
+import { findActiveFlatApplicationByUniversalIdentifier } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-universal-identifier.util';
+import { fromApplicationEntityToFlatApplication } from 'src/engine/core-modules/application/utils/from-application-entity-to-flat-application.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -56,7 +61,6 @@ export class ApplicationSyncService {
   constructor(
     private readonly applicationService: ApplicationService,
     private readonly applicationSourceService: ApplicationSourceService,
-    private readonly applicationLookupService: ApplicationLookupService,
     private readonly applicationManifestMigrationService: ApplicationManifestMigrationService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -104,6 +108,10 @@ export class ApplicationSyncService {
     );
     toAllowedOutboundHostsOrThrow(manifest.application.allowedOutboundHosts);
     toApplicationBillingPricesOrThrow(manifest.application.billing?.prices);
+    await this.assertInstalledApplicationsMatchOrThrow({
+      workspaceId,
+      manifest,
+    });
 
     const ownerFlatApplication: FlatApplication = dryRun
       ? await this.resolveDryRunOwnerFlatApplication({ workspaceId, manifest })
@@ -164,6 +172,67 @@ export class ApplicationSyncService {
     return syncResult;
   }
 
+  public async assertInstalledApplicationsMatchOrThrow({
+    workspaceId,
+    manifest,
+  }: {
+    workspaceId: string;
+    manifest: Manifest;
+  }): Promise<void> {
+    if (!isDefined(manifest.installedApplications)) {
+      return;
+    }
+
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+    const installedApplications = toInstalledApplicationsOrThrow({
+      installedApplications: manifest.installedApplications,
+      applicationUniversalIdentifier: manifest.application.universalIdentifier,
+      isWorkspaceCustomApplication:
+        manifest.application.universalIdentifier ===
+        workspaceCustomFlatApplication.universalIdentifier,
+    });
+
+    if (!isNonEmptyArray(installedApplications)) {
+      return;
+    }
+
+    const { flatApplicationMaps, featureFlagsMap } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+        'featureFlagsMap',
+      ]);
+
+    if (
+      featureFlagsMap[
+        FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED
+      ] !== true
+    ) {
+      throw new ApplicationException(
+        doNotTranslate(
+          `Declaring installed applications requires the ${FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED} feature flag`,
+        ),
+        ApplicationExceptionCode.INVALID_INPUT,
+      );
+    }
+
+    const mismatches = findInstalledApplicationMismatches({
+      installedApplications,
+      flatApplicationMaps,
+    });
+
+    if (mismatches.length > 0) {
+      throw new ApplicationException(
+        doNotTranslate(
+          `Installed applications do not match the workspace: ${mismatches.join('; ')}`,
+        ),
+        ApplicationExceptionCode.INSTALLED_APPLICATIONS_MISMATCH,
+      );
+    }
+  }
+
   private async resolveDryRunOwnerFlatApplication({
     workspaceId,
     manifest,
@@ -171,11 +240,14 @@ export class ApplicationSyncService {
     workspaceId: string;
     manifest: Manifest;
   }): Promise<FlatApplication> {
-    const installedApplication =
-      await this.applicationLookupService.findByUniversalIdentifier({
-        universalIdentifier: manifest.application.universalIdentifier,
-        workspaceId,
-      });
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+    const installedApplication = findActiveFlatApplicationByUniversalIdentifier(
+      flatApplicationMaps,
+      manifest.application.universalIdentifier,
+    );
 
     return (
       installedApplication ??
@@ -211,6 +283,7 @@ export class ApplicationSyncService {
       availablePackages: {},
       billing: manifest.application.billing ?? {},
       acceptedBillingPrices: null,
+      acceptedBillingOperationAmounts: null,
       grantedCapabilities: toApplicationCapabilities(
         manifest.application.requestedCapabilities,
       ),
@@ -222,6 +295,7 @@ export class ApplicationSyncService {
       ),
       logicFunctionLayerId: null,
       requestedRoleId: null,
+      requestedRoleUniversalIdentifier: null,
       defaultRole: null,
       settingsCustomTabFrontComponentId: null,
       uninstallLogicFunctionId: null,
@@ -257,14 +331,12 @@ export class ApplicationSyncService {
       return;
     }
 
-    const application = await this.syncApplication({
+    const ownerFlatApplication = await this.syncApplication({
       workspaceId,
       manifest,
       applicationRegistrationId,
       persistVersion: false,
     });
-
-    const ownerFlatApplication: FlatApplication = application;
 
     await this.applicationManifestMigrationService.syncPreInstallLogicFunctionFromManifest(
       {
@@ -287,7 +359,7 @@ export class ApplicationSyncService {
     manifest: Manifest;
     applicationRegistrationId?: string;
     persistVersion: boolean;
-  }): Promise<ApplicationEntity> {
+  }): Promise<FlatApplication> {
     const name = manifest.application.displayName;
     const applicationUniversalIdentifier =
       manifest.application.universalIdentifier;
@@ -363,7 +435,17 @@ export class ApplicationSyncService {
       );
     }
 
-    return updatedApplication;
+    const { flatRoleMaps } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['flatRoleMaps'],
+    );
+
+    return fromApplicationEntityToFlatApplication({
+      applicationEntity: updatedApplication,
+      roleIdToUniversalIdentifierMap: new Map(
+        Object.entries(flatRoleMaps.universalIdentifierById),
+      ),
+    });
   }
 
   public async uninstallApplication({
@@ -492,10 +574,10 @@ export class ApplicationSyncService {
 
     await progressReporter.reportStepCompleted('RUN_WORKSPACE_MIGRATION');
 
-    await this.applicationService.delete(
-      applicationUniversalIdentifier,
+    await this.applicationService.delete({
+      universalIdentifier: applicationUniversalIdentifier,
       workspaceId,
-    );
+    });
 
     await progressReporter.reportStepCompleted('DELETE_APPLICATION');
 

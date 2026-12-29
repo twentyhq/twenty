@@ -7,7 +7,7 @@ import {
 
 import { type CoreObjectFilterField } from '@/object-core/filters/types/CoreObjectFilterField';
 import { findCoreObjectFilterField } from '@/object-core/filters/utils/findCoreObjectFilterField';
-import { getStepFilterOperands } from '@/workflow/workflow-steps/filters/utils/getStepFilterOperands';
+import { getStepFilterOperands } from 'twenty-shared/workflow';
 
 const isEmptyValue = ({
   value,

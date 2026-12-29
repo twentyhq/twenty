@@ -24,8 +24,10 @@ export const fetchFollowUpAttendees = async ({
   client: Pick<CoreApiClient, 'query'>;
   calendarEventId: string;
 }): Promise<FollowUpAttendee[]> => {
-  const participants = await fetchAllNodes<CalendarEventParticipantNode>(
-    async (afterCursor) => {
+  const participants = await fetchAllNodes(
+    async (
+      afterCursor,
+    ): Promise<ConnectionPage<CalendarEventParticipantNode> | undefined> => {
       const queryResult = await client.query({
         calendarEventParticipants: {
           __args: {
@@ -46,9 +48,7 @@ export const fetchFollowUpAttendees = async ({
         },
       });
 
-      return queryResult.calendarEventParticipants as
-        | ConnectionPage<CalendarEventParticipantNode>
-        | undefined;
+      return queryResult.calendarEventParticipants;
     },
   );
 

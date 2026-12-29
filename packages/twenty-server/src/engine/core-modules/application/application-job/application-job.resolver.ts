@@ -20,6 +20,9 @@ import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-co
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
+import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
@@ -56,6 +59,7 @@ export class ApplicationJobResolver {
     @AuthUser({ allowUndefined: true }) user: AuthContextUser | undefined,
     @AuthUserWorkspaceId({ allowUndefined: true })
     userWorkspaceId: string | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('input') input: EnqueueJobInputDTO,
   ): Promise<EnqueueJobResult> {
     return this.applicationJobService.enqueueJob({
@@ -63,6 +67,7 @@ export class ApplicationJobResolver {
       workspaceId: workspace.id,
       userId: user?.id ?? null,
       userWorkspaceId: userWorkspaceId ?? null,
+      limits: getAuthContextLimits(authContext),
       input,
     });
   }
@@ -86,6 +91,7 @@ export class ApplicationJobResolver {
     @AuthUser({ allowUndefined: true }) user: AuthContextUser | undefined,
     @AuthUserWorkspaceId({ allowUndefined: true })
     userWorkspaceId: string | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('input') input: EnqueueJobsInputDTO,
   ): Promise<EnqueueJobsResult> {
     return this.applicationJobService.enqueueJobs({
@@ -93,6 +99,7 @@ export class ApplicationJobResolver {
       workspaceId: workspace.id,
       userId: user?.id ?? null,
       userWorkspaceId: userWorkspaceId ?? null,
+      limits: getAuthContextLimits(authContext),
       input,
     });
   }

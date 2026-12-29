@@ -68,6 +68,14 @@ export const fromCreateCommandMenuItemInputToFlatCommandMenuItemToCreate = ({
     },
   });
 
+  const conditionalRulesFromExpressions =
+    fromCommandMenuItemExpressionsToConditionalRules({
+      conditionalAvailabilityExpression:
+        createCommandMenuItemInput.conditionalAvailabilityExpression,
+      conditionalPinnedExpression:
+        createCommandMenuItemInput.conditionalPinnedExpression,
+    });
+
   return {
     id,
     universalIdentifier: id,
@@ -91,16 +99,17 @@ export const fromCreateCommandMenuItemInputToFlatCommandMenuItemToCreate = ({
       createCommandMenuItemInput.availabilityObjectMetadataId ?? null,
     availabilityNativePageKey:
       createCommandMenuItemInput.availabilityNativePageKey ?? null,
-    conditionalAvailabilityExpression:
-      createCommandMenuItemInput.conditionalAvailabilityExpression ?? null,
+    conditionalAvailabilityExpression: isDefined(
+      createCommandMenuItemInput.conditionalAvailability,
+    )
+      ? null
+      : (createCommandMenuItemInput.conditionalAvailabilityExpression ?? null),
     conditionalPinnedExpression:
       createCommandMenuItemInput.conditionalPinnedExpression ?? null,
-    ...fromCommandMenuItemExpressionsToConditionalRules({
-      conditionalAvailabilityExpression:
-        createCommandMenuItemInput.conditionalAvailabilityExpression,
-      conditionalPinnedExpression:
-        createCommandMenuItemInput.conditionalPinnedExpression,
-    }),
+    conditionalAvailability:
+      createCommandMenuItemInput.conditionalAvailability ??
+      conditionalRulesFromExpressions.conditionalAvailability,
+    conditionalPinned: conditionalRulesFromExpressions.conditionalPinned,
     availabilityObjectMetadataUniversalIdentifier,
     navigationTargetObjectMetadataId,
     navigationTargetObjectMetadataUniversalIdentifier,

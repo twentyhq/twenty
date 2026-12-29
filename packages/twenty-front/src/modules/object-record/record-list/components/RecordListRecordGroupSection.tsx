@@ -21,6 +21,7 @@ const StyledSectionHeader = styled.div`
   gap: ${themeCssVariables.spacing[2]};
   height: 32px;
   margin-bottom: 2px;
+  padding-inline: var(--record-list-control-inset, 0px);
 `;
 
 export const RecordListRecordGroupSection = () => {

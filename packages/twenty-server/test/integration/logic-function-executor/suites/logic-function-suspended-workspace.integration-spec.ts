@@ -27,6 +27,7 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { LogicFunctionExceptionCode } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 const APP_UNIVERSAL_IDENTIFIER = '3e1f6b0a-7c2d-4f5e-9a1b-2c3d4e5f6a7b';
 const ROLE_UNIVERSAL_IDENTIFIER = '4f2a7c1b-8d3e-4a6f-8b2c-3d4e5f6a7b8c';
@@ -144,6 +145,7 @@ describe('Logic function runs on a suspended workspace (integration)', () => {
       logicFunctionId,
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       payload: {},
+      authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
     });
 
     expect(result).toMatchObject({
@@ -165,6 +167,7 @@ describe('Logic function runs on a suspended workspace (integration)', () => {
           logicFunctionId,
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           payload: {},
+          authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
         }),
       ).rejects.toMatchObject({
         code: LogicFunctionExceptionCode.LOGIC_FUNCTION_WORKSPACE_SUSPENDED,
@@ -183,6 +186,7 @@ describe('Logic function runs on a suspended workspace (integration)', () => {
         logicFunctionId,
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         payload: {},
+        authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
         shouldEnforceUsageLimits: false,
       }),
     ).rejects.toMatchObject({
@@ -199,6 +203,7 @@ describe('Logic function runs on a suspended workspace (integration)', () => {
       logicFunctionId,
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       payload: {},
+      authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
       shouldEnforceUsageLimits: false,
       shouldRefuseSuspendedWorkspace: false,
     });

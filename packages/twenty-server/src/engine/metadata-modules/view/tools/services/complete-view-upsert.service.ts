@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { t } from '@lingui/core/macro';
 import { isUndefined } from '@sniptt/guards';
 import { ViewType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
@@ -302,17 +302,21 @@ export class CompleteViewUpsertService {
       return { viewId: existingViewId };
     }
 
-    const { flatViewToUpdate, flatViewGroupsToDelete, flatViewGroupsToCreate } =
-      fromUpdateViewInputToFlatViewToUpdateOrThrow({
-        updateViewInput: { ...settings, id: existingViewId },
-        flatViewMaps,
-        flatViewGroupMaps,
-        flatFieldMetadataMaps,
-        flatFieldMetadataOptionMaps,
-        callerApplicationUniversalIdentifier: applicationUniversalIdentifier,
-        workspaceCustomApplicationUniversalIdentifier:
-          applicationUniversalIdentifier,
-      });
+    const {
+      flatViewToUpdate,
+      flatViewGroupsToDelete,
+      flatViewGroupsToCreate,
+      flatViewGroupsToUpdate,
+    } = fromUpdateViewInputToFlatViewToUpdateOrThrow({
+      updateViewInput: { ...settings, id: existingViewId },
+      flatViewMaps,
+      flatViewGroupMaps,
+      flatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps,
+      callerApplicationUniversalIdentifier: applicationUniversalIdentifier,
+      workspaceCustomApplicationUniversalIdentifier:
+        applicationUniversalIdentifier,
+    });
 
     return {
       viewId: existingViewId,
@@ -321,12 +325,16 @@ export class CompleteViewUpsertService {
         flatEntityToDelete: [],
         flatEntityToUpdate: [flatViewToUpdate],
       },
-      ...(flatViewGroupsToCreate.length > 0 || flatViewGroupsToDelete.length > 0
+      ...([
+        flatViewGroupsToCreate,
+        flatViewGroupsToDelete,
+        flatViewGroupsToUpdate,
+      ].some(isNonEmptyArray)
         ? {
             viewGroup: {
               flatEntityToCreate: flatViewGroupsToCreate,
               flatEntityToDelete: flatViewGroupsToDelete,
-              flatEntityToUpdate: [],
+              flatEntityToUpdate: flatViewGroupsToUpdate,
             },
           }
         : {}),

@@ -2,6 +2,7 @@ import { EXPRESSION_NOW_VARIABLE_NAME } from '@/constants/ExpressionNowVariableN
 import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from '@/constants/ExpressionPreviousVariableName';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
+import { mapExpressionNodeChildren } from '@/expression/utils/internal/mapExpressionNodeChildren';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -23,16 +24,10 @@ const toFieldNode = ({
   const [rootSegment, ...memberSegments] = path.split('.');
 
   if (rootSegment === EXPRESSION_PREVIOUS_VARIABLE_NAME) {
-    const [fieldName, subFieldName] = memberSegments;
-    const field = findField({ fields, name: fieldName });
+    const fieldNode = toFieldNode({ path: memberSegments.join('.'), fields });
 
-    return isDefined(field)
-      ? {
-          type: 'FIELD',
-          fieldUniversalIdentifier: field.universalIdentifier,
-          ...(isDefined(subFieldName) ? { subFieldName } : {}),
-          isPreviousValue: true,
-        }
+    return isDefined(fieldNode)
+      ? { ...fieldNode, isPreviousValue: true }
       : undefined;
   }
 
@@ -70,38 +65,37 @@ const toFieldNode = ({
 export const resolveExpressionFieldReferences = ({
   node,
   fields,
+  recordVariableName,
 }: {
   node: ExpressionNode;
   fields: ExpressionFieldDescriptor[];
+  recordVariableName?: string;
 }): ExpressionNode => {
   const resolve = (childNode: ExpressionNode) =>
-    resolveExpressionFieldReferences({ node: childNode, fields });
+    resolveExpressionFieldReferences({
+      node: childNode,
+      fields,
+      recordVariableName,
+    });
 
   switch (node.type) {
     case 'VARIABLE':
+      if (isDefined(recordVariableName)) {
+        const [variableName, ...fieldPath] = node.path.split('.');
+        const fieldNode =
+          variableName === recordVariableName
+            ? toFieldNode({ path: fieldPath.join('.'), fields })
+            : undefined;
+
+        return isDefined(fieldNode)
+          ? { ...fieldNode, record: recordVariableName }
+          : node;
+      }
+
       return node.path === EXPRESSION_NOW_VARIABLE_NAME
         ? node
         : (toFieldNode({ path: node.path, fields }) ?? node);
-    case 'LITERAL':
-    case 'FIELD':
-      return node;
-    case 'COMPARISON':
-    case 'ARITHMETIC':
-    case 'CONCATENATION':
-      return { ...node, left: resolve(node.left), right: resolve(node.right) };
-    case 'GROUP':
-      return { ...node, children: node.children.map(resolve) };
-    case 'NOT':
-      return { ...node, child: resolve(node.child) };
-    case 'UNARY':
-      return { ...node, operand: resolve(node.operand) };
-    case 'FUNCTION_CALL':
-      return { ...node, arguments: node.arguments.map(resolve) };
-    case 'LIST':
-      return { ...node, items: node.items.map(resolve) };
-    case 'IN':
-      return { ...node, value: resolve(node.value), list: resolve(node.list) };
-    case 'MEMBER':
-      return { ...node, object: resolve(node.object) };
+    default:
+      return mapExpressionNodeChildren({ node, mapChild: resolve });
   }
 };

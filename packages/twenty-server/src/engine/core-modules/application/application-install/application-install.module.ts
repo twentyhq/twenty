@@ -19,6 +19,7 @@ import { ApplicationLifecycleJobService } from 'src/engine/core-modules/applicat
 import { ApplicationUninstallRunnerService } from 'src/engine/core-modules/application/application-install/services/application-uninstall-runner.service';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { EventLogEmitterModule } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.module';
+import { LogicFunctionWarmUpModule } from 'src/engine/core-modules/logic-function/logic-function-warm-up/logic-function-warm-up.module';
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -27,10 +28,12 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { ApplicationRegistrationLookupModule } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.module';
 import { ApplicationRegistrationVersionModule } from 'src/engine/core-modules/application/application-registration-version/application-registration-version.module';
+import { ApplicationRegistrationBillingModule } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.module';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 
 @Module({
   imports: [
+    ApplicationRegistrationBillingModule,
     ApplicationRegistrationLookupModule,
     ApplicationRegistrationVersionModule,
     BillingModule,
@@ -46,6 +49,7 @@ import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
     MarketplaceModule,
     CacheLockModule,
     EventLogEmitterModule,
+    LogicFunctionWarmUpModule,
     MetricsModule,
     PermissionsModule,
     WorkspaceCacheModule,

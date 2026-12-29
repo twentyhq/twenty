@@ -73,7 +73,7 @@ export const ViewPickerContentEffect = () => {
   const { availableFieldsForGrouping } =
     useGetAvailableFieldsToGroupRecordsBy();
   const { availableFieldsForCalendar } = useGetAvailableFieldsForCalendar();
-  const hasViewPermission = useHasPermissionFlag(PermissionFlagType.VIEWS);
+  const canCreateViews = useHasPermissionFlag(PermissionFlagType.VIEW_CREATE);
 
   useEffect(() => {
     if (
@@ -89,7 +89,9 @@ export const ViewPickerContentEffect = () => {
         setViewPickerSelectedIcon(referenceView.icon);
       }
       setViewPickerIsPrivate(
-        hasViewPermission ? referenceView.isPrivate : true,
+        viewPickerMode === 'edit' || canCreateViews
+          ? referenceView.isPrivate
+          : true,
       );
       setViewPickerInputName(referenceView.name);
       setViewPickerType(referenceView.type);
@@ -116,7 +118,7 @@ export const ViewPickerContentEffect = () => {
     viewPickerIsDirty,
     viewPickerMode,
     viewPickerType,
-    hasViewPermission,
+    canCreateViews,
     availableFieldsForCalendar,
   ]);
 

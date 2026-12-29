@@ -2,8 +2,8 @@ import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsO
 import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions/StyledSettingsSelectGroup';
 import { SettingsRolePermissionsObjectOperationsSelect } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect';
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
-import { getAllObjectsOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getAllObjectsOperations';
-import { getAllObjectsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getAllObjectsPermissions';
+import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
+import { getRecordsGrantWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantWithOperations';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -17,11 +17,15 @@ const ALL_OBJECTS_SELECT_WIDTH = 312;
 type SettingsRolePermissionsAllObjectsCardProps = {
   roleId: string;
   isEditable: boolean;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  requestingApplicationName?: string;
 };
 
 export const SettingsRolePermissionsAllObjectsCard = ({
   roleId,
   isEditable,
+  requiredOperations,
+  requestingApplicationName,
 }: SettingsRolePermissionsAllObjectsCardProps) => {
   const { t } = useLingui();
   const settingsDraftRole = useAtomFamilyStateValue(
@@ -38,7 +42,10 @@ export const SettingsRolePermissionsAllObjectsCard = ({
   ) => {
     setSettingsDraftRole((currentSettingsDraftRole) => ({
       ...currentSettingsDraftRole,
-      ...getAllObjectsPermissions(selectedOperations),
+      recordsPermissions: getRecordsGrantWithOperations({
+        recordsGrant: currentSettingsDraftRole.recordsPermissions,
+        operations: selectedOperations,
+      }),
     }));
   };
 
@@ -52,9 +59,13 @@ export const SettingsRolePermissionsAllObjectsCard = ({
         >
           <SettingsRolePermissionsObjectOperationsSelect
             dropdownId={`settings-role-all-objects-actions-${roleId}`}
-            selectedOperations={getAllObjectsOperations(settingsDraftRole)}
+            selectedOperations={getObjectOperations({
+              role: settingsDraftRole,
+            })}
             onChange={handleChange}
             disabled={!isEditable}
+            requiredOperations={requiredOperations}
+            requestingApplicationName={requestingApplicationName}
           />
         </SettingsOptionCardContentSelect>
       </Card.Root>

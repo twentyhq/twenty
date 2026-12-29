@@ -1,21 +1,26 @@
 import {
+  type LegacyFieldPermissionManifest,
+  type LegacyObjectPermissionManifest,
+  type LegacyRoleRecordsPermissionsManifest,
   type RoleManifest,
   type RowLevelPermissionRuleManifest,
 } from '@/application/roleManifestType';
-import {
-  type FieldPermissionGrant,
-  type ObjectPermissionGrant,
-} from '@/application/rolePermissionGrantsSchema';
-import { type SyncableEntityOptions } from '@/application/syncableEntityOptionsType';
-import { type ObjectRecordsPermissionGrants } from '@/application/utils/getEffectiveObjectPermissionsFromRoleManifest';
 
 export const getRecordsPermissionsFromRoleManifest = ({
   role,
 }: {
   role: Pick<RoleManifest, 'recordsPermissions'>;
-}): Omit<Required<ObjectRecordsPermissionGrants>, 'objectPermissions'> & {
-  objectPermissions: (Partial<SyncableEntityOptions> & ObjectPermissionGrant)[];
-  fieldPermissions: (Partial<SyncableEntityOptions> & FieldPermissionGrant)[];
+}): Required<
+  Pick<
+    LegacyRoleRecordsPermissionsManifest,
+    | 'canReadAllObjectRecords'
+    | 'canUpdateAllObjectRecords'
+    | 'canSoftDeleteAllObjectRecords'
+    | 'canDestroyAllObjectRecords'
+  >
+> & {
+  objectPermissions: LegacyObjectPermissionManifest[];
+  fieldPermissions: LegacyFieldPermissionManifest[];
   rowLevelPermissionRules: RowLevelPermissionRuleManifest[];
 } => {
   const { objects, ...allRecordsPermissions } = role.recordsPermissions;

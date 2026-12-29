@@ -6,7 +6,6 @@ import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatTh
 import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowserEvent';
 import { useListenToMetadataOperationBrowserEvent } from '@/browser-event/hooks/useListenToMetadataOperationBrowserEvent';
 import { useCanSyncInbox } from '@/inbox/hooks/useCanSyncInbox';
-import { useRefreshInboxChannelSummaries } from '@/inbox/hooks/useRefreshInboxChannelSummaries';
 import { useRefreshInboxChannels } from '@/inbox/hooks/useRefreshInboxChannels';
 import { useRefreshInboxAttention } from '@/inbox/hooks/useRefreshInboxAttention';
 import { SSE_CLIENT_RECONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseClientReconnectedEventName';
@@ -15,7 +14,7 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const INBOX_CHANNELS_REFRESH_DEBOUNCE_MS = 1000;
-const INBOX_SUMMARIES_REFRESH_MAX_WAIT_MS = 5000;
+const INBOX_ATTENTION_REFRESH_MAX_WAIT_MS = 5000;
 
 export const InboxChannelSyncEffect = () => {
   const canSyncInbox = useCanSyncInbox();
@@ -31,7 +30,6 @@ export const InboxChannelSyncEffect = () => {
 
   const { refreshInboxAttention } = useRefreshInboxAttention();
   const { refreshInboxChannels } = useRefreshInboxChannels();
-  const { refreshInboxChannelSummaries } = useRefreshInboxChannelSummaries();
 
   const isChannelSyncEnabled = isAiChatInboxEnabled && canSyncInbox;
 
@@ -39,13 +37,10 @@ export const InboxChannelSyncEffect = () => {
     refreshInboxAttention();
     void refreshInboxChannels();
   }, INBOX_CHANNELS_REFRESH_DEBOUNCE_MS);
-  const debouncedRefreshSummaries = useDebouncedCallback(
-    () => {
-      refreshInboxAttention();
-      void refreshInboxChannelSummaries();
-    },
+  const debouncedRefreshAttention = useDebouncedCallback(
+    refreshInboxAttention,
     INBOX_CHANNELS_REFRESH_DEBOUNCE_MS,
-    { maxWait: INBOX_SUMMARIES_REFRESH_MAX_WAIT_MS },
+    { maxWait: INBOX_ATTENTION_REFRESH_MAX_WAIT_MS },
   );
 
   useEffect(() => {
@@ -74,12 +69,12 @@ export const InboxChannelSyncEffect = () => {
 
   useEffect(() => {
     if (isChannelSyncEnabled) {
-      debouncedRefreshSummaries();
+      debouncedRefreshAttention();
     }
   }, [
     aiChatThreadParticipants,
     aiChatThreadAttentionInputUpdateCount,
-    debouncedRefreshSummaries,
+    debouncedRefreshAttention,
     isChannelSyncEnabled,
   ]);
 

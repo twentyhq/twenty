@@ -61,7 +61,6 @@ import {
   WidgetType,
   PageLayoutWidth,
 } from '~/generated-metadata/graphql';
-import { ChipGeneratorsDecorator } from '~/testing/decorators/ChipGeneratorsDecorator';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
@@ -264,7 +263,6 @@ const meta: Meta<typeof WidgetRenderer> = {
   title: 'Modules/PageLayout/Widgets/WidgetRenderer',
   component: WidgetRenderer,
   decorators: [
-    ChipGeneratorsDecorator,
     (Story) => (
       <MemoryRouter>
         <Story />
@@ -1795,9 +1793,6 @@ export const UnavailableRelationTableView: Story = {
 
 export const OnMobile: Story = {
   parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
     docs: {
       description: {
         story: 'Widget on mobile viewport should use the flush variant.',
@@ -1895,6 +1890,7 @@ export const OnMobile: Story = {
       </div>
     );
   },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const InSidePanel: Story = {

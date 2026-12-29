@@ -235,6 +235,7 @@ describe('LambdaDriver', () => {
       cacheStorageService,
       cacheLockService: new CacheLockService(cacheStorageService),
       lambdaNetworkService: buildLambdaNetworkService(),
+      executorMemoryMb: 512,
     };
     driver = new LambdaDriver(driverOptions);
   });

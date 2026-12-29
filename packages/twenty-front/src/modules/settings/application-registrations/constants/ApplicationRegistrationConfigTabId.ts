@@ -1,0 +1,1 @@
+export const APPLICATION_REGISTRATION_CONFIG_TAB_ID = 'config';

@@ -29,6 +29,7 @@ import { GoogleApiScopesService } from 'src/engine/core-modules/auth/services/go
 import { GoogleApisServiceAvailabilityService } from 'src/engine/core-modules/auth/services/google-apis-service-availability.service';
 import { GoogleAPIsService } from 'src/engine/core-modules/auth/services/google-apis.service';
 import { MicrosoftAPIsService } from 'src/engine/core-modules/auth/services/microsoft-apis.service';
+import { PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
 import { ResetPasswordService } from 'src/engine/core-modules/auth/services/reset-password.service';
 import { SignInUpService } from 'src/engine/core-modules/auth/services/sign-in-up.service';
 import { UpdateConnectedAccountOnReconnectService } from 'src/engine/core-modules/auth/services/update-connected-account-on-reconnect.service';
@@ -66,6 +67,7 @@ import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-chan
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { ConnectedAccountTokenEncryptionModule } from 'src/engine/metadata-modules/connected-account/services/connected-account-token-encryption.module';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
+import { OAuthClientAccessModule } from 'src/engine/permissions/application-access/oauth-client-access.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { CalendarCommonModule } from 'src/modules/calendar/common/calendar-common.module';
@@ -119,6 +121,7 @@ import { AuthService } from './services/auth.service';
     DomainServerConfigModule,
     ApplicationRegistrationModule,
     OAuthClientRegistrationModule,
+    OAuthClientAccessModule,
     ApplicationModule,
     ConnectionProviderModule,
     ApplicationConnectionsModule,
@@ -154,6 +157,7 @@ import { AuthService } from './services/auth.service';
     GoogleApisServiceAvailabilityService,
     MicrosoftAPIsService,
     ResetPasswordService,
+    PasswordSignInThrottlerService,
     // TODO: move these calendar, message and connected account services to business modules once they can hold controllers
     CreateMessageChannelService,
     CreateCalendarChannelService,

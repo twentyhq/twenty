@@ -48,6 +48,8 @@ const getWrapper =
         commandMenuContextApi: {
           pageType: ContextStorePageType.Index,
           isInSidePanel,
+          isInSplitView: false,
+          panePosition: null,
           isDashboardPageLayoutInEditMode: false,
           isLayoutCustomizationModeEnabled: false,
           favoriteRecordIds: [],
@@ -67,6 +69,14 @@ const getWrapper =
             rowLevelPermissionPredicateGroups: [],
           },
           selectedRecords: [],
+          currentRecord: null,
+          currentRole: {
+            universalIdentifier: null,
+            readableObjectUniversalIdentifiers: [],
+            updatableObjectUniversalIdentifiers: [],
+          },
+          currentWorkspaceMember: { id: null },
+          device: 'DESKTOP',
           featureFlags: {},
           permissionFlags: {},
           targetObjectReadPermissions: {},

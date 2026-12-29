@@ -146,7 +146,7 @@ L'estensione accetta solo nomi di skill composti da lettere minuscole, cifre e t
 
 Le connessioni MCP ereditano le autorizzazioni dell'utente autenticato (OAuth) o il ruolo assegnato alla chiave API. Per limitare ciò che il server MCP può fare:
 
-* **OAuth**: si applica il ruolo dell'utente nello spazio di lavoro.
+* **OAuth**: si applica il ruolo dell'utente nello spazio di lavoro. Un ruolo può anche bloccare un client: disattiva **Tutte le app**, oppure il client stesso, nelle app del ruolo. I membri che hanno solo quel ruolo non possono più connetterlo e le connessioni esistenti smettono di funzionare.
 * **Chiave API**: assegna un ruolo alla chiave API in **Impostazioni → Membri → Ruoli**. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions).
 
 ## Configurazione self-hosted {#self-hosted-configuration}
@@ -165,6 +165,10 @@ L'endpoint MCP, gli endpoint OAuth e i metadati di discovery derivano tutti da q
 
 * OAuth: esegui nuovamente l'autorizzazione eliminando i token memorizzati nel tuo client MCP e riconnettiti.
 * Chiave API: verifica che la chiave sia valida e non sia scaduta. Rigenerala se necessario.
+
+**Errore 403 con `insufficient_scope`**
+
+* La connessione copre solo il profilo del membro. Riconnettiti con un client registrato con l'[ambito](/it/developers/extend/oauth#scopes) `api`.
 
 **Il flusso OAuth non apre il browser**
 

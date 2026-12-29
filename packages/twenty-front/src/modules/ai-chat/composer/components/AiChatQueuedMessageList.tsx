@@ -5,8 +5,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { LightIconButton } from 'twenty-ui/components/input';
 import {
-  IconChevronDown,
-  IconChevronUp,
+  ExpansionChevron,
   IconCornerDownRight,
   IconTrash,
 } from 'twenty-ui/icon';
@@ -93,11 +92,13 @@ type AiChatQueuedMessageListProps = {
     sender?: { id: string; name: string; avatarUrl?: string };
   }[];
   onRemove?: (messageId: string) => void;
+  onSendNow?: () => void;
 };
 
 export const AiChatQueuedMessageList = ({
   messages,
   onRemove,
+  onSendNow,
 }: AiChatQueuedMessageListProps) => {
   const { t } = useLingui();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -126,6 +127,11 @@ export const AiChatQueuedMessageList = ({
         <Text render={<span />} size="sm" color="light">
           {messages.length}
         </Text>
+        {isDefined(onSendNow) && (
+          <Button size="sm" variant="ghost" color="neutral" onClick={onSendNow}>
+            {t`Send now`}
+          </Button>
+        )}
       </StyledHeader>
       <StyledItems id={itemsId}>
         {visibleMessages.map((message) => (
@@ -171,7 +177,7 @@ export const AiChatQueuedMessageList = ({
             size="md"
             variant="ghost"
             color="neutral"
-            startIcon={isExpanded ? <IconChevronUp /> : <IconChevronDown />}
+            startIcon={<ExpansionChevron isExpanded={isExpanded} />}
             aria-controls={itemsId}
             aria-expanded={isExpanded}
             onClick={() =>

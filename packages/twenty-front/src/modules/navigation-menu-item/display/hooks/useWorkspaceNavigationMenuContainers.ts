@@ -15,7 +15,7 @@ export const useWorkspaceNavigationMenuContainers = ({
   containerId: string | null;
 }) => {
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
-  const { isBuiltInSectionAvailable } =
+  const { isBuiltInSectionAvailable, hasBuiltInSectionFeatureFlags } =
     useNavigationMenuBuiltInSectionAvailability();
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
@@ -27,7 +27,15 @@ export const useWorkspaceNavigationMenuContainers = ({
     containerId,
   });
 
-  if (type !== NavigationMenuItemType.TAB || isLayoutCustomizationModeEnabled) {
+  if (type === NavigationMenuItemType.SECTION) {
+    return containers.filter(
+      ({ builtInSectionKey }) =>
+        !isDefined(builtInSectionKey) ||
+        hasBuiltInSectionFeatureFlags(builtInSectionKey),
+    );
+  }
+
+  if (isLayoutCustomizationModeEnabled) {
     return containers;
   }
 

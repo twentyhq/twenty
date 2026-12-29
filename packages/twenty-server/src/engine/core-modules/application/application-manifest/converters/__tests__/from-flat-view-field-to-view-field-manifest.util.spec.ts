@@ -61,6 +61,7 @@ const VIEW_FIELD_MANIFEST: Required<ViewFieldManifest> = {
     limit: 1,
   },
   label: 'Open tasks',
+  conditionalAvailability: 'device == "DESKTOP"',
 };
 
 const MINIMAL_VIEW_FIELD_MANIFEST: ViewFieldManifest = {

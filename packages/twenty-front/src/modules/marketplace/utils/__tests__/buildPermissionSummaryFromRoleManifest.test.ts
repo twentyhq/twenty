@@ -1,4 +1,5 @@
 import { SystemPermissionFlag } from 'twenty-shared/constants';
+import { IconHierarchy, IconSettingsAutomation } from 'twenty-ui/icon';
 
 import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
 import { buildPermissionSummaryFromRoleManifest as buildPermissionSummaryFromSummaryRole } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
@@ -6,17 +7,52 @@ import { buildPermissionSummaryFromRoleManifest as buildPermissionSummaryFromSum
 type TestSummaryOptions = Partial<PermissionSummaryRole> &
   Omit<
     Parameters<typeof buildPermissionSummaryFromSummaryRole>[0],
-    'defaultRole'
+    'defaultRole' | 'permissionFlags'
   >;
+
+const TWENTY_APPLICATION_ID = 'a1b2c3d4-0000-4000-8000-0000000000c1';
+
+const permissionFlags = [
+  {
+    universalIdentifier: SystemPermissionFlag.DATA_MODEL,
+    label: 'Data Model',
+    description: 'Edit data structure and fields',
+    Icon: IconHierarchy,
+    permissionType: 'settings',
+  },
+  {
+    universalIdentifier: SystemPermissionFlag.WORKFLOWS,
+    label: 'Workflows',
+    description: 'Manage workflows',
+    Icon: IconSettingsAutomation,
+    permissionType: 'settings',
+  },
+  {
+    universalIdentifier: SystemPermissionFlag.UPLOAD_FILE,
+    label: 'Upload Files',
+    description: '',
+    Icon: IconSettingsAutomation,
+    permissionType: 'tool',
+  },
+].map((permissionFlag) => ({
+  ...permissionFlag,
+  applicationId: TWENTY_APPLICATION_ID,
+  isRelevantForUsers: true,
+  isRelevantForAgents: true,
+  isRelevantForApiKeys: true,
+}));
 
 const buildPermissionSummaryFromRoleManifest = ({
   objectLabelsByUniversalIdentifier,
+  applicationNamesByUniversalIdentifier,
   appObjectUniversalIdentifiers,
   ...role
 }: TestSummaryOptions) =>
   buildPermissionSummaryFromSummaryRole({
     defaultRole: { recordsPermissions: {}, ...role },
+    permissionFlags,
     objectLabelsByUniversalIdentifier,
+    applicationNamesByUniversalIdentifier,
     appObjectUniversalIdentifiers,
   });
 
@@ -42,6 +78,42 @@ const getDetails = (options: TestSummaryOptions) =>
   );
 
 describe('buildPermissionSummaryFromRoleManifest', () => {
+  it('shows create access to an object the role cannot update', () => {
+    expect(
+      getLabels({
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
+              canCreateAllRecords: true,
+              canUpdateAllRecords: false,
+            },
+          ],
+        },
+      }),
+    ).toEqual(['Write 1 object']);
+  });
+
+  it('shows what a record-level rule grants on an object', () => {
+    expect(
+      getLabels({
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
+              rowLevelRecordsPermissions: [
+                {
+                  universalIdentifier: 'a1b2c3d4-0000-4000-8000-0000000000b1',
+                  canReadRecords: true,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    ).toEqual(['Read 1 object']);
+  });
+
   it('returns nothing for a role without permissions', () => {
     expect(buildPermissionSummaryFromRoleManifest({})).toEqual([]);
   });
@@ -376,53 +448,33 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
   });
 
   describe('permission flags', () => {
-    it('labels every system permission flag', () => {
-      const labels = getLabels({
-        permissionFlagUniversalIdentifiers: Object.values(SystemPermissionFlag),
-      });
-
-      expect(labels).toHaveLength(Object.values(SystemPermissionFlag).length);
-      expect(new Set(labels).size).toBe(labels.length);
-      expect(labels).toEqual(
-        expect.arrayContaining([
-          'Upload files',
-          'Install and manage workspace apps',
-          'Manage own app preferences and accounts',
-          'Run AI agents and start AI chats',
-          'Manage billing',
-          'Manage MCP, API keys, and webhooks',
-        ]),
-      );
+    it('describes the requested flags, or names those without a description', () => {
+      expect(
+        getLabels({
+          permissionFlagUniversalIdentifiers: [
+            SystemPermissionFlag.UPLOAD_FILE,
+            SystemPermissionFlag.DATA_MODEL,
+          ],
+        }),
+      ).toEqual(['Edit data structure and fields', 'Upload Files']);
     });
 
-    it('deduplicates repeated flags and ignores unknown ones', () => {
+    it('counts the flags it cannot name instead of hiding them', () => {
       expect(
         getLabels({
           permissionFlagUniversalIdentifiers: [
             SystemPermissionFlag.WORKFLOWS,
             SystemPermissionFlag.WORKFLOWS,
-            'unknown-flag-00000000-0000-0000-0000-000000000000',
+            'unknown-flag-1',
+            'unknown-flag-2',
           ],
         }),
-      ).toEqual(['Manage workflows']);
-    });
-
-    it('ignores identifiers that name Object prototype properties', () => {
-      expect(
-        getLabels({
-          permissionFlagUniversalIdentifiers: [
-            'constructor',
-            'toString',
-            '__proto__',
-            SystemPermissionFlag.WORKFLOWS,
-          ],
-        }),
-      ).toEqual(['Manage workflows']);
+      ).toEqual(['Manage workflows', 'Get 2 other permissions']);
     });
   });
 
   describe('ordering', () => {
-    it('lists records, data model, settings, tools, channels, then other flags', () => {
+    it('lists records, settings, tools, channels, then flags', () => {
       expect(
         getLabels({
           recordsPermissions: {
@@ -439,11 +491,48 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         }),
       ).toEqual([
         'Read and write all records',
-        'Read and write data model configuration',
         'Update all workspace settings',
         'Use all tools',
         'Read and reply in all channels',
+        'Edit data structure and fields',
         'Manage workflows',
+      ]);
+    });
+
+    it('lists app access after the role-wide grants', () => {
+      const linearApplicationUniversalIdentifier =
+        'b1c2d3e4-0000-4000-8000-0000000000b1';
+      const unknownApplicationUniversalIdentifier =
+        'b1c2d3e4-0000-4000-8000-0000000000b2';
+
+      expect(
+        getLabels({
+          canAccessAllApplications: true,
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier:
+                linearApplicationUniversalIdentifier,
+              canAccessApplication: true,
+            },
+            {
+              applicationUniversalIdentifier:
+                unknownApplicationUniversalIdentifier,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: true,
+            },
+            {
+              applicationUniversalIdentifier:
+                linearApplicationUniversalIdentifier,
+            },
+          ],
+          applicationNamesByUniversalIdentifier: {
+            [linearApplicationUniversalIdentifier]: 'Linear',
+          },
+        }),
+      ).toEqual([
+        'Use all apps with all their permissions',
+        'Use Linear',
+        `Use ${unknownApplicationUniversalIdentifier} with all its permissions`,
       ]);
     });
 

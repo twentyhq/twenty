@@ -6,36 +6,31 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 export const shareWorkflow = ({
   coreWorkflowId,
   token,
-  ...sharedWithIds
+  ...principal
 }: {
   coreWorkflowId: string;
   token?: string;
-  sharedWithUserWorkspaceId?: string;
-  sharedWithRoleId?: string;
+  workspaceMemberId?: string;
+  roleId?: string;
 }) =>
   makeMetadataApiRequest(
     {
       query: gql`
         mutation SetMetadataShare(
           $metadata: ShareableMetadataInput!
-          $sharedWithUserWorkspaceId: UUID
-          $sharedWithRoleId: UUID
+          $principal: RecordSharePrincipalInput!
         ) {
-          setMetadataShare(
-            metadata: $metadata
-            sharedWithUserWorkspaceId: $sharedWithUserWorkspaceId
-            sharedWithRoleId: $sharedWithRoleId
-          ) {
+          setMetadataShare(metadata: $metadata, principal: $principal) {
             shares {
-              sharedWithUserWorkspaceId
-              sharedWithRoleId
+              principalType
+              principalId
             }
           }
         }
       `,
       variables: {
         metadata: { metadataName: 'WORKFLOW', metadataId: coreWorkflowId },
-        ...sharedWithIds,
+        principal,
       },
     },
     token,

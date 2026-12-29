@@ -12,6 +12,7 @@ export type CachedOperationConfig = {
 };
 
 export type CacheMetadataPluginConfig = {
+  cacheVersion: string;
   // oxlint-disable-next-line typescript/no-explicit-any
   cacheGetter: (key: string) => any;
   cacheSetter: (key: string, value: unknown) => Promise<void>;
@@ -20,6 +21,7 @@ export type CacheMetadataPluginConfig = {
     workspaceId: string,
     cacheKeyNames: WorkspaceCacheOrDerivedCacheKeyName[],
   ) => Promise<string>;
+  onCacheMiss: (workspaceId: string) => Promise<void>;
 };
 
 export function useCachedMetadata(
@@ -44,7 +46,7 @@ export function useCachedMetadata(
       .update(request.body.query)
       .update(JSON.stringify(request.body.variables ?? null))
       .digest('hex');
-    return `graphql:operations:${operationName}:${workspaceId}:${dependencyHash}:${request.locale}:${queryHash}`;
+    return `graphql:operations:${operationName}:${workspaceId}:${config.cacheVersion}:${dependencyHash}:${request.locale}:${queryHash}`;
   };
 
   const getOperationName = (serverContext: { req?: Pick<Request, 'body'> }) =>
@@ -167,6 +169,8 @@ export function useCachedMetadata(
 
         return endResponse(earlyResponse);
       }
+
+      await config.onCacheMiss(workspaceId);
     },
     onResponse: async ({ response, serverContext }) => {
       const request = serverContext.req;

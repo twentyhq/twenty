@@ -1,11 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
 import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
+import { getSettingsFormAiValidationErrors } from '@/settings-form-ai/utils/getSettingsFormAiValidationErrors';
 import { SETTINGS_WEBHOOK_FORM_DEFINITION } from '@/settings/developers/constants/SettingsWebhookFormDefinition';
 import { type WebhookForm } from '@/settings/developers/types/WebhookForm';
 import { type WebhookFormValues } from '@/settings/developers/validation-schemas/webhookFormSchema';
@@ -47,12 +47,7 @@ export const SettingsDevelopersWebhookFormAi = ({
         examplePrompt: isNewWebhook
           ? t`What should this webhook send, and where?`
           : t`What should change on this webhook?`,
-        validationErrors: Object.entries(formState.errors).flatMap(
-          ([field, error]) =>
-            isNonEmptyString(error.message)
-              ? [{ field, message: error.message }]
-              : [],
-        ),
+        validationErrors: getSettingsFormAiValidationErrors(formState.errors),
         context: { isNewWebhook },
         onUpdate: handleUpdate,
       })}

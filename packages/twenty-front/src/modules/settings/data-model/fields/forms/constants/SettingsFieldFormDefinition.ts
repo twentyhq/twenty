@@ -6,7 +6,6 @@ import { TAG_COLORS } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { toTextOrNull } from '@/settings-form-ai/utils/toTextOrNull';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { RELATION_TYPES } from '@/settings/data-model/constants/RelationTypes';
 import { getFormulaFieldAiDescription } from '@/settings/data-model/fields/forms/formula/utils/getFormulaFieldAiDescription';
@@ -28,12 +27,7 @@ export const SETTINGS_FIELD_FORM_DEFINITION = {
   },
   icon: {
     label: msg`Icon`,
-    ai: {
-      type: 'ICON',
-      isNullable: false,
-      toAiValue: toTextOrNull,
-      fromAiValue: (icon) => toTextOrNull(icon) ?? undefined,
-    },
+    ai: { type: 'ICON', isNullable: false },
   },
   description: {
     label: msg`Description`,
@@ -41,8 +35,6 @@ export const SETTINGS_FIELD_FORM_DEFINITION = {
       type: 'TEXT',
       isNullable: true,
       isAvailable: ({ isNewField }) => !isNewField,
-      toAiValue: toTextOrNull,
-      fromAiValue: (description) => toTextOrNull(description) ?? '',
     },
   },
   options: {

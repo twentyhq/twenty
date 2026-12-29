@@ -282,8 +282,7 @@ export class UsageLimitStockService {
           const limitValue =
             await this.usageLimitDefaultValueService.findDefaultLimitValue({
               workspaceId,
-              limitValueConfigVariable:
-                stockLimitDefaultDefinition.limitValueConfigVariable,
+              usageLimitDefault: stockLimitDefaultDefinition,
             });
 
           return isDefined(limitValue)

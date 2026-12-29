@@ -6,10 +6,8 @@ import { useTheme } from 'twenty-ui/theme';
 
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { aiChatChannelFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatChannelFamilySelector';
-import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const StyledChannelIcon = styled.div`
   display: flex;
@@ -29,14 +27,8 @@ export const InboxThreadChannelIcon = ({
     aiChatChannelFamilySelector,
     thread.channelId,
   );
-  const inboxSelectedChannelView = useAtomStateValue(
-    inboxSelectedChannelViewSelector,
-  );
 
-  if (
-    !isDefined(aiChatChannel) ||
-    inboxSelectedChannelView?.channelId === aiChatChannel.id
-  ) {
+  if (!isDefined(aiChatChannel)) {
     return null;
   }
 

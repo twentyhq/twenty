@@ -198,6 +198,9 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     webhook: {
       foreignKey: 'webhookId',
     },
+    workflow: {
+      foreignKey: 'workflowId',
+    },
     targetApplication: null,
     workspace: null,
     application: null,
@@ -211,6 +214,20 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     permissionFlag: {
       foreignKey: 'permissionFlagId',
     },
+    workflow: {
+      foreignKey: 'workflowId',
+    },
+    inboxChannel: {
+      foreignKey: 'inboxChannelId',
+    },
+  },
+  roleApplication: {
+    workspace: null,
+    application: null,
+    role: {
+      foreignKey: 'roleId',
+    },
+    authorizedApplication: null,
   },
   permissionFlag: {
     workspace: null,
@@ -414,6 +431,20 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
   eventMetadata: {
     workspace: null,
     application: null,
+  },
+  trigger: {
+    workspace: null,
+    application: null,
+    logicFunction: {
+      foreignKey: 'logicFunctionId',
+    },
+    agent: {
+      foreignKey: 'agentId',
+    },
+    workflow: {
+      foreignKey: 'workflowId',
+    },
+    createdBy: null,
   },
   timelineActivityType: {
     workspace: null,

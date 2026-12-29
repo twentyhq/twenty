@@ -5,7 +5,6 @@ import { gql } from 'graphql-tag';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
@@ -65,11 +64,7 @@ const MetadataAndApolloWrapper = getJestMetadataAndApolloMocksWrapper({
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <MetadataAndApolloWrapper>
     <I18nProvider i18n={i18n}>
-      <MemoryRouter>
-        <PreComputedChipGeneratorsProvider>
-          {children}
-        </PreComputedChipGeneratorsProvider>
-      </MemoryRouter>
+      <MemoryRouter>{children}</MemoryRouter>
     </I18nProvider>
   </MetadataAndApolloWrapper>
 );

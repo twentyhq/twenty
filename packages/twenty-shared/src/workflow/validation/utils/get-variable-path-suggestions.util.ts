@@ -1,13 +1,13 @@
 import { isNonEmptyArray } from '@sniptt/guards';
 
 import { isDefined, isPlainObject } from '@/utils';
-import { getEditDistance } from '@/workflow/validation/utils/get-edit-distance.util';
+import { getClosestCandidates } from '@/workflow/validation/utils/get-closest-candidates.util';
 import { isBaseOutputSchemaV2 } from '@/workflow/workflow-schema/guards/isBaseOutputSchemaV2';
 import { collectOutputSchemaPaths } from '@/workflow/workflow-schema/utils/collect-output-schema-paths';
 import { findOutputSchemaPathFailure } from '@/workflow/workflow-schema/utils/find-output-schema-path-failure';
 import { collectOutputSchemaVariablePaths } from '@/workflow/workflow-schema/utils/resolve-variable-path-in-output-schema';
 
-const MAX_SUGGESTIONS = 3;
+const MAX_PATH_SUGGESTIONS = 3;
 
 const containsRecordOutputSchema = (value: unknown): boolean => {
   if (!isPlainObject(value)) {
@@ -24,21 +24,13 @@ const containsRecordOutputSchema = (value: unknown): boolean => {
   );
 };
 
-const rankClosestCandidates = (
-  target: string,
-  candidates: string[],
-): string[] =>
-  candidates
-    .map((candidate) => ({
-      candidate,
-      distance: getEditDistance(target, candidate),
-    }))
-    .filter(
-      ({ candidate, distance }) => distance <= Math.ceil(candidate.length / 2),
-    )
-    .sort((a, b) => a.distance - b.distance)
-    .slice(0, MAX_SUGGESTIONS)
-    .map(({ candidate }) => candidate);
+const getClosestVariablePaths = (target: string, paths: string[]): string[] =>
+  [
+    ...new Set([
+      ...paths.filter((path) => path.endsWith(`.${target}`)),
+      ...getClosestCandidates(target, paths),
+    ]),
+  ].slice(0, MAX_PATH_SUGGESTIONS);
 
 export const getVariablePathSuggestions = ({
   schema,
@@ -52,8 +44,8 @@ export const getVariablePathSuggestions = ({
   if (!isBaseOutputSchemaV2(schema) || containsRecordOutputSchema(schema)) {
     const allPaths = collectOutputSchemaVariablePaths(schema);
 
-    return rankClosestCandidates(propertyPath.join('.'), allPaths).map((path) =>
-      [referencedStepId, path].join('.'),
+    return getClosestVariablePaths(propertyPath.join('.'), allPaths).map(
+      (path) => [referencedStepId, path].join('.'),
     );
   }
 
@@ -63,7 +55,7 @@ export const getVariablePathSuggestions = ({
     return [];
   }
 
-  const localMatches = rankClosestCandidates(
+  const localMatches = getClosestCandidates(
     failure.failedSegment,
     failure.availableKeys,
   ).map((key) => [referencedStepId, ...failure.validPrefix, key].join('.'));
@@ -74,7 +66,7 @@ export const getVariablePathSuggestions = ({
 
   const allPaths = collectOutputSchemaPaths(schema);
 
-  return rankClosestCandidates(propertyPath.join('.'), allPaths).map((path) =>
+  return getClosestVariablePaths(propertyPath.join('.'), allPaths).map((path) =>
     [referencedStepId, path].join('.'),
   );
 };

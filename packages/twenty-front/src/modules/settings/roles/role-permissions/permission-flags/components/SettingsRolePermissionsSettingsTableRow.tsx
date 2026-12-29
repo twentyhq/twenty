@@ -1,14 +1,14 @@
-import { SettingsItemTypeTag } from '@/settings/components/SettingsItemTypeTag';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
+import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
-import { v4 } from 'uuid';
 
 const StyledName = styled.span`
   color: ${themeCssVariables.font.color.primary};
@@ -28,14 +28,20 @@ type SettingsRolePermissionsSettingsTableRowProps = {
   roleId: string;
   permission: SettingsRolePermissionsSettingPermission;
   isEditable: boolean;
-  isToolPermission?: boolean;
+  hasAllAccess: boolean;
+  isRequired?: boolean;
+  requestingApplicationName?: string;
 };
 
 export const SettingsRolePermissionsSettingsTableRow = ({
   roleId,
   permission,
   isEditable,
+  hasAllAccess,
+  isRequired = false,
+  requestingApplicationName,
 }: SettingsRolePermissionsSettingsTableRowProps) => {
+  const { t } = useLingui();
   const theme = useTheme();
   const settingsDraftRole = useAtomFamilyStateValue(
     settingsDraftRoleFamilyState,
@@ -47,44 +53,23 @@ export const SettingsRolePermissionsSettingsTableRow = ({
   );
 
   const isPermissionEnabled =
-    settingsDraftRole.permissionFlags?.some(
-      (permissionFlag) => permissionFlag.flag === permission.key,
+    settingsDraftRole.permissionFlagUniversalIdentifiers?.includes(
+      permission.universalIdentifier,
     ) ?? false;
 
-  const isAllSettingsOverride =
-    !permission.isToolPermission &&
-    settingsDraftRole.canUpdateAllSettings === true;
-  const isAllToolsOverride =
-    (permission.isToolPermission ?? false) &&
-    settingsDraftRole.canAccessAllTools === true;
-  const isChecked =
-    isPermissionEnabled || isAllSettingsOverride || isAllToolsOverride;
-  const isDisabled = !isEditable || isAllSettingsOverride || isAllToolsOverride;
+  const isChecked = isPermissionEnabled || hasAllAccess;
+  const isDisabled = !isEditable || hasAllAccess || isRequired;
 
-  const handleChange = (value: boolean) => {
-    const currentPermissions = settingsDraftRole.permissionFlags ?? [];
-
-    if (value === true) {
-      setSettingsDraftRole({
-        ...settingsDraftRole,
-        permissionFlags: [
-          ...currentPermissions,
-          {
-            id: v4(),
-            flag: permission.key,
-            roleId,
-          },
-        ],
-      });
-    } else {
-      setSettingsDraftRole({
-        ...settingsDraftRole,
-        permissionFlags: currentPermissions.filter(
-          (p) => p.flag !== permission.key,
-        ),
-      });
-    }
-  };
+  const handleChange = (isGranted: boolean) =>
+    setSettingsDraftRole((currentSettingsDraftRole) =>
+      getRoleWithPermissionFlags({
+        role: currentSettingsDraftRole,
+        changeableUniversalIdentifiers: [permission.universalIdentifier],
+        grantedUniversalIdentifiers: isGranted
+          ? [permission.universalIdentifier]
+          : [],
+      }),
+    );
 
   const handleRowClick = () => {
     if (isDisabled) {
@@ -95,8 +80,8 @@ export const SettingsRolePermissionsSettingsTableRow = ({
 
   return (
     <TableRow
-      key={permission.key}
-      gridAutoColumns="3fr 2fr 4fr 24px"
+      key={permission.universalIdentifier}
+      gridAutoColumns="3fr 4fr 24px"
       onClick={handleRowClick}
       cursor={isDisabled ? 'default' : 'pointer'}
     >
@@ -108,13 +93,14 @@ export const SettingsRolePermissionsSettingsTableRow = ({
             stroke={theme.icon.stroke.sm}
           />
         </StyledIconContainer>
-        <StyledName>{permission.name}</StyledName>
-      </TableCell>
-      <TableCell>
-        <SettingsItemTypeTag item={permission} />
+        <StyledName>{permission.label}</StyledName>
       </TableCell>
       <TableCell gap={themeCssVariables.spacing[2]}>
-        <StyledDescription>{permission.description}</StyledDescription>
+        <StyledDescription>
+          {isRequired
+            ? t`Requested by ${requestingApplicationName}`
+            : permission.description}
+        </StyledDescription>
       </TableCell>
       <TableCell
         align="right"
@@ -122,7 +108,7 @@ export const SettingsRolePermissionsSettingsTableRow = ({
         onClick={(e) => e.stopPropagation()}
       >
         <Checkbox
-          aria-label={permission.name}
+          aria-label={permission.label}
           checked={isChecked}
           disabled={isDisabled}
           onCheckedChange={(isChecked) => handleChange(isChecked)}

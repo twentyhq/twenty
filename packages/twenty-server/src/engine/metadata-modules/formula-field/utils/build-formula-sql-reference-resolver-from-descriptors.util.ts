@@ -5,6 +5,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FormulaSqlColumn } from 'src/engine/metadata-modules/formula-field/types/formula-sql-column.type';
+import { type FormulaSqlLookup } from 'src/engine/metadata-modules/formula-field/types/formula-sql-lookup.type';
 import { buildFormulaSqlColumnValue } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-column-value.util';
 import { buildFormulaSqlColumnsByPath } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-columns-by-path.util';
 import { getFormulaSqlAggregateAlias } from 'src/engine/metadata-modules/formula-field/utils/get-formula-sql-aggregate-alias.util';
@@ -20,11 +21,11 @@ type FormulaSqlFieldRead = {
 
 export const buildFormulaSqlReferenceResolverFromDescriptors = ({
   fields,
-  getLookupAlias = () => LOOKUP_ALIAS,
+  registerLookup = () => LOOKUP_ALIAS,
   onFieldRead,
 }: {
   fields: ExpressionFieldDescriptor[];
-  getLookupAlias?: (relationFieldName: string) => string;
+  registerLookup?: (lookup: FormulaSqlLookup) => string | undefined;
   onFieldRead?: (fieldRead: FormulaSqlFieldRead) => void;
 }): FormulaSqlReferenceResolver => {
   const recordColumnsByPath = buildFormulaSqlColumnsByPath(fields);
@@ -32,6 +33,28 @@ export const buildFormulaSqlReferenceResolverFromDescriptors = ({
     string,
     Map<string, FormulaSqlColumn>
   >();
+  const registerToOneLookup = ({
+    relationFieldName,
+    targetFieldUniversalIdentifier,
+  }: Omit<FormulaSqlLookup, 'recordIdExpression'>) => {
+    const relationRecordColumn = recordColumnsByPath.get(relationFieldName);
+    const recordIdExpression = isDefined(relationRecordColumn)
+      ? buildFormulaSqlColumnValue({
+          alias: COMPUTED_COLUMN_RECORD_ALIAS,
+          formulaSqlColumn: relationRecordColumn,
+        })?.sql
+      : undefined;
+
+    if (!isDefined(recordIdExpression)) {
+      return undefined;
+    }
+
+    return registerLookup({
+      relationFieldName,
+      recordIdExpression,
+      targetFieldUniversalIdentifier,
+    });
+  };
 
   return (path) => {
     const recordColumn = recordColumnsByPath.get(path);
@@ -75,7 +98,15 @@ export const buildFormulaSqlReferenceResolverFromDescriptors = ({
     const lookupAlias =
       relationField.relationType === RelationType.ONE_TO_MANY
         ? getFormulaSqlAggregateAlias(relationFieldName)
-        : getLookupAlias(relationFieldName);
+        : registerToOneLookup({
+            relationFieldName,
+            targetFieldUniversalIdentifier:
+              lookupColumn.fieldUniversalIdentifier,
+          });
+
+    if (!isDefined(lookupAlias)) {
+      return undefined;
+    }
 
     onFieldRead?.({
       alias: COMPUTED_COLUMN_RECORD_ALIAS,

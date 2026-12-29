@@ -4,4 +4,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 export type DashboardWidgetFilterValue = PageFilterValueInput &
-  Pick<PageLayoutFilterBinding, 'fieldMetadataId'>;
+  Pick<
+    PageLayoutFilterBinding,
+    'fieldMetadataId' | 'relationTargetFieldMetadataId' | 'subFieldName'
+  >;

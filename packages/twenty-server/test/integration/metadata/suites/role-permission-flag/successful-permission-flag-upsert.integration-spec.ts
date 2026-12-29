@@ -2,7 +2,10 @@ import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-per
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  PermissionFlagType,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 
 describe('Permission flag upsert should succeed', () => {
   let createdRoleId: string;
@@ -40,12 +43,12 @@ describe('Permission flag upsert should succeed', () => {
     }
   });
 
-  it('should upsert with empty permissionFlagKeys', async () => {
+  it('should upsert with no permission flags', async () => {
     const { data } = await upsertPermissionFlags({
       expectToFail: false,
       input: {
         roleId: createdRoleId,
-        permissionFlagKeys: [],
+        permissionFlagUniversalIdentifiers: [],
       },
     });
 
@@ -57,14 +60,14 @@ describe('Permission flag upsert should succeed', () => {
       expectToFail: false,
       input: {
         roleId: createdRoleId,
-        permissionFlagKeys: [PermissionFlagType.DATA_MODEL],
+        permissionFlagUniversalIdentifiers: [SystemPermissionFlag.DATA_MODEL],
       },
     });
 
     expect(data?.upsertPermissionFlags).toHaveLength(1);
     expect(data?.upsertPermissionFlags?.[0]).toMatchObject({
       roleId: createdRoleId,
-      flag: PermissionFlagType.DATA_MODEL,
+      permissionFlagUniversalIdentifier: SystemPermissionFlag.DATA_MODEL,
     });
     expect(data?.upsertPermissionFlags?.[0].id).toBeDefined();
   });
@@ -74,19 +77,28 @@ describe('Permission flag upsert should succeed', () => {
       expectToFail: false,
       input: {
         roleId: createdRoleId,
-        permissionFlagKeys: [
-          PermissionFlagType.DATA_MODEL,
-          PermissionFlagType.ROLES,
-          PermissionFlagType.VIEWS,
+        permissionFlagUniversalIdentifiers: [
+          SystemPermissionFlag.DATA_MODEL,
+          SystemPermissionFlag.ROLES,
+          SystemPermissionFlag.VIEWS,
         ],
       },
     });
 
-    expect(data?.upsertPermissionFlags).toHaveLength(3);
-    const flags = data?.upsertPermissionFlags?.map((pf) => pf.flag) ?? [];
-    expect(flags).toContain(PermissionFlagType.DATA_MODEL);
-    expect(flags).toContain(PermissionFlagType.ROLES);
-    expect(flags).toContain(PermissionFlagType.VIEWS);
+    expect(
+      data?.upsertPermissionFlags
+        ?.map(
+          ({ permissionFlagUniversalIdentifier }) =>
+            permissionFlagUniversalIdentifier,
+        )
+        .sort(),
+    ).toEqual(
+      [
+        SystemPermissionFlag.DATA_MODEL,
+        SystemPermissionFlag.ROLES,
+        SystemPermissionFlag.VIEWS,
+      ].sort(),
+    );
   });
 
   it('should upsert to remove some flags (replace with subset)', async () => {
@@ -94,14 +106,30 @@ describe('Permission flag upsert should succeed', () => {
       expectToFail: false,
       input: {
         roleId: createdRoleId,
-        permissionFlagKeys: [PermissionFlagType.DATA_MODEL],
+        permissionFlagUniversalIdentifiers: [SystemPermissionFlag.DATA_MODEL],
       },
     });
 
     expect(data?.upsertPermissionFlags).toHaveLength(1);
-    expect(data?.upsertPermissionFlags?.[0].flag).toBe(
-      PermissionFlagType.DATA_MODEL,
-    );
+    expect(
+      data?.upsertPermissionFlags?.[0].permissionFlagUniversalIdentifier,
+    ).toBe(SystemPermissionFlag.DATA_MODEL);
+  });
+
+  it('should still accept the deprecated permission flag keys', async () => {
+    const { data } = await upsertPermissionFlags({
+      expectToFail: false,
+      input: {
+        roleId: createdRoleId,
+        permissionFlagKeys: [PermissionFlagType.ROLES],
+      },
+    });
+
+    expect(data?.upsertPermissionFlags).toHaveLength(1);
+    expect(data?.upsertPermissionFlags?.[0]).toMatchObject({
+      permissionFlagUniversalIdentifier: SystemPermissionFlag.ROLES,
+      flag: PermissionFlagType.ROLES,
+    });
   });
 
   it('should upsert back to empty', async () => {
@@ -109,7 +137,7 @@ describe('Permission flag upsert should succeed', () => {
       expectToFail: false,
       input: {
         roleId: createdRoleId,
-        permissionFlagKeys: [],
+        permissionFlagUniversalIdentifiers: [],
       },
     });
 

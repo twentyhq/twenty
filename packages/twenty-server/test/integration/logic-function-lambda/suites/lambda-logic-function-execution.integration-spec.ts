@@ -48,6 +48,7 @@ import {
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type LogicFunctionFromSourceService } from 'src/engine/metadata-modules/logic-function/services/logic-function-from-source.service';
 import { type CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import {
   SEED_APPLE_WORKSPACE_ID,
   SEED_YCOMBINATOR_WORKSPACE_ID,
@@ -167,6 +168,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       ),
       code,
       payload,
+      authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
     });
 
   beforeAll(async () => {
@@ -582,6 +584,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
           logicFunctionId,
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           payload: { a: 'prebuilt', b: 1 },
+          authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
         });
 
       expect(await runPrebuilt()).toMatchObject({
@@ -679,6 +682,32 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         'flatLogicFunctionMaps',
       ]);
     };
+
+    it(
+      'clears the installed bundle checksum when it redeploys a function that went back to LIVE',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await runLogicFunction(logicFunctionId);
+        await flociLambdaDriver.lambdaClient.tagResource({
+          Resource: (await getLambda(logicFunctionId)).Configuration
+            ?.FunctionArn,
+          Tags: { [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: 'previous-bundle' },
+        });
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
+
+        await runLogicFunction(logicFunctionId);
+
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG
+          ],
+        ).toBe('');
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
 
     it(
       'redeploys the executor of a LIVE function on an older version',

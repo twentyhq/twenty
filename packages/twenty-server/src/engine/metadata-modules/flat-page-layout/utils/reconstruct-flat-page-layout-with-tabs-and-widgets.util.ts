@@ -1,3 +1,4 @@
+import groupBy from 'lodash.groupby';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatPageLayoutTabMaps } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab-maps.type';
@@ -22,6 +23,40 @@ const getResolvedPageLayoutTabId = (widget: FlatPageLayoutWidget): string =>
     property: 'pageLayoutTabId',
   });
 
+export const reconstructFlatPageLayoutsWithTabsAndWidgets = ({
+  layouts,
+  flatPageLayoutTabMaps,
+  flatPageLayoutWidgetMaps,
+}: {
+  layouts: FlatPageLayout[];
+  flatPageLayoutTabMaps: FlatPageLayoutTabMaps;
+  flatPageLayoutWidgetMaps: FlatPageLayoutWidgetMaps;
+}): FlatPageLayoutWithTabsAndWidgets[] => {
+  const tabsByLayoutId = groupBy(
+    Object.values(flatPageLayoutTabMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter((tab) => !isDefined(tab.deletedAt))
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
+    (tab) => tab.pageLayoutId,
+  );
+  const widgetsByTabId = groupBy(
+    Object.values(flatPageLayoutWidgetMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter((widget) => !isDefined(widget.deletedAt)),
+    getResolvedPageLayoutTabId,
+  );
+
+  return layouts.map((layout) => {
+    const tabs = (tabsByLayoutId[layout.id] ?? []).map((tab) => {
+      const widgets = widgetsByTabId[tab.id] ?? [];
+
+      return { ...tab, widgets, widgetIds: widgets.map(({ id }) => id) };
+    });
+
+    return { ...layout, tabs, tabIds: tabs.map(({ id }) => id) };
+  });
+};
+
 export const reconstructFlatPageLayoutWithTabsAndWidgets = ({
   layout,
   flatPageLayoutTabMaps,
@@ -30,35 +65,9 @@ export const reconstructFlatPageLayoutWithTabsAndWidgets = ({
   layout: FlatPageLayout;
   flatPageLayoutTabMaps: FlatPageLayoutTabMaps;
   flatPageLayoutWidgetMaps: FlatPageLayoutWidgetMaps;
-}): FlatPageLayoutWithTabsAndWidgets => {
-  const tabs = Object.values(flatPageLayoutTabMaps.byUniversalIdentifier)
-    .filter(isDefined)
-    .filter(
-      (tab) => tab.pageLayoutId === layout.id && !isDefined(tab.deletedAt),
-    )
-    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
-
-  const tabsWithWidgets: FlatPageLayoutTabWithWidgets[] = tabs.map((tab) => {
-    const widgets = Object.values(
-      flatPageLayoutWidgetMaps.byUniversalIdentifier,
-    )
-      .filter(isDefined)
-      .filter(
-        (widget) =>
-          getResolvedPageLayoutTabId(widget) === tab.id &&
-          !isDefined(widget.deletedAt),
-      );
-
-    return {
-      ...tab,
-      widgets,
-      widgetIds: widgets.map((widget) => widget.id),
-    };
-  });
-
-  return {
-    ...layout,
-    tabs: tabsWithWidgets,
-    tabIds: tabsWithWidgets.map((tab) => tab.id),
-  };
-};
+}): FlatPageLayoutWithTabsAndWidgets =>
+  reconstructFlatPageLayoutsWithTabsAndWidgets({
+    layouts: [layout],
+    flatPageLayoutTabMaps,
+    flatPageLayoutWidgetMaps,
+  })[0];

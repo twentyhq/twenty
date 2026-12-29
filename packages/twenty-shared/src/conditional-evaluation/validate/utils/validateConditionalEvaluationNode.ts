@@ -5,6 +5,7 @@ import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/
 import { type ConditionalEvaluationValidationResult } from '@/conditional-evaluation/validate/types/ConditionalEvaluationValidationResult';
 import { conditionalEvaluationNodeSchema } from '@/conditional-evaluation/validate/utils/conditionalEvaluationNodeSchema';
 import { listConditionalEvaluationNodes } from '@/conditional-evaluation/validate/utils/listConditionalEvaluationNodes';
+import { isExpressionReservedName } from '@/utils/expression/isExpressionReservedName';
 import { isDefined } from '@/utils/validation/isDefined';
 
 const INVALID_NODE_AT_ROOT = {
@@ -26,10 +27,19 @@ const getUnknownName = ({
 
   switch (node.type) {
     case 'VARIABLE': {
-      const [variableName] = node.path.split('.');
+      const [variableName, ...memberNames] = node.path.split('.');
 
       if (!isDefined(variableName)) {
         return undefined;
+      }
+
+      // The expression language reads such a name as its operator, so the rule could never be met
+      if (
+        memberNames.some((name) =>
+          isExpressionReservedName({ name, isMember: true }),
+        )
+      ) {
+        return node.path;
       }
 
       return Object.prototype.hasOwnProperty.call(
