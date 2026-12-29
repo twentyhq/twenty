@@ -263,7 +263,7 @@ export const convertObjectMetadataToSchemaProperties = ({
           },
         };
         break;
-      case FieldMetadataType.AVATAR:
+      case FieldMetadataType.ICON:
         itemProperty = {
           type: 'object',
           properties: {

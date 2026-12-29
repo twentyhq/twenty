@@ -5,7 +5,7 @@ import { type CurrencyCode } from 'twenty-shared/constants';
 import {
   ConnectedAccountProvider,
   type AllowedAddressSubField,
-  type AvatarMetadata,
+  type IconFieldValue,
   type FieldMetadataCategoriesSettings,
   type FieldMetadataMultiItemSettings,
   type FileCategory,
@@ -284,7 +284,7 @@ export type FormFieldCurrencyValue = {
   amountMicros: number | string | null;
 };
 export type FieldFullNameValue = { firstName: string; lastName: string };
-export type FieldAvatarValue = AvatarMetadata;
+export type FieldAvatarValue = IconFieldValue;
 export type FieldAddressValue = {
   addressStreet1: string | null;
   addressStreet2: string | null;

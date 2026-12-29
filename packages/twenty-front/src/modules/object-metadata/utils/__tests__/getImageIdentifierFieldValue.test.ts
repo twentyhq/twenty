@@ -82,7 +82,7 @@ describe('getImageIdentifierFieldValue', () => {
     });
   });
 
-  describe('AVATAR', () => {
+  describe('ICON', () => {
     const buildAvatarValue = (files: { fileId: string; url?: string }[]) => ({
       iconName: null,
       iconColor: null,
@@ -99,7 +99,7 @@ describe('getImageIdentifierFieldValue', () => {
               { fileId: 'file-id', url: 'https://example.com/a.png' },
             ]),
           ),
-          buildFieldMetadataItem(FieldMetadataType.AVATAR),
+          buildFieldMetadataItem(FieldMetadataType.ICON),
         ),
       ).toBe('https://example.com/a.png');
     });
@@ -108,13 +108,13 @@ describe('getImageIdentifierFieldValue', () => {
       expect(
         getImageIdentifierFieldValue(
           buildRecord({ ...buildAvatarValue([]), iconName: 'IconRocket' }),
-          buildFieldMetadataItem(FieldMetadataType.AVATAR),
+          buildFieldMetadataItem(FieldMetadataType.ICON),
         ),
       ).toBe(null);
     });
   });
 
-  it('returns null for unsupported field types (image identifiers are constrained to FILES/LINKS/AVATAR)', () => {
+  it('returns null for unsupported field types (image identifiers are constrained to FILES/LINKS/ICON)', () => {
     expect(
       getImageIdentifierFieldValue(
         buildRecord('https://example.com/avatar.png'),

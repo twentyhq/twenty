@@ -38,7 +38,7 @@ export const getAvatarFieldDecorator =
               fieldMetadataId: 'avatar-field-metadata-id',
               label: 'Avatar',
               iconName: 'IconUserCircle',
-              type: FieldMetadataType.AVATAR,
+              type: FieldMetadataType.ICON,
               metadata: {
                 fieldName: 'avatar',
                 objectMetadataNameSingular: 'company',

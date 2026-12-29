@@ -4,6 +4,7 @@ import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { MetadataFlatEntityMapsCacheProvider } from 'src/engine/workspace-cache/interfaces/metadata-flat-entity-maps-cache-provider.service';
 
+import { LEGACY_AVATAR_FIELD_METADATA_TYPE } from 'src/engine/metadata-modules/field-metadata/constants/legacy-avatar-field-metadata-type.constant';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatFieldMetadataMaps } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-maps.type';
 import { type CompactFlatFieldMetadataMaps } from 'src/engine/metadata-modules/flat-field-metadata/types/compact-flat-field-metadata-maps.type';
@@ -130,6 +131,12 @@ export class WorkspaceFlatFieldMetadataMapCacheService extends MetadataFlatEntit
     const flatFieldMetadataMaps = createEmptyFlatEntityMaps();
 
     for (const fieldMetadataEntity of fieldMetadatas) {
+      // TODO(@bosiraphael): remove once 2.77 leaves the cross-upgrade window. Fields the
+      // 2.77 icon command has not converted yet have a type this version no longer knows
+      if (fieldMetadataEntity.type === LEGACY_AVATAR_FIELD_METADATA_TYPE) {
+        continue;
+      }
+
       const flatFieldMetadata = fromFieldMetadataEntityToFlatFieldMetadata({
         entity: {
           ...fieldMetadataEntity,

@@ -127,19 +127,19 @@ describe('isFieldValueEmpty', () => {
 
     expect(
       isFieldValueEmpty({
-        fieldDefinition: { type: FieldMetadataType.AVATAR },
+        fieldDefinition: { type: FieldMetadataType.ICON },
         fieldValue: emptyAvatar,
       }),
     ).toBe(true);
     expect(
       isFieldValueEmpty({
-        fieldDefinition: { type: FieldMetadataType.AVATAR },
+        fieldDefinition: { type: FieldMetadataType.ICON },
         fieldValue: { ...emptyAvatar, emoji: '🚀' },
       }),
     ).toBe(false);
     expect(
       isFieldValueEmpty({
-        fieldDefinition: { type: FieldMetadataType.AVATAR },
+        fieldDefinition: { type: FieldMetadataType.ICON },
         fieldValue: {
           ...emptyAvatar,
           files: [{ fileId: 'file-id', label: 'picture.png' }],

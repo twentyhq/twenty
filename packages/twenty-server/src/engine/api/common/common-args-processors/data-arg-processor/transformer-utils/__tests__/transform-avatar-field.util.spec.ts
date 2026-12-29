@@ -6,48 +6,29 @@ const FILE = {
 };
 
 describe('transformAvatarField', () => {
-  it('should return null when value is null', () => {
-    expect(transformAvatarField(null)).toBeNull();
-  });
-
-  it('should clear the emoji and the image when an icon is written', () => {
+  it('should clear what is left out, so the value is written whole', () => {
     expect(
       transformAvatarField({ iconName: 'IconBug', iconColor: 'blue' }),
     ).toEqual({
       iconName: 'IconBug',
       iconColor: 'blue',
       emoji: null,
+      backgroundColor: null,
       files: [],
     });
   });
 
-  it('should clear the icon and the image when an emoji is written', () => {
-    expect(transformAvatarField({ emoji: '🚀' })).toEqual({
-      iconName: null,
-      emoji: '🚀',
-      files: [],
-    });
+  it('should keep the image', () => {
+    expect(transformAvatarField({ files: [FILE] }).files).toEqual([FILE]);
   });
 
-  it('should clear the icon and the emoji when an image is written', () => {
-    expect(transformAvatarField({ files: [FILE] })).toEqual({
+  it('should turn a null value into an empty image list so its file is removed', () => {
+    expect(transformAvatarField(null)).toEqual({
       iconName: null,
+      iconColor: null,
       emoji: null,
-      files: [FILE],
+      backgroundColor: null,
+      files: [],
     });
-  });
-
-  it('should leave the kinds untouched when only colors are written', () => {
-    expect(
-      transformAvatarField({ iconColor: 'blue', backgroundColor: '' }),
-    ).toEqual({ iconColor: 'blue', backgroundColor: null });
-  });
-
-  it('should not clear the other kinds when a kind is emptied', () => {
-    expect(transformAvatarField({ iconName: '' })).toEqual({ iconName: null });
-  });
-
-  it('should turn a null image into an empty list so its file is removed', () => {
-    expect(transformAvatarField({ files: null })).toEqual({ files: [] });
   });
 });

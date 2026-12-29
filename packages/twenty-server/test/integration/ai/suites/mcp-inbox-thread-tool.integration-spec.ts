@@ -4,14 +4,14 @@ import { findOneOperationFactory } from 'test/integration/graphql/utils/find-one
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { listMcpTools } from 'test/integration/graphql/suites/user-session/utils/list-mcp-tools.util';
 import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
-import { type AvatarMetadata } from 'twenty-shared/types';
+import { type IconFieldValue } from 'twenty-shared/types';
 
 import { SHARED_VALUE_JSON_SCHEMAS } from 'src/engine/core-modules/record-crud/json-schemas/shared-value-definitions.json-schema';
 
 type InboxThreadToolResult = {
   id: string;
   title: string | null;
-  avatar: AvatarMetadata | null;
+  avatar: IconFieldValue | null;
 };
 
 type ListedMcpTool = {
@@ -59,7 +59,7 @@ describe('MCP inbox thread tool (integration)', () => {
     expect(
       listedTools.find(({ name }) => name === 'update_inbox_thread')
         ?.inputSchema.properties.avatar,
-    ).toMatchObject(SHARED_VALUE_JSON_SCHEMAS.AvatarValue);
+    ).toMatchObject(SHARED_VALUE_JSON_SCHEMAS.IconValue);
   });
 
   it('should rename a thread and switch its avatar from an icon to an emoji', async () => {
@@ -88,7 +88,10 @@ describe('MCP inbox thread tool (integration)', () => {
 
     const withEmoji = await executeToolThroughMcp<InboxThreadToolResult>({
       toolName: 'update_inbox_thread',
-      toolArguments: { id: threadId, avatar: { emoji: '🚀' } },
+      toolArguments: {
+        id: threadId,
+        avatar: { emoji: '🚀', iconColor: 'blue', backgroundColor: 'green' },
+      },
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
 

@@ -1,6 +1,6 @@
-import { type AvatarMetadata } from 'twenty-shared/types';
+import { type IconFieldValue } from 'twenty-shared/types';
 
 export type GeneratedInboxThreadTitleAndAvatar = {
   title: string;
-  avatar: AvatarMetadata | null;
+  avatar: IconFieldValue | null;
 };

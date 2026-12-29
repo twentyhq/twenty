@@ -1,10 +1,8 @@
 import { msg } from '@lingui/core/macro';
 import { isNull } from '@sniptt/guards';
-import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type AvatarFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/avatar-field-input.type';
 import { getWrittenAvatarKindSubFieldNames } from 'src/engine/api/common/common-args-processors/data-arg-processor/utils/get-written-avatar-kind-sub-field-names.util';
-import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message-or-throw.util';
 import { validateAvatarColorSubFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util';
 import { validateAvatarEmojiSubFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util';
 import { validateAvatarIconNameSubFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util';
@@ -16,6 +14,9 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { AVATAR_FIELD_MAX_NUMBER_OF_FILES } from 'src/engine/core-modules/file/files-field/constants/avatar-field-max-number-of-files.constant';
 
+const EXPECTED_SHAPE_MESSAGE =
+  'Expected an object with properties: iconName, iconColor, emoji, backgroundColor, files.';
+
 export const validateAvatarFieldOrThrow = ({
   value,
   fieldName,
@@ -23,13 +24,10 @@ export const validateAvatarFieldOrThrow = ({
   value: unknown;
   fieldName: string;
 }): AvatarFieldInput | null => {
-  const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
-    FieldMetadataType.AVATAR,
-  );
   const preValidatedValue = validateRawJsonFieldOrThrow(
     value,
     fieldName,
-    expectedShapeMessage,
+    EXPECTED_SHAPE_MESSAGE,
   );
 
   if (isNull(preValidatedValue)) {
@@ -68,7 +66,7 @@ export const validateAvatarFieldOrThrow = ({
         break;
       default:
         throw new CommonQueryRunnerException(
-          `Invalid subfield ${subField} for avatar field "${fieldName}". ${expectedShapeMessage}`,
+          `Invalid subfield ${subField} for avatar field "${fieldName}". ${EXPECTED_SHAPE_MESSAGE}`,
           CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
           { userFriendlyMessage: msg`Invalid value for avatar.` },
         );

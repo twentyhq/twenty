@@ -117,7 +117,7 @@ export const sanitizeRecordInput = ({
 
         if (
           isDefined(fieldMetadataItem) &&
-          fieldMetadataItem.type === FieldMetadataType.AVATAR &&
+          fieldMetadataItem.type === FieldMetadataType.ICON &&
           isFieldAvatarValue(fieldValue)
         ) {
           return [

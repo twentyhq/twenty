@@ -1,5 +1,5 @@
 import { type InboxThreadConversationType } from 'twenty-shared/ai';
-import { type AvatarMetadata } from 'twenty-shared/types';
+import { type IconFieldValue } from 'twenty-shared/types';
 
 import { type AttachmentWorkspaceEntity } from 'src/modules/attachment/standard-objects/attachment.workspace-entity';
 import { type EntityRelation } from 'src/engine/workspace-manager/workspace-migration/types/entity-relation.interface';
@@ -27,7 +27,7 @@ export class InboxThreadWorkspaceEntity extends BaseWorkspaceEntity {
   channelArchivedAt: string | null;
   channelSnoozedUntil: string | null;
   title: string | null;
-  avatar: AvatarMetadata | null;
+  avatar: IconFieldValue | null;
   conversationType: InboxThreadConversationType;
   directMessageFirstWorkspaceMemberId: string | null;
   directMessageSecondWorkspaceMemberId: string | null;

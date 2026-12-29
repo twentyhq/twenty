@@ -1,5 +1,5 @@
 import {
-  type AvatarMetadata,
+  type IconFieldValue,
   FieldMetadataType,
   FileFolder,
 } from 'twenty-shared/types';
@@ -136,13 +136,13 @@ describe('getRecordImageIdentifier', () => {
     expect(result).toBe(null);
   });
 
-  it('resolves an AVATAR image identifier to a signed url only when it holds an image', async () => {
+  it('resolves an ICON image identifier to a signed url only when it holds an image', async () => {
     const markField = getFlatFieldMetadataMock({
       universalIdentifier: 'mark-ui',
       objectMetadataId: 'project-id',
       id: 'mark-id',
       name: 'mark',
-      type: FieldMetadataType.AVATAR,
+      type: FieldMetadataType.ICON,
     });
     const project = getFlatObjectMetadataMock({
       universalIdentifier: 'project-ui',
@@ -150,7 +150,7 @@ describe('getRecordImageIdentifier', () => {
       nameSingular: 'project',
       imageIdentifierFieldMetadataId: 'mark-id',
     });
-    const resolveImageIdentifier = (mark: Partial<AvatarMetadata>) =>
+    const resolveImageIdentifier = (mark: Partial<IconFieldValue>) =>
       getRecordImageIdentifier({
         record: { mark },
         flatObjectMetadata: project,

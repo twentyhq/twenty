@@ -84,7 +84,7 @@ type AssertFieldMetadataFunction = <
                                                   ? FieldArrayMetadata
                                                   : E extends 'PHONES'
                                                     ? FieldPhonesMetadata
-                                                    : E extends 'AVATAR'
+                                                    : E extends 'ICON'
                                                       ? FieldAvatarMetadata
                                                       : never),
 >(

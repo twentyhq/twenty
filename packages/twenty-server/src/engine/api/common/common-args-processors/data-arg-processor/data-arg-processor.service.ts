@@ -355,7 +355,7 @@ export class DataArgProcessorService {
 
         return transformFullNameField(validatedValue);
       }
-      case FieldMetadataType.AVATAR: {
+      case FieldMetadataType.ICON: {
         const validatedValue = validateAvatarFieldOrThrow({
           value,
           fieldName: key,

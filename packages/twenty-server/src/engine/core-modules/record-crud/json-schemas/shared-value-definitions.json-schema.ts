@@ -42,10 +42,10 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
     type: 'object',
     properties: { firstName: STRING, lastName: STRING },
   },
-  AvatarValue: {
+  IconValue: {
     type: 'object',
     description:
-      'Holds one of an icon, an emoji or an image: set only one of iconName, emoji or files, which clears the other two. Colors are kept.',
+      'Holds one of an icon, an emoji or an image: set only one of iconName, emoji or files. The value is written whole, so pass the colors to keep with it: a property left out is cleared.',
     properties: {
       iconName: {
         description:
@@ -61,7 +61,7 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
       files: {
         ...FILES_VALUE_JSON_SCHEMA,
         description:
-          'One image, as [{ fileId, label }] with the fileId of an uploaded file (complete_file_upload). An empty array removes the image.',
+          'One image, as [{ fileId, label }] with the fileId of an uploaded file (complete_file_upload).',
         maxItems: 1,
       },
     },

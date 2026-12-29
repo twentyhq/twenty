@@ -31,13 +31,6 @@ export type FieldMetadataDefaultValueFullName = {
   lastName: string | null;
 };
 
-export type FieldMetadataDefaultValueAvatar = {
-  iconName: string | null;
-  iconColor: string | null;
-  emoji: string | null;
-  backgroundColor: string | null;
-};
-
 export type FieldMetadataDefaultValueAddress = {
   addressStreet1: string | null;
   addressStreet2: string | null;
@@ -101,7 +94,6 @@ export type FieldMetadataDefaultValueMapping = {
   [FieldMetadataType.RICH_TEXT]: FieldMetadataDefaultValueRichText | null;
   [FieldMetadataType.ACTOR]: FieldMetadataDefaultActor | null;
   [FieldMetadataType.ARRAY]: string[] | null;
-  [FieldMetadataType.AVATAR]: FieldMetadataDefaultValueAvatar | null;
 };
 
 export type FieldMetadataFunctionDefaultValue =
@@ -125,6 +117,7 @@ export const FIELD_METADATA_TYPES_WITHOUT_DEFAULT_VALUE = [
   FieldMetadataType.RELATION,
   FieldMetadataType.MORPH_RELATION,
   FieldMetadataType.FILES,
+  FieldMetadataType.ICON,
   FieldMetadataType.TS_VECTOR,
 ] as const satisfies FieldMetadataType[];
 

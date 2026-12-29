@@ -4,7 +4,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 const avatarFieldMetadataItem = {
   name: 'mark',
-  type: FieldMetadataType.AVATAR,
+  type: FieldMetadataType.ICON,
 };
 
 const buildRecord = (mark: Partial<FieldAvatarValue>) => ({

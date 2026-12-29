@@ -52,7 +52,7 @@ export const useRecordIdentifierTitle = ({
     getImageIdentifierFieldMetadataItem(objectMetadataItem);
 
   const avatarImageIdentifierFieldMetadataItem =
-    imageIdentifierFieldMetadataItem?.type === FieldMetadataType.AVATAR
+    imageIdentifierFieldMetadataItem?.type === FieldMetadataType.ICON
       ? imageIdentifierFieldMetadataItem
       : undefined;
 

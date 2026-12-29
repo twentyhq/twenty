@@ -35,7 +35,7 @@ const avatarInputSchema = z
     files: filesFieldSchema.nullable().optional(),
   })
   .meta(
-    SHARED_VALUE_JSON_SCHEMAS.AvatarValue,
+    SHARED_VALUE_JSON_SCHEMAS.IconValue,
   ) satisfies z.ZodType<AvatarFieldInput>;
 
 const updateInboxThreadInputSchema = z.strictObject({

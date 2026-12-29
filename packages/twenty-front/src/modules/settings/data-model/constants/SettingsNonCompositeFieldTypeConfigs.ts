@@ -2,6 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { type MessageDescriptor } from '@lingui/core';
 import {
   type FieldArrayValue,
+  type FieldAvatarValue,
   type FieldBooleanValue,
   type FieldDateTimeValue,
   type FieldDateValue,
@@ -19,6 +20,7 @@ import { type SettingsFieldTypeCategoryType } from '@/settings/data-model/types/
 import { type SettingsNonCompositeFieldType } from '@/settings/data-model/types/SettingsNonCompositeFieldType';
 import { FILE_CATEGORIES, type FieldRatingValue } from 'twenty-shared/types';
 import {
+  IconMoodSmile,
   IllustrationIconArray,
   IllustrationIconCalendarEvent,
   IllustrationIconCalendarTime,
@@ -148,6 +150,34 @@ export const SETTINGS_NON_COMPOSITE_FIELD_TYPE_CONFIGS: SettingsNonCompositeFiel
       category: 'Advanced',
       exampleValues: doNotTranslate([['value1', 'value2'], ['value3'], []]),
     } as const satisfies SettingsFieldTypeConfig<FieldArrayValue>,
+    [FieldMetadataType.ICON]: {
+      label: msg({ message: `Icon`, context: 'Field type' }),
+      Icon: IconMoodSmile,
+      category: 'Basic',
+      exampleValues: doNotTranslate([
+        {
+          iconName: 'IconRocket',
+          iconColor: 'blue',
+          emoji: null,
+          backgroundColor: 'blue',
+          files: null,
+        },
+        {
+          iconName: null,
+          iconColor: null,
+          emoji: '🌱',
+          backgroundColor: 'green',
+          files: null,
+        },
+        {
+          iconName: 'IconHeart',
+          iconColor: 'red',
+          emoji: null,
+          backgroundColor: null,
+          files: null,
+        },
+      ]),
+    } as const satisfies SettingsFieldTypeConfig<FieldAvatarValue>,
     [FieldMetadataType.FILES]: {
       label: msg({ message: `Files`, context: 'Field type' }),
       Icon: IllustrationIconFile,

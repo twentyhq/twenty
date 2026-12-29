@@ -4,7 +4,7 @@ import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/serv
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { Injectable, Logger } from '@nestjs/common';
-import { type ActorMetadata, type AvatarMetadata } from 'twenty-shared/types';
+import { type ActorMetadata, type IconFieldValue } from 'twenty-shared/types';
 
 import {
   InboxThreadConversationType,
@@ -498,7 +498,7 @@ export class InboxService {
     workspaceId,
   }: {
     threadId: string;
-    avatar: AvatarMetadata;
+    avatar: IconFieldValue;
     workspaceId: string;
   }): Promise<void> {
     try {
@@ -506,7 +506,7 @@ export class InboxService {
         workspaceId,
         {
           id: threadId,
-          avatar: { iconName: IsNull(), emoji: IsNull(), files: IsNull() },
+          avatar: IsNull(),
         },
         { avatar },
       );

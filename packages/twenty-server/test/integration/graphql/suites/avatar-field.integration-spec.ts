@@ -32,23 +32,7 @@ const RECORD_GQL_FIELDS = `
   }
 `;
 
-const EMPTY_PICTURE_FILTER = {
-  and: [
-    {
-      or: [
-        { picture: { iconName: { is: 'NULL' } } },
-        { picture: { iconName: { ilike: '' } } },
-      ],
-    },
-    {
-      or: [
-        { picture: { emoji: { is: 'NULL' } } },
-        { picture: { emoji: { ilike: '' } } },
-      ],
-    },
-    { picture: { files: { is: 'NULL' } } },
-  ],
-};
+const EMPTY_PICTURE_FILTER = { picture: { is: 'NULL' } };
 
 describe('Avatar field', () => {
   let objectMetadataId = '';
@@ -121,7 +105,7 @@ describe('Avatar field', () => {
       input: {
         name: 'picture',
         label: 'Picture',
-        type: FieldMetadataType.AVATAR,
+        type: FieldMetadataType.ICON,
         objectMetadataId,
       },
       gqlFields: 'id',
@@ -143,7 +127,7 @@ describe('Avatar field', () => {
     await deleteOneObjectMetadata({ input: { idToDelete: objectMetadataId } });
   });
 
-  it('should hold one of an icon, an emoji or an image and keep its colors', async () => {
+  it('should hold one of an icon, an emoji or an image and be written whole', async () => {
     const created = await createRecord({
       iconName: 'IconStar',
       iconColor: 'blue',
@@ -163,7 +147,7 @@ describe('Avatar field', () => {
 
     const withEmoji = await updateRecord({
       recordId,
-      picture: { emoji: '🚀' },
+      picture: { emoji: '🚀', iconColor: 'blue', backgroundColor: 'turquoise' },
     });
 
     expect(withEmoji.body.errors).toBeUndefined();
@@ -182,7 +166,11 @@ describe('Avatar field', () => {
 
     const withImage = await updateRecord({
       recordId,
-      picture: { files: [{ fileId, label: 'picture.png' }] },
+      picture: {
+        iconColor: 'blue',
+        backgroundColor: 'turquoise',
+        files: [{ fileId, label: 'picture.png' }],
+      },
     });
 
     expect(withImage.body.errors).toBeUndefined();
@@ -210,15 +198,15 @@ describe('Avatar field', () => {
     expect(withIcon.status).toBe(200);
     expect(withIcon.body.data.updateAvatarTestObject.picture).toMatchObject({
       iconName: 'IconBug',
-      iconColor: 'blue',
+      iconColor: null,
       emoji: null,
-      backgroundColor: 'turquoise',
+      backgroundColor: null,
       files: null,
     });
   });
 
   it('should take an image uploaded for an AI tool', async () => {
-    const created = await createRecord({ backgroundColor: 'blue' });
+    const created = await createRecord({ iconName: 'IconStar' });
     const recordId: string = created.body.data.createAvatarTestObject.id;
     const uploadedFile = await uploadFileWithDirectUpload({
       filename: 'picture.png',
@@ -233,6 +221,7 @@ describe('Avatar field', () => {
         id: recordId,
         data: {
           picture: {
+            backgroundColor: 'blue',
             files: [{ fileId: uploadedFile.id, label: 'picture.png' }],
           },
         },
@@ -256,6 +245,7 @@ describe('Avatar field', () => {
     const { picture } = response.body.data.avatarTestObjects.edges[0].node;
 
     expect(picture).toMatchObject({
+      iconName: null,
       backgroundColor: 'blue',
       files: [
         {

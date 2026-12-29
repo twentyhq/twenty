@@ -16,7 +16,7 @@ export const getAvatarGlyph = ({
     | Pick<FieldMetadataItem, 'name' | 'type'>
     | undefined;
 }): RecordAvatarGlyph | undefined => {
-  if (imageIdentifierFieldMetadataItem?.type !== FieldMetadataType.AVATAR) {
+  if (imageIdentifierFieldMetadataItem?.type !== FieldMetadataType.ICON) {
     return undefined;
   }
 

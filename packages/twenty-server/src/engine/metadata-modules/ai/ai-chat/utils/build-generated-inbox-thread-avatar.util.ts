@@ -1,5 +1,5 @@
 import { isIconName, normalizeEmoji } from 'twenty-shared/glyph';
-import { type AvatarMetadata } from 'twenty-shared/types';
+import { type IconFieldValue } from 'twenty-shared/types';
 import { isDefined, isTagColor } from 'twenty-shared/utils';
 
 import { normalizeIconName } from 'src/engine/core-modules/tool-provider/utils/normalize-icon-name.util';
@@ -10,7 +10,7 @@ export const buildGeneratedInboxThreadAvatar = ({
 }: {
   glyph: string;
   color: string;
-}): AvatarMetadata | null => {
+}): IconFieldValue | null => {
   const tagColor = color.trim().toLowerCase();
 
   if (!isTagColor(tagColor)) {

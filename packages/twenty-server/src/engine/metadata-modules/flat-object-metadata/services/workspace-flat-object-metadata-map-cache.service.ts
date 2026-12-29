@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MetadataFlatEntityMapsCacheProvider } from 'src/engine/workspace-cache/interfaces/metadata-flat-entity-maps-cache-provider.service';
 
+import { LEGACY_AVATAR_FIELD_METADATA_TYPE } from 'src/engine/metadata-modules/field-metadata/constants/legacy-avatar-field-metadata-type.constant';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatObjectMetadataMaps } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata-maps.type';
 import { fromObjectMetadataEntityToFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/from-object-metadata-entity-to-flat-object-metadata.util';
@@ -14,7 +15,7 @@ const FLAT_OBJECT_METADATA_ROWS_REQUIREMENT = {
   objectMetadata: true,
   application: ['id', 'universalIdentifier'],
   fieldMetadata: {
-    columns: ['id', 'universalIdentifier'],
+    columns: ['id', 'universalIdentifier', 'type'],
     groupBy: ['objectMetadataId'],
   },
   index: {
@@ -91,9 +92,10 @@ export class WorkspaceFlatObjectMetadataMapCacheService extends MetadataFlatEnti
       const flatObjectMetadata = fromObjectMetadataEntityToFlatObjectMetadata({
         entity: {
           ...objectMetadataEntity,
-          fields:
-            fieldMetadatas.byObjectMetadataId.get(objectMetadataEntity.id) ||
-            [],
+          // TODO(@bosiraphael): remove with the same check of the field maps cache
+          fields: (
+            fieldMetadatas.byObjectMetadataId.get(objectMetadataEntity.id) || []
+          ).filter(({ type }) => type !== LEGACY_AVATAR_FIELD_METADATA_TYPE),
           indexMetadatas:
             indexMetadatas.byObjectMetadataId.get(objectMetadataEntity.id) ||
             [],

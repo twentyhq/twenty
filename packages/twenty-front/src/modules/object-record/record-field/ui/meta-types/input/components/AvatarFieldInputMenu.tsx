@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useContext, useState } from 'react';
 import { CORE_PICTURE_MIME_TYPES } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { EmojiPicker, SegmentedControl } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconCircle, IconColorSwatch, IconTrash } from 'twenty-ui/icon';
@@ -66,11 +66,25 @@ export const AvatarFieldInputMenu = ({
     fieldDefinition,
   );
 
+  const [colorsPickedBeforeGlyph, setColorsPickedBeforeGlyph] = useState<
+    Pick<FieldAvatarValue, 'iconColor' | 'backgroundColor'>
+  >({ iconColor: null, backgroundColor: null });
+
+  const hasIconOrEmoji =
+    isNonEmptyString(avatarValue?.iconName) ||
+    isNonEmptyString(avatarValue?.emoji);
+  const hasGlyph = hasIconOrEmoji || isNonEmptyArray(avatarValue?.files);
+  const colors = hasGlyph
+    ? {
+        iconColor: avatarValue?.iconColor ?? null,
+        backgroundColor: avatarValue?.backgroundColor ?? null,
+      }
+    : colorsPickedBeforeGlyph;
+
   const currentAvatarValue: FieldAvatarValue = {
+    ...colors,
     iconName: avatarValue?.iconName ?? null,
-    iconColor: avatarValue?.iconColor ?? null,
     emoji: avatarValue?.emoji ?? null,
-    backgroundColor: avatarValue?.backgroundColor ?? null,
     files: avatarValue?.files ?? null,
   };
 
@@ -78,10 +92,6 @@ export const AvatarFieldInputMenu = ({
     getAvatarFieldInputInitialKind(currentAvatarValue),
   );
   const [isUploading, setIsUploading] = useState(false);
-
-  const hasIconOrEmoji =
-    isNonEmptyString(currentAvatarValue.iconName) ||
-    isNonEmptyString(currentAvatarValue.emoji);
 
   const submitAndClose = (newValue: FieldAvatarValue) =>
     onSubmit?.({ newValue });
@@ -106,12 +116,27 @@ export const AvatarFieldInputMenu = ({
     submitAndClose({ ...currentAvatarValue, ...CLEARED_AVATAR_KINDS });
   };
 
+  // A value without an icon, an emoji or an image is stored as null, colors included
+  const changeColors = (
+    changedColors: Partial<
+      Pick<FieldAvatarValue, 'iconColor' | 'backgroundColor'>
+    >,
+  ) => {
+    if (!hasGlyph) {
+      setColorsPickedBeforeGlyph({ ...colors, ...changedColors });
+
+      return;
+    }
+
+    submitAndStayOpen({ ...currentAvatarValue, ...changedColors });
+  };
+
   const handleIconColorChange = (iconColor: ThemeColor | null) => {
-    submitAndStayOpen({ ...currentAvatarValue, iconColor });
+    changeColors({ iconColor });
   };
 
   const handleBackgroundColorChange = (backgroundColor: ThemeColor | null) => {
-    submitAndStayOpen({ ...currentAvatarValue, backgroundColor });
+    changeColors({ backgroundColor });
   };
 
   const uploadImage = async (selectedFiles: File[]) => {

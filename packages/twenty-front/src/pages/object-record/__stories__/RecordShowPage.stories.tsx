@@ -129,7 +129,7 @@ const personAvatarFieldMetadataItem = {
   id: PERSON_AVATAR_FIELD_METADATA_ID,
   universalIdentifier: PERSON_AVATAR_FIELD_METADATA_ID,
   objectMetadataId: personObjectMetadataItem.id,
-  type: FieldMetadataType.AVATAR,
+  type: FieldMetadataType.ICON,
   name: 'mark',
   label: 'Mark',
   icon: 'IconUserCircle',

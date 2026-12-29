@@ -73,7 +73,7 @@ export const getTestObjectMetadataItemsWithChat = (
         universalIdentifier: avatarFieldId,
         name: 'avatar',
         label: 'Avatar',
-        type: FieldMetadataType.AVATAR,
+        type: FieldMetadataType.ICON,
       };
       const fields = hasAvatarField
         ? [...templateFields, avatarField]

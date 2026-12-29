@@ -17,7 +17,7 @@ import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-s
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const THREAD_GQL_FIELDS =
-  'id title avatar { iconName iconColor emoji backgroundColor }';
+  'id title avatar { iconName iconColor emoji backgroundColor files { fileId } }';
 
 const titleAndAvatarModel = new MockLanguageModelV4({
   doGenerate: {
@@ -132,6 +132,7 @@ describe('Inbox thread avatar generated with its title', () => {
         iconColor: 'blue',
         emoji: null,
         backgroundColor: 'blue',
+        files: null,
       },
     });
   });
@@ -158,6 +159,7 @@ describe('Inbox thread avatar generated with its title', () => {
         iconColor: null,
         emoji: '🎯',
         backgroundColor: 'red',
+        files: null,
       },
     });
   });

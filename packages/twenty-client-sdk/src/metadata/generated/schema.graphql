@@ -2868,7 +2868,6 @@ enum FieldMetadataType {
   ACTOR
   ADDRESS
   ARRAY
-  AVATAR
   BOOLEAN
   CURRENCY
   DATE
@@ -2876,6 +2875,7 @@ enum FieldMetadataType {
   EMAILS
   FILES
   FULL_NAME
+  ICON
   LINKS
   MORPH_RELATION
   MULTI_SELECT

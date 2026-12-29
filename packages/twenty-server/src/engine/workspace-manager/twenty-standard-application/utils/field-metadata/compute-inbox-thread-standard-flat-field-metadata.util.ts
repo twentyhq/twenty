@@ -70,7 +70,7 @@ export const buildInboxThreadStandardFlatFieldMetadatas = (
       ...args,
       context: {
         fieldName: 'avatar',
-        type: FieldMetadataType.AVATAR,
+        type: FieldMetadataType.ICON,
         label: i18nLabel(
           msg({ message: 'Avatar', context: 'fieldMetadata.label' }),
         ),

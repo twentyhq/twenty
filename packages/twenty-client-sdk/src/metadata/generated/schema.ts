@@ -1917,7 +1917,7 @@ export interface FieldEdge {
 
 
 /** Type of the field */
-export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'AVATAR' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
+export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'ICON' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
 
 export interface FieldPermission {
     canReadFieldValue?: Scalars['Boolean']
@@ -14665,7 +14665,6 @@ export const enumFieldMetadataType = {
    ACTOR: 'ACTOR' as const,
    ADDRESS: 'ADDRESS' as const,
    ARRAY: 'ARRAY' as const,
-   AVATAR: 'AVATAR' as const,
    BOOLEAN: 'BOOLEAN' as const,
    CURRENCY: 'CURRENCY' as const,
    DATE: 'DATE' as const,
@@ -14673,6 +14672,7 @@ export const enumFieldMetadataType = {
    EMAILS: 'EMAILS' as const,
    FILES: 'FILES' as const,
    FULL_NAME: 'FULL_NAME' as const,
+   ICON: 'ICON' as const,
    LINKS: 'LINKS' as const,
    MORPH_RELATION: 'MORPH_RELATION' as const,
    MULTI_SELECT: 'MULTI_SELECT' as const,

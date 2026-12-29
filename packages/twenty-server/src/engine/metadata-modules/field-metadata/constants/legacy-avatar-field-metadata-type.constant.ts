@@ -1,0 +1,1 @@
+export const LEGACY_AVATAR_FIELD_METADATA_TYPE: string = 'AVATAR';

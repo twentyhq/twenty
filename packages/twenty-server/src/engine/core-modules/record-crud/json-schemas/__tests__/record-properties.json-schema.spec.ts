@@ -66,7 +66,7 @@ describe('generateRecordPropertiesJsonSchema', () => {
     ).not.toHaveProperty('name');
   });
 
-  it('should let an avatar take one image file', () => {
+  it('should let an icon take one image file', () => {
     const definitions = {};
 
     generateRecordPropertiesJsonSchema({
@@ -74,7 +74,7 @@ describe('generateRecordPropertiesJsonSchema', () => {
         fields: [
           getToolSchemaFieldMock({
             name: 'logo',
-            type: FieldMetadataType.AVATAR,
+            type: FieldMetadataType.ICON,
           }),
         ],
       },
@@ -82,7 +82,7 @@ describe('generateRecordPropertiesJsonSchema', () => {
     });
 
     expect(definitions).toMatchObject({
-      AvatarValue: {
+      IconValue: {
         properties: {
           files: {
             type: 'array',

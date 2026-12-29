@@ -9,4 +9,4 @@ import {
 export const isFieldAvatar = (
   field: Pick<FieldDefinition<FieldMetadata>, 'type'>,
 ): field is FieldDefinition<FieldAvatarMetadata> =>
-  field.type === FieldMetadataType.AVATAR;
+  field.type === FieldMetadataType.ICON;
