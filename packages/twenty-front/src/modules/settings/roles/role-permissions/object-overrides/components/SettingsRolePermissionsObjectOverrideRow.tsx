@@ -3,6 +3,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { SettingsRolePermissionsObjectOverridePanel } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { useRowLevelPermissionRuleLabel } from '@/settings/roles/role-permissions/object-overrides/hooks/useRowLevelPermissionRuleLabel';
+import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { useSettingsRoleObjectOverrides } from '@/settings/roles/role-permissions/object-overrides/hooks/useSettingsRoleObjectOverrides';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
 import { getObjectDisabledOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectDisabledOperations';
@@ -44,6 +45,10 @@ type SettingsRolePermissionsObjectOverrideRowProps = {
   isEditable: boolean;
   isChangedFromDefault?: boolean;
   onResetToDefault?: () => void;
+  requiredOperations?: SettingsRoleObjectPermissionKey[];
+  requestingApplicationName?: string;
+  isRequestedByApplication?: boolean;
+  isRecordAccessOnly?: boolean;
 };
 
 export const SettingsRolePermissionsObjectOverrideRow = ({
@@ -52,6 +57,10 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
   isEditable,
   isChangedFromDefault = false,
   onResetToDefault,
+  requiredOperations = [],
+  requestingApplicationName,
+  isRequestedByApplication = false,
+  isRecordAccessOnly = false,
 }: SettingsRolePermissionsObjectOverrideRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -128,7 +137,11 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
     return t`${ruleOperationsLabel} when ${ruleLabel}`;
   };
 
-  const rulesHint = getRulesHint();
+  const requiredHint =
+    requiredOperations.length > 0
+      ? t`Requested by ${requestingApplicationName}`
+      : undefined;
+  const rulesHint = getRulesHint() ?? requiredHint;
 
   const handleToggleExpanded = () =>
     toggleObjectOverrideExpanded(objectMetadataItem.id);
@@ -184,6 +197,10 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
           objectMetadataItem={objectMetadataItem}
           isEditable={isEditable}
           onResetToDefault={isChangedFromDefault ? onResetToDefault : undefined}
+          requiredOperations={requiredOperations}
+          requestingApplicationName={requestingApplicationName}
+          isRequestedByApplication={isRequestedByApplication}
+          isRecordAccessOnly={isRecordAccessOnly}
         />
       </Collapsible.Panel>
     </Collapsible.Root>
