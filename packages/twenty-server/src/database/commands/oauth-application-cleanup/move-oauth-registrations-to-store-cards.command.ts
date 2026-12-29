@@ -57,17 +57,17 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
     for (const storeCard of storeCards) {
       await this.moveRegistrationsToStoreCard({
         storeCard,
-        dryRun: options.dryRun ?? false,
+        isDryRun: options.dryRun ?? false,
       });
     }
   }
 
   private async moveRegistrationsToStoreCard({
     storeCard,
-    dryRun,
+    isDryRun,
   }: {
     storeCard: MarketplaceConnectListing;
-    dryRun: boolean;
+    isDryRun: boolean;
   }): Promise<void> {
     const perUrlRegistrations = await this.dataSource
       .getRepository(ApplicationRegistrationEntity)
@@ -100,14 +100,14 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
 
     const perUrlRegistrationIds = perUrlRegistrations.map(({ id }) => id);
 
-    if (dryRun) {
+    if (isDryRun) {
       const plan = await this.planMove({
         entityManager: this.dataSource.manager,
         perUrlRegistrationIds,
         storeCard,
       });
 
-      this.logPlan({ ...plan, storeCard, perUrlRegistrations, dryRun });
+      this.logPlan({ ...plan, storeCard, perUrlRegistrations, isDryRun });
       this.logConflicts({ ...plan, storeCard });
 
       return;
@@ -176,7 +176,7 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
       applicationsTakingIdentity,
       storeCard,
       perUrlRegistrations,
-      dryRun,
+      isDryRun,
     });
 
     await this.recomputeCaches(perUrlApplications);
@@ -256,7 +256,7 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
     applicationsTakingIdentity,
     storeCard,
     perUrlRegistrations,
-    dryRun,
+    isDryRun,
   }: {
     perUrlApplications: PerUrlApplication[];
     applicationsTakingIdentity: PerUrlApplication[];
@@ -265,14 +265,14 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
       ApplicationRegistrationEntity,
       'id' | 'oAuthClientId'
     >[];
-    dryRun: boolean;
+    isDryRun: boolean;
   }): void {
     const clientIds = perUrlRegistrations
       .map(({ oAuthClientId }) => oAuthClientId)
       .join(', ');
 
     this.logger.log(
-      `${dryRun ? '[DRY RUN] Would move' : 'Moved'} ${perUrlApplications.length} application(s) of ${clientIds} to the ${storeCard.name} card: ${applicationsTakingIdentity.length} take its identity, ${perUrlApplications.length - applicationsTakingIdentity.length} stay beside the one their workspace has`,
+      `${isDryRun ? '[DRY RUN] Would move' : 'Moved'} ${perUrlApplications.length} application(s) of ${clientIds} to the ${storeCard.name} card: ${applicationsTakingIdentity.length} take its identity, ${perUrlApplications.length - applicationsTakingIdentity.length} stay beside the one their workspace has`,
     );
   }
 
