@@ -14,6 +14,5 @@ export default defineConfig({
       exclude: ['**/__tests__/**', '**/locales/**', '**/preview.ts'],
     },
   ],
-  format: 'po',
   compileNamespace: 'ts',
 });
