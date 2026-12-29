@@ -18,20 +18,9 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const StyledContainer = styled.div`
-  align-items: flex-start;
-  display: flex;
-  gap: ${themeCssVariables.spacing[1]};
-  min-width: 0;
-`;
-
-const StyledSenderAvatarContainer = styled.div`
   align-items: center;
   display: flex;
-  flex-shrink: 0;
-  height: ${themeCssVariables.spacing[5]};
-`;
-
-const StyledTextContainer = styled.div`
+  gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
 `;
 
@@ -70,19 +59,15 @@ export const InboxThreadLastMessageFieldDisplay = () => {
 
   return (
     <StyledContainer>
-      <StyledSenderAvatarContainer>
-        <InboxThreadSenderAvatar
-          senderWorkspaceMemberId={
-            recordStore?.lastMessageSenderWorkspaceMemberId
-          }
-        />
-      </StyledSenderAvatarContainer>
-      <StyledTextContainer>
-        <TextDisplay
-          text={lastMessagePreviewText}
-          displayedMaxRows={displayedMaxRows}
-        />
-      </StyledTextContainer>
+      <InboxThreadSenderAvatar
+        senderWorkspaceMemberId={
+          recordStore?.lastMessageSenderWorkspaceMemberId
+        }
+      />
+      <TextDisplay
+        text={lastMessagePreviewText}
+        displayedMaxRows={displayedMaxRows}
+      />
     </StyledContainer>
   );
 };
