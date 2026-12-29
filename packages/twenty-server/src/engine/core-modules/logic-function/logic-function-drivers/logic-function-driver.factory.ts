@@ -88,6 +88,9 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           ...getLambdaConnectionOptions(this.twentyConfigService),
           sdkClientArchiveService: this.sdkClientArchiveService,
           lambdaNetworkService: this.lambdaNetworkService,
+          executorMemoryMb: this.twentyConfigService.get(
+            'LOGIC_FUNCTION_LAMBDA_MEMORY_MB',
+          ),
         });
       }
 

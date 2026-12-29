@@ -10,13 +10,13 @@ export const GET_CORE_WORKFLOW = gql`
       name
       statuses
       lastPublishedCoreWorkflowVersionId
-      applicationId
       workspaceWorkflowId
       isPrivate
       canChangeVisibility
       runsAs {
         ...RunIdentityDescriptionFragment
       }
+      canUpdate
       createdAt
       updatedAt
     }

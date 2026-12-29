@@ -13,6 +13,7 @@ import {
   type FrontComponentManifest,
 } from './frontComponentManifestType';
 import { type InboxChannelManifest } from './inboxChannelManifestType';
+import { type InstalledApplicationManifest } from './installedApplicationManifestType';
 import { type IndexManifest } from './indexManifestType';
 import { type LogicFunctionManifest } from './logicFunctionManifestType';
 import { type McpServerManifest } from './mcpServerManifestType';
@@ -70,5 +71,6 @@ export type Manifest = {
   validationRules?: ValidationRuleManifest[];
   relatedRecordPaths?: RelatedRecordPathManifest[];
   inboxChannels?: InboxChannelManifest[];
+  installedApplications?: InstalledApplicationManifest[];
   translations?: TranslationsManifest;
 };

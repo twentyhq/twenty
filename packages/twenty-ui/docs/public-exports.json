@@ -272,6 +272,7 @@
   "icon": {
     "reExports": [],
     "values": {
+      "ExpansionChevron": "icon/components/ExpansionChevron",
       "Icon123": "icon/components/TablerIcons",
       "IconAddressBook": "icon/components/IconAddressBook",
       "IconAdjustments": "icon/components/TablerIcons",
@@ -320,6 +321,8 @@
       "IconBoxMultiple2": "icon/components/TablerIcons",
       "IconBoxMultiple3": "icon/components/TablerIcons",
       "IconBoxMultiple4": "icon/components/TablerIcons",
+      "IconBoxMultiple5": "icon/components/TablerIcons",
+      "IconBoxMultiple6": "icon/components/TablerIcons",
       "IconBrackets": "icon/components/TablerIcons",
       "IconBracketsAngle": "icon/components/TablerIcons",
       "IconBracketsContain": "icon/components/TablerIcons",
@@ -371,7 +374,6 @@
       "IconCheckbox": "icon/components/TablerIcons",
       "IconChecks": "icon/components/TablerIcons",
       "IconChevronDown": "icon/components/TablerIcons",
-      "ExpansionChevron": "icon/components/ExpansionChevron",
       "IconChevronLeft": "icon/components/TablerIcons",
       "IconChevronRight": "icon/components/TablerIcons",
       "IconChevronRightPipe": "icon/components/TablerIcons",

@@ -22,7 +22,7 @@ import {
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
 import { RecordRuleReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-rule-read.repository';
-import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { type ObjectQuestion } from 'src/engine/permissions/internal/types/record-permissions-question.type';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
@@ -36,7 +36,7 @@ type UnreadableFieldsSQLCondition = {
 export class RecordFieldPermissionsReadService {
   constructor(
     private readonly permissionsMetadataMapsService: PermissionsMetadataMapsService,
-    private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordAccessService: RecordAccessService,
     private readonly recordRuleReadRepository: RecordRuleReadRepository,
   ) {}
 
@@ -233,7 +233,7 @@ export class RecordFieldPermissionsReadService {
     }
 
     const fieldReadableSQLConditions =
-      await this.recordPermissionsReadService.buildReadRecordsAccessSQLConditionsShowingSourceFields(
+      await this.recordAccessService.buildReadRecordsAccessSQLConditionsShowingSourceFields(
         {
           principals,
           objectMetadataId,

@@ -86,6 +86,8 @@ export class AgentRunDelegationService
     // the runner's, passed in as the runner is what builds the delegation
     startRun: (run: RunAgentJobData) => Promise<void>;
   }): Promise<AgentRunDelegation | undefined> {
+    const parentApplication =
+      persona.type === 'assistant' ? undefined : persona.application;
     const parentRunAuthContext = resolveAgentRunAuthContext({
       persona,
       authContext: executionContext.authContext,
@@ -99,7 +101,7 @@ export class AgentRunDelegationService
       this.workspaceCacheService.getOrRecompute(workspaceId, ['flatAgentMaps']),
       this.applicationAccessService.resolveReachableApplications({
         authContext: parentRunAuthContext,
-        callingApplication: persona.application,
+        callingApplication: parentApplication,
         operation: 'trigger',
       }),
     ]);
@@ -125,7 +127,7 @@ export class AgentRunDelegationService
         label,
         description,
       })),
-      startRun: async ({ agentId, input }) => {
+      startRun: async ({ agentId, input, thread }) => {
         const agent = agents.find(({ id }) => id === agentId);
 
         if (!isDefined(agent)) {
@@ -139,8 +141,19 @@ export class AgentRunDelegationService
         const delegatedThreadId = buildAgentRunThreadId({
           applicationId: agent.applicationId,
           agentId: agent.id,
-          threadKey: `run:${runId}`,
+          threadKey: isDefined(thread)
+            ? `delegation:${threadId}:${thread.key}`
+            : `run:${runId}`,
         });
+
+        // as for a keyed conversation of the API: one waiting on an earlier run refuses the next
+        if (isDefined(thread)) {
+          await this.agentRunSuspensionService.assertConversationNotSuspended({
+            workspaceId,
+            threadId: delegatedThreadId,
+          });
+        }
+
         const ref: AgentDelegationCallerRef = {
           runId,
           parent: { threadId, caller },
@@ -149,7 +162,10 @@ export class AgentRunDelegationService
 
         await startRun({
           workspaceId,
-          conversation: { threadId: delegatedThreadId, isCreated: true },
+          conversation: {
+            threadId: delegatedThreadId,
+            isCreated: !isDefined(thread),
+          },
           caller: { type: AGENT_DELEGATION_CALLER_TYPE, ref },
           spec: {
             agentId: agent.id,
@@ -164,7 +180,7 @@ export class AgentRunDelegationService
           prompt: {
             messages: [{ role: 'user', content: input }],
             senderWorkspaceMemberId: null,
-            senderApplicationId: persona.application.id,
+            senderApplicationId: parentApplication?.id ?? null,
           },
         });
 

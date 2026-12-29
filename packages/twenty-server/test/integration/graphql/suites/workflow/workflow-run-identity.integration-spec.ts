@@ -15,17 +15,29 @@ import { runWorkflowThroughMcp } from 'test/integration/graphql/suites/workflow/
 import { waitForWorkflowCompletion } from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
+import { findApplicationIdByUniversalIdentifier } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
+import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
+import {
+  connectOAuthClient,
+  registerOAuthClient,
+} from 'test/integration/oauth/utils/connect-oauth-client.util';
+import { saveOAuthClientRecordsPermissions } from 'test/integration/oauth/utils/save-oauth-client-records-permissions.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { buildRecordsPermissions } from 'twenty-shared/application';
 import {
   DEFAULT_APP_ACCESS_TOKEN_NAME,
   DEFAULT_APP_APPLICATION_ACCESS_TOKEN_NAME,
 } from 'twenty-shared/application-runtime';
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
@@ -45,6 +57,26 @@ const WEBHOOK_TRIGGER = {
 
 const MANUAL_TRIGGER = { type: 'MANUAL', settings: { outputSchema: {} } };
 
+const FULL_ACCESS = buildRecordsPermissions(() => true);
+const READ_ONLY = buildRecordsPermissions(
+  (action) => action === 'canReadAllRecords',
+);
+
+// A refused code step still succeeds, as only the API calls of its code are refused
+const AUTOMATIC_WORKFLOW_STEPS = [
+  { name: 'record step', tokenName: undefined, statusWhenRefused: 'FAILED' },
+  {
+    name: 'code step calling as the member',
+    tokenName: DEFAULT_APP_ACCESS_TOKEN_NAME,
+    statusWhenRefused: 'COMPLETED',
+  },
+  {
+    name: 'code step calling as the application',
+    tokenName: DEFAULT_APP_APPLICATION_ACCESS_TOKEN_NAME,
+    statusWhenRefused: 'COMPLETED',
+  },
+];
+
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 
 describe('identity of a workflow run (integration)', () => {
@@ -57,13 +89,16 @@ describe('identity of a workflow run (integration)', () => {
   const createCompanyWorkflow = async ({
     trigger,
     delayInSeconds,
+    token,
   }: {
     trigger: { type: string; settings: object };
     delayInSeconds?: number;
+    token?: string;
   }) => {
     const companyName = `Run identity ${randomUUID()}`;
     const { coreWorkflowId, coreWorkflowVersionId } = await createCoreWorkflow({
       name: companyName,
+      token,
     });
 
     coreWorkflowIds.push(coreWorkflowId);
@@ -77,6 +112,7 @@ describe('identity of a workflow run (integration)', () => {
         position: { x: 0, y: 0 },
         ...trigger,
       },
+      token,
     });
 
     let parentStepId = 'trigger';
@@ -85,6 +121,7 @@ describe('identity of a workflow run (integration)', () => {
       const delayStep = await createCoreWorkflowVersionStep({
         coreWorkflowVersionId,
         stepType: 'DELAY',
+        token,
       });
 
       await updateCoreWorkflowVersionStep({
@@ -99,6 +136,7 @@ describe('identity of a workflow run (integration)', () => {
             },
           },
         },
+        token,
       });
       parentStepId = delayStep.id;
     }
@@ -107,6 +145,7 @@ describe('identity of a workflow run (integration)', () => {
       coreWorkflowVersionId,
       stepType: 'CREATE_RECORD',
       parentStepId,
+      token,
     });
 
     await updateCoreWorkflowVersionStep({
@@ -121,8 +160,9 @@ describe('identity of a workflow run (integration)', () => {
           },
         },
       },
+      token,
     });
-    await activateCoreWorkflowVersion({ coreWorkflowVersionId });
+    await activateCoreWorkflowVersion({ coreWorkflowVersionId, token });
 
     return { coreWorkflowId, coreWorkflowVersionId, companyName };
   };
@@ -130,13 +170,16 @@ describe('identity of a workflow run (integration)', () => {
   const createCodeWorkflow = async ({
     tokenName,
     trigger,
+    token,
   }: {
     tokenName: string;
     trigger: { type: string; settings: object };
+    token?: string;
   }) => {
     const companyName = `Run identity ${randomUUID()}`;
     const { coreWorkflowId, coreWorkflowVersionId } = await createCoreWorkflow({
       name: companyName,
+      token,
     });
 
     coreWorkflowIds.push(coreWorkflowId);
@@ -150,12 +193,14 @@ describe('identity of a workflow run (integration)', () => {
         position: { x: 0, y: 0 },
         ...trigger,
       },
+      token,
     });
 
     const codeStep = await createCoreWorkflowVersionStep({
       coreWorkflowVersionId,
       stepType: 'CODE',
       parentStepId: 'trigger',
+      token,
     });
 
     await updateCoreWorkflowVersionStep({
@@ -183,8 +228,9 @@ describe('identity of a workflow run (integration)', () => {
           },
         },
       },
+      token,
     });
-    await activateCoreWorkflowVersion({ coreWorkflowVersionId });
+    await activateCoreWorkflowVersion({ coreWorkflowVersionId, token });
 
     return { coreWorkflowId, coreWorkflowVersionId, companyName };
   };
@@ -498,5 +544,151 @@ describe('identity of a workflow run (integration)', () => {
         targetId: coreWorkflowId,
       }),
     ).toBeUndefined();
+  });
+
+  describe('when an OAuth client creates the workflow', () => {
+    let clientId: string;
+    let clientToken: string;
+    let applicationUniversalIdentifier: string;
+    let applicationId: string;
+
+    const createAutomaticWorkflow = ({
+      step,
+      token,
+    }: {
+      step: (typeof AUTOMATIC_WORKFLOW_STEPS)[number];
+      token?: string;
+    }) =>
+      isDefined(step.tokenName)
+        ? createCodeWorkflow({
+            tokenName: step.tokenName,
+            trigger: WEBHOOK_TRIGGER,
+            token,
+          })
+        : createCompanyWorkflow({ trigger: WEBHOOK_TRIGGER, token });
+
+    beforeAll(async () => {
+      await clearOAuthRateLimits();
+      await updateFeatureFlag({
+        featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+        value: true,
+        expectToFail: false,
+      });
+
+      ({ clientId, applicationUniversalIdentifier } = await registerOAuthClient(
+        'Run identity client',
+      ));
+      clientToken = await connectOAuthClient({
+        clientId,
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      });
+      applicationId = (await findApplicationIdByUniversalIdentifier({
+        universalIdentifier: applicationUniversalIdentifier,
+      }))!;
+    });
+
+    afterAll(async () => {
+      await global.testDataSource.query(
+        `DELETE FROM core."appToken" WHERE context->>'clientId' = $1`,
+        [clientId],
+      );
+      await cleanupApplicationAndAppRegistration({
+        applicationUniversalIdentifier,
+      });
+      await updateFeatureFlag({
+        featureFlag: FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
+        value: false,
+        expectToFail: false,
+      });
+    });
+
+    it.each(AUTOMATIC_WORKFLOW_STEPS)(
+      'holds its automatic runs to the limit of the client until an admin lifts it ($name)',
+      async (step) => {
+        await saveOAuthClientRecordsPermissions({
+          applicationId,
+          recordsPermissions: READ_ONLY,
+        });
+
+        const { coreWorkflowId, companyName } = await createAutomaticWorkflow({
+          step,
+          token: clientToken,
+        });
+
+        expect((await runThroughWebhook(coreWorkflowId))?.status).toBe(
+          step.statusWhenRefused,
+        );
+        expect(await countCompanies(companyName)).toBe(0);
+
+        await saveOAuthClientRecordsPermissions({
+          applicationId,
+          recordsPermissions: FULL_ACCESS,
+        });
+
+        expect((await runThroughWebhook(coreWorkflowId))?.status).toBe(
+          'COMPLETED',
+        );
+        expect(await countCompanies(companyName)).toBe(1);
+      },
+    );
+
+    it.each(AUTOMATIC_WORKFLOW_STEPS)(
+      'takes nothing away while the client has full access ($name)',
+      async (step) => {
+        await saveOAuthClientRecordsPermissions({
+          applicationId,
+          recordsPermissions: FULL_ACCESS,
+        });
+
+        const { coreWorkflowId, companyName } = await createAutomaticWorkflow({
+          step,
+          token: clientToken,
+        });
+
+        expect((await runThroughWebhook(coreWorkflowId))?.status).toBe(
+          'COMPLETED',
+        );
+        expect(await countCompanies(companyName)).toBe(1);
+      },
+    );
+
+    it.each(AUTOMATIC_WORKFLOW_STEPS)(
+      'does not limit a workflow the member creates directly ($name)',
+      async (step) => {
+        await saveOAuthClientRecordsPermissions({
+          applicationId,
+          recordsPermissions: READ_ONLY,
+        });
+
+        const { coreWorkflowId, companyName } = await createAutomaticWorkflow({
+          step,
+        });
+
+        expect((await runThroughWebhook(coreWorkflowId))?.status).toBe(
+          'COMPLETED',
+        );
+        expect(await countCompanies(companyName)).toBe(1);
+      },
+    );
+
+    it('refuses its automatic runs once the client is uninstalled', async () => {
+      await saveOAuthClientRecordsPermissions({
+        applicationId,
+        recordsPermissions: FULL_ACCESS,
+      });
+
+      const { coreWorkflowId, companyName } = await createCompanyWorkflow({
+        trigger: WEBHOOK_TRIGGER,
+        token: clientToken,
+      });
+
+      await uninstallApplication({
+        universalIdentifier: applicationUniversalIdentifier,
+        expectToFail: false,
+      });
+
+      expect((await runThroughWebhook(coreWorkflowId))?.status).toBe('FAILED');
+      expect(await countCompanies(companyName)).toBe(0);
+    });
   });
 });

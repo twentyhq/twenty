@@ -21,7 +21,8 @@ import {
   type PermissionsMainPrincipalWithRole,
   type PermissionsPrincipalsWithRolesContext,
 } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
-import { resolveApplicationRoleId } from 'src/engine/permissions/internal/principal/utils/resolve-application-role-id.util';
+import { resolveMemberlessApplicationRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-memberless-application-role-id.util';
+import { resolveApplicationGrantRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-application-grant-role-id.util';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
@@ -63,11 +64,21 @@ const findApplicationRoleId = ({
   flatApplication: PermissionsPrincipalsFlatApplication;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string | undefined =>
-  resolveApplicationRoleId({
-    application: flatApplication,
+  resolveApplicationGrantRoleId({
+    flatApplication,
     workspaceCustomApplicationId: roleMaps.workspaceCustomApplicationId,
     roleIdsByTarget: roleMaps.roleIdsByTarget,
   });
+
+// An OAuth client starts with full access rather than with what it requests, so its request limits it on top
+const findRequestedLimitingRoleIds = (
+  flatApplication: PermissionsPrincipalsFlatApplication | undefined,
+): string[] =>
+  isDefined(flatApplication) &&
+  isOAuthOnlyApplication(flatApplication) &&
+  isDefined(flatApplication.requestedRoleId)
+    ? [flatApplication.requestedRoleId]
+    : [];
 
 const findMainPrincipalRoleIds = ({
   mainPrincipal,
@@ -99,7 +110,11 @@ const findMainPrincipalRoleIds = ({
       });
 
       const applicationRoleId = isDefined(flatApplication)
-        ? findApplicationRoleId({ flatApplication, roleMaps })
+        ? resolveMemberlessApplicationRoleId({
+            flatApplication,
+            workspaceCustomApplicationId: roleMaps.workspaceCustomApplicationId,
+            roleIdsByTarget: roleMaps.roleIdsByTarget,
+          })
         : undefined;
 
       return isDefined(applicationRoleId)
@@ -159,13 +174,12 @@ const resolveApplicationPrincipal = ({
     roleMaps,
   });
 
-  if (
-    !isDefined(applicationRoleId) &&
-    !(
-      isOAuthOnlyApplication(flatApplication) &&
-      isPermissionMainPrincipalWorkspaceMember(mainPrincipal)
-    )
-  ) {
+  // Until every OAuth client has its role, one without it keeps the reach of its member
+  const canActForMainPrincipal = isOAuthOnlyApplication(flatApplication)
+    ? isPermissionMainPrincipalWorkspaceMember(mainPrincipal)
+    : isDefined(applicationRoleId);
+
+  if (!canActForMainPrincipal) {
     return undefined;
   }
 
@@ -176,31 +190,44 @@ const resolveApplicationPrincipal = ({
   };
 };
 
-const findLimitRoleId = ({
+const findLimitRoleIds = ({
   limit,
   roleMaps,
 }: {
   limit: Exclude<AccessLimit, { type: 'scope' }>;
   roleMaps: PermissionsPrincipalsRoleMaps;
-}): string | undefined => {
+}): (string | undefined)[] => {
   const { roleIdsByTarget } = roleMaps;
 
   switch (limit.type) {
     case 'agent':
-      return roleIdsByTarget.agentId[limit.agentId]?.[0];
+      return [roleIdsByTarget.agentId[limit.agentId]?.[0]];
     case 'apiKey':
-      return roleIdsByTarget.apiKeyId[limit.apiKeyId]?.[0];
+      return [roleIdsByTarget.apiKeyId[limit.apiKeyId]?.[0]];
     case 'workflow':
-      return roleIdsByTarget.workflowId[limit.workflowId]?.[0];
+      return [roleIdsByTarget.workflowId[limit.workflowId]?.[0]];
     case 'application': {
       const flatApplication = findActiveFlatApplication({
         applicationId: limit.applicationId,
         roleMaps,
       });
 
-      return isDefined(flatApplication)
-        ? findApplicationRoleId({ flatApplication, roleMaps })
-        : undefined;
+      if (!isDefined(flatApplication)) {
+        return [undefined];
+      }
+
+      const applicationRoleId = findApplicationRoleId({
+        flatApplication,
+        roleMaps,
+      });
+
+      return [
+        ...(!isDefined(applicationRoleId) &&
+        isOAuthOnlyApplication(flatApplication)
+          ? []
+          : [applicationRoleId]),
+        ...findRequestedLimitingRoleIds(flatApplication),
+      ];
     }
   }
 };
@@ -357,9 +384,19 @@ export const resolvePermissionsPrincipalsWithRoles = ({
     return undefined;
   }
 
-  const inheritedLimitingRoleIds = (identities.limits ?? [])
-    .filter((limit) => limit.type !== 'scope')
-    .map((limit) => findLimitRoleId({ limit, roleMaps }));
+  const inheritedLimitingRoleIds = [
+    ...(applicationPrincipal.type === 'application'
+      ? findRequestedLimitingRoleIds(
+          findActiveFlatApplication({
+            applicationId: applicationPrincipal.applicationId,
+            roleMaps,
+          }),
+        )
+      : []),
+    ...(identities.limits ?? [])
+      .filter((limit) => limit.type !== 'scope')
+      .flatMap((limit) => findLimitRoleIds({ limit, roleMaps })),
+  ];
 
   if (!inheritedLimitingRoleIds.every(isDefined)) {
     return undefined;

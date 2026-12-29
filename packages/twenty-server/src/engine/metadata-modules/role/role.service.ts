@@ -298,6 +298,26 @@ export class RoleService {
     );
   }
 
+  public async findRoleUniversalIdentifier({
+    workspaceId,
+    roleId,
+  }: {
+    workspaceId: string;
+    roleId: string;
+  }): Promise<string | undefined> {
+    const { flatRoleMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatRoleMaps'] },
+      );
+
+    const flatRole = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: roleId,
+      flatEntityMaps: flatRoleMaps,
+    });
+
+    return flatRole?.universalIdentifier;
+  }
+
   public async updateRole({
     input,
     workspaceId,

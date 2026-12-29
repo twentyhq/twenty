@@ -15,7 +15,7 @@ const NO_PERMISSION_GUARD_NAME = 'NoPermissionGuard';
 const ACCESS_POLICY_CONSTANT_NAME_PATTERN = /^[A-Z][A-Z0-9_]*_ACCESS_POLICY$/;
 
 // They put the principal on the request, which AccessPolicyGuard then reads.
-export const AUTHENTICATING_GUARD_NAMES = ['JwtAuthGuard', 'McpAuthGuard'];
+export const AUTHENTICATING_GUARD_NAMES = ['JwtAuthGuard', 'OAuthBearerGuard'];
 
 const getUseGuardsDecorators = (node: any): any[] =>
   (node.decorators ?? []).filter(

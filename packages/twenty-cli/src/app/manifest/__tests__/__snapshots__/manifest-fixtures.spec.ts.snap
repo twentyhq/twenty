@@ -14,6 +14,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "frontComponents": [],
     "inboxChannels": [],
     "indexes": [],
+    "installedApplications": [],
     "logicFunctions": [
       "src/logic-functions/add-numbers.function.ts",
     ],
@@ -69,6 +70,7 @@ The scripts invoke that local build directly, so the SDK binary cannot shadow it
     "frontComponents": [],
     "inboxChannels": [],
     "indexes": [],
+    "installedApplications": [],
     "logicFunctions": [
       {
         "builtHandlerChecksum": "[default-checksum]",
@@ -155,6 +157,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
+    "installedApplications": [],
     "logicFunctions": [
       "my.function.ts",
     ],
@@ -211,6 +214,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
+    "installedApplications": [],
     "logicFunctions": [
       {
         "builtHandlerChecksum": "[default-checksum]",
@@ -331,6 +335,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "indexes": [
       "src/indexes/post-card-status.index.ts",
     ],
+    "installedApplications": [],
     "logicFunctions": [
       "src/logic-functions/enrich-post-cards.function.ts",
       "src/logic-functions/greeting.function.ts",
@@ -779,6 +784,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "universalIdentifier": "b6e9d2a1-5a4c-46ca-9d52-42c8f02d1ff0",
       },
     ],
+    "installedApplications": [],
     "logicFunctions": [
       {
         "builtHandlerChecksum": "[default-checksum]",
@@ -1442,6 +1448,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
+    "installedApplications": [],
     "logicFunctions": [],
     "mcpServers": [],
     "messagingProviders": [],
@@ -1504,6 +1511,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     ],
     "inboxChannels": [],
     "indexes": [],
+    "installedApplications": [],
     "logicFunctions": [],
     "mcpServers": [],
     "messagingProviders": [],

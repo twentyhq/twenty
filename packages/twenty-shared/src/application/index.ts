@@ -8,6 +8,13 @@
  */
 
 export type { AgentManifest } from './agentManifestType';
+export {
+  agentDatabaseEventTriggerSchema,
+  agentCronTriggerSchema,
+  agentAppEventTriggerSchema,
+  agentTriggerSchema,
+  agentTriggersSchema,
+} from './agentTriggerSchema';
 export type {
   AgentTriggerType,
   AgentTriggerConversationScope,
@@ -109,6 +116,7 @@ export { APPLICATION_FILE_UPLOAD_BATCH_SIZE } from './constants/ApplicationFileU
 export { APPLICATION_PACKAGE_YARN_LOCK_PATH } from './constants/ApplicationPackageYarnLockPath';
 export { ASSETS_DIR } from './constants/AssetDirectory';
 export { CONNECTION_PROVIDER_SCOPES } from './constants/ConnectionProviderScopes';
+export { CONVERSATION_TRIGGER_LIMITS } from './constants/ConversationTriggerLimits';
 export { DEFAULT_CONNECTION_PROVIDER_SCOPE } from './constants/DefaultConnectionProviderScope';
 export { DEFAULT_SETTINGS_MENU_ITEM_POSITION } from './constants/DefaultSettingsMenuItemPosition';
 export { EMPTY_EVENT_SCHEMA } from './constants/EmptyEventSchema';
@@ -126,6 +134,7 @@ export { FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER } from './constant
 export { FRONT_COMPONENT_WIDGET_PAGE_LAYOUT_TYPES } from './constants/FrontComponentWidgetPageLayoutTypes';
 export { GENERATED_DIR } from './constants/GeneratedDirectory';
 export { GETTING_STARTED_APP_UNIVERSAL_IDENTIFIERS } from './constants/GettingStartedAppUniversalIdentifiers';
+export { KNOWN_OAUTH_CLIENT_LOGOS } from './constants/KnownOAuthClientLogos';
 export { MARKETPLACE_APP_MCP_SERVER_URL_PLACEHOLDER } from './constants/MarketplaceAppMcpServerUrlPlaceholder';
 export { MAX_APPLICATION_BILLING_OPERATION_CREDITS_PER_UNIT_MICRO } from './constants/MaxApplicationBillingOperationCreditsPerUnitMicro';
 export { MAX_APPLICATION_BILLING_OPERATION_NAME_LENGTH } from './constants/MaxApplicationBillingOperationNameLength';
@@ -134,13 +143,17 @@ export { MAX_APP_MESSAGE_ATTACHMENTS_PER_MESSAGE } from './constants/MaxAppMessa
 export { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from './constants/McpAppViewOnlyResultMetaKey';
 export { MINIMUM_UNIVERSAL_IDENTIFIER_UUID_VERSION } from './constants/MinimumUniversalIdentifierUuidVersion';
 export { NODE_ESM_CJS_BANNER } from './constants/NodeEsmCjsBanner';
+export { OAUTH_CLIENT_LOGO_DIRECTORY } from './constants/OAuthClientLogoDirectory';
 export { OUTPUT_DIR } from './constants/OutputDirectory';
 export { RESERVED_SETTINGS_MENU_ITEM_SLUGS } from './constants/ReservedSettingsMenuItemSlugs';
 export { SDK_CLIENT_IMPORT_SPECIFIERS } from './constants/SdkClientImportSpecifiers';
+export { SETTINGS_ACCESS_TAB_ID } from './constants/SettingsAccessTabId';
 export { SETTINGS_APPLICATION_CONNECTIONS_SECTION_ID } from './constants/SettingsApplicationConnectionsSectionId';
 export { SETTINGS_GENERAL_TAB_ID } from './constants/SettingsGeneralTabId';
 export { SETTINGS_MENU_ITEM_SLUG_MAX_LENGTH } from './constants/SettingsMenuItemSlugMaxLength';
 export { SETTINGS_VARIABLES_TAB_ID } from './constants/SettingsVariablesTabId';
+export { TRIGGER_DATABASE_EVENT_ACTIONS } from './constants/TriggerDatabaseEventActions';
+export { TRIGGER_TYPES } from './constants/TriggerTypes';
 export { TWENTY_PUBLIC_APP_UNIVERSAL_IDENTIFIERS } from './constants/TwentyPublicAppUniversalIdentifiers';
 export { TWENTY_STANDARD_APPLICATION_NAME } from './constants/TwentyStandardApplicationName';
 export { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from './constants/TwentyStandardApplicationUniversalIdentifier';
@@ -154,6 +167,7 @@ export type {
 export type { CustomConnectionProviderConfig } from './customConnectionProviderConfigType';
 export { computeDeterministicUuid } from './deterministic-identifier/compute-deterministic-uuid.util';
 export type { DeterministicEntityNamespace } from './deterministic-identifier/deterministic-entity-namespace.type';
+export { getAgentTriggerUniversalIdentifier } from './deterministic-identifier/get-agent-trigger-universal-identifier.util';
 export { getAgentUniversalIdentifier } from './deterministic-identifier/get-agent-universal-identifier.util';
 export { getApplicationGrantRoleUniversalIdentifier } from './deterministic-identifier/get-application-grant-role-universal-identifier.util';
 export { getApplicationVariableUniversalIdentifier } from './deterministic-identifier/get-application-variable-universal-identifier.util';
@@ -165,6 +179,7 @@ export { getInboxChannelRoleUniversalIdentifier } from './deterministic-identifi
 export { getIndexFieldUniversalIdentifier } from './deterministic-identifier/get-index-field-universal-identifier.util';
 export { getIndexUniversalIdentifier } from './deterministic-identifier/get-index-universal-identifier.util';
 export { getLegacySettingsMenuItemUniversalIdentifier } from './deterministic-identifier/get-legacy-settings-menu-item-universal-identifier.util';
+export { getLogicFunctionTriggerUniversalIdentifier } from './deterministic-identifier/get-logic-function-trigger-universal-identifier.util';
 export { getLogicFunctionUniversalIdentifier } from './deterministic-identifier/get-logic-function-universal-identifier.util';
 export {
   getFolderNavigationMenuItemUniversalIdentifier,
@@ -206,6 +221,7 @@ export { getViewGroupUniversalIdentifier } from './deterministic-identifier/get-
 export { getViewSortUniversalIdentifier } from './deterministic-identifier/get-view-sort-universal-identifier.util';
 export { getViewUniversalIdentifier } from './deterministic-identifier/get-view-universal-identifier.util';
 export { getWorkflowCommandMenuItemUniversalIdentifier } from './deterministic-identifier/get-workflow-command-menu-item-universal-identifier.util';
+export { getWorkflowTriggerUniversalIdentifier } from './deterministic-identifier/get-workflow-trigger-universal-identifier.util';
 export { getWorkflowVersionUniversalIdentifier } from './deterministic-identifier/get-workflow-version-universal-identifier.util';
 export type {
   DeclaredRoleGrants,
@@ -260,6 +276,7 @@ export type { InboxChannelManifest } from './inboxChannelManifestType';
 export type { InboxThreadRecordInput } from './inboxThreadRecordInputType';
 export type { IndexFieldManifest } from './indexFieldManifestType';
 export type { IndexManifest } from './indexManifestType';
+export type { InstalledApplicationManifest } from './installedApplicationManifestType';
 export { isAppEventTriggerManifestSettings } from './isAppEventTriggerManifestSettings';
 export { isApplicationBillingPrice } from './isApplicationBillingPrice';
 export { isApplicationBillingPriceAmount } from './isApplicationBillingPriceAmount';
@@ -418,6 +435,21 @@ export type {
 export type { ToolFrontComponentWithoutApprovalCard } from './toolFrontComponentWithoutApprovalCardType';
 export type { ToolTriggerSettings } from './toolTriggerSettingsType';
 export type {
+  TriggerType,
+  TriggerDatabaseEventAction,
+  TriggerDatabaseEventSettings,
+  TriggerAppEventSettings,
+  TriggerRouteSettings,
+  TriggerOnceSettings,
+  TriggerSettingsByType,
+  TriggerSettings,
+  UniversalTriggerSettings,
+  AgentTriggerTargetSettings,
+  ConversationTriggerTargetSettings,
+  TriggerTargetSettingsByTarget,
+  TriggerTargetSettings,
+} from './triggerType';
+export type {
   ItemPermissionFlagType,
   TwentyPermissionFlag,
 } from './twentyPermissionFlagType';
@@ -433,6 +465,7 @@ export {
   deserializeApplicationVariableValue,
 } from './utils/applicationVariableValueSerialization';
 export { buildEventPropertyTestValues } from './utils/buildEventPropertyTestValues';
+export { buildGrantsFromPredicate } from './utils/buildGrantsFromPredicate';
 export { buildRecordsPermissions } from './utils/buildRecordsPermissions';
 export { buildRoleAccessFromGrants } from './utils/buildRoleAccessFromGrants';
 export type {
@@ -463,6 +496,7 @@ export { getEventPropertyValuesErrors } from './utils/getEventPropertyValuesErro
 export { getEventSchemaConnectionPropertyName } from './utils/getEventSchemaConnectionPropertyName';
 export { getEventSchemaRecordProperties } from './utils/getEventSchemaRecordProperties';
 export { getGrantingPermissionFlagType } from './utils/getGrantingPermissionFlagType';
+export { getKnownOAuthClientLogoUrl } from './utils/getKnownOAuthClientLogoUrl';
 export { getRecordsPermissionsFromRoleManifest } from './utils/getRecordsPermissionsFromRoleManifest';
 export { getRowLevelPermissionPredicatesFromRoleManifest } from './utils/getRowLevelPermissionPredicatesFromRoleManifest';
 export { getRowLevelRestrictionSignature } from './utils/getRowLevelRestrictionSignature';
@@ -479,6 +513,7 @@ export {
 export { isRestorableApplicationSourcePath } from './utils/isRestorableApplicationSourcePath';
 export { isRestorableFrontComponentSourcePath } from './utils/isRestorableFrontComponentSourcePath';
 export { isSourceFileManifestList } from './utils/isSourceFileManifestList';
+export { isValidCronPattern } from './utils/isValidCronPattern';
 export { isValidSettingsMenuItemSlug } from './utils/isValidSettingsMenuItemSlug';
 export { isValidUniversalIdentifier } from './utils/isValidUniversalIdentifier';
 export { nestRowLevelPermissionRuleManifests } from './utils/nestRowLevelPermissionRuleManifests';
@@ -500,8 +535,8 @@ export { resolveRecordsPermissions } from './utils/resolveRecordsPermissions';
 export {
   resolveApplicationAccess,
   isApplicationAuthorizedByRoleAccess,
-  isPermissionFlagGrantedByRoleAccess,
   isTwentyPermissionFlagGrantedByRoleAccess,
+  isPermissionFlagGrantedByRoleAccess,
 } from './utils/resolveRoleAccess';
 export { restrictGrants } from './utils/restrictGrants';
 export { withDeprecatedConnectionProviderReferences } from './utils/withDeprecatedConnectionProviderReferences';

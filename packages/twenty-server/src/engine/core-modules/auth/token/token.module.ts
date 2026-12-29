@@ -20,6 +20,7 @@ import { UserSessionModule } from 'src/engine/core-modules/user-session/user-ses
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { OAuthClientAccessModule } from 'src/engine/permissions/application-access/oauth-client-access.module';
 import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-cache.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -40,6 +41,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     UserSessionModule,
     SecureHttpClientModule,
     ApplicationAuthorizationModule,
+    OAuthClientAccessModule,
   ],
   providers: [
     RenewTokenService,

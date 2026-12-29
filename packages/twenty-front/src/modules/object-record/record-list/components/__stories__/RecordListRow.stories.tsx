@@ -5,6 +5,8 @@ import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { getAiChatThreadParticipantFromRecord } from '@/ai-chat/threads/utils/getAiChatThreadParticipantFromRecord';
 import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
@@ -16,8 +18,13 @@ import { recordIndexIsCompactComponentState } from '@/object-record/record-index
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { RecordList } from '@/object-record/record-list/components/RecordList';
 import { RecordListRow } from '@/object-record/record-list/components/RecordListRow';
+import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
+import { PageFocusId } from '@/types/PageFocusId';
+import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
+import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
@@ -157,6 +164,178 @@ export const SelectsRecordsWithModifierClicks: Story = {
     await expect(rows[0]).toHaveAttribute('data-selected', 'true');
     await expect(rows[1]).toHaveAttribute('data-selected', 'true');
     await expect(rows[3]).toHaveAttribute('data-selected', 'false');
+  },
+};
+
+const focusRecordIndexPage = () => {
+  const recordIndexFocusId = getPanePageScopedId({
+    id: PageFocusId.RecordIndex,
+    panePageId: jotaiStore.get(
+      contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
+        MAIN_CONTEXT_STORE_INSTANCE_ID,
+      ),
+    ),
+  });
+
+  jotaiStore.set(focusStackState.atom, [
+    {
+      focusId: recordIndexFocusId,
+      componentInstance: {
+        componentType: FocusComponentType.PAGE,
+        componentInstanceId: recordIndexFocusId,
+      },
+      globalHotkeysConfig: {
+        enableGlobalHotkeysWithModifiers: true,
+        enableGlobalHotkeysConflictingWithKeyboard: true,
+      },
+    },
+  ]);
+};
+
+export const NavigatesRowsWithKeyboard: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    const rows = canvas.getAllByRole('button', { name: 'Open record' });
+
+    focusRecordIndexPage();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    await userEvent.keyboard('j');
+
+    await waitFor(() =>
+      expect(rows[1]).toHaveAttribute('data-focused', 'true'),
+    );
+    await expect(rows[0]).toHaveAttribute('data-focused', 'false');
+
+    await userEvent.keyboard('x');
+
+    await waitFor(() =>
+      expect(rows[1]).toHaveAttribute('data-selected', 'true'),
+    );
+
+    await userEvent.keyboard('{ArrowUp}');
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveAttribute('data-focused', 'false'),
+    );
+    await expect(rows[1]).toHaveAttribute('data-selected', 'false');
+  },
+};
+
+export const SelectsWholeViewWithKeyboard: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    const rows = canvas.getAllByRole('button', { name: 'Open record' });
+
+    focusRecordIndexPage();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    await userEvent.keyboard('{Meta>}a{/Meta}');
+
+    await waitFor(() => {
+      for (const row of rows) {
+        expect(row).toHaveAttribute('data-selected', 'true');
+      }
+    });
+    await expect(
+      jotaiStore.get(
+        hasUserSelectedAllRecordsComponentState.atomFamily({
+          instanceId: companyRecordIndexId,
+        }),
+      ),
+    ).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveAttribute('data-selected', 'false'),
+    );
+    await expect(
+      jotaiStore.get(
+        hasUserSelectedAllRecordsComponentState.atomFamily({
+          instanceId: companyRecordIndexId,
+        }),
+      ),
+    ).toBe(false);
+  },
+};
+
+export const KeepsRowFocusAlignedWithClicksAndBrowserFocus: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    const rows = canvas.getAllByRole('button', { name: 'Open record' });
+
+    focusRecordIndexPage();
+
+    fireEvent.click(rows[2], { metaKey: true });
+
+    await waitFor(() =>
+      expect(rows[2]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    await userEvent.keyboard('j');
+
+    await waitFor(() =>
+      expect(rows[3]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    fireEvent.click(
+      within(rows[0]).getByRole('checkbox', { name: 'Select row' }),
+    );
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    rows[4].focus();
+
+    await waitFor(() =>
+      expect(rows[4]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    await waitFor(() =>
+      expect(rows[5]).toHaveAttribute('data-focused', 'true'),
+    );
+    await expect(rows[5]).toHaveFocus();
   },
 };
 

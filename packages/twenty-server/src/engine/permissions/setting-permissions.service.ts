@@ -4,7 +4,7 @@ import {
   isTwentyPermissionFlagGrantedByRoleAccess,
   type TwentyPermissionFlag,
 } from 'twenty-shared/application';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { TWENTY_PERMISSION_FLAGS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { computePrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/compute-principals-records-permissions.util';
@@ -18,6 +18,7 @@ import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal
 import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/principal/utils/build-role-permissions-principals.util';
 import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { isGrantedToCaller } from 'src/engine/permissions/role/utils/is-granted-to-caller.util';
+import { isWithinCallerLimits } from 'src/engine/permissions/role/utils/is-within-caller-limits.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 
@@ -60,7 +61,7 @@ export class SettingPermissionsService {
     });
 
     const permissionFlags = Object.fromEntries(
-      Object.values(PermissionFlagType).map((permissionFlag) => [
+      Object.values(TWENTY_PERMISSION_FLAGS).map((permissionFlag) => [
         permissionFlag,
         roleIds.some((roleId) =>
           isTwentyPermissionFlagGrantedByRoleAccess({
@@ -69,7 +70,7 @@ export class SettingPermissionsService {
           }),
         ),
       ]),
-    ) as Record<PermissionFlagType, boolean>;
+    ) as Record<TwentyPermissionFlag, boolean>;
 
     return {
       permissionFlags,
@@ -81,7 +82,7 @@ export class SettingPermissionsService {
         rolesPermissions,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
-        // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
+        // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for API keys, only to unblock customers who reported broken links, merges and deletes
         temporaryChannelWriteAccess: buildTemporaryChannelWriteAccess({
           featureFlagsMap,
           flatRoleMaps,
@@ -93,11 +94,11 @@ export class SettingPermissionsService {
 
   public getDefaultUserWorkspacePermissions = (): UserWorkspacePermissions => ({
     permissionFlags: Object.fromEntries(
-      Object.values(PermissionFlagType).map((permissionFlag) => [
+      Object.values(TWENTY_PERMISSION_FLAGS).map((permissionFlag) => [
         permissionFlag,
         false,
       ]),
-    ) as Record<PermissionFlagType, boolean>,
+    ) as Record<TwentyPermissionFlag, boolean>,
     recordsPermissions: NO_ROLE_RECORDS_PERMISSIONS,
   });
 
@@ -111,6 +112,29 @@ export class SettingPermissionsService {
     return (
       isDefined(authContext) &&
       isGrantedToCaller({
+        callerRoleAccesses:
+          await this.principalPermissionsReadService.resolveCallerRoleAccesses({
+            authContext,
+          }),
+        isGrantedByRoleAccess: (roleAccess) =>
+          isTwentyPermissionFlagGrantedByRoleAccess({
+            roleAccess,
+            permissionFlag,
+          }),
+      })
+    );
+  }
+
+  public async isPermissionFlagWithinLimits({
+    authContext,
+    permissionFlag,
+  }: {
+    authContext: WorkspaceAuthContext | undefined;
+    permissionFlag: TwentyPermissionFlag;
+  }): Promise<boolean> {
+    return (
+      isDefined(authContext) &&
+      isWithinCallerLimits({
         callerRoleAccesses:
           await this.principalPermissionsReadService.resolveCallerRoleAccesses({
             authContext,
@@ -211,10 +235,12 @@ export class SettingPermissionsService {
     }
 
     const grantRoleId =
-      await this.applicationGrantRoleLookupService.findGrantRoleId({
-        workspaceId,
-        flatApplication: application,
-      });
+      await this.applicationGrantRoleLookupService.findMemberlessApplicationRoleId(
+        {
+          workspaceId,
+          flatApplication: application,
+        },
+      );
 
     return (
       isDefined(grantRoleId) &&

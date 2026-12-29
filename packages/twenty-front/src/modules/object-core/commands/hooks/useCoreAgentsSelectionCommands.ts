@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useContext } from 'react';
-import { PermissionFlagType } from 'twenty-shared/constants';
+
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
@@ -19,6 +19,7 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
   FeatureFlagKey,
   FindManyAgentsDocument,
+  PermissionFlagType,
 } from '~/generated-metadata/graphql';
 
 export const useCoreAgentsSelectionCommands = () => {
@@ -28,8 +29,8 @@ export const useCoreAgentsSelectionCommands = () => {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const canManageCoreAgents = useHasPermissionFlag(
-    PermissionFlagType.AI_SETTINGS,
+  const canDeleteCoreAgents = useHasPermissionFlag(
+    PermissionFlagType.AGENT_DELETE,
   );
   const selectedCoreAgentIds = useSelectedCoreAgentIds();
 
@@ -61,7 +62,7 @@ export const useCoreAgentsSelectionCommands = () => {
   const shouldDisplayDeleteCommand =
     isNonEmptyArray(selectedCoreAgentIds) &&
     !isInPreviewMode &&
-    canManageCoreAgents &&
+    canDeleteCoreAgents &&
     isMatchingSidePanelSearch({ label: deleteCommandLabel, sidePanelSearch });
 
   return {
