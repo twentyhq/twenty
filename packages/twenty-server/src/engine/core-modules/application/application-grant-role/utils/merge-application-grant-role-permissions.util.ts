@@ -57,7 +57,8 @@ export const mergeApplicationGrantRolePermissions = ({
 
   return buildGrantsFromPredicate({
     requested: requestedPermissions,
-    granted: grantPermissions,
+    // Only objects listed here get their own entry, and a new own object is in neither side yet
+    granted: addOwnGrantsToGrantRolePermissions(comparison),
     isKept: (grant) =>
       (isGranted({ effectiveGrants: granted, grant }) &&
         !isDroppedByApplication(grant)) ||
