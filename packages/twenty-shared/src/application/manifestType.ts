@@ -31,6 +31,7 @@ import { type LegacyCompliantRoleManifest } from './roleManifestType';
 import { type SettingsMenuItemManifest } from './settingsMenuItemManifestType';
 import { type SkillManifest } from './skillManifestType';
 import { type TimelineActivityTypeManifest } from './timelineActivityTypeManifestType';
+import { type TriggerManifest } from './triggerManifestType';
 import { type ValidationRuleManifest } from './validationRuleManifestType';
 import {
   type StandaloneViewFieldManifest,
@@ -69,6 +70,7 @@ export type Manifest = {
   timelineActivityTypes: TimelineActivityTypeManifest[];
   settingsMenuItems: SettingsMenuItemManifest[];
   validationRules?: ValidationRuleManifest[];
+  triggers?: TriggerManifest[];
   relatedRecordPaths?: RelatedRecordPathManifest[];
   inboxChannels?: InboxChannelManifest[];
   installedApplications?: InstalledApplicationManifest[];

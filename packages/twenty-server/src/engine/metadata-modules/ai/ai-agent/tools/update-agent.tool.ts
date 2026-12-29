@@ -7,6 +7,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 import { AGENT_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-update-access-policy.constant';
 import { ManageableAgentService } from 'src/engine/metadata-modules/ai/ai-agent/tools/services/manageable-agent.service';
@@ -82,12 +83,7 @@ export class UpdateAgentTool extends BaseTool<typeof updateAgentInputSchema> {
     return {
       success: true,
       message: `Agent "${agent.label}" updated`,
-      result: toAgentSummary(
-        await this.agentService.toAgentDto({
-          flatAgentWithRoleId: agent,
-          workspaceId: context.workspaceId,
-        }),
-      ),
+      result: toAgentSummary(fromFlatAgentWithRoleIdToAgentDto(agent)),
     };
   }
 }

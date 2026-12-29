@@ -10,20 +10,22 @@ const ROUTE_SETTINGS = {
   forwardedRequestHeaders: ['x-signature'],
 };
 
+const validate = (universalSettings: UniversalTriggerSettings<'ROUTE'>) =>
+  validateFlatTriggerRouteSettings({
+    universalSettings,
+    identityAssertionHeaderName: 'Cf-Access-Jwt-Assertion',
+  });
+
 describe('validateFlatTriggerRouteSettings', () => {
   it('should accept a route called at a path', () => {
-    expect(
-      validateFlatTriggerRouteSettings({ universalSettings: ROUTE_SETTINGS }),
-    ).toEqual([]);
+    expect(validate(ROUTE_SETTINGS)).toEqual([]);
   });
 
   it('should accept a route without a path, answering several methods', () => {
     expect(
-      validateFlatTriggerRouteSettings({
-        universalSettings: {
-          httpMethods: [HTTPMethod.GET, HTTPMethod.POST],
-          isAuthRequired: false,
-        },
+      validate({
+        httpMethods: [HTTPMethod.GET, HTTPMethod.POST],
+        isAuthRequired: false,
       }),
     ).toEqual([]);
   });
@@ -31,20 +33,12 @@ describe('validateFlatTriggerRouteSettings', () => {
   it.each(['', 'orders', '/orders/:', '/orders/{id'])(
     'should reject the path "%s", which no request matches',
     (path) => {
-      expect(
-        validateFlatTriggerRouteSettings({
-          universalSettings: { ...ROUTE_SETTINGS, path },
-        }),
-      ).toHaveLength(1);
+      expect(validate({ ...ROUTE_SETTINGS, path })).toHaveLength(1);
     },
   );
 
   it('should reject a route that answers no method', () => {
-    expect(
-      validateFlatTriggerRouteSettings({
-        universalSettings: { ...ROUTE_SETTINGS, httpMethods: [] },
-      }),
-    ).toHaveLength(1);
+    expect(validate({ ...ROUTE_SETTINGS, httpMethods: [] })).toHaveLength(1);
   });
 
   it('should reject each stored value of another type', () => {
@@ -52,8 +46,19 @@ describe('validateFlatTriggerRouteSettings', () => {
       '{"path":7,"httpMethods":["TRACE"],"isAuthRequired":"yes","forwardedRequestHeaders":[1]}',
     );
 
-    expect(
-      validateFlatTriggerRouteSettings({ universalSettings: storedSettings }),
-    ).toHaveLength(4);
+    expect(validate(storedSettings)).toHaveLength(4);
   });
+
+  it.each(['authorization', 'Cookie', 'cf-access-jwt-assertion'])(
+    'should reject forwarding the credential header %s',
+    (headerName) => {
+      expect(
+        validate({ ...ROUTE_SETTINGS, forwardedRequestHeaders: [headerName] }),
+      ).toEqual([
+        expect.objectContaining({
+          message: `Route trigger forwardedRequestHeaders cannot include credential headers: ${headerName}`,
+        }),
+      ]);
+    },
+  );
 });

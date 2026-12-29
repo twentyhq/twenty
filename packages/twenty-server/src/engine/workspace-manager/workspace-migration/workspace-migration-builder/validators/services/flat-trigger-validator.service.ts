@@ -9,6 +9,7 @@ import {
 import { type ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WORKSPACE_OWNED_PROPERTIES_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/workspace-owned-properties-by-metadata-name.constant';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
@@ -180,9 +181,11 @@ const validateTriggerSettings = ({
     flatFieldMetadataMaps,
     flatEventMetadataMaps,
   },
+  identityAssertionHeaderName,
 }: {
   flatTrigger: ValidatedFlatTrigger;
   maps: TriggerValidationMaps;
+  identityAssertionHeaderName: string | undefined;
 }): FlatEntityValidationError[] => {
   if (!isPlainObject(flatTrigger.universalSettings)) {
     return [buildInvalidTriggerError(t`Trigger settings must be an object`)];
@@ -228,6 +231,7 @@ const validateTriggerSettings = ({
       ...validateFlatTriggerRouteTarget({ flatTrigger }),
       ...validateFlatTriggerRouteSettings({
         universalSettings: flatTrigger.universalSettings,
+        identityAssertionHeaderName,
       }),
     ];
   }
@@ -248,6 +252,8 @@ const validateTriggerIsActive = ({
 
 @Injectable()
 export class FlatTriggerValidatorService {
+  constructor(private readonly twentyConfigService: TwentyConfigService) {}
+
   public validateFlatTriggerCreation({
     finalFlatEntityMaps,
     flatEntityToValidate: flatTrigger,
@@ -288,7 +294,13 @@ export class FlatTriggerValidatorService {
       }),
       ...validateTriggerIsActive(flatTrigger),
       ...validateTriggerTarget({ flatTrigger, maps }),
-      ...validateTriggerSettings({ flatTrigger, maps }),
+      ...validateTriggerSettings({
+        flatTrigger,
+        maps,
+        identityAssertionHeaderName: this.twentyConfigService.get(
+          'SERVER_ADMIN_IDENTITY_ASSERTION_HEADER',
+        ),
+      }),
       ...validateFlatTriggerRouteIsUnique({
         flatTrigger,
         flatTriggerMaps: maps.flatTriggerMaps,
@@ -386,7 +398,13 @@ export class FlatTriggerValidatorService {
         toFlatTrigger,
       }),
       ...validateTriggerTarget({ flatTrigger: toFlatTrigger, maps }),
-      ...validateTriggerSettings({ flatTrigger: toFlatTrigger, maps }),
+      ...validateTriggerSettings({
+        flatTrigger: toFlatTrigger,
+        maps,
+        identityAssertionHeaderName: this.twentyConfigService.get(
+          'SERVER_ADMIN_IDENTITY_ASSERTION_HEADER',
+        ),
+      }),
       ...validateFlatTriggerRouteIsUnique({
         flatTrigger: toFlatTrigger,
         flatTriggerMaps: maps.flatTriggerMaps,

@@ -101,11 +101,7 @@ describe('fromUpdateAgentInputToFlatAgentToUpdate', () => {
       },
     });
     expect(
-      fromFlatAgentWithRoleIdToAgentDto({
-        flatAgentWithRoleId: { ...flatAgentToUpdate, roleId: null },
-        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
-        flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
-      }),
+      fromFlatAgentWithRoleIdToAgentDto({ ...flatAgentToUpdate, roleId: null }),
     ).toMatchObject({
       name: 'researcher',
       label: 'Market researcher',

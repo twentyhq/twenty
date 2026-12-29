@@ -434,6 +434,13 @@ export type {
 export type { ToolFrontComponentWithoutApprovalCard } from './toolFrontComponentWithoutApprovalCardType';
 export type { ToolTriggerSettings } from './toolTriggerSettingsType';
 export type {
+  RouteTriggerManifestSettings,
+  AgentTriggerManifestTargetSettings,
+  TriggerManifestTarget,
+  TriggerManifestDefinition,
+  TriggerManifest,
+} from './triggerManifestType';
+export type {
   TriggerType,
   TriggerDatabaseEventAction,
   TriggerDatabaseEventSettings,

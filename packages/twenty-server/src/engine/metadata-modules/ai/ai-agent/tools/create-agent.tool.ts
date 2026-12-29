@@ -9,6 +9,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 import { AGENT_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-create-access-policy.constant';
 import { toAgentSummary } from 'src/engine/metadata-modules/ai/ai-agent/tools/utils/to-agent-summary.util';
@@ -95,12 +96,7 @@ export class CreateAgentTool extends BaseTool<typeof createAgentInputSchema> {
     return {
       success: true,
       message: `Agent "${agent.label}" created`,
-      result: toAgentSummary(
-        await this.agentService.toAgentDto({
-          flatAgentWithRoleId: agent,
-          workspaceId,
-        }),
-      ),
+      result: toAgentSummary(fromFlatAgentWithRoleIdToAgentDto(agent)),
     };
   }
 }

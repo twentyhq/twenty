@@ -161,19 +161,11 @@ export class LogicFunctionResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<LogicFunctionDTO> {
     try {
-      const {
-        flatLogicFunctionMaps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      } =
+      const { flatLogicFunctionMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: [
-              'flatLogicFunctionMaps',
-              'flatObjectMetadataMaps',
-              'flatFieldMetadataMaps',
-            ],
+            flatMapsKeys: ['flatLogicFunctionMaps'],
           },
         );
 
@@ -182,11 +174,7 @@ export class LogicFunctionResolver {
         flatLogicFunctionMaps,
       });
 
-      return fromFlatLogicFunctionToLogicFunctionDto({
-        flatLogicFunction,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      });
+      return fromFlatLogicFunctionToLogicFunctionDto(flatLogicFunction);
     } catch (error) {
       return logicFunctionGraphQLApiExceptionHandler(error);
     }
@@ -202,19 +190,11 @@ export class LogicFunctionResolver {
     callingApplication: FlatApplication | undefined,
   ): Promise<LogicFunctionDTO[]> {
     try {
-      const {
-        flatLogicFunctionMaps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      } =
+      const { flatLogicFunctionMaps } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: [
-              'flatLogicFunctionMaps',
-              'flatObjectMetadataMaps',
-              'flatFieldMetadataMaps',
-            ],
+            flatMapsKeys: ['flatLogicFunctionMaps'],
           },
         );
 
@@ -233,11 +213,7 @@ export class LogicFunctionResolver {
         });
 
       return flatLogicFunctions.map((flatLogicFunction) =>
-        fromFlatLogicFunctionToLogicFunctionDto({
-          flatLogicFunction,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps,
-        }),
+        fromFlatLogicFunctionToLogicFunctionDto(flatLogicFunction),
       );
     } catch (error) {
       return logicFunctionGraphQLApiExceptionHandler(error);

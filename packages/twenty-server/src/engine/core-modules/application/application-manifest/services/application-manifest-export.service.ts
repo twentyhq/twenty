@@ -27,6 +27,7 @@ import { reconstructInboxChannelsManifest } from 'src/engine/core-modules/applic
 import { reconstructRolesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-roles-manifest.util';
 import { reconstructRelatedRecordPathsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-related-record-paths-manifest.util';
 import { reconstructSkillsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-skills-manifest.util';
+import { reconstructTriggersManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-triggers-manifest.util';
 import { reconstructValidationRulesManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-validation-rules-manifest.util';
 import { reconstructViewsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-views-manifest.util';
 import { reconstructWorkflowsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-workflows-manifest.util';
@@ -282,6 +283,19 @@ export class ApplicationManifestExportService {
           flatApplication.id === workspaceCustomFlatApplication.id,
         connectedAccounts,
       });
+    const { triggers, coverage: triggersCoverage } =
+      reconstructTriggersManifest({
+        applicationAllFlatEntityMaps,
+        allFlatEntityMaps,
+        exportedLogicFunctions: logicFunctions,
+        exportedObjectUniversalIdentifiers,
+        exportedAgentUniversalIdentifiers: new Set(
+          agents.map(({ universalIdentifier }) => universalIdentifier),
+        ),
+        exportedEventUniversalIdentifiers: new Set(
+          events.map(({ universalIdentifier }) => universalIdentifier),
+        ),
+      });
     const { skills, coverage: skillsCoverage } = reconstructSkillsManifest({
       applicationAllFlatEntityMaps,
     });
@@ -366,6 +380,7 @@ export class ApplicationManifestExportService {
         : {}),
       workflows,
       validationRules,
+      triggers,
       ...(isDefined(translations) ? { translations } : {}),
     };
 
@@ -392,6 +407,7 @@ export class ApplicationManifestExportService {
             ...navigationMenuItemsCoverage,
             ...workflowsCoverage,
             ...agentsCoverage,
+            ...triggersCoverage,
             ...eventsCoverage,
             ...skillsCoverage,
             ...validationRulesCoverage,
