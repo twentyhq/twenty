@@ -10,7 +10,6 @@ import session from 'express-session';
 import graphqlUploadExpress from 'graphql-upload/graphqlUploadExpress.mjs';
 
 import { AppModule } from 'src/app.module';
-import { OAuthApplicationLogoModule } from 'src/database/commands/oauth-application-logo/oauth-application-logo.module';
 import { settings } from 'src/engine/constants/settings';
 import { resolveSessionCookieSecretsOrThrow } from 'src/engine/core-modules/secret-encryption/utils/resolve-session-cookie-secrets.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -40,12 +39,7 @@ export const createApp = async (
   const stripeSDKMockService = new StripeSDKMockService();
   const mockExceptionHandlerService = new ExceptionHandlerMockService();
   let moduleBuilder: TestingModuleBuilder = Test.createTestingModule({
-    imports: [
-      AppModule,
-      JobsModule,
-      MessageQueueModule.registerExplorer(),
-      OAuthApplicationLogoModule,
-    ],
+    imports: [AppModule, JobsModule, MessageQueueModule.registerExplorer()],
   })
     .overrideProvider(StripeSDKService)
     .useValue(stripeSDKMockService)

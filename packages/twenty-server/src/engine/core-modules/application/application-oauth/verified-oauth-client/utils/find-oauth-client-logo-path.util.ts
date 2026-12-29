@@ -5,25 +5,22 @@ import { type VerifiableOAuthClientRegistration } from 'src/engine/core-modules/
 import { findMarketplaceConnectListingForRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-marketplace-connect-listing-for-registration.util';
 import { type ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 
-export const buildOAuthClientLogoUrl = ({
-  registration,
-  frontBaseUrl,
-}: {
+export const findOAuthClientLogoPath = (
   registration: VerifiableOAuthClientRegistration &
-    Pick<ApplicationRegistrationEntity, 'oAuthRedirectUris'>;
-  frontBaseUrl: string;
-}): string | null => {
+    Pick<ApplicationRegistrationEntity, 'oAuthRedirectUris'>,
+): string | null => {
   // A client picks its own name, but codes only reach its redirect hosts: all must belong to the brand
   const [redirectHostLogoPath, ...otherLogoPaths] = new Set(
     registration.oAuthRedirectUris.map((redirectUri) =>
       getKnownOAuthClientLogoUrl(redirectUri),
     ),
   );
-  const logoPath =
-    findMarketplaceConnectListingForRegistration(registration)?.logoPath ??
-    (otherLogoPaths.length === 0 ? redirectHostLogoPath : undefined);
+  const marketplaceConnectListing =
+    findMarketplaceConnectListingForRegistration(registration);
 
-  return isDefined(logoPath)
-    ? new URL(logoPath, frontBaseUrl).toString()
-    : null;
+  if (isDefined(marketplaceConnectListing)) {
+    return marketplaceConnectListing.logoPath;
+  }
+
+  return otherLogoPaths.length === 0 ? (redirectHostLogoPath ?? null) : null;
 };

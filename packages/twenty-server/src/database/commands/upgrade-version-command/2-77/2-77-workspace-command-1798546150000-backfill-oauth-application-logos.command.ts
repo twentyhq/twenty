@@ -4,17 +4,17 @@ import { isDefined } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { buildOAuthClientLogoUrl } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/build-oauth-client-logo-url.util';
+import { findOAuthClientLogoPath } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-oauth-client-logo-path.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
-import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
-import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
+import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
+@RegisteredWorkspaceCommand('2.77.0', 1798546150000)
 @Command({
-  name: 'workspace:backfill-oauth-application-logos',
+  name: 'upgrade:2-77:backfill-oauth-application-logos',
   description:
     'Save the logo of the OAuth applications created before sign-in saved it',
 })
@@ -23,8 +23,7 @@ export class BackfillOAuthApplicationLogosCommand extends ProvisionedWorkspaceCo
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     @InjectWorkspaceScopedRepository(ApplicationEntity)
     private readonly applicationRepository: WorkspaceScopedRepository<ApplicationEntity>,
-    private readonly applicationService: ApplicationService,
-    private readonly domainServerConfigService: DomainServerConfigService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {
     super(workspaceIteratorService);
   }
@@ -34,38 +33,47 @@ export class BackfillOAuthApplicationLogosCommand extends ProvisionedWorkspaceCo
     options,
   }: RunOnWorkspaceArgs): Promise<void> {
     const applications = await this.applicationRepository.find(workspaceId, {
-      where: { sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY },
+      where: {
+        sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
+        applicationRegistration: {
+          sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
+        },
+      },
       relations: { applicationRegistration: true },
     });
-    const frontBaseUrl = this.domainServerConfigService.getBaseUrl().toString();
 
-    for (const { id, name, logo, applicationRegistration } of applications) {
-      if (
-        !isDefined(applicationRegistration) ||
-        !isOAuthOnlyApplication(applicationRegistration)
-      ) {
-        continue;
-      }
+    const logoUpdates = applications.flatMap(
+      ({ id, logo, applicationRegistration }) => {
+        const logoPath = isDefined(applicationRegistration)
+          ? findOAuthClientLogoPath(applicationRegistration)
+          : null;
 
-      const logoUrl = buildOAuthClientLogoUrl({
-        registration: applicationRegistration,
-        frontBaseUrl,
-      });
+        return isDefined(logoPath) && logoPath !== logo
+          ? [{ id, logoPath }]
+          : [];
+      },
+    );
 
-      if (!isDefined(logoUrl) || logoUrl === logo) {
-        continue;
-      }
-
-      if (!options.dryRun) {
-        await this.applicationService.update(id, {
-          workspaceId,
-          logo: logoUrl,
-        });
-      }
-
-      this.logger.log(
-        `${options.dryRun ? '[DRY RUN] Would save' : 'Saved'} ${logoUrl} for "${name}" (${id}) on workspace ${workspaceId}`,
-      );
+    if (logoUpdates.length === 0) {
+      return;
     }
+
+    if (!options.dryRun) {
+      for (const { id, logoPath } of logoUpdates) {
+        await this.applicationRepository.update(
+          workspaceId,
+          { id },
+          { logo: logoPath },
+        );
+      }
+
+      await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+    }
+
+    this.logger.log(
+      `${options.dryRun ? '[DRY RUN] Would save' : 'Saved'} the logo of ${logoUpdates.length} OAuth application(s) on workspace ${workspaceId}`,
+    );
   }
 }

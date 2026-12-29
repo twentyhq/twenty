@@ -22,11 +22,10 @@ import { ApplicationEntity } from 'src/engine/core-modules/application/applicati
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { OAuthErrorResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-error-response.type';
 import { OAuthTokenResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-token-response.type';
-import { buildOAuthClientLogoUrl } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/build-oauth-client-logo-url.util';
+import { findOAuthClientLogoPath } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-oauth-client-logo-path.util';
 import { isConfidentialApplicationOAuthClient } from 'src/engine/core-modules/application/application-oauth/utils/is-confidential-application-oauth-client.util';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { type ApplicationRefreshTokenJwtPayload } from 'src/engine/core-modules/auth/types/application-refresh-token-jwt-payload.type';
-import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -55,7 +54,6 @@ export class OAuthService {
     private readonly applicationService: ApplicationService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly oAuthClientAccessService: OAuthClientAccessService,
-    private readonly domainServerConfigService: DomainServerConfigService,
   ) {}
 
   async exchangeAuthorizationCode(params: {
@@ -902,20 +900,21 @@ export class OAuthService {
       return existingApplication;
     }
 
-    const logo = buildOAuthClientLogoUrl({
-      registration: applicationRegistration,
-      frontBaseUrl: this.domainServerConfigService.getBaseUrl().toString(),
-    });
+    const logo = findOAuthClientLogoPath(applicationRegistration);
 
     if (isDefined(existingApplication)) {
-      // A client known by a metadata document can move to other redirect hosts, which must not keep the former logo
-      return existingApplication.logo === logo ||
+      if (
+        existingApplication.logo === logo ||
         !isOAuthOnlyApplication(existingApplication)
-        ? existingApplication
-        : this.applicationService.update(existingApplication.id, {
-            workspaceId,
-            logo,
-          });
+      ) {
+        return existingApplication;
+      }
+
+      // A client known by a metadata document can move to other redirect hosts, which must not keep the former logo
+      return this.applicationService.update(existingApplication.id, {
+        workspaceId,
+        logo,
+      });
     }
 
     return this.applicationService.create({

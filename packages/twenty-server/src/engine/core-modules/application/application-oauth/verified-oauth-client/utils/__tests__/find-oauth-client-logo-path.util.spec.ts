@@ -1,4 +1,4 @@
-import { buildOAuthClientLogoUrl } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/build-oauth-client-logo-url.util';
+import { findOAuthClientLogoPath } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-oauth-client-logo-path.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 
 const SELF_REGISTERED_CLIENT = {
@@ -11,41 +11,33 @@ const SELF_REGISTERED_CLIENT = {
   oAuthRedirectUris: ['https://claude.ai/api/mcp/auth_callback'],
 };
 
-const buildLogoUrl = (
-  registration: Parameters<typeof buildOAuthClientLogoUrl>[0]['registration'],
-) =>
-  buildOAuthClientLogoUrl({
-    registration,
-    frontBaseUrl: 'https://app.example.com',
-  });
-
-describe('buildOAuthClientLogoUrl', () => {
+describe('findOAuthClientLogoPath', () => {
   it('should return the store card logo of a verified client whatever its callbacks', () => {
     expect(
-      buildLogoUrl({
+      findOAuthClientLogoPath({
         ...SELF_REGISTERED_CLIENT,
         oAuthClientId: 'https://claude.ai/oauth/claude-code-client-metadata',
         oAuthRedirectUris: ['http://localhost/callback'],
       }),
-    ).toBe('https://app.example.com/images/oauth-clients/claude.webp');
+    ).toBe('/images/oauth-clients/claude.webp');
   });
 
   it('should return the logo of the known host a self-registered client redirects to', () => {
-    expect(buildLogoUrl(SELF_REGISTERED_CLIENT)).toBe(
-      'https://app.example.com/images/oauth-clients/claude.webp',
+    expect(findOAuthClientLogoPath(SELF_REGISTERED_CLIENT)).toBe(
+      '/images/oauth-clients/claude.webp',
     );
   });
 
   it('should accept several hosts of one brand', () => {
     expect(
-      buildLogoUrl({
+      findOAuthClientLogoPath({
         ...SELF_REGISTERED_CLIENT,
         oAuthRedirectUris: [
           'https://claude.ai/api/mcp/auth_callback',
           'https://claude.com/api/mcp/auth_callback',
         ],
       }),
-    ).toBe('https://app.example.com/images/oauth-clients/claude.webp');
+    ).toBe('/images/oauth-clients/claude.webp');
   });
 
   it.each([
@@ -62,7 +54,7 @@ describe('buildOAuthClientLogoUrl', () => {
     ['no callback', []],
   ])('should return nothing for %s', (_, oAuthRedirectUris) => {
     expect(
-      buildLogoUrl({ ...SELF_REGISTERED_CLIENT, oAuthRedirectUris }),
+      findOAuthClientLogoPath({ ...SELF_REGISTERED_CLIENT, oAuthRedirectUris }),
     ).toBeNull();
   });
 });

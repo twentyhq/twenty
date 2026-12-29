@@ -9,7 +9,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { base64UrlEncode } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
-import { type BackfillOAuthApplicationLogosCommand } from 'src/database/commands/oauth-application-logo/backfill-oauth-application-logos.command';
+import { type BackfillOAuthApplicationLogosCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798546150000-backfill-oauth-application-logos.command';
 import { MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-connect-listing-universal-identifiers.constant';
 import { findMarketplaceConnectListing } from 'src/engine/core-modules/application/application-marketplace/utils/find-marketplace-connect-listing.util';
 import { CLIENT_ID_METADATA_DOCUMENT_FETCH_RATE_LIMIT_MAX } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/constants/client-id-metadata-document-fetch-rate-limit.constant';
@@ -485,7 +485,7 @@ describe('OAuth client ID metadata documents (integration)', () => {
         });
       const savedLogo = await findLogo();
 
-      expect(savedLogo).toMatch(/\/images\/oauth-clients\/chatgpt\.webp$/);
+      expect(savedLogo).toBe('/images/oauth-clients/chatgpt.webp');
 
       await setLogo(null);
       await runBackfill({ dryRun: true });
@@ -494,7 +494,7 @@ describe('OAuth client ID metadata documents (integration)', () => {
       await runBackfill();
       expect(await findLogo()).toBe(savedLogo);
 
-      await setLogo('https://example.com/former-host.webp');
+      await setLogo('/images/oauth-clients/zapier.webp');
       await authorizeAndExchange(WEB_CLIENT_DOCUMENT);
       expect(await findLogo()).toBe(savedLogo);
     });
