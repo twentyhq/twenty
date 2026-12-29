@@ -5,10 +5,11 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { TRIGGER_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-create-access-policy.constant';
+import { TRIGGER_CREATE_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-create-delete-access-policy.constant';
 import { TriggerService } from 'src/engine/metadata-modules/trigger/services/trigger.service';
 import { agentTriggerRunSchema } from 'src/engine/metadata-modules/trigger/tools/schemas/agent-trigger-run.schema';
 import { triggerDefinitionSchema } from 'src/engine/metadata-modules/trigger/tools/schemas/trigger-definition.schema';
+import { TriggerToolAccessService } from 'src/engine/metadata-modules/trigger/tools/services/trigger-tool-access.service';
 import { TriggerToolDefinitionService } from 'src/engine/metadata-modules/trigger/tools/services/trigger-tool-definition.service';
 import { getTriggerCallerFromToolContext } from 'src/engine/metadata-modules/trigger/tools/utils/get-trigger-caller-from-tool-context.util';
 
@@ -34,7 +35,7 @@ const createTriggerInputSchema = z.strictObject({
 @DefineTool({
   name: 'create_trigger',
   category: ToolCategory.METADATA,
-  accessPolicy: TRIGGER_CREATE_ACCESS_POLICY,
+  accessPolicy: TRIGGER_CREATE_DELETE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
     'Add a trigger to a logic function or an agent, so it starts on its own. It keeps firing after this conversation: confirm it with the user first. The trigger of a workflow is part of the workflow, and the triggers of an installed application come with it.',
@@ -46,6 +47,7 @@ export class CreateTriggerTool extends BaseTool<
 
   constructor(
     private readonly triggerService: TriggerService,
+    private readonly triggerToolAccessService: TriggerToolAccessService,
     private readonly triggerToolDefinitionService: TriggerToolDefinitionService,
   ) {
     super();
@@ -56,6 +58,14 @@ export class CreateTriggerTool extends BaseTool<
     context,
   }: ToolExecuteArgs<typeof createTriggerInputSchema>): Promise<ToolOutput> {
     const { workspaceId } = context;
+
+    await this.triggerToolAccessService.assertAgentToolsEnabledForTargetOrThrow(
+      {
+        agentId,
+        workspaceId,
+      },
+    );
+
     const trigger = await this.triggerService.createTrigger({
       input: {
         logicFunctionId,
