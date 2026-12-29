@@ -3416,11 +3416,6 @@ msgstr ""
 msgid "Admin & Member"
 msgstr "Администратор и члан"
 
-#. js-lingui-id: ZHWySn
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Admin channel write access"
-msgstr "Приступ за писање у администраторском каналу"
-
 #. js-lingui-id: SsHJsm
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -34053,11 +34048,6 @@ msgstr "Турски"
 #: src/modules/advanced-text-editor/components/TurnIntoBlockDropdown.tsx
 msgid "Turn into"
 msgstr "Претвори у"
-
-#. js-lingui-id: rjkNOe
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "Укључите за радни простор који је пријавио неисправне везе, спајања или брисања. Враћа улози Администратор приступ за писање порука и догађаја у календару, а да јој не омогућава да види више њих."
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx

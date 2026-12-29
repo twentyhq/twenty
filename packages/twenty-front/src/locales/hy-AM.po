@@ -3416,11 +3416,6 @@ msgstr "Ադմին"
 msgid "Admin & Member"
 msgstr "Ադմին և անդամ"
 
-#. js-lingui-id: ZHWySn
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Admin channel write access"
-msgstr "Ադմինիստրատորի ալիքի գրելու հասանելիություն"
-
 #. js-lingui-id: SsHJsm
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -34053,11 +34048,6 @@ msgstr "Թուրքերեն"
 #: src/modules/advanced-text-editor/components/TurnIntoBlockDropdown.tsx
 msgid "Turn into"
 msgstr "Փոխակերպել"
-
-#. js-lingui-id: rjkNOe
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "Միացրեք այն այն աշխատատարածքի համար, որը հաղորդել է չաշխատող հղումների, միավորումների կամ ջնջումների մասին։ Վերադարձնում է Ադմինիստրատոր դերին հաղորդագրությունների և օրացույցի իրադարձությունների գրելու հասանելիությունը՝ առանց դրանցից ավելին տեսնելու հնարավորություն տալու։"
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx

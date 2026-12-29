@@ -3416,11 +3416,6 @@ msgstr "Admin"
 msgid "Admin & Member"
 msgstr "Administrator og medlem"
 
-#. js-lingui-id: ZHWySn
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Admin channel write access"
-msgstr "Skriveadgang til administratorkanalen"
-
 #. js-lingui-id: SsHJsm
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -34055,11 +34050,6 @@ msgstr "Tyrkisk"
 #: src/modules/advanced-text-editor/components/TurnIntoBlockDropdown.tsx
 msgid "Turn into"
 msgstr "Skift til"
-
-#. js-lingui-id: rjkNOe
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "Slå til for et arbejdsområde, der har rapporteret ødelagte links, sammenfletninger eller sletninger. Giver administratorrollen sin skriveadgang til beskeder og kalenderbegivenheder tilbage uden at lade den se flere af dem."
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx

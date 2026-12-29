@@ -3416,11 +3416,6 @@ msgstr "مدیر"
 msgid "Admin & Member"
 msgstr "مدیر و عضو"
 
-#. js-lingui-id: ZHWySn
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Admin channel write access"
-msgstr "دسترسی نوشتن کانال مدیر"
-
 #. js-lingui-id: SsHJsm
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -34053,11 +34048,6 @@ msgstr "ترکی"
 #: src/modules/advanced-text-editor/components/TurnIntoBlockDropdown.tsx
 msgid "Turn into"
 msgstr "تبدیل به"
-
-#. js-lingui-id: rjkNOe
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "برای فضای کاری‌ای که پیوندهای خراب، ادغام‌ها یا حذف‌ها را گزارش کرده است روشن کنید. دسترسی نوشتن نقش مدیر به پیام‌ها و رویدادهای تقویم را بازمی‌گرداند، بدون اینکه اجازه دهد موارد بیشتری از آن‌ها را ببیند."
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
