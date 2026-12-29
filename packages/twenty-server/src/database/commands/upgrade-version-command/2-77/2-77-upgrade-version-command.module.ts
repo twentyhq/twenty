@@ -5,6 +5,7 @@ import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/w
 import { FillMissingRunIdentitiesCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798200000000-fill-missing-run-identities.command';
 import { HideInboxThreadLastMessageSenderViewFieldsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798537010777-hide-inbox-thread-last-message-sender-view-fields.command';
 import { BackfillOAuthApplicationLogosCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798548373000-backfill-oauth-application-logos.command';
+import { CreateItemPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798553400000-create-item-permission-flags.command';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { RoleTargetModule } from 'src/engine/metadata-modules/role-target/role-target.module';
@@ -25,6 +26,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     FillMissingRunIdentitiesCommand,
     HideInboxThreadLastMessageSenderViewFieldsCommand,
     BackfillOAuthApplicationLogosCommand,
+    CreateItemPermissionFlagsCommand,
     provideWorkspaceScopedRepository(ApplicationEntity),
   ],
 })
