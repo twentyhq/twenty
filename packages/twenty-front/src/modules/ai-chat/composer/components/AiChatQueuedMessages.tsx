@@ -3,6 +3,7 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { isAiChatMessageOwn } from '@/ai-chat/messages/utils/isAiChatMessageOwn';
+import { getAiChatAgentTriggerPromptDetails } from '@/ai-chat/messages/utils/getAiChatAgentTriggerPromptDetails';
 import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
 import { isAiChatQueuedMessageRemovable } from '@/ai-chat/composer/utils/isAiChatQueuedMessageRemovable';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -11,6 +12,7 @@ import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { AiChatQueuedMessageList } from '@/ai-chat/composer/components/AiChatQueuedMessageList';
 import { useDeleteAiChatQueuedMessage } from '@/ai-chat/composer/hooks/useDeleteAiChatQueuedMessage';
+import { useSendAiChatQueuedMessagesNow } from '@/ai-chat/composer/hooks/useSendAiChatQueuedMessagesNow';
 import { useIsCurrentAiChatThreadReadOnly } from '@/ai-chat/threads/hooks/useIsCurrentAiChatThreadReadOnly';
 import { aiChatThreadFetchedMessagesFamilyState } from '@/ai-chat/states/server/aiChatThreadFetchedMessagesFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -37,6 +39,9 @@ export const AiChatQueuedMessages = () => {
   const { deleteQueuedMessage } = useDeleteAiChatQueuedMessage({
     threadId,
   });
+  const { sendQueuedMessagesNow } = useSendAiChatQueuedMessagesNow({
+    threadId,
+  });
 
   if (!isDefined(threadId) || !isNonEmptyArray(aiChatQueuedMessages)) {
     return null;
@@ -61,7 +66,9 @@ export const AiChatQueuedMessages = () => {
     const queuedMessage = {
       id: message.id,
       text: getInboxPreviewPlainText({
-        markdown: getAiChatMessageText(message),
+        markdown:
+          getAiChatAgentTriggerPromptDetails(message)?.instructions ??
+          getAiChatMessageText(message),
         assistantDisplayName,
       }),
       isRemovable: isAiChatQueuedMessageRemovable({
@@ -97,6 +104,7 @@ export const AiChatQueuedMessages = () => {
     <AiChatQueuedMessageList
       messages={messages}
       onRemove={isReadOnly ? undefined : deleteQueuedMessage}
+      onSendNow={isReadOnly ? undefined : sendQueuedMessagesNow}
     />
   );
 };

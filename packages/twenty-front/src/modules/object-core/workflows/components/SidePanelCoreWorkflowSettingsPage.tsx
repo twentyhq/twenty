@@ -3,7 +3,6 @@ import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { IconUsers } from 'twenty-ui/icon';
 
-import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
@@ -39,9 +38,6 @@ export const SidePanelCoreWorkflowSettingsPage = () => {
   );
 
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
-  const isApplicationManaged = useIsThirdPartyApplication(
-    coreWorkflow?.applicationId,
-  );
 
   if (!isDefined(coreWorkflow)) {
     return null;
@@ -50,7 +46,7 @@ export const SidePanelCoreWorkflowSettingsPage = () => {
   const isManual = coreWorkflowVersion?.trigger?.type === 'MANUAL';
   const canRun = isManual || coreWorkflow.runsAs?.isAvailable === true;
   const canRunAsMe =
-    !isApplicationManaged &&
+    coreWorkflow.canUpdate &&
     isDefined(coreWorkflowVersion?.trigger) &&
     !isManual &&
     coreWorkflow.runsAs?.workspaceMemberId !== currentWorkspaceMember?.id;

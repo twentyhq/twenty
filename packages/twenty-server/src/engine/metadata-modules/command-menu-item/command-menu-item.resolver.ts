@@ -151,7 +151,7 @@ export class CommandMenuItemResolver {
   async commandMenuItems(
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<CommandMenuItemDTO[]> {
-    return await this.withoutInaccessibleWorkflowItems({
+    return await this.withoutNonRunnableWorkflowItems({
       commandMenuItems: await this.commandMenuItemService.findAll(workspace.id),
       workspaceId: workspace.id,
     });
@@ -172,13 +172,14 @@ export class CommandMenuItemResolver {
       return null;
     }
 
-    const [accessibleCommandMenuItem] =
-      await this.withoutInaccessibleWorkflowItems({
+    const [visibleCommandMenuItem] = await this.withoutNonRunnableWorkflowItems(
+      {
         commandMenuItems: [commandMenuItem],
         workspaceId: workspace.id,
-      });
+      },
+    );
 
-    return accessibleCommandMenuItem ?? null;
+    return visibleCommandMenuItem ?? null;
   }
 
   @Mutation(() => CommandMenuItemDTO)
@@ -224,15 +225,15 @@ export class CommandMenuItemResolver {
   }
 
   // manual trigger items are workspace-wide and would otherwise leak private workflow names
-  private async withoutInaccessibleWorkflowItems({
+  private async withoutNonRunnableWorkflowItems({
     commandMenuItems,
     workspaceId,
   }: {
     commandMenuItems: CommandMenuItemDTO[];
     workspaceId: string;
   }): Promise<CommandMenuItemDTO[]> {
-    const inaccessibleWorkflowVersionIds =
-      await this.coreWorkflowAccessService.findInaccessibleWorkflowVersionIds({
+    const nonRunnableWorkflowVersionIds =
+      await this.coreWorkflowAccessService.findNonRunnableWorkflowVersionIds({
         workspaceId,
         coreWorkflowVersionIds: commandMenuItems
           .map(({ coreWorkflowVersionId }) => coreWorkflowVersionId)
@@ -242,7 +243,7 @@ export class CommandMenuItemResolver {
     return commandMenuItems.filter(
       ({ coreWorkflowVersionId }) =>
         !isDefined(coreWorkflowVersionId) ||
-        !inaccessibleWorkflowVersionIds.has(coreWorkflowVersionId),
+        !nonRunnableWorkflowVersionIds.has(coreWorkflowVersionId),
     );
   }
 }

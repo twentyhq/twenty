@@ -1,6 +1,7 @@
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
+import { type WorkspaceMigrationBuilderAdditionalCacheDataMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-builder-additional-cache-data-maps.type';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 import { FlatRolePermissionFlagValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service';
 
@@ -48,6 +49,9 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     universalIdentifier: 'role-permission-flag',
     roleUniversalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
     permissionFlagUniversalIdentifier,
+    scope: 'ALL_ITEMS' as const,
+    workflowUniversalIdentifier: null,
+    inboxChannelUniversalIdentifier: null,
     applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
@@ -55,9 +59,17 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
   optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
     flatPermissionFlagMaps: { byUniversalIdentifier: {} },
     flatRolePermissionFlagMaps: { byUniversalIdentifier: {} },
+    flatWorkflowMaps: { byUniversalIdentifier: {} },
+    flatAgentChatChannelMaps: { byUniversalIdentifier: {} },
+    flatRoleTargetMaps: { byUniversalIdentifier: {} },
     flatRoleMaps: {
       byUniversalIdentifier: { [ROLE_UNIVERSAL_IDENTIFIER]: FLAT_ROLE },
     },
+  },
+  additionalCacheDataMaps: {
+    featureFlagsMap:
+      {} as WorkspaceMigrationBuilderAdditionalCacheDataMaps['featureFlagsMap'],
+    billingEntitlements: {},
   },
   buildOptions: {
     isSystemBuild: false,

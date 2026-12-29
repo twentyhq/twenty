@@ -15,9 +15,9 @@ describe('getRuleWithOperations', () => {
       getRuleWithOperations({
         rule: RULE,
         operations: [
-          'canReadObjectRecords',
-          'canUpdateObjectRecords',
-          'canSoftDeleteObjectRecords',
+          'canReadAllRecords',
+          'canUpdateAllRecords',
+          'canSoftDeleteAllRecords',
         ],
       }),
     ).toEqual({ ...RULE, canSoftDeleteRecords: true });
@@ -27,7 +27,7 @@ describe('getRuleWithOperations', () => {
     expect(
       getRuleWithOperations({
         rule: { ...RULE, canCreateRecords: true },
-        operations: ['canReadObjectRecords'],
+        operations: ['canReadAllRecords'],
       }),
     ).toEqual({ ...RULE, canCreateRecords: false, canUpdateRecords: false });
   });

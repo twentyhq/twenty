@@ -684,6 +684,32 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     };
 
     it(
+      'clears the installed bundle checksum when it redeploys a function that went back to LIVE',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await runLogicFunction(logicFunctionId);
+        await flociLambdaDriver.lambdaClient.tagResource({
+          Resource: (await getLambda(logicFunctionId)).Configuration
+            ?.FunctionArn,
+          Tags: { [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: 'previous-bundle' },
+        });
+        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
+
+        await runLogicFunction(logicFunctionId);
+
+        expect(
+          (await getLambda(logicFunctionId)).Tags?.[
+            LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG
+          ],
+        ).toBe('');
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+
+    it(
       'redeploys the executor of a LIVE function on an older version',
       async () => {
         const logicFunctionId = await createLogicFunction({

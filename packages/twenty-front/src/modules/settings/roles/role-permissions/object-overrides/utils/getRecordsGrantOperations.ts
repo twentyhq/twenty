@@ -19,10 +19,10 @@ export const getRecordsGrantOperations = ({
     SettingsRoleObjectPermissionKey,
     boolean | undefined
   > = {
-    canReadObjectRecords: recordsGrant.canReadRecords,
-    canUpdateObjectRecords: recordsGrant.canUpdateRecords,
-    canSoftDeleteObjectRecords: recordsGrant.canSoftDeleteRecords,
-    canDestroyObjectRecords: recordsGrant.canDestroyRecords,
+    canReadAllRecords: recordsGrant.canReadRecords,
+    canUpdateAllRecords: recordsGrant.canUpdateRecords,
+    canSoftDeleteAllRecords: recordsGrant.canSoftDeleteRecords,
+    canDestroyAllRecords: recordsGrant.canDestroyRecords,
   };
 
   return SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(

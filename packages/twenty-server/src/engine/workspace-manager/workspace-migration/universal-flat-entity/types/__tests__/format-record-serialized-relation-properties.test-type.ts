@@ -18,8 +18,23 @@ type ObjectWithoutRelation = {
 
 type BrandedObjectWithRelation = JsonbProperty<ObjectWithRelation>;
 
+type ObjectWithRelationList = {
+  name: string;
+  watchedFieldMetadataIds?: SerializedRelation[];
+};
+
 // oxlint-disable-next-line unused-imports/no-unused-vars
 type ObjectAssertions = [
+  Expect<
+    Equal<
+      FormatRecordSerializedRelationProperties<ObjectWithRelationList>,
+      {
+        name: string;
+        watchedFieldMetadataUniversalIdentifiers?: (SerializedRelation | null)[];
+      }
+    >
+  >,
+
   Expect<
     Equal<
       FormatRecordSerializedRelationProperties<ObjectWithRelation>,

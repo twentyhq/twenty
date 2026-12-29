@@ -6,15 +6,20 @@ import {
 import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 
-export const getRoleWithApplicationAccess = ({
+export const getRoleWithApplicationAccess = <
+  TGrants extends Pick<
+    RoleManifest,
+    'applicationPermissions' | 'canAccessAllApplications'
+  >,
+>({
   role,
   application,
   access,
 }: {
-  role: RoleManifest;
+  role: TGrants;
   application: Pick<PermissionApplication, 'universalIdentifier'>;
   access: Partial<ApplicationAccess>;
-}): RoleManifest => ({
+}): TGrants => ({
   ...role,
   applicationPermissions: [
     ...(role.applicationPermissions ?? []).filter(

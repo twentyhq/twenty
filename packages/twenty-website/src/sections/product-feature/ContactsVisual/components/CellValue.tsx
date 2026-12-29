@@ -5,7 +5,6 @@ import { THEME_LIGHT } from 'twenty-ui/theme';
 import { Chip } from '@/app-preview/primitives/Chip';
 import { FaviconLogo } from '@/app-preview/primitives/FaviconLogo';
 import { PreviewTag } from '@/app-preview/primitives/PreviewTag';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { type ContactColumnId } from '../types/contact-column-id';
 import { type ContactCompany } from '../types/contact-company';
@@ -13,7 +12,7 @@ import { ActorAvatar } from './ActorAvatar';
 
 const CellText = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.regular};
   max-width: 100%;
   min-width: 0;
@@ -31,7 +30,7 @@ const BooleanRow = styled.span`
 
 const BooleanText = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
 `;
 
 export function CellValue({

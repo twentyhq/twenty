@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { PreviewTag } from '@/app-preview/primitives/PreviewTag';
 import { clampToRange } from '@/platform/motion';
 
@@ -52,7 +51,7 @@ const BoardHeader = styled.div`
 
 const BoardTitle = styled.span`
   color: ${THEME_LIGHT.font.color.secondary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.regular};
 `;
 
@@ -61,7 +60,7 @@ const BoardAdornments = styled.span`
   color: ${THEME_LIGHT.color.gray8};
   display: flex;
   flex-shrink: 0;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   gap: 4px;
 `;
 
@@ -81,7 +80,7 @@ const LaneHeader = styled.div`
 
 const LaneCount = styled.span`
   color: ${THEME_LIGHT.font.color.tertiary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
 `;
 
 const ColumnsGrid = styled.div`
@@ -138,7 +137,7 @@ const AddCardRow = styled.div`
   align-items: center;
   color: ${THEME_LIGHT.font.color.tertiary};
   display: flex;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   gap: 4px;
   padding: 4px 8px;
 `;

@@ -210,12 +210,17 @@ export class CoreWorkflowRunIdentityService {
         flatWorkflows: workflows,
         ...caller,
       });
+    const getCallerPermissions =
+      await this.coreWorkflowAccessService.buildGetCallerPermissions({
+        workspaceId,
+      });
 
     return {
       workflows: visibleWorkflows.map((flatWorkflow) =>
         fromFlatWorkflowToCoreWorkflowDto({
           flatWorkflow,
           statuses: [WorkflowStatus.ACTIVE],
+          callerPermissions: getCallerPermissions(flatWorkflow),
         }),
       ),
       hiddenCount: workflows.length - visibleWorkflows.length,

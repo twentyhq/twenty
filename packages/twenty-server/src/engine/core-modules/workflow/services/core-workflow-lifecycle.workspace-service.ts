@@ -15,9 +15,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 import { DataSource } from 'typeorm';
 
-import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
-import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import {
   WorkflowVersionEntity,
   WorkflowVersionStatus as CoreWorkflowVersionStatus,
@@ -33,9 +30,6 @@ import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-ite
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowVersionValidationWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-import { WORKFLOW_CRON_TRIGGER_CACHE_KEY } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/constants/workflow-cron-trigger-cache-key.constant';
-import { type CachedCronTrigger } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/types/cached-cron-trigger.type';
-import { publishCronTriggerCacheEntry } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/utils/publish-cron-trigger-cache-entry.util';
 import {
   WorkflowTriggerException,
   WorkflowTriggerExceptionCode,
@@ -46,7 +40,6 @@ import {
   type WorkflowTrigger,
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { assertVersionStatusIsActivableOrThrow } from 'src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util';
-import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 import { getWorkflowCommandMenuItemLabel } from 'src/modules/workflow/workflow-trigger/utils/get-workflow-command-menu-item-label.util';
 
 type ResolvedCoreVersion = {
@@ -72,8 +65,6 @@ export class CoreWorkflowLifecycleWorkspaceService {
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly workflowVersionValidationWorkspaceService: WorkflowVersionValidationWorkspaceService,
     private readonly commandMenuItemService: CommandMenuItemService,
-    @InjectCacheStorage(CacheStorageNamespace.ModuleWorkflow)
-    private readonly cacheStorageService: CacheStorageService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
@@ -253,20 +244,11 @@ export class CoreWorkflowLifecycleWorkspaceService {
         });
 
         if (isDefined(previous)) {
-          if (
-            previous.coreWorkflowVersion.status ===
-            CoreWorkflowVersionStatus.ACTIVE
-          ) {
-            await this.deleteCronTriggerCacheEntry(previous);
-          }
-
           await this.deleteCommandMenuItem({
             workspaceId,
             resolved: previous,
           });
         }
-
-        await this.writeCronTriggerCacheEntry(resolved);
 
         await this.createOrUpdateCommandMenuItem({
           workspaceId,
@@ -322,8 +304,6 @@ export class CoreWorkflowLifecycleWorkspaceService {
             ],
           ]),
         });
-
-        await this.deleteCronTriggerCacheEntry(resolved);
 
         await this.deleteCommandMenuItem({ workspaceId, resolved });
 
@@ -514,45 +494,6 @@ export class CoreWorkflowLifecycleWorkspaceService {
         failureMessage,
       );
     }
-  }
-
-  private async writeCronTriggerCacheEntry(
-    resolved: ResolvedCoreVersion,
-  ): Promise<void> {
-    const { trigger, coreWorkflow, coreWorkflowVersion } = resolved;
-
-    if (!isDefined(trigger) || trigger.type !== WorkflowTriggerType.CRON) {
-      return;
-    }
-
-    const cachedTrigger: CachedCronTrigger = {
-      workspaceId: coreWorkflowVersion.workspaceId,
-      workflowId: coreWorkflow.id,
-      ...(isDefined(coreWorkflow.workspaceWorkflowId)
-        ? { legacyWorkflowId: coreWorkflow.workspaceWorkflowId }
-        : {}),
-      pattern: computeCronPatternFromSchedule(trigger),
-      coreWorkflowVersionId: coreWorkflowVersion.id,
-    };
-
-    await publishCronTriggerCacheEntry({
-      cacheStorageService: this.cacheStorageService,
-      cachedTrigger,
-      logger: this.logger,
-    });
-  }
-
-  private async deleteCronTriggerCacheEntry(
-    resolved: ResolvedCoreVersion,
-  ): Promise<void> {
-    if (resolved.trigger?.type !== WorkflowTriggerType.CRON) {
-      return;
-    }
-
-    await this.cacheStorageService.hashDelete({
-      key: WORKFLOW_CRON_TRIGGER_CACHE_KEY,
-      field: resolved.coreWorkflow.id,
-    });
   }
 
   private async createOrUpdateCommandMenuItem({

@@ -37,6 +37,15 @@ export class CoreWorkflowDTO {
   @Field(() => Boolean, { nullable: false })
   canChangeVisibility: boolean;
 
+  @Field(() => Boolean, { nullable: false })
+  canUpdate: boolean;
+
+  @Field(() => Boolean, { nullable: false })
+  canDelete: boolean;
+
+  @Field(() => Boolean, { nullable: false })
+  canRun: boolean;
+
   @Field(() => String)
   createdAt: string;
 

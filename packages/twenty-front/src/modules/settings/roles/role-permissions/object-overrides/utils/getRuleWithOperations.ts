@@ -9,17 +9,17 @@ export const getRuleWithOperations = ({
   rule: RowLevelRecordsPermissionsManifest;
   operations: SettingsRoleObjectPermissionKey[];
 }): RowLevelRecordsPermissionsManifest => {
-  const canUpdateRecords = operations.includes('canUpdateObjectRecords');
+  const canUpdateRecords = operations.includes('canUpdateAllRecords');
 
   return {
     ...rule,
-    canReadRecords: operations.includes('canReadObjectRecords'),
+    canReadRecords: operations.includes('canReadAllRecords'),
     canCreateRecords:
       canUpdateRecords === rule.canUpdateRecords
         ? rule.canCreateRecords
         : canUpdateRecords,
     canUpdateRecords,
-    canSoftDeleteRecords: operations.includes('canSoftDeleteObjectRecords'),
-    canDestroyRecords: operations.includes('canDestroyObjectRecords'),
+    canSoftDeleteRecords: operations.includes('canSoftDeleteAllRecords'),
+    canDestroyRecords: operations.includes('canDestroyAllRecords'),
   };
 };

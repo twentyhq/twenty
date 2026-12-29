@@ -24,6 +24,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { type AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { buildInboxMessageIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-message-ids.util';
@@ -82,7 +83,7 @@ describe('Sending an inbox message as an application', () => {
   let application: ApplicationWithResources;
   let applicationToken: string;
   let threadId: string;
-  let enqueueStream: jest.SpyInstance;
+  let continueRun: jest.SpyInstance;
   const spies: jest.SpyInstance[] = [];
 
   const sendInboxMessage = (
@@ -140,15 +141,25 @@ describe('Sending an inbox message as an application', () => {
         .spyOn(aiModelRegistryService, 'validateModelAvailabilityOrThrow')
         .mockReturnValue(undefined as never),
     );
-    enqueueStream = jest
+    spies.push(
+      jest
+        .spyOn(
+          global.app.get<MessageQueueService>(
+            getQueueToken(MessageQueue.aiStreamQueue),
+          ),
+          'add',
+        )
+        .mockResolvedValue(undefined as never),
+    );
+    continueRun = jest
       .spyOn(
-        global.app.get<MessageQueueService>(
-          getQueueToken(MessageQueue.aiStreamQueue),
+        getAppProviderByClassName<AgentRunSuspensionService>(
+          'AgentRunSuspensionService',
         ),
-        'add',
+        'scheduleContinuation',
       )
-      .mockResolvedValue(undefined as never);
-    spies.push(enqueueStream);
+      .mockResolvedValue(undefined);
+    spies.push(continueRun);
 
     const response = await sendInboxMessage(applicationToken);
 
@@ -445,7 +456,7 @@ describe('Sending an inbox message as an application', () => {
     }
   });
 
-  it('lets the member answer the question and resumes the chat', async () => {
+  it('lets the member answer the question and goes on as them', async () => {
     const pendingQuestionMessageId = await readPendingQuestionMessageId();
     const response = await answerToolCall({
       toolCall: {
@@ -456,17 +467,23 @@ describe('Sending an inbox message as an application', () => {
     });
 
     expect(response.body.errors).toBeUndefined();
-    expect(enqueueStream).toHaveBeenLastCalledWith(
-      expect.any(String),
+    expect(continueRun).toHaveBeenLastCalledWith(
       expect.objectContaining({
         threadId,
-        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+        outcome: {
+          type: 'ANSWERED',
+          answer: expect.objectContaining({
+            answeredBy: {
+              userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+              applicationId: null,
+            },
+          }),
+        },
       }),
-      expect.anything(),
     );
   });
 
-  it('stacks several calls in one message and resumes the chat only after the last answer', async () => {
+  it('stacks several calls in one message and goes on only after the last answer', async () => {
     const threadKey = `inbox-thread-${uuidv4()}`;
     const idempotencyKey = 'call-recap';
     const { threadId: stackThreadId, messageId } = buildInboxMessageIds({
@@ -477,9 +494,9 @@ describe('Sending an inbox message as an application', () => {
     const [followUpCallId, pricingCallId, questionCallId] = [0, 1, 2].map(
       (position) => buildInboxMessageToolCallId({ messageId, position }),
     );
-    const findStackStreamJobs = () =>
-      enqueueStream.mock.calls.filter(
-        ([, jobData]) => jobData?.threadId === stackThreadId,
+    const findStackContinuations = () =>
+      continueRun.mock.calls.filter(
+        ([continuation]) => continuation?.threadId === stackThreadId,
       );
     const answer = ({
       toolCallId,
@@ -532,7 +549,7 @@ describe('Sending an inbox message as an application', () => {
         );
       }
 
-      expect(findStackStreamJobs()).toHaveLength(0);
+      expect(findStackContinuations()).toHaveLength(0);
 
       const lastAnswerResponse = await answer({
         toolCallId: questionCallId,
@@ -541,7 +558,7 @@ describe('Sending an inbox message as an application', () => {
 
       expect(lastAnswerResponse.body.errors).toBeUndefined();
       expect(await readPendingQuestionMessageId(stackThreadId)).toBeNull();
-      expect(findStackStreamJobs()).toHaveLength(1);
+      expect(findStackContinuations()).toHaveLength(1);
     } finally {
       await makeMetadataApiRequest({
         query: parse(

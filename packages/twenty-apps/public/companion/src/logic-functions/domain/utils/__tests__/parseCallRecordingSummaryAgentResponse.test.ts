@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { parseCallRecordingSummaryAgentResponse } from 'src/logic-functions/domain/utils/parseCallRecordingSummaryAgentResponse';
 
+const AGENT_RUN_IDENTIFIERS = { threadId: 'thread-id', runId: 'run-id' };
+
 describe('parseCallRecordingSummaryAgentResponse', () => {
   it('returns the trimmed response markdown on success', () => {
     expect(
       parseCallRecordingSummaryAgentResponse({
+        ...AGENT_RUN_IDENTIFIERS,
+        status: 'COMPLETED',
         success: true,
         error: null,
         result: { response: '  ## Overview\nGreat call.  ' },
@@ -16,6 +20,8 @@ describe('parseCallRecordingSummaryAgentResponse', () => {
   it('returns undefined when the run failed', () => {
     expect(
       parseCallRecordingSummaryAgentResponse({
+        ...AGENT_RUN_IDENTIFIERS,
+        status: 'FAILED',
         success: false,
         error: 'no more available credits',
         result: null,
@@ -26,6 +32,8 @@ describe('parseCallRecordingSummaryAgentResponse', () => {
   it('returns undefined when the response is empty or missing', () => {
     expect(
       parseCallRecordingSummaryAgentResponse({
+        ...AGENT_RUN_IDENTIFIERS,
+        status: 'COMPLETED',
         success: true,
         error: null,
         result: { response: '   ' },
@@ -33,6 +41,8 @@ describe('parseCallRecordingSummaryAgentResponse', () => {
     ).toBeUndefined();
     expect(
       parseCallRecordingSummaryAgentResponse({
+        ...AGENT_RUN_IDENTIFIERS,
+        status: 'COMPLETED',
         success: true,
         error: null,
         result: {},
@@ -43,6 +53,8 @@ describe('parseCallRecordingSummaryAgentResponse', () => {
   it('extracts a grounded reason when the transcript cannot be summarized', () => {
     expect(
       parseCallRecordingSummaryAgentResponse({
+        ...AGENT_RUN_IDENTIFIERS,
+        status: 'COMPLETED',
         success: true,
         error: null,
         result: {
@@ -59,6 +71,8 @@ describe('parseCallRecordingSummaryAgentResponse', () => {
   it('rejects an unavailable marker without a reason', () => {
     expect(
       parseCallRecordingSummaryAgentResponse({
+        ...AGENT_RUN_IDENTIFIERS,
+        status: 'COMPLETED',
         success: true,
         error: null,
         result: { response: 'SUMMARY_UNAVAILABLE:' },

@@ -53,6 +53,20 @@ describe('resolveAgentRunAuthContext', () => {
     });
   });
 
+  it('leaves the assistant the authority of the member it answers', () => {
+    expect(
+      resolveAgentRunAuthContext({
+        persona: {
+          type: 'assistant',
+          agentId: null,
+          modelId: null,
+          responseFormat: null,
+        },
+        authContext,
+      }),
+    ).toBe(authContext);
+  });
+
   it('narrows an inline run to its scope under its application', () => {
     const runAuthContext = resolveAgentRunAuthContext({
       persona: resolveAgentRunPersonaFromInlineConfig({

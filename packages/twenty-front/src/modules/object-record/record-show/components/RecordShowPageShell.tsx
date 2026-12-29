@@ -99,6 +99,7 @@ export const RecordShowPageShell = ({
               title={headerTitle}
               titleMode={headerTitleMode}
               titleAccessory={headerTitleAccessory}
+              isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}
             >
               {!isInSidePanel && (
                 <>

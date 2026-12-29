@@ -44,7 +44,6 @@ const toFlat = (manifest: LogicFunctionManifest): FlatLogicFunction => ({
     logicFunctionManifest: manifest,
     applicationUniversalIdentifier: identifier,
     applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
-    existingFlatLogicFunctionMaps: maps.flatLogicFunctionMaps,
     connectionFlowLogicFunctionUniversalIdentifiers: new Set(),
     now: '2026-11-17T00:00:00.000Z',
   }),

@@ -185,7 +185,7 @@ It's not suited for newsletters (which require richer formatting) or automated e
 **Configuration**:
 - Select the sender email account in **From**
 <Note>
-The **From** list shows mailboxes connected to your own Twenty account. To send from a teammate's mailbox, set **From** to a workspace member variable (for example, the record owner): the workflow uses that member's first connected account that can send email, and fails if they have none.
+The **From** list shows mailboxes connected to your own Twenty account, plus your workspace's shared inboxes, marked **Shared inbox**. Sending from a shared address such as `support@` needs its domain authenticated, as in [stage 2 of email channels](/user-guide/calendar-emails/capabilities/email-channels#stage-2-reply-from-the-shared-address). To send from a teammate's mailbox, set **From** to a workspace member variable (for example, the record owner): the workflow uses that member's first connected account that can send email, and fails if they have none.
 </Note>
 
 For all the following steps, you can reference variables from previous steps for personalization.
@@ -200,7 +200,7 @@ Adding HTML signatures is not possible at the moment.
 ### Draft Email
 Creates a draft email instead of sending it. Same configuration as Send Email, but the message is saved to the connected mailbox's Drafts folder for manual review and sending, rather than going out automatically.
 
-**Configuration**: Same fields as [Send Email](#send-email) — sender account, recipient, subject, and body.
+**Configuration**: Same fields as [Send Email](#send-email) — sender account, recipient, subject, and body. The **From** list only shows your own mailboxes that can save drafts: shared inboxes aren't listed, and an IMAP/SMTP account only appears when its IMAP connection is set up.
 
 <Note>
 Drafting needs extra access to your Google or Microsoft mailbox. If the step shows **Missing email draft permission**, click **Reauthorize** to grant it.

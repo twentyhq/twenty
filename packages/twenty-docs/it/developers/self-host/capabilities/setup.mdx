@@ -512,6 +512,8 @@ LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET=your-layer-bucket
 
 Il driver Lambda carica il livello delle dipendenze di ciascuna app in `LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET`, un bucket di tua proprietà nella stessa regione delle tue funzioni. Quando non è impostato, il driver utilizza il bucket di archiviazione (`STORAGE_S3_NAME`). Se nessuno dei due è impostato, le funzioni logiche hanno esito negativo con un errore di configurazione.
 
+`LOGIC_FUNCTION_LAMBDA_MEMORY_MB` (predefinito `512`) imposta la memoria di ciascuna funzione, da 128 a 10240. AWS assegna CPU in proporzione alla memoria, quindi un valore più elevato fa sì che le funzioni vengano eseguite e si avviino più rapidamente, ma costa di più al secondo. Dopo una modifica, ogni funzione esistente viene aggiornata alla successiva esecuzione, che richiede più tempo.
+
 Per impostazione predefinita, le Lambda vengono eseguite al di fuori di qualsiasi VPC. Le funzioni le cui esecuzioni passano attraverso un proxy di uscita (`LOGIC_FUNCTION_EGRESS_PROXY_URL`) possono invece essere eseguite all'interno di una VPC, ad esempio per raggiungere un proxy su un indirizzo privato. A tale scopo, impostare entrambi (impostarne solo uno è un errore di configurazione):
 
 ```bash

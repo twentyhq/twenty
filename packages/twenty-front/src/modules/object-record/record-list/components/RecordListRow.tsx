@@ -13,8 +13,10 @@ import { RecordListRowSecondLineFields } from '@/object-record/record-list/compo
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
 import { RECORD_LIST_ROW_LAYOUT } from '@/object-record/record-list/constants/RecordListRowLayout';
 import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record-list/constants/RecordListRowOverflowChipSlotWidth';
+import { useFocusedRecordListRow } from '@/object-record/record-list/hooks/useFocusedRecordListRow';
 import { useTargetHoveredRecordListRowInContextStore } from '@/object-record/record-list/hooks/useTargetHoveredRecordListRowInContextStore';
 import { recordListRowWidthComponentState } from '@/object-record/record-list/states/recordListRowWidthComponentState';
+import { isRecordListRowFocusedComponentFamilySelector } from '@/object-record/record-list/states/selectors/isRecordListRowFocusedComponentFamilySelector';
 import { recordListRowHasPinnedCommandsFamilySelector } from '@/object-record/record-list/states/selectors/recordListRowHasPinnedCommandsFamilySelector';
 import { recordListRowIsShownAsReadFamilySelector } from '@/object-record/record-list/states/selectors/recordListRowIsShownAsReadFamilySelector';
 import { computeRecordListDisplayedFields } from '@/object-record/record-list/utils/computeRecordListDisplayedFields';
@@ -27,6 +29,7 @@ import { isRecordSelectedComponentFamilyState } from '@/object-record/record-sel
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { LinkChip } from '@/ui/navigation/link/components/LinkChip/LinkChip';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
+import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -64,8 +67,13 @@ const StyledRowContainer = styled.div<{ $isCompact: boolean }>`
   }
 
   &:active > div,
-  &[data-selected='true'] > div {
+  &[data-selected='true'] > div,
+  &[data-focused='true'] > div {
     background: ${themeCssVariables.accent.quaternary};
+  }
+
+  &[data-focused='true'] > div {
+    box-shadow: inset 0 0 0 1px ${themeCssVariables.border.color.medium};
   }
 `;
 
@@ -244,8 +252,13 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     isRecordSelectedComponentFamilyState,
     recordId,
   );
+  const isRecordListRowFocused = useAtomComponentFamilySelectorValue(
+    isRecordListRowFocusedComponentFamilySelector,
+    recordId,
+  );
   const { toggleRecordSelection } = useToggleRecordSelection();
   const { resetRecordSelection } = useResetRecordSelection();
+  const { focusRecordListRow } = useFocusedRecordListRow();
   const { openRecordContextMenu } = useOpenRecordContextMenu();
 
   const recordListRowHasPinnedCommands = useAtomFamilySelectorValue(
@@ -348,6 +361,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
 
   const openRecord = () => {
     resetRecordSelection();
+    focusRecordListRow(recordId);
     openRecordFromIndexView({ recordId });
   };
 
@@ -358,6 +372,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
 
     event.preventDefault();
     event.stopPropagation();
+    focusRecordListRow(recordId);
     toggleRecordSelection({ recordId, shouldSelectRange: event.shiftKey });
   };
 
@@ -370,6 +385,12 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
 
   const handleRowFocus = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.target.matches(':focus-visible')) {
+      return;
+    }
+
+    focusRecordListRow(recordId);
+
+    if (!recordListRowHasPinnedCommands) {
       return;
     }
 
@@ -406,12 +427,13 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
           hoverable
           checked={isRecordSelected}
           aria-label={t`Select row`}
-          onClick={(event) =>
+          onClick={(event) => {
+            focusRecordListRow(recordId);
             toggleRecordSelection({
               recordId,
               shouldSelectRange: event.shiftKey,
-            })
-          }
+            });
+          }}
         />
       </StyledSelectionCheckboxContainer>
     </StyledLeadingSlot>
@@ -475,6 +497,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
       tabIndex={0}
       aria-label={t`Open record`}
       data-selected={isRecordSelected}
+      data-focused={isRecordListRowFocused}
       $isCompact={recordIndexIsCompact}
       onClickCapture={handleClickCapture}
       onMouseDown={(event) => {
@@ -490,11 +513,22 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
       onMouseLeave={
         recordListRowHasPinnedCommands ? handleRowMouseLeave : undefined
       }
-      onFocus={recordListRowHasPinnedCommands ? handleRowFocus : undefined}
+      onFocus={handleRowFocus}
       onBlur={recordListRowHasPinnedCommands ? handleRowBlur : undefined}
       onContextMenu={(event) => openRecordContextMenu({ event, recordId })}
+      onKeyDownCapture={(event) => {
+        // The drag keyboard sensor starts a drag on Enter unless the event is already prevented
+        if (event.target === event.currentTarget && event.key === 'Enter') {
+          event.preventDefault();
+        }
+      }}
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) {
+        if (
+          event.target !== event.currentTarget ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey
+        ) {
           return;
         }
 

@@ -63,6 +63,9 @@ import {
   type SignInUpNewUserPayload,
 } from 'src/engine/core-modules/auth/types/sign-in-up.type';
 import { assertUserPasswordIsValidOrThrow } from 'src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util';
+import { toClientIdMetadataDocumentRegistrationFields } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/utils/to-client-id-metadata-document-registration-fields.util';
+import { type ResolvedOAuthClient } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/resolved-oauth-client.type';
+import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { isOAuthIssuerServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-issuer-served-by-origins.util';
 import { isOAuthResourceServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-resource-served-by-origins.util';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
@@ -89,6 +92,7 @@ import { castAppTokenToWorkspaceInvitationUtil } from 'src/engine/core-modules/w
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { workspaceValidator } from 'src/engine/core-modules/workspace/workspace.validate';
+import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 @Injectable()
@@ -123,6 +127,7 @@ export class AuthService {
     private readonly createSsoConnectedAccountService: CreateSsoConnectedAccountService,
     private readonly userSessionService: UserSessionService,
     private readonly applicationService: ApplicationService,
+    private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {}
 
   private async findUserByEmailOrThrow(email: string) {
@@ -558,12 +563,14 @@ export class AuthService {
   async generateAuthorizationCode({
     authorizeAppInput,
     user,
+    userWorkspaceId,
     workspace,
     requestBaseUrl,
     requestIp,
   }: {
     authorizeAppInput: AuthorizeAppInput;
     user: AuthContextUser;
+    userWorkspaceId: string;
     workspace: WorkspaceEntity;
     requestBaseUrl: string;
     requestIp: string | undefined;
@@ -704,6 +711,12 @@ export class AuthService {
       workspaceId: workspace.id,
     });
 
+    await this.assertMemberCanUseOAuthClientOrThrow({
+      resolvedClient,
+      workspaceId: workspace.id,
+      userWorkspaceId,
+    });
+
     if (resolvedClient.kind === 'clientIdMetadataDocument') {
       await this.oAuthClientRegistrationResolverService.registerClientIdMetadataDocumentClient(
         resolvedClient,
@@ -780,6 +793,49 @@ export class AuthService {
       AuthExceptionCode.FORBIDDEN_EXCEPTION,
       {
         userFriendlyMessage: msg`This application is not installed in this workspace. Ask an admin to install it first.`,
+      },
+    );
+  }
+
+  private async assertMemberCanUseOAuthClientOrThrow({
+    resolvedClient,
+    workspaceId,
+    userWorkspaceId,
+  }: {
+    resolvedClient: ResolvedOAuthClient;
+    workspaceId: string;
+    userWorkspaceId: string;
+  }): Promise<void> {
+    const application =
+      resolvedClient.kind === 'registeredClient'
+        ? resolvedClient.registration
+        : (resolvedClient.registration ?? {
+            // Not registered yet, so no role can list it and the role's default applies
+            universalIdentifier:
+              resolvedClient.clientIdMetadataDocument.clientId,
+            sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
+            name: toClientIdMetadataDocumentRegistrationFields(
+              resolvedClient.clientIdMetadataDocument,
+            ).name,
+          });
+
+    if (
+      await this.oAuthClientAccessService.canMemberUseApplication({
+        workspaceId,
+        userWorkspaceId,
+        application,
+      })
+    ) {
+      return;
+    }
+
+    const applicationName = application.name;
+
+    throw new AuthException(
+      `The member's role does not authorize the application ${applicationName}`,
+      AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      {
+        userFriendlyMessage: msg`Your role does not give access to ${applicationName}. Ask an admin to allow it.`,
       },
     );
   }
@@ -946,6 +1002,36 @@ export class AuthService {
     });
 
     return url.toString();
+  }
+
+  async findPersonalInvitationForSignInUp({
+    currentWorkspace,
+    email,
+    workspacePersonalInviteToken,
+    isEmailVerified,
+  }: {
+    currentWorkspace: WorkspaceEntity;
+    email: string;
+    workspacePersonalInviteToken?: string;
+    isEmailVerified: boolean;
+  }) {
+    if (isNonEmptyString(workspacePersonalInviteToken)) {
+      const invitation = await this.findInvitationForSignInUp({
+        currentWorkspace,
+        workspacePersonalInviteToken,
+        email,
+      });
+
+      if (isDefined(invitation)) {
+        return invitation;
+      }
+    }
+
+    if (!isEmailVerified) {
+      return undefined;
+    }
+
+    return await this.findInvitationForSignInUp({ currentWorkspace, email });
   }
 
   async findInvitationForSignInUp(

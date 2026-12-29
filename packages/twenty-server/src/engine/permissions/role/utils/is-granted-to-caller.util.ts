@@ -1,6 +1,7 @@
 import { type RoleAccess } from 'twenty-shared/application';
 
 import { type CallerRoleAccesses } from 'src/engine/permissions/role/types/caller-role-accesses.type';
+import { isWithinCallerLimits } from 'src/engine/permissions/role/utils/is-within-caller-limits.util';
 
 export const isGrantedToCaller = ({
   callerRoleAccesses,
@@ -11,4 +12,4 @@ export const isGrantedToCaller = ({
 }): boolean =>
   callerRoleAccesses.type === 'system' ||
   (callerRoleAccesses.mainRoleAccesses.some(isGrantedByRoleAccess) &&
-    callerRoleAccesses.limitingRoleAccesses.every(isGrantedByRoleAccess));
+    isWithinCallerLimits({ callerRoleAccesses, isGrantedByRoleAccess }));

@@ -7,7 +7,6 @@ import { IconChevronLeft, IconChevronRight } from '@/icons';
 import { useState } from 'react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { EASING, DURATION } from '@/tokens';
 
 import { type DashboardStage } from '../types/dashboard-stage';
@@ -86,7 +85,7 @@ const Center = styled.div`
 
 const CenterValue = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.xl)};
+  font-size: ${THEME_LIGHT.font.size.xl};
   font-variant-numeric: tabular-nums;
   font-weight: ${THEME_LIGHT.font.weight.semiBold};
   line-height: 1;
@@ -94,7 +93,7 @@ const CenterValue = styled.span`
 
 const CenterLabel = styled.span`
   color: ${THEME_LIGHT.font.color.tertiary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.xs)};
+  font-size: ${THEME_LIGHT.font.size.xs};
   margin-top: 2px;
 `;
 
@@ -127,7 +126,7 @@ const PagerArrow = styled.span`
 
 const PagerText = styled.span`
   color: ${THEME_LIGHT.font.color.light};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.sm)};
+  font-size: ${THEME_LIGHT.font.size.sm};
   font-variant-numeric: tabular-nums;
 `;
 
@@ -163,7 +162,7 @@ const ItemDot = styled.span`
 
 const ItemLabel = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.sm)};
+  font-size: ${THEME_LIGHT.font.size.sm};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   white-space: nowrap;
 `;

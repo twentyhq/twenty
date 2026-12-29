@@ -16,13 +16,12 @@ import { createOneRole } from 'test/integration/metadata/suites/role/utils/creat
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
-
-import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { FeatureFlagKey, RecordSharePrincipalType } from 'twenty-shared/types';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const JONY_SHARE = {
-  sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
-  sharedWithRoleId: null,
+  principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
+  principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
 };
 
 const setMetadataSharingEnabled = (value: boolean) =>
@@ -78,11 +77,11 @@ describe('Metadata sharing', () => {
   afterEach(async () => {
     await unshareWorkflowWithMember({
       coreWorkflowId: privateWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
     await unshareWorkflow({
       coreWorkflowId: privateWorkflowId,
-      sharedWithRoleId: memberRoleId,
+      roleId: memberRoleId,
     });
   });
 
@@ -104,12 +103,12 @@ describe('Metadata sharing', () => {
   it('lets the creator share a private workflow with a member once', async () => {
     await shareWorkflowWithMember({
       coreWorkflowId: privateWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     const response = await shareWorkflowWithMember({
       coreWorkflowId: privateWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     expect(response.body.errors).toBeUndefined();
@@ -126,12 +125,12 @@ describe('Metadata sharing', () => {
   it('lets the creator remove a share', async () => {
     await shareWorkflowWithMember({
       coreWorkflowId: privateWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     const response = await unshareWorkflowWithMember({
       coreWorkflowId: privateWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     expect(response.body.errors).toBeUndefined();
@@ -140,18 +139,18 @@ describe('Metadata sharing', () => {
 
   it('lets the creator share a private workflow with a member and a role', async () => {
     const roleShare = {
-      sharedWithUserWorkspaceId: null,
-      sharedWithRoleId: memberRoleId,
+      principalType: RecordSharePrincipalType.ROLE,
+      principalId: memberRoleId,
     };
 
     await shareWorkflowWithMember({
       coreWorkflowId: privateWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     const shareResponse = await shareWorkflow({
       coreWorkflowId: privateWorkflowId,
-      sharedWithRoleId: memberRoleId,
+      roleId: memberRoleId,
     });
 
     expect(shareResponse.body.errors).toBeUndefined();
@@ -162,7 +161,7 @@ describe('Metadata sharing', () => {
 
     const unshareResponse = await unshareWorkflow({
       coreWorkflowId: privateWorkflowId,
-      sharedWithRoleId: memberRoleId,
+      roleId: memberRoleId,
     });
 
     expect(unshareResponse.body.errors).toBeUndefined();
@@ -185,7 +184,7 @@ describe('Metadata sharing', () => {
       request: () =>
         shareWorkflowWithMember({
           coreWorkflowId: privateWorkflowId,
-          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.PHIL,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
           token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
         }),
     },
@@ -194,7 +193,7 @@ describe('Metadata sharing', () => {
       request: () =>
         unshareWorkflowWithMember({
           coreWorkflowId: privateWorkflowId,
-          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
           token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
         }),
     },
@@ -203,7 +202,7 @@ describe('Metadata sharing', () => {
     async ({ request }) => {
       await shareWorkflowWithMember({
         coreWorkflowId: privateWorkflowId,
-        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       });
 
       const response = await request();
@@ -215,7 +214,7 @@ describe('Metadata sharing', () => {
   it('answers not found for a workflow that does not exist', async () => {
     const response = await shareWorkflowWithMember({
       coreWorkflowId: randomUUID(),
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     expect(response.body.errors?.[0]?.extensions?.code).toBe('NOT_FOUND');
@@ -224,7 +223,7 @@ describe('Metadata sharing', () => {
   it('refuses to share a workflow that is not private', async () => {
     const response = await shareWorkflowWithMember({
       coreWorkflowId: sharedWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     expect(response.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
@@ -233,39 +232,39 @@ describe('Metadata sharing', () => {
   it.each([
     {
       sharedWith: 'the creator',
-      getSharedWithIds: () => ({
-        sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      getPrincipal: () => ({
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       }),
     },
     {
-      sharedWith: 'a member of another workspace',
-      getSharedWithIds: () => ({
-        sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE_ACME,
+      sharedWith: 'someone who is not a member of the workspace',
+      getPrincipal: () => ({
+        workspaceMemberId: randomUUID(),
       }),
     },
     {
       sharedWith: 'a role that does not exist',
-      getSharedWithIds: () => ({ sharedWithRoleId: randomUUID() }),
+      getPrincipal: () => ({ roleId: randomUUID() }),
     },
     {
       sharedWith: 'a role members cannot hold',
-      getSharedWithIds: () => ({ sharedWithRoleId: agentRoleId }),
+      getPrincipal: () => ({ roleId: agentRoleId }),
     },
     {
       sharedWith: 'both a member and a role',
-      getSharedWithIds: () => ({
-        sharedWithUserWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
-        sharedWithRoleId: memberRoleId,
+      getPrincipal: () => ({
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        roleId: memberRoleId,
       }),
     },
     {
       sharedWith: 'nobody',
-      getSharedWithIds: () => ({}),
+      getPrincipal: () => ({}),
     },
-  ])('refuses to share with $sharedWith', async ({ getSharedWithIds }) => {
+  ])('refuses to share with $sharedWith', async ({ getPrincipal }) => {
     const response = await shareWorkflow({
       coreWorkflowId: privateWorkflowId,
-      ...getSharedWithIds(),
+      ...getPrincipal(),
     });
 
     expect(response.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');

@@ -1,0 +1,35 @@
+import { type TwentyPermissionFlag } from '@/application/twentyPermissionFlagType';
+
+import { ItemPermissionFlag } from './ItemPermissionFlag';
+import { SystemPermissionFlag } from './SystemPermissionFlag';
+
+export const TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER = {
+  ...SystemPermissionFlag,
+  [ItemPermissionFlag.WORKFLOW_READ]: '04ae5211-c3a3-490d-9232-f11651196f22',
+  [ItemPermissionFlag.WORKFLOW_CREATE]: 'c492d728-c4d4-4a66-a7dc-30adc054da34',
+  [ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE]:
+    '95d030a0-6bba-4978-b2db-f6d867f0e76d',
+  [ItemPermissionFlag.WORKFLOW_UPDATE]: '7873414f-ccdf-4f18-b8de-515351b17a9e',
+  [ItemPermissionFlag.WORKFLOW_DELETE]: '88745900-ff42-4564-b55d-491ff0d6f9fe',
+  [ItemPermissionFlag.WORKFLOW_RUN]: '4534654b-b92c-4505-86ab-c06224c8c527',
+  [ItemPermissionFlag.LOGIC_FUNCTION_READ]:
+    'c3b56c91-37ed-4364-a0cf-1cd169f72495',
+  [ItemPermissionFlag.LOGIC_FUNCTION_CREATE]:
+    '5b9d61a4-b32b-41cf-aea2-9630965a8405',
+  [ItemPermissionFlag.LOGIC_FUNCTION_UPDATE]:
+    '6c885eb1-29d6-4eab-a0d4-0837e802f364',
+  [ItemPermissionFlag.LOGIC_FUNCTION_DELETE]:
+    'c4ba22a4-a9c1-4843-89bd-4240064769db',
+  [ItemPermissionFlag.LOGIC_FUNCTION_RUN]:
+    'ba3b7cbb-9428-4c9f-8815-d73aff295661',
+  [ItemPermissionFlag.AGENT_READ]: '437363d3-1059-40eb-a315-5aab989d7f98',
+  [ItemPermissionFlag.AGENT_CREATE]: '120b08ef-b175-407b-9f8d-c5771aae0cbc',
+  [ItemPermissionFlag.AGENT_CREATE_PRIVATE]:
+    'e3fe9409-8495-41dd-b777-b64a66fdba66',
+  [ItemPermissionFlag.AGENT_UPDATE]: '47e9c802-7b63-4a94-aedc-d2ab7f9212ef',
+  [ItemPermissionFlag.AGENT_DELETE]: '950b2421-acbe-4182-956d-d9d0daf083c9',
+  [ItemPermissionFlag.AGENT_RUN]: '17f4de98-dbdc-4c94-9d3d-893ca2cc0163',
+  [ItemPermissionFlag.VIEW_CREATE]: '615ec978-158a-4a72-8683-af9198c14ab5',
+  [ItemPermissionFlag.VIEW_UPDATE]: '8b77ca29-c2b5-4cae-9847-8a797e0a779b',
+  [ItemPermissionFlag.VIEW_DELETE]: '14ce880d-be63-4690-abc6-96cfefe5d89c',
+} as const satisfies Record<TwentyPermissionFlag, string>;

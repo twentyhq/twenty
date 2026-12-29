@@ -323,6 +323,9 @@ const ROLE_CHILD_CONVERSION_CONTEXT = {
   now: NOW,
 };
 
+const ONE_ITEM_PERMISSION_GAP =
+  'permissions on one item are not loaded, so only those on all items are exported';
+
 const NESTED_ROLE_CHILD_GAPS = {
   roleUniversalIdentifier: 'a permission is written under its role',
 };
@@ -851,7 +854,12 @@ const EXPORTED_KINDS: ExportedKind[] = [
       permissionFlagUniversalIdentifier: 'permissionFlagUniversalIdentifiers',
     },
     workspaceLocalProperties: [],
-    knownGaps: NESTED_ROLE_CHILD_GAPS,
+    knownGaps: {
+      ...NESTED_ROLE_CHILD_GAPS,
+      scope: ONE_ITEM_PERMISSION_GAP,
+      workflowUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+      inboxChannelUniversalIdentifier: ONE_ITEM_PERMISSION_GAP,
+    },
   },
   {
     metadataName: 'roleApplication',

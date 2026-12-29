@@ -62,8 +62,8 @@ export const buildTeamsAssistantWelcomeCard = (
         {
           type: 'TextBlock',
           text: toMarkdownList([
-            'You need a Twenty workspace. A Twenty admin opens Settings > Applications > Teams > Settings and adds a workspace connection with a Microsoft 365 admin account.',
-            'On the same page, the admin turns on Enable chat. People whose Teams email matches their Twenty email are linked automatically, others can be linked there.',
+            'You need a Twenty workspace. A Twenty admin opens Settings > Apps > Teams and, on the Overview tab, adds a workspace connection with a Microsoft 365 admin account.',
+            'On the Settings tab, the admin turns on Enable chat. People whose Teams email matches their Twenty email are linked automatically, others can be linked there.',
           ]),
           wrap: true,
         },

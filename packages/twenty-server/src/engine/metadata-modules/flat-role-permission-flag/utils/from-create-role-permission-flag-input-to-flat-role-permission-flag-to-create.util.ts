@@ -42,6 +42,9 @@ export const fromCreateRolePermissionFlagInputToFlatRolePermissionFlagToCreate =
       applicationUniversalIdentifier: flatApplication.universalIdentifier,
       permissionFlagUniversalIdentifier,
       roleUniversalIdentifier,
+      scope: 'ALL_ITEMS',
+      workflowUniversalIdentifier: null,
+      inboxChannelUniversalIdentifier: null,
       createdAt: now,
       updatedAt: now,
     };

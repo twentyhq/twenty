@@ -82,8 +82,8 @@ describe('useReadableNavigationMenuItems', () => {
     'shows workflow and agent pins only with their permissions ($hasPermissions)',
     ({ hasPermissions, expectedChildren }) => {
       mockPermissionFlagMap = {
-        [PermissionFlagType.WORKFLOWS]: hasPermissions,
-        [PermissionFlagType.AI]: hasPermissions,
+        [PermissionFlagType.WORKFLOW_READ]: hasPermissions,
+        [PermissionFlagType.AGENT_READ]: hasPermissions,
       };
       const children = [
         {

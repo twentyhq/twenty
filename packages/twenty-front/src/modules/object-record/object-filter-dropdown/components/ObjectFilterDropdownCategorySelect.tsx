@@ -3,23 +3,18 @@ import { useApplyObjectFilterDropdownFilterValue } from '@/object-record/object-
 import { fieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/fieldMetadataItemUsedInDropdownComponentSelector';
 import { objectFilterDropdownCurrentRecordFilterComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownCurrentRecordFilterComponentState';
 import { getCategoryFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue';
-import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
-import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
-import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useLingui } from '@lingui/react/macro';
-import { type ChangeEvent, useState } from 'react';
-import { type FieldMetadataCategoryOption } from 'twenty-shared/types';
+import { useState } from 'react';
 import {
   arrayOfStringsOrVariablesSchema,
   isDefined,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
-import { ListItemButton } from 'twenty-ui/components/navigation';
+import { Dropdown } from 'twenty-ui/components/navigation';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { ListItem } from 'twenty-ui/primitives/navigation';
+import { normalizeSearchText } from 'twenty-ui/utilities';
 
 const EMPTY_FILTER_VALUE = '[]';
 
@@ -48,27 +43,19 @@ export const ObjectFilterDropdownCategorySelect = () => {
       objectFilterDropdownCurrentRecordFilter?.value ?? '',
     ).data ?? [];
 
+  const normalizedSearchText = normalizeSearchText(searchText);
+
   const matchingCategories = categories.filter((category) =>
-    category.label.toLowerCase().includes(searchText.toLowerCase()),
+    normalizeSearchText(category.label).includes(normalizedSearchText),
   );
 
-  const handleCategoryToggle = ({
-    category,
-    isSelected,
-  }: {
-    category: FieldMetadataCategoryOption;
-    isSelected: boolean;
-  }) => {
+  const handleSelectedCategoryValuesChange = (categoryValues: string[]) => {
     const newSelectedCategoryValues = categories
       .map(({ value }) => value)
-      .filter((value) =>
-        value === category.value
-          ? isSelected
-          : selectedCategoryValues.includes(value),
-      );
+      .filter((value) => categoryValues.includes(value));
 
     applyObjectFilterDropdownFilterValue(
-      newSelectedCategoryValues.length > 0
+      isNonEmptyArray(newSelectedCategoryValues)
         ? JSON.stringify(newSelectedCategoryValues)
         : EMPTY_FILTER_VALUE,
       getCategoryFilterDisplayValue({
@@ -79,44 +66,40 @@ export const ObjectFilterDropdownCategorySelect = () => {
   };
 
   return (
-    <LegacyDropdownContent
-      widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-    >
-      <DropdownMenuSearchInput
+    <>
+      <Dropdown.Search
         autoFocus
-        type="text"
         value={searchText}
+        onValueChange={setSearchText}
         placeholder={t`Search category`}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          setSearchText(event.target.value);
-        }}
+        aria-label={t`Search category`}
       />
-      <DropdownMenuSeparator />
-      <DropdownMenuItemsContainer isMultiSelect hasMaxHeight>
-        {matchingCategories.map((category) => {
-          const isSelected = selectedCategoryValues.includes(category.value);
-          const CategoryIcon = getIcon(category.icon);
+      <Dropdown.Separator />
+      <Dropdown.Section scrollable>
+        <Dropdown.SelectionGroup
+          multiple
+          aria-label={fieldMetadataItemUsedInFilterDropdown?.label}
+          value={selectedCategoryValues}
+          onValueChange={handleSelectedCategoryValuesChange}
+        >
+          {matchingCategories.map((category) => {
+            const CategoryIcon = getIcon(category.icon);
 
-          return (
-            <ListItemButton
-              key={category.id}
-              role="option"
-              aria-selected={isSelected}
-              selected={isSelected}
-              indicator="checkbox"
-              onClick={() =>
-                handleCategoryToggle({ category, isSelected: !isSelected })
-              }
-              startIcon={<CategoryIcon />}
-            >
-              {category.label}
-            </ListItemButton>
-          );
-        })}
-        {matchingCategories.length === 0 && (
-          <ListItem disabled>{t`No results`}</ListItem>
+            return (
+              <Dropdown.OptionItem
+                key={category.id}
+                value={category.value}
+                startIcon={<CategoryIcon />}
+              >
+                {category.label}
+              </Dropdown.OptionItem>
+            );
+          })}
+        </Dropdown.SelectionGroup>
+        {!isNonEmptyArray(matchingCategories) && (
+          <Dropdown.Empty>{t`No results`}</Dropdown.Empty>
         )}
-      </DropdownMenuItemsContainer>
-    </LegacyDropdownContent>
+      </Dropdown.Section>
+    </>
   );
 };
