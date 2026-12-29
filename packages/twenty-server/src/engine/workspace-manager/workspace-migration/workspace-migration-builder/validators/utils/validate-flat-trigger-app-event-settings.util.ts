@@ -24,7 +24,7 @@ export const validateFlatTriggerAppEventSettings = ({
     'eventUniversalIdentifier' | 'connectedAccountId' | 'conditionTree'
   >;
   triggerApplicationUniversalIdentifier: string;
-  // Only workflows receive the events of another application
+  // Workflows and conversations receive the events of another application
   canListenToOtherApplications: boolean;
   flatEventMetadataMaps: MetadataUniversalFlatEntityMaps<'eventMetadata'>;
 }): FlatEntityValidationError<TriggerExceptionCode>[] => {

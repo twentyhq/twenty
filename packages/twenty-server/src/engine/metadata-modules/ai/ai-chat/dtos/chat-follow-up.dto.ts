@@ -20,6 +20,13 @@ export class ChatFollowUpDTO {
   @Field(() => String, { nullable: true })
   recordEventName: string | null;
 
+  // Set with the name of the application that emits it
+  @Field(() => String, { nullable: true })
+  appEventLabel: string | null;
+
+  @Field(() => String, { nullable: true })
+  appEventApplicationName: string | null;
+
   @Field(() => Date, { nullable: true })
   expiresAt: Date | null;
 }

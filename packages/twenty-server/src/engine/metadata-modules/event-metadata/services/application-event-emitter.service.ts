@@ -19,6 +19,7 @@ import {
   EventMetadataExceptionCode,
 } from 'src/engine/metadata-modules/event-metadata/event-metadata.exception';
 import { findApplicationFlatEventMetadataOrThrow } from 'src/engine/metadata-modules/event-metadata/utils/find-application-flat-event-metadata-or-throw.util';
+import { type OccurrenceConnectedAccount } from 'src/engine/core-modules/trigger/types/occurrence-connected-account.type';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -72,14 +73,13 @@ export class ApplicationEventEmitterService {
       );
     }
 
-    const connectedAccountId =
-      await this.findOccurrenceConnectedAccountIdOrThrow({
-        workspaceId,
-        applicationId,
-        eventName: flatEventMetadata.name,
-        schema: flatEventMetadata.schema,
-        properties,
-      });
+    const connectedAccount = await this.findOccurrenceConnectedAccountOrThrow({
+      workspaceId,
+      applicationId,
+      eventName: flatEventMetadata.name,
+      schema: flatEventMetadata.schema,
+      properties,
+    });
 
     const occurrence: EventOccurrence = {
       id: id ?? v4(),
@@ -103,13 +103,13 @@ export class ApplicationEventEmitterService {
       emittingApplicationId: applicationId,
       eventUniversalIdentifier: flatEventMetadata.universalIdentifier,
       occurrence,
-      connectedAccountId,
+      connectedAccount,
     });
 
     return { id: occurrence.id, occurredAt: occurrence.occurredAt };
   }
 
-  private async findOccurrenceConnectedAccountIdOrThrow({
+  private async findOccurrenceConnectedAccountOrThrow({
     workspaceId,
     applicationId,
     eventName,
@@ -121,7 +121,7 @@ export class ApplicationEventEmitterService {
     eventName: string;
     schema: Pick<InputJsonSchema, 'properties'>;
     properties: Record<string, unknown>;
-  }): Promise<string | undefined> {
+  }): Promise<OccurrenceConnectedAccount | undefined> {
     const connectionPropertyName = getEventSchemaConnectionPropertyName(schema);
 
     if (!isDefined(connectionPropertyName)) {
@@ -130,19 +130,20 @@ export class ApplicationEventEmitterService {
 
     const connectedAccountId = properties[connectionPropertyName];
 
-    const isConnectionOfApplication =
-      isString(connectedAccountId) &&
-      (await this.connectedAccountRepository.exists({
-        where: { id: connectedAccountId, workspaceId, applicationId },
-      }));
+    const connectedAccount = isString(connectedAccountId)
+      ? await this.connectedAccountRepository.findOne({
+          where: { id: connectedAccountId, workspaceId, applicationId },
+          select: { id: true, scope: true, userWorkspaceId: true },
+        })
+      : null;
 
-    if (!isConnectionOfApplication) {
+    if (!isDefined(connectedAccount)) {
       throw new EventMetadataException(
         `Event "${eventName}" property "${connectionPropertyName}" must be a connection of this application`,
         EventMetadataExceptionCode.INVALID_EVENT_PROPERTIES,
       );
     }
 
-    return connectedAccountId;
+    return connectedAccount;
   }
 }

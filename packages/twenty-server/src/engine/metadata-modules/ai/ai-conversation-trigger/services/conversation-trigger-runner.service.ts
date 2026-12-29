@@ -107,13 +107,13 @@ export class ConversationTriggerRunnerService {
   private async postMessage({
     flatTrigger: { workspaceId, universalIdentifier, targetSettings },
     conversation: { authContext, thread },
-    occurrence: { occurredAt, occurrenceId = occurredAt, recordEventPayload },
+    occurrence: { occurredAt, occurrenceId = occurredAt, eventPayload },
   }: {
     flatTrigger: FlatTrigger;
     conversation: InboxAuthorizedConversation;
     occurrence: Pick<
       RunConversationTriggerJobData,
-      'occurredAt' | 'occurrenceId' | 'recordEventPayload'
+      'occurredAt' | 'occurrenceId' | 'eventPayload'
     >;
   }): Promise<boolean> {
     const { instructions, applicationId } =
@@ -154,7 +154,7 @@ export class ConversationTriggerRunnerService {
       return false;
     }
 
-    const payload = recordEventPayload ?? {
+    const payload = eventPayload ?? {
       type: 'CRON' as const,
       firedAt: occurredAt,
     };

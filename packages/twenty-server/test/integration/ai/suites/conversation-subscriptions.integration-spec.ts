@@ -13,12 +13,20 @@ import { createOneOperationFactory } from 'test/integration/graphql/utils/create
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
+import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
+import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
+import { emitAppEventQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/emit-app-event-query-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type ScriptedModelResponse } from 'test/utils/scripted-model-response.type';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { ConnectedAccountProvider, FeatureFlagKey } from 'twenty-shared/types';
 
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
@@ -26,6 +34,7 @@ import { type InboxStreamingService } from 'src/engine/metadata-modules/ai/ai-ch
 import { type ConversationTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-runner.service';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const workspaceId = SEED_APPLE_WORKSPACE_ID;
@@ -118,6 +127,8 @@ const findListedSubscriptions = async (threadId: string, token: string) => {
             cronPattern
             runsOnceAt
             recordEventName
+            appEventLabel
+            appEventApplicationName
           }
         }
       `,
@@ -286,7 +297,7 @@ describe('a conversation subscribing (integration)', () => {
         ),
         'flushNextQueuedMessage',
       )
-      .mockRejectedValueOnce(new Error('connection reset'));
+      .mockRejectedValue(new Error('connection reset'));
 
     await expect(runTrigger(universalIdentifier, occurredAt)).rejects.toThrow(
       'connection reset',
@@ -414,6 +425,8 @@ describe('a conversation subscribing (integration)', () => {
         cronPattern: '0 9 * * 1',
         runsOnceAt: null,
         recordEventName: null,
+        appEventLabel: null,
+        appEventApplicationName: null,
       },
     ]);
     expect(await findListedSubscriptions(threadId, other)).toEqual([]);
@@ -557,6 +570,271 @@ describe('a conversation subscribing (integration)', () => {
     ])('tells the assistant why %s is refused', async (_, change, reason) => {
       const threadId = await startChat([
         subscribeTo({ ...WON_OPPORTUNITY, ...change }),
+        answerWith('I cannot follow that'),
+      ]);
+
+      await expectAnswers(threadId, ['I cannot follow that']);
+      expect(JSON.stringify(calls[1].prompt)).toContain(reason);
+      expect(await findTriggers(threadId)).toEqual([]);
+    });
+  });
+
+  describe('to app events', () => {
+    const APP_ID = randomUUID();
+    const MESSAGE_RECEIVED_EVENT_ID = randomUUID();
+    const DIGEST_READY_EVENT_ID = randomUUID();
+    const OWN_ACCOUNT_ID = randomUUID();
+    const SHARED_ACCOUNT_ID = randomUUID();
+    const ACCOUNT_OF_TIM_ID = randomUUID();
+    const ACCOUNT_IDS = [OWN_ACCOUNT_ID, SHARED_ACCOUNT_ID, ACCOUNT_OF_TIM_ID];
+    let applicationToken: string;
+
+    const subscribeTo = (schedule: Record<string, unknown>) =>
+      callTool('subscribe', {
+        instructions: INSTRUCTIONS,
+        schedule: { type: 'appEvent', ...schedule },
+      });
+
+    const emit = async (input: {
+      event: string;
+      id?: string;
+      properties: Record<string, unknown>;
+    }) => {
+      const { body } = await makeMetadataApiRequest(
+        emitAppEventQueryFactory({ input }),
+        applicationToken,
+      );
+
+      expect(body.errors).toBeUndefined();
+      await waitForAllJobsToFinish();
+    };
+
+    const receiveMessage = (accountId: string, text: string, id?: string) =>
+      emit({ event: 'messageReceived', id, properties: { accountId, text } });
+
+    const setAccountOwner = (accountId: string, userWorkspaceId: string) =>
+      global.testDataSource.query(
+        `UPDATE core."connectedAccount" SET "userWorkspaceId" = $2 WHERE id = $1`,
+        [accountId, userWorkspaceId],
+      );
+
+    beforeAll(async () => {
+      await setupApplicationForSync({
+        applicationUniversalIdentifier: APP_ID,
+        name: 'Chat Application',
+        description: 'App whose events a conversation follows',
+        sourcePath: 'test-conversation-app-events',
+      });
+      jest.useRealTimers();
+      await syncApplication({
+        manifest: buildBaseManifest({
+          appId: APP_ID,
+          roleId: randomUUID(),
+          overrides: {
+            events: [
+              {
+                universalIdentifier: MESSAGE_RECEIVED_EVENT_ID,
+                name: 'messageReceived',
+                label: 'Message received',
+                schema: {
+                  type: 'object',
+                  properties: {
+                    accountId: { type: 'string', format: 'connection' },
+                    text: { type: 'string' },
+                  },
+                  required: ['accountId'],
+                },
+              },
+              {
+                universalIdentifier: DIGEST_READY_EVENT_ID,
+                name: 'digestReady',
+                label: 'Digest ready',
+                schema: {
+                  type: 'object',
+                  properties: { text: { type: 'string' } },
+                },
+              },
+            ],
+            connectionProviders: [
+              {
+                universalIdentifier: randomUUID(),
+                name: 'chat',
+                displayName: 'Chat',
+                type: 'oauth',
+                oauth: {
+                  authorizationEndpoint: 'https://chat.example.com/authorize',
+                  tokenEndpoint: 'https://chat.example.com/token',
+                  scopes: ['read'],
+                  clientIdVariable: 'CHAT_CLIENT_ID',
+                  clientSecretVariable: 'CHAT_CLIENT_SECRET',
+                },
+              },
+            ],
+          },
+        }),
+        expectToFail: false,
+      });
+
+      const [provider] = await findConnectionProvidersByApplication(APP_ID);
+
+      for (const [id, handle, scope, userWorkspaceId] of [
+        [OWN_ACCOUNT_ID, 'jane', 'USER', USER_WORKSPACE_DATA_SEED_IDS.JANE],
+        [
+          SHARED_ACCOUNT_ID,
+          'shared',
+          'WORKSPACE',
+          USER_WORKSPACE_DATA_SEED_IDS.TIM,
+        ],
+        [ACCOUNT_OF_TIM_ID, 'tim', 'USER', USER_WORKSPACE_DATA_SEED_IDS.TIM],
+      ]) {
+        await global.testDataSource.query(
+          `INSERT INTO core."connectedAccount"
+             (id, handle, provider, scope, "workspaceId", "userWorkspaceId", "applicationId", "connectionProviderId", "accessToken")
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'enc:v2:token')`,
+          [
+            id,
+            handle,
+            ConnectedAccountProvider.APP,
+            scope,
+            workspaceId,
+            userWorkspaceId,
+            provider.applicationId,
+            provider.id,
+          ],
+        );
+      }
+
+      applicationToken = await generateApplicationAccessToken({
+        workspaceId,
+        applicationId: provider.applicationId,
+      });
+    }, 120000);
+
+    afterAll(async () => {
+      await waitForAllJobsToFinish();
+      await global.testDataSource.query(
+        `DELETE FROM core."connectedAccount" WHERE id = ANY($1)`,
+        [ACCOUNT_IDS],
+      );
+      await cleanupApplicationAndAppRegistration({
+        applicationUniversalIdentifier: APP_ID,
+      });
+    }, 120000);
+
+    it('comes back once per matching event of the account it follows', async () => {
+      const threadId = await startChat([
+        callTool('list_app_events', {}),
+        subscribeTo({
+          eventUniversalIdentifier: MESSAGE_RECEIVED_EVENT_ID,
+          connectedAccountId: OWN_ACCOUNT_ID,
+          condition: "includes(event.properties.text, 'Acme')",
+        }),
+        answerWith('I will tell you'),
+        answerWith('Acme wrote'),
+      ]);
+
+      await expectAnswers(threadId, ['I will tell you']);
+
+      const listedPrompt = JSON.stringify(calls[1].prompt);
+
+      expect(listedPrompt).toContain(MESSAGE_RECEIVED_EVENT_ID);
+      expect(listedPrompt).toContain(OWN_ACCOUNT_ID);
+      expect(listedPrompt).toContain(SHARED_ACCOUNT_ID);
+      expect(listedPrompt).not.toContain(ACCOUNT_OF_TIM_ID);
+      expect(
+        await findListedSubscriptions(threadId, APPLE_JANE_ADMIN_ACCESS_TOKEN),
+      ).toMatchObject([
+        {
+          appEventLabel: 'Message received',
+          appEventApplicationName: 'Test Application',
+        },
+      ]);
+
+      const occurrenceId = randomUUID();
+
+      await receiveMessage(OWN_ACCOUNT_ID, 'Newsletter');
+      await receiveMessage(SHARED_ACCOUNT_ID, 'Acme on another account');
+      await receiveMessage(OWN_ACCOUNT_ID, 'Acme says yes', occurrenceId);
+      await receiveMessage(OWN_ACCOUNT_ID, 'Acme says yes', occurrenceId);
+      await expectAnswers(threadId, ['I will tell you', 'Acme wrote']);
+
+      const memberTexts = await findTexts(threadId, 'user');
+
+      expect(memberTexts).toHaveLength(2);
+      expect(memberTexts[1]).toContain('Acme says yes');
+      expect(memberTexts[1]).toContain(INSTRUCTIONS);
+      expect(await findTriggers(threadId)).toMatchObject([
+        { type: 'APP_EVENT', expiresAt: expect.anything() },
+      ]);
+    });
+
+    it('stops coming back once the member can no longer use the account', async () => {
+      const threadId = await startChat([
+        subscribeTo({
+          eventUniversalIdentifier: MESSAGE_RECEIVED_EVENT_ID,
+          connectedAccountId: OWN_ACCOUNT_ID,
+        }),
+        answerWith('I will tell you'),
+        answerWith('They wrote'),
+      ]);
+
+      await expectAnswers(threadId, ['I will tell you']);
+
+      try {
+        await setAccountOwner(OWN_ACCOUNT_ID, USER_WORKSPACE_DATA_SEED_IDS.TIM);
+        await receiveMessage(OWN_ACCOUNT_ID, 'Private to Tim');
+        expect(await findTexts(threadId, 'user')).toHaveLength(1);
+      } finally {
+        await setAccountOwner(
+          OWN_ACCOUNT_ID,
+          USER_WORKSPACE_DATA_SEED_IDS.JANE,
+        );
+      }
+
+      await receiveMessage(OWN_ACCOUNT_ID, 'Back to Jane');
+      await expectAnswers(threadId, ['I will tell you', 'They wrote']);
+
+      const memberTexts = await findTexts(threadId, 'user');
+
+      expect(memberTexts).toHaveLength(2);
+      expect(memberTexts[1]).toContain('Back to Jane');
+    });
+
+    it('follows an event that names no account', async () => {
+      const threadId = await startChat([
+        subscribeTo({ eventUniversalIdentifier: DIGEST_READY_EVENT_ID }),
+        answerWith('I will tell you'),
+        answerWith('The digest is ready'),
+      ]);
+
+      await expectAnswers(threadId, ['I will tell you']);
+      await emit({ event: 'digestReady', properties: { text: 'Weekly' } });
+      await expectAnswers(threadId, ['I will tell you', 'The digest is ready']);
+    });
+
+    it.each([
+      [
+        'a private account of someone else',
+        { connectedAccountId: ACCOUNT_OF_TIM_ID },
+        'needs the connectedAccountId',
+      ],
+      ['a missing account', {}, 'needs the connectedAccountId'],
+      [
+        'an unknown event',
+        { eventUniversalIdentifier: randomUUID() },
+        'was not found',
+      ],
+      [
+        'an invalid condition',
+        { connectedAccountId: OWN_ACCOUNT_ID, condition: 'stage == 1' },
+        'is invalid',
+      ],
+    ])('tells the assistant why %s is refused', async (_, change, reason) => {
+      const threadId = await startChat([
+        subscribeTo({
+          eventUniversalIdentifier: MESSAGE_RECEIVED_EVENT_ID,
+          ...change,
+        }),
         answerWith('I cannot follow that'),
       ]);
 
