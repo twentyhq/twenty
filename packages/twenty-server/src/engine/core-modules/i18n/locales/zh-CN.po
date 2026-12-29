@@ -18643,6 +18643,11 @@ msgstr "类型"
 msgid "Unable to access AI history. Please try again."
 msgstr "无法访问 AI 历史记录。请重试。"
 
+#. js-lingui-id: vTTIK4
+#: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
+msgid "Unable to clean up OAuth applications."
+msgstr ""
+
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
