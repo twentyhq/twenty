@@ -1545,6 +1545,11 @@ msgstr "{ruleOperationsLabel}, երբ {ruleLabel}"
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, one {# հերթ} other {# հերթեր}}"
 
+#. js-lingui-id: vKM1XC
+#: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
+msgid "{schedule} · Until {expirationDay}"
+msgstr "{schedule} · Մինչև {expirationDay}"
+
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "{scheduledPlanLabel} (new)"
@@ -15496,6 +15501,17 @@ msgstr "Հետևեք մեզ X-ում"
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
 msgstr "Հետևեք, թե ինչ է տեղի ունենում ձեր աշխատանքային տարածքում՝ գրանցումների փոփոխություններ, հավելվածի մատյաններ, webhook-ի կանչեր, անվտանգության իրադարձություններ և օգտագործում։"
 
+#. js-lingui-id: S00CBM
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups"
+msgstr "Հետագա գործողություններ"
+
+#. js-lingui-id: 78Wckr
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups, {followUpCount} active"
+msgstr "Հետագա գործողություններ, {followUpCount}-ը ակտիվ"
+
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
@@ -26917,6 +26933,11 @@ msgstr "Հեռացնել դաշտը"
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Remove filter"
 msgstr "Հեռացնել ֆիլտրը"
+
+#. js-lingui-id: pSfqzq
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
+msgid "Remove follow-up"
+msgstr "Հեռացնել հետագա գործողությունը"
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx

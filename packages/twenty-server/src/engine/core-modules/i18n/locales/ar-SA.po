@@ -315,6 +315,12 @@ msgstr "موفّر اتصال بهذا الاسم موجود بالفعل لهذ
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
 msgstr "لا يمكن ربط موفر اتصال دون عنوان URL للمورد إلا عند إنشاء خادم MCP"
 
+#. js-lingui-id: CzNWZt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A conversation cannot have more than {maxTriggers} triggers"
+msgstr "لا يمكن أن تحتوي محادثة على أكثر من {maxTriggers} مشغلات"
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -730,6 +736,12 @@ msgstr "لا يمكن تعيين نطاق علاقة إلا في حقل علاق
 msgid "A relation scope related record field can only be used on a many-to-one relation field"
 msgstr "لا يمكن استخدام حقل سجل مرتبط في نطاق علاقة إلا في حقل علاقة متعدد إلى واحد"
 
+#. js-lingui-id: k0k2o6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A repeating trigger that posts into a conversation must expire within 30 days"
+msgstr "يجب أن تنتهي صلاحية المشغل المتكرر الذي ينشر في محادثة خلال 30 يومًا"
+
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "A required configuration is missing."
@@ -755,19 +767,19 @@ msgstr "يوجد بالفعل دور يحمل هذا الاسم."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger cannot start an agent"
-msgstr ""
+msgstr "لا يمكن لمشغّل المسار بدء وكيل"
 
 #. js-lingui-id: h6OCXW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a logic function needs a path"
-msgstr ""
+msgstr "يحتاج مشغّل المسار الذي يبدأ دالة منطقية إلى مسار"
 
 #. js-lingui-id: CSI539
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a workflow takes no path"
-msgstr ""
+msgstr "لا يقبل مشغّل المسار الذي يبدأ سير عمل أي مسار"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -868,20 +880,74 @@ msgstr "المشغّل غير صالح"
 msgid "A trigger must belong to the application that owns its target"
 msgstr "يجب أن ينتمي المشغّل إلى التطبيق الذي يملك هدفه"
 
-#. js-lingui-id: CZQq8C
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "A trigger must start exactly one logic function, agent or workflow"
-msgstr "يجب أن يبدأ المشغّل دالة منطقية واحدة أو وكيلاً واحداً أو سير عمل واحداً بالضبط"
-
 #. js-lingui-id: rivIYT
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "A trigger must start exactly one logic function, agent or workflow."
 msgstr "يجب أن يبدأ المشغّل دالة منطقية واحدة أو وكيلاً واحداً أو سير عمل واحداً بالضبط."
 
+#. js-lingui-id: HqACSr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
+msgstr "يجب أن يبدأ المشغل دالة منطقية أو وكيلًا أو سير عمل أو محادثة واحدة بالضبط"
+
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger references an object that does not exist"
 msgstr "يشير المشغّل إلى كائن غير موجود"
+
+#. js-lingui-id: o4bvRY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs a date and time"
+msgstr "يحتاج المشغّل الذي يُفعَّل مرة واحدة إلى تاريخ ووقت"
+
+#. js-lingui-id: bexOnE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs an ISO date and time"
+msgstr "يحتاج المشغّل الذي يُفعَّل مرة واحدة إلى تاريخ ووقت بتنسيق ISO"
+
+#. js-lingui-id: fF9TCX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that fires once takes no expiry"
+msgstr "لا يقبل المشغّل الذي يُفعَّل مرة واحدة انتهاء صلاحية"
+
+#. js-lingui-id: p0437w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation cannot fire more than once an hour"
+msgstr "لا يمكن للمشغّل الذي ينشر في محادثة أن يُفعَّل أكثر من مرة في الساعة"
+
+#. js-lingui-id: sweQP2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation is invalid"
+msgstr "المشغّل الذي ينشر في محادثة غير صالح"
+
+#. js-lingui-id: gsPsqO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
+msgstr "يجب أن يكون المشغّل الذي ينشر في محادثة من النوع CRON أو ONCE"
+
+#. js-lingui-id: 7WUH/d
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be private to a member"
+msgstr "يجب أن يكون المشغّل الذي ينشر في محادثة خاصًا بعضو"
+
+#. js-lingui-id: W7t5Hp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must follow a schedule"
+msgstr "يجب أن يتبع المشغّل الذي ينشر في محادثة جدولًا زمنيًا"
+
+#. js-lingui-id: eNb5gh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must state the application it was created through, or null"
+msgstr "يجب أن يحدّد المشغّل الذي ينشر في محادثة التطبيق الذي أُنشئ عبره، أو null"
+
+#. js-lingui-id: iFsrJg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
+msgstr "يحتاج المشغّل الذي ينشر في محادثة إلى تعليمات لا تتجاوز {maxLength} حرفًا"
 
 #. js-lingui-id: P8nKn1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
@@ -11600,6 +11666,11 @@ msgstr "يمكن أن يكون لعامل تصفية التحديد فقط حق�
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "لا يمكن سوى لمسؤول الخادم إدارة رموز الاسترداد لهذا العضو."
 
+#. js-lingui-id: /XTwTq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
+msgstr "لا يمكن أن يُفعَّل مرة واحدة أو تنتهي صلاحيته أو يكون خاصًا إلا المشغّل الذي ينشر في محادثة"
+
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
@@ -14034,22 +14105,22 @@ msgstr "مسار التوجيه موجود بالفعل."
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
-msgstr ""
+msgstr "يجب أن يكون forwardedRequestHeaders لمشغّل المسار مصفوفة من السلاسل النصية"
 
 #. js-lingui-id: 27XgeR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
-msgstr ""
+msgstr "يجب أن يتضمن httpMethods لمشغّل المسار واحدًا على الأقل من: {supportedHttpMethods}"
 
 #. js-lingui-id: wq9KyC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger isAuthRequired must be true or false"
-msgstr ""
+msgstr "يجب أن تكون قيمة isAuthRequired لمشغّل المسار true أو false"
 
 #. js-lingui-id: Ka+CKk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "يجب أن يكون path لمشغّل المسار نمط مسار يبدأ بـ \"/\"، مثل \"/orders/:id\""
 
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14059,17 +14130,17 @@ msgstr "لا يمكن لمشغلات المسار إعادة توجيه رؤوس
 #. js-lingui-id: 6MzpgH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers must say whether they require authentication"
-msgstr ""
+msgstr "يجب أن تحدد مشغّلات المسار ما إذا كانت تتطلب المصادقة"
 
 #. js-lingui-id: E6WBNx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "تحتاج مشغّلات المسار إلى path يبدأ بـ \"/\"، مثل \"/orders/:id\""
 
 #. js-lingui-id: mfCnfO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need at least one supported HTTP method"
-msgstr ""
+msgstr "تحتاج مشغّلات المسار إلى طريقة HTTP واحدة مدعومة على الأقل"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18425,10 +18496,10 @@ msgstr "يجب أن تكون تعليمات المشغّل نصاً أو null"
 msgid "Trigger isActive must be true or false"
 msgstr "يجب أن يكون isActive للمشغّل true أو false"
 
-#. js-lingui-id: XLfk9G
+#. js-lingui-id: kIVKja
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier"
-msgstr "يجب أن يحتوي المشغّل على واحد بالضبط من: logicFunctionUniversalIdentifier أو agentUniversalIdentifier أو workflowUniversalIdentifier"
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
+msgstr "يجب أن يحتوي المشغّل على واحد فقط مما يلي: logicFunctionUniversalIdentifier أو agentUniversalIdentifier أو workflowUniversalIdentifier أو inboxThreadId"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -20867,8 +20938,9 @@ msgstr "لا يمكنك تغيير دورك الخاص. يُرجى طلب من �
 
 #. js-lingui-id: 7ETzuC
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot create this workflow"
-msgstr ""
+msgstr "لا يمكنك إنشاء سير العمل هذا"
 
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
@@ -20878,7 +20950,7 @@ msgstr "لا يمكنك حذف دور تم تعيينه لك. اطلب من مس
 #. js-lingui-id: oS1gzN
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot edit this workflow"
-msgstr ""
+msgstr "لا يمكنك تعديل سير العمل هذا"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20905,7 +20977,7 @@ msgstr "لا يمكنك إلغاء صلاحية الوصول إلى لوحة ا�
 #. js-lingui-id: wwpjaW
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot run this workflow"
-msgstr ""
+msgstr "لا يمكنك تشغيل سير العمل هذا"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts

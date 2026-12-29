@@ -17,7 +17,7 @@ import {
   type LegacyTriggerConditionFieldRow,
 } from 'src/database/commands/upgrade-version-command/2-77/utils/build-legacy-trigger-condition-fields.util';
 import { compileLegacyTriggerConditionTree } from 'src/database/commands/upgrade-version-command/2-77/utils/compile-legacy-trigger-condition-tree.util';
-import { deriveLegacyLogicFunctionRouteTriggerSettings } from 'src/database/commands/upgrade-version-command/2-77/utils/derive-legacy-route-trigger-settings.util';
+import { deriveLegacyLogicFunctionRouteTriggerSettings } from 'src/database/commands/upgrade-version-command/2-77/utils/derive-legacy-logic-function-route-trigger-settings.util';
 import { isValidLegacyCronTriggerSettings } from 'src/database/commands/upgrade-version-command/2-77/utils/is-valid-legacy-cron-trigger-settings.util';
 
 const CONDITION_TREES_PAGE_SIZE = 500;
