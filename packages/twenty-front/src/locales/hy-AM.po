@@ -717,6 +717,11 @@ msgstr "{applicationName}-ն այլևս չի կարող մուտք գործել 
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName}-ն այլևս չի կարող մուտք գործել ձեր հաշիվ"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr ""
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -4905,10 +4910,10 @@ msgstr "հավելվածներ"
 msgid "Apps"
 msgstr "Հավելվածներ"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "Այս աշխատանքային տարածքում տեղադրված հավելվածներ"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr ""
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5519,7 +5524,6 @@ msgid "Author"
 msgstr "Հեղինակ"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Ավտորիզացումը ձախողվեց։ Խնդրում ենք կրկին փորձել։"
@@ -19139,6 +19143,11 @@ msgstr "Թույլ տվեք օգտատերերին ընտրել կատեգորի
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "Եկեք կարգավորենք այն ձեր աշխատելու եղանակին համապատասխան։"
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr ""
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

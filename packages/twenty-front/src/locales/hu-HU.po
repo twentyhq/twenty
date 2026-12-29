@@ -717,6 +717,11 @@ msgstr "{applicationName} már nem fér hozzá {memberName} fiókjához"
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} többé nem férhet hozzá a fiókjához"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr ""
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -4905,10 +4910,10 @@ msgstr "alkalmazások"
 msgid "Apps"
 msgstr "Alkalmazások"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "Az ebbe a munkaterületbe telepített alkalmazások"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr ""
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5519,7 +5524,6 @@ msgid "Author"
 msgstr "Szerző"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Az engedélyezés sikertelen. Kérjük, próbálja meg újra."
@@ -19139,6 +19143,11 @@ msgstr "Engedélyezze a felhasználóknak, hogy minden telefonszámhoz kategóri
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "Állítsuk be az Ön munkamódszeréhez igazítva."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr ""
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
