@@ -379,6 +379,35 @@ export const SettingsApplicationDetails = () => {
     }
   };
 
+  const renderActionButton = () => {
+    if (activeTabId === SETTINGS_VARIABLES_TAB_ID) {
+      return (
+        <Button
+          startIcon={<IconDeviceFloppy />}
+          variant="solid"
+          color="accent"
+          size="sm"
+          onClick={saveApplicationVariablesAndRecheckHealth}
+          disabled={
+            !hasUnsavedApplicationVariables || isSavingApplicationVariables
+          }
+        >{t`Save settings`}</Button>
+      );
+    }
+
+    if (activeTabId === SETTINGS_ACCESS_TAB_ID && applicationAccess.isDirty) {
+      return (
+        <SaveAndCancelButtons
+          onSave={applicationAccess.saveAccess}
+          onCancel={applicationAccess.cancelAccess}
+          isLoading={applicationAccess.isSaving}
+        />
+      );
+    }
+
+    return undefined;
+  };
+
   const legacyTabIdRedirect = getSettingsMenuItemLegacyTabIdRedirect({
     settingsMenuItems: workspaceSettingsMenuItems,
     hashTabId: parseTabRouteHash(hash).tabId,
@@ -416,27 +445,7 @@ export const SettingsApplicationDetails = () => {
         tabs={tabs}
         tabListComponentInstanceId={APPLICATION_DETAIL_ID}
         tabListAriaLabel={t`Application details`}
-        actionButton={
-          activeTabId === SETTINGS_VARIABLES_TAB_ID ? (
-            <Button
-              startIcon={<IconDeviceFloppy />}
-              variant="solid"
-              color="accent"
-              size="sm"
-              onClick={saveApplicationVariablesAndRecheckHealth}
-              disabled={
-                !hasUnsavedApplicationVariables || isSavingApplicationVariables
-              }
-            >{t`Save settings`}</Button>
-          ) : activeTabId === SETTINGS_ACCESS_TAB_ID &&
-            applicationAccess.isDirty ? (
-            <SaveAndCancelButtons
-              onSave={applicationAccess.saveAccess}
-              onCancel={applicationAccess.cancelAccess}
-              isLoading={applicationAccess.isSaving}
-            />
-          ) : undefined
-        }
+        actionButton={renderActionButton()}
       >
         {isNonEmptyArray(missingRequiredApplicationVariables) &&
           isDefined(goToConfigurationTab) && (

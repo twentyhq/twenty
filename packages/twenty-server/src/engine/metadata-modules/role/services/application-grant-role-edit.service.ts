@@ -27,7 +27,7 @@ export class ApplicationGrantRoleEditService {
   ) {}
 
   // A grant is a role that also decides what an app can reach, so ROLES alone isn't enough
-  async assertCanEditRole({
+  async assertCanEditRoleOrThrow({
     workspace,
     authContext,
     roleUniversalIdentifier,
