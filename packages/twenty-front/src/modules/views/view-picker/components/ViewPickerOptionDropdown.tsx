@@ -41,6 +41,7 @@ type ViewPickerOptionDropdownProps = {
   isCurrentView: boolean;
 };
 
+import { useCanDeleteView } from '@/views/hooks/useCanDeleteView';
 export const ViewPickerOptionDropdown = ({
   isIndexView,
   isLastView,
@@ -58,7 +59,7 @@ export const ViewPickerOptionDropdown = ({
     viewPickerReferenceViewIdComponentState,
   );
   const canUpdateViews = useHasPermissionFlag(PermissionFlagType.VIEW_UPDATE);
-  const canDeleteViews = useHasPermissionFlag(PermissionFlagType.VIEW_DELETE);
+  const canDeleteView = useCanDeleteView(view);
 
   const { createManyNavigationMenuItems } = useCreateManyNavigationMenuItems();
   const { navigationMenuItems, currentUserWorkspaceId } =
@@ -68,7 +69,6 @@ export const ViewPickerOptionDropdown = ({
 
   // Unlisted views are always the member's own, filtered by the server
   const canEditView = canUpdateViews || view.isPrivate;
-  const canDeleteView = canDeleteViews || view.isPrivate;
 
   const currentNavigationMenuItem = navigationMenuItems.find(
     (item) =>
