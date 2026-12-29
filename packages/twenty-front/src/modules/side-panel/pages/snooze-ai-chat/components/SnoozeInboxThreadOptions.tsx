@@ -49,15 +49,15 @@ export const SnoozeInboxThreadOptions = ({
     timeZone: userTimezone,
   });
 
-  // A passed option refreshes the list instead of snoozing into the past
   const handleOptionPick = (option: AiChatThreadSnoozeOption) => {
     if (disabled) {
       return;
     }
 
     const now = new Date();
+    const hasOptionPassedSinceListed = option.date <= now;
 
-    if (option.date <= now) {
+    if (hasOptionPassedSinceListed) {
       setOptionsComputedAt(now);
       return;
     }
