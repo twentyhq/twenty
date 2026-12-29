@@ -109,8 +109,22 @@ const readValueTextOrThrow = ({
 
 const TYPES_PARSING_THE_FILTERED_VALUE = ['DATE', 'DATE_TIME', 'RATING'];
 
+// The emptiness of a date is read without parsing it, unlike its other comparisons and unlike a rating
+const isFilteredTextParsed = ({
+  type,
+  operand,
+}: {
+  type: string;
+  operand: ViewFilterOperand;
+}): boolean =>
+  TYPES_PARSING_THE_FILTERED_VALUE.includes(type) &&
+  (type === 'RATING' ||
+    (operand !== ViewFilterOperand.IS_EMPTY &&
+      operand !== ViewFilterOperand.IS_NOT_EMPTY));
+
 const readLeftOperandOrThrow = ({
   stepFilter: { stepOutputKey, type },
+  operand,
   fields,
   event,
   mode,
@@ -118,6 +132,7 @@ const readLeftOperandOrThrow = ({
   stepFilter: Pick<StepFilterWithPotentiallyDeprecatedOperand, 'type'> & {
     stepOutputKey: unknown;
   };
+  operand: ViewFilterOperand;
   fields: ExpressionFieldDescriptor[];
   event: StepFilterConversionEvent;
   mode: StepFilterConversionMode;
@@ -133,7 +148,7 @@ const readLeftOperandOrThrow = ({
   if (
     left?.kind === 'LITERAL' &&
     mode === 'AS_WORKFLOW_FILTERS_READ' &&
-    !TYPES_PARSING_THE_FILTERED_VALUE.includes(type)
+    !isFilteredTextParsed({ type, operand })
   ) {
     return { node: toLiteralNode(left.text) };
   }
@@ -165,6 +180,7 @@ const convertStepFilter = ({
         operand,
         left: readLeftOperandOrThrow({
           stepFilter,
+          operand,
           fields,
           event,
           mode,

@@ -133,30 +133,27 @@ const convertLegacyFilterToConditionTree = ({
   return { conditionTree: conversion.node };
 };
 
-const computeLegacyWatchedFieldName = ({
-  name,
-  type,
-  relationType,
-  relationTargetObjectMetadataId,
-}: Pick<
-  LegacyWorkflowTriggerFieldRow,
-  'name' | 'type' | 'relationType' | 'relationTargetObjectMetadataId'
->): string | undefined => {
+// 2.76 matched a relation to one record by its own name (company) as well as by its join column (companyId)
+const isLegacyFieldWatchedAs = ({
+  fieldRow: { name, type, relationType, relationTargetObjectMetadataId },
+  watchedFieldName,
+}: {
+  fieldRow: LegacyWorkflowTriggerFieldRow;
+  watchedFieldName: string;
+}): boolean => {
   if (
     type !== FieldMetadataType.RELATION &&
     type !== FieldMetadataType.MORPH_RELATION
   ) {
-    return name;
+    return watchedFieldName === name;
   }
 
-  if (
-    relationType !== RelationType.MANY_TO_ONE ||
-    !isDefined(relationTargetObjectMetadataId)
-  ) {
-    return undefined;
-  }
-
-  return computeRelationGqlFieldJoinColumnName({ name });
+  return (
+    relationType === RelationType.MANY_TO_ONE &&
+    isDefined(relationTargetObjectMetadataId) &&
+    (watchedFieldName === name ||
+      watchedFieldName === computeRelationGqlFieldJoinColumnName({ name }))
+  );
 };
 
 const convertLegacyRecordEventFilterToConditionTree = ({
@@ -236,16 +233,19 @@ const deriveLegacyDatabaseEventSettings = ({
   const isListeningToEveryObject = objectNameSingular === WILDCARD;
   const watchedFields = readLegacyWatchedFields({ fields, actionName });
   const hasWatchedFields = isNonEmptyArray(watchedFields);
-  const watchedFieldMetadataIds = watchedFields
-    .filter(isString)
-    .map(
-      (watchedFieldName) =>
-        object?.fieldRows.find(
-          (fieldRow) =>
-            computeLegacyWatchedFieldName(fieldRow) === watchedFieldName,
-        )?.id,
-    )
-    .filter(isDefined);
+  const watchedFieldMetadataIds = [
+    ...new Set(
+      watchedFields
+        .filter(isString)
+        .map(
+          (watchedFieldName) =>
+            object?.fieldRows.find((fieldRow) =>
+              isLegacyFieldWatchedAs({ fieldRow, watchedFieldName }),
+            )?.id,
+        )
+        .filter(isDefined),
+    ),
+  ];
 
   // A name no field has is dropped while another resolves; alone it matches no update
   if (
