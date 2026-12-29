@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { type SecretOrKeyProvider, Strategy } from 'passport-jwt';
+import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { isApiKeyExpired } from 'src/engine/core-modules/api-key/utils/is-api-key-expired.util';
@@ -31,7 +32,11 @@ import { fromWorkspaceEntityToFlat } from 'src/engine/core-modules/workspace/uti
 import { isWorkspaceDeletionRequestPending } from 'src/engine/core-modules/workspace/utils/is-workspace-deletion-request-pending.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import {
+  assertIsDefinedOrThrow,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { Repository } from 'typeorm';
 
@@ -47,6 +52,7 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
     private readonly impersonationAuthorizationService: ImpersonationAuthorizationService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
+    private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
   ) {
     const secretOrKeyProvider: SecretOrKeyProvider = (
       _request,
@@ -374,8 +380,16 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       context.agentId = payload.agentId;
     }
 
-    if (isDefined(payload.limits)) {
-      context.limits = payload.limits;
+    const limits = [
+      ...(payload.limits ?? []),
+      ...(await this.applicationGrantRoleLookupService.findOAuthClientLimits({
+        workspaceId: workspace.id,
+        flatApplication: application,
+      })),
+    ];
+
+    if (isNonEmptyArray(limits)) {
+      context.limits = limits;
     }
 
     if (payload.userId && payload.userWorkspaceId) {

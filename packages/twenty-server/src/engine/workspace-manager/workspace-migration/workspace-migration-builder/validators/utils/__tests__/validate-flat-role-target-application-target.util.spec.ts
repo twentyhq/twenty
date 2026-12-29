@@ -98,14 +98,17 @@ const emptyFlatRoleTargetMaps = {
   byUniversalIdentifier: {},
 } as MetadataUniversalFlatEntityMaps<'roleTarget'>;
 
-const validate = (targetApplicationUniversalIdentifier: string) =>
+const validate = (
+  targetApplicationUniversalIdentifier: string,
+  { isSystemBuild }: { isSystemBuild: boolean } = { isSystemBuild: true },
+) =>
   validateFlatRoleTargetApplicationTarget({
     flatRole: grantFlatRole,
     flatRoleTarget: buildApplicationFlatRoleTarget(
       targetApplicationUniversalIdentifier,
     ),
     flatRoleTargetMaps: emptyFlatRoleTargetMaps,
-    buildOptions,
+    buildOptions: { ...buildOptions, isSystemBuild },
   });
 
 describe('validateFlatRoleTargetApplicationTarget', () => {
@@ -117,11 +120,21 @@ describe('validateFlatRoleTargetApplicationTarget', () => {
     expect(validate(twentyStandardApplication.universalIdentifier)).toEqual([]);
   });
 
-  it.each([
-    ['the workspace custom application', workspaceCustomApplication],
-    ['an OAuth-only application', oauthOnlyApplication],
-  ])('should reject %s', (_, flatApplication) => {
-    expect(validate(flatApplication.universalIdentifier)).toEqual([
+  it('should accept an OAuth-only application only from the system', () => {
+    expect(validate(oauthOnlyApplication.universalIdentifier)).toEqual([]);
+    expect(
+      validate(oauthOnlyApplication.universalIdentifier, {
+        isSystemBuild: false,
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: RoleTargetExceptionCode.ROLE_CANNOT_BE_ASSIGNED_TO_ENTITY,
+      }),
+    ]);
+  });
+
+  it('should reject the workspace custom application', () => {
+    expect(validate(workspaceCustomApplication.universalIdentifier)).toEqual([
       expect.objectContaining({
         code: RoleTargetExceptionCode.ROLE_CANNOT_BE_ASSIGNED_TO_ENTITY,
       }),

@@ -5,6 +5,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 
+import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import {
@@ -142,6 +143,10 @@ describe('JwtAuthStrategy', () => {
     isAccessTokenAuthorized: jest.fn().mockResolvedValue(true),
   };
 
+  const applicationGrantRoleLookupService = {
+    findOAuthClientLimits: jest.fn().mockResolvedValue([]),
+  };
+
   const createStrategy = async () => {
     const module = await Test.createTestingModule({
       providers: [
@@ -157,6 +162,10 @@ describe('JwtAuthStrategy', () => {
         {
           provide: ApplicationAuthorizationService,
           useValue: applicationAuthorizationService,
+        },
+        {
+          provide: ApplicationGrantRoleLookupService,
+          useValue: applicationGrantRoleLookupService,
         },
         {
           provide: SettingPermissionsService,
@@ -637,6 +646,35 @@ describe('JwtAuthStrategy', () => {
 
       expect(result.application).toEqual({ id: applicationId });
       expect(result.agentId).toBe('agent-id');
+    });
+
+    it('should add the limit of an OAuth client to the ones its token carries', async () => {
+      const applicationId = randomUUID();
+      const workspaceId = randomUUID();
+      const workspace = new WorkspaceEntity();
+      const tokenLimit = { type: 'agent' as const, agentId: 'agent-id' };
+      const clientLimit = { type: 'application' as const, applicationId };
+
+      workspace.id = workspaceId;
+      workspaceStore[workspaceId] = workspace;
+      applicationStore[workspaceId] = {
+        [applicationId]: { id: applicationId },
+      };
+      applicationGrantRoleLookupService.findOAuthClientLimits.mockResolvedValueOnce(
+        [clientLimit],
+      );
+
+      strategy = await createStrategy();
+
+      const result = await strategy.validate({
+        sub: applicationId,
+        type: JwtTokenTypeEnum.APPLICATION_ACCESS,
+        applicationId,
+        workspaceId,
+        limits: [tokenLimit],
+      } as JwtPayload);
+
+      expect(result.limits).toEqual([tokenLimit, clientLimit]);
     });
 
     it('should reject an application token bound to a user that cannot be resolved', async () => {
