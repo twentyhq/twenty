@@ -1,3 +1,4 @@
+import { type ApplicationGrantConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ApplicationGrantConstraints';
 import { SettingsRolePermissionsNavigationTableRow } from '@/settings/roles/role-permissions/components/SettingsRolePermissionsNavigationTableRow';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { SettingsRoleItemActionsTableRow } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow';
@@ -29,11 +30,13 @@ const TWENTY_PERMISSION_TYPES: PermissionFlagPermissionType[] = [
 type SettingsRolePermissionsTwentySectionProps = {
   roleId: string;
   isEditable: boolean;
+  applicationGrantConstraints?: ApplicationGrantConstraints;
 };
 
 export const SettingsRolePermissionsTwentySection = ({
   roleId,
   isEditable,
+  applicationGrantConstraints,
 }: SettingsRolePermissionsTwentySectionProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -66,6 +69,7 @@ export const SettingsRolePermissionsTwentySection = ({
               itemType={itemType}
               permissionFlags={permissionFlags}
               isEditable={isEditable}
+              applicationGrantConstraints={applicationGrantConstraints}
             />
           ))}
           {TWENTY_PERMISSION_TYPES.map((permissionType) => {

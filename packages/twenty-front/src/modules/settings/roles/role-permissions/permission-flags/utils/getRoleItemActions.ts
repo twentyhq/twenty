@@ -14,6 +14,7 @@ export type RoleItemAction = SettingsRoleItemTypeAction & {
   isGranted: boolean;
   // Label of the wider access that already includes the action, which cannot be turned off alone
   includedInLabel?: string;
+  isRequired: boolean;
 };
 
 // Actions the workspace has no permission flag for yet are left out, the server would refuse them
@@ -21,6 +22,7 @@ export const getRoleItemActions = ({
   role,
   actions,
   permissionFlags,
+  requiredUniversalIdentifiers = [],
 }: {
   role: Pick<
     RoleManifest,
@@ -30,6 +32,7 @@ export const getRoleItemActions = ({
   >;
   actions: SettingsRoleItemTypeAction[];
   permissionFlags: SettingsRolePermissionsSettingPermission[];
+  requiredUniversalIdentifiers?: string[];
 }): RoleItemAction[] => {
   const findPermissionFlag = (universalIdentifier: string) =>
     permissionFlags.find(
@@ -50,6 +53,14 @@ export const getRoleItemActions = ({
       return [];
     }
 
+    const grantingPermissionFlagType =
+      getGrantingPermissionFlagType(itemPermissionFlag);
+    const grantingUniversalIdentifier =
+      TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[grantingPermissionFlagType];
+    const isRequired = [universalIdentifier, grantingUniversalIdentifier].some(
+      (identifier) => requiredUniversalIdentifiers.includes(identifier),
+    );
+
     const { allAccessField, allAccessLabel } =
       TWENTY_ROLE_PERMISSION_FLAGS_PAGES[
         permissionFlag.permissionType === 'settings' ? 'settings' : 'tool'
@@ -61,17 +72,15 @@ export const getRoleItemActions = ({
           ...action,
           isGranted: true,
           includedInLabel: i18n._(allAccessLabel),
+          isRequired,
         },
       ];
     }
 
-    const grantingPermissionFlagType =
-      getGrantingPermissionFlagType(itemPermissionFlag);
-    const grantingUniversalIdentifier =
-      TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[grantingPermissionFlagType];
-
     if (!isHeld(grantingUniversalIdentifier)) {
-      return [{ ...action, isGranted: isHeld(universalIdentifier) }];
+      return [
+        { ...action, isGranted: isHeld(universalIdentifier), isRequired },
+      ];
     }
 
     return [
@@ -83,6 +92,7 @@ export const getRoleItemActions = ({
         )
           ? undefined
           : findPermissionFlag(grantingUniversalIdentifier)?.label,
+        isRequired,
       },
     ];
   });

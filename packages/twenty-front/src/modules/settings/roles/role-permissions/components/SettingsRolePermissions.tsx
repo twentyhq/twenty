@@ -60,6 +60,7 @@ export const SettingsRolePermissions = ({
       <SettingsRolePermissionsTwentySection
         roleId={roleId}
         isEditable={arePermissionFlagsEditable}
+        applicationGrantConstraints={applicationGrantConstraints}
       />
       <SettingsRolePermissionsApplicationsSection
         roleId={roleId}

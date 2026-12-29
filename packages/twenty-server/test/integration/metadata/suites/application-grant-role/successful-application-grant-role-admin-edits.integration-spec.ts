@@ -20,7 +20,10 @@ import {
   type ObjectRecordsPermissionsManifest,
   type RoleManifest,
 } from 'twenty-shared/application';
-import { SystemPermissionFlag } from 'twenty-shared/constants';
+import {
+  SystemPermissionFlag,
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
@@ -30,6 +33,11 @@ jest.setTimeout(240000);
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = randomUUID();
 const REQUESTED_ROLE_UNIVERSAL_IDENTIFIER = randomUUID();
+
+const WORKFLOW_ACTIONS = [
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER['workflow.read'],
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER['workflow.run'],
+];
 
 const read = (
   objectUniversalIdentifier: string,
@@ -68,12 +76,16 @@ describe('Application grant role admin edits', () => {
   let grantRoleId: string;
   let personId: string;
 
-  const expectAdminAccessAdditions = async () =>
-    expect(await findRoleManifest(grantRoleId)).toMatchObject({
+  const expectAdminAccessAdditions = async () => {
+    const grantRole = await findRoleManifest(grantRoleId);
+
+    expect(
+      [...(grantRole.permissionFlagUniversalIdentifiers ?? [])].sort(),
+    ).toEqual([SystemPermissionFlag.VIEWS, ...WORKFLOW_ACTIONS].sort());
+    expect(grantRole).toMatchObject({
       canAccessAllTools: true,
       canAccessAllApplications: true,
       canUpdateAllSettings: false,
-      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
       applicationPermissions: [
         {
           applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -82,6 +94,7 @@ describe('Application grant role admin edits', () => {
         },
       ],
     });
+  };
 
   beforeAll(async () => {
     jest.useRealTimers();
@@ -165,7 +178,10 @@ describe('Application grant role admin edits', () => {
       ...grantRole,
       canAccessAllTools: true,
       canAccessAllApplications: true,
-      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
+      permissionFlagUniversalIdentifiers: [
+        SystemPermissionFlag.VIEWS,
+        TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER.WORKFLOWS,
+      ],
       applicationPermissions: [
         {
           applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -176,6 +192,16 @@ describe('Application grant role admin edits', () => {
     });
 
     expect(errors).toBeUndefined();
+
+    const { errors: splitErrors } = await saveRoleManifest({
+      ...(await findRoleManifest(grantRoleId)),
+      permissionFlagUniversalIdentifiers: [
+        SystemPermissionFlag.VIEWS,
+        ...WORKFLOW_ACTIONS,
+      ],
+    });
+
+    expect(splitErrors).toBeUndefined();
     await expectAdminAccessAdditions();
   });
 
