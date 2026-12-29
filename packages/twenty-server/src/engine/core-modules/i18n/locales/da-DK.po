@@ -1684,7 +1684,7 @@ msgstr "En agent med dette navn findes allerede."
 #. js-lingui-id: 3fi2Kw
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
 msgid "An app can't change its own access. Do it from the app's settings."
-msgstr ""
+msgstr "En app kan ikke ændre sin egen adgang. Gør det fra appens indstillinger."
 
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts

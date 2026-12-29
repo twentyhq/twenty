@@ -17424,7 +17424,7 @@ msgstr "Uključeno"
 #. js-lingui-id: rinBJb
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTableRow.tsx
 msgid "Included in {allAccessName}"
-msgstr ""
+msgstr "Uključeno u {allAccessName}"
 
 #. js-lingui-id: eHktnU
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow.tsx
