@@ -4,10 +4,13 @@ import { agentTriggerRecordValuesSchema } from '@/ai/schemas/internal/agent-trig
 
 const recordValuesSchema = agentTriggerRecordValuesSchema.optional();
 
+// null when the built-in assistant answers, in a conversation that subscribed
+const agentIdSchema = z.string().nullable();
+
 export const agentTriggerPromptDetailsSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('DATABASE_EVENT'),
-    agentId: z.string(),
+    agentId: agentIdSchema,
     instructions: z.string().nullable(),
     eventName: z.string(),
     objectNameSingular: z.string(),
@@ -24,13 +27,12 @@ export const agentTriggerPromptDetailsSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('CRON'),
-    // null when the built-in assistant answers, in a conversation that subscribed
-    agentId: z.string().nullable(),
+    agentId: agentIdSchema,
     instructions: z.string().nullable(),
   }),
   z.object({
     type: z.literal('APP_EVENT'),
-    agentId: z.string(),
+    agentId: agentIdSchema,
     instructions: z.string().nullable(),
     eventName: z.string(),
   }),

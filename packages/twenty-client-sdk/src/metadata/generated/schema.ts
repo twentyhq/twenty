@@ -1355,6 +1355,7 @@ export interface ChatFollowUp {
     expiresAt?: Scalars['DateTime']
     id: Scalars['UUID']
     instructions: Scalars['String']
+    recordEventName?: Scalars['String']
     runsOnceAt?: Scalars['DateTime']
     __typename: 'ChatFollowUp'
 }
@@ -6474,6 +6475,7 @@ export interface ChatFollowUpGenqlSelection{
     expiresAt?: boolean | number
     id?: boolean | number
     instructions?: boolean | number
+    recordEventName?: boolean | number
     runsOnceAt?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number

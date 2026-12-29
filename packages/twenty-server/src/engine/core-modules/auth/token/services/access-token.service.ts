@@ -9,6 +9,7 @@ import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { isWorkspaceProvisioned } from 'twenty-shared/workspace';
 import { Repository } from 'typeorm';
 
+import { assertOAuthScopesCoverRequestOrThrow } from 'src/engine/core-modules/application/application-oauth/utils/assert-oauth-scopes-cover-request-or-throw.util';
 import {
   AuthException,
   AuthExceptionCode,
@@ -199,6 +200,11 @@ export class AccessTokenService {
     await this.serverAdminIdentityAssertionService.assertRequestAllowedInServerAdminWorkspaceOrThrow(
       { request, authContext },
     );
+
+    assertOAuthScopesCoverRequestOrThrow({
+      request,
+      oAuthScopes: authContext.oAuthScopes,
+    });
 
     return authContext;
   }

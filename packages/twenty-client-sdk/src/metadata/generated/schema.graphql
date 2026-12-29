@@ -1561,6 +1561,7 @@ type ChatFollowUp {
   expiresAt: DateTime
   id: UUID!
   instructions: String!
+  recordEventName: String
   runsOnceAt: DateTime
 }
 
