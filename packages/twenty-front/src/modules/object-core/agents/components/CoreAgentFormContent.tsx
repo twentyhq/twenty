@@ -41,6 +41,7 @@ import { CORE_AGENT_TEST_COMMAND_ID } from '@/object-core/commands/constants/Cor
 import { CoreAgentRunsContent } from '@/object-core/agents/components/CoreAgentRunsContent';
 import { CoreAgentSettingsContent } from '@/object-core/agents/components/CoreAgentSettingsContent';
 import { CORE_AGENT_DELETE_DIALOG_ID } from '@/object-core/agents/constants/CoreAgentDeleteDialogId';
+import { useCanDeleteCoreAgent } from '@/object-core/agents/hooks/useCanDeleteCoreAgent';
 import { useCanTestCoreAgent } from '@/object-core/agents/hooks/useCanTestCoreAgent';
 import { useOpenCoreAgentTestSidePanel } from '@/object-core/agents/hooks/useOpenCoreAgentTestSidePanel';
 import { useCanReadCoreAgentRuns } from '@/object-core/agents/hooks/useCanReadCoreAgentRuns';
@@ -78,6 +79,7 @@ export const CoreAgentFormContent = ({
   const { openDialog } = useDialog();
 
   const isReadOnly = useIsCoreAgentReadOnly(agent);
+  const canDelete = useCanDeleteCoreAgent(agent);
   const canReadCoreAgentRuns = useCanReadCoreAgentRuns();
   const canTest = useCanTestCoreAgent(agent);
   const { openCoreAgentTestSidePanel } = useOpenCoreAgentTestSidePanel();
@@ -167,7 +169,7 @@ export const CoreAgentFormContent = ({
                     onClick={() => openCoreAgentTestSidePanel(agent.id)}
                   />
                 )}
-                {!isReadOnly && (
+                {canDelete && (
                   <Button
                     size="sm"
                     variant="outline"
@@ -250,7 +252,7 @@ export const CoreAgentFormContent = ({
           </SettingsPageContainer>
         )}
       </PageCardLayout>
-      {!isReadOnly && <CoreAgentDeleteConfirmationModal agentId={agent.id} />}
+      {canDelete && <CoreAgentDeleteConfirmationModal agentId={agent.id} />}
     </>
   );
 };

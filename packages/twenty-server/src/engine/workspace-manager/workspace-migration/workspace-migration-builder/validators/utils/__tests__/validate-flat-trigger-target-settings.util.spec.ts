@@ -8,6 +8,7 @@ describe('validateFlatTriggerTargetSettings', () => {
       validateFlatTriggerTargetSettings({
         flatTrigger: {
           agentUniversalIdentifier: 'agent',
+          workflowUniversalIdentifier: null,
           targetSettings: {
             instructions: 'Enrich the new company',
             conversation: { scope: 'TRIGGER' },
@@ -22,6 +23,7 @@ describe('validateFlatTriggerTargetSettings', () => {
       validateFlatTriggerTargetSettings({
         flatTrigger: {
           agentUniversalIdentifier: 'agent',
+          workflowUniversalIdentifier: null,
           targetSettings: { instructions: null },
         },
       }),
@@ -33,6 +35,7 @@ describe('validateFlatTriggerTargetSettings', () => {
       validateFlatTriggerTargetSettings({
         flatTrigger: {
           agentUniversalIdentifier: 'agent',
+          workflowUniversalIdentifier: null,
           targetSettings: null,
         },
       }),
@@ -44,6 +47,7 @@ describe('validateFlatTriggerTargetSettings', () => {
       validateFlatTriggerTargetSettings({
         flatTrigger: {
           agentUniversalIdentifier: 'agent',
+          workflowUniversalIdentifier: null,
           targetSettings: {
             instructions: 'a'.repeat(
               AGENT_TRIGGER_LIMITS.MAX_INSTRUCTIONS_LENGTH + 1,
@@ -54,19 +58,48 @@ describe('validateFlatTriggerTargetSettings', () => {
     ).toHaveLength(1);
   });
 
-  it('should accept a trigger on another target without target settings', () => {
-    expect(
-      validateFlatTriggerTargetSettings({
-        flatTrigger: { agentUniversalIdentifier: null, targetSettings: null },
-      }),
-    ).toEqual([]);
-  });
-
-  it('should reject target settings on a trigger that does not start an agent', () => {
+  it('should accept a logic function trigger without target settings', () => {
     expect(
       validateFlatTriggerTargetSettings({
         flatTrigger: {
           agentUniversalIdentifier: null,
+          workflowUniversalIdentifier: null,
+          targetSettings: null,
+        },
+      }),
+    ).toEqual([]);
+  });
+
+  it('should reject target settings on a logic function trigger', () => {
+    expect(
+      validateFlatTriggerTargetSettings({
+        flatTrigger: {
+          agentUniversalIdentifier: null,
+          workflowUniversalIdentifier: null,
+          targetSettings: { instructions: 'Enrich the new company' },
+        },
+      }),
+    ).toHaveLength(1);
+  });
+
+  it('should accept a workflow trigger without target settings', () => {
+    expect(
+      validateFlatTriggerTargetSettings({
+        flatTrigger: {
+          agentUniversalIdentifier: null,
+          workflowUniversalIdentifier: 'workflow',
+          targetSettings: null,
+        },
+      }),
+    ).toEqual([]);
+  });
+
+  it('should reject a workflow trigger with target settings', () => {
+    expect(
+      validateFlatTriggerTargetSettings({
+        flatTrigger: {
+          agentUniversalIdentifier: null,
+          workflowUniversalIdentifier: 'workflow',
           targetSettings: { instructions: 'Enrich the new company' },
         },
       }),

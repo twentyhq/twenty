@@ -8,11 +8,15 @@ import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util
 import { ToolCategory } from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
-const AGENT_WRITE_TOOL_NAMES = ['create_agent', 'update_agent', 'delete_agent'];
+const AGENT_WRITE_PERMISSION_LABEL_BY_TOOL_NAME = {
+  create_agent: 'Create private agents',
+  update_agent: 'Edit agents',
+  delete_agent: 'Delete agents',
+};
 
 const AGENT_TOOL_NAMES = [
   'list_agents',
-  ...AGENT_WRITE_TOOL_NAMES,
+  ...Object.keys(AGENT_WRITE_PERMISSION_LABEL_BY_TOOL_NAME),
   'run_agent',
 ];
 
@@ -251,13 +255,16 @@ describe('MCP agent tools (integration)', () => {
       });
     });
 
-    it.each(AGENT_WRITE_TOOL_NAMES)('should refuse %s', async (toolName) => {
-      await expectToolRefused({
-        toolName,
-        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        refusal: 'needs the "AI" permission',
-      });
-    });
+    it.each(Object.entries(AGENT_WRITE_PERMISSION_LABEL_BY_TOOL_NAME))(
+      'should refuse %s',
+      async (toolName, permissionLabel) => {
+        await expectToolRefused({
+          toolName,
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+          refusal: `needs the "${permissionLabel}" permission`,
+        });
+      },
+    );
   });
 
   // The seeded guest role cannot access tools, so it lacks AI
@@ -274,7 +281,10 @@ describe('MCP agent tools (integration)', () => {
       await expectToolRefused({
         toolName,
         token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
-        refusal: 'needs the "Ask AI"',
+        refusal:
+          toolName === 'run_agent'
+            ? 'needs the "Run agents"'
+            : 'needs the "See agents"',
       });
     });
   });

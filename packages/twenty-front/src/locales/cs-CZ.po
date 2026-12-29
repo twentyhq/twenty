@@ -717,6 +717,11 @@ msgstr "{applicationName} již nemá přístup k účtu uživatele {memberName}"
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} již nemá přístup k vašemu účtu"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "{applicationName} se připojuje k tomuto pracovnímu prostoru jménem členů"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -752,6 +757,11 @@ msgstr "{appName} chce:"
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "{assistantDisplayName} can join in"
 msgstr "{assistantDisplayName} se může připojit"
+
+#. js-lingui-id: 4NMdHq
+#: src/modules/inbox/components/InboxThreadAssistantTypingIndicator.tsx
+msgid "{assistantDisplayName} is typing"
+msgstr "{assistantDisplayName} píše"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -1545,6 +1555,11 @@ msgstr "{ruleOperationsLabel}, když {ruleLabel}"
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, one {# tah} few {# tahy} many {# tahu} other {# tahu}}"
 
+#. js-lingui-id: vKM1XC
+#: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
+msgid "{schedule} · Until {expirationDay}"
+msgstr "{schedule} · Do {expirationDay}"
+
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "{scheduledPlanLabel} (new)"
@@ -1639,6 +1654,11 @@ msgstr "{shortName} je online"
 #: src/modules/file/utils/formatFileSize.ts
 msgid "{size} B"
 msgstr "{size} B"
+
+#. js-lingui-id: yZ9aUN
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadsTargetedInContextStore.tsx
+msgid "{skippedInboxThreadCount, plural, one {# chat could not be assigned} other {# chats could not be assigned}}"
+msgstr "{skippedInboxThreadCount, plural, one {# chat se nepodařilo přiřadit} few {# chaty se nepodařilo přiřadit} many {# chatu se nepodařilo přiřadit} other {# chatů se nepodařilo přiřadit}}"
 
 #. js-lingui-id: LGYbkR
 #: src/modules/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue.ts
@@ -1958,7 +1978,7 @@ msgid "0"
 msgstr "0"
 
 #. js-lingui-id: F5VNGT
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "0 */1 * * *"
 msgstr "0 */1 * * *"
 
@@ -2335,6 +2355,7 @@ msgstr "Přijaté a podepsané DPA pro tento pracovní prostor s uvedením verze
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
+#: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Access"
 msgstr "Přístup"
 
@@ -2342,6 +2363,11 @@ msgstr "Přístup"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "Access Key ID"
 msgstr "ID přístupového klíče"
+
+#. js-lingui-id: zy3xay
+#: src/modules/settings/applications/hooks/useApplicationAccess.ts
+msgid "Access saved"
+msgstr "Přístup uložen"
 
 #. js-lingui-id: 6hdTJw
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -2371,10 +2397,10 @@ msgstr "Přistupujte k datům svého pracovního prostoru ze svého oblíbeného
 #. js-lingui-id: AeXO77
 #: src/modules/settings/accounts/components/SettingsConnectedAccountsTableHeader.tsx
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/ui/navigation/bread-crumb/components/__stories__/Breadcrumb.interactions.stories.tsx
 #: src/modules/ui/navigation/bread-crumb/components/__stories__/Breadcrumb.interactions.stories.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 #: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
 msgid "Account"
 msgstr "Účet"
@@ -2466,11 +2492,6 @@ msgstr "Akce ke schválení"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Actions"
 msgstr "Akce"
-
-#. js-lingui-id: ZDUQB7
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Actions built into Twenty"
-msgstr "Akce integrované v Twenty"
 
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -3395,11 +3416,6 @@ msgstr "Admin"
 msgid "Admin & Member"
 msgstr "Správce a člen"
 
-#. js-lingui-id: ZHWySn
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Admin channel write access"
-msgstr "Přístup správce k zápisu do kanálu"
-
 #. js-lingui-id: SsHJsm
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -3601,6 +3617,7 @@ msgstr "Vyhledávání agenta na webu"
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/pages/object-core/AgentCoreIndexPage.tsx
@@ -4206,8 +4223,8 @@ msgid "Allow users to sign in with an email and password."
 msgstr "Povolit uživatelům přihlášení pomocí e-mailu a hesla."
 
 #. js-lingui-id: Vwi3xW
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect.tsx
+#: src/modules/settings/roles/role-permissions/components/SettingsRoleActionsSelect.tsx
+#: src/modules/settings/roles/role-permissions/components/SettingsRoleActionsSelect.tsx
 msgid "Allowed actions"
 msgstr "Povolené akce"
 
@@ -4222,6 +4239,11 @@ msgstr "Povolená URI přesměrování pro toky OAuth"
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "Allows"
 msgstr "Povoluje"
+
+#. js-lingui-id: MMCGJ4
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code."
+msgstr "Alfa. Exportujte nainstalované aplikace pomocí vlastní aplikace pracovního prostoru a zkontrolujte je při použití z kódu."
 
 #. js-lingui-id: Yn0ZH1
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -4436,7 +4458,7 @@ msgid "Annual"
 msgstr "Roční"
 
 #. js-lingui-id: X4cCTQ
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "Another member's account"
 msgstr "Účet jiného člena"
 
@@ -4623,6 +4645,11 @@ msgstr "aplikace"
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 msgid "App"
 msgstr "Aplikace"
+
+#. js-lingui-id: MoTJs0
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "App access editing"
+msgstr "Úprava přístupu aplikace"
 
 #. js-lingui-id: Y5ZsYw
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
@@ -4885,6 +4912,7 @@ msgstr "aplikace"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
+#: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
@@ -4895,10 +4923,10 @@ msgstr "aplikace"
 msgid "Apps"
 msgstr "Aplikace"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "Aplikace nainstalované v tomto pracovním prostoru"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "Aplikace nainstalované v tomto pracovním prostoru nebo připojené jeho členy"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5509,7 +5537,6 @@ msgid "Author"
 msgstr "Autor"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Autorizace selhala. Zkuste to prosím znovu."
@@ -6199,11 +6226,6 @@ msgstr "Vestavěné modely tohoto poskytovatele. Pomocí přepínače je povolte
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Built-in providers activated by API key. Click to manage models."
 msgstr "Vestavění poskytovatelé aktivovaní klíčem API. Kliknutím můžete spravovat modely."
-
-#. js-lingui-id: 2Wc3sr
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
-msgid "Built-in settings pages and actions"
-msgstr "Integrované stránky nastavení a akce"
 
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
@@ -7111,6 +7133,12 @@ msgstr "Chaty"
 #. js-lingui-id: bK/UPN
 #: src/modules/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay.ts
 msgctxt "navigationMenuItem.name"
+msgid "Chats"
+msgstr "Chaty"
+
+#. js-lingui-id: 68T2AN
+#: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
+msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
 msgstr "Chaty"
 
@@ -9354,6 +9382,7 @@ msgid "create"
 msgstr "vytvořit"
 
 #. js-lingui-id: hYgDIe
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
@@ -9520,6 +9549,11 @@ msgstr "Vytvořit poznámku"
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/UpsertRecordAction.ts
 msgid "Create or Update Record"
 msgstr "Vytvořit nebo aktualizovat záznam"
+
+#. js-lingui-id: Nmr3bb
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
+msgid "Create private"
+msgstr "Vytvořit soukromé"
 
 #. js-lingui-id: gSyzEV
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -9866,7 +9900,7 @@ msgid "Cron"
 msgstr "Cron"
 
 #. js-lingui-id: mBCjtr
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 msgid "Cron (Custom)"
 msgstr "Cron (vlastní)"
 
@@ -9882,7 +9916,7 @@ msgid "Cron triggers pass no payload — the handler is called with an empty obj
 msgstr "Spouštěče Cron nepředávají žádná data — obslužná funkce je volána s prázdným objektem."
 
 #. js-lingui-id: zovbHa
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Cron will be triggered at UTC time"
 msgstr ""
 
@@ -10579,7 +10613,7 @@ msgid "Day"
 msgstr "Den"
 
 #. js-lingui-id: 5w8B/7
-#: src/modules/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage.tsx
+#: src/modules/side-panel/pages/snooze-ai-chat/components/SnoozeInboxThreadOptions.tsx
 msgid "Day & Time"
 msgstr "Den a čas"
 
@@ -10596,13 +10630,13 @@ msgid "days"
 msgstr "dny"
 
 #. js-lingui-id: HuVZMK
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
 msgid "Days"
 msgstr "Dny"
 
 #. js-lingui-id: cpDASC
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Days between triggers"
 msgstr "Dny mezi spouštěči"
 
@@ -10837,6 +10871,7 @@ msgstr "smazat"
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailBlockSettingsPage.tsx
@@ -12252,6 +12287,7 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
 #: src/modules/settings/profile/components/EmailField.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
@@ -13214,24 +13250,24 @@ msgid "Enter number"
 msgstr "Zadejte číslo"
 
 #. js-lingui-id: O0qPMN
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number between 0 and 23"
 msgstr "Zadejte číslo mezi 0 a 23"
 
 #. js-lingui-id: Y2uwqs
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number between 0 and 59"
 msgstr "Zadejte číslo mezi 0 a 59"
 
 #. js-lingui-id: uhDeRP
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number between 1 and 60"
 msgstr "Zadejte číslo mezi 1 a 60"
 
 #. js-lingui-id: ahwn7G
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Enter number greater than 1"
 msgstr "Zadejte číslo větší než 1"
 
@@ -13651,8 +13687,8 @@ msgstr "event"
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Event"
@@ -14159,7 +14195,7 @@ msgstr "Zpřístupní funkci jako nástroj, který mohou volat agenti AI"
 
 #. js-lingui-id: 1JBTZV
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Expression"
 msgstr "Výraz"
 
@@ -15064,9 +15100,8 @@ msgid "Fields"
 msgstr "Pole"
 
 #. js-lingui-id: oy3EF7
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
 msgid "Fields (Optional)"
 msgstr "Pole (volitelné)"
 
@@ -15492,6 +15527,17 @@ msgstr "Sledujte nás na X"
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
 msgstr "Sledujte, co se děje ve vašem pracovním prostoru: změny záznamů, protokoly aplikace, volání webhooků, bezpečnostní události a využití."
 
+#. js-lingui-id: S00CBM
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups"
+msgstr "Návazné akce"
+
+#. js-lingui-id: 78Wckr
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups, {followUpCount} active"
+msgstr "Návazné akce, {followUpCount} aktivních"
+
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
@@ -15587,7 +15633,6 @@ msgstr "Formáty"
 #: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/inbox/components/InboxDirectMessageTitle.tsx
-#: src/modules/inbox/components/InboxThreadSenderChip.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessageItem.tsx
 msgid "Former member"
 msgstr "Bývalý člen"
@@ -15884,6 +15929,7 @@ msgstr "Krok funkce"
 #. js-lingui-id: xANKBj
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 msgid "Functions"
 msgstr "Funkce"
 
@@ -16754,13 +16800,13 @@ msgid "Hosting"
 msgstr "Hosting"
 
 #. js-lingui-id: yY8wAv
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
 msgid "Hours"
 msgstr "Hodiny"
 
 #. js-lingui-id: N0Yhtw
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Hours between triggers"
 msgstr "Hodiny mezi spouštěči"
 
@@ -17354,11 +17400,16 @@ msgstr "Možnosti neaktivní dovednosti"
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
-#: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
-#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/inbox/constants/InboxLabel.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
 msgstr "Schránka"
+
+#. js-lingui-id: fgdf8I
+#: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox threads"
+msgstr "Vlákna doručené pošty"
 
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
@@ -17369,6 +17420,16 @@ msgstr "Zahrnout e-maily, kde všichni účastníci používají stejnou doménu
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow.tsx
 msgid "Included"
 msgstr "Zahrnuto"
+
+#. js-lingui-id: rinBJb
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTableRow.tsx
+msgid "Included in {allAccessName}"
+msgstr "Zahrnuto v {allAccessName}"
+
+#. js-lingui-id: eHktnU
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow.tsx
+msgid "Included in {includedInLabel}"
+msgstr "Zahrnuto v {includedInLabel}"
 
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -17387,11 +17448,6 @@ msgstr "Zahrnuto na licenci"
 msgid "Includes"
 msgstr "Zahrnuje"
 
-#. js-lingui-id: P3i91M
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Including actions Twenty adds later"
-msgstr "Včetně akcí, které Twenty přidá později"
-
 #. js-lingui-id: qcYtJm
 #: src/modules/ai/permissions/components/AiPermissionsApplicationsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
@@ -17402,11 +17458,6 @@ msgstr "Včetně aplikací nainstalovaných později"
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 msgid "Including ones added later"
 msgstr "Včetně později přidaných"
-
-#. js-lingui-id: cbRSoL
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Including pages Twenty adds later"
-msgstr "Včetně stránek, které Twenty přidá později"
 
 #. js-lingui-id: hpARqh
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
@@ -17490,7 +17541,7 @@ msgstr "Indexy"
 #. js-lingui-id: BQukYF
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Indonesian"
-msgstr ""
+msgstr "Indonéština"
 
 #. js-lingui-id: hG711D
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
@@ -17692,6 +17743,11 @@ msgstr "Nainstalováno"
 msgid "Installed apps"
 msgstr "Nainstalované aplikace"
 
+#. js-lingui-id: eh8UVP
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Installed apps as code"
+msgstr "Nainstalované aplikace jako kód"
+
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationShareLinkButtons.tsx
@@ -17823,7 +17879,7 @@ msgid "Invalid configuration: {errorMessage}"
 msgstr "Neplatná konfigurace: {errorMessage}"
 
 #. js-lingui-id: ER/0YT
-#: src/modules/workflow/workflow-trigger/utils/getTriggerScheduleDescription.ts
+#: src/modules/triggers/utils/getTriggerScheduleDescription.ts
 msgid "Invalid cron expression"
 msgstr "Neplatný cron výraz"
 
@@ -17839,7 +17895,7 @@ msgid "Invalid cron expression. Expected 4-6 fields, got {0}"
 msgstr "Neplatný cron výraz. Očekáváno 4 až 6 polí, získáno {0}"
 
 #. js-lingui-id: 3oTi9y
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid cron pattern: {errorMessage}"
 msgstr "Neplatný vzor cronu: {errorMessage}"
 
@@ -17854,7 +17910,7 @@ msgid "Invalid date unit. Use MINUTE, HOUR, DAY, WEEK, MONTH, QUARTER or YEAR."
 msgstr "Neplatná jednotka data. Použijte MINUTE, HOUR, DAY, WEEK, MONTH, QUARTER nebo YEAR."
 
 #. js-lingui-id: CGivIJ
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid day value \"{newDay}\". Should be integer greater than 1"
 msgstr "Neplatná hodnota dne \"{newDay}\". Měla by být celé číslo větší než 1"
 
@@ -17914,23 +17970,22 @@ msgid "Invalid format string"
 msgstr "Neplatný formátovací řetězec"
 
 #. js-lingui-id: 1ccYjl
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid hour value \"{newHour}\". Should be integer between 0 and 23"
 msgstr "Neplatná hodnota hodiny \"{newHour}\". Měla by být celé číslo mezi 0 a 23"
 
 #. js-lingui-id: e3cT9e
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid hour value \"{newHour}\". Should be integer greater than 1"
 msgstr "Neplatná hodnota hodiny \"{newHour}\". Měla by být celé číslo větší než 1"
 
 #. js-lingui-id: jw4O7y
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid minute value \"{newMinute}\". Should be integer between 0 and 59"
 msgstr "Neplatná hodnota minuty \"{newMinute}\". Měla by být celé číslo mezi 0 a 59"
 
 #. js-lingui-id: SfvOlw
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Invalid minute value \"{newMinute}\". Should be integer greater than 1"
 msgstr "Neplatná hodnota minuty \"{newMinute}\". Měla by být celé číslo větší než 1"
 
@@ -19066,6 +19121,11 @@ msgstr "Povolit {host} používat váš mikrofon"
 msgid "Let {host} use your microphone and camera"
 msgstr "Povolit {host} používat váš mikrofon a fotoaparát"
 
+#. js-lingui-id: c/H8B+
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab."
+msgstr "Umožněte správcům udělit záznamu nainstalované aplikace z tržiště přístup nad rámec toho, o co žádá, na kartě Přístup aplikace."
+
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let creators share their private workflows with other members."
@@ -19115,6 +19175,11 @@ msgstr "Umožněte uživatelům vybrat kategorii pro každé telefonní číslo,
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "Nastavme to podle způsobu, jakým pracujete."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "Umožňuje členům připojit ji k jejich účtu. Jejím vypnutím se zruší stávající připojení."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -20574,19 +20639,19 @@ msgid "Mint"
 msgstr "Mátová"
 
 #. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
 msgstr ""
 
 #. js-lingui-id: agRWc1
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
+#: src/modules/triggers/constants/TriggerScheduleTypeOptions.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
-#: src/modules/workflow/workflow-trigger/constants/CronTriggerIntervalOptions.ts
 msgid "Minutes"
 msgstr "Minuty"
 
 #. js-lingui-id: APfhM/
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Minutes between triggers"
 msgstr "Minuty mezi spouštěči"
 
@@ -21819,7 +21884,7 @@ msgstr "Nenalezen žádný {objectLabelSingular}"
 
 #. js-lingui-id: oPoLg+
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
-#: src/modules/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsSummary.ts
+#: src/modules/settings/roles/role-permissions/utils/getActionsSummary.ts
 msgid "No access"
 msgstr "Žádný přístup"
 
@@ -21938,7 +22003,7 @@ msgstr "Žádné aplikace nebyly nalezeny"
 
 #. js-lingui-id: 3bvkPk
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsAssigneeItem.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "No assignee"
 msgstr "Bez přiřazení"
 
@@ -22360,7 +22425,7 @@ msgid "No members assigned"
 msgstr "Žádní členové přiřazeni"
 
 #. js-lingui-id: /nLvVj
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "No members match your search"
 msgstr "Žádní členové neodpovídají vašemu vyhledávání"
@@ -25193,7 +25258,7 @@ msgid "Playful"
 msgstr "Hravý"
 
 #. js-lingui-id: VUi6Nf
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
 msgid "Please check your cron expression syntax."
 msgstr "Zkontrolujte syntaxi vašeho cron výrazu."
 
@@ -26338,7 +26403,7 @@ msgstr "Protokoly změn záznamů"
 
 #. js-lingui-id: VW8X7n
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/modules/object-core/agents/utils/getCoreAgentTriggerTypeLabelAndIcon.ts
+#: src/modules/workflow/workflow-trigger/utils/getRecordEventLabelAndIcon.ts
 msgid "Record changes"
 msgstr "Změny záznamu"
 
@@ -26442,9 +26507,8 @@ msgid "Record text"
 msgstr "Text záznamu"
 
 #. js-lingui-id: kvxD0C
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
 msgid "Record Type"
 msgstr "Typ záznamu"
 
@@ -26911,6 +26975,11 @@ msgstr "Odstranit pole"
 msgid "Remove filter"
 msgstr "Odstranit filtr"
 
+#. js-lingui-id: pSfqzq
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
+msgid "Remove follow-up"
+msgstr "Odstranit návaznou akci"
+
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx
 msgid "Remove from blocklist"
@@ -27241,6 +27310,19 @@ msgstr "Požadavek selhal"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Request form"
 msgstr "Formulář požadavku"
+
+#. js-lingui-id: taXrne
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTableRow.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableRow.tsx
+msgid "Requested by {requestingApplicationName}"
+msgstr "Vyžádáno aplikací {requestingApplicationName}"
 
 #. js-lingui-id: Vhxipp
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -27885,6 +27967,11 @@ msgstr "Možnosti pravidla"
 msgid "Rule updated."
 msgstr "Pravidlo aktualizováno."
 
+#. js-lingui-id: 3JjdaA
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
+msgid "Run"
+msgstr "Spustit"
+
 #. js-lingui-id: 1GQ5z+
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Run a test to see what the tool returns and use its fields in the next steps."
@@ -28166,7 +28253,7 @@ msgstr "Měřítko"
 
 #. js-lingui-id: gmB6oO
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
 msgid "Schedule"
 msgstr "Plán"
 
@@ -28582,7 +28669,7 @@ msgstr "Hledat ikonu"
 #. js-lingui-id: AaDUlx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "Search members"
 msgstr "Hledat členy"
 
@@ -28876,6 +28963,7 @@ msgstr "Bezpečnost"
 
 #. js-lingui-id: h+8V38
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemActions.ts
 msgid "See"
 msgstr "Vidět"
 
@@ -29200,18 +29288,18 @@ msgid "Select all rows"
 msgstr "Vybrat všechny řádky"
 
 #. js-lingui-id: UsODUn
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "Select an account"
 msgstr "Vyberte účet"
 
 #. js-lingui-id: a6+167
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+#: src/modules/triggers/components/TriggerAppEventFields.tsx
 msgid "Select an event"
 msgstr "Vyberte událost"
 
 #. js-lingui-id: hVPa4O
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UnmatchColumn.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
@@ -29220,7 +29308,6 @@ msgstr "Vyberte událost"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsRecordPicker.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
 msgid "Select an option"
 msgstr "Vyberte možnost"
 
@@ -29341,8 +29428,7 @@ msgid "Select Source"
 msgstr "Vybrat zdroj"
 
 #. js-lingui-id: LHkEre
-#: src/modules/object-core/agents/components/CoreAgentRecordTriggerForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerDatabaseEventForm.tsx
+#: src/modules/triggers/components/TriggerRecordEventFields.tsx
 msgid "Select specific fields to listen to"
 msgstr "Vyberte konkrétní pole, která chcete sledovat"
 
@@ -29821,11 +29907,6 @@ msgstr "položka nabídky nastavení"
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Settings pages"
 msgstr "Stránky nastavení"
-
-#. js-lingui-id: 7mQ9FM
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Settings pages built into Twenty"
-msgstr "Stránky nastavení integrované v Twenty"
 
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
@@ -33830,18 +33911,18 @@ msgid "Trigger"
 msgstr "Spustit"
 
 #. js-lingui-id: SzG8Sm
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Trigger at hour (UTC)"
 msgstr "Spustit ve hodině (UTC)"
 
 #. js-lingui-id: 4QBmLn
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Trigger at minute (UTC)"
 msgstr "Spustit v minutě (UTC)"
 
 #. js-lingui-id: jGYsS/
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Trigger interval"
 msgstr "Interval spuštění"
 
@@ -33914,7 +33995,7 @@ msgstr "Pravda, když jsou obě strany pravdivé."
 #. js-lingui-id: VSb6Sf
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY."
-msgstr ""
+msgstr "Platí, pokud datum spadá do období počítaného od dneška v UTC: PAST, NEXT nebo THIS, množství a jednotka, například DAY, WEEK nebo MONTH. PAST a NEXT nezahrnují aktuální období. Týdny začínají v pondělí, pokud pátá hodnota neurčuje SUNDAY nebo SATURDAY."
 
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -33990,11 +34071,6 @@ msgstr "Turečtina"
 #: src/modules/advanced-text-editor/components/TurnIntoBlockDropdown.tsx
 msgid "Turn into"
 msgstr "Změnit na"
-
-#. js-lingui-id: rjkNOe
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "Zapněte pro pracovní prostor, který nahlásil nefunkční odkazy, sloučení nebo odstranění. Vrátí roli Admin oprávnění k zápisu do zpráv a událostí kalendáře, aniž by jí umožnila vidět více z nich."
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -34419,8 +34495,8 @@ msgid "Unknown device"
 msgstr "Neznámé zařízení"
 
 #. js-lingui-id: 29VNqC
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/TriggerScheduleFields.tsx
 #: src/utils/cron-to-human/describeCronExpression.ts
 #: src/utils/cron-to-human/utils/parseCronExpression.ts
 msgid "Unknown error"
@@ -34799,7 +34875,7 @@ msgid "Up to date"
 msgstr "Aktuální"
 
 #. js-lingui-id: hmc//6
-#: src/modules/workflow/workflow-trigger/components/CronExpressionHelper.tsx
+#: src/modules/triggers/components/CronExpressionHelper.tsx
 msgid "Upcoming execution time ({timeZone})"
 msgstr ""
 
@@ -35979,6 +36055,7 @@ msgstr "Prohlížeč"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/layout/components/SettingsLayoutItemsStats.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Views"
@@ -36916,10 +36993,16 @@ msgstr "Verze pracovního postupu"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
 msgid "Workflows"
 msgstr "Pracovní postupy"
+
+#. js-lingui-id: IEGx83
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Workflows, agents, functions, views, settings pages and actions"
+msgstr "Workflows, agenti, funkce, zobrazení, stránky nastavení a akce"
 
 #. js-lingui-id: H2Xc6F
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -37370,7 +37453,7 @@ msgstr "Včera"
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "You"
 msgstr "Vy"
 

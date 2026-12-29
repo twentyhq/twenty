@@ -2,7 +2,7 @@ import { useMutation } from '@apollo/client/react';
 import { t } from '@lingui/core/macro';
 import { useCallback, useState } from 'react';
 import { AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID } from 'twenty-shared/ai';
-import { PermissionFlagType } from 'twenty-shared/constants';
+
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -10,13 +10,19 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { v4 } from 'uuid';
 
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { CreateOneAgentDocument } from '~/generated-metadata/graphql';
+import {
+  CreateOneAgentDocument,
+  PermissionFlagType,
+} from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { logError } from '~/utils/logError';
 
 export const useCreateCoreAgent = () => {
   const canCreateCoreAgent = useHasPermissionFlag(
-    PermissionFlagType.AI_SETTINGS,
+    PermissionFlagType.AGENT_CREATE_PRIVATE,
+  );
+  const canCreatePublicCoreAgent = useHasPermissionFlag(
+    PermissionFlagType.AGENT_CREATE,
   );
 
   const [createOneAgentMutation] = useMutation(CreateOneAgentDocument);
@@ -46,6 +52,7 @@ export const useCreateCoreAgent = () => {
             icon: 'IconLego',
             prompt: doNotTranslate('You are a helpful AI assistant.'),
             modelId: AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
+            isPrivate: !canCreatePublicCoreAgent,
           },
         },
       });
@@ -75,6 +82,7 @@ export const useCreateCoreAgent = () => {
     navigate(AppPath.AgentShowPage, { agentId: coreAgentId });
   }, [
     canCreateCoreAgent,
+    canCreatePublicCoreAgent,
     createOneAgentMutation,
     navigate,
     enqueueToast,

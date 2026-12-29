@@ -11,6 +11,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
@@ -91,8 +92,11 @@ export class AiGenerateService {
       );
 
     // the application's role is the ceiling of what its generate may reach, so it cannot run without one. The AI
-    // guard refuses other roleless applications first; an OAuth-only one acting with its member's role gets here
-    if (isDefined(callerApplication) && !isDefined(grantRoleId)) {
+    // guard refuses other roleless applications first; an OAuth client has a role, but it never requested one
+    if (
+      isDefined(callerApplication) &&
+      (!isDefined(grantRoleId) || isOAuthOnlyApplication(callerApplication))
+    ) {
       throw new AiException(
         'ai.generate needs an approved role on the application; declare one with defineApplicationRole() and have an admin approve it',
         AiExceptionCode.RUN_AGENT_NOT_ALLOWED,

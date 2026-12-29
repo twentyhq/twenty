@@ -9,7 +9,9 @@ import { GetCoreWorkflowsWithCurrentVersionsDocument } from '~/generated/graphql
 export const useCoreWorkflowsWithCurrentVersions = (
   coreWorkflowIds: string[],
 ): (WorkflowWithCurrentVersion & {
-  applicationId: string | null | undefined;
+  canUpdate: boolean;
+  canDelete: boolean;
+  canRun: boolean;
 })[] => {
   const apolloCoreClient = useApolloCoreClient();
 
@@ -35,7 +37,9 @@ export const useCoreWorkflowsWithCurrentVersions = (
         {
           __typename: 'Workflow' as const,
           id: workflow.id,
-          applicationId: workflow.applicationId,
+          canUpdate: workflow.canUpdate,
+          canDelete: workflow.canDelete,
+          canRun: workflow.canRun,
           name: workflow.name ?? '',
           statuses: workflow.statuses,
           lastPublishedVersionId:

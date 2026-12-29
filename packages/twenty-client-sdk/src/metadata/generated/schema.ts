@@ -1350,6 +1350,18 @@ export interface ChatConfiguration {
     __typename: 'ChatConfiguration'
 }
 
+export interface ChatFollowUp {
+    appEventApplicationName?: Scalars['String']
+    appEventLabel?: Scalars['String']
+    cronPattern?: Scalars['String']
+    expiresAt?: Scalars['DateTime']
+    id: Scalars['UUID']
+    instructions: Scalars['String']
+    recordEventName?: Scalars['String']
+    runsOnceAt?: Scalars['DateTime']
+    __typename: 'ChatFollowUp'
+}
+
 export interface ChatStreamCatchupChunks {
     chunks: Scalars['JSON'][]
     error?: ChatStreamError
@@ -1839,7 +1851,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
+export type FeatureFlagKey = 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_APPLICATION_GRANT_EDIT_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2729,6 +2741,8 @@ export interface Mutation {
     approveApplicationPendingPermissions: Application
     archiveInboxThread: Scalars['Boolean']
     assignAgentChatThread: Scalars['Boolean']
+    /** Assigns up to 200 threads and returns the number skipped. */
+    assignAgentChatThreads: Scalars['Int']
     assignRoleToAgent: Scalars['Boolean']
     assignRoleToApiKey: Scalars['Boolean']
     attachRecordToInboxThread: Scalars['Boolean']
@@ -2806,6 +2820,7 @@ export interface Mutation {
     deleteApplicationRegistration: Scalars['Boolean']
     deleteApplicationRegistrationBillingPrice: ApplicationRegistration
     deleteApprovedAccessDomain: Scalars['Boolean']
+    deleteChatFollowUp: Scalars['Boolean']
     deleteCommandMenuItem: CommandMenuItem
     deleteConnectedAccount: ConnectedAccountPublicDTO
     deleteCurrentWorkspace: Workspace
@@ -3438,7 +3453,7 @@ export interface PermissionFlag {
     __typename: 'PermissionFlag'
 }
 
-export type PermissionFlagType = 'AI' | 'AI_SETTINGS' | 'API_KEYS_AND_WEBHOOKS' | 'APPLICATIONS' | 'BILLING' | 'CODE_INTERPRETER_TOOL' | 'CONNECTED_ACCOUNTS' | 'CREATE_CALENDAR_EVENT_TOOL' | 'DATA_MODEL' | 'DOWNLOAD_FILE' | 'EXPORT_CSV' | 'HTTP_REQUEST_TOOL' | 'IMPERSONATE' | 'IMPORT_CSV' | 'LAYOUTS' | 'MARKETPLACE_APPS' | 'PROFILE_INFORMATION' | 'READ_PRIVATE_CHANNELS' | 'ROLES' | 'SECURITY' | 'SEND_EMAIL_TOOL' | 'SSO_BYPASS' | 'UPLOAD_FILE' | 'VIEWS' | 'WORKFLOWS' | 'WORKSPACE' | 'WORKSPACE_MEMBERS'
+export type PermissionFlagType = 'AGENT_CREATE' | 'AGENT_CREATE_PRIVATE' | 'AGENT_DELETE' | 'AGENT_READ' | 'AGENT_RUN' | 'AGENT_UPDATE' | 'AI' | 'AI_SETTINGS' | 'API_KEYS_AND_WEBHOOKS' | 'APPLICATIONS' | 'BILLING' | 'CODE_INTERPRETER_TOOL' | 'CONNECTED_ACCOUNTS' | 'CREATE_CALENDAR_EVENT_TOOL' | 'DATA_MODEL' | 'DOWNLOAD_FILE' | 'EXPORT_CSV' | 'HTTP_REQUEST_TOOL' | 'IMPERSONATE' | 'IMPORT_CSV' | 'LAYOUTS' | 'LOGIC_FUNCTION_CREATE' | 'LOGIC_FUNCTION_DELETE' | 'LOGIC_FUNCTION_READ' | 'LOGIC_FUNCTION_RUN' | 'LOGIC_FUNCTION_UPDATE' | 'MARKETPLACE_APPS' | 'PROFILE_INFORMATION' | 'READ_PRIVATE_CHANNELS' | 'ROLES' | 'SECURITY' | 'SEND_EMAIL_TOOL' | 'SSO_BYPASS' | 'UPLOAD_FILE' | 'VIEWS' | 'VIEW_CREATE' | 'VIEW_DELETE' | 'VIEW_UPDATE' | 'WORKFLOWS' | 'WORKFLOW_CREATE' | 'WORKFLOW_CREATE_PRIVATE' | 'WORKFLOW_DELETE' | 'WORKFLOW_READ' | 'WORKFLOW_RUN' | 'WORKFLOW_UPDATE' | 'WORKSPACE' | 'WORKSPACE_MEMBERS'
 
 export interface PieChartConfiguration {
     aggregateFieldMetadataId: Scalars['UUID']
@@ -3606,6 +3621,7 @@ export interface Query {
     calendarChannels: PublicCalendarChannel[]
     callRecordingIdForCalendarEvent?: Scalars['UUID']
     callRecordingIdForCall?: Scalars['UUID']
+    chatFollowUps: ChatFollowUp[]
     chatMessages: AgentMessage[]
     chatStreamCatchupChunks: ChatStreamCatchupChunks
     chatThread: AgentChatThread
@@ -6442,6 +6458,19 @@ export interface ChatConfigurationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ChatFollowUpGenqlSelection{
+    appEventApplicationName?: boolean | number
+    appEventLabel?: boolean | number
+    cronPattern?: boolean | number
+    expiresAt?: boolean | number
+    id?: boolean | number
+    instructions?: boolean | number
+    recordEventName?: boolean | number
+    runsOnceAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ChatStreamCatchupChunksGenqlSelection{
     chunks?: boolean | number
     error?: ChatStreamErrorGenqlSelection
@@ -8096,6 +8125,8 @@ export interface MutationGenqlSelection{
     approveApplicationPendingPermissions?: (ApplicationGenqlSelection & { __args: {applicationId: Scalars['UUID'], applicationVersion: Scalars['String']} })
     archiveInboxThread?: { __args: {input: ArchiveInboxThreadInput} }
     assignAgentChatThread?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
+    /** Assigns up to 200 threads and returns the number skipped. */
+    assignAgentChatThreads?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), threadIds: Scalars['UUID'][]} }
     assignRoleToAgent?: { __args: {agentId: Scalars['UUID'], roleId: Scalars['UUID']} }
     assignRoleToApiKey?: { __args: {apiKeyId: Scalars['UUID'], roleId: Scalars['UUID']} }
     attachRecordToInboxThread?: { __args: {input: InboxThreadRecordInput} }
@@ -8173,6 +8204,7 @@ export interface MutationGenqlSelection{
     deleteApplicationRegistration?: { __args: {id: Scalars['String']} }
     deleteApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: DeleteApplicationRegistrationBillingPriceInput} })
     deleteApprovedAccessDomain?: { __args: {input: DeleteApprovedAccessDomainInput} }
+    deleteChatFollowUp?: { __args: {id: Scalars['UUID'], threadId: Scalars['UUID']} }
     deleteCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteConnectedAccount?: (ConnectedAccountPublicDTOGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteCurrentWorkspace?: WorkspaceGenqlSelection
@@ -9020,6 +9052,7 @@ export interface QueryGenqlSelection{
     calendarChannels?: PublicCalendarChannelGenqlSelection
     callRecordingIdForCalendarEvent?: { __args: {calendarEventId: Scalars['UUID']} }
     callRecordingIdForCall?: { __args: {callId: Scalars['UUID']} }
+    chatFollowUps?: (ChatFollowUpGenqlSelection & { __args: {threadId: Scalars['UUID']} })
     chatMessages?: (AgentMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatStreamCatchupChunks?: (ChatStreamCatchupChunksGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatThread?: (AgentChatThreadGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -11823,6 +11856,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ChatFollowUp_possibleTypes: string[] = ['ChatFollowUp']
+    export const isChatFollowUp = (obj?: { __typename?: any } | null): obj is ChatFollowUp => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isChatFollowUp"')
+      return ChatFollowUp_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ChatStreamCatchupChunks_possibleTypes: string[] = ['ChatStreamCatchupChunks']
     export const isChatStreamCatchupChunks = (obj?: { __typename?: any } | null): obj is ChatStreamCatchupChunks => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isChatStreamCatchupChunks"')
@@ -14602,15 +14643,16 @@ export const enumEventLogTable = {
 }
 
 export const enumFeatureFlagKey = {
-   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED: 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' as const,
    IS_AI_CHAT_INBOX_ENABLED: 'IS_AI_CHAT_INBOX_ENABLED' as const,
    IS_AI_DATA_POLICY_ENABLED: 'IS_AI_DATA_POLICY_ENABLED' as const,
    IS_ALL_VIEWS_ENABLED: 'IS_ALL_VIEWS_ENABLED' as const,
+   IS_APPLICATION_GRANT_EDIT_ENABLED: 'IS_APPLICATION_GRANT_EDIT_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
    IS_DASHBOARD_FILTERS_ENABLED: 'IS_DASHBOARD_FILTERS_ENABLED' as const,
    IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED: 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' as const,
+   IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED: 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED' as const,
    IS_INTERNAL_IMPORT_COLUMN_ENABLED: 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' as const,
    IS_MCP_APPS_ENABLED: 'IS_MCP_APPS_ENABLED' as const,
    IS_MCP_SERVERS_ENABLED: 'IS_MCP_SERVERS_ENABLED' as const,
@@ -14930,6 +14972,12 @@ export const enumPageLayoutWidth = {
 }
 
 export const enumPermissionFlagType = {
+   AGENT_CREATE: 'AGENT_CREATE' as const,
+   AGENT_CREATE_PRIVATE: 'AGENT_CREATE_PRIVATE' as const,
+   AGENT_DELETE: 'AGENT_DELETE' as const,
+   AGENT_READ: 'AGENT_READ' as const,
+   AGENT_RUN: 'AGENT_RUN' as const,
+   AGENT_UPDATE: 'AGENT_UPDATE' as const,
    AI: 'AI' as const,
    AI_SETTINGS: 'AI_SETTINGS' as const,
    API_KEYS_AND_WEBHOOKS: 'API_KEYS_AND_WEBHOOKS' as const,
@@ -14945,6 +14993,11 @@ export const enumPermissionFlagType = {
    IMPERSONATE: 'IMPERSONATE' as const,
    IMPORT_CSV: 'IMPORT_CSV' as const,
    LAYOUTS: 'LAYOUTS' as const,
+   LOGIC_FUNCTION_CREATE: 'LOGIC_FUNCTION_CREATE' as const,
+   LOGIC_FUNCTION_DELETE: 'LOGIC_FUNCTION_DELETE' as const,
+   LOGIC_FUNCTION_READ: 'LOGIC_FUNCTION_READ' as const,
+   LOGIC_FUNCTION_RUN: 'LOGIC_FUNCTION_RUN' as const,
+   LOGIC_FUNCTION_UPDATE: 'LOGIC_FUNCTION_UPDATE' as const,
    MARKETPLACE_APPS: 'MARKETPLACE_APPS' as const,
    PROFILE_INFORMATION: 'PROFILE_INFORMATION' as const,
    READ_PRIVATE_CHANNELS: 'READ_PRIVATE_CHANNELS' as const,
@@ -14954,7 +15007,16 @@ export const enumPermissionFlagType = {
    SSO_BYPASS: 'SSO_BYPASS' as const,
    UPLOAD_FILE: 'UPLOAD_FILE' as const,
    VIEWS: 'VIEWS' as const,
+   VIEW_CREATE: 'VIEW_CREATE' as const,
+   VIEW_DELETE: 'VIEW_DELETE' as const,
+   VIEW_UPDATE: 'VIEW_UPDATE' as const,
    WORKFLOWS: 'WORKFLOWS' as const,
+   WORKFLOW_CREATE: 'WORKFLOW_CREATE' as const,
+   WORKFLOW_CREATE_PRIVATE: 'WORKFLOW_CREATE_PRIVATE' as const,
+   WORKFLOW_DELETE: 'WORKFLOW_DELETE' as const,
+   WORKFLOW_READ: 'WORKFLOW_READ' as const,
+   WORKFLOW_RUN: 'WORKFLOW_RUN' as const,
+   WORKFLOW_UPDATE: 'WORKFLOW_UPDATE' as const,
    WORKSPACE: 'WORKSPACE' as const,
    WORKSPACE_MEMBERS: 'WORKSPACE_MEMBERS' as const
 }

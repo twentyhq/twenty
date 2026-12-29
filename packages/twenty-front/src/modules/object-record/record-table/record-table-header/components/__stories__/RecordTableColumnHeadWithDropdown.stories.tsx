@@ -222,7 +222,7 @@ const getMenuRows = (menu: HTMLElement) =>
 
 export const SummaryColumnMenu: Story = {
   decorators: [PermissionFlagsDecorator],
-  parameters: { permissionFlags: [PermissionFlagType.VIEWS] },
+  parameters: { permissionFlags: [PermissionFlagType.VIEW_UPDATE] },
   render: () => (
     <RecordFieldColumnsProvider>
       <CompanyTable />

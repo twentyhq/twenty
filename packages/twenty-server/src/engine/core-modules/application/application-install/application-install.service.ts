@@ -409,6 +409,11 @@ export class ApplicationInstallService {
       manifest: resolvedPackage.manifest,
     });
 
+    await this.applicationSyncService.assertInstalledApplicationsMatchOrThrow({
+      workspaceId: params.workspaceId,
+      manifest: resolvedPackage.manifest,
+    });
+
     const isVersionUpgrade = isDefined(existingApplication);
 
     const hasNeverCompletedInstall =

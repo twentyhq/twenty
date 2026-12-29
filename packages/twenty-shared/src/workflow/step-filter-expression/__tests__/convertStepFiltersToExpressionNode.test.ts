@@ -971,6 +971,37 @@ describe('convertStepFiltersToExpressionNode', () => {
       );
     });
 
+    it('should ask whether a text that is not a variable is empty where a date is expected', () => {
+      const dateFilter = { ...nameFilter, type: 'DATE_TIME', value: '' };
+
+      expect(
+        convertLeniently({
+          ...dateFilter,
+          stepOutputKey: 'lastContactAt',
+          operand: IS_NOT_EMPTY,
+        }),
+      ).toBe('not isEmpty("lastContactAt")');
+      expect(
+        convertLeniently({
+          ...dateFilter,
+          type: 'DATE',
+          stepOutputKey: '',
+          operand: IS_EMPTY,
+        }),
+      ).toBe('isEmpty("")');
+      expect(
+        convertLeniently({ ...dateFilter, stepOutputKey: 'lastContactAt' }),
+      ).toBe('UNSUPPORTED_LEFT_VALUE');
+      expect(
+        convertLeniently({
+          ...dateFilter,
+          type: 'RATING',
+          stepOutputKey: 'rating',
+          operand: IS_NOT_EMPTY,
+        }),
+      ).toBe('UNSUPPORTED_LEFT_VALUE');
+    });
+
     it('should read a field the object lacks, or a path inside a field, from the event', () => {
       expect(
         convertLeniently(

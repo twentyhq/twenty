@@ -290,6 +290,16 @@ msgstr "Μια συνθήκη χρειάζεται ένα έναυσμα συμ�
 msgid "A condition needs a trigger on one object"
 msgstr "Μια συνθήκη χρειάζεται ένα έναυσμα σε ένα αντικείμενο"
 
+#. js-lingui-id: buyAt/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
+msgstr "Μια συνθήκη του φίλτρου ενεργοποίησης συγκρίνει το κείμενο \"{stepOutputKey}\" αντί για ένα πεδίο. Επιλέξτε ένα πεδίο ή αφαιρέστε τη συνθήκη."
+
+#. js-lingui-id: YYW/3I
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
+msgstr "Μια συνθήκη του φίλτρου ενεργοποίησης δεν έχει πεδίο. Επιλέξτε ένα πεδίο ή αφαιρέστε τη συνθήκη."
+
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "A connection provider with this name already exists for this application"
@@ -304,6 +314,18 @@ msgstr "Υπάρχει ήδη πάροχος σύνδεσης με αυτό το
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
 msgstr "Ένας πάροχος σύνδεσης χωρίς URL πόρου μπορεί να συνδεθεί μόνο κατά τη δημιουργία του διακομιστή MCP"
+
+#. js-lingui-id: CzNWZt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A conversation cannot have more than {maxTriggers} triggers"
+msgstr "Μια συνομιλία δεν μπορεί να έχει περισσότερα από {maxTriggers} εναύσματα"
+
+#. js-lingui-id: U8M+WG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A conversation in the inbox"
+msgstr "Μια συνομιλία στα εισερχόμενα"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -327,10 +349,10 @@ msgstr "Ένας πίνακας ελέγχου"
 msgid "A database event trigger in this application is invalid."
 msgstr "Ένα έναυσμα συμβάντος βάσης δεδομένων σε αυτή την εφαρμογή δεν είναι έγκυρο."
 
-#. js-lingui-id: cj99Z3
+#. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A database event trigger that starts an agent needs one object and one action"
-msgstr "Ένα έναυσμα συμβάντος βάσης δεδομένων που εκκινεί έναν πράκτορα χρειάζεται ένα αντικείμενο και μία ενέργεια"
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr "Ένα έναυσμα συμβάντος βάσης δεδομένων που εκκινεί έναν πράκτορα ή δημοσιεύει σε μια συνομιλία χρειάζεται ένα αντικείμενο και μία ενέργεια"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -502,6 +524,12 @@ msgstr "Ένας ρόλος εφαρμογής marketplace μπορεί να ε�
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "Ένας ρόλος εφαρμογής marketplace μπορεί να εκχωρηθεί μόνο σε πράκτορες."
 
+#. js-lingui-id: Ty4Tgr
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A message in an inbox thread"
+msgstr "Ένα μήνυμα σε νήμα εισερχομένων"
+
 #. js-lingui-id: Spm4/x
 #: src/engine/metadata-modules/message-channel/services/application-message-send.service.ts
 msgid "A message needs text or at least one attachment."
@@ -664,6 +692,12 @@ msgstr "Μια προηγούμενη αλλαγή μοντέλου δεδομέ
 msgid "A record event can only watch relations that point to a single record."
 msgstr "Ένα συμβάν εγγραφής μπορεί να παρακολουθεί μόνο σχέσεις που οδηγούν σε μία μόνο εγγραφή."
 
+#. js-lingui-id: c+XzSa
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A record linked to an inbox thread"
+msgstr "Μια εγγραφή συνδεδεμένη με ένα νήμα εισερχομένων"
+
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "A record with this relationship already exists."
@@ -720,6 +754,12 @@ msgstr "Ένα πεδίο εφαρμογής σχέσης μπορεί να ορ
 msgid "A relation scope related record field can only be used on a many-to-one relation field"
 msgstr "Ένα πεδίο σχετικής εγγραφής στο πεδίο εφαρμογής σχέσης μπορεί να χρησιμοποιηθεί μόνο σε πεδίο σχέσης πολλά-προς-ένα"
 
+#. js-lingui-id: k0k2o6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A repeating trigger that posts into a conversation must expire within 30 days"
+msgstr "Ένα επαναλαμβανόμενο έναυσμα που δημοσιεύει σε μια συνομιλία πρέπει να λήγει εντός 30 ημερών"
+
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "A required configuration is missing."
@@ -740,6 +780,24 @@ msgstr "Λείπει ένα απαιτούμενο πεδίο. Παρακαλο�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-label-uniqueness.util.ts
 msgid "A role with this label already exists."
 msgstr "Η ετικέτα αυτή ήδη υπάρχει σε κάποιον ρόλο."
+
+#. js-lingui-id: uhuI3S
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger cannot start an agent"
+msgstr "Ένα έναυσμα διαδρομής δεν μπορεί να εκκινήσει έναν πράκτορα"
+
+#. js-lingui-id: h6OCXW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a logic function needs a path"
+msgstr "Ένα έναυσμα διαδρομής που εκκινεί μια συνάρτηση λογικής χρειάζεται μια διαδρομή"
+
+#. js-lingui-id: CSI539
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a workflow takes no path"
+msgstr "Ένα έναυσμα διαδρομής που εκκινεί μια ροή εργασίας δεν δέχεται διαδρομή"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -832,39 +890,110 @@ msgstr "Μια κάρτα εργαλείου αυτής της εφαρμογή�
 #. js-lingui-id: SzdLg9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "A trigger is invalid"
-msgstr ""
+msgstr "Ένας ενεργοποιητής δεν είναι έγκυρος"
 
 #. js-lingui-id: bqgxw/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 msgid "A trigger must belong to the application that owns its target"
-msgstr ""
-
-#. js-lingui-id: CZQq8C
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "A trigger must start exactly one logic function, agent or workflow"
-msgstr ""
+msgstr "Ένας ενεργοποιητής πρέπει να ανήκει στην εφαρμογή στην οποία ανήκει ο στόχος του"
 
 #. js-lingui-id: rivIYT
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "A trigger must start exactly one logic function, agent or workflow."
-msgstr ""
+msgstr "Ένας ενεργοποιητής πρέπει να εκκινεί ακριβώς μία λογική συνάρτηση, πράκτορα ή ροή εργασίας."
+
+#. js-lingui-id: HqACSr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
+msgstr "Ένα έναυσμα πρέπει να εκκινεί ακριβώς μία συνάρτηση λογικής, πράκτορα, Workflow ή συνομιλία"
 
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger references an object that does not exist"
-msgstr ""
+msgstr "Ένας ενεργοποιητής αναφέρεται σε ένα αντικείμενο που δεν υπάρχει"
 
-#. js-lingui-id: pLJDmp
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A trigger that starts an agent needs one object and one action"
-msgstr ""
+#. js-lingui-id: o4bvRY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs a date and time"
+msgstr "Ένας ενεργοποιητής που εκτελείται μία φορά χρειάζεται ημερομηνία και ώρα"
+
+#. js-lingui-id: bexOnE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs an ISO date and time"
+msgstr "Ένας ενεργοποιητής που εκτελείται μία φορά χρειάζεται ημερομηνία και ώρα ISO"
+
+#. js-lingui-id: fF9TCX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that fires once takes no expiry"
+msgstr "Ένας ενεργοποιητής που εκτελείται μία φορά δεν δέχεται λήξη"
+
+#. js-lingui-id: p0437w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation cannot fire more than once an hour"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία δεν μπορεί να εκτελείται περισσότερες από μία φορές την ώρα"
+
+#. js-lingui-id: sweQP2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation is invalid"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία δεν είναι έγκυρος"
+
+#. js-lingui-id: k9aB8X
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
+msgstr "Ένα έναυσμα που δημοσιεύει σε μια συνομιλία πρέπει να είναι τύπου CRON, ONCE, DATABASE_EVENT ή APP_EVENT"
+
+#. js-lingui-id: 7WUH/d
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be private to a member"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία πρέπει να είναι ιδιωτικός για ένα μέλος"
+
+#. js-lingui-id: 2zFDXk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
+msgstr "Ένα έναυσμα που δημοσιεύει σε μια συνομιλία πρέπει να ακολουθεί ένα χρονοδιάγραμμα, αλλαγές εγγραφών ή συμβάντα εφαρμογής"
+
+#. js-lingui-id: eNb5gh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must state the application it was created through, or null"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία πρέπει να αναφέρει την εφαρμογή μέσω της οποίας δημιουργήθηκε ή null"
+
+#. js-lingui-id: iFsrJg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία χρειάζεται οδηγίες έως {maxLength} χαρακτήρων"
+
+#. js-lingui-id: P8nKn1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a logic function takes no target settings"
+msgstr "Ένας ενεργοποιητής που εκκινεί μια συνάρτηση λογικής δεν δέχεται ρυθμίσεις στόχου"
+
+#. js-lingui-id: N3XATU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a workflow takes no target settings"
+msgstr "Ένα έναυσμα που ξεκινά μια ροή εργασίας δεν δέχεται ρυθμίσεις στόχου"
 
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
-msgstr ""
+msgstr "Ένας ενεργοποιητής που εκκινεί έναν πράκτορα χρειάζεται ρυθμίσεις στόχου"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr "Ένα έναυσμα που ξεκινά έναν πράκτορα ή δημοσιεύει σε μια συνομιλία χρειάζεται ένα αντικείμενο και μία ενέργεια"
+
+#. js-lingui-id: szti6l
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A trigger with a filter must listen to one object and one action."
+msgstr "Ένα έναυσμα με φίλτρο πρέπει να παρακολουθεί ένα αντικείμενο και μία ενέργεια."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -1017,7 +1146,7 @@ msgstr "Το visibleItemLimit πρέπει να είναι ακέραιος αρ
 #. js-lingui-id: +vjT8D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A watched field is not on the object of its trigger"
-msgstr ""
+msgstr "Ένα παρακολουθούμενο πεδίο δεν βρίσκεται στο αντικείμενο του ενεργοποιητή του"
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -1297,24 +1426,6 @@ msgstr "Ο πράκτορας \"{label}\" είναι αρχειοθετημέν�
 msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
 msgstr "Το eventUniversalIdentifier ενεργοποίησης συμβάντος της εφαρμογής Agent πρέπει να είναι UUID"
 
-#. js-lingui-id: xPBilO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent chat thread"
-msgstr "Νήμα συνομιλίας πράκτορα"
-
-#. js-lingui-id: leA1JY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent chat thread target"
-msgstr "Στόχος νήματος συνομιλίας πράκτορα"
-
-#. js-lingui-id: vQUuTU
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent chat thread targets"
-msgstr "Στόχοι νημάτων συνομιλίας πράκτορα"
-
 #. js-lingui-id: kmAKx+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Agent execution failed."
@@ -1334,42 +1445,6 @@ msgstr "ID πράκτορα"
 msgctxt "fieldMetadata.label"
 msgid "Agent ID"
 msgstr "ID πράκτορα"
-
-#. js-lingui-id: iCdJYt
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message"
-msgstr "Μήνυμα πράκτορα"
-
-#. js-lingui-id: kqoj9j
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message"
-msgstr "Μήνυμα πράκτορα"
-
-#. js-lingui-id: EQKoWJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message part"
-msgstr "Τμήμα μηνύματος πράκτορα"
-
-#. js-lingui-id: EFIY30
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message part"
-msgstr "Τμήμα μηνύματος πράκτορα"
-
-#. js-lingui-id: CMkxK7
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent message parts"
-msgstr "Τμήματα μηνυμάτων πράκτορα"
-
-#. js-lingui-id: JV9atg
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent messages"
-msgstr "Μηνύματα πράκτορα"
 
 #. js-lingui-id: mDXkHu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-validator.service.ts
@@ -1606,20 +1681,25 @@ msgstr "Υπάρχει ήδη πράκτορας με αυτό το όνομα"
 msgid "An agent with this name already exists."
 msgstr "Υπάρχει ήδη πράκτορας με αυτό το όνομα."
 
+#. js-lingui-id: 3fi2Kw
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "An app can't change its own access. Do it from the app's settings."
+msgstr "Μια εφαρμογή δεν μπορεί να αλλάξει τη δική της πρόσβαση. Κάντε το από τις ρυθμίσεις της εφαρμογής."
+
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
-msgstr ""
+msgstr "Ένας ενεργοποιητής συμβάντος εφαρμογής μπορεί να παρακολουθεί μόνο τα συμβάντα της δικής του εφαρμογής"
 
 #. js-lingui-id: CTDav5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger names an invalid connected account"
-msgstr ""
+msgstr "Ένας ενεργοποιητής συμβάντος εφαρμογής ονομάζει έναν μη έγκυρο συνδεδεμένο λογαριασμό"
 
 #. js-lingui-id: F5IF6/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger references an event that does not exist"
-msgstr ""
+msgstr "Ένας ενεργοποιητής συμβάντος εφαρμογής αναφέρεται σε ένα συμβάν που δεν υπάρχει"
 
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
@@ -1651,6 +1731,12 @@ msgstr "Ένα συνημμένο"
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "An avatar holds only one of an icon, an emoji or an image."
 msgstr "Ένα avatar περιέχει μόνο ένα από τα εξής: ένα εικονίδιο, ένα emoji ή μια εικόνα."
+
+#. js-lingui-id: t2Vt6T
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "An emoji reaction to an inbox message"
+msgstr "Μια αντίδραση emoji σε μήνυμα εισερχομένων"
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -1909,17 +1995,17 @@ msgstr "Απόστροφος και τελεία"
 #. js-lingui-id: UO/0Fr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger connectedAccountId must be a UUID"
-msgstr ""
+msgstr "Το connectedAccountId του ενεργοποιητή συμβάντος εφαρμογής πρέπει να είναι UUID"
 
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
-msgstr ""
+msgstr "Ο ενεργοποιητής συμβάντος εφαρμογής αναφέρεται στο συμβάν \"{eventUniversalIdentifier}\", το οποίο δεν δηλώνεται από την εφαρμογή του"
 
 #. js-lingui-id: 1XRWxV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which was not found"
-msgstr ""
+msgstr "Ο ενεργοποιητής συμβάντος εφαρμογής αναφέρεται στο συμβάν \"{eventUniversalIdentifier}\", το οποίο δεν βρέθηκε"
 
 #. js-lingui-id: oABUXG
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -2513,7 +2599,7 @@ msgstr "Η λειτουργία δέσμης μιας ενεργοποίησης
 #. js-lingui-id: 7e+Ez0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a trigger must be true or false"
-msgstr ""
+msgstr "Η λειτουργία παρτίδας ενός ενεργοποιητή πρέπει να είναι true ή false"
 
 #. js-lingui-id: Cei2D0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
@@ -3513,6 +3599,11 @@ msgstr "Δεν είναι δυνατή η τροποποίηση της συνθ
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "Δεν είναι δυνατή η τροποποίηση της συνθήκης ώστε να αλλάξει τον ρόλο της από {existingRoleIdentifier} σε {updatedRoleIdentifier}"
 
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr "Δεν είναι δυνατή η αφαίρεση ενός δικαιώματος που ζητά η εφαρμογή"
+
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot remove the last admin from the workspace."
@@ -3647,12 +3738,6 @@ msgstr "Ο τελεστής φίλτρου γραφήματος δεν υποσ�
 msgid "Chart filter value is not valid for this operand"
 msgstr "Η τιμή του φίλτρου γραφήματος δεν είναι έγκυρη για αυτόν τον τελεστή"
 
-#. js-lingui-id: ApLkPY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat"
-msgstr "Συνομιλία"
-
 #. js-lingui-id: Resvje
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-page-layout-tabs.template.ts
@@ -3672,21 +3757,9 @@ msgstr "Συνομιλία"
 msgid "Chat message not found."
 msgstr "Το μήνυμα συνομιλίας δεν βρέθηκε."
 
-#. js-lingui-id: LmrgKO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat message reaction"
-msgstr "Αντίδραση σε μήνυμα συνομιλίας"
-
 #. js-lingui-id: WJ6z/n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
-msgid "Chat message reactions"
-msgstr "Αντιδράσεις σε μηνύματα συνομιλίας"
-
-#. js-lingui-id: c5Sl+C
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chat message reactions"
 msgstr "Αντιδράσεις σε μηνύματα συνομιλίας"
 
@@ -3706,18 +3779,6 @@ msgstr "Μηνύματα συνομιλίας"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Chat thread not found."
 msgstr "Το νήμα συνομιλίας δεν βρέθηκε."
-
-#. js-lingui-id: dkKfLP
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat thread participant"
-msgstr "Συμμετέχων σε νήμα συνομιλίας"
-
-#. js-lingui-id: iCLf0Y
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Chat thread participants"
-msgstr "Συμμετέχοντες σε νήμα συνομιλίας"
 
 #. js-lingui-id: sTkIAU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -3746,12 +3807,6 @@ msgstr "Συνομιλίες"
 #. js-lingui-id: bK/UPN
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
 msgctxt "navigationMenuItem.name"
-msgid "Chats"
-msgstr "Συνομιλίες"
-
-#. js-lingui-id: 68T2AN
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
 msgstr "Συνομιλίες"
 
@@ -4725,6 +4780,12 @@ msgstr "Δημιουργήστε {objectLabelSingular}"
 msgid "Create a kickoff task"
 msgstr "Δημιουργία εργασίας έναρξης"
 
+#. js-lingui-id: 0zdANg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create agents"
+msgstr "Δημιουργία πρακτόρων"
+
 #. js-lingui-id: hcd55G
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
@@ -4759,6 +4820,24 @@ msgstr "Δημιουργία καμπάνιας"
 msgid "Create File Upload"
 msgstr "Δημιουργία μεταφόρτωσης αρχείου"
 
+#. js-lingui-id: 9mkKqT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create functions"
+msgstr "Δημιουργία λειτουργιών"
+
+#. js-lingui-id: XpC2Gp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private agents"
+msgstr "Δημιουργία ιδιωτικών πρακτόρων"
+
+#. js-lingui-id: b0Usph
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private workflows"
+msgstr "Δημιουργία ιδιωτικών ροών εργασίας"
+
 #. js-lingui-id: oh0oix
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -4771,11 +4850,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Create View"
 msgstr "Δημιουργία προβολής"
 
+#. js-lingui-id: TryATi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create views"
+msgstr "Δημιουργία προβολών"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Create Workflow"
 msgstr "Δημιουργία ροής εργασιών"
+
+#. js-lingui-id: qSKac7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create workflows"
+msgstr "Δημιουργία ροών εργασίας"
 
 #. js-lingui-id: xvnKst
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5158,12 +5249,12 @@ msgstr "Η διαμόρφωση βάσης δεδομένων είναι απε�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger action must be one of: {supportedActions}"
-msgstr ""
+msgstr "Η ενέργεια ενεργοποιητή συμβάντος βάσης δεδομένων πρέπει να είναι μία από τις εξής: {supportedActions}"
 
 #. js-lingui-id: mB/5af
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger references object \"{objectReference}\", which was not found"
-msgstr ""
+msgstr "Ο ενεργοποιητής συμβάντος βάσης δεδομένων αναφέρεται στο αντικείμενο \"{objectReference}\", το οποίο δεν βρέθηκε"
 
 #. js-lingui-id: EMLSIx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -5505,6 +5596,18 @@ msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "Διαγραφή {objectLabel}"
 
+#. js-lingui-id: cZdkkw
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete agents"
+msgstr "Διαγραφή πρακτόρων"
+
+#. js-lingui-id: GncdyH
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete functions"
+msgstr "Διαγραφή λειτουργιών"
+
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
@@ -5514,6 +5617,18 @@ msgstr "Διαγράψτε τα ευρετήρια αυτού του τύπου 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Delete the relation field together with its targets"
 msgstr "Διαγράψτε το πεδίο σχέσης μαζί με τους στόχους του"
+
+#. js-lingui-id: gMdsx3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete views"
+msgstr "Διαγραφή προβολών"
+
+#. js-lingui-id: 78JFFU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete workflows"
+msgstr "Διαγραφή ροών εργασίας"
 
 #. js-lingui-id: pYUji4
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5893,6 +6008,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Edit"
 msgstr "Επεξεργασία"
 
+#. js-lingui-id: PXVqu9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit agents"
+msgstr "Επεξεργασία πρακτόρων"
+
 #. js-lingui-id: AEhPtE
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -5904,6 +6025,12 @@ msgstr "Επεξεργασία πίνακα ελέγχου"
 msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Επεξεργασία δομής δεδομένων και πεδίων"
+
+#. js-lingui-id: RiarkX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit functions"
+msgstr "Επεξεργασία λειτουργιών"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5928,6 +6055,18 @@ msgstr "Επεξεργασία πληροφοριών ιδίου προφίλ"
 msgctxt "permissionFlag.label"
 msgid "Edit Profile"
 msgstr "Επεξεργασία προφίλ"
+
+#. js-lingui-id: jmAngv
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit views"
+msgstr "Επεξεργασία προβολών"
+
+#. js-lingui-id: SMfHYb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit workflows"
+msgstr "Επεξεργασία ροών εργασίας"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6123,12 +6262,6 @@ msgstr "Ηλεκτρονικά ταχυδρομεία"
 msgctxt "fieldMetadata.label"
 msgid "Emoji"
 msgstr "Εμοτζι"
-
-#. js-lingui-id: 042PtJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Emoji reaction of a workspace member to a chat message"
-msgstr "Αντίδραση emoji ενός μέλους του χώρου εργασίας σε μήνυμα συνομιλίας"
 
 #. js-lingui-id: xVtEbE
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -6706,12 +6839,12 @@ msgstr "Το πεδίο \"{fieldName}\" δεν μπορεί να συγκριθ�
 #. js-lingui-id: TJLqTo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched by a trigger"
-msgstr ""
+msgstr "Το πεδίο \"{fieldName}\" δεν μπορεί να παρακολουθείται από έναν ενεργοποιητή"
 
 #. js-lingui-id: DwCdNh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update"
-msgstr ""
+msgstr "Το πεδίο \"{fieldName}\" δεν μπορεί να παρακολουθείται: κατά την ενημέρωση, αλλάζει μόνο μία σχέση με μία εγγραφή ή ένας στόχος μιας μορφικής σχέσης"
 
 #. js-lingui-id: V1MVzr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7383,6 +7516,7 @@ msgid "Formulas computed on save read this one, so it must stay computed on save
 msgstr "Οι τύποι που υπολογίζονται κατά την αποθήκευση διαβάζουν αυτό το πεδίο, επομένως πρέπει να παραμείνει υπολογιζόμενο κατά την αποθήκευση: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
 msgstr "Οι προωθημένες κεφαλίδες αιτήματος πρέπει να είναι λίστα ονομάτων κεφαλίδων"
@@ -7982,6 +8116,78 @@ msgstr "Εισερχόμενη"
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Inbox is not enabled for this workspace."
 msgstr "Τα Εισερχόμενα δεν είναι ενεργοποιημένα για αυτόν τον χώρο εργασίας."
+
+#. js-lingui-id: jgu3vG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message"
+msgstr "Μήνυμα εισερχομένων"
+
+#. js-lingui-id: WuG4bG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message part"
+msgstr "Τμήμα μηνύματος εισερχομένων"
+
+#. js-lingui-id: OpkasV
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message parts"
+msgstr "Τμήματα μηνυμάτων εισερχομένων"
+
+#. js-lingui-id: NxVafu
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message reaction"
+msgstr "Αντίδραση σε μήνυμα εισερχομένων"
+
+#. js-lingui-id: DP+tL3
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message reactions"
+msgstr "Αντιδράσεις σε μηνύματα εισερχομένων"
+
+#. js-lingui-id: 1H/jV5
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox messages"
+msgstr "Μηνύματα εισερχομένων"
+
+#. js-lingui-id: CU8Jy9
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread"
+msgstr "Νήμα εισερχομένων"
+
+#. js-lingui-id: rRd2kS
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread participant"
+msgstr "Συμμετέχων σε νήμα εισερχομένων"
+
+#. js-lingui-id: xgF00F
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread participants"
+msgstr "Συμμετέχοντες σε νήμα εισερχομένων"
+
+#. js-lingui-id: v6k2dI
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread target"
+msgstr "Στόχος νήματος εισερχομένων"
+
+#. js-lingui-id: 3+se/Z
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread targets"
+msgstr "Στόχοι νημάτων εισερχομένων"
+
+#. js-lingui-id: fgdf8I
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox threads"
+msgstr "Νήματα εισερχομένων"
 
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
@@ -8874,7 +9080,7 @@ msgstr "Μη έγκυρη είσοδος τύπου δραστηριότητας
 #. js-lingui-id: eIyKQF
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Invalid trigger."
-msgstr ""
+msgstr "Μη έγκυρος ενεργοποιητής."
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9211,7 +9417,7 @@ msgstr "Το IS_CONFIG_VARIABLES_IN_DB_ENABLED είναι false στον δια�
 #. js-lingui-id: FN7+Ri
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "It is already yours."
-msgstr ""
+msgstr "Είναι ήδη δικό σας."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10955,7 +11161,7 @@ msgstr "Δεν είναι συνδεδεμένο κανένα γραμματοκ
 #. js-lingui-id: ACbmVn
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "No member can have this role."
-msgstr ""
+msgstr "Κανένα μέλος δεν μπορεί να έχει αυτόν τον ρόλο."
 
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -11554,11 +11760,10 @@ msgstr "Μόνο ένα φίλτρο επιλογής μπορεί να έχει
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Μόνο ένας διαχειριστής διακομιστή μπορεί να διαχειριστεί κωδικούς ανάκτησης για αυτό το μέλος."
 
-#. js-lingui-id: PXpqV+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
-msgid "Only a trigger that starts an agent takes target settings"
-msgstr ""
+#. js-lingui-id: /XTwTq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
+msgstr "Μόνο ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία μπορεί να εκτελείται μία φορά, να λήγει ή να είναι ιδιωτικός"
 
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
@@ -11643,7 +11848,7 @@ msgstr "Μόνο ιδιωτικά στοιχεία μπορούν να κοιν�
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
-msgstr ""
+msgstr "Μόνο η εφαρμογή στην οποία ανήκει ο στόχος μπορεί να αλλάξει τους ενεργοποιητές του."
 
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
@@ -11655,7 +11860,7 @@ msgstr "Μόνο η εφαρμογή που κατέχει αυτόν τον π�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 msgid "Only the application that owns this trigger can change it"
-msgstr ""
+msgstr "Μόνο η εφαρμογή στην οποία ανήκει αυτός ο ενεργοποιητής μπορεί να τον αλλάξει"
 
 #. js-lingui-id: xCGjjr
 #: src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util.ts
@@ -11688,7 +11893,7 @@ msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Μόνο η προσαρμοσμένη εφαρμογή του χώρου εργασίας μπορεί να αναθέτει ρόλους σε εφαρμογές"
 
 #. js-lingui-id: MD1/gU
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Μόνο το μέλος του χώρου εργασίας που δημιούργησε αυτή τη ροή εργασίας μπορεί να τη διαγράψει"
 
@@ -12246,6 +12451,12 @@ msgstr "Δεν βρέθηκε γονική ομάδα φίλτρων προβο�
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-parent-id-alias.util.ts
 msgid "parentId and folderId must match. folderId is deprecated, use parentId."
 msgstr "Τα parentId και folderId πρέπει να ταιριάζουν. Το folderId είναι παρωχημένο, χρησιμοποιήστε το parentId."
+
+#. js-lingui-id: FWIULs
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Part of an inbox message"
+msgstr "Τμήμα ενός μηνύματος εισερχομένων"
 
 #. js-lingui-id: EBFc2s
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -12969,12 +13180,6 @@ msgctxt "fieldMetadata.label"
 msgid "Read"
 msgstr "Ανάγνωση"
 
-#. js-lingui-id: FiHtmb
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Read and inbox state of a member in a chat thread"
-msgstr "Κατάσταση ανάγνωσης και εισερχομένων ενός μέλους σε νήμα συνομιλίας"
-
 #. js-lingui-id: XReG0G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -13003,6 +13208,12 @@ msgstr "Ανάγνωση αρχείου"
 msgctxt "permissionFlag.label"
 msgid "Read Private Channel Info"
 msgstr "Ανάγνωση πληροφοριών ιδιωτικού καναλιού"
+
+#. js-lingui-id: 1R3SEv
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Read status and inbox state for a member of a thread"
+msgstr "Κατάσταση ανάγνωσης και κατάσταση εισερχομένων για ένα μέλος ενός νήματος"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -13068,12 +13279,6 @@ msgstr "Παραλήπτες"
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "Επανασυνδέστε το {handle} στις Ρυθμίσεις για να στέλνετε από αυτό."
-
-#. js-lingui-id: Ba9XCy
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Record an agent chat thread is attached to"
-msgstr "Εγγραφή στην οποία επισυνάπτεται ένα νήμα συνομιλίας πράκτορα"
 
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
@@ -13991,10 +14196,45 @@ msgstr "Η διαδρομή δεν βρέθηκε."
 msgid "Route path already exists."
 msgstr "Η διαδρομή υπάρχει ήδη."
 
+#. js-lingui-id: 0+zYLu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders must be an array of strings"
+msgstr "Το forwardedRequestHeaders του ενεργοποιητή διαδρομής πρέπει να είναι πίνακας συμβολοσειρών"
+
+#. js-lingui-id: 27XgeR
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
+msgstr "Το httpMethods του ενεργοποιητή διαδρομής πρέπει να περιλαμβάνει τουλάχιστον ένα από τα εξής: {supportedHttpMethods}"
+
+#. js-lingui-id: wq9KyC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger isAuthRequired must be true or false"
+msgstr "Το isAuthRequired του ενεργοποιητή διαδρομής πρέπει να είναι true ή false"
+
+#. js-lingui-id: Ka+CKk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
+msgstr "Η διαδρομή του ενεργοποιητή διαδρομής πρέπει να είναι μοτίβο διαδρομής που αρχίζει με \"/\", όπως \"/orders/:id\""
+
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr "Οι ενεργοποιήσεις διαδρομής δεν μπορούν να προωθούν κεφαλίδες διαπιστευτηρίων"
+
+#. js-lingui-id: 6MzpgH
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers must say whether they require authentication"
+msgstr "Οι ενεργοποιητές διαδρομής πρέπει να δηλώνουν αν απαιτούν έλεγχο ταυτότητας"
+
+#. js-lingui-id: E6WBNx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
+msgstr "Οι ενεργοποιητές διαδρομής χρειάζονται μια διαδρομή που αρχίζει με \"/\", όπως \"/orders/:id\""
+
+#. js-lingui-id: mfCnfO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need at least one supported HTTP method"
+msgstr "Οι ενεργοποιητές διαδρομής χρειάζονται τουλάχιστον μία υποστηριζόμενη μέθοδο HTTP"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -14103,11 +14343,29 @@ msgctxt "fieldMetadata.label"
 msgid "Rule"
 msgstr "Κανόνας"
 
+#. js-lingui-id: EYTIec
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run agents"
+msgstr "Εκτέλεση πρακτόρων"
+
 #. js-lingui-id: BrGrSV
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Run code to analyze files and data"
 msgstr "Εκτέλεση κώδικα για την ανάλυση αρχείων και δεδομένων"
+
+#. js-lingui-id: bjJuUu
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run functions"
+msgstr "Εκτέλεση λειτουργιών"
+
+#. js-lingui-id: 2xAyNL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run workflows"
+msgstr "Εκτέλεση ροών εργασίας"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14330,11 +14588,23 @@ msgctxt "permissionFlag.label"
 msgid "Security"
 msgstr "Ασφάλεια"
 
+#. js-lingui-id: Tp+sqi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See agents"
+msgstr "Προβολή πρακτόρων"
+
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See deleted {objectLabelPlural}"
 msgstr "Προβολή διαγραμμένων {objectLabelPlural}"
+
+#. js-lingui-id: 1Rmhna
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See functions"
+msgstr "Προβολή λειτουργιών"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14371,6 +14641,12 @@ msgstr "Δείτε τη ροή εργασίας"
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Workflow"
 msgstr "Δείτε τη ροή εργασίας"
+
+#. js-lingui-id: g/xrUE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See workflows"
+msgstr "Δείτε τις ροές εργασίας"
 
 #. js-lingui-id: qWQwt8
 #: src/engine/metadata-modules/flat-webhook/utils/from-create-webhook-input-to-flat-webhook-to-create-or-throw.util.ts
@@ -15713,6 +15989,11 @@ msgstr "Το κλειδί προβολής {reservedViewKey} είναι δεσμ
 msgid "The {reservedViewKey} view key is reserved for the engine-owned default view; remove the key from the view definition"
 msgstr "Το κλειδί προβολής {reservedViewKey} είναι δεσμευμένο για την προεπιλεγμένη προβολή που ανήκει στη μηχανή· αφαιρέστε το κλειδί από τον ορισμό της προβολής"
 
+#. js-lingui-id: AAHKSO
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The account of the trigger is not valid. Choose the account again."
+msgstr "Ο λογαριασμός του εναύσματος δεν είναι έγκυρος. Επιλέξτε ξανά τον λογαριασμό."
+
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "The agent this step should run was not found."
@@ -15728,6 +16009,12 @@ msgstr "Ο πράκτορας που αναζητάτε δεν βρέθηκε. �
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "Η τιμή API της επιλογής \"{optionLabel}\" συνοδεύει το πεδίο και δεν μπορεί να αλλάξει."
+
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr "Η εφαρμογή ζητά αυτό το δικαίωμα, επομένως δεν μπορεί να απενεργοποιηθεί."
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -15766,6 +16053,11 @@ msgstr "Οι εξαρτήσεις παραγωγής της εφαρμογής �
 #: src/engine/core-modules/application/application-install/application-iframe-media-permission.service.ts
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Τα δικαιώματα που ζήτησε η εφαρμογή έχουν αλλάξει. Ελέγξτε τα ξανά πριν εγκρίνετε."
+
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr "Οι εφαρμογές που είναι εγκατεστημένες σε αυτόν τον χώρο εργασίας δεν αντιστοιχούν σε εκείνες που δηλώνονται στον κώδικα. Ανακτήστε την πιο πρόσφατη έκδοση, εγκαταστήστε τις εφαρμογές που λείπουν ή διαγράψτε τα αρχεία εκείνων που δεν χρησιμοποιείτε πλέον."
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -15831,7 +16123,7 @@ msgstr "Δεν ήταν δυνατή η επαλήθευση των εξαρτή
 #. js-lingui-id: gJqJMf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a database event trigger is not a valid expression tree"
-msgstr ""
+msgstr "Η συνθήκη ενός ενεργοποιητή συμβάντος βάσης δεδομένων δεν είναι έγκυρο δέντρο εκφράσεων"
 
 #. js-lingui-id: Ebgiv3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -15842,7 +16134,7 @@ msgstr "Η συνθήκη ενός εναύσματος συμβάντος βά�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a trigger is invalid"
-msgstr ""
+msgstr "Η συνθήκη ενός ενεργοποιητή δεν είναι έγκυρη"
 
 #. js-lingui-id: kxzWhP
 #: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
@@ -15852,7 +16144,7 @@ msgstr "Η συνθήκη ενός εναύσματος πράκτορα δεν 
 #. js-lingui-id: Tq73Q8
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "The condition of an app event trigger is not a valid expression tree"
-msgstr ""
+msgstr "Η συνθήκη ενός ενεργοποιητή συμβάντος εφαρμογής δεν είναι έγκυρο δέντρο εκφράσεων"
 
 #. js-lingui-id: 2l+SMV
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -16015,10 +16307,10 @@ msgstr "Λείπουν δεδομένα από την εξαγωγή και δε
 msgid "The export query cannot use fragments or directives."
 msgstr "Το ερώτημα εξαγωγής δεν μπορεί να χρησιμοποιεί τμήματα ή οδηγίες."
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "Το ερώτημα εξαγωγής πρέπει να είναι ένα μόνο ερώτημα findMany, όπως { companies { edges { node { name } } } }."
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr "Το ερώτημα εξαγωγής πρέπει να είναι ένα μεμονωμένο ερώτημα findMany, όπως το {EXAMPLE_EXPORT_QUERY}."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16139,6 +16431,11 @@ msgstr "Δεν βρέθηκε το front component που αποδίδει αυ�
 msgid "The front component used by this timeline activity type is not available"
 msgstr "Το στοιχείο διεπαφής που χρησιμοποιείται από αυτόν τον τύπο δραστηριότητας χρονολογίου δεν είναι διαθέσιμο."
 
+#. js-lingui-id: ILvC0y
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The groups of the trigger filter are not valid. Rebuild the filter."
+msgstr "Οι ομάδες του φίλτρου εναύσματος δεν είναι έγκυρες. Δημιουργήστε ξανά το φίλτρο."
+
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The happensAt field used by this timeline activity type is not available"
@@ -16226,7 +16523,7 @@ msgstr "Η λογική συνάρτηση που θα εκτελεστεί κα
 #. js-lingui-id: T+K6C4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The logic function, agent or workflow of a trigger was not found"
-msgstr ""
+msgstr "Η λογική συνάρτηση, ο πράκτορας ή η ροή εργασίας ενός ενεργοποιητή δεν βρέθηκε"
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16502,6 +16799,11 @@ msgstr "Η ίδια στήλη δεν μπορεί να εμφανιστεί δ�
 msgid "The saved component differs from this draft."
 msgstr "Το αποθηκευμένο στοιχείο διαφέρει από αυτό το προσχέδιο."
 
+#. js-lingui-id: XQg5eZ
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The schedule of the trigger is not valid."
+msgstr "Το χρονοδιάγραμμα του εναύσματος δεν είναι έγκυρο."
+
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16581,6 +16883,36 @@ msgstr "Η παράκαμψη του τύπου δραστηριότητας χ�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Τα πεδία ενεργοποίησης που χρησιμοποιούνται από αυτόν τον τύπο δραστηριότητας χρονολογίου δεν είναι διαθέσιμα."
+
+#. js-lingui-id: kyKsHh
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot be read. Rebuild the filter."
+msgstr "Δεν είναι δυνατή η ανάγνωση του φίλτρου εναύσματος. Δημιουργήστε ξανά το φίλτρο."
+
+#. js-lingui-id: E5rie/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
+msgstr "Το φίλτρο εναύσματος δεν μπορεί να διαβάσει το \"{fieldPath}\". Επιλέξτε άλλο πεδίο ή καταργήστε τη συνθήκη."
+
+#. js-lingui-id: owdzPx
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
+msgstr "Το φίλτρο εναύσματος συγκρίνει το \"{fieldPath}\" με τρόπο που δεν υποστηρίζεται από τον τύπο του. Αλλάξτε τη συνθήκη ή καταργήστε την."
+
+#. js-lingui-id: Z9zoR5
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
+msgstr "Το φίλτρο εναύσματος συγκρίνει το \"{fieldPath}\" με μια τιμή που δεν μπορεί να χρησιμοποιήσει. Αλλάξτε την τιμή ή καταργήστε τη συνθήκη."
+
+#. js-lingui-id: FIqKum
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
+msgstr "Το φίλτρο εναύσματος χρησιμοποιεί το πεδίο \"{fieldPath}\", το οποίο δεν υπάρχει ή είναι απενεργοποιημένο. Επιλέξτε άλλο πεδίο ή καταργήστε τη συνθήκη."
+
+#. js-lingui-id: u5frNj
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
+msgstr "Το έναυσμα αναφέρεται σε ένα αντικείμενο, ένα πεδίο ή ένα συμβάν που δεν υπάρχει. Ρυθμίστε ξανά το έναυσμα."
 
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
@@ -17729,6 +18061,11 @@ msgstr "Αυτή η έκδοση ροής εργασίας υπάρχει ήδη
 msgid "This workflow version already exists."
 msgstr "Αυτή η έκδοση ροής εργασίας υπάρχει ήδη."
 
+#. js-lingui-id: bYSFw+
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "This workflow version belongs to another application than its workflow."
+msgstr "Αυτή η έκδοση ροής εργασίας ανήκει σε διαφορετική εφαρμογή από τη ροή εργασίας της."
+
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts
 msgid "This workflow version cannot be saved. {reasons}"
@@ -18261,44 +18598,44 @@ msgstr "Ο μετασχηματισμός απέτυχε."
 #. js-lingui-id: nqyghY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger already exists"
-msgstr ""
+msgstr "Ο ενεργοποιητής υπάρχει ήδη"
 
 #. js-lingui-id: rJe163
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Trigger already exists."
-msgstr ""
+msgstr "Ο ενεργοποιητής υπάρχει ήδη."
 
 #. js-lingui-id: MeOoFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr ""
+msgstr "Το πεδίο συνομιλίας του ενεργοποιητή πρέπει να είναι \"RUN\" ή \"TRIGGER\""
 
 #. js-lingui-id: twkbso
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions cannot exceed {maxLength} characters"
-msgstr ""
+msgstr "Οι οδηγίες ενεργοποιητή δεν μπορούν να υπερβαίνουν τους {maxLength} χαρακτήρες"
 
 #. js-lingui-id: cxxnii
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text"
-msgstr ""
+msgstr "Οι οδηγίες ενεργοποιητή πρέπει να είναι κείμενο"
 
 #. js-lingui-id: K/yZCI
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text or null"
-msgstr ""
+msgstr "Οι οδηγίες ενεργοποιητή πρέπει να είναι κείμενο ή null"
 
 #. js-lingui-id: cdbFVr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger isActive must be true or false"
-msgstr ""
+msgstr "Το isActive του ενεργοποιητή πρέπει να είναι true ή false"
 
-#. js-lingui-id: XLfk9G
+#. js-lingui-id: kIVKja
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier"
-msgstr ""
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
+msgstr "Ο ενεργοποιητής πρέπει να έχει ακριβώς ένα από τα: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier ή inboxThreadId"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -18317,22 +18654,22 @@ msgstr "Η σκανδάλη δεν βρέθηκε."
 #. js-lingui-id: bFlZK6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger settings must be an object"
-msgstr ""
+msgstr "Οι ρυθμίσεις ενεργοποιητή πρέπει να είναι αντικείμενο"
 
 #. js-lingui-id: Ibmr2j
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger target not found"
-msgstr ""
+msgstr "Ο στόχος ενεργοποιητή δεν βρέθηκε"
 
 #. js-lingui-id: Zy+//w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger type must be one of: {supportedTypes}"
-msgstr ""
+msgstr "Ο τύπος ενεργοποιητή πρέπει να είναι ένας από τους εξής: {supportedTypes}"
 
 #. js-lingui-id: 8eUlo9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger with this universal identifier already exists"
-msgstr ""
+msgstr "Ενεργοποιητής με αυτό το καθολικό αναγνωριστικό υπάρχει ήδη"
 
 #. js-lingui-id: iZ+j0D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
@@ -18430,6 +18767,11 @@ msgstr "Τύπος"
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
 msgid "Unable to access AI history. Please try again."
 msgstr "Δεν είναι δυνατή η πρόσβαση στο ιστορικό ΤΝ. Δοκιμάστε ξανά."
+
+#. js-lingui-id: vTTIK4
+#: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
+msgid "Unable to clean up OAuth applications."
+msgstr "Δεν ήταν δυνατή η εκκαθάριση των εφαρμογών OAuth."
 
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
@@ -19619,12 +19961,12 @@ msgstr "αποσυνδέθηκε από"
 #. js-lingui-id: s4VuYm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched field \"{watchedField}\" is not on the trigger's object"
-msgstr ""
+msgstr "Το παρακολουθούμενο πεδίο \"{watchedField}\" δεν βρίσκεται στο αντικείμενο του ενεργοποιητή"
 
 #. js-lingui-id: Q7orFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a database event trigger must be a list of fields"
-msgstr ""
+msgstr "Τα παρακολουθούμενα πεδία ενός ενεργοποιητή συμβάντος βάσης δεδομένων πρέπει να είναι λίστα πεδίων"
 
 #. js-lingui-id: aIwQPa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -19634,7 +19976,7 @@ msgstr "Τα παρακολουθούμενα πεδία μιας ενεργοπ
 #. js-lingui-id: gV5AWD
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a trigger must be a list of fields"
-msgstr ""
+msgstr "Τα παρακολουθούμενα πεδία ενός ενεργοποιητή πρέπει να είναι λίστα πεδίων"
 
 #. js-lingui-id: 0ngZ7S
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -19645,7 +19987,7 @@ msgstr "Τα παρακολουθούμενα πεδία ισχύουν μόνο
 #. js-lingui-id: 6XiiqY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to triggers on updated or upserted records"
-msgstr ""
+msgstr "Τα παρακολουθούμενα πεδία ισχύουν μόνο για ενεργοποιητές σε ενημερωμένες ή εισαχθείσες/ενημερωμένες εγγραφές"
 
 #. js-lingui-id: xvV2NJ
 #: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
@@ -20089,9 +20431,9 @@ msgid "Workflow linked to the run."
 msgstr "Ροή εργασίας που συνδέεται με την εκτέλεση."
 
 #. js-lingui-id: dNmZ33
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -20709,6 +21051,11 @@ msgstr "Μπορείτε να αποχωρήσετε από έναν χώρο ε
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
 msgstr "Μπορείτε να συγχωνεύσετε έως και {MUTATION_MAX_MERGE_RECORDS} εγγραφές ταυτόχρονα."
 
+#. js-lingui-id: WTQYBP
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
+msgstr "Μπορείτε να αναθέσετε έως και {QUERY_MAX_RECORDS} συνομιλίες ταυτόχρονα."
+
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
@@ -20735,10 +21082,21 @@ msgstr "Δεν μπορείτε να δημιουργήσετε κωδικό α�
 msgid "You cannot change your own role. Please ask another administrator to update your role."
 msgstr "Δεν μπορείτε να αλλάξετε το δικό σας ρόλο. Παρακαλώ ζητήστε από άλλον διαχειριστή να ενημερώσει το ρόλο σας."
 
+#. js-lingui-id: 7ETzuC
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot create this workflow"
+msgstr "Δεν μπορείτε να δημιουργήσετε αυτήν τη ροή εργασίας"
+
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot delete a role you are assigned to. Ask another administrator to delete it."
 msgstr "Δεν μπορείτε να διαγράψετε έναν ρόλο στον οποίο ανήκετε. Ζητήστε από έναν άλλο διαχειριστή να τον διαγράψει."
+
+#. js-lingui-id: oS1gzN
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot edit this workflow"
+msgstr "Δεν μπορείτε να επεξεργαστείτε αυτήν τη ροή εργασίας"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20761,6 +21119,11 @@ msgstr "Δεν μπορείτε να αφαιρέσετε τον ρόλο δια
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "You cannot revoke admin panel access from the last server administrator."
 msgstr "Δεν μπορείτε να ανακαλέσετε την πρόσβαση στον πίνακα διαχείρισης από τον τελευταίο διαχειριστή διακομιστή."
+
+#. js-lingui-id: wwpjaW
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot run this workflow"
+msgstr "Δεν μπορείτε να εκτελέσετε αυτήν τη ροή εργασίας"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts
@@ -20942,6 +21305,11 @@ msgstr "Πρέπει να είστε ταυτοποιημένος για να δ
 msgid "You must be authenticated to perform this action."
 msgstr "Πρέπει να είστε ταυτοποιημένος για να εκτελέσετε αυτήν την ενέργεια."
 
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr "Χρειάζεστε το δικαίωμα Εφαρμογές για να αλλάξετε σε τι μπορεί να έχει πρόσβαση μια εφαρμογή."
+
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
@@ -21016,6 +21384,11 @@ msgstr "Οι εγγραφές σας έχουν εισαχθεί και είνα
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Ο ρόλος σας δεν μπορεί να διαγράψει ορισμένες από αυτές τις εγγραφές, επομένως δεν μπορούν να συγχωνευτούν."
+
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Ο ρόλος σας δεν παρέχει πρόσβαση στο {applicationName}. Ζητήστε από έναν διαχειριστή να το επιτρέψει."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

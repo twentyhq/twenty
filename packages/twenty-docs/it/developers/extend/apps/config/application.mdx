@@ -249,6 +249,44 @@ Il ruolo dichiarato con [`defineApplicationRole()`](/it/developers/extend/apps/c
 
 Quando si impatta una nuova app, il CLI crea un file ruolo iniziale in `src/default-role.ts`. Per la documentazione completa, vedi [Ruoli e autorizzazioni](/it/developers/extend/apps/config/roles).
 
+## Applicazioni installate dell'applicazione Custom del workspace {#installed-applications-of-the-workspace-custom-application}
+
+<Warning>
+  `defineInstalledApplication()` è in **alpha** e soggetta a modifiche che possono causare incompatibilità: i suoi campi, i file che pull scrive e ciò che `plan` e `apply` fanno con essi possono cambiare in qualsiasi versione. Funziona solo nei workspace in cui un amministratore del server ha attivato il flag di funzionalità `IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED`. Senza di esso, pull non scrive alcun file e il server rifiuta un'applicazione dichiarata.
+</Warning>
+
+L'applicazione Custom del workspace, il progetto che `twenty app pull` crea per un workspace, può elencare le altre applicazioni installate in quel workspace. Ognuna ha il proprio file:
+
+```ts src/installed-applications/last-contact.installed-application.ts
+import { defineInstalledApplication } from 'twenty-sdk/define';
+
+export default defineInstalledApplication({
+  universalIdentifier: '3d1f6a2e-8b4c-4e7a-9c2d-5f6a7b8c9d0e',
+  name: 'Last contact',
+  version: '1.2.0',
+});
+```
+
+| Campo                 | Descrizione                                                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `universalIdentifier` | L'`universalIdentifier` dell'applicazione installata. Obbligatorio                                                                                              |
+| `name`                | Etichetta facoltativa. Pull la usa per assegnare un nome al file; non viene mai confrontata con il workspace                                                    |
+| `versione`            | Versione esatta facoltativa, ad esempio `1.2.0`. Gli intervalli come `^1.2.0` vengono rifiutati. Omettila per verificare solo che l'applicazione sia installata |
+
+`twenty app pull` scrive questi file per te. Esclude l'applicazione standard di Twenty e i client OAuth, come la CLI di Twenty o un client MCP connesso.
+
+`plan`, `apply` e `dev` confrontano i file con il workspace e si interrompono con `INSTALLED_APPLICATIONS_MISMATCH` quando un'applicazione dichiarata manca o è installata con un'altra versione. Non installano, aggiornano né disinstallano applicazioni. Un'applicazione installata che non ha alcun file viene lasciata invariata.
+
+Per risolvere una mancata corrispondenza:
+
+* esegui `twenty app pull` quando il workspace è corretto, ad esempio dopo che un'applicazione si è aggiornata da sola;
+* installa o aggiorna l'applicazione quando i file sono corretti;
+* elimina il file di un'applicazione che non usi più, se pull lo ha mantenuto.
+
+<Note>
+Solo l'applicazione Custom del workspace può usare `defineInstalledApplication()`. Il server rifiuta qualsiasi altra applicazione che ne dichiari una, quando esegue la sincronizzazione e quando viene installata.
+</Note>
+
 ## Metadati del marketplace {#marketplace-metadata}
 
 Se prevedi di [pubblicare la tua app](/it/developers/extend/apps/operations/publishing), questi campi opzionali controllano come appare nel marketplace:

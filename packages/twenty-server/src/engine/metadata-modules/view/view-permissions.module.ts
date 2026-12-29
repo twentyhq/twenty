@@ -12,10 +12,12 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { CreateViewChildEntityPermissionGuard } from 'src/engine/metadata-modules/view/guards/create-view-child-entity-permission.guard';
 import { CreateViewPermissionGuard } from 'src/engine/metadata-modules/view/guards/create-view-permission.guard';
+import { ItemAccessModule } from 'src/engine/permissions/metadata-permissions/item-access.module';
 import { MetadataVisibilityModule } from 'src/engine/permissions/metadata-permissions/metadata-visibility.module';
 
 @Module({
   imports: [
+    ItemAccessModule,
     MetadataVisibilityModule,
     TypeOrmModule.forFeature([ViewEntity]),
     ApplicationModule,

@@ -1,11 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
+import { DataSource } from 'typeorm';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
-import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { ApplicationRepeatedEventRecorderService } from 'src/engine/core-modules/event-logs/emit/application-repeated-event-recorder.service';
 import { LOGIC_FUNCTION_QUEUE_RETRY_BACKOFF } from 'src/engine/core-modules/logic-function/logic-function-trigger/constants/logic-function-queue-retry-backoff.constant';
 import {
@@ -17,6 +16,7 @@ import { buildLogicFunctionTriggerJobIds } from 'src/engine/core-modules/logic-f
 import { buildApplicationJobMemoryLimitLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-memory-limit-log-entry.util';
 import { buildApplicationJobThrottledLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-throttled-log-entry.util';
 import { collectLogicFunctionTriggers } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/collect-logic-function-triggers.util';
+import { findDispatchableLogicFunctionTriggers } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/find-dispatchable-logic-function-triggers.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type QueueJobToAdd } from 'src/engine/core-modules/message-queue/drivers/interfaces/message-queue-driver.interface';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -24,9 +24,9 @@ import { MessageQueueException } from 'src/engine/core-modules/message-queue/mes
 import { ApplicationJobEnqueueThrottlerService } from 'src/engine/core-modules/message-queue/services/application-job-enqueue-throttler.service';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { ThrottlerException } from 'src/engine/core-modules/throttler/throttler.exception';
+import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type LogicFunctionTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
-import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type LogicFunctionTriggerTargetServiceContract =
@@ -45,6 +45,8 @@ const DEFAULT_CRON_RETRY_LIMIT = 10;
 export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTargetServiceContract {
   readonly type = 'LOGIC_FUNCTION';
 
+  readonly canListenToOtherApplications = false;
+
   private readonly logger = new Logger(LogicFunctionTriggerTargetService.name);
 
   constructor(
@@ -53,8 +55,9 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationJobEnqueueThrottlerService: ApplicationJobEnqueueThrottlerService,
     private readonly applicationRepeatedEventRecorderService: ApplicationRepeatedEventRecorderService,
-    @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
-    private readonly cacheStorage: CacheStorageService,
+    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   // The enqueue throttle is keyed on the registration
@@ -63,12 +66,51 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
 
   findTriggers: LogicFunctionTriggerTargetServiceContract['findTriggers'] =
     async (workspaceId) => {
-      const { flatLogicFunctionMaps } =
+      // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
+      if (
+        !(await this.triggerRowsReadinessService.areTriggerRowsReady(
+          'LOGIC_FUNCTION',
+        ))
+      ) {
+        const { flatLogicFunctionMaps } =
+          await this.workspaceCacheService.getOrRecompute(workspaceId, [
+            'flatLogicFunctionMaps',
+          ]);
+
+        return collectLogicFunctionTriggers(flatLogicFunctionMaps);
+      }
+
+      const { flatTriggerMaps, flatLogicFunctionMaps } =
         await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatTriggerMaps',
           'flatLogicFunctionMaps',
         ]);
 
-      return collectLogicFunctionTriggers(flatLogicFunctionMaps);
+      return findDispatchableLogicFunctionTriggers({
+        flatTriggerMaps,
+        flatLogicFunctionMaps,
+      });
+    };
+
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: LogicFunctionTriggerTargetServiceContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
+    async () => {
+      if (
+        await this.triggerRowsReadinessService.areTriggerRowsReady(
+          'LOGIC_FUNCTION',
+        )
+      ) {
+        return [];
+      }
+
+      const workspaces = await this.dataSource.query<{ id: string }[]>(
+        `SELECT DISTINCT "logicFunction"."workspaceId" AS id
+        FROM "core"."logicFunction" "logicFunction"
+        WHERE "logicFunction"."cronTriggerSettings" IS NOT NULL
+          AND "logicFunction"."deletedAt" IS NULL`,
+      );
+
+      return workspaces.map(({ id }) => id);
     };
 
   enqueueRecordEventRuns: LogicFunctionTriggerTargetServiceContract['enqueueRecordEventRuns'] =
@@ -118,6 +160,9 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
       }
     };
 
+  getCronSpreadIdentifier: LogicFunctionTriggerTargetServiceContract['getCronSpreadIdentifier'] =
+    (trigger) => trigger.target.logicFunctionUniversalIdentifier;
+
   resolveCronDeduplicationKey: LogicFunctionTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
     async ({ workspaceId, trigger }) =>
       `logic-function-cron:${workspaceId}:${trigger.target.logicFunctionId}`;
@@ -142,43 +187,32 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
       );
     };
 
-  // Only the emitting app's functions, so an event never runs another app's code
-  isListeningToAppEventEmitter: LogicFunctionTriggerTargetServiceContract['isListeningToAppEventEmitter'] =
-    ({ trigger, emittingApplicationId }) =>
-      trigger.applicationId === emittingApplicationId;
+  getAppEventRunKey: LogicFunctionTriggerTargetServiceContract['getAppEventRunKey'] =
+    ({ target }) => target.logicFunctionId;
 
-  enqueueAppEventRuns: LogicFunctionTriggerTargetServiceContract['enqueueAppEventRuns'] =
+  enqueueAppEventRun: LogicFunctionTriggerTargetServiceContract['enqueueAppEventRun'] =
     async ({
       workspaceId,
-      emittingApplicationId,
-      eventUniversalIdentifier,
+      trigger: {
+        target: { logicFunctionId, retryLimit },
+      },
+      application,
       occurrence,
-      triggers,
+      runId,
     }) => {
-      const [{ application }] = triggers;
-
-      // The queue forgets completed job ids after a few hours, the claim keeps a retry from rerunning
-      await runOncePerAppEventOccurrence({
-        cacheStorage: this.cacheStorage,
-        claimKey: `logic-function-app-event-run:${workspaceId}:${emittingApplicationId}:${eventUniversalIdentifier}:appEvent.${occurrence.id}`,
-        enqueueRun: async () => {
-          await this.enqueueRunsOrRecordRefusal({
-            workspaceId,
-            application,
-            runs: triggers.map(({ trigger }) => ({
-              data: {
-                logicFunctionId: trigger.target.logicFunctionId,
-                workspaceId,
-                payload: occurrence,
-              },
-              jobId: `appEvent.${occurrence.id}.${trigger.target.logicFunctionId}`,
-              retryLimit: trigger.target.retryLimit ?? DEFAULT_RETRY_LIMIT,
-            })),
-          });
-
-          return true;
-        },
+      await this.enqueueRunsOrRecordRefusal({
+        workspaceId,
+        application,
+        runs: [
+          {
+            data: { logicFunctionId, workspaceId, payload: occurrence },
+            jobId: runId,
+            retryLimit: retryLimit ?? DEFAULT_RETRY_LIMIT,
+          },
+        ],
       });
+
+      return true;
     };
 
   private async ignoreRefusal(enqueue: Promise<void>): Promise<void> {

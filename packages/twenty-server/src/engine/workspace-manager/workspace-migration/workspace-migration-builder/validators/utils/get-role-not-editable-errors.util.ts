@@ -16,6 +16,7 @@ export const getRoleNotEditableErrors = ({
   flatRole,
   buildOptions,
   isRecordPermissionsChange = false,
+  isEditableGrantChange = false,
 }: {
   flatRole: UniversalFlatRole;
   buildOptions: Pick<
@@ -29,8 +30,13 @@ export const getRoleNotEditableErrors = ({
       >
     >;
   isRecordPermissionsChange?: boolean;
+  isEditableGrantChange?: boolean;
 }): FlatEntityValidationError[] => {
   const errors: FlatEntityValidationError[] = [];
+
+  if (isEditableGrantChange) {
+    return errors;
+  }
 
   if (
     // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions

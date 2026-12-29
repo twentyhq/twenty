@@ -1,0 +1,2 @@
+export const RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_UPGRADE_COMMAND_NAME =
+  '2.77.0_ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand_1798388197578';

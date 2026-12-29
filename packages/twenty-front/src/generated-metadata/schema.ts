@@ -1674,6 +1674,18 @@ export type ChatConfiguration = {
   configurationType: WidgetConfigurationType;
 };
 
+export type ChatFollowUp = {
+  __typename?: 'ChatFollowUp';
+  appEventApplicationName?: Maybe<Scalars['String']['output']>;
+  appEventLabel?: Maybe<Scalars['String']['output']>;
+  cronPattern?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['UUID']['output'];
+  instructions: Scalars['String']['output'];
+  recordEventName?: Maybe<Scalars['String']['output']>;
+  runsOnceAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
 export type ChatStreamCatchupChunks = {
   __typename?: 'ChatStreamCatchupChunks';
   chunks: Array<Scalars['JSON']['output']>;
@@ -2904,15 +2916,16 @@ export type FeatureFlag = {
 };
 
 export enum FeatureFlagKey {
-  IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
   IS_ALL_VIEWS_ENABLED = 'IS_ALL_VIEWS_ENABLED',
+  IS_APPLICATION_GRANT_EDIT_ENABLED = 'IS_APPLICATION_GRANT_EDIT_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
+  IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED = 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
   IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
@@ -4110,6 +4123,8 @@ export type Mutation = {
   approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
+  /** Assigns up to 200 threads and returns the number skipped. */
+  assignAgentChatThreads: Scalars['Int']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
   assignRoleToApiKey: Scalars['Boolean']['output'];
   attachRecordToInboxThread: Scalars['Boolean']['output'];
@@ -4187,6 +4202,7 @@ export type Mutation = {
   deleteApplicationRegistration: Scalars['Boolean']['output'];
   deleteApplicationRegistrationBillingPrice: ApplicationRegistration;
   deleteApprovedAccessDomain: Scalars['Boolean']['output'];
+  deleteChatFollowUp: Scalars['Boolean']['output'];
   deleteCommandMenuItem: CommandMenuItem;
   deleteConnectedAccount: ConnectedAccountPublicDto;
   deleteCurrentWorkspace: Workspace;
@@ -4491,6 +4507,12 @@ export type MutationArchiveInboxThreadArgs = {
 export type MutationAssignAgentChatThreadArgs = {
   assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
   threadId: Scalars['UUID']['input'];
+};
+
+
+export type MutationAssignAgentChatThreadsArgs = {
+  assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
+  threadIds: Array<Scalars['UUID']['input']>;
 };
 
 
@@ -4882,6 +4904,12 @@ export type MutationDeleteApplicationRegistrationBillingPriceArgs = {
 
 export type MutationDeleteApprovedAccessDomainArgs = {
   input: DeleteApprovedAccessDomainInput;
+};
+
+
+export type MutationDeleteChatFollowUpArgs = {
+  id: Scalars['UUID']['input'];
+  threadId: Scalars['UUID']['input'];
 };
 
 
@@ -6589,6 +6617,12 @@ export type PermissionFlag = {
 };
 
 export enum PermissionFlagType {
+  AGENT_CREATE = 'AGENT_CREATE',
+  AGENT_CREATE_PRIVATE = 'AGENT_CREATE_PRIVATE',
+  AGENT_DELETE = 'AGENT_DELETE',
+  AGENT_READ = 'AGENT_READ',
+  AGENT_RUN = 'AGENT_RUN',
+  AGENT_UPDATE = 'AGENT_UPDATE',
   AI = 'AI',
   AI_SETTINGS = 'AI_SETTINGS',
   API_KEYS_AND_WEBHOOKS = 'API_KEYS_AND_WEBHOOKS',
@@ -6604,6 +6638,11 @@ export enum PermissionFlagType {
   IMPERSONATE = 'IMPERSONATE',
   IMPORT_CSV = 'IMPORT_CSV',
   LAYOUTS = 'LAYOUTS',
+  LOGIC_FUNCTION_CREATE = 'LOGIC_FUNCTION_CREATE',
+  LOGIC_FUNCTION_DELETE = 'LOGIC_FUNCTION_DELETE',
+  LOGIC_FUNCTION_READ = 'LOGIC_FUNCTION_READ',
+  LOGIC_FUNCTION_RUN = 'LOGIC_FUNCTION_RUN',
+  LOGIC_FUNCTION_UPDATE = 'LOGIC_FUNCTION_UPDATE',
   MARKETPLACE_APPS = 'MARKETPLACE_APPS',
   PROFILE_INFORMATION = 'PROFILE_INFORMATION',
   READ_PRIVATE_CHANNELS = 'READ_PRIVATE_CHANNELS',
@@ -6613,7 +6652,16 @@ export enum PermissionFlagType {
   SSO_BYPASS = 'SSO_BYPASS',
   UPLOAD_FILE = 'UPLOAD_FILE',
   VIEWS = 'VIEWS',
+  VIEW_CREATE = 'VIEW_CREATE',
+  VIEW_DELETE = 'VIEW_DELETE',
+  VIEW_UPDATE = 'VIEW_UPDATE',
   WORKFLOWS = 'WORKFLOWS',
+  WORKFLOW_CREATE = 'WORKFLOW_CREATE',
+  WORKFLOW_CREATE_PRIVATE = 'WORKFLOW_CREATE_PRIVATE',
+  WORKFLOW_DELETE = 'WORKFLOW_DELETE',
+  WORKFLOW_READ = 'WORKFLOW_READ',
+  WORKFLOW_RUN = 'WORKFLOW_RUN',
+  WORKFLOW_UPDATE = 'WORKFLOW_UPDATE',
   WORKSPACE = 'WORKSPACE',
   WORKSPACE_MEMBERS = 'WORKSPACE_MEMBERS'
 }
@@ -6802,6 +6850,7 @@ export type Query = {
   calendarChannels: Array<PublicCalendarChannel>;
   callRecordingIdForCalendarEvent?: Maybe<Scalars['UUID']['output']>;
   callRecordingIdForCall?: Maybe<Scalars['UUID']['output']>;
+  chatFollowUps: Array<ChatFollowUp>;
   chatMessages: Array<AgentMessage>;
   chatStreamCatchupChunks: ChatStreamCatchupChunks;
   chatThread: AgentChatThread;
@@ -7043,6 +7092,11 @@ export type QueryCallRecordingIdForCalendarEventArgs = {
 
 export type QueryCallRecordingIdForCallArgs = {
   callId: Scalars['UUID']['input'];
+};
+
+
+export type QueryChatFollowUpsArgs = {
+  threadId: Scalars['UUID']['input'];
 };
 
 
