@@ -109,18 +109,25 @@ export class AircallCallSyncService {
     call: AircallCall;
     canCreatePerson: boolean;
   }): Promise<MatchedPerson | null> {
-    const { isNameMatchingEnabled } = resolveAircallSettings(process.env);
-    const person =
-      (await this.personMatchingService.findPersonByPhoneOrThrow(
+    const personWithNumber =
+      await this.personMatchingService.findPersonByPhoneOrThrow(
         call.externalNumber,
-      )) ??
-      (isNameMatchingEnabled
-        ? await this.namesakeMatchingService.addNumberToNamesakeOrThrow(call)
-        : null);
+      );
 
-    return !isDefined(person) && canCreatePerson
-      ? this.personMatchingService.createPersonOrWarn(call)
-      : person;
+    if (isDefined(personWithNumber)) {
+      return personWithNumber;
+    }
+
+    const { isNameMatchingEnabled } = resolveAircallSettings(process.env);
+    const namesake = isNameMatchingEnabled
+      ? await this.namesakeMatchingService.addNumberToNamesakeOrThrow(call)
+      : null;
+
+    if (isDefined(namesake) || !canCreatePerson) {
+      return namesake;
+    }
+
+    return this.personMatchingService.createPersonOrWarn(call);
   }
 
   private async findCallOrThrow(
