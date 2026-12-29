@@ -5,7 +5,6 @@ import { type OAuthClientLogoRegistration } from 'src/engine/core-modules/applic
 import { findOAuthClientLogoPath } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-oauth-client-logo-path.util';
 import { buildPublicAssetLogoUrl } from 'src/engine/core-modules/application/utils/build-public-asset-logo-url.util';
 
-// The installed app's bundled logo wins; an OAuth-only app has none, so its store card's or its client's stands in
 export const buildApplicationLogoUrl = ({
   application,
   applicationRegistration,
