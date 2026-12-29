@@ -76,14 +76,17 @@ const INBOX_THREAD_OBJECT_METADATA_ITEM = {
   namePlural: 'inboxThreads',
 };
 
-const renderUseIdentifyActiveNavigationMenuItems = (
-  pathname: string,
-  navigationMenuItems: NavigationMenuItem[] = [
+const renderUseIdentifyActiveNavigationMenuItems = ({
+  pathname,
+  navigationMenuItems = [
     WORKFLOWS_NATIVE_PAGE_ITEM,
     PEOPLE_VIEW_ITEM,
     WORKFLOWS_LINK_ITEM,
   ],
-) => {
+}: {
+  pathname: string;
+  navigationMenuItems?: NavigationMenuItem[];
+}) => {
   jotaiStore.set(metadataStoreState.atomFamily('navigationMenuItems'), {
     current: navigationMenuItems,
     draft: [],
@@ -117,15 +120,16 @@ describe('useIdentifyActiveNavigationMenuItems', () => {
 
   it('highlights the native page and links to it, not the view left in the context store', () => {
     expect(
-      renderUseIdentifyActiveNavigationMenuItems('/workflows')
+      renderUseIdentifyActiveNavigationMenuItems({ pathname: '/workflows' })
         .activeNavigationMenuItemIds,
     ).toEqual([WORKFLOWS_NATIVE_PAGE_ITEM.id, WORKFLOWS_LINK_ITEM.id]);
   });
 
   it('highlights the view off native pages', () => {
     expect(
-      renderUseIdentifyActiveNavigationMenuItems('/objects/people')
-        .activeNavigationMenuItemIds,
+      renderUseIdentifyActiveNavigationMenuItems({
+        pathname: '/objects/people',
+      }).activeNavigationMenuItemIds,
     ).toEqual([PEOPLE_VIEW_ITEM.id]);
   });
 
@@ -143,9 +147,9 @@ describe('useIdentifyActiveNavigationMenuItems', () => {
       });
 
       expect(
-        renderUseIdentifyActiveNavigationMenuItems(
-          `/objects/people?viewId=${PEOPLE_VIEW_ID}${singleViewParameter}`,
-        ).activeNavigationMenuItemIds,
+        renderUseIdentifyActiveNavigationMenuItems({
+          pathname: `/objects/people?viewId=${PEOPLE_VIEW_ID}${singleViewParameter}`,
+        }).activeNavigationMenuItemIds,
       ).toEqual(expectedItemIds);
     },
   );
@@ -175,10 +179,10 @@ describe('useIdentifyActiveNavigationMenuItems', () => {
       ]);
 
       expect(
-        renderUseIdentifyActiveNavigationMenuItems(
-          '/objects/inboxThreads',
+        renderUseIdentifyActiveNavigationMenuItems({
+          pathname: '/objects/inboxThreads',
           navigationMenuItems,
-        ).objectMetadataIdForOpenedSection,
+        }).objectMetadataIdForOpenedSection,
       ).toBe(expectedObjectMetadataId);
     },
   );
