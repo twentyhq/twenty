@@ -12,6 +12,11 @@ import { createOneOperation } from 'test/integration/graphql/utils/create-one-op
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationWithResources } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
+import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
+import { deleteOneFieldMetadataQueryFactory } from 'test/integration/metadata/suites/field-metadata/utils/delete-one-field-metadata-query-factory.util';
+import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
+import { deleteOneObjectMetadataQueryFactory } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata-query-factory.util';
+import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { findRoles } from 'test/integration/metadata/suites/role/utils/find-roles.util';
@@ -30,7 +35,7 @@ import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graph
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { buildRecordsPermissions } from 'twenty-shared/application';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
 
 import { type RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
 import { type UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
@@ -241,6 +246,53 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
     expect(await updateCompany()).toMatchObject({ success: true });
   });
 
+  it('does not write system objects either', async () => {
+    const { data } = await createOneOperation({
+      objectMetadataSingularName: 'messageList',
+      input: { name: `${companyNamePrefix} list` },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+    const duplicateMessageList = () =>
+      makeMetadataApiRequest(
+        {
+          query: gql`
+            mutation DuplicateMessageList($id: UUID!) {
+              duplicateMessageList(id: $id) {
+                id
+              }
+            }
+          `,
+          variables: { id: data.createOneResponse.id },
+        },
+        adminClientToken,
+      );
+
+    try {
+      await setLimit();
+
+      const { errors } = await createOneOperation({
+        objectMetadataSingularName: 'messageList',
+        input: { name: `${companyNamePrefix} list` },
+        token: adminClientToken,
+      });
+
+      expect(errors[0].extensions.code).toBe('FORBIDDEN');
+      expect(
+        (await duplicateMessageList()).body.errors?.[0].extensions.code,
+      ).toBe('FORBIDDEN');
+
+      await setLimit(FULL_ACCESS);
+
+      expect((await duplicateMessageList()).body.errors).toBeUndefined();
+    } finally {
+      await global.testDataSource.query(
+        `DELETE FROM "${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."messageList"
+         WHERE name LIKE $1`,
+        [`${companyNamePrefix}%`],
+      );
+    }
+  });
+
   it('keeps the permissions that do not get around it', async () => {
     await setLimit(buildRecordsPermissions(() => false));
 
@@ -327,7 +379,7 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
   });
 
   it('withholds the settings that would let the client get around it, and gives them back', async () => {
-    // Past the permission check, each of these stops on its own input, so nothing is left behind
+    // Past the permission check, each of these stops on its own input or changes nothing
     const attempts: Record<string, string> = {
       applicationRegistration:
         'mutation { createApplicationRegistration(input: { name: "", universalIdentifier: "invalid" }) { clientSecret } }',
@@ -338,6 +390,8 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
       applicationCode: `mutation { createDevelopmentApplication(universalIdentifier: "${randomUUID()}", name: "Escape") { id } }`,
       applicationUpload: `mutation { completeAppTarballUpload(fileId: "${randomUUID()}") { id } }`,
       agent: `mutation { updateWorkspace(data: { aiEvaluationModelId: "invalid" }) { id } }`,
+      workspace:
+        'mutation { updateWorkspace(data: { trashRetentionDays: 14 }) { id } }',
     };
 
     const findRefusedAttempts = async () => {
@@ -366,6 +420,68 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
     await setLimit(FULL_ACCESS);
 
     expect(await findRefusedAttempts()).toEqual([]);
+  });
+
+  it('does not let the client delete records by deleting their object or field', async () => {
+    const { data: objectData } = await createOneObjectMetadata({
+      expectToFail: false,
+      input: {
+        nameSingular: 'limitedClientThing',
+        namePlural: 'limitedClientThings',
+        labelSingular: 'Limited client thing',
+        labelPlural: 'Limited client things',
+        icon: 'IconBox',
+      },
+    });
+    const objectMetadataId = objectData.createOneObject.id;
+    const deleteObject = (token: string) =>
+      makeMetadataApiRequest(
+        deleteOneObjectMetadataQueryFactory({
+          input: { idToDelete: objectMetadataId },
+        }),
+        token,
+      );
+
+    try {
+      const { data: fieldData } = await createOneFieldMetadata({
+        expectToFail: false,
+        input: {
+          objectMetadataId,
+          type: FieldMetadataType.TEXT,
+          name: 'limitedClientField',
+          label: 'Limited client field',
+        },
+      });
+      const deleteField = () =>
+        makeMetadataApiRequest(
+          deleteOneFieldMetadataQueryFactory({
+            input: { idToDelete: fieldData.createOneField.id },
+          }),
+          adminClientToken,
+        );
+
+      await setLimit();
+
+      for (const { body } of [
+        await deleteField(),
+        await deleteObject(adminClientToken),
+      ]) {
+        expect(body.errors[0].extensions.code).toBe('FORBIDDEN');
+      }
+
+      await setLimit(FULL_ACCESS);
+
+      expect((await deleteField()).body.errors).toBeUndefined();
+    } finally {
+      await updateOneObjectMetadata({
+        expectToFail: false,
+        input: {
+          idToUpdate: objectMetadataId,
+          updatePayload: { isActive: false },
+        },
+      });
+      await deleteObject(APPLE_JANE_ADMIN_ACCESS_TOKEN);
+    }
   });
 
   it('keeps the client away from workflows, whose own triggers run with the full role of the member', async () => {

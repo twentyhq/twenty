@@ -26,7 +26,7 @@ export const SettingsOAuthClientAccessTab = ({
     <Section.Root>
       <Section.Header
         title={t`Records`}
-        description={t`What ${applicationName} can do with records. Limiting it also blocks the settings that could get around the limit: workflows, agents, apps, members, security, API keys and webhooks. Other settings and tools, such as sending emails, are not limited.`}
+        description={t`What ${applicationName} can do with records. Once limited, it also loses workflows, agents, the data model, app management, members, security, API keys, webhooks and workspace settings. Other permissions, such as sending emails, stay.`}
       />
       <StyledSettingsSelectGroup controlWidth={ALL_OBJECTS_SELECT_WIDTH}>
         <Card.Root>

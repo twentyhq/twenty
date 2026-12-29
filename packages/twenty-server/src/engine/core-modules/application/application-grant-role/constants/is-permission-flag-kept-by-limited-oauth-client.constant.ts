@@ -1,7 +1,8 @@
 import { type PermissionFlagType } from 'twenty-shared/constants';
 
-// Withheld: what lets a client create something that acts outside its limit, such as a credential,
-// an identity, app code or an automation. Every flag is listed so that a new one has to be decided.
+// Withheld: what lets a client get around its limit, by creating something that acts outside it (a
+// credential, an identity, app code, an automation) or by deleting records with what holds them.
+// Every flag is listed so that a new one has to be decided.
 export const IS_PERMISSION_FLAG_KEPT_BY_LIMITED_OAUTH_CLIENT: Record<
   PermissionFlagType,
   boolean
@@ -13,10 +14,10 @@ export const IS_PERMISSION_FLAG_KEPT_BY_LIMITED_OAUTH_CLIENT: Record<
   AI_SETTINGS: false,
   APPLICATIONS: false,
   MARKETPLACE_APPS: false,
+  DATA_MODEL: false,
+  WORKSPACE: false,
 
-  WORKSPACE: true,
   ROLES: true,
-  DATA_MODEL: true,
   IMPERSONATE: true,
   SSO_BYPASS: true,
   LAYOUTS: true,
