@@ -526,7 +526,8 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
         if (
           event.target !== event.currentTarget ||
           event.metaKey ||
-          event.ctrlKey
+          event.ctrlKey ||
+          event.shiftKey
         ) {
           return;
         }
