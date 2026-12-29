@@ -3909,6 +3909,9 @@ type Mutation {
   approveApplicationPendingPermissions(applicationId: UUID!, applicationVersion: String!): Application!
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
   assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
+
+  """Assigns up to 200 threads and returns the number skipped."""
+  assignAgentChatThreads(assigneeWorkspaceMemberId: UUID, threadIds: [UUID!]!): Int!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
   assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!): Boolean!
   attachRecordToInboxThread(input: InboxThreadRecordInput!): Boolean!
