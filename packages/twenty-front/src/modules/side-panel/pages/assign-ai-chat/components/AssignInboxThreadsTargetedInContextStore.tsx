@@ -1,6 +1,7 @@
 import { useApolloClient } from '@apollo/client/react';
 import { plural } from '@lingui/core/macro';
 import { useState } from 'react';
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
@@ -43,7 +44,9 @@ export const AssignInboxThreadsTargetedInContextStore = () => {
             variables: { threadIds, assigneeWorkspaceMemberId },
           });
 
-          skippedInboxThreadCount += data?.assignAgentChatThreads ?? 0;
+          assertIsDefinedOrThrow(data);
+
+          skippedInboxThreadCount += data.assignAgentChatThreads;
         },
       );
 
