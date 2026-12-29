@@ -99,7 +99,7 @@ export class EntityEventsToDbListener {
       return;
     }
 
-    await this.enqueueTriggerDispatchJobIfAnyTriggerListens(batchEvent);
+    await this.enqueueTriggerDispatchJobsOfListeningTargets(batchEvent);
   }
 
   private async handleEvent<T extends ObjectRecordEvent>(
@@ -134,7 +134,7 @@ export class EntityEventsToDbListener {
     const promises: Promise<unknown>[] = [
       this.objectRecordEventPublisher.publish(batchEvent),
       this.enqueueWebhookJobsIfAnyWebhookMatches(batchEventForWebhook),
-      this.enqueueTriggerDispatchJobIfAnyTriggerListens(batchEvent),
+      this.enqueueTriggerDispatchJobsOfListeningTargets(batchEvent),
     ];
 
     if (shouldCreateTimelineActivity) {
@@ -200,7 +200,7 @@ export class EntityEventsToDbListener {
   }
 
   // Parents are not read here: the job drops a trigger whose function or agent cannot run
-  private async enqueueTriggerDispatchJobIfAnyTriggerListens<
+  private async enqueueTriggerDispatchJobsOfListeningTargets<
     T extends ObjectRecordEvent,
   >(batchEvent: WorkspaceEventBatch<T>) {
     const targetTypes = await this.findTriggerTargetTypesListeningTo(
@@ -215,18 +215,19 @@ export class EntityEventsToDbListener {
       return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES;
     });
 
-    if (targetTypes.length === 0) {
-      return;
-    }
-
-    await this.triggerQueueService.add<DispatchRecordEventTriggersJobData>(
-      DispatchRecordEventTriggersJob.name,
-      { workspaceEventBatch: batchEvent, targetTypes },
-      {
-        retryLimit: 3,
-        workspaceId: batchEvent.workspaceId,
-        isWorkspaceJob: true,
-      },
+    // One job per target: the retry of a target that failed must not start the runs of the others again
+    await Promise.all(
+      targetTypes.map((targetType) =>
+        this.triggerQueueService.add<DispatchRecordEventTriggersJobData>(
+          DispatchRecordEventTriggersJob.name,
+          { workspaceEventBatch: batchEvent, targetTypes: [targetType] },
+          {
+            retryLimit: 3,
+            workspaceId: batchEvent.workspaceId,
+            isWorkspaceJob: true,
+          },
+        ),
+      ),
     );
   }
 
