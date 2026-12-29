@@ -16,11 +16,14 @@ jest.mock('@/object-metadata/hooks/useObjectMetadataItems', () => ({
 }));
 
 const renderDraft = () =>
-  renderHook(() =>
-    useTriggerSettingsDraft({
-      triggerId: 'trigger-1',
-      savedSettings: buildDefaultCronTriggerSettings('0 9 * * *'),
-    }),
+  renderHook(
+    ({ savedSettings }) =>
+      useTriggerSettingsDraft({ triggerId: 'trigger-1', savedSettings }),
+    {
+      initialProps: {
+        savedSettings: buildDefaultCronTriggerSettings('0 9 * * *'),
+      },
+    },
   );
 
 describe('useTriggerSettingsDraft', () => {
@@ -64,5 +67,30 @@ describe('useTriggerSettingsDraft', () => {
     unmount();
 
     expect(mockUpdateTriggerSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the server for the values that were not edited', () => {
+    const { result, rerender } = renderDraft();
+
+    act(() => result.current.updateSettings({ pattern: '0 7 * * *' }));
+    rerender({
+      savedSettings: {
+        ...buildDefaultCronTriggerSettings('0 10 * * *'),
+        spreadMs: 60000,
+      },
+    });
+
+    expect(result.current.settings).toMatchObject({
+      pattern: '0 7 * * *',
+      spreadMs: 60000,
+    });
+  });
+
+  it('shows newer server settings while nothing is edited', () => {
+    const { result, rerender } = renderDraft();
+
+    rerender({ savedSettings: buildDefaultCronTriggerSettings('0 10 * * *') });
+
+    expect(result.current.settings.pattern).toBe('0 10 * * *');
   });
 });
