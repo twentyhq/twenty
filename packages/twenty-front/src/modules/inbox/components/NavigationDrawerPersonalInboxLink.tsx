@@ -10,6 +10,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
+import { NavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSection';
 
 type NavigationDrawerPersonalInboxLinkProps = {
   label?: string;
@@ -31,7 +32,7 @@ export const NavigationDrawerPersonalInboxLink = ({
     isDefined(activeInboxView) && !isDefined(activeInboxView.channelId);
 
   return (
-    <>
+    <NavigationDrawerSection>
       <NavigationMenuTabFirstItemOpenEffect onOpen={openPersonalInbox} />
       <NavigationDrawerItem
         label={label ?? t`Inbox`}
@@ -55,6 +56,6 @@ export const NavigationDrawerPersonalInboxLink = ({
         }
         alwaysShowRightOptions
       />
-    </>
+    </NavigationDrawerSection>
   );
 };
