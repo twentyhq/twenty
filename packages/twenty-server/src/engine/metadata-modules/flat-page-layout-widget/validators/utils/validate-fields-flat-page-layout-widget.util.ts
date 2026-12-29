@@ -99,7 +99,7 @@ export const validateFieldsFlatPageLayoutWidget = ({
       : undefined;
     if (
       !isDefined(view) ||
-      view.isActive === false ||
+      !view.isActive ||
       view.isPrivate ||
       isDefined(view.deletedAt) ||
       view.objectMetadataUniversalIdentifier !==

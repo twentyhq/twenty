@@ -31,7 +31,7 @@ export const validateSearchableFlatFieldMetadata = ({
 }): FlatFieldMetadataValidationError[] => {
   const errors: FlatFieldMetadataValidationError[] = [];
 
-  if (flatFieldMetadataToValidate.isSearchable !== true) {
+  if (!flatFieldMetadataToValidate.isSearchable) {
     if (
       flatObjectMetadata.labelIdentifierFieldMetadataUniversalIdentifier ===
       flatFieldMetadataToValidate.universalIdentifier
@@ -62,7 +62,7 @@ export const validateSearchableFlatFieldMetadata = ({
     });
   }
 
-  if (flatObjectMetadata.isSearchable !== true) {
+  if (!flatObjectMetadata.isSearchable) {
     errors.push({
       code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED,
       message: 'Object is not searchable',
