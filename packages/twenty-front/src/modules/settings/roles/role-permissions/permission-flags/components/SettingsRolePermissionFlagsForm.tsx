@@ -2,6 +2,8 @@ import { SettingsRoleSubPageLayout } from '@/settings/roles/components/SettingsR
 import { SettingsRolePermissionFlagsTable } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTable';
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
 import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
+import { useEditableApplicationGrant } from '@/settings/roles/hooks/useEditableApplicationGrant';
+import { getRequiredPermissionFlagUniversalIdentifiers } from '@/settings/roles/role-permissions/permission-flags/utils/getRequiredPermissionFlagUniversalIdentifiers';
 import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -45,6 +47,7 @@ export const SettingsRolePermissionFlagsForm = ({
     roleId,
   );
   const { isRoleEditable } = useSettingsRoleEditability(roleId);
+  const editableApplicationGrant = useEditableApplicationGrant(roleId);
   const permissions = getRolePermissionFlags({
     permissionFlags: useSettingsPermissionFlags(),
     role: settingsDraftRole,
@@ -65,8 +68,17 @@ export const SettingsRolePermissionFlagsForm = ({
           <SettingsRolePermissionFlagsTable
             roleId={roleId}
             permissions={permissions}
-            isEditable={isRoleEditable && access.canAccessApplication}
+            isEditable={
+              (isRoleEditable || isDefined(editableApplicationGrant)) &&
+              access.canAccessApplication
+            }
             hasAllAccess={access.canAccessAllPermissionFlags}
+            requiredUniversalIdentifiers={getRequiredPermissionFlagUniversalIdentifiers(
+              editableApplicationGrant?.constraints,
+            )}
+            requestingApplicationName={
+              editableApplicationGrant?.constraints.applicationName
+            }
           />
         )}
       </Section.Root>
