@@ -1,9 +1,3 @@
-import { type IconFieldValue } from 'twenty-shared/types';
+import { type AvatarFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/avatar-field-input.type';
 
-import { type FileInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/file-item.type';
-
-export type IconFieldInput = Partial<
-  Record<Exclude<keyof IconFieldValue, 'files'>, string | null>
-> & {
-  files?: FileInput[] | null;
-};
+export type IconFieldInput = AvatarFieldInput;

@@ -1,16 +1,3 @@
-import { type TagColor } from './TagColor';
+import { type AvatarMetadata } from './composite-types/avatar.composite-type';
 
-export type IconFieldValue = {
-  iconName: string | null;
-  iconColor: TagColor | null;
-  emoji: string | null;
-  backgroundColor: TagColor | null;
-  files:
-    | {
-        fileId: string;
-        label: string;
-        extension?: string;
-        url?: string;
-      }[]
-    | null;
-};
+export type IconFieldValue = AvatarMetadata;
