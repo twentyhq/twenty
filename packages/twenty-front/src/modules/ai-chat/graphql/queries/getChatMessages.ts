@@ -55,6 +55,8 @@ export const GET_CHAT_MESSAGES = gql`
       runsOnceAt
       cronPattern
       recordEventName
+      appEventLabel
+      appEventApplicationName
       expiresAt
     }
     chatStreamCatchupChunks(threadId: $threadId) {

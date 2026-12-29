@@ -4,13 +4,9 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
-import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type WorkflowTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
-import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowRecordEventRelationEnricherWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-record-event-relation-enricher.workspace-service';
 import { buildWorkflowRecordEventJobIds } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-record-event-job-ids.util';
@@ -35,8 +31,6 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
     private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
     private readonly applicationService: ApplicationService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
-    @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
-    private readonly cacheStorage: CacheStorageService,
   ) {}
 
   // An application has no version until its install completes
@@ -178,35 +172,32 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
     });
   };
 
-  enqueueAppEventRuns: WorkflowTriggerTargetContract['enqueueAppEventRuns'] =
-    async ({ workspaceId, occurrence, triggers }) => {
-      for (const { trigger, application } of triggers) {
-        const { workflowId, coreWorkflowVersionId } = trigger.target;
-        const runId = `appEvent.${occurrence.id}.${workflowId}`;
+  getAppEventRunKey: WorkflowTriggerTargetContract['getAppEventRunKey'] = ({
+    target,
+  }) => target.workflowId;
 
-        await runOncePerAppEventOccurrence({
-          cacheStorage: this.cacheStorage,
-          claimKey: `workflow-app-event-run:${workspaceId}:${runId}`,
-          enqueueRun: () =>
-            this.workflowTriggerDispatchWorkspaceService.enqueueTriggerOrFailRun(
-              {
-                jobData: {
-                  workspaceId,
-                  workflowId,
-                  coreWorkflowVersionId,
-                  payload: occurrence,
-                },
-                jobOptions: {
-                  id: runId,
-                  doNotCheckDuplicatesBasedOnPrefix: true,
-                  retryLimit: RETRY_LIMIT,
-                  workspaceId,
-                  applicationUniversalIdentifier:
-                    application.universalIdentifier,
-                },
-              },
-            ),
-        });
-      }
-    };
+  enqueueAppEventRun: WorkflowTriggerTargetContract['enqueueAppEventRun'] = ({
+    workspaceId,
+    trigger: {
+      target: { workflowId, coreWorkflowVersionId },
+    },
+    application,
+    occurrence,
+    runId,
+  }) =>
+    this.workflowTriggerDispatchWorkspaceService.enqueueTriggerOrFailRun({
+      jobData: {
+        workspaceId,
+        workflowId,
+        coreWorkflowVersionId,
+        payload: occurrence,
+      },
+      jobOptions: {
+        id: runId,
+        doNotCheckDuplicatesBasedOnPrefix: true,
+        retryLimit: RETRY_LIMIT,
+        workspaceId,
+        applicationUniversalIdentifier: application.universalIdentifier,
+      },
+    });
 }

@@ -81,12 +81,13 @@ const validateSchedule = (
 
   if (
     !isFlatTriggerOfType(flatTrigger, 'CRON') &&
-    !isFlatTriggerOfType(flatTrigger, 'DATABASE_EVENT')
+    !isFlatTriggerOfType(flatTrigger, 'DATABASE_EVENT') &&
+    !isFlatTriggerOfType(flatTrigger, 'APP_EVENT')
   ) {
     return [
       buildError({
-        message: t`A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT`,
-        userFriendlyMessage: msg`A trigger that posts into a conversation must follow a schedule or record changes`,
+        message: t`A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT`,
+        userFriendlyMessage: msg`A trigger that posts into a conversation must follow a schedule, record changes or app events`,
       }),
     ];
   }
