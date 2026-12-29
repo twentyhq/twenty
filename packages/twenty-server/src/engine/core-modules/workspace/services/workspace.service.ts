@@ -166,7 +166,7 @@ export class WorkspaceService {
     inviteHash: PermissionFlagType.WORKSPACE_MEMBERS,
     isPublicInviteLinkEnabled: PermissionFlagType.SECURITY,
     workspaceDiscoverability: PermissionFlagType.SECURITY,
-    isOAuthClientInstallRestricted: PermissionFlagType.APPLICATIONS,
+    isOAuthClientInstallRestricted: PermissionFlagType.SECURITY,
     allowImpersonation: PermissionFlagType.SECURITY,
     isGoogleAuthEnabled: PermissionFlagType.SECURITY,
     isMicrosoftAuthEnabled: PermissionFlagType.SECURITY,

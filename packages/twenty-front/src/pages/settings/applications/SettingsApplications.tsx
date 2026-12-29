@@ -15,7 +15,6 @@ import { IconSparkle2 } from 'twenty-ui/icon';
 import coverDark from '~/pages/settings/applications/assets/cover-dark.png';
 import coverLight from '~/pages/settings/applications/assets/cover-light.png';
 import { SettingsApplicationsAvailableTab } from '~/pages/settings/applications/tabs/SettingsApplicationsAvailableTab';
-import { SettingsApplicationInstallPolicySection } from '@/settings/applications/components/SettingsApplicationInstallPolicySection';
 import { SettingsApplicationInstallRequestsSection } from '@/settings/applications/components/SettingsApplicationInstallRequestsSection';
 import { SettingsApplicationsInstalledAppsSection } from '@/settings/applications/components/SettingsApplicationsInstalledAppsSection';
 import { usePendingApplicationInstallRequests } from '@/settings/applications/hooks/usePendingApplicationInstallRequests';
@@ -73,7 +72,6 @@ export const SettingsApplications = () => {
         return (
           <>
             <SettingsApplicationInstallRequestsSection />
-            <SettingsApplicationInstallPolicySection />
             <SettingsApplicationsInstalledAppsSection />
           </>
         );
