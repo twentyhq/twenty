@@ -52,6 +52,35 @@ describe('getRoleWithRequiredCreateAccess', () => {
     });
   });
 
+  it('keeps a requested create when an admin turns edit on then off', () => {
+    const roleWithEdit = getRoleWithObjectOperations({
+      role: createOnlyCompanyRole,
+      objectUniversalIdentifier: COMPANY,
+      operations: ['canReadAllRecords', 'canUpdateAllRecords'],
+    });
+    const roleWithoutEdit = getRoleWithObjectOperations({
+      role: roleWithEdit,
+      objectUniversalIdentifier: COMPANY,
+      operations: ['canReadAllRecords'],
+    });
+
+    const roleToSave = getRoleWithRequiredCreateAccess({
+      role: roleWithoutEdit,
+      applicationGrantConstraints: {
+        requestedRole: createOnlyCompanyRole,
+        grantedRole: createOnlyCompanyRole,
+      },
+    });
+
+    expect(findObject(roleWithoutEdit, COMPANY)?.canCreateAllRecords).toBe(
+      false,
+    );
+    expect(findObject(roleToSave, COMPANY)).toMatchObject({
+      canCreateAllRecords: true,
+      canUpdateAllRecords: false,
+    });
+  });
+
   it('keeps a role-wide requested create on an override that does not edit', () => {
     const roleWideCreateRole = buildRole({
       canReadAllRecords: true,
