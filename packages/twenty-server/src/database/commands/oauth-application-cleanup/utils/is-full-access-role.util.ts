@@ -14,6 +14,7 @@ export const isFullAccessRole = (
     | 'canDestroyAllObjectRecords'
     | 'objectPermissions'
     | 'fieldPermissions'
+    | 'roleApplications'
     | 'rowLevelPermissionRules'
     | 'rowLevelPermissionPredicates'
   >,
@@ -29,5 +30,6 @@ export const isFullAccessRole = (
   role.canDestroyAllObjectRecords &&
   role.objectPermissions.length === 0 &&
   role.fieldPermissions.length === 0 &&
+  role.roleApplications.length === 0 &&
   role.rowLevelPermissionRules.length === 0 &&
   role.rowLevelPermissionPredicates.length === 0;

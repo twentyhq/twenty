@@ -28,8 +28,14 @@ import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-re
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { buildRecordsPermissions } from 'twenty-shared/application';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  buildRecordsPermissions,
+  type RoleManifest,
+} from 'twenty-shared/application';
+import {
+  PermissionFlagType,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -347,6 +353,49 @@ describe('Role of an OAuth client', () => {
         })
       ).errors,
     ).toBeUndefined();
+  });
+
+  it('limits settings and actions, and lets an admin keep some of them', async () => {
+    const saveAccess = async (access: Partial<RoleManifest>) =>
+      saveRole({
+        expectToFail: false,
+        input: {
+          ...(await findRoleManifest((await findGrantRole())!.role.id)),
+          ...access,
+        },
+      });
+    const hasPermissionFlag = async (permissionFlag: PermissionFlagType) =>
+      getAppProviderByClassName<SettingPermissionsService>(
+        'SettingPermissionsService',
+      ).hasPermissionFlag({
+        authContext: await resolveAuthContext(),
+        permissionFlag,
+      });
+
+    await saveAccess({
+      canUpdateAllSettings: false,
+      canAccessAllTools: false,
+      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
+    });
+
+    expect(await hasPermissionFlag(PermissionFlagType.VIEWS)).toBe(true);
+    expect(
+      await hasPermissionFlag(PermissionFlagType.API_KEYS_AND_WEBHOOKS),
+    ).toBe(false);
+    expect(await hasPermissionFlag(PermissionFlagType.SEND_EMAIL_TOOL)).toBe(
+      false,
+    );
+    expect((await create({ token: adminClientToken })).errors).toBeUndefined();
+
+    await saveAccess({
+      canUpdateAllSettings: true,
+      canAccessAllTools: true,
+      permissionFlagUniversalIdentifiers: [],
+    });
+
+    expect(
+      await hasPermissionFlag(PermissionFlagType.API_KEYS_AND_WEBHOOKS),
+    ).toBe(true);
   });
 
   it('keeps its limit when a member reconnects the client', async () => {

@@ -20,6 +20,7 @@ import {
   type ObjectRecordsPermissionsManifest,
   type RoleManifest,
 } from 'twenty-shared/application';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
@@ -66,6 +67,21 @@ describe('Application grant role admin edits', () => {
   let applicationId: string;
   let grantRoleId: string;
   let personId: string;
+
+  const expectAdminAccessAdditions = async () =>
+    expect(await findRoleManifest(grantRoleId)).toMatchObject({
+      canAccessAllTools: true,
+      canAccessAllApplications: true,
+      canUpdateAllSettings: false,
+      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
+      applicationPermissions: [
+        {
+          applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+          canAccessApplication: false,
+          canAccessAllPermissionFlags: false,
+        },
+      ],
+    });
 
   beforeAll(async () => {
     jest.useRealTimers();
@@ -143,6 +159,26 @@ describe('Application grant role admin edits', () => {
     expect(data.findResponse.id).toBe(personId);
   });
 
+  it('lets an admin add settings, actions and apps', async () => {
+    const grantRole = await findRoleManifest(grantRoleId);
+    const { errors } = await saveRoleManifest({
+      ...grantRole,
+      canAccessAllTools: true,
+      canAccessAllApplications: true,
+      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
+      applicationPermissions: [
+        {
+          applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+          canAccessApplication: false,
+          canAccessAllPermissionFlags: false,
+        },
+      ],
+    });
+
+    expect(errors).toBeUndefined();
+    await expectAdminAccessAdditions();
+  });
+
   it('keeps the admin addition when an upgrade asks for more, until approved', async () => {
     await installVersion('2.0.0', [read(COMPANY), read(OPPORTUNITY)]);
 
@@ -150,11 +186,14 @@ describe('Application grant role admin edits', () => {
 
     expect(canRead(grantRole, PERSON)).toBe(true);
     expect(canRead(grantRole, OPPORTUNITY)).toBe(false);
+    await expectAdminAccessAdditions();
 
     await approveApplicationPendingPermissions({
       applicationId,
       applicationVersion: '2.0.0',
     });
+
+    await expectAdminAccessAdditions();
 
     const approvedGrantRole = await findRoleManifest(grantRoleId);
 
