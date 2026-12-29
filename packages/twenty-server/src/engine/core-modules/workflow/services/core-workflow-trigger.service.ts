@@ -29,6 +29,7 @@ export class CoreWorkflowTriggerService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
   async findWorkspaceIdsHavingActiveCronTrigger(): Promise<string[]> {
     const workspaces = await this.coreWorkflowVersionRepository
       .createQueryBuilder('workflowVersion')

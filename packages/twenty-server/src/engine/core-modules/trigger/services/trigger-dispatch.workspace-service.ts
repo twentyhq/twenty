@@ -22,6 +22,7 @@ import { DISPATCH_WORKSPACE_CRON_TRIGGERS_JOB_NAME } from 'src/engine/core-modul
 import { type DispatchWorkspaceCronTriggersJobData } from 'src/engine/core-modules/trigger/types/dispatch-workspace-cron-triggers-job-data.type';
 import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
 import {
+  type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
   type DispatchableDatabaseEventTrigger,
   type DispatchableTrigger,
@@ -39,6 +40,8 @@ import {
 import { computeCronTriggerSpreadOffsetMs } from 'src/engine/core-modules/trigger/utils/compute-cron-trigger-spread-offset-ms.util';
 import { isDispatchableTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-dispatchable-trigger-listening-to-record-event.util';
 import { isLegacyDatabaseEventTriggerSettings } from 'src/engine/core-modules/trigger/utils/is-legacy-database-event-trigger-settings.util';
+import { isTriggerListeningToAppEventOccurrence } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-app-event-occurrence.util';
+import { matchAppEventOccurrenceCondition } from 'src/engine/core-modules/trigger/utils/match-app-event-occurrence-condition.util';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-target.service';
@@ -146,14 +149,20 @@ export class TriggerDispatchWorkspaceService {
         const listeningTriggers = triggers.flatMap(
           ({ trigger, application }) =>
             trigger.type === 'APP_EVENT' &&
-            trigger.settings.eventUniversalIdentifier ===
-              eventUniversalIdentifier &&
-            // TODO(@FelixMalfait): evaluate conditions on occurrences; until then a trigger that has one matches nothing
-            !isDefined(trigger.settings.conditionTree) &&
-            targetService.isListeningToAppEventEmitter({
+            isTriggerListeningToAppEventOccurrence({
               trigger,
-              emittingApplicationId,
-              connectedAccountId,
+              occurrence: {
+                eventUniversalIdentifier,
+                emittingApplicationId,
+                connectedAccountId,
+              },
+              canListenToOtherApplications:
+                targetService.canListenToOtherApplications,
+            }) &&
+            this.isAppEventOccurrenceMatchingCondition({
+              trigger,
+              occurrence,
+              workspaceId,
             }) &&
             this.isPayloadMatchingFilter({
               trigger,
@@ -502,6 +511,7 @@ export class TriggerDispatchWorkspaceService {
     });
   }
 
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Only a workflow trigger read from its legacy store has a step filter
   private isPayloadMatchingFilter({
     trigger,
     filter,
@@ -524,6 +534,33 @@ export class TriggerDispatchWorkspaceService {
 
       return false;
     }
+  }
+
+  private isAppEventOccurrenceMatchingCondition({
+    trigger,
+    occurrence,
+    workspaceId,
+  }: {
+    trigger: Pick<
+      DispatchableAppEventTrigger,
+      'settings' | 'universalIdentifier'
+    >;
+    occurrence: EventOccurrence;
+    workspaceId: string;
+  }): boolean {
+    const { isMatching, conditionErrorMessage } =
+      matchAppEventOccurrenceCondition({
+        conditionTree: trigger.settings.conditionTree,
+        occurrence,
+      });
+
+    if (isDefined(conditionErrorMessage)) {
+      this.logger.warn(
+        `Condition of trigger ${trigger.universalIdentifier} in workspace ${workspaceId} failed to evaluate: ${conditionErrorMessage}`,
+      );
+    }
+
+    return isMatching;
   }
 
   // A target that fails must not keep the others from dispatching, so the first failure is thrown last

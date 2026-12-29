@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-77/reconcile-logic-function-and-agent-triggers-upgrade-command-name.constant';
+import { RECONCILE_WORKFLOW_TRIGGERS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-77/reconcile-workflow-triggers-upgrade-command-name.constant';
 import { TRIGGER_ROWS_READINESS_RECHECK_INTERVAL_MS } from 'src/engine/core-modules/trigger/constants/trigger-rows-readiness-recheck-interval-ms.constant';
 import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
@@ -58,6 +59,18 @@ describe('TriggerRowsReadinessService', () => {
     expect(isLastAttemptCompleted).toHaveBeenCalledTimes(1);
   });
 
+  it('should read the reconcile of workflows apart from the one of logic functions and agents', async () => {
+    isLastAttemptCompleted.mockImplementation(
+      async ({ name }: { name: string }) =>
+        name === RECONCILE_WORKFLOW_TRIGGERS_UPGRADE_COMMAND_NAME,
+    );
+
+    await expect(
+      service.findTargetTypesWithoutReadyTriggerRows(),
+    ).resolves.toEqual(['LOGIC_FUNCTION', 'AGENT']);
+    expect(isLastAttemptCompleted).toHaveBeenCalledTimes(2);
+  });
+
   it('should become ready once the record appears, at the next read', async () => {
     await service.areTriggerRowsReady('LOGIC_FUNCTION');
 
@@ -98,7 +111,7 @@ describe('TriggerRowsReadinessService', () => {
   it('should name the target types whose trigger rows are not ready', async () => {
     await expect(
       service.findTargetTypesWithoutReadyTriggerRows(),
-    ).resolves.toEqual(['LOGIC_FUNCTION', 'AGENT']);
+    ).resolves.toEqual(['LOGIC_FUNCTION', 'AGENT', 'WORKFLOW']);
 
     isLastAttemptCompleted.mockResolvedValue(true);
     jest.advanceTimersByTime(TRIGGER_ROWS_READINESS_RECHECK_INTERVAL_MS);

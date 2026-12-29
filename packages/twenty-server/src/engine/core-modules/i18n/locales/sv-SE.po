@@ -343,10 +343,10 @@ msgstr "En instrumentpanel"
 msgid "A database event trigger in this application is invalid."
 msgstr "En databashändelseutlösare i den här applikationen är ogiltig."
 
-#. js-lingui-id: cj99Z3
+#. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A database event trigger that starts an agent needs one object and one action"
-msgstr "En databashändelseutlösare som startar en agent behöver ett objekt och en åtgärd"
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -922,10 +922,10 @@ msgstr "En utlösare som publicerar i en konversation kan inte köras mer än en
 msgid "A trigger that posts into a conversation is invalid"
 msgstr "En utlösare som publicerar i en konversation är ogiltig"
 
-#. js-lingui-id: gsPsqO
+#. js-lingui-id: mZWuDn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
-msgstr "En utlösare som publicerar i en konversation måste vara av typen CRON eller ONCE"
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
+msgstr ""
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -933,10 +933,10 @@ msgstr "En utlösare som publicerar i en konversation måste vara av typen CRON 
 msgid "A trigger that posts into a conversation must be private to a member"
 msgstr "En utlösare som publicerar i en konversation måste vara privat för en medlem"
 
-#. js-lingui-id: W7t5Hp
+#. js-lingui-id: MgewHL
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must follow a schedule"
-msgstr "En utlösare som publicerar i en konversation måste följa ett schema"
+msgid "A trigger that posts into a conversation must follow a schedule or record changes"
+msgstr ""
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -961,16 +961,16 @@ msgstr "En utlösare som startar en logikfunktion har inga målinställningar"
 msgid "A trigger that starts a workflow takes no target settings"
 msgstr "En utlösare som startar ett arbetsflöde har inga målinställningar"
 
-#. js-lingui-id: pLJDmp
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A trigger that starts an agent needs one object and one action"
-msgstr "En utlösare som startar en agent behöver ett objekt och en åtgärd"
-
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
 msgstr "En utlösare som startar en agent behöver målinställningar"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts

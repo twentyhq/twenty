@@ -12,6 +12,7 @@ import { OAuthAuthorizeController } from 'src/engine/core-modules/application/ap
 import { OAuthDiscoveryController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-discovery.controller';
 import { OAuthRegistrationController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-registration.controller';
 import { OAuthTokenController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-token.controller';
+import { OAuthClientInstallModule } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.module';
 import { OAuthUserinfoController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-userinfo.controller';
 import { OAuthClientRegistrationModule } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration.module';
 import { OAuthService } from 'src/engine/core-modules/application/application-oauth/oauth.service';
@@ -35,6 +36,7 @@ import { WorkspaceCacheStorageModule } from 'src/engine/workspace-cache-storage/
     ]),
     ApplicationRegistrationModule,
     OAuthClientRegistrationModule,
+    OAuthClientInstallModule,
     OAuthClientAccessModule,
     ApplicationAuthorizationModule,
     ApplicationGrantRoleModule,

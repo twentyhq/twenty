@@ -49,6 +49,8 @@ const DEFAULT_CRON_RETRY_LIMIT = 10;
 export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTargetServiceContract {
   readonly type = 'LOGIC_FUNCTION';
 
+  readonly canListenToOtherApplications = false;
+
   private readonly logger = new Logger(LogicFunctionTriggerTargetService.name);
 
   constructor(
@@ -190,11 +192,6 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
         }),
       );
     };
-
-  // Only the emitting app's functions, so an event never runs another app's code
-  isListeningToAppEventEmitter: LogicFunctionTriggerTargetServiceContract['isListeningToAppEventEmitter'] =
-    ({ trigger, emittingApplicationId }) =>
-      trigger.applicationId === emittingApplicationId;
 
   enqueueAppEventRuns: LogicFunctionTriggerTargetServiceContract['enqueueAppEventRuns'] =
     async ({

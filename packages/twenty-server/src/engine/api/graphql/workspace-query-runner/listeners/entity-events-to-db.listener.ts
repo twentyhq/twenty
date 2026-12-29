@@ -28,7 +28,7 @@ import {
 } from 'src/engine/core-modules/trigger/jobs/dispatch-record-event-triggers.job';
 import {
   findTriggerTargetTypesListeningToRecordEvent,
-  QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES,
+  TRIGGER_TARGET_TYPES,
 } from 'src/engine/core-modules/trigger/utils/find-trigger-target-types-listening-to-record-event.util';
 import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { type TriggerTargetType } from 'src/engine/core-modules/trigger/types/trigger-target.type';
@@ -199,7 +199,7 @@ export class EntityEventsToDbListener {
     );
   }
 
-  // Parents are not read here: the job drops a trigger whose function or agent cannot run
+  // Targets are not read here: the job drops a trigger whose function, agent or workflow cannot run
   private async enqueueTriggerDispatchJobsOfListeningTargets<
     T extends ObjectRecordEvent,
   >(batchEvent: WorkspaceEventBatch<T>) {
@@ -212,7 +212,7 @@ export class EntityEventsToDbListener {
         error instanceof Error ? error.stack : undefined,
       );
 
-      return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES;
+      return TRIGGER_TARGET_TYPES;
     });
 
     // One job per target: the retry of a target that failed must not start the runs of the others again
@@ -253,24 +253,35 @@ export class EntityEventsToDbListener {
       return targetTypesListeningInTriggerRows;
     }
 
-    const { flatLogicFunctionMaps, flatAgentMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+    const legacyStores = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      [
         'flatLogicFunctionMaps',
         'flatAgentMaps',
-      ]);
+        'workflowAutomatedTriggerMaps',
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
+      ],
+    );
     const targetTypesListeningInLegacyStores =
       findLegacyTriggerTargetTypesListeningToRecordEvent({
-        flatLogicFunctionMaps,
-        flatAgentMaps,
+        ...legacyStores,
+        targetTypes: targetTypesReadFromLegacyStores,
         workspaceEventBatch: batchEvent,
       });
 
-    return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES.filter((targetType) => {
-      if (targetTypesReadFromLegacyStores.includes(targetType)) {
-        return targetTypesListeningInLegacyStores.includes(targetType);
-      }
+    const listeningTargetTypes = new Set<TriggerTargetType>([
+      ...targetTypesListeningInTriggerRows.filter(
+        (targetType) =>
+          !targetTypesReadFromLegacyStores.some(
+            (legacyTargetType) => legacyTargetType === targetType,
+          ),
+      ),
+      ...targetTypesListeningInLegacyStores,
+    ]);
 
-      return targetTypesListeningInTriggerRows.includes(targetType);
-    });
+    return TRIGGER_TARGET_TYPES.filter((targetType) =>
+      listeningTargetTypes.has(targetType),
+    );
   }
 }

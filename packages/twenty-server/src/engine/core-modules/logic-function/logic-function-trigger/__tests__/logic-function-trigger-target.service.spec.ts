@@ -562,21 +562,6 @@ describe('LogicFunctionTriggerTargetService', () => {
         })),
       });
 
-    it('should only listen to the events its own application emits', () => {
-      const isListening = (application: FlatApplication) =>
-        service.isListeningToAppEventEmitter({
-          trigger: buildAppEventTrigger({
-            logicFunctionId: 'function-1',
-            application,
-          }),
-          emittingApplicationId: FIRST_APPLICATION.id,
-          connectedAccountId: undefined,
-        });
-
-      expect(isListening(FIRST_APPLICATION)).toBe(true);
-      expect(isListening(SECOND_APPLICATION)).toBe(false);
-    });
-
     it('should enqueue each listening logic function with the occurrence, under an id of the occurrence', async () => {
       await enqueueAppEventRuns();
 
