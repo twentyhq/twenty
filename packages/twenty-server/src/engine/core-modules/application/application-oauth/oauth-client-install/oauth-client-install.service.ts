@@ -180,7 +180,7 @@ export class OAuthClientInstallService {
       { declinedAt: new Date() },
     );
 
-    if (!affected) {
+    if (affected !== 1) {
       throw this.buildRequestNotFoundException(requestId);
     }
   }
@@ -285,7 +285,7 @@ export class OAuthClientInstallService {
     workspaceId,
     userWorkspaceId,
   }: WorkspaceMemberIds & {
-    resolvedClient: ResolvedOAuthClient;
+    resolvedClient: Pick<ResolvedOAuthClient, 'registration'>;
   }): Promise<OAuthClientInstallRequestStatus> {
     if (
       (isDefined(registration) && !isOAuthOnlyApplication(registration)) ||

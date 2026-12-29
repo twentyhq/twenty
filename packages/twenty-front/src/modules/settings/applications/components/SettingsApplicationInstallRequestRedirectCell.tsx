@@ -5,7 +5,7 @@ import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 export const SettingsApplicationInstallRequestRedirectCell = ({
   item: { redirectUris },
 }: {
-  item: SettingsApplicationInstallRequest;
+  item: Pick<SettingsApplicationInstallRequest, 'redirectUris'>;
 }) => {
   const redirectHosts = redirectUris
     .map((redirectUri) => getUrlSafely(redirectUri)?.host)

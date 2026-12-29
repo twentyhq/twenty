@@ -20,7 +20,10 @@ const StyledActions = styled.div`
 export const SettingsApplicationInstallRequestActionsCell = ({
   item: { id, applicationRegistration },
 }: {
-  item: SettingsApplicationInstallRequest;
+  item: Pick<
+    SettingsApplicationInstallRequest,
+    'id' | 'applicationRegistration'
+  >;
 }) => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();

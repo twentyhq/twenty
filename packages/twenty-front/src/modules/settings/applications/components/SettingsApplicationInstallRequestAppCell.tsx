@@ -2,7 +2,7 @@ import { ApplicationDisplay } from '@/applications/components/ApplicationDisplay
 import { type SettingsApplicationInstallRequest } from '@/settings/applications/types/SettingsApplicationInstallRequest';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { Tag } from 'twenty-ui/primitives/data-display';
+import { Tag, type TagColor } from 'twenty-ui/primitives/data-display';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -22,26 +22,33 @@ export const SettingsApplicationInstallRequestAppCell = ({
   const { name, logoUrl, isVerified, isClaimingVerifiedClientName } =
     applicationRegistration;
 
-  const verificationTooltip = isVerified
-    ? t`Registered with Twenty as the official ${name}`
-    : isClaimingVerifiedClientName
-      ? t`This app calls itself ${name}, but Twenty could not confirm it is.`
-      : t`This app chose its own name and logo. Check where it redirects.`;
+  const getVerification = (): { color: TagColor; tooltip: string } => {
+    if (isVerified) {
+      return {
+        color: 'green',
+        tooltip: t`Registered with Twenty as the official ${name}`,
+      };
+    }
+
+    if (isClaimingVerifiedClientName) {
+      return {
+        color: 'orange',
+        tooltip: t`This app calls itself ${name}, but Twenty could not confirm it is.`,
+      };
+    }
+
+    return {
+      color: 'gray',
+      tooltip: t`This app chose its own name and logo. Check where it redirects.`,
+    };
+  };
+  const verification = getVerification();
 
   return (
     <StyledContainer>
       <ApplicationDisplay application={{ name, logoUrl }} />
-      <Tooltip content={verificationTooltip}>
-        <Tag
-          color={
-            isVerified
-              ? 'green'
-              : isClaimingVerifiedClientName
-                ? 'orange'
-                : 'gray'
-          }
-          truncate={false}
-        >
+      <Tooltip content={verification.tooltip}>
+        <Tag color={verification.color} truncate={false}>
           {isVerified ? t`Verified` : t`Unverified`}
         </Tag>
       </Tooltip>
