@@ -36,11 +36,13 @@ const FLAT_TRIGGER: FlatTriggerToRun = {
 };
 
 const findTrigger = ({
+  agentTriggerId = AGENT_TRIGGER_ID,
   agent = AGENT,
   applicationUniversalIdentifier = APPLICATION_UNIVERSAL_IDENTIFIER,
   flatTriggerUniversalIdentifier = TRIGGER_UNIVERSAL_IDENTIFIER,
   flatTrigger = FLAT_TRIGGER,
 }: {
+  agentTriggerId?: string;
   agent?: FindRunnableAgentTriggerArgs['agent'];
   applicationUniversalIdentifier?: string | null;
   flatTriggerUniversalIdentifier?: string;
@@ -48,7 +50,7 @@ const findTrigger = ({
 }) =>
   findRunnableAgentTrigger({
     agent,
-    agentTriggerId: AGENT_TRIGGER_ID,
+    agentTriggerId,
     applicationUniversalIdentifier: applicationUniversalIdentifier ?? undefined,
     flatTriggerMaps: {
       byUniversalIdentifier: { [flatTriggerUniversalIdentifier]: flatTrigger },
@@ -59,6 +61,16 @@ describe('findRunnableAgentTrigger', () => {
   it('should read what a run needs from the row, under the id the agent gives the trigger', () => {
     expect(findTrigger({})).toEqual({
       id: AGENT_TRIGGER_ID,
+      instructions: 'Summarize the week',
+      conversation: { scope: 'TRIGGER' },
+    });
+  });
+
+  it('should also find the row by its own identifier', () => {
+    expect(
+      findTrigger({ agentTriggerId: TRIGGER_UNIVERSAL_IDENTIFIER }),
+    ).toEqual({
+      id: TRIGGER_UNIVERSAL_IDENTIFIER,
       instructions: 'Summarize the week',
       conversation: { scope: 'TRIGGER' },
     });

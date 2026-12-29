@@ -92,11 +92,7 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     },
   ) => Promise<void>;
 
-  isListeningToAppEventEmitter: (args: {
-    trigger: DispatchableAppEventTrigger<TTarget>;
-    emittingApplicationId: string;
-    connectedAccountId: string | undefined;
-  }) => boolean;
+  canListenToOtherApplications: boolean;
 
   // Throws when the occurrence is refused, so the emitter can report it
   enqueueAppEventRuns: (args: {

@@ -14,7 +14,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
 import { resolveWorkflowDatabaseEventSettings } from 'src/modules/workflow/workflow-trigger/utils/resolve-workflow-database-event-settings.util';
 
-// TODO(@FelixMalfait): workflows have no trigger rows yet, so theirs are read from the active versions
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
 export const collectWorkflowTriggers = ({
   workflowAutomatedTriggerMaps,
   flatObjectMetadataMaps,

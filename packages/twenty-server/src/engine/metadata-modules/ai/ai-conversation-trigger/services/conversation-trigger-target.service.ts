@@ -23,6 +23,8 @@ type ConversationTriggerTargetServiceContract =
 export class ConversationTriggerTargetService implements ConversationTriggerTargetServiceContract {
   readonly type = 'CONVERSATION';
 
+  readonly canListenToOtherApplications = false;
+
   constructor(
     @InjectMessageQueue(MessageQueue.aiQueue)
     private readonly messageQueueService: MessageQueueService,
@@ -147,9 +149,6 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
         });
       }
     };
-
-  isListeningToAppEventEmitter: ConversationTriggerTargetServiceContract['isListeningToAppEventEmitter'] =
-    () => false;
 
   enqueueAppEventRuns: ConversationTriggerTargetServiceContract['enqueueAppEventRuns'] =
     async () => {};

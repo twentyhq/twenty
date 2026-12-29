@@ -310,7 +310,10 @@ describe('trigger rows of an application (e2e)', () => {
   });
 
   it('gets from the upgrade backfill the rows the engine writes', async () => {
-    await expectBackfillToRestoreTriggerRows({ findTriggerRows: findRows });
+    await expectBackfillToRestoreTriggerRows({
+      findTriggerRows: findRows,
+      backfill: backfillLogicFunctionAndAgentTriggers,
+    });
   });
 
   it('gets from the upgrade backfill the tree the engine compiles from a text condition', async () => {
@@ -326,6 +329,7 @@ describe('trigger rows of an application (e2e)', () => {
 
     await expectBackfillToRestoreTriggerRows({
       findTriggerRows: findRows,
+      backfill: backfillLogicFunctionAndAgentTriggers,
       seedLegacyStores: () =>
         seedLegacyTriggerColumns({
           logicFunctionColumns: {

@@ -5,26 +5,32 @@ import { type TriggerTargetType } from 'src/engine/core-modules/trigger/types/tr
 import { isTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-record-event.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
 
-// Workflows are matched in the emitting process, so they are not among these
-export const QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES: TriggerTargetType[] = [
+export const TRIGGER_TARGET_TYPES: TriggerTargetType[] = [
   'LOGIC_FUNCTION',
   'AGENT',
+  'WORKFLOW',
   'CONVERSATION',
 ];
 
-const findQueueDispatchedTargetType = ({
+const findTargetType = ({
   logicFunctionId,
   agentId,
+  workflowId,
   inboxThreadId,
-}: Pick<FlatTrigger, 'logicFunctionId' | 'agentId' | 'inboxThreadId'>):
-  | TriggerTargetType
-  | undefined => {
+}: Pick<
+  FlatTrigger,
+  'logicFunctionId' | 'agentId' | 'workflowId' | 'inboxThreadId'
+>): TriggerTargetType | undefined => {
   if (isDefined(logicFunctionId)) {
     return 'LOGIC_FUNCTION';
   }
 
   if (isDefined(agentId)) {
     return 'AGENT';
+  }
+
+  if (isDefined(workflowId)) {
+    return 'WORKFLOW';
   }
 
   return isDefined(inboxThreadId) ? 'CONVERSATION' : undefined;
@@ -46,6 +52,7 @@ export const findTriggerTargetTypesListeningToRecordEvent = ({
           | 'isActive'
           | 'logicFunctionId'
           | 'agentId'
+          | 'workflowId'
           | 'inboxThreadId'
         >
       >
@@ -64,10 +71,10 @@ export const findTriggerTargetTypesListeningToRecordEvent = ({
             recordEvent,
           }),
       )
-      .map(findQueueDispatchedTargetType),
+      .map(findTargetType),
   );
 
-  return QUEUE_DISPATCHED_TRIGGER_TARGET_TYPES.filter((targetType) =>
+  return TRIGGER_TARGET_TYPES.filter((targetType) =>
     listeningTargetTypes.has(targetType),
   );
 };
