@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
 import { findActiveFlatApplicationByUniversalIdentifier } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-universal-identifier.util';
 import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interfaces/feature-flag-map.interface';
+import { findGrantedApplicationUniversalIdentifier } from 'src/engine/metadata-modules/flat-role-target/utils/find-granted-application-universal-identifier.util';
 import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
 import { type UniversalFlatRoleTarget } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-target.type';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
@@ -41,13 +42,7 @@ export const findRequestedFlatRoleOfEditableGrant = ({
   }
 
   const grantedApplicationUniversalIdentifier =
-    flatRole.roleTargetUniversalIdentifiers
-      .map(
-        (universalIdentifier) =>
-          flatRoleTargetMaps.byUniversalIdentifier[universalIdentifier]
-            ?.targetApplicationUniversalIdentifier,
-      )
-      .find(isDefined);
+    findGrantedApplicationUniversalIdentifier({ flatRole, flatRoleTargetMaps });
 
   const flatApplication = isDefined(grantedApplicationUniversalIdentifier)
     ? findActiveFlatApplicationByUniversalIdentifier(
