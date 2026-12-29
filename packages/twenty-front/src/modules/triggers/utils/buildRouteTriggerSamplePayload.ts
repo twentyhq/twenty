@@ -14,6 +14,6 @@ export const buildRouteTriggerSamplePayload = ({
     pathParameters: {},
     body: httpMethod === HTTPMethod.GET ? null : {},
     isBase64Encoded: false,
-    requestContext: { http: { method: httpMethod, path: `/s${path}` } },
+    requestContext: { http: { method: httpMethod, path: `/s${path ?? ''}` } },
   };
 };

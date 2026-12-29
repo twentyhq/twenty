@@ -19,21 +19,27 @@ export const TriggerCronForm = ({
   isReadOnly,
 }: TriggerCronFormProps) => {
   // Kept apart from the pattern, which cannot tell a custom schedule from a simple one
-  const [triggerSchedule, setTriggerSchedule] = useState(() =>
-    convertCronExpressionToSchedule(settings.pattern),
-  );
+  const [editedSchedule, setEditedSchedule] = useState<{
+    initialPattern: string;
+    triggerSchedule: TriggerSchedule;
+  } | null>(null);
+  const initialPattern = editedSchedule?.initialPattern ?? settings.pattern;
 
-  const handleTriggerScheduleChange = (nextSchedule: TriggerSchedule) => {
-    setTriggerSchedule(nextSchedule);
+  const handleTriggerScheduleChange = (triggerSchedule: TriggerSchedule) => {
+    setEditedSchedule({ initialPattern, triggerSchedule });
     onSettingsChange({
-      pattern: convertScheduleToCronExpression(nextSchedule),
+      pattern: convertScheduleToCronExpression(triggerSchedule),
     });
   };
 
   return (
     <>
       <TriggerScheduleFields
-        triggerSchedule={triggerSchedule}
+        key={initialPattern}
+        triggerSchedule={
+          editedSchedule?.triggerSchedule ??
+          convertCronExpressionToSchedule(initialPattern)
+        }
         onTriggerScheduleChange={handleTriggerScheduleChange}
         isReadOnly={isReadOnly}
       />
