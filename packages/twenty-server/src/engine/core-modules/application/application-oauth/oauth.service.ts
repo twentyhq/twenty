@@ -844,7 +844,6 @@ export class OAuthService {
     );
   }
 
-  // Null once the authorization no longer covers the token
   private async findRefreshTokenGrant(
     refreshToken: Pick<
       ApplicationRefreshTokenJwtPayload,

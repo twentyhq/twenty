@@ -8,9 +8,9 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { OAuthBearerGuard } from 'src/engine/guards/oauth-bearer.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 
-const USER_ACCESS_POLICY: AccessPolicy = {
+const USERINFO_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
-    userSession: true,
+    userSession: false,
     apiKey: false,
     oauthClient: { withUser: true, withoutUser: false },
     application: { withUser: true, withoutUser: false },
@@ -22,7 +22,7 @@ const USER_ACCESS_POLICY: AccessPolicy = {
 export class OAuthUserinfoController {
   @Get()
   @Header('Cache-Control', 'no-store')
-  @UseGuards(OAuthBearerGuard, AccessPolicyGuard(USER_ACCESS_POLICY))
+  @UseGuards(OAuthBearerGuard, AccessPolicyGuard(USERINFO_ACCESS_POLICY))
   getUserinfo(@AuthUser() user: FlatAuthContextUser): OAuthUserinfoResponse {
     return {
       sub: user.id,

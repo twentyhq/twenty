@@ -411,8 +411,11 @@ describe('OAuth scope enforcement', () => {
     );
   });
 
-  it('refuses userinfo to a token that no member stands behind', async () => {
-    const response = await get('/oauth/userinfo')(API_KEY_ACCESS_TOKEN);
+  it.each([
+    ['an API key', API_KEY_ACCESS_TOKEN],
+    ['a member session', APPLE_JANE_ADMIN_ACCESS_TOKEN],
+  ])('refuses userinfo to %s', async (_, token) => {
+    const response = await get('/oauth/userinfo')(token);
 
     expect(response.status).toBe(403);
     expect(response.headers['www-authenticate']).toBeUndefined();

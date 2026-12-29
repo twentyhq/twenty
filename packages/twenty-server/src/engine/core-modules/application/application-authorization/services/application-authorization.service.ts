@@ -221,7 +221,6 @@ export class ApplicationAuthorizationService {
     }));
   }
 
-  // Null once the authorization no longer covers the token
   async findAccessTokenGrant(
     accessToken: Pick<
       ApplicationAccessTokenJwtPayload,

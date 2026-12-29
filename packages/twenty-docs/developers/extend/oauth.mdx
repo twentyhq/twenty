@@ -80,6 +80,8 @@ Authorization: Bearer ACCESS_TOKEN
 
 `sub` is the member's user ID. It never changes, unlike the email.
 
+The endpoint uses OpenID Connect claim names, but Twenty is not an OpenID Connect provider: there is no `openid` scope and no ID token.
+
 Any other request made without `api` is refused with a `403` and this header:
 
 ```
