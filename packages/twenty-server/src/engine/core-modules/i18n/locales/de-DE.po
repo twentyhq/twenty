@@ -1681,6 +1681,11 @@ msgstr "Ein Agent mit diesem Namen existiert bereits"
 msgid "An agent with this name already exists."
 msgstr "Ein Agent mit diesem Namen existiert bereits."
 
+#. js-lingui-id: 3fi2Kw
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "An app can't change its own access. Do it from the app's settings."
+msgstr ""
+
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
@@ -3595,7 +3600,7 @@ msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} 
 msgstr "Das Prädikat kann nicht so geändert werden, dass seine Rolle von {existingRoleIdentifier} auf {updatedRoleIdentifier} geändert wird."
 
 #. js-lingui-id: rZkW9f
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "Cannot remove a permission the application requests"
 msgstr "Eine von der Anwendung angeforderte Berechtigung kann nicht entfernt werden"
 
@@ -16007,7 +16012,7 @@ msgstr "Der API-Wert der Option \"{optionLabel}\" gehört zum Feld und kann nich
 
 #. js-lingui-id: 1sqLDT
 #: src/engine/permissions/permissions.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "The app asks for this permission, so it can't be turned off."
 msgstr "Die App fordert diese Berechtigung an, daher kann sie nicht deaktiviert werden."
 

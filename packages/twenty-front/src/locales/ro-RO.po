@@ -2493,11 +2493,6 @@ msgstr "Acțiune de aprobat"
 msgid "Actions"
 msgstr "Acțiuni"
 
-#. js-lingui-id: ZDUQB7
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Actions built into Twenty"
-msgstr "Acțiuni integrate în Twenty"
-
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "Actions in the command menu"
@@ -4917,6 +4912,7 @@ msgstr "aplicații"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
+#: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
@@ -17425,6 +17421,11 @@ msgstr "Include emailurile în care toți participanții au același domeniu."
 msgid "Included"
 msgstr "Incluse"
 
+#. js-lingui-id: rinBJb
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTableRow.tsx
+msgid "Included in {allAccessName}"
+msgstr ""
+
 #. js-lingui-id: eHktnU
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow.tsx
 msgid "Included in {includedInLabel}"
@@ -17447,11 +17448,6 @@ msgstr "Incluse per loc"
 msgid "Includes"
 msgstr "Include"
 
-#. js-lingui-id: P3i91M
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Including actions Twenty adds later"
-msgstr "Inclusiv acțiunile pe care Twenty le adaugă ulterior"
-
 #. js-lingui-id: qcYtJm
 #: src/modules/ai/permissions/components/AiPermissionsApplicationsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
@@ -17462,11 +17458,6 @@ msgstr "Inclusiv aplicațiile instalate ulterior"
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 msgid "Including ones added later"
 msgstr "Inclusiv cele adăugate ulterior"
-
-#. js-lingui-id: cbRSoL
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Including pages Twenty adds later"
-msgstr "Inclusiv paginile pe care Twenty le adaugă ulterior"
 
 #. js-lingui-id: hpARqh
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
@@ -27321,9 +27312,15 @@ msgid "Request form"
 msgstr "Formular de solicitare"
 
 #. js-lingui-id: taXrne
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTableRow.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableRow.tsx
 msgid "Requested by {requestingApplicationName}"
 msgstr "Solicitat de {requestingApplicationName}"
 
@@ -29910,11 +29907,6 @@ msgstr "element de meniu de setări"
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Settings pages"
 msgstr "Pagini de setări"
-
-#. js-lingui-id: 7mQ9FM
-#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
-msgid "Settings pages built into Twenty"
-msgstr "Pagini de setări integrate în Twenty"
 
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
