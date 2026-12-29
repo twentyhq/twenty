@@ -1,0 +1,1 @@
+export const CONVERSATION_SUBSCRIPTION_PROMPT = `When the member wants you to come back to something later or regularly, call subscribe instead of waiting: this conversation then receives a message at that time and you answer it as a new turn. Always tell the member what you set up, then end your turn normally. When a subscription no longer serves the member, call unsubscribe.`;

@@ -717,6 +717,11 @@ msgstr "{applicationName} більше не може отримувати дос
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} більше не може отримати доступ до вашого облікового запису"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "{applicationName} підключається до цієї робочої області від імені учасників"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -1544,6 +1549,11 @@ msgstr "{ruleOperationsLabel}, коли {ruleLabel}"
 #: src/modules/object-core/agents/components/CoreAgentRunConversation.tsx
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, one {# хід} few {# ходи} many {# ходів} other {# ходу}}"
+
+#. js-lingui-id: vKM1XC
+#: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
+msgid "{schedule} · Until {expirationDay}"
+msgstr "{schedule} · До {expirationDay}"
 
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -4900,10 +4910,10 @@ msgstr "додатки"
 msgid "Apps"
 msgstr "Додатки"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "Додатки, встановлені в цьому робочому просторі"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "Застосунки, установлені в цьому робочому просторі або підключені його учасниками"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5514,7 +5524,6 @@ msgid "Author"
 msgstr "Автор"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Авторизація не вдалася. Будь ласка, спробуйте ще раз."
@@ -15496,6 +15505,17 @@ msgstr "Підписуйтеся на нас у X"
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
 msgstr "Відстежуйте, що відбувається у вашому робочому просторі: зміни записів, журнали застосунку, виклики вебхуків, події безпеки та використання."
 
+#. js-lingui-id: S00CBM
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups"
+msgstr "Подальші дії"
+
+#. js-lingui-id: 78Wckr
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups, {followUpCount} active"
+msgstr "Подальші дії, активних: {followUpCount}"
+
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
@@ -19123,6 +19143,11 @@ msgstr "Дозволити користувачам вибирати катег�
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "Налаштуймо це відповідно до вашого способу роботи."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "Дозволяє учасникам підключати його до свого облікового запису. Вимкнення розриває наявні підключення."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -26917,6 +26942,11 @@ msgstr "Прибрати поле"
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Remove filter"
 msgstr "Прибрати фільтр"
+
+#. js-lingui-id: pSfqzq
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
+msgid "Remove follow-up"
+msgstr "Видалити подальшу дію"
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx

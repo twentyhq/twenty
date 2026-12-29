@@ -717,6 +717,11 @@ msgstr "{applicationName} endi {memberName} hisobiga kira olmaydi"
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} endi hisobingizga kira olmaydi"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "{applicationName} a'zolar nomidan ushbu ish maydoniga ulanadi"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -1544,6 +1549,11 @@ msgstr "{ruleLabel} bo‘lganda {ruleOperationsLabel}"
 #: src/modules/object-core/agents/components/CoreAgentRunConversation.tsx
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, one {# aylanish} other {# aylanish}}"
+
+#. js-lingui-id: vKM1XC
+#: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
+msgid "{schedule} · Until {expirationDay}"
+msgstr "{schedule} · {expirationDay}gacha"
 
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -4900,10 +4910,10 @@ msgstr "ilovalar"
 msgid "Apps"
 msgstr "Ilovalar"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "Ushbu ish maydoniga o‘rnatilgan ilovalar"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "Bu ish maydonida o‘rnatilgan yoki uning a’zolari tomonidan ulangan ilovalar"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5514,7 +5524,6 @@ msgid "Author"
 msgstr "Muallif"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Avtorizatsiya amalga oshmadi. Iltimos, yana urinib ko‘ring."
@@ -15496,6 +15505,17 @@ msgstr "Bizni X’da kuzating"
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
 msgstr "Ish maydoningizda sodir bo'layotganlarni kuzatib boring: yozuvlardagi o'zgarishlar, ilova jurnallari, webhook chaqiruvlari, xavfsizlik hodisalari va foydalanish."
 
+#. js-lingui-id: S00CBM
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups"
+msgstr "Kuzatuvlar"
+
+#. js-lingui-id: 78Wckr
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups, {followUpCount} active"
+msgstr "Kuzatuvlar, {followUpCount} ta faol"
+
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
@@ -19123,6 +19143,11 @@ msgstr "Foydalanuvchilarga har bir telefon raqami uchun kategoriya tanlash imkon
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "Uni ishlash uslubingizga moslab sozlaymiz."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "A’zolarga uni o‘z hisobiga ulash imkonini beradi. Uni o‘chirish mavjud ulanishlarni uzadi."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -26917,6 +26942,11 @@ msgstr "Maydonni olib tashlash"
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Remove filter"
 msgstr "Filterni olib tashlash"
+
+#. js-lingui-id: pSfqzq
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
+msgid "Remove follow-up"
+msgstr "Kuzatuvni olib tashlash"
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx

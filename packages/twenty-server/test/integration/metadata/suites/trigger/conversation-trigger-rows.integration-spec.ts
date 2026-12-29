@@ -95,9 +95,10 @@ describe('triggers of a conversation', () => {
       authContext,
     });
 
-    const remainingTriggers = await service.findConversationTriggers({
+    const remainingTriggers = await service.findOwnConversationTriggers({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       inboxThreadId,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
     });
 
     expect(remainingTriggers.map(({ id }) => id)).toEqual([everyMonday.id]);
@@ -155,9 +156,10 @@ describe('triggers of a conversation', () => {
 
     expect(await findRows(inboxThreadId)).toEqual([]);
     expect(
-      await service.findConversationTriggers({
+      await service.findOwnConversationTriggers({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         inboxThreadId,
+        userWorkspaceId,
       }),
     ).toEqual([]);
   });

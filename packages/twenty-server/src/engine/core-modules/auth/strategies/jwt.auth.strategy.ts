@@ -31,6 +31,7 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { fromWorkspaceEntityToFlat } from 'src/engine/core-modules/workspace/utils/from-workspace-entity-to-flat.util';
 import { isWorkspaceDeletionRequestPending } from 'src/engine/core-modules/workspace/utils/is-workspace-deletion-request-pending.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import {
   assertIsDefinedOrThrow,
@@ -53,6 +54,7 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
+    private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {
     const secretOrKeyProvider: SecretOrKeyProvider = (
       _request,
@@ -449,6 +451,19 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
           },
         ),
       );
+
+      if (
+        !(await this.oAuthClientAccessService.canMemberUseApplication({
+          workspaceId: workspace.id,
+          userWorkspaceId: userContext.userWorkspace.id,
+          application,
+        }))
+      ) {
+        throw new AuthException(
+          `The member's role does not authorize the application ${application.name}`,
+          AuthExceptionCode.UNAUTHENTICATED,
+        );
+      }
 
       context.workspaceMemberId = workspaceMemberId;
       context.workspaceMember = workspaceMember;

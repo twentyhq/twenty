@@ -18,6 +18,7 @@ import { TokenModule } from 'src/engine/core-modules/auth/token/token.module';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { DomainServerConfigModule } from 'src/engine/core-modules/domain/domain-server-config/domain-server-config.module';
+import { OAuthClientAccessModule } from 'src/engine/permissions/application-access/oauth-client-access.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 
 @Module({
@@ -30,6 +31,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     ]),
     ApplicationRegistrationModule,
     OAuthClientRegistrationModule,
+    OAuthClientAccessModule,
     ApplicationAuthorizationModule,
     ApplicationCoreModule,
     TokenModule,

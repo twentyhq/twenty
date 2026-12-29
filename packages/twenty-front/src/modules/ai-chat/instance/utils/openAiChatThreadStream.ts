@@ -1,3 +1,4 @@
+import { aiChatThreadFollowUpsFamilyState } from '@/ai-chat/states/server/aiChatThreadFollowUpsFamilyState';
 import { t } from '@lingui/core/macro';
 import { readUIMessageStream, type UIMessageChunk } from 'ai';
 import { print, type ExecutionResult } from 'graphql';
@@ -198,6 +199,11 @@ export const openAiChatThreadStream = ({
         chatMessages: data.chatMessages ?? [],
         apolloClient: getDependencies().apolloClient,
       });
+
+      store.set(
+        aiChatThreadFollowUpsFamilyState.atomFamily({ threadId }),
+        data.chatFollowUps ?? [],
+      );
 
       if (isDefined(data.chatStreamCatchupChunks)) {
         applyCatchup(data.chatStreamCatchupChunks);

@@ -20,6 +20,7 @@ import { NodeEnvironment } from 'src/engine/core-modules/twenty-config/interface
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
@@ -147,6 +148,10 @@ describe('JwtAuthStrategy', () => {
     findOAuthClientLimits: jest.fn().mockResolvedValue([]),
   };
 
+  const oAuthClientAccessService = {
+    canMemberUseApplication: jest.fn().mockResolvedValue(true),
+  };
+
   const createStrategy = async () => {
     const module = await Test.createTestingModule({
       providers: [
@@ -166,6 +171,10 @@ describe('JwtAuthStrategy', () => {
         {
           provide: ApplicationGrantRoleLookupService,
           useValue: applicationGrantRoleLookupService,
+        },
+        {
+          provide: OAuthClientAccessService,
+          useValue: oAuthClientAccessService,
         },
         {
           provide: SettingPermissionsService,
