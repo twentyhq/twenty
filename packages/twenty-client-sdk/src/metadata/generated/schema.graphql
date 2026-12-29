@@ -2768,7 +2768,6 @@ type FeatureFlag {
 }
 
 enum FeatureFlagKey {
-  IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
   IS_ALL_VIEWS_ENABLED
@@ -3910,6 +3909,9 @@ type Mutation {
   approveApplicationPendingPermissions(applicationId: UUID!, applicationVersion: String!): Application!
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
   assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
+
+  """Assigns up to 200 threads and returns the number skipped."""
+  assignAgentChatThreads(assigneeWorkspaceMemberId: UUID, threadIds: [UUID!]!): Int!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
   assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!): Boolean!
   attachRecordToInboxThread(input: InboxThreadRecordInput!): Boolean!

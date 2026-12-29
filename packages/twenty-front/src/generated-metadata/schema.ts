@@ -2916,7 +2916,6 @@ export type FeatureFlag = {
 };
 
 export enum FeatureFlagKey {
-  IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
   IS_ALL_VIEWS_ENABLED = 'IS_ALL_VIEWS_ENABLED',
@@ -4124,6 +4123,8 @@ export type Mutation = {
   approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
+  /** Assigns up to 200 threads and returns the number skipped. */
+  assignAgentChatThreads: Scalars['Int']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
   assignRoleToApiKey: Scalars['Boolean']['output'];
   attachRecordToInboxThread: Scalars['Boolean']['output'];
@@ -4506,6 +4507,12 @@ export type MutationArchiveInboxThreadArgs = {
 export type MutationAssignAgentChatThreadArgs = {
   assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
   threadId: Scalars['UUID']['input'];
+};
+
+
+export type MutationAssignAgentChatThreadsArgs = {
+  assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
+  threadIds: Array<Scalars['UUID']['input']>;
 };
 
 

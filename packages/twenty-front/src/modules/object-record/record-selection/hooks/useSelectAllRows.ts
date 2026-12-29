@@ -5,12 +5,12 @@ import { useSelectAllRecords } from '@/object-record/record-selection/hooks/useS
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 
-export const useSelectAllRows = (recordTableId?: string) => {
-  const { selectAllRecords } = useSelectAllRecords(recordTableId);
+export const useSelectAllRows = (recordIndexId?: string) => {
+  const { selectAllRecords } = useSelectAllRecords(recordIndexId);
 
   const hasUserSelectedAllRecords = useAtomComponentStateCallbackState(
     hasUserSelectedAllRecordsComponentState,
-    recordTableId,
+    recordIndexId,
   );
 
   const store = useStore();

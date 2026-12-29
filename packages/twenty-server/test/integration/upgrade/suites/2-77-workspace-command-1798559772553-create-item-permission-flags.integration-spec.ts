@@ -3,7 +3,7 @@ import { getCoreRepository } from 'test/integration/utils/get-core-repository.ut
 import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { In } from 'typeorm';
 
-import { type CreateItemPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798553400000-create-item-permission-flags.command';
+import { type CreateItemPermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798559772553-create-item-permission-flags.command';
 import { PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';

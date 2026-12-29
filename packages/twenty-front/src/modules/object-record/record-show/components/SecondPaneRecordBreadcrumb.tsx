@@ -5,30 +5,43 @@ import { Breadcrumb } from 'twenty-ui/primitives/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ObjectRecordShowPageBreadcrumb } from '@/object-record/record-show/components/ObjectRecordShowPageBreadcrumb';
+import { RecordBreadcrumbAvatar } from '@/object-record/record-show/components/RecordBreadcrumbAvatar';
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
 import { useSecondPaneRecordBreadcrumbLinks } from '@/object-record/record-show/hooks/useSecondPaneRecordBreadcrumbLinks';
 
 const StyledCurrentRecord = styled.div`
+  align-items: center;
+  display: flex;
   margin-inline-start: calc(-1 * ${themeCssVariables.spacing[1]});
 `;
 
 type SecondPaneRecordBreadcrumbProps = {
   objectNameSingular: string;
   objectRecordId: string;
+  isRecordIdentifierBarHidden: boolean;
 };
 
 export const SecondPaneRecordBreadcrumb = ({
   objectNameSingular,
   objectRecordId,
+  isRecordIdentifierBarHidden,
 }: SecondPaneRecordBreadcrumbProps) => {
   const { t } = useLingui();
   const links = useSecondPaneRecordBreadcrumbLinks({
     render: <StyledCurrentRecord />,
     children: (
-      <RecordShowPageHeaderRecordTitle
-        objectNameSingular={objectNameSingular}
-        objectRecordId={objectRecordId}
-      />
+      <>
+        {isRecordIdentifierBarHidden && (
+          <RecordBreadcrumbAvatar
+            objectNameSingular={objectNameSingular}
+            objectRecordId={objectRecordId}
+          />
+        )}
+        <RecordShowPageHeaderRecordTitle
+          objectNameSingular={objectNameSingular}
+          objectRecordId={objectRecordId}
+        />
+      </>
     ),
   });
 
@@ -37,6 +50,7 @@ export const SecondPaneRecordBreadcrumb = ({
       <ObjectRecordShowPageBreadcrumb
         objectNameSingular={objectNameSingular}
         objectRecordId={objectRecordId}
+        isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}
       />
     );
   }
