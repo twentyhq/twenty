@@ -18,9 +18,6 @@ const isRecordsGrant = (
   { type: 'ALL_OBJECT_RECORDS' | 'OBJECT_RECORDS' }
 > => grant.type === 'ALL_OBJECT_RECORDS' || grant.type === 'OBJECT_RECORDS';
 
-// Applies only the app's own change between two versions of its request: what it dropped is
-// removed, what it added is applied on its own objects only (the rest stays pending), and the
-// rest of the grant, the admin's additions included, is left alone.
 export const mergeApplicationGrantRolePermissions = ({
   previousRequestedPermissions,
   ...comparison

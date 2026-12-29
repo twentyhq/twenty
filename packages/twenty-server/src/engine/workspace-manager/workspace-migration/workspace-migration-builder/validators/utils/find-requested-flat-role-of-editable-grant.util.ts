@@ -10,8 +10,6 @@ import { type UniversalFlatRoleTarget } from 'src/engine/workspace-manager/works
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 
-// Goes from a granted role to its application, then to the role this application requests.
-// Finds nothing when flatRole isn't a grant that users can edit.
 export const findRequestedFlatRoleOfEditableGrant = ({
   flatRole,
   flatRoleMaps,

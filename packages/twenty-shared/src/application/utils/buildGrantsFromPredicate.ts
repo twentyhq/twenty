@@ -10,8 +10,6 @@ import {
 import { buildRecordsPermissions } from '@/application/utils/buildRecordsPermissions';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// Builds a declared role from the grants isKept keeps: objects and applications that requested
-// declares, or whose kept values differ from the role-wide defaults, get their own entry
 export const buildGrantsFromPredicate = ({
   requested,
   granted,
