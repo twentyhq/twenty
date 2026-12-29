@@ -34,7 +34,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type BackfillOAuthClientGrantRolesCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798548450024-backfill-oauth-client-grant-roles.command';
+import { type BackfillOAuthClientGrantRolesCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798558376864-backfill-oauth-client-grant-roles.command';
 import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
 import { type UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { type SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';

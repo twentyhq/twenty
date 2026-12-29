@@ -70,8 +70,7 @@ const findApplicationRoleId = ({
     roleIdsByTarget: roleMaps.roleIdsByTarget,
   });
 
-// An installed application gets what it requests as a grant. An OAuth client starts with full access instead,
-// so what it may request, once a manifest was synced onto it, limits it on top of its own role
+// An OAuth client starts with full access rather than with what it requests, so its request limits it on top
 const findRequestedLimitingRoleIds = (
   flatApplication: PermissionsPrincipalsFlatApplication | undefined,
 ): string[] =>

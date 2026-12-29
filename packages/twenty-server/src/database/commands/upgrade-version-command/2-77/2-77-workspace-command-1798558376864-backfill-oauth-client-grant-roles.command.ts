@@ -27,7 +27,7 @@ const FULL_ACCESS: RolePermissionGrants = {
 };
 
 // Safe without a fence: an OAuth client without a role has the rights of its member, which full access also gives
-@RegisteredWorkspaceCommand('2.77.0', 1798548450024)
+@RegisteredWorkspaceCommand('2.77.0', 1798558376864)
 @Command({
   name: 'upgrade:2-77:backfill-oauth-client-grant-roles',
   description: 'Give every installed OAuth client without a role its own one',

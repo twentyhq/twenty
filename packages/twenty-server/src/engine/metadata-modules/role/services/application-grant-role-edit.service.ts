@@ -85,7 +85,6 @@ export class ApplicationGrantRoleEditService {
     }
   }
 
-  // What the application started, such as an agent run, carries it as a limit
   private async isActingForApplication({
     authContext,
     applicationUniversalIdentifier,
