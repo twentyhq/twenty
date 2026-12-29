@@ -372,6 +372,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
 
     event.preventDefault();
     event.stopPropagation();
+    focusRecordListRow(recordId);
     toggleRecordSelection({ recordId, shouldSelectRange: event.shiftKey });
   };
 
@@ -384,6 +385,12 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
 
   const handleRowFocus = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.target.matches(':focus-visible')) {
+      return;
+    }
+
+    focusRecordListRow(recordId);
+
+    if (!recordListRowHasPinnedCommands) {
       return;
     }
 
@@ -420,12 +427,13 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
           hoverable
           checked={isRecordSelected}
           aria-label={t`Select row`}
-          onClick={(event) =>
+          onClick={(event) => {
+            focusRecordListRow(recordId);
             toggleRecordSelection({
               recordId,
               shouldSelectRange: event.shiftKey,
-            })
-          }
+            });
+          }}
         />
       </StyledSelectionCheckboxContainer>
     </StyledLeadingSlot>
@@ -505,11 +513,21 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
       onMouseLeave={
         recordListRowHasPinnedCommands ? handleRowMouseLeave : undefined
       }
-      onFocus={recordListRowHasPinnedCommands ? handleRowFocus : undefined}
+      onFocus={handleRowFocus}
       onBlur={recordListRowHasPinnedCommands ? handleRowBlur : undefined}
       onContextMenu={(event) => openRecordContextMenu({ event, recordId })}
+      onKeyDownCapture={(event) => {
+        // The drag keyboard sensor starts a drag on Enter unless the event is already prevented
+        if (event.target === event.currentTarget && event.key === 'Enter') {
+          event.preventDefault();
+        }
+      }}
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) {
+        if (
+          event.target !== event.currentTarget ||
+          event.metaKey ||
+          event.ctrlKey
+        ) {
           return;
         }
 

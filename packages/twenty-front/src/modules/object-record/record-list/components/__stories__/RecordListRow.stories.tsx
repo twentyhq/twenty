@@ -239,6 +239,55 @@ export const NavigatesRowsWithKeyboard: Story = {
   },
 };
 
+export const KeepsRowFocusAlignedWithClicksAndBrowserFocus: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    const rows = canvas.getAllByRole('button', { name: 'Open record' });
+
+    focusRecordIndexPage();
+
+    fireEvent.click(rows[2], { metaKey: true });
+
+    await waitFor(() =>
+      expect(rows[2]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    await userEvent.keyboard('j');
+
+    await waitFor(() =>
+      expect(rows[3]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    fireEvent.click(
+      within(rows[0]).getByRole('checkbox', { name: 'Select row' }),
+    );
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    rows[4].focus();
+
+    await waitFor(() =>
+      expect(rows[4]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    await waitFor(() =>
+      expect(rows[5]).toHaveAttribute('data-focused', 'true'),
+    );
+    await expect(rows[5]).toHaveFocus();
+  },
+};
+
 const expectRowCheckboxToToggleSelectionWithoutMovingTitle = async (
   canvasElement: HTMLElement,
 ) => {
