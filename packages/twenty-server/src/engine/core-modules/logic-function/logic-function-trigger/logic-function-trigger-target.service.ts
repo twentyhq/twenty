@@ -163,7 +163,7 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
                 workspaceId,
                 payload: occurrence,
               },
-              jobId: `appEvent.${occurrence.id}.${trigger.universalIdentifier}`,
+              jobId: `appEvent.${workspaceId}.${occurrence.id}.${trigger.universalIdentifier}`,
               retryLimit: trigger.target.retryLimit ?? DEFAULT_RETRY_LIMIT,
             })),
           });

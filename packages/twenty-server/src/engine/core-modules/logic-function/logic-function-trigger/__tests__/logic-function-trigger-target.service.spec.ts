@@ -558,7 +558,7 @@ describe('LogicFunctionTriggerTargetService', () => {
                   FIRST_APPLICATION.universalIdentifier,
                 payload: OCCURRENCE,
               },
-              jobId: 'appEvent.occurrence-id.function-1-trigger',
+              jobId: `appEvent.${WORKSPACE_ID}.occurrence-id.function-1-trigger`,
               workspaceId: WORKSPACE_ID,
               applicationUniversalIdentifier:
                 FIRST_APPLICATION.universalIdentifier,
@@ -570,7 +570,7 @@ describe('LogicFunctionTriggerTargetService', () => {
           'LogicFunctionTriggerJob',
           [
             expect.objectContaining({
-              jobId: 'appEvent.occurrence-id.function-2-trigger',
+              jobId: `appEvent.${WORKSPACE_ID}.occurrence-id.function-2-trigger`,
             }),
           ],
           { ...QUEUE_SETTINGS, retryLimit: 5 },
@@ -584,9 +584,25 @@ describe('LogicFunctionTriggerTargetService', () => {
 
       expect(throttler.throttleOrThrow).toHaveBeenCalledTimes(1);
       expect(getEnqueuedJobIds()).toEqual([
-        'appEvent.occurrence-id.function-1-trigger',
-        'appEvent.occurrence-id.function-2-trigger',
+        `appEvent.${WORKSPACE_ID}.occurrence-id.function-1-trigger`,
+        `appEvent.${WORKSPACE_ID}.occurrence-id.function-2-trigger`,
       ]);
+    });
+
+    it('should give the same trigger of two workspaces, which share the queue, their own job ids', async () => {
+      const trigger = buildAppEventTrigger({ logicFunctionId: 'function-1' });
+
+      for (const workspaceId of [WORKSPACE_ID, 'other-workspace-id']) {
+        await service.enqueueAppEventRuns({
+          workspaceId,
+          emittingApplicationId: FIRST_APPLICATION.id,
+          eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
+          occurrence: OCCURRENCE,
+          triggers: [{ trigger, application: FIRST_APPLICATION }],
+        });
+      }
+
+      expect(new Set(getEnqueuedJobIds()).size).toBe(2);
     });
 
     it('should record and report a throttled occurrence, and let a retry enqueue it', async () => {
