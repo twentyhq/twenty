@@ -15,11 +15,13 @@ const StyledCurrentRecord = styled.div`
 type SecondPaneRecordBreadcrumbProps = {
   objectNameSingular: string;
   objectRecordId: string;
+  isRecordIdentifierBarHidden: boolean;
 };
 
 export const SecondPaneRecordBreadcrumb = ({
   objectNameSingular,
   objectRecordId,
+  isRecordIdentifierBarHidden,
 }: SecondPaneRecordBreadcrumbProps) => {
   const { t } = useLingui();
   const links = useSecondPaneRecordBreadcrumbLinks({
@@ -37,6 +39,7 @@ export const SecondPaneRecordBreadcrumb = ({
       <ObjectRecordShowPageBreadcrumb
         objectNameSingular={objectNameSingular}
         objectRecordId={objectRecordId}
+        isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}
       />
     );
   }

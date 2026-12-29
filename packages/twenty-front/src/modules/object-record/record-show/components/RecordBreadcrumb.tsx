@@ -7,10 +7,15 @@ import { PaneContext } from '@/pane-page/contexts/PaneContext';
 type RecordBreadcrumbProps = {
   objectNameSingular: string;
   objectRecordId: string;
+  isRecordIdentifierBarHidden: boolean;
 };
 
 export const RecordBreadcrumb = memo(
-  ({ objectNameSingular, objectRecordId }: RecordBreadcrumbProps) => {
+  ({
+    objectNameSingular,
+    objectRecordId,
+    isRecordIdentifierBarHidden,
+  }: RecordBreadcrumbProps) => {
     const pane = useContext(PaneContext);
 
     if (pane?.panePosition === 'second') {
@@ -18,6 +23,7 @@ export const RecordBreadcrumb = memo(
         <SecondPaneRecordBreadcrumb
           objectNameSingular={objectNameSingular}
           objectRecordId={objectRecordId}
+          isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}
         />
       );
     }
@@ -26,6 +32,7 @@ export const RecordBreadcrumb = memo(
       <ObjectRecordShowPageBreadcrumb
         objectNameSingular={objectNameSingular}
         objectRecordId={objectRecordId}
+        isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}
       />
     );
   },

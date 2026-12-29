@@ -3,6 +3,7 @@ import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataI
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { RecordBreadcrumbAvatar } from '@/object-record/record-show/components/RecordBreadcrumbAvatar';
 import { useNavigateToParentRecordIndex } from '@/object-record/record-show/hooks/useNavigateToParentRecordIndex';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
@@ -70,9 +71,11 @@ const StyledPaginationInformation = styled.span`
 export const ObjectRecordShowPageBreadcrumb = ({
   objectNameSingular,
   objectRecordId,
+  isRecordIdentifierBarHidden = false,
 }: {
   objectNameSingular: string;
   objectRecordId: string;
+  isRecordIdentifierBarHidden?: boolean;
 }) => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
 
@@ -92,12 +95,14 @@ export const ObjectRecordShowPageBreadcrumb = ({
     },
   });
 
-  const { recordIdentifier, titleFieldContextValue } = useRecordIdentifierTitle(
-    {
-      objectNameSingular,
-      objectRecordId,
-    },
-  );
+  const {
+    recordIdentifier,
+    avatarImageIdentifierFieldMetadataItem,
+    titleFieldContextValue,
+  } = useRecordIdentifierTitle({
+    objectNameSingular,
+    objectRecordId,
+  });
 
   const position = useRecordPositionInView({
     objectNameSingular,
@@ -140,13 +145,23 @@ export const ObjectRecordShowPageBreadcrumb = ({
           </StyledAvatarContainer>
         )
       ) : (
-        <StyledEditableTitlePrefix onClick={navigateToIndexView}>
-          <StyledBreadcrumbPrefixObjectIcon>
-            <ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />
-          </StyledBreadcrumbPrefixObjectIcon>
-          {objectMetadataItem.labelPlural}
-          <span>{' / '}</span>
-        </StyledEditableTitlePrefix>
+        <>
+          <StyledEditableTitlePrefix onClick={navigateToIndexView}>
+            <StyledBreadcrumbPrefixObjectIcon>
+              <ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />
+            </StyledBreadcrumbPrefixObjectIcon>
+            {objectMetadataItem.labelPlural}
+            <span>{' / '}</span>
+          </StyledEditableTitlePrefix>
+          {isRecordIdentifierBarHidden && isDefined(recordIdentifier) && (
+            <RecordBreadcrumbAvatar
+              objectNameSingular={objectNameSingular}
+              objectRecordId={objectRecordId}
+              recordIdentifier={recordIdentifier}
+              avatarFieldMetadataItem={avatarImageIdentifierFieldMetadataItem}
+            />
+          )}
+        </>
       )}
       <StyledTitle isEmphasized={isMobile}>
         <FieldContext.Provider value={titleFieldContextValue}>
