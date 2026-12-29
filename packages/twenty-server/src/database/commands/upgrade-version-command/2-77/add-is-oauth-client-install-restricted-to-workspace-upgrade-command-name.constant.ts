@@ -1,0 +1,2 @@
+export const ADD_IS_OAUTH_CLIENT_INSTALL_RESTRICTED_TO_WORKSPACE_UPGRADE_COMMAND_NAME =
+  '2.77.0_AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand_1798531442537';
