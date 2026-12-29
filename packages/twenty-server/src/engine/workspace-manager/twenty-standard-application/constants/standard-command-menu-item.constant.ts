@@ -1233,8 +1233,9 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     shortLabel: null,
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
-      'numberOfSelectedRecords == 1 and not isSelectAll and not isLayoutCustomizationModeEnabled and someEquals(objectMetadataItem.fields, "type", "AVATAR") and objectMetadataItem.isUIEditable and not objectMetadataItem.isRemote and objectPermissions.canUpdateObjectRecords and not includes(objectPermissions.uneditableFields, objectMetadataItem.imageIdentifierFieldMetadataId) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
-    availabilityObjectMetadataUniversalIdentifier: null,
+      'numberOfSelectedRecords == 1 and not isSelectAll and not isLayoutCustomizationModeEnabled and objectPermissions.canUpdateObjectRecords and not includes(objectPermissions.uneditableFields, objectMetadataItem.imageIdentifierFieldMetadataId) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+    availabilityObjectMetadataUniversalIdentifier:
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.CHANGE_RECORD_AVATAR,
     hotKeys: null,

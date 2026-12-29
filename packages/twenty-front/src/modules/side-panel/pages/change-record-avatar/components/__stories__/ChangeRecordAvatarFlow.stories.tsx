@@ -48,6 +48,7 @@ const MAIN_CONTEXT_STORE_INSTANCE_KEY = {
 const PERSON_AVATAR_FIELD_METADATA_ID = '20202020-6e1b-4c0d-9a51-3f7d2c8b9e10';
 
 const personObjectMetadataItem = getMockObjectMetadataItemOrThrow('person');
+const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow('company');
 
 const personRecord = getRecordFromRecordNode({
   recordNode: mockedPersonRecords[0],
@@ -90,7 +91,7 @@ const changeRecordAvatarCommandMenuItem = {
   engineComponentKey: EngineComponentKey.CHANGE_RECORD_AVATAR,
   availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
   conditionalAvailabilityExpression:
-    'numberOfSelectedRecords == 1 and not isSelectAll and not isLayoutCustomizationModeEnabled and someEquals(objectMetadataItem.fields, "type", "AVATAR") and objectMetadataItem.isUIEditable and not objectMetadataItem.isRemote and objectPermissions.canUpdateObjectRecords and not includes(objectPermissions.uneditableFields, objectMetadataItem.imageIdentifierFieldMetadataId) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+    'numberOfSelectedRecords == 1 and not isSelectAll and not isLayoutCustomizationModeEnabled and objectPermissions.canUpdateObjectRecords and not includes(objectPermissions.uneditableFields, objectMetadataItem.imageIdentifierFieldMetadataId) and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
   isPinned: false,
   label: 'Change avatar',
   icon: 'IconUserCircle',
@@ -133,7 +134,7 @@ const ChangeRecordAvatarSidePanel = () => {
 };
 
 type ChangeRecordAvatarFlowProps = {
-  isRecordImageAnAvatarField: boolean;
+  isCommandScopedToSelectedRecordObject: boolean;
 };
 
 type ChangeRecordAvatarFlowSetupEffectProps = ChangeRecordAvatarFlowProps & {
@@ -141,7 +142,7 @@ type ChangeRecordAvatarFlowSetupEffectProps = ChangeRecordAvatarFlowProps & {
 };
 
 const ChangeRecordAvatarFlowSetupEffect = ({
-  isRecordImageAnAvatarField,
+  isCommandScopedToSelectedRecordObject,
   onSetupDone,
 }: ChangeRecordAvatarFlowSetupEffectProps) => {
   const store = useStore();
@@ -149,22 +150,27 @@ const ChangeRecordAvatarFlowSetupEffect = ({
     useUpdateMetadataStoreDraft();
 
   useEffect(() => {
-    if (isRecordImageAnAvatarField) {
-      addToDraft({
-        key: 'fieldMetadataItems',
-        items: [personAvatarFieldMetadataItem],
-      });
-      addToDraft({
-        key: 'objectMetadataItems',
-        items: [
-          {
-            ...personFlatObjectMetadataItem,
-            imageIdentifierFieldMetadataId: PERSON_AVATAR_FIELD_METADATA_ID,
-          },
-        ],
-      });
-    }
-    replaceDraft('commandMenuItems', [changeRecordAvatarCommandMenuItem]);
+    addToDraft({
+      key: 'fieldMetadataItems',
+      items: [personAvatarFieldMetadataItem],
+    });
+    addToDraft({
+      key: 'objectMetadataItems',
+      items: [
+        {
+          ...personFlatObjectMetadataItem,
+          imageIdentifierFieldMetadataId: PERSON_AVATAR_FIELD_METADATA_ID,
+        },
+      ],
+    });
+    replaceDraft('commandMenuItems', [
+      {
+        ...changeRecordAvatarCommandMenuItem,
+        availabilityObjectMetadataId: isCommandScopedToSelectedRecordObject
+          ? personObjectMetadataItem.id
+          : companyObjectMetadataItem.id,
+      },
+    ]);
     applyChanges();
     store.set(recordStoreFamilyState.atomFamily(personRecord.id), {
       ...personRecord,
@@ -198,7 +204,7 @@ const ChangeRecordAvatarFlowSetupEffect = ({
   }, [
     addToDraft,
     applyChanges,
-    isRecordImageAnAvatarField,
+    isCommandScopedToSelectedRecordObject,
     onSetupDone,
     replaceDraft,
     store,
@@ -208,14 +214,16 @@ const ChangeRecordAvatarFlowSetupEffect = ({
 };
 
 const ChangeRecordAvatarFlow = ({
-  isRecordImageAnAvatarField,
+  isCommandScopedToSelectedRecordObject,
 }: ChangeRecordAvatarFlowProps) => {
   const [isReady, setIsReady] = useState(false);
 
   if (!isReady) {
     return (
       <ChangeRecordAvatarFlowSetupEffect
-        isRecordImageAnAvatarField={isRecordImageAnAvatarField}
+        isCommandScopedToSelectedRecordObject={
+          isCommandScopedToSelectedRecordObject
+        }
         onSetupDone={() => setIsReady(true)}
       />
     );
@@ -271,7 +279,7 @@ const meta = {
     MemoryRouterDecorator,
     ComponentDecorator,
   ],
-  args: { isRecordImageAnAvatarField: true },
+  args: { isCommandScopedToSelectedRecordObject: true },
   parameters: {
     container: { width: 420, height: 600 },
     msw: {
@@ -387,8 +395,8 @@ export const DropsAnImage: Story = {
   },
 };
 
-export const HiddenWithoutAnAvatarRecordImage: Story = {
-  args: { isRecordImageAnAvatarField: false },
+export const HiddenOnAnotherObject: Story = {
+  args: { isCommandScopedToSelectedRecordObject: false },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 

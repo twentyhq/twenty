@@ -11,9 +11,9 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.76.0', 1798452039507)
+@RegisteredWorkspaceCommand('2.77.0', 1798622196188)
 @Command({
-  name: 'upgrade:2-76:add-change-record-avatar-command-menu-item',
+  name: 'upgrade:2-77:add-change-record-avatar-command-menu-item',
   description: 'Add the Change avatar command menu item',
 })
 export class AddChangeRecordAvatarCommandMenuItemCommand extends ProvisionedWorkspaceCommandRunner {
