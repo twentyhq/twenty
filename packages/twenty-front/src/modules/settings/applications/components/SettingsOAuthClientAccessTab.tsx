@@ -1,48 +1,38 @@
-import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
-import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions/StyledSettingsSelectGroup';
-import { SettingsRolePermissionsObjectOperationsSelect } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect';
-import { ALL_OBJECTS_SELECT_WIDTH } from '@/settings/roles/role-permissions/object-overrides/constants/AllObjectsSelectWidth';
-import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
-import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { useLingui } from '@lingui/react/macro';
-import { Section } from 'twenty-ui/components/layout';
-import { IconDatabase } from 'twenty-ui/icon';
-import { Card } from 'twenty-ui/primitives/surfaces';
+import { type RoleManifest } from 'twenty-shared/application';
+
+import { SettingsRolePermissionsObjectsSection } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection';
+import { SettingsRoleDraftSyncEffect } from '@/settings/roles/role/components/SettingsRoleDraftSyncEffect';
 
 type SettingsOAuthClientAccessTabProps = {
+  applicationId: string;
   applicationName: string;
-  operations: SettingsRoleObjectPermissionKey[];
-  onOperationsChange: (operations: SettingsRoleObjectPermissionKey[]) => void;
+  savedRole: RoleManifest;
 };
 
 export const SettingsOAuthClientAccessTab = ({
+  applicationId,
   applicationName,
-  operations,
-  onOperationsChange,
+  savedRole,
 }: SettingsOAuthClientAccessTabProps) => {
   const { t } = useLingui();
 
   return (
-    <Section.Root>
-      <Section.Header
-        title={t`Records`}
-        description={t`What ${applicationName} can do with records. Once limited, it also loses workflows, agents, the data model, app management, members, security, API keys, webhooks and workspace settings. Other permissions, such as sending emails, stay.`}
+    <>
+      <SettingsRoleDraftSyncEffect
+        roleId={applicationId}
+        savedRoleManifest={savedRole}
       />
-      <StyledSettingsSelectGroup controlWidth={ALL_OBJECTS_SELECT_WIDTH}>
-        <Card.Root>
-          <SettingsOptionCardContentSelect
-            Icon={IconDatabase}
-            title={t(SETTINGS_ROLE_FORM_DEFINITION.recordPermissions.label)}
-            description={t`Within each member's own role`}
-          >
-            <SettingsRolePermissionsObjectOperationsSelect
-              dropdownId="settings-oauth-client-all-objects-actions"
-              selectedOperations={operations}
-              onChange={onOperationsChange}
-            />
-          </SettingsOptionCardContentSelect>
-        </Card.Root>
-      </StyledSettingsSelectGroup>
-    </Section.Root>
+      <SettingsRolePermissionsObjectsSection
+        roleId={applicationId}
+        isEditable
+        applicationGrantConstraints={{
+          requestedRole: {},
+          grantedRole: savedRole,
+          applicationName,
+        }}
+        description={t`What ${applicationName} can do with records, within each member's own role. Once limited, it also loses workflows, agents, the data model, app management, members, security, API keys, webhooks and workspace settings. Other permissions, such as sending emails, stay.`}
+      />
+    </>
   );
 };

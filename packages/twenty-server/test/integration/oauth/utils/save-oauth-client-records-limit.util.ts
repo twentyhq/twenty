@@ -5,19 +5,23 @@ import { warnIfErrorButNotExpectedToFail } from 'test/integration/metadata/utils
 import { warnIfNoErrorButExpectedToFail } from 'test/integration/metadata/utils/warn-if-no-error-but-expected-to-fail.util';
 import { type RecordsPermissions } from 'twenty-shared/application';
 
+import { type OAuthClientRecordsLimit } from 'src/engine/core-modules/application/application-grant-role/types/oauth-client-records-limit.type';
+
 export const saveOAuthClientRecordsLimit = async ({
   applicationId,
   recordsPermissions,
+  objects = [],
   expectToFail = false,
   token,
 }: {
   applicationId: string;
   recordsPermissions: RecordsPermissions;
+  objects?: OAuthClientRecordsLimit['objects'];
   expectToFail?: boolean;
   token?: string;
 }): CommonResponseBody<{
   saveOAuthClientRecordsLimit: {
-    oAuthClientRecordsLimit: RecordsPermissions | null;
+    oAuthClientRecordsLimit: OAuthClientRecordsLimit | null;
   };
 }> => {
   const response = await makeMetadataApiRequest(
@@ -34,11 +38,19 @@ export const saveOAuthClientRecordsLimit = async ({
               canUpdateAllRecords
               canSoftDeleteAllRecords
               canDestroyAllRecords
+              objects {
+                objectUniversalIdentifier
+                canReadAllRecords
+                canCreateAllRecords
+                canUpdateAllRecords
+                canSoftDeleteAllRecords
+                canDestroyAllRecords
+              }
             }
           }
         }
       `,
-      variables: { input: { applicationId, ...recordsPermissions } },
+      variables: { input: { applicationId, ...recordsPermissions, objects } },
     },
     token,
   );

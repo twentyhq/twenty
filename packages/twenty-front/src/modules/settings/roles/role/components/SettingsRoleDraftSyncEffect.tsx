@@ -6,17 +6,20 @@ import { useRoutedFlowStateScopeId } from '@/ui/utilities/state/contexts/RoutedF
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 type SettingsRoleDraftSyncEffectProps = {
   roleId: string;
+  savedRoleManifest?: RoleManifest;
 };
 
 // SettingsRolesQueryEffect only fills the saved role, while role permission
 // components render the draft, so the draft must be seeded and kept in sync
 export const SettingsRoleDraftSyncEffect = ({
   roleId,
+  savedRoleManifest,
 }: SettingsRoleDraftSyncEffectProps) => {
   const settingsPersistedRole = useAtomFamilyStateValue(
     settingsPersistedRoleFamilyState,
@@ -26,7 +29,7 @@ export const SettingsRoleDraftSyncEffect = ({
   const store = useStore();
   const routedFlowStateScopeId = useRoutedFlowStateScopeId();
 
-  const savedRole = settingsPersistedRole?.manifest;
+  const savedRole = savedRoleManifest ?? settingsPersistedRole?.manifest;
 
   useEffect(() => {
     if (!isDefined(savedRole)) {

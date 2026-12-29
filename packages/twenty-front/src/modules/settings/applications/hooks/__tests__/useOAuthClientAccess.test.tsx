@@ -17,6 +17,7 @@ import {
   SaveOAuthClientRecordsLimitDocument,
 } from '~/generated-metadata/graphql';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import {
   mockCurrentWorkspace,
   mockedUserData,
@@ -27,9 +28,11 @@ const APPLICATION_ID = 'application-acme';
 const READ_ONLY: OAuthClientRecordsLimitFieldsFragment = {
   __typename: 'OAuthClientRecordsLimit',
   canReadAllRecords: true,
+  canCreateAllRecords: false,
   canUpdateAllRecords: false,
   canSoftDeleteAllRecords: false,
   canDestroyAllRecords: false,
+  objects: [],
 };
 
 const AccessPage = ({
@@ -60,9 +63,9 @@ const AccessPage = ({
   return (
     <>
       <SettingsOAuthClientAccessTab
+        applicationId={APPLICATION_ID}
         applicationName="Acme"
-        operations={access.operations}
-        onOperationsChange={access.setOperations}
+        savedRole={access.savedRole}
       />
       {access.isDirty && (
         <>
@@ -143,6 +146,7 @@ describe('useOAuthClientAccess', () => {
                 canUpdateAllRecords: false,
                 canSoftDeleteAllRecords: false,
                 canDestroyAllRecords: false,
+                objects: [],
               },
             },
           },
@@ -159,6 +163,38 @@ describe('useOAuthClientAccess', () => {
     await user.click(screen.getByText('Save'));
 
     await waitFor(() => expect(result).toHaveBeenCalled());
+  });
+
+  it('limits a single object, and lifts it with the override', async () => {
+    const user = userEvent.setup();
+
+    renderAccessPage({
+      recordsLimit: {
+        ...READ_ONLY,
+        canCreateAllRecords: true,
+        canUpdateAllRecords: true,
+        canSoftDeleteAllRecords: true,
+        canDestroyAllRecords: true,
+        objects: [
+          {
+            __typename: 'OAuthClientObjectRecordsLimit',
+            objectUniversalIdentifier:
+              getMockObjectMetadataItemOrThrow('company').universalIdentifier,
+            canReadAllRecords: true,
+            canCreateAllRecords: false,
+            canUpdateAllRecords: false,
+            canSoftDeleteAllRecords: false,
+            canDestroyAllRecords: false,
+          },
+        ],
+      },
+    });
+
+    await user.click(screen.getByText('Companies'));
+    await user.click(screen.getByRole('button', { name: 'Remove override' }));
+
+    expect(screen.queryByText('Companies')).not.toBeInTheDocument();
+    expect(screen.getByText('Save')).toBeInTheDocument();
   });
 
   it('goes back to the saved limit on cancel', async () => {

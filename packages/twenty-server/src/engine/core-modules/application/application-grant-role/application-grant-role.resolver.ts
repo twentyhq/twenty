@@ -113,13 +113,13 @@ export class ApplicationGrantRoleResolver {
   @UseInterceptors(WorkspaceMigrationGraphqlApiExceptionInterceptor)
   async saveOAuthClientRecordsLimit(
     @Args('input')
-    { applicationId, ...recordsPermissions }: SaveOAuthClientRecordsLimitInput,
+    { applicationId, ...recordsLimit }: SaveOAuthClientRecordsLimitInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<ApplicationEntity> {
     await this.applicationGrantRoleService.saveOAuthClientRecordsLimit({
       workspaceId,
       applicationId,
-      recordsPermissions,
+      recordsLimit,
     });
 
     return this.applicationService.findOneApplicationOrThrow({

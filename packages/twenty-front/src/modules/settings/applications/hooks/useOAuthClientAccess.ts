@@ -1,25 +1,21 @@
 import { useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
 import { buildRecordsPermissions } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
-import { getOAuthClientRecordOperations } from '@/applications/utils/getOAuthClientRecordOperations';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useCanEditApplicationAccess } from '@/settings/applications/hooks/useCanEditApplicationAccess';
+import { getOAuthClientLimitRoleManifest } from '@/settings/applications/utils/getOAuthClientLimitRoleManifest';
 import { isOAuthOnlyApplication } from '@/settings/applications/utils/isOAuthOnlyApplication';
-import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { getRoleManifestToSave } from '@/settings/roles/role/utils/getRoleManifestToSave';
+import { isDraftRoleDirty } from '@/settings/roles/role/utils/isDraftRoleDirty';
+import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
+import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import {
   type FindOneApplicationQuery,
   SaveOAuthClientRecordsLimitDocument,
 } from '~/generated-metadata/graphql';
-import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
-
-type OAuthClientAccessDraft = {
-  applicationId: string;
-  operations: SettingsRoleObjectPermissionKey[];
-};
 
 export const useOAuthClientAccess = ({
   application,
@@ -37,44 +33,53 @@ export const useOAuthClientAccess = ({
   const [saveOAuthClientRecordsLimit, { loading: isSaving }] = useMutation(
     SaveOAuthClientRecordsLimitDocument,
   );
-  const [draft, setDraft] = useState<OAuthClientAccessDraft | null>(null);
 
-  const savedOperations = getOAuthClientRecordOperations(
-    application?.oAuthClientRecordsLimit,
+  const applicationId = application?.id ?? '';
+  const hasAccessTab =
+    canEditApplicationAccess &&
+    isDefined(application) &&
+    isOAuthOnlyApplication(application);
+
+  // The client has no role until it is limited, so the draft is keyed on the client itself
+  const [draftRole, setDraftRole] = useAtomFamilyState(
+    settingsDraftRoleFamilyState,
+    applicationId,
   );
-  const operations =
-    isDefined(draft) && draft.applicationId === application?.id
-      ? draft.operations
-      : savedOperations;
+  const savedRole = getOAuthClientLimitRoleManifest({
+    applicationId,
+    recordsLimit: application?.oAuthClientRecordsLimit,
+  });
 
-  const setOperations = (nextOperations: SettingsRoleObjectPermissionKey[]) => {
-    if (isDefined(application)) {
-      setDraft({ applicationId: application.id, operations: nextOperations });
-    }
-  };
+  // The draft is only seeded from the saved limit once the tab is open
+  const isDirty =
+    hasAccessTab &&
+    draftRole.universalIdentifier === savedRole.universalIdentifier &&
+    isDraftRoleDirty({ draftRole, savedRole });
 
   const saveAccess = async () => {
-    if (!isDefined(application)) {
-      return;
-    }
+    const { objects, ...allObjectsPermissions } =
+      getRoleManifestToSave(draftRole).recordsPermissions;
 
     try {
-      await saveOAuthClientRecordsLimit({
+      const { data } = await saveOAuthClientRecordsLimit({
         variables: {
           input: {
-            applicationId: application.id,
-            // No screen shows the create permission: it follows edit
-            ...buildRecordsPermissions((action) =>
-              operations.includes(
-                action === 'canCreateAllRecords'
-                  ? 'canUpdateAllRecords'
-                  : action,
-              ),
+            applicationId,
+            ...buildRecordsPermissions(
+              (action) => allObjectsPermissions[action] ?? false,
             ),
+            objects,
           },
         },
       });
-      setDraft(null);
+
+      setDraftRole(
+        getOAuthClientLimitRoleManifest({
+          applicationId,
+          recordsLimit:
+            data?.saveOAuthClientRecordsLimit.oAuthClientRecordsLimit,
+        }),
+      );
       enqueueToast({ status: 'success', children: t`Access saved` });
     } catch (error) {
       enqueueToast(getToastOptionsFromError({ error }));
@@ -82,15 +87,11 @@ export const useOAuthClientAccess = ({
   };
 
   return {
-    hasAccessTab:
-      canEditApplicationAccess &&
-      isDefined(application) &&
-      isOAuthOnlyApplication(application),
-    operations,
-    setOperations,
-    isDirty: !isDeeplyEqual(operations, savedOperations),
+    hasAccessTab,
+    savedRole,
+    isDirty,
     isSaving,
     saveAccess,
-    cancelAccess: () => setDraft(null),
+    cancelAccess: () => setDraftRole(savedRole),
   };
 };

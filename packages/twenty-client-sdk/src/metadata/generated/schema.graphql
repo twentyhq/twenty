@@ -4277,12 +4277,31 @@ type NotesConfiguration {
   configurationType: WidgetConfigurationType!
 }
 
+type OAuthClientObjectRecordsLimit {
+  canCreateAllRecords: Boolean
+  canDestroyAllRecords: Boolean
+  canReadAllRecords: Boolean
+  canSoftDeleteAllRecords: Boolean
+  canUpdateAllRecords: Boolean
+  objectUniversalIdentifier: String!
+}
+
+input OAuthClientObjectRecordsLimitInput {
+  canCreateAllRecords: Boolean
+  canDestroyAllRecords: Boolean
+  canReadAllRecords: Boolean
+  canSoftDeleteAllRecords: Boolean
+  canUpdateAllRecords: Boolean
+  objectUniversalIdentifier: String!
+}
+
 type OAuthClientRecordsLimit {
   canCreateAllRecords: Boolean!
   canDestroyAllRecords: Boolean!
   canReadAllRecords: Boolean!
   canSoftDeleteAllRecords: Boolean!
   canUpdateAllRecords: Boolean!
+  objects: [OAuthClientObjectRecordsLimit!]!
 }
 
 type Object {
@@ -5455,6 +5474,7 @@ input SaveOAuthClientRecordsLimitInput {
   canReadAllRecords: Boolean!
   canSoftDeleteAllRecords: Boolean!
   canUpdateAllRecords: Boolean!
+  objects: [OAuthClientObjectRecordsLimitInput!]!
 }
 
 type SdkClientChecksums {

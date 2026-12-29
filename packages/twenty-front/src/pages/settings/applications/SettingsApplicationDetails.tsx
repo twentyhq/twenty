@@ -352,9 +352,9 @@ export const SettingsApplicationDetails = () => {
         if (oAuthClientAccess.hasAccessTab) {
           return (
             <SettingsOAuthClientAccessTab
+              applicationId={application.id}
               applicationName={displayName}
-              operations={oAuthClientAccess.operations}
-              onOperationsChange={oAuthClientAccess.setOperations}
+              savedRole={oAuthClientAccess.savedRole}
             />
           );
         }

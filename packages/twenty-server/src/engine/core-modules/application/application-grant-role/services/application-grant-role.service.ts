@@ -5,7 +5,6 @@ import { msg } from '@lingui/core/macro';
 import {
   type ApprovedPermissions,
   type DeclaredRoleGrants,
-  type RecordsPermissions,
   type RolePermissionGrants,
   restrictGrants,
 } from 'twenty-shared/application';
@@ -19,6 +18,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
 import { IS_PERMISSION_FLAG_KEPT_BY_LIMITED_OAUTH_CLIENT } from 'src/engine/core-modules/application/application-grant-role/constants/is-permission-flag-kept-by-limited-oauth-client.constant';
 import { buildApplicationGrantRoleFromToFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
+import { type OAuthClientRecordsLimit } from 'src/engine/core-modules/application/application-grant-role/types/oauth-client-records-limit.type';
 import { type ApplicationGrantRole } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
 import { ApplicationPermissionsApprovalHookService } from 'src/engine/core-modules/application/application-grant-role/services/application-permissions-approval-hook.service';
@@ -323,7 +323,7 @@ export class ApplicationGrantRoleService {
   }: {
     workspaceId: string;
     applicationId: string;
-  }): Promise<RecordsPermissions | null> {
+  }): Promise<OAuthClientRecordsLimit | null> {
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
     if (
@@ -334,6 +334,10 @@ export class ApplicationGrantRoleService {
     }
 
     const { grantFlatRole } = grantRole;
+    const { flatObjectPermissionMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectPermissionMaps',
+      ]);
 
     return {
       canReadAllRecords: grantFlatRole.canReadAllObjectRecords,
@@ -341,6 +345,22 @@ export class ApplicationGrantRoleService {
       canUpdateAllRecords: grantFlatRole.canUpdateAllObjectRecords,
       canSoftDeleteAllRecords: grantFlatRole.canSoftDeleteAllObjectRecords,
       canDestroyAllRecords: grantFlatRole.canDestroyAllObjectRecords,
+      objects: grantFlatRole.objectPermissionUniversalIdentifiers
+        .map(
+          (universalIdentifier) =>
+            flatObjectPermissionMaps.byUniversalIdentifier[universalIdentifier],
+        )
+        .filter(isDefined)
+        .map((flatObjectPermission) => ({
+          objectUniversalIdentifier:
+            flatObjectPermission.objectMetadataUniversalIdentifier,
+          canReadAllRecords: flatObjectPermission.canReadObjectRecords,
+          canCreateAllRecords: flatObjectPermission.canCreateObjectRecords,
+          canUpdateAllRecords: flatObjectPermission.canUpdateObjectRecords,
+          canSoftDeleteAllRecords:
+            flatObjectPermission.canSoftDeleteObjectRecords,
+          canDestroyAllRecords: flatObjectPermission.canDestroyObjectRecords,
+        })),
     };
   }
 
@@ -349,11 +369,11 @@ export class ApplicationGrantRoleService {
   async saveOAuthClientRecordsLimit({
     workspaceId,
     applicationId,
-    recordsPermissions,
+    recordsLimit,
   }: {
     workspaceId: string;
     applicationId: string;
-    recordsPermissions: RecordsPermissions;
+    recordsLimit: OAuthClientRecordsLimit;
   }): Promise<void> {
     if (
       !(await this.featureFlagService.isFeatureEnabled(
@@ -378,7 +398,7 @@ export class ApplicationGrantRoleService {
         this.saveOAuthClientRecordsLimitInner({
           workspaceId,
           applicationId,
-          recordsPermissions,
+          recordsLimit,
         }),
       buildApplicationLifecycleLockKey({ workspaceId, universalIdentifier }),
       APPLICATION_LIFECYCLE_LOCK_OPTIONS,
@@ -388,11 +408,11 @@ export class ApplicationGrantRoleService {
   private async saveOAuthClientRecordsLimitInner({
     workspaceId,
     applicationId,
-    recordsPermissions,
+    recordsLimit,
   }: {
     workspaceId: string;
     applicationId: string;
-    recordsPermissions: RecordsPermissions;
+    recordsLimit: OAuthClientRecordsLimit;
   }): Promise<void> {
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
@@ -406,7 +426,12 @@ export class ApplicationGrantRoleService {
       );
     }
 
-    if (Object.values(recordsPermissions).every(Boolean)) {
+    const { objects, ...allObjectsPermissions } = recordsLimit;
+    const isLimited = [allObjectsPermissions, ...objects].some((permissions) =>
+      Object.values(permissions).includes(false),
+    );
+
+    if (!isLimited) {
       return this.deleteGrantRole({ workspaceId, applicationId });
     }
 
@@ -415,7 +440,21 @@ export class ApplicationGrantRoleService {
       grantRole,
       requestedFlatRole: undefined,
       grantPermissions: {
-        recordsPermissions,
+        recordsPermissions: {
+          ...allObjectsPermissions,
+          objects: objects.map((object) => ({
+            objectUniversalIdentifier: object.objectUniversalIdentifier,
+            canReadAllRecords: object.canReadAllRecords ?? undefined,
+            canCreateAllRecords:
+              object.canCreateAllRecords ??
+              object.canUpdateAllRecords ??
+              undefined,
+            canUpdateAllRecords: object.canUpdateAllRecords ?? undefined,
+            canSoftDeleteAllRecords:
+              object.canSoftDeleteAllRecords ?? undefined,
+            canDestroyAllRecords: object.canDestroyAllRecords ?? undefined,
+          })),
+        },
         permissionFlagUniversalIdentifiers: Object.values(PermissionFlagType)
           .filter(
             (permissionFlag) =>

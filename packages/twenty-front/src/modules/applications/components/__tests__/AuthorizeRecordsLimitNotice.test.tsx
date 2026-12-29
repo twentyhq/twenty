@@ -6,7 +6,23 @@ import { render, screen } from '@testing-library/react';
 import { AuthorizeRecordsLimitNotice } from '@/applications/components/AuthorizeRecordsLimitNotice';
 import { FindOAuthClientRecordsLimitsDocument } from '~/generated-metadata/graphql';
 
-const renderNotice = (canUpdateAllRecords: boolean) =>
+const COMPANY_LIMIT = {
+  __typename: 'OAuthClientObjectRecordsLimit' as const,
+  objectUniversalIdentifier: 'company-universal-identifier',
+  canReadAllRecords: true,
+  canCreateAllRecords: null,
+  canUpdateAllRecords: false,
+  canSoftDeleteAllRecords: null,
+  canDestroyAllRecords: null,
+};
+
+const renderNotice = ({
+  canUpdateAllRecords,
+  objects = [],
+}: {
+  canUpdateAllRecords: boolean;
+  objects?: (typeof COMPANY_LIMIT)[];
+}) =>
   render(
     <I18nProvider i18n={i18n}>
       <MockedProvider
@@ -32,9 +48,11 @@ const renderNotice = (canUpdateAllRecords: boolean) =>
                       oAuthClientRecordsLimit: {
                         __typename: 'OAuthClientRecordsLimit',
                         canReadAllRecords: true,
+                        canCreateAllRecords: canUpdateAllRecords,
                         canUpdateAllRecords,
                         canSoftDeleteAllRecords: false,
                         canDestroyAllRecords: false,
+                        objects,
                       },
                     },
                   ],
@@ -52,15 +70,19 @@ const renderNotice = (canUpdateAllRecords: boolean) =>
 describe('AuthorizeRecordsLimitNotice', () => {
   it.each([
     [
-      false,
-      'Limited by an admin. Allowed on records: see. Some settings are blocked too.',
+      { canUpdateAllRecords: false },
+      'Limited by an admin. Records: see. Some settings blocked.',
     ],
     [
-      true,
-      'Limited by an admin. Allowed on records: see, edit. Some settings are blocked too.',
+      { canUpdateAllRecords: true },
+      'Limited by an admin. Records: see, edit. Some settings blocked.',
     ],
-  ])('tells the member what is left', async (canUpdateAllRecords, notice) => {
-    renderNotice(canUpdateAllRecords);
+    [
+      { canUpdateAllRecords: true, objects: [COMPANY_LIMIT] },
+      'Limited by an admin, depending on the object. Some settings blocked.',
+    ],
+  ])('tells the member what is left with %o', async (limit, notice) => {
+    renderNotice(limit);
 
     expect(await screen.findByText(notice)).toBeInTheDocument();
   });

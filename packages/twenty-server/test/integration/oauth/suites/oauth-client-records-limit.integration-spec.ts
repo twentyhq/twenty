@@ -35,6 +35,7 @@ import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graph
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { buildRecordsPermissions } from 'twenty-shared/application';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
 
 import { type RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
@@ -244,6 +245,60 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
     await setLimit(FULL_ACCESS);
 
     expect(await updateCompany()).toMatchObject({ success: true });
+  });
+
+  it('limits a single object, and nothing else once it is lifted', async () => {
+    const createOpportunity = async () =>
+      createOneOperation({
+        objectMetadataSingularName: 'opportunity',
+        input: { name: companyNamePrefix },
+        token: adminClientToken,
+      });
+    const { data } = await saveOAuthClientRecordsLimit({
+      applicationId,
+      recordsPermissions: FULL_ACCESS,
+      objects: [
+        {
+          objectUniversalIdentifier:
+            STANDARD_OBJECTS.company.universalIdentifier,
+          canReadAllRecords: true,
+          canUpdateAllRecords: false,
+        },
+      ],
+    });
+
+    try {
+      expect(
+        data.saveOAuthClientRecordsLimit.oAuthClientRecordsLimit,
+      ).toMatchObject({
+        ...FULL_ACCESS,
+        objects: [
+          {
+            objectUniversalIdentifier:
+              STANDARD_OBJECTS.company.universalIdentifier,
+            // No screen shows creation, so it follows edit
+            canCreateAllRecords: false,
+            canUpdateAllRecords: false,
+          },
+        ],
+      });
+      expect(await canReadCompany(adminClientToken)).toBe(true);
+      expect(
+        (await createCompany(adminClientToken)).errors[0].extensions.code,
+      ).toBe('FORBIDDEN');
+      expect((await createOpportunity()).errors).toBeUndefined();
+
+      await setLimit(FULL_ACCESS);
+
+      expect(await findLimitingRole()).toBeUndefined();
+      expect((await createCompany(adminClientToken)).errors).toBeUndefined();
+    } finally {
+      await global.testDataSource.query(
+        `DELETE FROM "${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."opportunity"
+         WHERE name = $1`,
+        [companyNamePrefix],
+      );
+    }
   });
 
   it('does not write system objects either', async () => {

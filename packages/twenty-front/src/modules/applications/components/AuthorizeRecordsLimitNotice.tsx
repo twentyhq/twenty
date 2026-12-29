@@ -1,13 +1,13 @@
 import { useQuery } from '@apollo/client/react';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { IconInfoCircle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { getOAuthClientRecordOperations } from '@/applications/utils/getOAuthClientRecordOperations';
 import { getObjectOperationsSummary } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsSummary';
+import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { FindOAuthClientRecordsLimitsDocument } from '~/generated-metadata/graphql';
 
 const StyledContainer = styled.div`
@@ -33,8 +33,11 @@ export const AuthorizeRecordsLimitNotice = ({
     return null;
   }
 
+  const { objects, ...allObjectsLimit } = recordsLimit;
   const { label } = getObjectOperationsSummary({
-    operations: getOAuthClientRecordOperations(recordsLimit),
+    operations: getObjectOperations({
+      role: { recordsPermissions: allObjectsLimit },
+    }),
     isAdvanced: false,
   });
   const allowedActions = label.toLocaleLowerCase();
@@ -42,7 +45,9 @@ export const AuthorizeRecordsLimitNotice = ({
   return (
     <StyledContainer>
       <InlineBanner status="info" icon={<IconInfoCircle aria-hidden="true" />}>
-        {t`Limited by an admin. Allowed on records: ${allowedActions}. Some settings are blocked too.`}
+        {isNonEmptyArray(objects)
+          ? t`Limited by an admin, depending on the object. Some settings blocked.`
+          : t`Limited by an admin. Records: ${allowedActions}. Some settings blocked.`}
       </InlineBanner>
     </StyledContainer>
   );
