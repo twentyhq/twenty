@@ -102,6 +102,8 @@ export class BillingSubscriptionItemResolver {
 
     return buildApplicationLogoUrl({
       application,
+      // Billed apps ship code, so none is an OAuth client
+      applicationRegistration: null,
       workspaceId: workspace.id,
       serverUrl: this.twentyConfigService.get('SERVER_URL'),
       frontBaseUrl: this.domainServerConfigService.getBaseUrl().toString(),

@@ -2,6 +2,7 @@ import crypto from 'crypto';
 
 import gql from 'graphql-tag';
 import request from 'supertest';
+import { findCurrentWorkspaceInstalledApplication } from 'test/integration/graphql/utils/find-current-workspace-installed-application.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -398,15 +399,25 @@ describe('OAuth client ID metadata documents (integration)', () => {
       });
 
       expect(refreshResponse.status).toBe(200);
+
+      const [legacyApplication] = await dataSource.query(
+        `SELECT id FROM core."application" WHERE "applicationRegistrationId" = $1`,
+        [legacyRegistration.id],
+      );
+
       expect(
-        (await findApplications()).some(
-          ({
-            applicationRegistration,
-          }: {
-            applicationRegistration: { id: string } | null;
-          }) => applicationRegistration?.id === legacyRegistration.id,
+        await findCurrentWorkspaceInstalledApplication({
+          applicationId: legacyApplication.id,
+          gqlFields: 'name logoUrl',
+          token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        }),
+      ).toEqual({
+        id: legacyApplication.id,
+        name: 'ChatGPT',
+        logoUrl: expect.stringMatching(
+          /\/images\/oauth-clients\/chatgpt\.webp$/,
         ),
-      ).toBe(true);
+      });
 
       const [{ count }] = await dataSource.query(
         `SELECT COUNT(*)::int AS count FROM core."applicationRegistration" WHERE "universalIdentifier" = $1`,
@@ -416,7 +427,7 @@ describe('OAuth client ID metadata documents (integration)', () => {
       expect(count).toBe(0);
     });
 
-    it('should show an unverified document client as itself', async () => {
+    it('should show an unverified document client as itself, with the logo of the host it redirects to', async () => {
       await authorizeAndExchange(WEB_CLIENT_DOCUMENT);
 
       const [registration] = await dataSource.query(
@@ -435,7 +446,9 @@ describe('OAuth client ID metadata documents (integration)', () => {
       ).toEqual({
         name: 'ChatGPT',
         description: 'OAuth application registered as "ChatGPT"',
-        logoUrl: null,
+        logoUrl: expect.stringMatching(
+          /\/images\/oauth-clients\/chatgpt\.webp$/,
+        ),
         universalIdentifier: registration.universalIdentifier,
         applicationRegistration: { id: registration.id },
       });

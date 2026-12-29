@@ -299,6 +299,7 @@ export class ApplicationToolsService {
       logoUrl:
         buildApplicationLogoUrl({
           application,
+          applicationRegistration: registration ?? null,
           workspaceId,
           serverUrl: this.twentyConfigService.get('SERVER_URL'),
           frontBaseUrl: this.domainServerConfigService.getBaseUrl().toString(),

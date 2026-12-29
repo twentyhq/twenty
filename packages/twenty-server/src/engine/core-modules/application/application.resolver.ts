@@ -1,6 +1,7 @@
 import { UseFilters, UseGuards } from '@nestjs/common';
 import { Context, Parent, Query, ResolveField } from '@nestjs/graphql';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -154,17 +155,31 @@ export class ApplicationResolver {
 
   @ResolveField(() => String, { nullable: true })
   @UseGuards(NoPermissionGuard)
-  logoUrl(
+  async logoUrl(
     @Parent()
-    application: Pick<ApplicationDTO, 'id' | 'logo' | 'universalIdentifier'>,
+    application: Pick<
+      ApplicationDTO,
+      'id' | 'logo' | 'universalIdentifier' | 'applicationRegistrationId'
+    >,
     @AuthWorkspace() workspace: WorkspaceEntity,
-  ): string | null {
+    @Context() context: { loaders: IDataloaders },
+  ): Promise<string | null> {
+    const { applicationRegistrationId } = application;
+    const applicationRegistration =
+      isNonEmptyString(application.logo) ||
+      !isDefined(applicationRegistrationId)
+        ? null
+        : await context.loaders.oAuthClientLogoRegistrationLoader.load({
+            applicationRegistrationId,
+          });
+
     return buildApplicationLogoUrl({
       application: {
         id: application.id,
         logo: application.logo ?? null,
         universalIdentifier: application.universalIdentifier,
       },
+      applicationRegistration,
       workspaceId: workspace.id,
       serverUrl: this.twentyConfigService.get('SERVER_URL'),
       frontBaseUrl: this.domainServerConfigService.getBaseUrl().toString(),

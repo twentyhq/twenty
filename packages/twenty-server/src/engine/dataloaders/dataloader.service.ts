@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type IndexMetadataInterface } from 'src/engine/metadata-modules/index-metadata/interfaces/index-metadata.interface';
 
 import { ApplicationRegistrationVariableService } from 'src/engine/core-modules/application/application-registration-variable/application-registration-variable.service';
+import { type OAuthClientLogoRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/types/oauth-client-logo-registration.type';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
 import { type ApplicationRegistrationConfigurationIssue } from 'src/engine/core-modules/application/application-registration/enums/application-registration-configuration-issue.enum';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
@@ -182,6 +183,10 @@ export type ApplicationRegistrationInstallCountLoaderPayload = {
 };
 
 export type ApplicationRegistrationBillingLoaderPayload = {
+  applicationRegistrationId: string;
+};
+
+export type OAuthClientLogoRegistrationLoaderPayload = {
   applicationRegistrationId: string;
 };
 
@@ -373,6 +378,8 @@ export class DataloaderService {
       this.createApplicationRegistrationBillingLoader();
     const applicationRegistrationInstalledBillingOperationNamesLoader =
       this.createApplicationRegistrationInstalledBillingOperationNamesLoader();
+    const oAuthClientLogoRegistrationLoader =
+      this.createOAuthClientLogoRegistrationLoader();
     const applicationAuthorIdentifiersLoader =
       this.createApplicationAuthorIdentifiersLoader();
     const applicationTranslationCatalogLoader =
@@ -412,6 +419,7 @@ export class DataloaderService {
       applicationRegistrationInstallCountLoader,
       applicationRegistrationBillingLoader,
       applicationRegistrationInstalledBillingOperationNamesLoader,
+      oAuthClientLogoRegistrationLoader,
       applicationAuthorIdentifiersLoader,
       applicationTranslationCatalogLoader,
       workspaceMembersByRoleIdLoader,
@@ -1106,6 +1114,23 @@ export class DataloaderService {
       return params.map(
         (param) =>
           billingByRegistrationId.get(param.applicationRegistrationId) ?? null,
+      );
+    });
+  }
+
+  private createOAuthClientLogoRegistrationLoader() {
+    return new DataLoader<
+      OAuthClientLogoRegistrationLoaderPayload,
+      OAuthClientLogoRegistration | null
+    >(async (params: OAuthClientLogoRegistrationLoaderPayload[]) => {
+      const registrationById =
+        await this.applicationRegistrationService.findOAuthClientLogoRegistrationsByIds(
+          params.map((param) => param.applicationRegistrationId),
+        );
+
+      return params.map(
+        (param) =>
+          registrationById.get(param.applicationRegistrationId) ?? null,
       );
     });
   }

@@ -1,4 +1,4 @@
-import { getKnownOAuthClientLogoUrl } from '@/applications/utils/getKnownOAuthClientLogoUrl';
+import { getKnownOAuthClientLogoUrl } from '@/application/utils/getKnownOAuthClientLogoUrl';
 
 describe('getKnownOAuthClientLogoUrl', () => {
   it('matches the exact redirect host, not its subdomains', () => {

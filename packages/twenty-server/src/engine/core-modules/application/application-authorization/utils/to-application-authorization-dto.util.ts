@@ -35,6 +35,7 @@ export const toApplicationAuthorizationDTO = ({
     applicationName: authorization.application.name,
     applicationLogoUrl: buildApplicationLogoUrl({
       application: authorization.application,
+      applicationRegistration,
       workspaceId: authorization.workspaceId,
       serverUrl,
       frontBaseUrl,
