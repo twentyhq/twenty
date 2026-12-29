@@ -31,6 +31,7 @@ export const getFlatApplicationMock = (
   allowedOutboundHosts: null,
   logicFunctionLayerId: null,
   requestedRoleId: null,
+  requestedRoleUniversalIdentifier: null,
   defaultRole: null,
   settingsCustomTabFrontComponentId: null,
   uninstallLogicFunctionId: null,

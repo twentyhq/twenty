@@ -717,6 +717,11 @@ msgstr "{applicationName} kann nicht mehr auf das Konto von {memberName} zugreif
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} kann nicht mehr auf Ihr Konto zugreifen"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "{applicationName} stellt im Namen von Mitgliedern eine Verbindung zu diesem Arbeitsbereich her"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -1544,6 +1549,11 @@ msgstr "{ruleOperationsLabel}, wenn {ruleLabel}"
 #: src/modules/object-core/agents/components/CoreAgentRunConversation.tsx
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, one {# Durchlauf} other {# Durchläufe}}"
+
+#. js-lingui-id: vKM1XC
+#: src/modules/ai-chat/follow-ups/hooks/useGetAiChatFollowUpSchedule.ts
+msgid "{schedule} · Until {expirationDay}"
+msgstr "{schedule} · Bis {expirationDay}"
 
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -4900,10 +4910,10 @@ msgstr "apps"
 msgid "Apps"
 msgstr "Apps"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "In diesem Arbeitsbereich installierte Apps"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "In diesem Workspace installierte oder von seinen Mitgliedern verbundene Apps"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5514,7 +5524,6 @@ msgid "Author"
 msgstr "Autor"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Autorisierung fehlgeschlagen. Bitte versuchen Sie es erneut."
@@ -15496,6 +15505,17 @@ msgstr "Folgen Sie uns auf X"
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
 msgstr "Verfolgen Sie, was in Ihrem Arbeitsbereich passiert: Datensatzänderungen, App-Protokolle, Webhook-Aufrufe, Sicherheitsereignisse und Nutzung."
 
+#. js-lingui-id: S00CBM
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups"
+msgstr "Nachverfolgungen"
+
+#. js-lingui-id: 78Wckr
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpsButton.tsx
+msgid "Follow-ups, {followUpCount} active"
+msgstr "Nachverfolgungen, {followUpCount} aktiv"
+
 #. js-lingui-id: cG+zzj
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
@@ -19123,6 +19143,11 @@ msgstr "Benutzern erlauben, für jede Telefonnummer eine Kategorie auszuwählen,
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "Lassen Sie uns dies entsprechend Ihrer Arbeitsweise einrichten."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "Ermöglicht Mitgliedern, sie mit ihrem Konto zu verbinden. Durch Deaktivieren werden bestehende Verbindungen getrennt."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -26917,6 +26942,11 @@ msgstr "Feld entfernen"
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Remove filter"
 msgstr "Filter entfernen"
+
+#. js-lingui-id: pSfqzq
+#: src/modules/ai-chat/follow-ups/components/AiChatFollowUpList.tsx
+msgid "Remove follow-up"
+msgstr "Nachverfolgung entfernen"
 
 #. js-lingui-id: bKjweg
 #: src/modules/settings/accounts/components/SettingsAccountsBlocklistTableRow.tsx

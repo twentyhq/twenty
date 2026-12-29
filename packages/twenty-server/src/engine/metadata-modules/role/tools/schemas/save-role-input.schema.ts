@@ -214,7 +214,7 @@ export const saveRoleInputSchema = z.strictObject({
           .nullable()
           .optional()
           .describe(
-            "Whether the role can use the app's functions, AI tools and agents. null goes back to canAccessAllApplications.",
+            "Whether the role can use the app's functions, AI tools and agents, or connect it if it is an OAuth client such as Claude. null goes back to canAccessAllApplications.",
           ),
         canAccessAllPermissionFlags: grantSchema(
           "Whether the role has all of the app's own permissions. Defaults to true when the app is allowed; false leaves only the ones granted in permissionFlags.",

@@ -58,7 +58,7 @@ Roles with isEditable=false, like Admin, cannot be changed.",
                 "type": "boolean",
               },
               "canAccessApplication": {
-                "description": "Whether the role can use the app's functions, AI tools and agents. null goes back to canAccessAllApplications.",
+                "description": "Whether the role can use the app's functions, AI tools and agents, or connect it if it is an OAuth client such as Claude. null goes back to canAccessAllApplications.",
                 "type": [
                   "boolean",
                   "null",
