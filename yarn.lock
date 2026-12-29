@@ -25655,15 +25655,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dompurify@npm:^3.5.0":
-  version: 3.5.0
-  resolution: "dompurify@npm:3.5.0"
+"dompurify@npm:^3.5.2":
+  version: 3.5.2
+  resolution: "dompurify@npm:3.5.2"
   dependencies:
     "@types/trusted-types": "npm:^2.0.7"
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 10c0/e01e1ee94c70f30da9ba923f34d07aa1e4135e57d0f6c5da5b7e0de6a5ff9bed15bb3af0996cf112786768b7e9aea3408fb5b5c776c42739ad4871c5216b8df5
+  checksum: 10c0/58f591f15cda318f66917d35844ec119b99e00d03b0f3d1de28caf9f36baa36462fdc70199e1bdad321b7a6cce91db6197f7ea50d58292f9cf76de0ecc0c816c
   languageName: node
   linkType: hard
 
@@ -43344,7 +43344,7 @@ __metadata:
     date-fns: "npm:^4.4.0"
     date-fns-tz: "npm:^3.2.0"
     deep-equal: "npm:^2.2.2"
-    dompurify: "npm:^3.5.0"
+    dompurify: "npm:^3.5.2"
     dotenv-cli: "npm:^7.4.4"
     esbuild: "npm:^0.28.1"
     file-saver: "npm:^2.0.5"
@@ -43623,7 +43623,7 @@ __metadata:
     dataloader: "npm:2.2.2"
     date-fns: "npm:4.4.0"
     digest-fetch: "npm:^3.1.1"
-    dompurify: "npm:^3.5.0"
+    dompurify: "npm:^3.5.2"
     dotenv: "npm:16.4.5"
     email-reply-parser: "npm:^2.3.5"
     entities: "npm:^4.5.0"
