@@ -5,13 +5,22 @@ import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { type FlatUserWorkspace } from 'src/engine/core-modules/user-workspace/types/flat-user-workspace.type';
+import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 
-export const assertUserWorkspaceIsNotSuspendedOrThrow = (
-  userWorkspace: { suspendedAt?: Date | string | null },
-  exceptionCode:
+type AssertUserWorkspaceIsNotSuspendedOrThrowArgs = {
+  userWorkspace:
+    | Pick<UserWorkspaceEntity, 'suspendedAt'>
+    | Pick<FlatUserWorkspace, 'suspendedAt'>;
+  exceptionCode?:
     | typeof AuthExceptionCode.FORBIDDEN_EXCEPTION
-    | typeof AuthExceptionCode.UNAUTHENTICATED = AuthExceptionCode.FORBIDDEN_EXCEPTION,
-): void => {
+    | typeof AuthExceptionCode.UNAUTHENTICATED;
+};
+
+export const assertUserWorkspaceIsNotSuspendedOrThrow = ({
+  userWorkspace,
+  exceptionCode = AuthExceptionCode.FORBIDDEN_EXCEPTION,
+}: AssertUserWorkspaceIsNotSuspendedOrThrowArgs): void => {
   if (!isDefined(userWorkspace.suspendedAt)) {
     return;
   }

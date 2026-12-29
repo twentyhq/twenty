@@ -78,7 +78,7 @@ export class AccessTokenService {
     );
     assertIsDefinedOrThrow(workspace, WorkspaceNotFoundDefaultError);
     assertIsDefinedOrThrow(userWorkspace, UserWorkspaceNotFoundDefaultError);
-    assertUserWorkspaceIsNotSuspendedOrThrow(userWorkspace);
+    assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
 
     let workspaceMemberId: string | undefined;
 

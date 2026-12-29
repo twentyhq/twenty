@@ -246,10 +246,10 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
     }
 
     // The front signs out on UNAUTHENTICATED only
-    assertUserWorkspaceIsNotSuspendedOrThrow(
+    assertUserWorkspaceIsNotSuspendedOrThrow({
       userWorkspace,
-      AuthExceptionCode.UNAUTHENTICATED,
-    );
+      exceptionCode: AuthExceptionCode.UNAUTHENTICATED,
+    });
 
     return { user, userWorkspace };
   }
