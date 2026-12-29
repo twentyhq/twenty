@@ -53,17 +53,19 @@ describe('Role of an OAuth client', () => {
   let memberClientToken: string;
   let companyId: string;
 
-  const findGrantRole = () =>
+  const findGrantRole = (ofApplicationId = applicationId) =>
     findApplicationGrantRole({
-      applicationId,
+      applicationId: ofApplicationId,
       workspaceId: SEED_APPLE_WORKSPACE_ID,
     });
 
-  const findApplicationId = async () => {
+  const findApplicationId = async (
+    universalIdentifier = applicationUniversalIdentifier,
+  ) => {
     const [application] = await global.testDataSource.query(
       `SELECT id FROM core."application"
        WHERE "universalIdentifier" = $1 AND "workspaceId" = $2 AND "deletedAt" IS NULL`,
-      [applicationUniversalIdentifier, SEED_APPLE_WORKSPACE_ID],
+      [universalIdentifier, SEED_APPLE_WORKSPACE_ID],
     );
 
     return application?.id;
@@ -418,7 +420,16 @@ describe('Role of an OAuth client', () => {
     expect((await create({ token: sandboxToken })).errors).toBeDefined();
   });
 
-  it('is given back by the upgrade to a client without one, once', async () => {
+  it('is given by the upgrade to every client without one, once', async () => {
+    const otherClient = await registerOAuthClient(CLIENT_NAME);
+
+    await connectOAuthClient({
+      clientId: otherClient.clientId,
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+    const otherApplicationId = await findApplicationId(
+      otherClient.applicationUniversalIdentifier,
+    );
     const command =
       getAppProviderByClassName<BackfillOAuthClientGrantRolesCommand>(
         'BackfillOAuthClientGrantRolesCommand',
@@ -432,15 +443,17 @@ describe('Role of an OAuth client', () => {
         dataSource: global.testDataSource,
       });
 
-    await getAppProviderByClassName<{
-      deleteGrantRole: (args: {
-        workspaceId: string;
-        applicationId: string;
-      }) => Promise<void>;
-    }>('ApplicationGrantRoleService').deleteGrantRole({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      applicationId,
-    });
+    for (const applicationIdToReset of [applicationId, otherApplicationId]) {
+      await getAppProviderByClassName<{
+        deleteGrantRole: (args: {
+          workspaceId: string;
+          applicationId: string;
+        }) => Promise<void>;
+      }>('ApplicationGrantRoleService').deleteGrantRole({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        applicationId: applicationIdToReset,
+      });
+    }
 
     // Until then, the client keeps the rights of its member
     expect((await create({ token: adminClientToken })).errors).toBeUndefined();
@@ -450,10 +463,22 @@ describe('Role of an OAuth client', () => {
 
     await runUpgrade();
     const grantRole = await findGrantRole();
+    const otherGrantRole = await findGrantRole(otherApplicationId);
 
-    expect(await findRoleManifest(grantRole!.role.id)).toMatchObject({
-      canUpdateAllSettings: true,
-      recordsPermissions: { ...FULL_ACCESS, objects: [] },
+    for (const { role } of [grantRole!, otherGrantRole!]) {
+      expect(await findRoleManifest(role.id)).toMatchObject({
+        canUpdateAllSettings: true,
+        recordsPermissions: { ...FULL_ACCESS, objects: [] },
+      });
+    }
+    expect([grantRole!.role.label, otherGrantRole!.role.label].sort()).toEqual([
+      `${CLIENT_NAME} role`,
+      `${CLIENT_NAME} role 2`,
+    ]);
+
+    await cleanupApplicationAndAppRegistration({
+      applicationUniversalIdentifier:
+        otherClient.applicationUniversalIdentifier,
     });
 
     await saveRecordsPermissions({ recordsPermissions: READ_ONLY });

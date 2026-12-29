@@ -1,3 +1,4 @@
+import merge from 'lodash.merge';
 import { Command } from 'nest-commander';
 import {
   buildRecordsPermissions,
@@ -16,6 +17,7 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const FULL_ACCESS: RolePermissionGrants = {
@@ -82,57 +84,80 @@ export class BackfillOAuthClientGrantRolesCommand extends ProvisionedWorkspaceCo
         { workspaceId },
       );
 
+    const { featureFlagsMap, billingEntitlements, ...flatEntityMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        ...APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS,
+        'flatAgentChatChannelRoleMaps',
+        'featureFlagsMap',
+        'billingEntitlements',
+      ]);
+    const { flatRoleMaps, flatAgentChatChannelRoleMaps } = flatEntityMaps;
+    const now = new Date().toISOString();
+    const createdRolesByUniversalIdentifier: typeof flatRoleMaps.byUniversalIdentifier =
+      {};
+    const fromToAllFlatEntityMaps: FromToAllUniversalFlatEntityMaps = {};
+
+    // One migration for all of them: clients that register themselves can be many, and each migration recomputes the caches
     for (const flatApplication of oAuthClientsWithoutRole) {
-      // Reloaded for each client so role labels stay unique across the batch
-      const { featureFlagsMap, billingEntitlements, ...flatEntityMaps } =
-        await this.workspaceCacheService.getOrRecompute(workspaceId, [
-          ...APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS,
-          'featureFlagsMap',
-          'billingEntitlements',
-        ]);
       const requestedFlatRole = isDefined(flatApplication.requestedRoleId)
         ? findFlatEntityByIdInFlatEntityMaps({
             flatEntityId: flatApplication.requestedRoleId,
-            flatEntityMaps: flatEntityMaps.flatRoleMaps,
+            flatEntityMaps: flatRoleMaps,
           })
         : undefined;
-
-      const result =
-        await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigrationFromTo(
-          {
-            workspaceId,
-            buildOptions: {
-              isSystemBuild: true,
-              inferDeletionFromMissingEntities: true,
-              applicationUniversalIdentifier:
-                workspaceCustomFlatApplication.universalIdentifier,
+      const grantRoleFromTo = buildApplicationGrantRoleFromToFlatEntityMaps({
+        targetFlatApplication: flatApplication,
+        requestedFlatRole,
+        existingGrantRole: undefined,
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+        flatEntityMaps: {
+          ...flatEntityMaps,
+          flatRoleMaps: {
+            ...flatRoleMaps,
+            byUniversalIdentifier: {
+              ...flatRoleMaps.byUniversalIdentifier,
+              ...createdRolesByUniversalIdentifier,
             },
-            fromToAllFlatEntityMaps:
-              buildApplicationGrantRoleFromToFlatEntityMaps({
-                targetFlatApplication: flatApplication,
-                requestedFlatRole,
-                existingGrantRole: undefined,
-                workspaceCustomApplicationUniversalIdentifier:
-                  workspaceCustomFlatApplication.universalIdentifier,
-                flatEntityMaps,
-                grantPermissions: isDefined(requestedFlatRole)
-                  ? fromFlatRoleToRolePermissionGrants({
-                      flatRole: requestedFlatRole,
-                      ...flatEntityMaps,
-                    })
-                  : FULL_ACCESS,
-                now: new Date().toISOString(),
-              }),
-            dependencyAllFlatEntityMaps: structuredClone(flatEntityMaps),
-            additionalCacheDataMaps: { featureFlagsMap, billingEntitlements },
           },
-        );
+        },
+        flatAgentChatChannelRoleMaps,
+        grantPermissions: isDefined(requestedFlatRole)
+          ? fromFlatRoleToRolePermissionGrants({
+              flatRole: requestedFlatRole,
+              ...flatEntityMaps,
+            })
+          : FULL_ACCESS,
+        now,
+      });
 
-      if (result.status === 'fail') {
-        throw new Error(
-          `Workspace ${workspaceId}: could not give a role to OAuth client ${flatApplication.universalIdentifier}: ${JSON.stringify(result.report)}`,
-        );
-      }
+      merge(
+        createdRolesByUniversalIdentifier,
+        grantRoleFromTo.flatRoleMaps?.to.byUniversalIdentifier,
+      );
+      merge(fromToAllFlatEntityMaps, grantRoleFromTo);
+    }
+
+    const result =
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigrationFromTo(
+        {
+          workspaceId,
+          buildOptions: {
+            isSystemBuild: true,
+            inferDeletionFromMissingEntities: true,
+            applicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
+          },
+          fromToAllFlatEntityMaps,
+          dependencyAllFlatEntityMaps: structuredClone(flatEntityMaps),
+          additionalCacheDataMaps: { featureFlagsMap, billingEntitlements },
+        },
+      );
+
+    if (result.status === 'fail') {
+      throw new Error(
+        `Workspace ${workspaceId}: could not give a role to its OAuth clients: ${JSON.stringify(result.report)}`,
+      );
     }
   }
 }
