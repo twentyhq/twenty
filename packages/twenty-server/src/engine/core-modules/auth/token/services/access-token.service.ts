@@ -9,6 +9,7 @@ import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { isWorkspaceProvisioned } from 'twenty-shared/workspace';
 import { Repository } from 'typeorm';
 
+import { assertOAuthScopesCoverRequestOrThrow } from 'src/engine/core-modules/application/application-oauth/utils/assert-oauth-scopes-cover-request-or-throw.util';
 import {
   AuthException,
   AuthExceptionCode,
@@ -193,12 +194,22 @@ export class AccessTokenService {
     return context;
   }
 
-  async validateTokenByRequest(request: Request): Promise<RawAuthContext> {
+  // Refuses the profile scope unless the caller knows the request reads nothing more
+  async validateTokenByRequest(
+    request: Request,
+    { isProfileScopeSufficient = false } = {},
+  ): Promise<RawAuthContext> {
     const authContext = await this.resolveAuthContextFromRequest(request);
 
     await this.serverAdminIdentityAssertionService.assertRequestAllowedInServerAdminWorkspaceOrThrow(
       { request, authContext },
     );
+
+    assertOAuthScopesCoverRequestOrThrow({
+      request,
+      oAuthScopes: authContext.oAuthScopes,
+      isProfileScopeSufficient,
+    });
 
     return authContext;
   }
