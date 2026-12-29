@@ -1,3 +1,4 @@
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 import { type EntityRelation } from 'src/engine/workspace-manager/workspace-migration/types/entity-relation.interface';
 import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
@@ -20,6 +21,7 @@ export class InboxMessageWorkspaceEntity extends BaseWorkspaceEntity {
   senderWorkspaceMember: EntityRelation<WorkspaceMemberWorkspaceEntity> | null;
   senderWorkspaceMemberId: string | null;
   senderApplicationId: string | null;
+  senderLimits: AccessLimit[] | null;
   role: InboxMessageRole;
   status: InboxMessageStatus;
   processedAt: string | null;

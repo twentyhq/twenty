@@ -98,6 +98,7 @@ export class InboxActorService {
     const sender: InboxSender = {
       userWorkspaceId,
       applicationId: turnStarter?.senderApplicationId ?? null,
+      limits: message?.senderLimits ?? [],
     };
     return { message, sender };
   }
@@ -161,10 +162,14 @@ export class InboxActorService {
     threadId: string;
     sender: InboxSender;
   }): Promise<InboxAuthorizedConversation> {
-    const authContext = await this.userAuthContextService.resolve({
-      workspaceId,
-      ...sender,
-    });
+    const authContext = {
+      ...(await this.userAuthContextService.resolve({
+        workspaceId,
+        userWorkspaceId: sender.userWorkspaceId,
+        applicationId: sender.applicationId,
+      })),
+      ...(isNonEmptyArray(sender.limits) ? { limits: sender.limits } : {}),
+    };
     const memberAuthContext = isDefined(sender.applicationId)
       ? await this.userAuthContextService.resolve({
           workspaceId,

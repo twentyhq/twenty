@@ -1681,6 +1681,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "senderApplicationId": {
         "universalIdentifier": "d204d45a-6ccc-40cb-8281-b6ed635c247b",
       },
+      "senderLimits": {
+        "universalIdentifier": "7fec9cb3-902e-4cdf-9599-b8dbbb479e01",
+      },
       "senderWorkspaceMember": {
         "universalIdentifier": "69bea8e1-451d-4c3c-9d34-505b5a67e06e",
       },

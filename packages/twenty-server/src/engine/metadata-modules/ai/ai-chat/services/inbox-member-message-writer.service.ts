@@ -1,8 +1,9 @@
+import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import { InboxMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-member-message-placement.enum';
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { InboxThreadConversationType } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { InboxAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-participation.service';
 import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
@@ -35,6 +36,7 @@ export class InboxMemberMessageWriterService {
     private readonly inboxDeliveryService: InboxDeliveryService,
     private readonly eventPublisherService: InboxEventPublisherService,
     private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
+    private readonly sharingService: InboxSharingService,
   ) {}
 
   async writeMemberMessage({
@@ -65,6 +67,13 @@ export class InboxMemberMessageWriterService {
         workspaceId: actor.workspaceId,
         markdown: message.text,
       });
+
+    if (isNonEmptyArray(actor.limits)) {
+      await this.sharingService.assertHasMessageSenderLimitsOrThrow(
+        actor.workspaceId,
+      );
+    }
+
     const persistedMessage =
       await this.conversationWriterService.runInTransaction({
         workspaceId: actor.workspaceId,
@@ -112,6 +121,9 @@ export class InboxMemberMessageWriterService {
             status: InboxMessageStatus.QUEUED,
             senderWorkspaceMemberId: actor.workspaceMemberId,
             senderApplicationId: resolveMessageSenderApplicationId(actor),
+            ...(isNonEmptyArray(actor.limits)
+              ? { senderLimits: actor.limits }
+              : {}),
           };
 
           await transactionScope.insert({

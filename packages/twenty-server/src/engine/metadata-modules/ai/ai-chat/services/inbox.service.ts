@@ -1,3 +1,4 @@
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
@@ -43,6 +44,7 @@ type AddMessageArgs = {
   workspaceId: string;
   workspaceMemberId?: string;
   applicationId?: string;
+  limits?: AccessLimit[];
 };
 
 @Injectable()
@@ -67,12 +69,13 @@ export class InboxService {
     workspaceId,
     workspaceMemberId,
     applicationId,
-  }: {
-    workspaceId: string;
-    workspaceMemberId?: string;
-    applicationId?: string;
-  }) {
+    limits,
+  }: Pick<
+    AddMessageArgs,
+    'workspaceId' | 'workspaceMemberId' | 'applicationId' | 'limits'
+  >) {
     return {
+      senderLimits: limits,
       senderWorkspaceMemberId: workspaceMemberId ?? null,
       senderApplicationId: resolveMessageSenderApplicationId({
         workspaceId,
@@ -108,6 +111,7 @@ export class InboxService {
     workspaceId,
     workspaceMemberId,
     applicationId,
+    limits,
     scope,
   }: AddMessageArgs & { scope?: AgentHistoryTransactionScope }) {
     const turnId = await this.conversationWriterService.insertTurn({
@@ -123,6 +127,7 @@ export class InboxService {
       workspaceId,
       workspaceMemberId,
       applicationId,
+      limits,
     });
     const processedAt = new Date();
 

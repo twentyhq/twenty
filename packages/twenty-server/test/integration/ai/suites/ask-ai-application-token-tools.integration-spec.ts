@@ -13,11 +13,16 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { createScriptedLanguageModel } from 'test/utils/create-scripted-language-model.util';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 
+import { type InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 
 const WORKFLOW_TOOL_NAME = 'list_workflows';
 const CHAT_TURN_TIMEOUT_MS = 60_000;
@@ -205,6 +210,41 @@ describe('Ask AI tools for an installed application acting for a user', () => {
 
       expect(offeredToolContexts).toHaveLength(1);
       expect(offeredToolContexts[0]).toContain(WORKFLOW_TOOL_NAME);
+    },
+    CHAT_TURN_TIMEOUT_MS,
+  );
+
+  it(
+    'runs the reply within the limits of the token that sent the message',
+    async () => {
+      mockAnsweringModel();
+
+      const limits = [
+        { type: 'application' as const, applicationId: application.id },
+      ];
+      const limitedToken = await generateApplicationAccessToken({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        applicationId: await findWorkspaceCustomApplicationId(),
+        userId: USER_DATA_SEED_IDS.JANE,
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+        limits,
+      });
+      const resolveAuthorizedConversation = jest.spyOn(
+        getAppProviderByClassName<InboxActorService>('InboxActorService'),
+        'resolveAuthorizedConversation',
+      );
+
+      threadIds.push(await sendChatMessageAndWaitForAnswer(limitedToken));
+
+      const authorizedConversations = await Promise.all(
+        resolveAuthorizedConversation.mock.results.map(({ value }) => value),
+      );
+
+      expect(authorizedConversations.length).toBeGreaterThan(0);
+
+      for (const { authContext } of authorizedConversations) {
+        expect(authContext.limits).toEqual(limits);
+      }
     },
     CHAT_TURN_TIMEOUT_MS,
   );

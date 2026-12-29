@@ -1,3 +1,4 @@
+import { accessLimitSchema } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 
 import { z } from 'zod';
@@ -24,6 +25,7 @@ const inboxMemberConversationCallerRefSchema = z.object({
   sender: z.object({
     userWorkspaceId: z.string(),
     applicationId: z.string().nullable(),
+    limits: z.array(accessLimitSchema).optional(),
   }),
 });
 
