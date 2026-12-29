@@ -12,12 +12,11 @@ export const isFullAccessRole = (
     | 'canUpdateAllObjectRecords'
     | 'canSoftDeleteAllObjectRecords'
     | 'canDestroyAllObjectRecords'
-  > & {
-    objectPermissions: unknown[];
-    fieldPermissions: unknown[];
-    rowLevelPermissionRules: unknown[];
-    rowLevelPermissionPredicates: unknown[];
-  },
+    | 'objectPermissions'
+    | 'fieldPermissions'
+    | 'rowLevelPermissionRules'
+    | 'rowLevelPermissionPredicates'
+  >,
 ): boolean =>
   role.canUpdateAllSettings &&
   role.canAccessAllTools &&

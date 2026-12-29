@@ -76,7 +76,13 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
     );
   };
 
-  const setOwnRoleRecordsAccess = (applicationId: string, isFull: boolean) =>
+  const setOwnRoleRecordsAccess = ({
+    applicationId,
+    isFull,
+  }: {
+    applicationId: string;
+    isFull: boolean;
+  }) =>
     global.testDataSource.query(
       `UPDATE core."role" SET "canUpdateAllObjectRecords" = $2
        WHERE id IN (SELECT "roleId" FROM core."roleTarget" WHERE "targetApplicationId" = $1)`,
@@ -166,10 +172,16 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         [claudeCode.id],
       );
 
-      await setOwnRoleRecordsAccess(claudeCode.id, false);
+      await setOwnRoleRecordsAccess({
+        applicationId: claudeCode.id,
+        isFull: false,
+      });
       await runMove();
       expect(await findApplications()).toEqual([claude, claudeCode]);
-      await setOwnRoleRecordsAccess(claudeCode.id, true);
+      await setOwnRoleRecordsAccess({
+        applicationId: claudeCode.id,
+        isFull: true,
+      });
 
       await runMove({ dryRun: true });
       expect(await findApplications()).toEqual([claude, claudeCode]);
@@ -328,7 +340,10 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         await age(applicationId);
       }
 
-      await setOwnRoleRecordsAccess(limited.applicationId, false);
+      await setOwnRoleRecordsAccess({
+        applicationId: limited.applicationId,
+        isFull: false,
+      });
 
       await blockForMembers(blocked.applicationId);
       await global.testDataSource.query(
