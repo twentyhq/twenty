@@ -1,4 +1,5 @@
 import { KNOWN_OAUTH_CLIENT_LOGOS } from '@/application/constants/KnownOAuthClientLogos';
+import { OAUTH_CLIENT_LOGO_DIRECTORY } from '@/application/constants/OAuthClientLogoDirectory';
 import { getUrlSafely } from '@/utils/getUrlSafely';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -18,6 +19,6 @@ export const getKnownOAuthClientLogoUrl = (redirectUri: string) => {
     : undefined;
 
   return isDefined(logoFileName)
-    ? `/images/oauth-clients/${logoFileName}`
+    ? `${OAUTH_CLIENT_LOGO_DIRECTORY}${logoFileName}`
     : undefined;
 };

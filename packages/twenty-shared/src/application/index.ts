@@ -143,6 +143,7 @@ export { MAX_APP_MESSAGE_ATTACHMENTS_PER_MESSAGE } from './constants/MaxAppMessa
 export { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from './constants/McpAppViewOnlyResultMetaKey';
 export { MINIMUM_UNIVERSAL_IDENTIFIER_UUID_VERSION } from './constants/MinimumUniversalIdentifierUuidVersion';
 export { NODE_ESM_CJS_BANNER } from './constants/NodeEsmCjsBanner';
+export { OAUTH_CLIENT_LOGO_DIRECTORY } from './constants/OAuthClientLogoDirectory';
 export { OUTPUT_DIR } from './constants/OutputDirectory';
 export { RESERVED_SETTINGS_MENU_ITEM_SLUGS } from './constants/ReservedSettingsMenuItemSlugs';
 export { SDK_CLIENT_IMPORT_SPECIFIERS } from './constants/SdkClientImportSpecifiers';

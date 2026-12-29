@@ -1,5 +1,7 @@
+import groupBy from 'lodash.groupby';
 import { Command } from 'nest-commander';
 import { isDefined } from 'twenty-shared/utils';
+import { In } from 'typeorm';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
@@ -59,10 +61,14 @@ export class BackfillOAuthApplicationLogosCommand extends ProvisionedWorkspaceCo
     }
 
     if (!options.dryRun) {
-      for (const { id, logoPath } of logoUpdates) {
+      const logoUpdatesByLogoPath = groupBy(logoUpdates, 'logoPath');
+
+      for (const [logoPath, updates] of Object.entries(
+        logoUpdatesByLogoPath,
+      )) {
         await this.applicationRepository.update(
           workspaceId,
-          { id },
+          { id: In(updates.map(({ id }) => id)) },
           { logo: logoPath },
         );
       }
