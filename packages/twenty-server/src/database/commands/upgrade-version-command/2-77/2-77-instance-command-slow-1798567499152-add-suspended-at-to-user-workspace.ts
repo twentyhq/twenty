@@ -3,7 +3,7 @@ import { DataSource, QueryRunner } from 'typeorm';
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { SlowInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/slow-instance-command.interface';
 
-@RegisteredInstanceCommand('2.77.0', 1798551104634, { type: 'slow' })
+@RegisteredInstanceCommand('2.77.0', 1798567499152, { type: 'slow' })
 export class AddSuspendedAtToUserWorkspaceSlowInstanceCommand implements SlowInstanceCommand {
   async runDataMigration(_dataSource: DataSource): Promise<void> {}
 
