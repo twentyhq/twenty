@@ -20926,6 +20926,11 @@ msgstr "도구를 통하지 않고 자신의 설정에서 워크스페이스를 
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
 msgstr "한 번에 최대 {MUTATION_MAX_MERGE_RECORDS}개의 레코드를 병합할 수 있습니다."
 
+#. js-lingui-id: WTQYBP
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
+msgstr ""
+
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
