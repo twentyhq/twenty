@@ -11,22 +11,18 @@ const StyledContainer = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 `;
 
-const StyledLoaderIcon = styled(ThinkingOrbitLoaderIcon)`
+const StyledLoaderIconContainer = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
+  display: flex;
   flex-shrink: 0;
 
   @media (prefers-reduced-motion: reduce) {
     display: none;
   }
-`;
-
-const StyledLabel = styled(ShimmeringText)`
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 `;
 
 export const InboxThreadAssistantTypingIndicator = () => {
@@ -36,8 +32,10 @@ export const InboxThreadAssistantTypingIndicator = () => {
 
   return (
     <StyledContainer>
-      <StyledLoaderIcon size={theme.icon.size.sm} />
-      <StyledLabel>{t`${assistantDisplayName} is typing`}</StyledLabel>
+      <StyledLoaderIconContainer>
+        <ThinkingOrbitLoaderIcon size={theme.icon.size.sm} />
+      </StyledLoaderIconContainer>
+      <ShimmeringText>{t`${assistantDisplayName} is typing`}</ShimmeringText>
     </StyledContainer>
   );
 };
