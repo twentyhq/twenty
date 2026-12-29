@@ -2,6 +2,7 @@ import {
   defineLogicFunction,
   type DatabaseEventPayload,
   type ObjectRecordBaseEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 
 import { CANCEL_RECALL_BOT_ON_CALL_RECORDING_DELETE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -50,6 +51,8 @@ export const cancelRecallBotOnCallRecordingDeleteHandler = async (
   };
 };
 
+const CALL_RECORDING = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording;
+
 export default defineLogicFunction({
   universalIdentifier:
     CANCEL_RECALL_BOT_ON_CALL_RECORDING_DELETE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -58,7 +61,9 @@ export default defineLogicFunction({
     'Best-effort cancellation or ejection of a Recall bot when its CallRecording is deleted.',
   timeoutSeconds: 60,
   handler: cancelRecallBotOnCallRecordingDeleteHandler,
-  databaseEventTriggerSettings: {
-    eventName: `${CALL_RECORDING_OBJECT_NAME}.deleted`,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: CALL_RECORDING.universalIdentifier,
+    action: 'deleted',
   },
 });

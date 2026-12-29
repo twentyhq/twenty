@@ -111,7 +111,7 @@ describe('alloSyncPeopleHandler', () => {
       enqueuedJobsOf(ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER),
     ).toEqual([
       expect.objectContaining({
-        delayMs: 20_000,
+        delayMs: 90_000,
         jobs: [
           {
             payload: {

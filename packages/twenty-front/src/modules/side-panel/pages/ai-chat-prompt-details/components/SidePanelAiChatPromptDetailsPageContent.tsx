@@ -89,10 +89,12 @@ export const SidePanelAiChatPromptDetailsPageContent = ({
           </StyledContent>
         </SidePanelList>
       </StyledListContainer>
-      <SidePanelAiChatPromptDetailsEditTriggerFooter
-        agentId={triggerDetails.agentId}
-        agentApplicationId={agentApplicationId}
-      />
+      {isDefined(triggerDetails.agentId) && (
+        <SidePanelAiChatPromptDetailsEditTriggerFooter
+          agentId={triggerDetails.agentId}
+          agentApplicationId={agentApplicationId}
+        />
+      )}
     </StyledContainer>
   );
 };

@@ -11,6 +11,7 @@ import {
 } from '@modelcontextprotocol/server';
 import { isString } from '@sniptt/guards';
 import { asSchema, type ToolExecuteFunction } from 'ai';
+import { humanizeToolName } from 'twenty-shared/ai';
 import { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -23,7 +24,6 @@ import { estimateToolOutputTokens } from 'src/engine/core-modules/tool-provider/
 import { getToolMetricName } from 'src/engine/core-modules/tool-provider/utils/get-tool-metric-name.util';
 import { isFailedToolOutput } from 'src/engine/core-modules/tool-provider/utils/is-failed-tool-output.util';
 import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
-import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
 import { getModelInputFile } from 'src/engine/core-modules/tool/utils/get-model-input-file.util';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 

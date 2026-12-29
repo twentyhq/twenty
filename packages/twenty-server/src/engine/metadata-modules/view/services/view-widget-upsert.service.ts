@@ -36,7 +36,6 @@ import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/ty
 import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
 import { filterFlatViewFiltersInGroups } from 'src/engine/metadata-modules/flat-view-filter/utils/filter-flat-view-filters-in-groups.util';
 import { isSameViewChild } from 'src/engine/metadata-modules/flat-view/utils/is-same-view-child.util';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
@@ -68,6 +67,7 @@ import { replaceFlatEntities } from 'src/engine/metadata-modules/overrides/utils
 import { reuseRemovedFlatEntities } from 'src/engine/metadata-modules/overrides/utils/reuse-removed-flat-entities.util';
 import { pickChangedProperties } from 'src/utils/pick-changed-properties.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 const EMPTY_FIELD_OPS = {
   fieldsToCreate: [] as FlatViewField[],
@@ -100,6 +100,7 @@ export class ViewWidgetUpsertService {
     private readonly applicationService: ApplicationService,
     @InjectWorkspaceScopedRepository(ViewEntity)
     private readonly viewRepository: WorkspaceScopedRepository<ViewEntity>,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async upsertViewWidget({
@@ -143,6 +144,8 @@ export class ViewWidgetUpsertService {
           ],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
 
     const widget = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: widgetId,
@@ -186,7 +189,7 @@ export class ViewWidgetUpsertService {
       );
     }
 
-    const flatView = findFlatViewVisibleToCaller({ viewId, flatViewMaps });
+    const flatView = visibleFlatViewById.get(viewId);
 
     if (!isDefined(flatView)) {
       throw new ViewException(

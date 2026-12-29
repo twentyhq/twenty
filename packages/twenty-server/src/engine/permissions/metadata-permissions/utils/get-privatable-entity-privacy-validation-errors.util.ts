@@ -10,7 +10,7 @@ import { resolveEffectiveUniversalFlatEntity } from 'src/engine/metadata-modules
 import { type OverridableUniversalFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity-property.util';
 import { PRIVATABLE_ENTITY_PRIVACY_CHANGE_NOT_ALLOWED_CODE } from 'src/engine/permissions/internal/metadata-permissions/constants/privatable-entity-privacy-change-not-allowed-code.constant';
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
-import { canCallerChangePrivatableEntityPrivacy } from 'src/engine/permissions/metadata-permissions/utils/can-caller-change-privatable-entity-privacy.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 
@@ -60,7 +60,7 @@ const isAllowedPrivacy = ({
 
   return (
     from.isPrivate === to.isPrivate ||
-    canCallerChangePrivatableEntityPrivacy({
+    isPrivatableEntityOwnedByCaller({
       privatableEntity: from,
       authContext,
     })

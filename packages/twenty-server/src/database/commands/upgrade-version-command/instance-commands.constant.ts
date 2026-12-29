@@ -407,6 +407,22 @@ import { AddIntegrityToApplicationRegistrationVersionFastInstanceCommand } from 
 import { AddOverridesToViewChildrenFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798013416335-add-overrides-to-view-children';
 import { AddWorkflowIdToRoleTargetFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798051963135-add-workflow-id-to-role-target';
 import { AddRunAsToWorkflowFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798051963136-add-run-as-to-workflow';
+import { AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798099849356-add-logic-function-required-permission-flags';
+import { AddRoleApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798099729356-add-role-application';
+import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798099789356-backfill-role-can-access-all-applications';
+import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798119740117-rename-role-can-access-all-inbox-channels';
+import { AddPermissionFlagPresentationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798190160643-add-permission-flag-presentation';
+import { AddTriggerTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798380788565-add-trigger-table';
+import { BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798383016947-backfill-logic-function-and-agent-triggers';
+import { BackfillWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798393261550-backfill-workflow-triggers';
+import { AddRouteTriggerTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798402285339-add-route-trigger-type';
+import { BackfillRouteTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798402536418-backfill-route-triggers';
+import { AddScopeToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468327959-add-scope-to-role-permission-flag';
+import { AddConversationTargetToTriggerFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468984300-add-conversation-target-to-trigger';
+import { ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798388197578-reconcile-logic-function-and-agent-triggers';
+import { AddOauthClientInstallRequestFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-fast-1798531394987-add-oauth-client-install-request';
+import { AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798531442537-add-is-oauth-client-install-restricted-to-workspace';
+import { ReconcileWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798546411695-reconcile-workflow-triggers';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -816,4 +832,20 @@ export const INSTANCE_COMMANDS = [
   AddOverridesToViewChildrenFastInstanceCommand,
   AddWorkflowIdToRoleTargetFastInstanceCommand,
   AddRunAsToWorkflowFastInstanceCommand,
+  AddRoleApplicationFastInstanceCommand,
+  BackfillRoleCanAccessAllApplicationsSlowInstanceCommand,
+  AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand,
+  RenameRoleCanAccessAllInboxChannelsFastInstanceCommand,
+  AddPermissionFlagPresentationFastInstanceCommand,
+  AddTriggerTableFastInstanceCommand,
+  BackfillLogicFunctionAndAgentTriggersSlowInstanceCommand,
+  BackfillWorkflowTriggersSlowInstanceCommand,
+  AddRouteTriggerTypeFastInstanceCommand,
+  BackfillRouteTriggersSlowInstanceCommand,
+  AddScopeToRolePermissionFlagFastInstanceCommand,
+  AddConversationTargetToTriggerFastInstanceCommand,
+  ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand,
+  AddOauthClientInstallRequestFastInstanceCommand,
+  AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand,
+  ReconcileWorkflowTriggersSlowInstanceCommand,
 ];

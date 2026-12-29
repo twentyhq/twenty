@@ -1,0 +1,2 @@
+export const ADD_SCOPE_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME =
+  '2.76.0_AddScopeToRolePermissionFlagFastInstanceCommand_1798468327959';

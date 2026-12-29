@@ -5,7 +5,6 @@ import { settingsDataModelFieldSettingsFormSchema } from '@/settings/data-model/
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
-import { settingsDataModelFieldTypeFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsDataModelFieldTypeFormSchema';
 
 type SettingsFieldFormSchemaOptions = {
   existingOtherLabels?: string[];
@@ -23,7 +22,6 @@ export const settingsFieldFormSchema = (
       settingsDataModelFieldIconLabelFormSchema(existingOtherLabels).shape,
     )
     .extend(settingsDataModelFieldDescriptionFormSchema().shape)
-    .extend(settingsDataModelFieldTypeFormSchema.shape)
     .extend(settingsDataModelFieldFormulaFormSchema.shape)
     .and(settingsDataModelFieldSettingsFormSchema)
     .refine((data) => {

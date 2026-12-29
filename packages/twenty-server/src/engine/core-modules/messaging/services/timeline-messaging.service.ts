@@ -287,7 +287,7 @@ export class TimelineMessagingService {
     const authContext = getWorkspaceAuthContext();
 
     const recordPermissions =
-      await this.recordPermissionsReadService.findRecordsActions({
+      await this.recordPermissionsReadService.findRecordsPermissions({
         authContext,
         objectNameSingular,
         recordIds: [recordId],
@@ -632,7 +632,7 @@ export class TimelineMessagingService {
     workspaceId: string;
   }): Promise<TimelineThreadChannelDTO | null> {
     const recordsPermissions =
-      await this.recordPermissionsReadService.findRecordsActions({
+      await this.recordPermissionsReadService.findRecordsPermissions({
         authContext: getWorkspaceAuthContext(),
         objectNameSingular: 'messageThread',
         recordIds: [messageThreadId],

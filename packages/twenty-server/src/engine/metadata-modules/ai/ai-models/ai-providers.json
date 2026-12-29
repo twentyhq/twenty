@@ -15,8 +15,8 @@
         "maxOutputTokens": 32768,
         "modalities": ["image", "pdf"],
         "benchmark": {
-          "outputTokensPerSecond": 98,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 111,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -31,8 +31,8 @@
         "maxOutputTokens": 32768,
         "modalities": ["image", "pdf"],
         "benchmark": {
-          "outputTokensPerSecond": 56,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 57,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -47,8 +47,8 @@
         "maxOutputTokens": 16384,
         "modalities": ["image", "pdf"],
         "benchmark": {
-          "outputTokensPerSecond": 102,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 95,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -63,8 +63,8 @@
         "maxOutputTokens": 16384,
         "modalities": ["image"],
         "benchmark": {
-          "outputTokensPerSecond": 102,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 95,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -79,8 +79,8 @@
         "maxOutputTokens": 16384,
         "modalities": ["image"],
         "benchmark": {
-          "outputTokensPerSecond": 102,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 95,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -95,8 +95,8 @@
         "maxOutputTokens": 16384,
         "modalities": ["image", "pdf"],
         "benchmark": {
-          "outputTokensPerSecond": 65,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 54,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -112,9 +112,9 @@
         "modalities": ["image"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 89,
+          "outputTokensPerSecond": 80,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -130,9 +130,9 @@
         "modalities": ["image"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 68,
+          "outputTokensPerSecond": 75,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -158,9 +158,9 @@
         "modalities": ["image", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 94,
+          "outputTokensPerSecond": 108,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -183,25 +183,25 @@
         "supportsReasoning": true,
         "efforts": ["none", "low", "medium", "high", "xhigh"],
         "benchmark": {
-          "outputTokensPerSecond": 58,
+          "outputTokensPerSecond": 81,
           "effort": "none",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "none": {
-            "outputTokensPerSecond": 58,
+            "outputTokensPerSecond": 81,
             "effort": "none",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "low": {
-            "outputTokensPerSecond": 71,
+            "outputTokensPerSecond": 74,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 76,
+            "outputTokensPerSecond": 83,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -217,9 +217,9 @@
         "modalities": ["image"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 174,
+          "outputTokensPerSecond": 180,
           "effort": "medium",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -234,9 +234,9 @@
         "modalities": ["image"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 137,
+          "outputTokensPerSecond": 148,
           "effort": "medium",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -275,35 +275,35 @@
         "supportsReasoning": true,
         "efforts": ["none", "low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 86,
+          "outputTokensPerSecond": 75,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "none": {
-            "outputTokensPerSecond": 76,
+            "outputTokensPerSecond": 80,
             "effort": "none",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "low": {
-            "outputTokensPerSecond": 81,
+            "outputTokensPerSecond": 71,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 84,
+            "outputTokensPerSecond": 76,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 83,
+            "outputTokensPerSecond": 81,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 86,
+            "outputTokensPerSecond": 75,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -364,40 +364,40 @@
         "supportsReasoning": true,
         "efforts": ["none", "low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 102,
+          "outputTokensPerSecond": 94,
           "effort": "low",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "none": {
-            "outputTokensPerSecond": 103,
+            "outputTokensPerSecond": 109,
             "effort": "none",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "low": {
-            "outputTokensPerSecond": 102,
+            "outputTokensPerSecond": 94,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 102,
+            "outputTokensPerSecond": 110,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 102,
+            "outputTokensPerSecond": 84,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 102,
+            "outputTokensPerSecond": 107,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 111,
+            "outputTokensPerSecond": 120,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -422,40 +422,40 @@
         "supportsReasoning": true,
         "efforts": ["none", "low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 120,
+          "outputTokensPerSecond": 123,
           "effort": "low",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "none": {
-            "outputTokensPerSecond": 117,
+            "outputTokensPerSecond": 125,
             "effort": "none",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "low": {
-            "outputTokensPerSecond": 120,
+            "outputTokensPerSecond": 123,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 118,
+            "outputTokensPerSecond": 124,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 120,
+            "outputTokensPerSecond": 125,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 122,
+            "outputTokensPerSecond": 132,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 110,
+            "outputTokensPerSecond": 129,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -480,40 +480,40 @@
         "supportsReasoning": true,
         "efforts": ["none", "low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 62,
+          "outputTokensPerSecond": 71,
           "effort": "medium",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "none": {
-            "outputTokensPerSecond": 70,
+            "outputTokensPerSecond": 74,
             "effort": "none",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "low": {
-            "outputTokensPerSecond": 74,
+            "outputTokensPerSecond": 72,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 62,
+            "outputTokensPerSecond": 71,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 64,
+            "outputTokensPerSecond": 74,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 70,
+            "outputTokensPerSecond": 78,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 67,
+            "outputTokensPerSecond": 74,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -538,35 +538,35 @@
         "supportsReasoning": true,
         "efforts": ["minimal", "low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 70,
+          "outputTokensPerSecond": 63,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
-            "outputTokensPerSecond": 63,
+            "outputTokensPerSecond": 62,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 71,
+            "outputTokensPerSecond": 64,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 67,
+            "outputTokensPerSecond": 61,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 70,
+            "outputTokensPerSecond": 63,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 62,
+            "outputTokensPerSecond": 65,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -610,53 +610,53 @@
         "efforts": ["none", "low", "medium", "high", "xhigh", "max"],
         "benchmark": {
           "intelligenceIndex": 24,
-          "outputTokensPerSecond": 144,
+          "outputTokensPerSecond": 134,
           "costPerTask": 0.27,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "none": {
             "intelligenceIndex": 9,
-            "outputTokensPerSecond": 118,
+            "outputTokensPerSecond": 110,
             "costPerTask": 0.16,
             "effort": "none",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "low": {
             "intelligenceIndex": 9,
-            "outputTokensPerSecond": 115,
+            "outputTokensPerSecond": 113,
             "costPerTask": 0.0048,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
             "intelligenceIndex": 16,
-            "outputTokensPerSecond": 128,
+            "outputTokensPerSecond": 117,
             "costPerTask": 0.0524,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
             "intelligenceIndex": 19,
-            "outputTokensPerSecond": 133,
+            "outputTokensPerSecond": 122,
             "costPerTask": 0.11,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
             "intelligenceIndex": 21,
-            "outputTokensPerSecond": 134,
+            "outputTokensPerSecond": 128,
             "costPerTask": 0.16,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
             "intelligenceIndex": 24,
-            "outputTokensPerSecond": 144,
+            "outputTokensPerSecond": 134,
             "costPerTask": 0.27,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -701,35 +701,35 @@
         "supportsReasoning": true,
         "efforts": ["none", "low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 114,
+          "outputTokensPerSecond": 103,
           "effort": "low",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "none": {
-            "outputTokensPerSecond": 116,
+            "outputTokensPerSecond": 125,
             "effort": "none",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "low": {
-            "outputTokensPerSecond": 114,
+            "outputTokensPerSecond": 103,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 123,
+            "outputTokensPerSecond": 122,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
             "outputTokensPerSecond": 127,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 136,
+            "outputTokensPerSecond": 137,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -753,9 +753,9 @@
         "modalities": ["image", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 48,
+          "outputTokensPerSecond": 49,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -797,10 +797,10 @@
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 47,
-          "outputTokensPerSecond": 63,
+          "outputTokensPerSecond": 75,
           "costPerTask": 1.08,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -845,7 +845,7 @@
         "benchmark": {
           "outputTokensPerSecond": 55,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -889,10 +889,10 @@
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 54,
-          "outputTokensPerSecond": 64,
+          "outputTokensPerSecond": 81,
           "costPerTask": 1.14,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -936,10 +936,10 @@
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 61,
-          "outputTokensPerSecond": 50,
+          "outputTokensPerSecond": 55,
           "costPerTask": 8.71,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -982,9 +982,9 @@
         "modalities": ["image", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 120,
+          "outputTokensPerSecond": 123,
           "effort": "low",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -1023,15 +1023,15 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 93,
+          "outputTokensPerSecond": 79,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "max": {
-            "outputTokensPerSecond": 93,
+            "outputTokensPerSecond": 79,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1049,35 +1049,35 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 91,
+          "outputTokensPerSecond": 80,
           "effort": "low",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
-            "outputTokensPerSecond": 91,
+            "outputTokensPerSecond": 80,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 88,
+            "outputTokensPerSecond": 84,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 88,
+            "outputTokensPerSecond": 85,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 89,
+            "outputTokensPerSecond": 81,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 92,
+            "outputTokensPerSecond": 85,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1098,7 +1098,7 @@
           "outputTokensPerSecond": 108,
           "costPerTask": 32.67,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -1149,46 +1149,46 @@
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
           "intelligenceIndex": 34,
-          "outputTokensPerSecond": 255,
+          "outputTokensPerSecond": 254,
           "costPerTask": 2.28,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
             "intelligenceIndex": 17,
-            "outputTokensPerSecond": 226,
+            "outputTokensPerSecond": 219,
             "costPerTask": 0.18,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
             "intelligenceIndex": 22,
-            "outputTokensPerSecond": 227,
+            "outputTokensPerSecond": 220,
             "costPerTask": 0.46,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
             "intelligenceIndex": 26,
-            "outputTokensPerSecond": 230,
+            "outputTokensPerSecond": 226,
             "costPerTask": 0.84,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
             "intelligenceIndex": 31,
-            "outputTokensPerSecond": 244,
+            "outputTokensPerSecond": 239,
             "costPerTask": 1.33,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
             "intelligenceIndex": 34,
-            "outputTokensPerSecond": 255,
+            "outputTokensPerSecond": 254,
             "costPerTask": 2.28,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1206,8 +1206,8 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high"],
         "benchmark": {
-          "outputTokensPerSecond": 68,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 63,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -1225,8 +1225,8 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high"],
         "benchmark": {
-          "outputTokensPerSecond": 68,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 63,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -1244,20 +1244,20 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 56,
+          "outputTokensPerSecond": 54,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "high": {
-            "outputTokensPerSecond": 56,
+            "outputTokensPerSecond": 54,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 57,
+            "outputTokensPerSecond": 52,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1275,20 +1275,20 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 82,
+          "outputTokensPerSecond": 74,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "high": {
-            "outputTokensPerSecond": 82,
+            "outputTokensPerSecond": 74,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 88,
+            "outputTokensPerSecond": 80,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1306,15 +1306,15 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 88,
+          "outputTokensPerSecond": 80,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "max": {
-            "outputTokensPerSecond": 88,
+            "outputTokensPerSecond": 80,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1332,35 +1332,35 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 84,
+          "outputTokensPerSecond": 77,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
-            "outputTokensPerSecond": 84,
+            "outputTokensPerSecond": 80,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 84,
+            "outputTokensPerSecond": 83,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 84,
+            "outputTokensPerSecond": 79,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 84,
+            "outputTokensPerSecond": 77,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 85,
+            "outputTokensPerSecond": 79,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1379,46 +1379,46 @@
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
           "intelligenceIndex": 55,
-          "outputTokensPerSecond": 121,
+          "outputTokensPerSecond": 115,
           "costPerTask": 12.22,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
             "intelligenceIndex": 32,
-            "outputTokensPerSecond": 113,
+            "outputTokensPerSecond": 104,
             "costPerTask": 1.16,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
             "intelligenceIndex": 45,
-            "outputTokensPerSecond": 114,
+            "outputTokensPerSecond": 106,
             "costPerTask": 2.91,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
             "intelligenceIndex": 48,
-            "outputTokensPerSecond": 112,
+            "outputTokensPerSecond": 114,
             "costPerTask": 4.17,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
             "intelligenceIndex": 54,
-            "outputTokensPerSecond": 115,
+            "outputTokensPerSecond": 109,
             "costPerTask": 7.4,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
             "intelligenceIndex": 55,
-            "outputTokensPerSecond": 121,
+            "outputTokensPerSecond": 115,
             "costPerTask": 12.22,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1437,46 +1437,46 @@
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
           "intelligenceIndex": 65,
-          "outputTokensPerSecond": 127,
+          "outputTokensPerSecond": 121,
           "costPerTask": 11.54,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
             "intelligenceIndex": 59,
-            "outputTokensPerSecond": 119,
+            "outputTokensPerSecond": 114,
             "costPerTask": 1.44,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
             "intelligenceIndex": 59,
-            "outputTokensPerSecond": 124,
+            "outputTokensPerSecond": 118,
             "costPerTask": 1.62,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
             "intelligenceIndex": 61,
-            "outputTokensPerSecond": 127,
+            "outputTokensPerSecond": 116,
             "costPerTask": 2.2,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
             "intelligenceIndex": 62,
-            "outputTokensPerSecond": 127,
+            "outputTokensPerSecond": 116,
             "costPerTask": 3.48,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
             "intelligenceIndex": 65,
-            "outputTokensPerSecond": 127,
+            "outputTokensPerSecond": 121,
             "costPerTask": 11.54,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1494,25 +1494,25 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 58,
+          "outputTokensPerSecond": 55,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
-            "outputTokensPerSecond": 57,
+            "outputTokensPerSecond": 49,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 58,
+            "outputTokensPerSecond": 55,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 63,
+            "outputTokensPerSecond": 58,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1530,35 +1530,35 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
-          "outputTokensPerSecond": 108,
+          "outputTokensPerSecond": 99,
           "effort": "low",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
-            "outputTokensPerSecond": 108,
+            "outputTokensPerSecond": 99,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 107,
+            "outputTokensPerSecond": 98,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 107,
+            "outputTokensPerSecond": 100,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 107,
+            "outputTokensPerSecond": 99,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
-            "outputTokensPerSecond": 107,
+            "outputTokensPerSecond": 102,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1577,46 +1577,46 @@
         "efforts": ["low", "medium", "high", "xhigh", "max"],
         "benchmark": {
           "intelligenceIndex": 52,
-          "outputTokensPerSecond": 154,
+          "outputTokensPerSecond": 152,
           "costPerTask": 12.24,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
             "intelligenceIndex": 23,
-            "outputTokensPerSecond": 137,
+            "outputTokensPerSecond": 138,
             "costPerTask": 0.63,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
             "intelligenceIndex": 28,
-            "outputTokensPerSecond": 140,
+            "outputTokensPerSecond": 134,
             "costPerTask": 0.94,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
             "intelligenceIndex": 38,
-            "outputTokensPerSecond": 146,
+            "outputTokensPerSecond": 135,
             "costPerTask": 1.98,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
             "intelligenceIndex": 46,
-            "outputTokensPerSecond": 141,
+            "outputTokensPerSecond": 143,
             "costPerTask": 4.94,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
             "intelligenceIndex": 52,
-            "outputTokensPerSecond": 154,
+            "outputTokensPerSecond": 152,
             "costPerTask": 12.24,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1638,43 +1638,43 @@
           "outputTokensPerSecond": 170,
           "costPerTask": 7.96,
           "effort": "max",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
             "intelligenceIndex": 46,
-            "outputTokensPerSecond": 155,
+            "outputTokensPerSecond": 157,
             "costPerTask": 0.56,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
             "intelligenceIndex": 49,
-            "outputTokensPerSecond": 154,
+            "outputTokensPerSecond": 156,
             "costPerTask": 0.74,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
             "intelligenceIndex": 54,
-            "outputTokensPerSecond": 160,
+            "outputTokensPerSecond": 158,
             "costPerTask": 1.42,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
             "intelligenceIndex": 57,
-            "outputTokensPerSecond": 163,
+            "outputTokensPerSecond": 160,
             "costPerTask": 2.84,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "max": {
             "intelligenceIndex": 59,
             "outputTokensPerSecond": 170,
             "costPerTask": 7.96,
             "effort": "max",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       }
@@ -1697,8 +1697,8 @@
         "modalities": ["image", "audio", "video", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 314,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 277,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -1714,9 +1714,9 @@
         "modalities": ["image", "audio", "video", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 279,
+          "outputTokensPerSecond": 343,
           "effort": "none",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -1731,8 +1731,8 @@
         "modalities": ["image", "audio", "video", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 109,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 120,
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -1748,8 +1748,8 @@
         "modalities": ["image", "video", "audio", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 337,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 294,
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -1765,25 +1765,25 @@
         "supportsReasoning": true,
         "efforts": ["minimal", "low", "medium", "high"],
         "benchmark": {
-          "outputTokensPerSecond": 132,
+          "outputTokensPerSecond": 143,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "minimal": {
-            "outputTokensPerSecond": 165,
+            "outputTokensPerSecond": 153,
             "effort": "minimal",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 140,
+            "outputTokensPerSecond": 172,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 132,
+            "outputTokensPerSecond": 143,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         },
         "isDeprecated": true
@@ -1801,8 +1801,8 @@
         "supportsReasoning": true,
         "efforts": ["minimal", "low", "medium", "high"],
         "benchmark": {
-          "outputTokensPerSecond": 331,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 333,
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -1818,15 +1818,15 @@
         "supportsReasoning": true,
         "efforts": ["minimal", "low", "medium", "high"],
         "benchmark": {
-          "outputTokensPerSecond": 174,
+          "outputTokensPerSecond": 180,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "high": {
-            "outputTokensPerSecond": 174,
+            "outputTokensPerSecond": 180,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1857,25 +1857,25 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high"],
         "benchmark": {
-          "outputTokensPerSecond": 107,
+          "outputTokensPerSecond": 108,
           "effort": "medium",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
-            "outputTokensPerSecond": 109,
+            "outputTokensPerSecond": 111,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 107,
+            "outputTokensPerSecond": 108,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 107,
+            "outputTokensPerSecond": 116,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -1887,13 +1887,13 @@
         "outputCostPerMillionTokens": 20,
         "cachedInputCostPerMillionTokens": 0.2,
         "contextWindowTokens": 1048576,
-        "maxOutputTokens": 32768,
+        "maxOutputTokens": 65536,
         "modalities": ["image", "video", "audio", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 87,
+          "outputTokensPerSecond": 79,
           "effort": "medium",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "isDeprecated": true
       },
@@ -1905,15 +1905,15 @@
         "outputCostPerMillionTokens": 20,
         "cachedInputCostPerMillionTokens": 0.2,
         "contextWindowTokens": 1048576,
-        "maxOutputTokens": 32768,
+        "maxOutputTokens": 65536,
         "modalities": ["image", "video", "audio", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 55,
-          "outputTokensPerSecond": 85,
+          "outputTokensPerSecond": 74,
           "costPerTask": 8.75,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -1929,10 +1929,10 @@
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 51,
-          "outputTokensPerSecond": 210,
+          "outputTokensPerSecond": 183,
           "costPerTask": 3.74,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -1948,10 +1948,10 @@
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 59,
-          "outputTokensPerSecond": 131,
-          "costPerTask": 7.54,
+          "outputTokensPerSecond": 119,
+          "costPerTask": 10.81,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -1966,9 +1966,9 @@
         "modalities": ["image", "video", "audio", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 107,
+          "outputTokensPerSecond": 108,
           "effort": "medium",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -1983,8 +1983,8 @@
         "modalities": ["image", "video", "audio", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 331,
-          "measuredAt": "2026-12-24"
+          "outputTokensPerSecond": 333,
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -2000,10 +2000,10 @@
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 55,
-          "outputTokensPerSecond": 238,
+          "outputTokensPerSecond": 219,
           "costPerTask": 3.8,
           "effort": "xhigh",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -2181,10 +2181,10 @@
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 24,
-          "outputTokensPerSecond": 107,
-          "costPerTask": 2.77,
+          "outputTokensPerSecond": 110,
+          "costPerTask": 1.79,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -2200,10 +2200,10 @@
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 24,
-          "outputTokensPerSecond": 107,
-          "costPerTask": 2.77,
+          "outputTokensPerSecond": 110,
+          "costPerTask": 1.79,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -2374,9 +2374,9 @@
         "modalities": ["image", "pdf"],
         "supportsReasoning": true,
         "benchmark": {
-          "outputTokensPerSecond": 86,
+          "outputTokensPerSecond": 81,
           "effort": "medium",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       },
       {
@@ -2398,15 +2398,15 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high"],
         "benchmark": {
-          "outputTokensPerSecond": 95,
+          "outputTokensPerSecond": 94,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "high": {
-            "outputTokensPerSecond": 95,
+            "outputTokensPerSecond": 94,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -2429,30 +2429,30 @@
         "supportsReasoning": true,
         "efforts": ["low", "medium", "high", "xhigh"],
         "benchmark": {
-          "outputTokensPerSecond": 97,
+          "outputTokensPerSecond": 80,
           "effort": "medium",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         },
         "benchmarkByEffort": {
           "low": {
-            "outputTokensPerSecond": 88,
+            "outputTokensPerSecond": 83,
             "effort": "low",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "medium": {
-            "outputTokensPerSecond": 97,
+            "outputTokensPerSecond": 80,
             "effort": "medium",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "high": {
-            "outputTokensPerSecond": 92,
+            "outputTokensPerSecond": 91,
             "effort": "high",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           },
           "xhigh": {
-            "outputTokensPerSecond": 91,
+            "outputTokensPerSecond": 87,
             "effort": "xhigh",
-            "measuredAt": "2026-12-24"
+            "measuredAt": "2026-12-28"
           }
         }
       },
@@ -2475,10 +2475,10 @@
         "supportsReasoning": true,
         "benchmark": {
           "intelligenceIndex": 34,
-          "outputTokensPerSecond": 72,
+          "outputTokensPerSecond": 66,
           "costPerTask": 13.13,
           "effort": "high",
-          "measuredAt": "2026-12-24"
+          "measuredAt": "2026-12-28"
         }
       }
     ]

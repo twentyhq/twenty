@@ -11,12 +11,15 @@ import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import {
   type ConnectionParametersInput,
-  EmailConnectionSecurity,
   SaveImapSmtpCaldavAccountDocument,
 } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 import { type ImapSmtpCaldavAccountInput } from '@/accounts/types/ImapSmtpCaldavAccountInput';
+import { DEFAULT_PROTOCOL_FORM_VALUES } from '@/settings/accounts/constants/DefaultProtocolFormValues';
+import { type ConnectionFormData } from '@/settings/accounts/types/ConnectionFormData';
+import { type ConnectionFormValues } from '@/settings/accounts/types/ConnectionFormValues';
+import { getProtocolFormValues } from '@/settings/accounts/utils/getProtocolFormValues';
 import {
   isProtocolConfigured,
   isProtocolConfiguredForUpdate,
@@ -27,39 +30,13 @@ import {
 } from '@/settings/accounts/validation-schemas/connectionImapSmtpCalDav';
 import { isNonEmptyString } from '@sniptt/guards';
 import { ACCOUNT_TYPES } from 'twenty-shared/constants';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { useConnectedImapSmtpCaldavAccount } from './useConnectedImapSmtpCaldavAccount';
 
 type UseConnectionFormProps = {
   isEditing?: boolean;
   connectedAccountId?: string;
-};
-
-export type ConnectionFormData = {
-  name: string;
-  handle: string;
-} & ImapSmtpCaldavAccountInput;
-
-const DEFAULT_PROTOCOL_VALUES: Record<string, ConnectionParametersInput> = {
-  IMAP: {
-    host: '',
-    port: 993,
-    password: '',
-    connectionSecurity: EmailConnectionSecurity.SSL_TLS,
-  },
-  SMTP: {
-    host: '',
-    username: '',
-    port: 587,
-    password: '',
-    connectionSecurity: EmailConnectionSecurity.STARTTLS,
-  },
-  CALDAV: {
-    host: '',
-    port: 443,
-    password: '',
-    connectionSecurity: EmailConnectionSecurity.SSL_TLS,
-  },
 };
 
 export const useImapSmtpCaldavConnectionForm = ({
@@ -81,13 +58,17 @@ export const useImapSmtpCaldavConnectionForm = ({
     ],
   );
 
-  const formMethods = useForm<ConnectionFormData>({
+  const formMethods = useForm<
+    ConnectionFormValues,
+    unknown,
+    ConnectionFormData
+  >({
     mode: 'onSubmit',
     resolver: zodResolver(connectionSchema),
     defaultValues: {
       name: '',
       handle: '',
-      ...DEFAULT_PROTOCOL_VALUES,
+      ...DEFAULT_PROTOCOL_FORM_VALUES,
     },
   });
 
@@ -105,18 +86,18 @@ export const useImapSmtpCaldavConnectionForm = ({
       reset({
         name: connectedAccount.connectionParameters?.name || '',
         handle: connectedAccount.handle || '',
-        IMAP: {
-          ...DEFAULT_PROTOCOL_VALUES.IMAP,
-          ...connectedAccount.connectionParameters?.IMAP,
-        },
-        SMTP: {
-          ...DEFAULT_PROTOCOL_VALUES.SMTP,
-          ...connectedAccount.connectionParameters?.SMTP,
-        },
-        CALDAV: {
-          ...DEFAULT_PROTOCOL_VALUES.CALDAV,
-          ...connectedAccount.connectionParameters?.CALDAV,
-        },
+        IMAP: getProtocolFormValues({
+          protocol: 'IMAP',
+          savedParameters: connectedAccount.connectionParameters?.IMAP,
+        }),
+        SMTP: getProtocolFormValues({
+          protocol: 'SMTP',
+          savedParameters: connectedAccount.connectionParameters?.SMTP,
+        }),
+        CALDAV: getProtocolFormValues({
+          protocol: 'CALDAV',
+          savedParameters: connectedAccount.connectionParameters?.CALDAV,
+        }),
       });
     }
   }, [connectedAccount, reset]);
@@ -129,7 +110,7 @@ export const useImapSmtpCaldavConnectionForm = ({
 
   const getConfiguredProtocols = useCallback(
     (
-      values: ConnectionFormData = watchedValues,
+      values: ConnectionFormValues = watchedValues,
     ): (keyof ImapSmtpCaldavAccountInput)[] => {
       const isProtocolConfiguredCheckFunction = isEditing
         ? isProtocolConfiguredForUpdate
@@ -167,12 +148,18 @@ export const useImapSmtpCaldavConnectionForm = ({
       configuredProtocols.forEach((protocol) => {
         const protocolConfig = formValues[protocol];
         if (isDefined(protocolConfig)) {
+          if (!isDefined(protocolConfig.port)) {
+            throw new Error(
+              doNotTranslate(`${protocol} is configured without a port`),
+            );
+          }
+
           const { password, ...withoutPassword } = protocolConfig;
           const hasPassword = isNonEmptyString(password);
 
           connectionParameters[protocol] = hasPassword
-            ? { ...withoutPassword, password }
-            : withoutPassword;
+            ? { ...withoutPassword, port: protocolConfig.port, password }
+            : { ...withoutPassword, port: protocolConfig.port };
         }
       });
 

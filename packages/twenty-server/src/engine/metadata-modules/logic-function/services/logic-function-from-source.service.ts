@@ -6,7 +6,6 @@ import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { type InputSchema } from 'twenty-shared/workflow';
 import { v7 } from 'uuid';
 
-import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LogicFunctionFilesInputService } from 'src/engine/core-modules/logic-function/logic-function-files-input/services/logic-function-files-input.service';
@@ -35,6 +34,7 @@ import { fromUpdateLogicFunctionFromSourceInputToFlatLogicFunctionToUpdate } fro
 import { computeDatabaseEventTriggerSettingsOrThrow } from 'src/engine/workspace-event-emitter/utils/compute-database-event-trigger-settings-or-throw.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
 @Injectable()
 export class LogicFunctionFromSourceService {
@@ -234,19 +234,6 @@ export class LogicFunctionFromSourceService {
     const sourceHandlerCode =
       updateLogicFunctionFromSourceInput.update.sourceHandlerCode;
 
-    if (
-      isDefined(sourceHandlerCode) &&
-      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
-    ) {
-      throw new LogicFunctionException(
-        'Cannot edit the source of a prebuilt logic function: create a draft of its workflow version and edit the draft step logic function instead',
-        LogicFunctionExceptionCode.INVALID_LOGIC_FUNCTION_INPUT,
-        {
-          userFriendlyMessage: msg`This code belongs to a published workflow version. Edit it from a draft.`,
-        },
-      );
-    }
-
     if (sourceHandlerCode) {
       await this.logicFunctionResourceService.uploadSourceFile({
         sourceHandlerPath: flatLogicFunction.sourceHandlerPath,
@@ -402,16 +389,12 @@ export class LogicFunctionFromSourceService {
     id,
     payload,
     workspaceId,
-    userId,
-    userWorkspaceId,
-    limits,
+    authContext,
   }: {
     id: string;
     payload: object;
     workspaceId: string;
-    userId?: string;
-    userWorkspaceId?: string;
-    limits: AccessLimit[];
+    authContext: WorkspaceAuthContext;
   }): Promise<LogicFunctionExecutionResultDTO> {
     const { flatLogicFunction } =
       await this.helperService.findLogicFunctionRunnableOnDemandOrThrow({
@@ -433,9 +416,7 @@ export class LogicFunctionFromSourceService {
       logicFunctionId: id,
       workspaceId,
       payload: resolvedPayload,
-      userId,
-      userWorkspaceId,
-      limits,
+      authContext,
     });
 
     return fromLogicFunctionExecuteResultToDTO(result);

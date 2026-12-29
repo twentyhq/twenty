@@ -1,9 +1,9 @@
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 
 export type ToolAccessPolicyVerdict =
   | { status: 'satisfied' }
   | { status: 'closedToCaller' }
   | {
       status: 'missingPermissionFlags';
-      missingPermissionFlags: PermissionFlagType[];
+      missingPermissionFlags: TwentyPermissionFlag[];
     };

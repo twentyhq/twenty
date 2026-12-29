@@ -2282,26 +2282,21 @@ const GENERATE_STEP: AiAgentStepManifest = {
       },
     },
     scope: {
-      objectPermissions: [
-        {
-          objectUniversalIdentifier: AI_TICKET_OBJECT_ID,
-          canReadObjectRecords: true,
-          canUpdateObjectRecords: true,
-        },
-        {
-          objectUniversalIdentifier:
-            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company,
-          canReadObjectRecords: true,
-        },
-      ],
-      fieldPermissions: [
-        {
-          objectUniversalIdentifier: AI_TICKET_OBJECT_ID,
-          fieldUniversalIdentifier: AI_TICKET_PRIORITY_FIELD_ID,
-          canReadFieldValue: true,
-          canUpdateFieldValue: false,
-        },
-      ],
+      recordsPermissions: {
+        objects: [
+          {
+            objectUniversalIdentifier: AI_TICKET_OBJECT_ID,
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+            uneditableFields: [AI_TICKET_PRIORITY_FIELD_ID],
+          },
+          {
+            objectUniversalIdentifier:
+              STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company,
+            canReadAllRecords: true,
+          },
+        ],
+      },
       permissionFlagUniversalIdentifiers: [
         SystemPermissionFlag[PermissionFlagType.SEND_EMAIL_TOOL],
       ],
@@ -2524,12 +2519,14 @@ describe('Application export - agents, skills and AI workflow steps', () => {
           input: {
             ...GENERATE_STEP.input,
             scope: {
-              objectPermissions: [
-                {
-                  objectUniversalIdentifier: UNKNOWN_OBJECT_ID,
-                  canReadObjectRecords: true,
-                },
-              ],
+              recordsPermissions: {
+                objects: [
+                  {
+                    objectUniversalIdentifier: UNKNOWN_OBJECT_ID,
+                    canReadAllRecords: true,
+                  },
+                ],
+              },
             },
           },
         },

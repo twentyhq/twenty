@@ -1,6 +1,5 @@
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
-import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { usePermissionSummary } from '@/marketplace/hooks/usePermissionSummary';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useApolloClient, useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
@@ -41,7 +40,6 @@ export const SettingsApplicationPendingPermissionsSection = ({
   const { t } = useLingui();
   const { enqueueToast } = useToast();
   const apolloClient = useApolloClient();
-  const { objectMetadataItems } = useObjectMetadataItems();
   const canManageApplications = useHasPermissionFlag(
     PermissionFlagType.APPLICATIONS,
   );
@@ -50,15 +48,7 @@ export const SettingsApplicationPendingPermissionsSection = ({
     ApproveApplicationPendingPermissionsDocument,
   );
 
-  const permissionItems = buildPermissionSummaryFromRoleManifest({
-    defaultRole: pendingPermissions,
-    objectLabelsByUniversalIdentifier: Object.fromEntries(
-      objectMetadataItems.map(({ universalIdentifier, labelPlural }) => [
-        universalIdentifier,
-        labelPlural,
-      ]),
-    ),
-  });
+  const permissionItems = usePermissionSummary({ role: pendingPermissions });
 
   const handleApprove = async () => {
     try {

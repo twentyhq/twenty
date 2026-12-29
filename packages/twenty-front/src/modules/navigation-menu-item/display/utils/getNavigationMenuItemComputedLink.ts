@@ -15,11 +15,13 @@ export const getNavigationMenuItemComputedLink = ({
   item,
   objectMetadataItems,
   views,
+  isAllViewsEnabled,
   lastVisitedViewPerObjectMetadataItem,
 }: {
   item: NavigationMenuItem;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   views: Pick<View, 'id' | 'objectMetadataId' | 'key' | 'type' | 'position'>[];
+  isAllViewsEnabled: boolean;
   lastVisitedViewPerObjectMetadataItem?: Record<string, string> | null;
 }): string => {
   switch (item.type) {
@@ -40,6 +42,7 @@ export const getNavigationMenuItemComputedLink = ({
         item,
         objectMetadataItems,
         views,
+        isAllViewsEnabled,
       );
     case NavigationMenuItemType.LINK:
       return getLinkNavigationMenuItemComputedLink(item);

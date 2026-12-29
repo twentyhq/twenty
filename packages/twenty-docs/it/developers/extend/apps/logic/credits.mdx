@@ -44,10 +44,6 @@ Le operazioni vengono conteggiate nel contatore dei crediti dello spazio di lavo
 
 ## Prezzi {#prices}
 
-<Warning>
-  La fatturazione per prezzo è in fase di distribuzione ed è disattivata per impostazione predefinita: finché non viene abilitata per un workspace, la build convalida `billing.prices` ma al workspace non viene addebitato alcun costo.
-</Warning>
-
 Un prezzo viene addebitato in valuta reale anziché in crediti. Viene fatturato come voce dell'abbonamento Twenty dello spazio di lavoro, in modo che lo spazio di lavoro mantenga un'unica fattura. Per ora i prezzi sono solo in dollari statunitensi.
 
 ```ts src/application-config.ts
@@ -91,7 +87,9 @@ La fatturazione inizia quando l'installazione viene completata e termina con la 
 
 L'addebito viene effettuato prima che l'installazione o il nuovo account collegato vadano a buon fine. Se il metodo di pagamento dello spazio di lavoro viene rifiutato, l'installazione non riesce o l'account non viene collegato, all'amministratore viene chiesto di aggiornare il metodo di pagamento e il resto dello spazio di lavoro non subisce alcuna conseguenza.
 
-Uno spazio di lavoro mantiene i prezzi con cui ha installato la tua app, anche dopo l'aggiornamento. Quando una nuova versione modifica, aggiunge o rimuove un prezzo, solo le nuove installazioni ricevono i nuovi prezzi.
+Uno spazio di lavoro mantiene i prezzi con cui ha installato la tua app, anche dopo l'aggiornamento. Quando modifichi, aggiungi o rimuovi un prezzo, solo le nuove installazioni ottengono i nuovi prezzi.
+
+La prima versione della tua app imposta i prezzi da `billing.prices`. Successivamente, modificali nella scheda **Config** della tua app nelle impostazioni sviluppatore: i prezzi dichiarati dalle versioni successive vengono ignorati.
 
 I prezzi non vengono fatturati su un server senza fatturazione abilitata, né per un'app sincronizzata da un'origine locale con `twenty app dev`.
 

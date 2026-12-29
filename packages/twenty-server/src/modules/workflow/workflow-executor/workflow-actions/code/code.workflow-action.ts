@@ -5,13 +5,11 @@ import { isDefined, resolveInput } from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
-import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { type LogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LogicFunctionFromSourceHelperService } from 'src/engine/metadata-modules/logic-function/services/logic-function-from-source-helper.service';
 import { LogicFunctionFromSourceService } from 'src/engine/metadata-modules/logic-function/services/logic-function-from-source.service';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
-import { getUserFromAuthContext } from 'src/modules/workflow/workflow-executor/utils/get-user-from-auth-context.util';
 import {
   WorkflowStepExecutorException,
   WorkflowStepExecutorExceptionCode,
@@ -112,8 +110,7 @@ export class CodeWorkflowAction implements WorkflowAction {
         code,
         payload,
         workflowId: executionContext.workflowId,
-        ...getUserFromAuthContext(executionContext.authContext),
-        limits: getAuthContextLimits(executionContext.authContext),
+        authContext: executionContext.authContext,
       });
     }
 
@@ -174,8 +171,7 @@ export class CodeWorkflowAction implements WorkflowAction {
       logicFunctionId,
       workspaceId,
       payload,
-      ...getUserFromAuthContext(executionContext.authContext),
-      limits: getAuthContextLimits(executionContext.authContext),
+      authContext: executionContext.authContext,
     });
   }
 

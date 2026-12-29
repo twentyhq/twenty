@@ -7,11 +7,10 @@ import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { CHANNEL_WRITE_ACCESS_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/internal/channel-visibility/constants/channel-write-access-object-universal-identifiers.constant';
 import { type TemporaryChannelWriteAccess } from 'src/engine/permissions/internal/channel-visibility/types/temporary-channel-write-access.type';
-import { isAdminChannelWriteAccessRestored } from 'src/engine/permissions/internal/channel-visibility/utils/is-admin-channel-write-access-restored.util';
 import { isApiKeyExemptFromChannelVisibility } from 'src/engine/permissions/internal/channel-visibility/utils/is-api-key-exempt-from-channel-visibility.util';
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 
-// TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
+// TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for API keys, only to unblock customers who reported broken links, merges and deletes
 export const buildTemporaryChannelWriteAccess = ({
   featureFlagsMap,
   flatRoleMaps,
@@ -26,8 +25,6 @@ export const buildTemporaryChannelWriteAccess = ({
 }): TemporaryChannelWriteAccess | undefined => {
   const adminFlatRole =
     flatRoleMaps.byUniversalIdentifier[ADMIN_ROLE_UNIVERSAL_IDENTIFIER];
-  const isRestoredForAdminMembers =
-    isAdminChannelWriteAccessRestored(featureFlagsMap);
   const apiKeysBaseAccessRoleId = isApiKeyExemptFromChannelVisibility(
     featureFlagsMap,
   )
@@ -38,10 +35,7 @@ export const buildTemporaryChannelWriteAccess = ({
       ]?.id
     : undefined;
 
-  if (
-    !isDefined(adminFlatRole) ||
-    (!isRestoredForAdminMembers && !isDefined(apiKeysBaseAccessRoleId))
-  ) {
+  if (!isDefined(adminFlatRole) || !isDefined(apiKeysBaseAccessRoleId)) {
     return undefined;
   }
 
@@ -57,7 +51,6 @@ export const buildTemporaryChannelWriteAccess = ({
       canSoftDeleteAllRecords: adminFlatRole.canSoftDeleteAllObjectRecords,
       canDestroyAllRecords: adminFlatRole.canDestroyAllObjectRecords,
     },
-    isRestoredForAdminMembers,
     apiKeysBaseAccessRoleId,
   };
 };

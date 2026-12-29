@@ -8,6 +8,7 @@ import { EventCardCallContent } from '@/activities/timeline-activities/rows/call
 import { type Call } from '@/activities/timeline-activities/rows/call/types/Call';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
+import { EventCardCallSkeleton } from '@/activities/timeline-activities/rows/call/components/EventCardCallSkeleton';
 
 type EventCardCallProps = {
   callId: string;
@@ -64,7 +65,7 @@ export const EventCardCall = ({ callId }: EventCardCallProps) => {
   }
 
   if (loading) {
-    return <div>{t`Loading...`}</div>;
+    return <EventCardCallSkeleton />;
   }
 
   if (!isDefined(call)) {

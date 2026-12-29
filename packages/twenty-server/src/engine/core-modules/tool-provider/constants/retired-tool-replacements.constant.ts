@@ -1,6 +1,9 @@
 const VIEW_CHILD_TOOL_REPLACEMENT =
   'Read the view with get_view, edit its fields, filters or sorts, then send the edited lists back with save_view.';
 
+const ROLE_PART_TOOL_REPLACEMENT =
+  'Read the role with list_roles (roleId), then call save_role with its id and what to change. Objects, fields and permission flags left out are kept, so list the ones to remove or reset too.';
+
 // Removed tools with no argument mapping; drop each entry one release after its removal
 export const RETIRED_TOOL_REPLACEMENTS: ReadonlyMap<string, string> = new Map([
   ...[
@@ -29,4 +32,13 @@ export const RETIRED_TOOL_REPLACEMENTS: ReadonlyMap<string, string> = new Map([
     'update_page_layout_widget_view',
     "Call save_view with the widget's viewId.",
   ],
+  ...[
+    'set_object_permissions',
+    'upsert_object_permissions',
+    'set_permission_flags',
+    'upsert_permission_flags',
+    'set_row_level_permission_rules',
+    'upsert_row_level_permission_rules',
+    'upsert_field_permissions',
+  ].map((toolName): [string, string] => [toolName, ROLE_PART_TOOL_REPLACEMENT]),
 ]);

@@ -1,4 +1,7 @@
-import { defineLogicFunction } from 'twenty-sdk/define';
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
 import {
   type DatabaseEventBatchPayload,
   type ObjectRecordUpdateEvent,
@@ -14,6 +17,8 @@ export const teamsSummarizeUpdatedCallRecordingsHandler = (
   >,
 ) => enqueueTeamsTranscriptSummariesOrThrow(batch.events);
 
+const CALL_RECORDING = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording;
+
 export default defineLogicFunction({
   universalIdentifier:
     TEAMS_SUMMARIZE_UPDATED_CALL_RECORDINGS_UNIVERSAL_IDENTIFIER,
@@ -21,9 +26,13 @@ export default defineLogicFunction({
   description:
     'Queues an AI summary for each Microsoft Teams Call Recording whose transcript changed.',
   handler: teamsSummarizeUpdatedCallRecordingsHandler,
-  databaseEventTriggerSettings: {
-    eventName: 'callRecording.updated',
-    updatedFields: ['transcript'],
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: CALL_RECORDING.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      CALL_RECORDING.fields.transcript.universalIdentifier,
+    ],
     batchMode: true,
   },
 });

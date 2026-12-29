@@ -24,6 +24,7 @@ export const useIncrementalFetchAndMutateRecords = <T>({
   orderBy,
   limit = DEFAULT_QUERY_PAGE_SIZE,
   recordGqlFields,
+  fetchPolicy,
 }: UseIncrementalFetchAndMutateRecordsParams<T>) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState<ObjectRecordQueryProgress>({
@@ -39,6 +40,7 @@ export const useIncrementalFetchAndMutateRecords = <T>({
     orderBy,
     limit,
     recordGqlFields,
+    fetchPolicy,
   });
 
   const { objectMetadataItem } = useObjectMetadataItem({

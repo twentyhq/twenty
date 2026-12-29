@@ -32,11 +32,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`MCP servers`,
     description: msg`Register external MCP servers in Developers settings and expose their tools to AI chat.`,
   },
-  // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
-  [FeatureFlagKey.IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED]: {
-    label: msg`Admin channel write access`,
-    description: msg`Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them.`,
-  },
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   [FeatureFlagKey.IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS]: {
     label: msg`Channel visibility on API keys`,
@@ -78,8 +73,12 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`All views`,
     description: msg`Show views as pills with an All views menu, and edit a view as a draft until it is saved.`,
   },
-  [FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED]: {
-    label: msg`Application pricing settings`,
-    description: msg`Let developers set the prices of their applications in the registration settings instead of the manifest.`,
+  [FeatureFlagKey.IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED]: {
+    label: msg`Installed apps as code`,
+    description: msg`Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code.`,
+  },
+  [FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED]: {
+    label: msg`App access editing`,
+    description: msg`Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab.`,
   },
 };

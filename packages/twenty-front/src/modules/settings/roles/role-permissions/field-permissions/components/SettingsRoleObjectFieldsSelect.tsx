@@ -1,12 +1,11 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsRoleFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect';
-import { useUpsertFieldPermissionInDraftRole } from '@/settings/roles/role-permissions/field-permissions/hooks/useUpsertFieldPermissionInDraftRole';
+import { useSetObjectFieldAllowedInDraftRole } from '@/settings/roles/role-permissions/field-permissions/hooks/useSetObjectFieldAllowedInDraftRole';
 import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
-import { getFieldPermissionWithAllowedChange } from '@/settings/roles/role-permissions/field-permissions/utils/getFieldPermissionWithAllowedChange';
 import { getObjectFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState';
+import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-import { v4 } from 'uuid';
 
 type SettingsRoleObjectFieldsSelectProps = {
   roleId: string;
@@ -25,40 +24,17 @@ export const SettingsRoleObjectFieldsSelect = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
-  const { upsertFieldPermissionInDraftRole } =
-    useUpsertFieldPermissionInDraftRole(roleId);
-
-  const fieldPermissions = settingsDraftRole.fieldPermissions ?? [];
+  const { setObjectFieldAllowedInDraftRole } =
+    useSetObjectFieldAllowedInDraftRole(roleId);
 
   const fieldsSelectState = getObjectFieldsSelectState({
     objectMetadataItem,
-    fieldPermissions,
+    fieldRestrictions: getObjectRecordsPermissions({
+      role: settingsDraftRole,
+      objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
+    }),
     mode,
   });
-
-  const handleFieldAllowedChange = ({
-    fieldMetadataId,
-    isAllowed,
-  }: {
-    fieldMetadataId: string;
-    isAllowed: boolean;
-  }) => {
-    upsertFieldPermissionInDraftRole(
-      getFieldPermissionWithAllowedChange({
-        fieldPermission: fieldPermissions.find(
-          (fieldPermission) =>
-            fieldPermission.fieldMetadataId === fieldMetadataId,
-        ) ?? {
-          id: v4(),
-          fieldMetadataId,
-          objectMetadataId: objectMetadataItem.id,
-          roleId,
-        },
-        mode,
-        isAllowed,
-      }),
-    );
-  };
 
   return (
     <SettingsRoleFieldsSelect
@@ -68,7 +44,14 @@ export const SettingsRoleObjectFieldsSelect = ({
       dropdownId={`settings-role-object-fields-${mode}-${objectMetadataItem.id}`}
       mode={mode}
       disabled={disabled}
-      onFieldAllowedChange={handleFieldAllowedChange}
+      onFieldAllowedChange={({ fieldMetadataItem, isAllowed }) =>
+        setObjectFieldAllowedInDraftRole({
+          objectUniversalIdentifier: objectMetadataItem.universalIdentifier,
+          fieldMetadataItem,
+          mode,
+          isAllowed,
+        })
+      }
     />
   );
 };

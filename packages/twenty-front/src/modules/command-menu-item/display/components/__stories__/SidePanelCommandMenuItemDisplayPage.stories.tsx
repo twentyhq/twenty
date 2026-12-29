@@ -27,7 +27,6 @@ import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
-import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
 import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { BaseThemeProvider } from '@/ui/theme/components/BaseThemeProvider';
 import { persistedColorSchemeState } from '@/ui/theme/states/persistedColorSchemeState';
@@ -251,10 +250,6 @@ const createDecorator = ({
     jotaiStore.set(
       isNavigationDrawerExpandedState.atom,
       isNavigationDrawerExpanded,
-    );
-    jotaiStore.set(
-      navigationDrawerActiveTabState.atom,
-      NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
     );
     jotaiStore.set(
       commandMenuPinnedInlineLayoutFamilyState.atomFamily(
@@ -580,9 +575,6 @@ export const CollapseSidebar: Story = {
     await userEvent.click(await canvas.findByText('Collapse sidebar'));
 
     expect(jotaiStore.get(isNavigationDrawerExpandedState.atom)).toBe(false);
-    expect(jotaiStore.get(navigationDrawerActiveTabState.atom)).toBe(
-      NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
-    );
     expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
   },
 };

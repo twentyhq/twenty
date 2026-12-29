@@ -5,9 +5,10 @@ import {
   getFieldPermissionUniversalIdentifier,
   getObjectPermissionUniversalIdentifier,
   type LegacyCompliantRoleManifest,
-  getReachableObjectPermissionsFromRoleManifest,
+  getEffectiveObjectGrants,
   getRecordsPermissionsFromRoleManifest,
   normalizeLegacyCompliantRoleManifest,
+  resolveEffectiveGrants,
 } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -182,6 +183,14 @@ export class MarketplaceQueryService {
         registration,
       );
     const manifest = registration.manifest;
+    const applicationUniversalIdentifier =
+      manifest?.application?.universalIdentifier ??
+      registration.universalIdentifier;
+    const defaultRole = manifest?.roles?.find(
+      ({ universalIdentifier }) =>
+        universalIdentifier ===
+        manifest.application?.defaultRoleUniversalIdentifier,
+    );
 
     const installCount =
       await this.applicationService.countInstalledWorkspacesForApplication(
@@ -241,16 +250,15 @@ export class MarketplaceQueryService {
       installCount,
       defaultRoleUniversalIdentifier:
         registration.manifest?.application?.defaultRoleUniversalIdentifier,
-      roles: isDefined(manifest)
-        ? manifest.roles?.map((role) =>
-            this.toMarketplaceAppRoleDTO({
-              role,
-              applicationUniversalIdentifier:
-                manifest.application?.universalIdentifier ??
-                registration.universalIdentifier,
-            }),
-          )
+      defaultRole: isDefined(defaultRole)
+        ? normalizeLegacyCompliantRoleManifest({
+            role: defaultRole,
+            applicationUniversalIdentifier,
+          })
         : undefined,
+      roles: manifest?.roles?.map((role) =>
+        this.toMarketplaceAppRoleDTO({ role, applicationUniversalIdentifier }),
+      ),
       objects: manifest?.objects?.map(
         ({ universalIdentifier, labelSingular, labelPlural }) => ({
           universalIdentifier,
@@ -267,12 +275,10 @@ export class MarketplaceQueryService {
       billsCredits: doesApplicationBillCredits(manifest?.application?.billing),
       billingPrices: shouldIncludeBillingPrices
         ? toApplicationBillingPriceDtos(
-            await this.applicationRegistrationBillingService.resolveBillingPrices(
-              {
-                registration,
-                manifestBillingPrices: manifest?.application?.billing?.prices,
-              },
-            ),
+            this.applicationRegistrationBillingService.resolveBillingPrices({
+              registration,
+              manifestBillingPrices: manifest?.application?.billing?.prices,
+            }),
           )
         : [],
       content: isDefined(manifest)
@@ -296,6 +302,7 @@ export class MarketplaceQueryService {
     const recordsPermissions = getRecordsPermissionsFromRoleManifest({
       role: normalizedRole,
     });
+    const effectiveGrants = resolveEffectiveGrants({ grants: normalizedRole });
     const objectUniversalIdentifiersWithRules = new Set(
       recordsPermissions.rowLevelPermissionRules.map(
         (rule) => rule.objectUniversalIdentifier,
@@ -310,6 +317,8 @@ export class MarketplaceQueryService {
       canUpdateAllSettings: role.canUpdateAllSettings,
       canAccessAllTools: role.canAccessAllTools,
       canAccessAllInboxChannels: normalizedRole.canAccessAllInboxChannels,
+      canAccessAllApplications: role.canAccessAllApplications,
+      applicationPermissions: role.applicationPermissions,
       canReadAllObjectRecords: recordsPermissions.canReadAllObjectRecords,
       canUpdateAllObjectRecords: recordsPermissions.canUpdateAllObjectRecords,
       canSoftDeleteAllObjectRecords:
@@ -324,10 +333,10 @@ export class MarketplaceQueryService {
           const reachablePermissions = objectUniversalIdentifiersWithRules.has(
             objectUniversalIdentifier,
           )
-            ? getReachableObjectPermissionsFromRoleManifest({
-                role: normalizedRole,
+            ? getEffectiveObjectGrants({
+                effectiveGrants,
                 objectUniversalIdentifier,
-              })
+              }).reachableRecordsPermissions
             : undefined;
 
           return {
@@ -340,16 +349,16 @@ export class MarketplaceQueryService {
               }),
             objectUniversalIdentifier,
             canReadObjectRecords:
-              reachablePermissions?.canReadObjectRecords ??
+              reachablePermissions?.canReadAllRecords ??
               permission.canReadObjectRecords,
             canUpdateObjectRecords:
-              reachablePermissions?.canUpdateObjectRecords ??
+              reachablePermissions?.canUpdateAllRecords ??
               permission.canUpdateObjectRecords,
             canSoftDeleteObjectRecords:
-              reachablePermissions?.canSoftDeleteObjectRecords ??
+              reachablePermissions?.canSoftDeleteAllRecords ??
               permission.canSoftDeleteObjectRecords,
             canDestroyObjectRecords:
-              reachablePermissions?.canDestroyObjectRecords ??
+              reachablePermissions?.canDestroyAllRecords ??
               permission.canDestroyObjectRecords,
           };
         },

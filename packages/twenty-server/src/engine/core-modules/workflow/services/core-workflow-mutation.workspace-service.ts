@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
-import { canCallerChangePrivatableEntityPrivacy } from 'src/engine/permissions/metadata-permissions/utils/can-caller-change-privatable-entity-privacy.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
 import { buildWorkflowAuthorIdentity } from 'src/engine/core-modules/workflow/utils/build-workflow-author-identity.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
@@ -17,6 +17,7 @@ import { WorkspaceMigrationRunnerException } from 'src/engine/workspace-manager/
 
 import { In } from 'typeorm';
 import { msg } from '@lingui/core/macro';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { v4, v7 } from 'uuid';
 
@@ -36,6 +37,7 @@ import { CommandMenuItemService } from 'src/engine/metadata-modules/command-menu
 import { getWorkflowCommandMenuItemLabel } from 'src/modules/workflow/workflow-trigger/utils/get-workflow-command-menu-item-label.util';
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowVersionWriteService } from 'src/engine/core-modules/workflow/services/core-workflow-version-write.service';
+import { MetadataPublicationService } from 'src/engine/permissions/metadata-permissions/services/metadata-publication.service';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { WorkflowCoreSyncService } from 'src/engine/core-modules/workflow/services/workflow-core-sync.service';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
@@ -71,6 +73,7 @@ export class CoreWorkflowMutationWorkspaceService {
     private readonly workflowCoreSyncService: WorkflowCoreSyncService,
     private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
+    private readonly metadataPublicationService: MetadataPublicationService,
     private readonly commandMenuItemService: CommandMenuItemService,
     private readonly coreWorkflowListService: CoreWorkflowListService,
     private readonly coreWorkflowVersionWriteService: CoreWorkflowVersionWriteService,
@@ -403,6 +406,13 @@ export class CoreWorkflowMutationWorkspaceService {
       ...(isDefined(isPrivate) ? { isPrivate } : {}),
     };
 
+    await this.metadataPublicationService.assertCanBecomePublicOrThrow({
+      from: existingFlatWorkflow,
+      to: flatWorkflowToUpdate,
+      createPermissionFlag: ItemPermissionFlag.WORKFLOW_CREATE,
+      authContext,
+    });
+
     try {
       await this.runCoreWorkflowMigration({
         workspaceId,
@@ -556,6 +566,13 @@ export class CoreWorkflowMutationWorkspaceService {
       updatedAt: createdAt,
     };
 
+    await this.metadataPublicationService.assertCanBecomePublicOrThrow({
+      from: undefined,
+      to: coreWorkflow,
+      createPermissionFlag: ItemPermissionFlag.WORKFLOW_CREATE,
+      authContext,
+    });
+
     await this.runCoreWorkflowMigration({
       workspaceId,
       authContext,
@@ -609,7 +626,7 @@ export class CoreWorkflowMutationWorkspaceService {
       workspaceWorkflowId: null,
       isSystem: coreWorkflow.isSystem,
       isPrivate: coreWorkflow.isPrivate,
-      canChangeVisibility: canCallerChangePrivatableEntityPrivacy({
+      canChangeVisibility: isPrivatableEntityOwnedByCaller({
         privatableEntity: coreWorkflow,
         authContext,
       }),

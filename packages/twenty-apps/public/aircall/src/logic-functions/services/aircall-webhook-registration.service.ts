@@ -268,7 +268,7 @@ export class AircallWebhookRegistrationService {
     };
   }
 
-  private getAircallApiServiceOrThrow(): Promise<AircallApiService> {
+  getAircallApiServiceOrThrow(): Promise<AircallApiService> {
     this.aircallApiServicePromise ??= this.createAircallApiServiceOrThrow();
 
     return this.aircallApiServicePromise;

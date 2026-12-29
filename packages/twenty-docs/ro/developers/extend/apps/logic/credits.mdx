@@ -44,10 +44,6 @@ Operațiunile sunt înregistrate în contorul de credite al spațiului de lucru 
 
 ## Prețuri {#prices}
 
-<Warning>
-  Facturarea prețurilor este implementată treptat și este dezactivată în mod implicit: până când este activată pentru un spațiu de lucru, compilarea validează `billing.prices`, dar spațiul de lucru nu este taxat.
-</Warning>
-
 Un preț este perceput în monedă reală în loc de credite. Este facturat ca o poziție din propriul abonament Twenty al spațiului de lucru, astfel încât spațiul de lucru păstrează o singură factură. Prețurile sunt momentan doar în dolari americani.
 
 ```ts src/application-config.ts
@@ -91,7 +87,9 @@ Facturarea începe când instalarea este finalizată și se oprește la dezinsta
 
 Taxa este percepută înainte ca instalarea sau conectarea noului cont să fie finalizată. Dacă metoda de plată a spațiului de lucru este refuzată, instalarea eșuează sau contul nu este conectat, administratorului i se solicită să actualizeze metoda de plată, iar restul spațiului de lucru nu este afectat.
 
-Un spațiu de lucru păstrează tarifele cu care a instalat aplicația dvs., inclusiv după ce face upgrade. Când o versiune nouă modifică, adaugă sau elimină un tarif, numai instalările noi primesc noile tarife.
+Un spațiu de lucru păstrează tarifele cu care a instalat aplicația dvs., inclusiv după ce face upgrade. Când modificați, adăugați sau eliminați un preț, numai instalările noi primesc noile prețuri.
+
+Prima versiune a aplicației dvs. își stabilește prețurile din `billing.prices`. După aceea, modificați-le în fila **Config** a aplicației dvs. din setările pentru dezvoltatori: prețurile declarate de versiunile ulterioare sunt ignorate.
 
 Tarifele nu sunt facturate pe un server fără facturare activată și nici pentru o aplicație sincronizată dintr-o sursă locală cu `twenty app dev`.
 

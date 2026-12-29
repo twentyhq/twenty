@@ -1,9 +1,23 @@
 import { isDefined } from 'twenty-sdk/utils';
 
-type FakeRecord = { id: string; deletedAt?: string };
+import {
+  type FakeFilter,
+  isFakeRecordMatching,
+} from 'src/logic-functions/services/__tests__/is-fake-record-matching';
+
+type FakeRecord = {
+  id: string;
+  deletedAt?: string;
+  callId?: string;
+  personId?: string | null;
+  title?: string;
+};
+
+type FakeUpdate = { __args: { filter: FakeFilter; data: object } };
 
 type FakePerson = {
   id: string;
+  deletedAt?: string;
   name?: { firstName: string; lastName: string };
   companyId?: string;
   phones: {
@@ -25,21 +39,45 @@ type FakeWorkspaceMember = { id: string; userEmail: string };
 type FakeOpportunity = { id: string; pointOfContactId: string };
 
 type FakeQuery = {
-  calls?: { __args: { filter: { id: { eq: string } } } };
-  callParticipants?: { __args: { filter: { id: { in: string[] } } } };
-  callRecordings?: { __args: { filter: { id: { in: string[] } } } };
+  calls?: {
+    __args: {
+      filter: {
+        id: { in: string[] } | { eq: string };
+        deletedAt?: { is: string };
+      };
+    };
+  };
+  callParticipants?: {
+    __args: { filter: FakeFilter; first: number; after?: string };
+  };
+  callRecordings?: {
+    __args: { filter: { id: { in: string[] } | { eq: string } } };
+  };
   callTargets?: { __args: { filter: { id: { in: string[] } } } };
   opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
-  people?: { __args: { filter: { or: FakePersonFilter[] } } };
+  people?: {
+    __args: { filter: { id: { in: string[] } } | { or: FakePersonFilter[] } };
+  };
   workspaceMembers?: {
     __args: { filter: { userEmail: { ilike: string } } };
   };
 };
 
 type FakeMutation = {
+  createPerson?: {
+    __args: {
+      data: Pick<FakePerson, 'id' | 'name'> & {
+        phones: { primaryPhoneNumber: string };
+      };
+    };
+  };
   createCall?: { __args: { data: FakeRecord; upsert: boolean } };
   createCallParticipants?: { __args: { data: FakeRecord[] } };
   createCallRecordings?: { __args: { data: FakeRecord[] } };
+  updateCalls?: FakeUpdate;
+  updateCallParticipants?: FakeUpdate;
+  updateCallRecordings?: FakeUpdate;
+  updateCallRecording?: { __args: { id: string; data: object } };
   createCallTargets?: { __args: { data: FakeRecord[] } };
 };
 
@@ -51,6 +89,7 @@ const opportunities: FakeOpportunity[] = [];
 const people: FakePerson[] = [];
 const workspaceMembers: FakeWorkspaceMember[] = [];
 const failures: Error[] = [];
+const personCreationFailures: Error[] = [];
 
 const throwNextFailure = () => {
   const failure = failures.shift();
@@ -72,6 +111,34 @@ const findRecords = ({
   records: Map<string, FakeRecord>;
   ids: string[];
 }) => [...records.values()].filter(({ id }) => ids.includes(id));
+
+const findUndeletedCall = (callId: string | undefined) =>
+  [...calls.values()].find(
+    ({ id, deletedAt }) => id === callId && !isDefined(deletedAt),
+  );
+
+const updateRecords = ({
+  records,
+  update,
+}: {
+  records: Map<string, FakeRecord>;
+  update: FakeUpdate | undefined;
+}) => {
+  if (!isDefined(update)) {
+    return;
+  }
+
+  const { filter, data } = update.__args;
+
+  for (const record of records.values()) {
+    if (
+      !isDefined(record.deletedAt) &&
+      isFakeRecordMatching({ record, filter })
+    ) {
+      records.set(record.id, { ...record, ...data });
+    }
+  }
+};
 
 const isPersonMatching = ({
   person,
@@ -110,6 +177,7 @@ export const fakeCoreApi = {
   people,
   workspaceMembers,
   failures,
+  personCreationFailures,
   reset: () => {
     calls.clear();
     callParticipants.clear();
@@ -119,6 +187,7 @@ export const fakeCoreApi = {
     people.length = 0;
     workspaceMembers.length = 0;
     failures.length = 0;
+    personCreationFailures.length = 0;
   },
   module: {
     CoreApiClient: class {
@@ -126,32 +195,64 @@ export const fakeCoreApi = {
         throwNextFailure();
 
         if (isDefined(query.calls)) {
-          const deletedCalls = findRecords({
-            records: calls,
-            ids: [query.calls.__args.filter.id.eq],
-          }).filter(({ deletedAt }) => isDefined(deletedAt));
+          const { id: idFilter, deletedAt: deletedAtFilter } =
+            query.calls.__args.filter;
 
-          return { calls: toConnection(deletedCalls) };
-        }
+          if ('in' in idFilter) {
+            return {
+              calls: toConnection(
+                findRecords({ records: calls, ids: idFilter.in }),
+              ),
+            };
+          }
 
-        if (isDefined(query.callParticipants)) {
           return {
-            callParticipants: toConnection(
-              findRecords({
-                records: callParticipants,
-                ids: query.callParticipants.__args.filter.id.in,
-              }),
+            calls: toConnection(
+              findRecords({ records: calls, ids: [idFilter.eq] }).filter(
+                ({ deletedAt }) =>
+                  isDefined(deletedAt) === isDefined(deletedAtFilter),
+              ),
             ),
           };
         }
 
+        if (isDefined(query.callParticipants)) {
+          const { filter, first, after } = query.callParticipants.__args;
+          const matchingParticipants = [...callParticipants.values()]
+            .map((participant) => ({
+              ...participant,
+              call: findUndeletedCall(participant.callId),
+              person: people.find(({ id }) => id === participant.personId),
+            }))
+            .filter((record) => isFakeRecordMatching({ record, filter }));
+          const start =
+            matchingParticipants.findIndex(({ id }) => id === after) + 1;
+          const page = matchingParticipants.slice(start, start + first);
+
+          return {
+            callParticipants: {
+              ...toConnection(page),
+              pageInfo: {
+                hasNextPage: matchingParticipants.length > start + first,
+                endCursor: page[page.length - 1]?.id,
+              },
+            },
+          };
+        }
+
         if (isDefined(query.callRecordings)) {
+          const { id: idFilter } = query.callRecordings.__args.filter;
+          const shouldIncludeDeleted = 'in' in idFilter;
+
           return {
             callRecordings: toConnection(
               findRecords({
                 records: callRecordings,
-                ids: query.callRecordings.__args.filter.id.in,
-              }),
+                ids: shouldIncludeDeleted ? idFilter.in : [idFilter.eq],
+              }).filter(
+                ({ deletedAt }) =>
+                  shouldIncludeDeleted || !isDefined(deletedAt),
+              ),
             ),
           };
         }
@@ -181,12 +282,26 @@ export const fakeCoreApi = {
         }
 
         if (isDefined(query.people)) {
-          const filters = query.people.__args.filter.or;
+          const { filter: peopleFilter } = query.people.__args;
+
+          if ('id' in peopleFilter) {
+            return {
+              people: toConnection(
+                people.filter(({ id }) => peopleFilter.id.in.includes(id)),
+              ),
+            };
+          }
+
+          const filters = peopleFilter.or;
 
           return {
             people: toConnection(
-              people.filter((person) =>
-                filters.some((filter) => isPersonMatching({ person, filter })),
+              people.filter(
+                (person) =>
+                  !isDefined(person.deletedAt) &&
+                  filters.some((filter) =>
+                    isPersonMatching({ person, filter }),
+                  ),
               ),
             ),
           };
@@ -212,8 +327,34 @@ export const fakeCoreApi = {
         createCallParticipants,
         createCallRecordings,
         createCallTargets,
+        createPerson,
+        updateCallParticipants,
+        updateCallRecording,
+        updateCallRecordings,
+        updateCalls,
       }: FakeMutation) => {
         throwNextFailure();
+
+        if (isDefined(createPerson)) {
+          const { phones, ...person } = createPerson.__args.data;
+          const failure = personCreationFailures.shift();
+
+          if (isDefined(failure)) {
+            throw failure;
+          }
+
+          if (people.some(({ id }) => id === person.id)) {
+            throw new Error('duplicate key value violates unique constraint');
+          }
+
+          people.push({
+            ...person,
+            phones: {
+              primaryPhoneNumber: phones.primaryPhoneNumber.replace('+', ''),
+              primaryPhoneCallingCode: '',
+            },
+          });
+        }
 
         if (createCall?.__args.upsert === true) {
           calls.set(createCall.__args.data.id, createCall.__args.data);
@@ -227,6 +368,22 @@ export const fakeCoreApi = {
         createCallRecordings?.__args.data.forEach((record) =>
           insertOrThrow({ records: callRecordings, record }),
         );
+        if (isDefined(updateCallRecording)) {
+          const { id, data } = updateCallRecording.__args;
+
+          callRecordings.set(id, { ...callRecordings.get(id), id, ...data });
+        }
+
+        updateRecords({ records: calls, update: updateCalls });
+        updateRecords({
+          records: callParticipants,
+          update: updateCallParticipants,
+        });
+        updateRecords({
+          records: callRecordings,
+          update: updateCallRecordings,
+        });
+
         createCallTargets?.__args.data.forEach((record) =>
           insertOrThrow({ records: callTargets, record }),
         );

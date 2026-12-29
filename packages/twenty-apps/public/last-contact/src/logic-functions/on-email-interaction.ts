@@ -1,6 +1,7 @@
 import {
   defineLogicFunction,
   type ObjectRecordUpdateEvent,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 import { type DatabaseEventBatchPayload } from 'twenty-sdk/logic-function';
 
@@ -17,7 +18,9 @@ const handler = async (
     ObjectRecordUpdateEvent<MessageParticipantEventRecord>
   >,
 ): Promise<void> => {
-  console.log('on-email-interaction started', { eventCount: batch.events.length });
+  console.log('on-email-interaction started', {
+    eventCount: batch.events.length,
+  });
 
   await enqueueInteractionJob({
     kind: 'message',
@@ -25,15 +28,22 @@ const handler = async (
   });
 };
 
+const MESSAGE_PARTICIPANT =
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageParticipant;
+
 export default defineLogicFunction({
   universalIdentifier: EMAIL_INTERACTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'on-email-interaction',
   description:
     "Enqueues a paced update of a person's last-contacted fields, and of the last contact on their company and opportunities, when a message participant (email, LinkedIn, WhatsApp...) is linked to them.",
   timeoutSeconds: BATCH_HANDLER_TIMEOUT_SECONDS,
-  databaseEventTriggerSettings: {
-    eventName: 'messageParticipant.updated',
-    updatedFields: ['personId'],
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: MESSAGE_PARTICIPANT.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      MESSAGE_PARTICIPANT.fields.person.universalIdentifier,
+    ],
     batchMode: true,
   },
   handler,

@@ -12,6 +12,7 @@ import { BILLING_SUBSCRIPTION_STATE_LOCK_OPTIONS } from 'src/engine/core-modules
 import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
 import { BillingProductEntity } from 'src/engine/core-modules/billing/entities/billing-product.entity';
 import { type BillingApplicationConnectedAccountOwnerDTO } from 'src/engine/core-modules/billing/dtos/billing-application-connected-account-owner.dto';
+import { type BillingApplicationInclusionDTO } from 'src/engine/core-modules/billing/dtos/billing-application-inclusion.dto';
 import { type BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { BillingUsageType } from 'src/engine/core-modules/billing/enums/billing-usage-type.enum';
@@ -20,9 +21,11 @@ import { StripePriceService } from 'src/engine/core-modules/billing/stripe/servi
 import { StripeProductService } from 'src/engine/core-modules/billing/stripe/services/stripe-product.service';
 import { type AdditionalConnectedAccount } from 'src/engine/core-modules/billing/types/additional-connected-account.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
+import { getConnectedAccountPricedApplicationIds } from 'src/engine/core-modules/billing/utils/get-connected-account-priced-application-ids.util';
 import { hasEveryIntervalPrice } from 'src/engine/core-modules/billing/utils/has-every-interval-price.util';
 import { buildApplicationStripePriceParams } from 'src/engine/core-modules/billing/utils/build-application-stripe-price-params.util';
 import { buildApplicationStripeProductId } from 'src/engine/core-modules/billing/utils/build-application-stripe-product-id.util';
+import { buildBillingApplicationInclusions } from 'src/engine/core-modules/billing/utils/build-billing-application-inclusions.util';
 import { buildBillingApplicationProductLockKey } from 'src/engine/core-modules/billing/utils/build-billing-application-product-lock-key.util';
 import {
   collectDeclaredApplicationPrices,
@@ -33,6 +36,8 @@ import {
   type ConnectedAccountCount,
 } from 'src/engine/core-modules/billing/utils/compute-connected-account-counts-per-member.util';
 import { computeApplicationPriceQuantity } from 'src/engine/core-modules/billing/utils/compute-application-price-quantity.util';
+import { isBaseProductSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-base-product-subscription-item.util';
+import { parsePlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/parse-plan-application-billing-or-throw.util';
 import { transformStripePriceToDatabasePrice } from 'src/engine/core-modules/billing/utils/transform-stripe-price-to-database-price.util';
 import { transformStripeProductToDatabaseProduct } from 'src/engine/core-modules/billing/utils/transform-stripe-product-to-database-product.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -85,13 +90,7 @@ export class BillingApplicationProductService {
     const connectedAccountCounts =
       await this.countConnectedAccountsByApplicationAndMember({
         workspaceId,
-        applicationIds: [
-          ...new Set(
-            declaredPrices
-              .filter(({ price }) => price.per === 'CONNECTED_ACCOUNT')
-              .map(({ applicationId }) => applicationId),
-          ),
-        ],
+        applicationIds: getConnectedAccountPricedApplicationIds(declaredPrices),
         excludedConnectedAccountId:
           additionalConnectedAccount?.reconnectingConnectedAccountId,
       });
@@ -211,6 +210,46 @@ export class BillingApplicationProductService {
             connectedAccountCount,
           })),
     );
+  }
+
+  async findInclusions({
+    workspaceId,
+    billingSubscriptionItems,
+  }: {
+    workspaceId: string;
+    billingSubscriptionItems: Pick<
+      BillingSubscriptionItemEntity,
+      'id' | 'quantity' | 'billingProduct'
+    >[];
+  }): Promise<BillingApplicationInclusionDTO[]> {
+    const baseBillingProduct = billingSubscriptionItems.find(
+      isBaseProductSubscriptionItem,
+    )?.billingProduct;
+
+    if (!isDefined(baseBillingProduct)) {
+      return [];
+    }
+
+    const declaredPrices = await this.findDeclaredPrices(workspaceId);
+
+    if (!isNonEmptyArray(declaredPrices)) {
+      return [];
+    }
+
+    return buildBillingApplicationInclusions({
+      declaredPrices,
+      workspaceMemberCount:
+        await this.billingSeatService.countWorkspaceMembers(workspaceId),
+      connectedAccountCounts:
+        await this.countConnectedAccountsByApplicationAndMember({
+          workspaceId,
+          applicationIds:
+            getConnectedAccountPricedApplicationIds(declaredPrices),
+        }),
+      planApplicationBillingByApplicationUniversalIdentifier:
+        parsePlanApplicationBillingOrThrow(baseBillingProduct),
+      billingSubscriptionItems,
+    });
   }
 
   async createMissingProducts(workspaceId: string): Promise<void> {

@@ -3,6 +3,7 @@ import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataI
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { useRecordIndexLabel } from '@/object-record/record-index/hooks/useRecordIndexLabel';
 import { useNavigateToParentRecordIndex } from '@/object-record/record-show/hooks/useNavigateToParentRecordIndex';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
@@ -81,6 +82,7 @@ export const ObjectRecordShowPageBreadcrumb = ({
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
+  const recordIndexLabel = useRecordIndexLabel(objectMetadataItem);
 
   const labelIdentifierFieldMetadataItem =
     getLabelIdentifierFieldMetadataItem(objectMetadataItem);
@@ -144,7 +146,7 @@ export const ObjectRecordShowPageBreadcrumb = ({
           <StyledBreadcrumbPrefixObjectIcon>
             <ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />
           </StyledBreadcrumbPrefixObjectIcon>
-          {objectMetadataItem.labelPlural}
+          {recordIndexLabel}
           <span>{' / '}</span>
         </StyledEditableTitlePrefix>
       )}

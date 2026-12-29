@@ -133,7 +133,7 @@ Valoarea este un [interval semver](https://github.com/npm/node-semver#ranges) st
 * Dacă `engines.twenty` este setat și versiunea serverului țintă nu respectă intervalul, implementarea (încărcarea arhivei tarball) sau instalarea este respinsă cu eroarea `SERVER_VERSION_INCOMPATIBLE` și cu un mesaj care indică atât intervalul necesar, cât și versiunea efectivă a serverului.
 * Dacă `engines.twenty` **nu este setat**, nu se efectuează nicio verificare a versiunii, iar aplicația este acceptată pe orice versiune de server (retrocompatibilă cu aplicațiile existente). O valoare goală este respinsă ca interval nevalid.
 * Marketplace-ul nu listează o aplicație a cărei cea mai recentă versiune declară un interval `engines.twenty` pe care serverul nu îl satisface sau un interval nevalid. Aplicația rămâne înregistrată și vizibilă în panoul de administrare.
-* Dacă serverul nu are nicio `APP_VERSION` configurată, verificarea este omisă.
+* Versiunea serverului este cea atinsă după finalizarea actualizării sale, nu variabila `APP_VERSION`. Dacă serverul nu o poate determina, verificarea eșuează cu o eroare `INVALID_SERVER_VERSION` în loc să fie omisă.
 
 <Note>
   Serverul este verificarea autoritativă — validează `engines.twenty` atât la

@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 
 import { buildWorkspaceAuthContextFromRequest } from 'src/engine/core-modules/auth/utils/build-workspace-auth-context-from-request.util';
 import { type Request } from 'express';
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 import { type FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -117,7 +117,7 @@ export class AccessPolicyService {
     permissionFlag,
   }: {
     request: Request;
-    permissionFlag: PermissionFlagType;
+    permissionFlag: TwentyPermissionFlag;
   }): Promise<boolean> {
     const { workspace } = request;
 

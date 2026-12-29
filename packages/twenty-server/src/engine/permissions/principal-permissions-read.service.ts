@@ -2,6 +2,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { aiRunScopeSchema } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
@@ -19,6 +20,8 @@ import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/
 import { canAuthContextHoldRoles } from 'src/engine/permissions/internal/principal/utils/can-auth-context-hold-roles.util';
 import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util';
 import { resolvePermissionsPrincipalsWithRoles } from 'src/engine/permissions/internal/principal/utils/resolve-permissions-principals-with-roles.util';
+import { type CallerRoleAccesses } from 'src/engine/permissions/role/types/caller-role-accesses.type';
+import { getPrincipalsRoleAccesses } from 'src/engine/permissions/role/utils/get-principals-role-accesses.util';
 import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
@@ -67,6 +70,28 @@ export class PrincipalPermissionsReadService {
         userWorkspaceId,
         roleIdsByTarget,
       }),
+    });
+  }
+
+  async resolveCallerRoleAccesses({
+    authContext,
+  }: {
+    authContext: PermissionsAuthContext;
+  }): Promise<CallerRoleAccesses> {
+    if (authContext.type === 'system') {
+      return { type: 'system' };
+    }
+
+    const { rolesAccess, flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(
+        authContext.workspace.id,
+        ['rolesAccess', 'flatApplicationMaps'],
+      );
+
+    return getPrincipalsRoleAccesses({
+      principals: await this.resolvePermissionsPrincipals({ authContext }),
+      rolesAccess,
+      flatApplicationMaps,
     });
   }
 
@@ -131,7 +156,8 @@ export class PrincipalPermissionsReadService {
 
     return scopeLimits.map(({ scope }) =>
       resolveRuntimeLimitingRole({
-        scope,
+        // runs and tokens stored before recordsPermissions still hold the legacy scope shape
+        scope: aiRunScopeSchema.parse(scope),
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
       }),

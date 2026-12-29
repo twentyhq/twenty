@@ -12,7 +12,6 @@ import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { findManyFlatViewChildrenVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-visible-to-caller.util';
 import { sortByPositionInViewFilterGroup } from 'src/engine/metadata-modules/flat-view/utils/sort-by-position-in-view-filter-group.util';
 import { fromCreateViewFilterInputToFlatViewFilterToCreate } from 'src/engine/metadata-modules/flat-view-filter/utils/from-create-view-filter-input-to-flat-view-filter-to-create.util';
@@ -36,6 +35,7 @@ import { ViewFilterDTO } from 'src/engine/metadata-modules/view-filter/dtos/view
 import { fromFlatViewFilterToViewFilterDto } from 'src/engine/metadata-modules/view-filter/utils/from-flat-view-filter-to-view-filter-dto.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class ViewFilterService {
@@ -43,6 +43,7 @@ export class ViewFilterService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async createOne({
@@ -365,17 +366,19 @@ export class ViewFilterService {
     workspaceId: string;
     viewId?: string;
   }): Promise<FlatViewFilter[]> {
-    const { flatViewFilterMaps, flatViewMaps } =
+    const { flatViewFilterMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFilterMaps'],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
 
     return sortByPositionInViewFilterGroup(
       findManyFlatViewChildrenVisibleToCaller({
-        flatViewMaps,
+        visibleFlatViewById,
         flatViewChildMaps: flatViewFilterMaps,
         flatViewChildIdsKey: 'viewFilterIds',
         viewId,
@@ -390,13 +393,15 @@ export class ViewFilterService {
     id: string;
     workspaceId: string;
   }): Promise<ViewFilterDTO> {
-    const { flatViewFilterMaps, flatViewMaps } =
+    const { flatViewFilterMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFilterMaps'],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
     const flatViewFilter = findActiveFlatEntityById({
       metadataName: 'viewFilter',
       flatEntityId: id,
@@ -405,12 +410,7 @@ export class ViewFilterService {
 
     if (
       !isDefined(flatViewFilter) ||
-      !isDefined(
-        findFlatViewVisibleToCaller({
-          viewId: flatViewFilter.viewId,
-          flatViewMaps,
-        }),
-      )
+      !visibleFlatViewById.has(flatViewFilter.viewId)
     ) {
       throw new ViewFilterException(
         generateViewFilterExceptionMessage(

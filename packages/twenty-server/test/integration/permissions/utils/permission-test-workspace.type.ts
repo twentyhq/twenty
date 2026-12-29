@@ -48,7 +48,7 @@ export type PermissionTestWorkspace = {
 };
 
 export type PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: boolean;
     canUpdate: boolean;
     canSoftDelete: boolean;

@@ -4,8 +4,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { isWorkflowAiAgentGenerateStep } from 'twenty-shared/workflow';
 
 import {
-  type AgentRunPersonaSpec,
-  type AgentRunSpec,
+  type ConfiguredAgentRunPersonaSpec,
+  type ConfiguredAgentRunSpec,
 } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
 import { WORKFLOW_BASE_SYSTEM_PROMPT } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/constants/workflow-base-system-prompt.constant';
 import { type WorkflowAiAgentAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
@@ -17,7 +17,7 @@ const buildPersonaSpec = ({
 }: {
   step: Pick<WorkflowAiAgentAction, 'id' | 'settings'>;
   applicationId: string;
-}): AgentRunPersonaSpec => {
+}): ConfiguredAgentRunPersonaSpec => {
   const { agentId, instructions, modelId, modelConfiguration, scope } =
     step.settings.input;
 
@@ -48,7 +48,7 @@ export const buildWorkflowAgentRunSpec = ({
   step: WorkflowAiAgentAction;
   // the application the workflow belongs to, which a step without an agent runs under
   applicationId: string;
-}): AgentRunSpec => {
+}): ConfiguredAgentRunSpec => {
   const { humanInputInstructions, responseFormat } = step.settings.input;
   const trimmedHumanInputInstructions = humanInputInstructions?.trim();
   const canAskHumans = isNonEmptyString(trimmedHumanInputInstructions);
@@ -62,6 +62,7 @@ export const buildWorkflowAgentRunSpec = ({
       : null,
     capabilities: {
       canAskHumans,
+      canDelegate: true,
     },
     ...(isDefined(responseFormat) ? { responseFormat } : {}),
   };

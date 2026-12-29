@@ -10,12 +10,10 @@ import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplica
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
-import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { usePermissionSummary } from '@/marketplace/hooks/usePermissionSummary';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { styled } from '@linaria/react';
-import { useMemo } from 'react';
 import { type RoleManifest } from 'twenty-shared/application';
 import { type IframeMediaPermission } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -185,64 +183,24 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
     useFormatApplicationBillingPriceAmount();
   const { closeDialog } = useDialog();
 
-  const { objectMetadataItems } = useObjectMetadataItems();
+  const rolePermissionItems = usePermissionSummary({
+    role: defaultRole,
+    appObjects,
+  });
 
-  const objectLabelsByUniversalIdentifier = useMemo(
-    (): Record<string, string> =>
-      Object.fromEntries(
-        objectMetadataItems.map(({ universalIdentifier, labelSingular }) => [
-          universalIdentifier,
-          labelSingular,
-        ]),
-      ),
-    [objectMetadataItems],
-  );
-
-  const appObjectUniversalIdentifiers = useMemo(
-    () =>
-      new Set(
-        (appObjects ?? []).map(
-          ({ universalIdentifier }) => universalIdentifier,
-        ),
-      ),
-    [appObjects],
-  );
-
-  const permissionItems: PermissionSummaryItem[] = useMemo(() => {
-    const rolePermissionItems = defaultRole
-      ? buildPermissionSummaryFromRoleManifest({
-          defaultRole,
-          objectLabelsByUniversalIdentifier,
-          appObjectUniversalIdentifiers,
-        })
-      : [];
-
-    return [
-      ...buildApplicationBillingSummary({
-        billsCredits,
-        billingPrices: billingPrices ?? [],
-        planPriceInclusions: planPriceInclusions ?? [],
-        formatAmount: formatApplicationBillingPriceAmount,
-      }),
-      ...rolePermissionItems,
-      ...buildApplicationCapabilitySummary(requestedCapabilities),
-      ...buildApplicationIframeMediaPermissionSummary(
-        requestedIframeMediaPermissions,
-      ),
-    ];
-    // The summary builders translate through the global i18n
-  }, [
-    t,
-    requestedCapabilities,
-    requestedIframeMediaPermissions,
-    defaultRole,
-    objectLabelsByUniversalIdentifier,
-    appObjectUniversalIdentifiers,
-    billsCredits,
-    billingPrices,
-    planPriceInclusions,
-    formatApplicationBillingPriceAmount,
-  ]);
+  const permissionItems: PermissionSummaryItem[] = [
+    ...buildApplicationBillingSummary({
+      billsCredits,
+      billingPrices: billingPrices ?? [],
+      planPriceInclusions: planPriceInclusions ?? [],
+      formatAmount: formatApplicationBillingPriceAmount,
+    }),
+    ...rolePermissionItems,
+    ...buildApplicationCapabilitySummary(requestedCapabilities),
+    ...buildApplicationIframeMediaPermissionSummary(
+      requestedIframeMediaPermissions,
+    ),
+  ];
 
   const handleAuthorize = () => {
     closeDialog(modalInstanceId);

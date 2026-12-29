@@ -23,9 +23,9 @@ const safeClassValidatorValidateWrapper = async (
 @Injectable()
 export class ResolverValidationPipe implements PipeTransform {
   async transform(value: unknown, metadata: ArgumentMetadata) {
-    const { metatype } = metadata;
+    const { metatype, type } = metadata;
 
-    if (!metatype || !this.toValidate(metatype)) {
+    if (type === 'custom' || !metatype || !this.toValidate(metatype)) {
       return value;
     }
 

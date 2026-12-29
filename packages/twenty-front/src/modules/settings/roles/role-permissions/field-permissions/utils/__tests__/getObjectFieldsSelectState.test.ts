@@ -2,7 +2,6 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getObjectFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState';
 import { FieldMetadataType } from 'twenty-shared/types';
-import { type FieldPermission } from '~/generated-metadata/graphql';
 
 const buildField = ({
   id,
@@ -34,24 +33,12 @@ const OBJECT_METADATA_ITEM: Pick<
   ],
 };
 
-const buildFieldPermission = ({
-  fieldMetadataId,
-  ...overrides
-}: Pick<FieldPermission, 'fieldMetadataId'> &
-  Partial<FieldPermission>): FieldPermission => ({
-  id: `permission-${fieldMetadataId}`,
-  fieldMetadataId,
-  objectMetadataId: 'object',
-  roleId: 'role',
-  ...overrides,
-});
-
 describe('getObjectFieldsSelectState', () => {
   it('allows every field and locks the label identifier and read-only fields when seeing', () => {
     const { allowedFieldIds, lockedReasonByFieldId } =
       getObjectFieldsSelectState({
         objectMetadataItem: OBJECT_METADATA_ITEM,
-        fieldPermissions: [],
+        fieldRestrictions: undefined,
         mode: 'read',
       });
 
@@ -66,12 +53,7 @@ describe('getObjectFieldsSelectState', () => {
     const { allowedFieldIds, lockedReasonByFieldId } =
       getObjectFieldsSelectState({
         objectMetadataItem: OBJECT_METADATA_ITEM,
-        fieldPermissions: [
-          buildFieldPermission({
-            fieldMetadataId: 'city',
-            canReadFieldValue: false,
-          }),
-        ],
+        fieldRestrictions: { unreadableFields: ['city'] },
         mode: 'update',
       });
 
@@ -85,12 +67,7 @@ describe('getObjectFieldsSelectState', () => {
   it('counts the label identifier as seen even when a stale restriction hides it', () => {
     const { allowedFieldIds } = getObjectFieldsSelectState({
       objectMetadataItem: OBJECT_METADATA_ITEM,
-      fieldPermissions: [
-        buildFieldPermission({
-          fieldMetadataId: 'name',
-          canReadFieldValue: false,
-        }),
-      ],
+      fieldRestrictions: { unreadableFields: ['name'] },
       mode: 'read',
     });
 

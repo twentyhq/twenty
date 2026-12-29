@@ -15,7 +15,7 @@ const PENDING_PERMISSIONS = {
   },
   canUpdateAllSettings: false,
   canAccessAllTools: true,
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
   permissionFlagUniversalIdentifiers: [],
 };
 

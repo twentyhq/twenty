@@ -2,6 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type CommandMenuContextType } from '@/command-menu-item/contexts/CommandMenuContext';
 import { useCurrentCommandMenuContextApi } from '@/command-menu-item/hooks/useCurrentCommandMenuContextApi';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 import { CommandMenuContextProviderContent } from './CommandMenuContextProviderContent';
 import { CommandMenuContextProviderWithWorkflowEnrichment } from './CommandMenuContextProviderWithWorkflowEnrichment';
@@ -11,6 +12,7 @@ type CommandMenuContextProviderProps = {
   containerType: CommandMenuContextType['containerType'];
   children: React.ReactNode;
   isInPreviewMode?: boolean;
+  sourcePanePosition?: PanePosition;
 };
 
 export const CommandMenuContextProvider = ({
@@ -18,8 +20,10 @@ export const CommandMenuContextProvider = ({
   containerType,
   children,
   isInPreviewMode = false,
+  sourcePanePosition,
 }: CommandMenuContextProviderProps) => {
-  const commandMenuContextApi = useCurrentCommandMenuContextApi();
+  const commandMenuContextApi =
+    useCurrentCommandMenuContextApi(sourcePanePosition);
 
   const isWorkflow = commandMenuContextApi.nativePageKey === 'workflows';
 

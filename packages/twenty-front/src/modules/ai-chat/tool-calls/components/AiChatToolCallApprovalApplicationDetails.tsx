@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useMemo } from 'react';
 import { type ApplicationProposal } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { InlineBanner } from 'twenty-ui/components/feedback';
@@ -20,8 +19,7 @@ import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useF
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
-import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { usePermissionSummary } from '@/marketplace/hooks/usePermissionSummary';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const StyledContainer = styled.div`
@@ -121,7 +119,6 @@ export const AiChatToolCallApprovalApplicationDetails = ({
   const theme = useTheme();
   const { formatApplicationBillingPriceAmount } =
     useFormatApplicationBillingPriceAmount();
-  const { objectMetadataItems } = useObjectMetadataItems();
 
   const {
     action,
@@ -143,59 +140,34 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     variable,
   } = application;
 
-  const permissionItems = useMemo(() => {
-    if (action !== 'install' && action !== 'approvePermissions') {
-      return [];
-    }
-
-    const objectLabelsByUniversalIdentifier = Object.fromEntries([
-      ...objectMetadataItems.map(({ universalIdentifier, labelPlural }) => [
-        universalIdentifier,
-        labelPlural,
-      ]),
-      ...objects.map(({ universalIdentifier, labelPlural }) => [
-        universalIdentifier,
-        labelPlural,
-      ]),
-    ]);
-
-    const rolePermissionItems = isDefined(role)
-      ? buildPermissionSummaryFromRoleManifest({
-          defaultRole: role,
-          objectLabelsByUniversalIdentifier,
-          appObjectUniversalIdentifiers: new Set(
-            objects.map(({ universalIdentifier }) => universalIdentifier),
-          ),
-        })
-      : [];
-
-    if (action === 'approvePermissions') {
-      return rolePermissionItems;
-    }
-
-    return [
-      ...buildApplicationBillingSummary({
-        billsCredits,
-        billingPrices,
-        formatAmount: formatApplicationBillingPriceAmount,
-      }),
-      ...rolePermissionItems,
-      ...buildApplicationCapabilitySummary(requestedCapabilities),
-      ...buildApplicationIframeMediaPermissionSummary(
-        requestedIframeMediaPermissions,
-      ),
-    ];
-  }, [
-    action,
+  const rolePermissionItems = usePermissionSummary({
     role,
-    objects,
-    objectMetadataItems,
-    requestedCapabilities,
-    requestedIframeMediaPermissions,
-    billsCredits,
-    billingPrices,
-    formatApplicationBillingPriceAmount,
-  ]);
+    appObjects: objects,
+  });
+
+  const getPermissionItems = () => {
+    switch (action) {
+      case 'approvePermissions':
+        return rolePermissionItems;
+      case 'install':
+        return [
+          ...buildApplicationBillingSummary({
+            billsCredits,
+            billingPrices,
+            formatAmount: formatApplicationBillingPriceAmount,
+          }),
+          ...rolePermissionItems,
+          ...buildApplicationCapabilitySummary(requestedCapabilities),
+          ...buildApplicationIframeMediaPermissionSummary(
+            requestedIframeMediaPermissions,
+          ),
+        ];
+      default:
+        return [];
+    }
+  };
+
+  const permissionItems = getPermissionItems();
 
   const getVariableHint = ({
     isSecret,

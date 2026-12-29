@@ -71,12 +71,7 @@ import {
   ApplicationLifecycleHookJob,
   type ApplicationLifecycleHookJobData,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/jobs/application-lifecycle-hook.job';
-import {
-  WARM_UP_LOGIC_FUNCTION_JOB_NAME,
-  WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
-  type WarmUpLogicFunctionJobData,
-} from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-logic-function.job-constants';
-import { findLogicFunctionUniversalIdentifiersToWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/find-logic-function-universal-identifiers-to-warm-up.util';
+import { LogicFunctionWarmUpService } from 'src/engine/core-modules/logic-function/logic-function-warm-up/logic-function-warm-up.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type MessageQueueJobProgressContext } from 'src/engine/core-modules/message-queue/interfaces/message-queue-job.interface';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -84,6 +79,7 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 @Injectable()
 export class ApplicationInstallService {
@@ -104,8 +100,7 @@ export class ApplicationInstallService {
     private readonly cacheLockService: CacheLockService,
     @InjectMessageQueue(MessageQueue.applicationLifecycleHookQueue)
     private readonly messageQueueService: MessageQueueService,
-    @InjectMessageQueue(MessageQueue.lambdaManagementQueue)
-    private readonly lambdaManagementQueueService: MessageQueueService,
+    private readonly logicFunctionWarmUpService: LogicFunctionWarmUpService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly metricsService: MetricsService,
     private readonly eventLogEmitterService: EventLogEmitterService,
@@ -414,6 +409,11 @@ export class ApplicationInstallService {
       manifest: resolvedPackage.manifest,
     });
 
+    await this.applicationSyncService.assertInstalledApplicationsMatchOrThrow({
+      workspaceId: params.workspaceId,
+      manifest: resolvedPackage.manifest,
+    });
+
     const isVersionUpgrade = isDefined(existingApplication);
 
     const hasNeverCompletedInstall =
@@ -576,13 +576,11 @@ export class ApplicationInstallService {
         acceptedBillingPrices: resolveAcceptedBillingPricesOnInstallCompleted({
           previousVersion,
           billingPrices:
-            await this.applicationRegistrationBillingService.resolveBillingPrices(
-              {
-                registration: appRegistration,
-                manifestBillingPrices:
-                  resolvedPackage.manifest.application.billing?.prices,
-              },
-            ),
+            this.applicationRegistrationBillingService.resolveBillingPrices({
+              registration: appRegistration,
+              manifestBillingPrices:
+                resolvedPackage.manifest.application.billing?.prices,
+            }),
         }),
         acceptedBillingOperationAmounts:
           resolveAcceptedBillingOperationAmountsOnInstallCompleted({
@@ -592,7 +590,7 @@ export class ApplicationInstallService {
                 ? null
                 : application.acceptedBillingOperationAmounts,
             registrationBillingOperationAmounts:
-              await this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
+              this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
                 appRegistration,
               ),
             declaredOperations:
@@ -630,12 +628,11 @@ export class ApplicationInstallService {
         },
       );
 
-      await this.enqueueLogicFunctionWarmUp({
+      await this.logicFunctionWarmUpService.enqueueForWorkspaceMigration({
         workspaceId: params.workspaceId,
         applicationId: application.id,
         applicationUniversalIdentifier: application.universalIdentifier,
-        logicFunctionUniversalIdentifiers:
-          findLogicFunctionUniversalIdentifiersToWarmUp(workspaceMigration),
+        workspaceMigration,
       });
 
       await progressReporter.reportStepCompleted('FINALIZE');
@@ -745,6 +742,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      authContext: buildSystemAuthContext(workspaceId),
       // This version's connection providers are not synced yet when its pre-install hook runs.
       withheldServerVariableNames:
         getManifestOAuthClientSecretVariableNames(manifest),
@@ -758,46 +756,6 @@ export class ApplicationInstallService {
       throw new ApplicationException(
         result.error.errorMessage,
         ApplicationExceptionCode.PRE_INSTALL_ERROR,
-      );
-    }
-  }
-
-  private async enqueueLogicFunctionWarmUp({
-    workspaceId,
-    applicationId,
-    applicationUniversalIdentifier,
-    logicFunctionUniversalIdentifiers,
-  }: {
-    workspaceId: string;
-    applicationId: string;
-    applicationUniversalIdentifier: string;
-    logicFunctionUniversalIdentifiers: string[];
-  }): Promise<void> {
-    if (logicFunctionUniversalIdentifiers.length === 0) {
-      return;
-    }
-
-    try {
-      await this.lambdaManagementQueueService.bulkAdd<WarmUpLogicFunctionJobData>(
-        WARM_UP_LOGIC_FUNCTION_JOB_NAME,
-        logicFunctionUniversalIdentifiers.map(
-          (logicFunctionUniversalIdentifier) => ({
-            data: {
-              workspaceId,
-              applicationId,
-              logicFunctionUniversalIdentifier,
-            },
-            workspaceId,
-            applicationUniversalIdentifier,
-          }),
-        ),
-        WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
-      );
-    } catch (error) {
-      this.logger.error(
-        `Failed to enqueue warm-up for application ${applicationId} in workspace ${workspaceId}: ` +
-          `${error instanceof Error ? error.message : String(error)}`,
-        error instanceof Error ? error.stack : undefined,
       );
     }
   }
@@ -932,6 +890,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      authContext: buildSystemAuthContext(workspaceId),
     });
 
     if (!isDefined(result)) {

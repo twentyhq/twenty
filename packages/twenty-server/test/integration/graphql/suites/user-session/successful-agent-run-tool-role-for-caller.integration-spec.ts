@@ -1,13 +1,16 @@
 import { captureAgentRunExecution } from 'test/integration/graphql/suites/user-session/utils/capture-agent-run-execution.util';
+import { runAgentQueryFactory } from 'test/integration/graphql/suites/user-session/utils/run-agent-query-factory.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import {
   type ApplicationWithResources,
   setupApplicationWithResources,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { setupApplicationWithVariable } from 'test/integration/metadata/suites/application/utils/setup-application-with-variable.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { type ApplicationPermissionGrant } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import {
   type EachTestingContext,
@@ -154,11 +157,15 @@ describe('Agent run tools should be limited to the caller role', () => {
     });
   });
 
-  it('should keep a member limited to the role of the OAuth client they run another application agent through', async () => {
+  const withOAuthClientToken = async (
+    applicationPermissions: ApplicationPermissionGrant[],
+    runWithToken: (token: string, oAuthClientId: string) => Promise<void>,
+  ) => {
     const oAuthClient = await setupApplicationWithVariable({
       name: 'Agent Run OAuth Client Probe',
       variableKey: 'OAUTH_CLIENT',
       permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
+      applicationPermissions,
     });
 
     try {
@@ -176,22 +183,55 @@ describe('Agent run tools should be limited to the caller role', () => {
         applicationId: oAuthClient.id,
       });
 
-      const { executionContext } = await captureAgentRunExecution({
-        agentUniversalIdentifier: globalTestContext.agentUniversalIdentifier,
-        token: tokenPair.applicationAccessToken.token,
-      });
-
-      expect(executionContext.authContext).toMatchObject({
-        type: 'user',
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-        agentId: application.agentId,
-        application: expect.objectContaining({ id: application.id }),
-        limits: [{ type: 'application', applicationId: oAuthClient.id }],
-      });
+      await runWithToken(
+        tokenPair.applicationAccessToken.token,
+        oAuthClient.id,
+      );
     } finally {
       await cleanupApplicationAndAppRegistration({
         applicationUniversalIdentifier: oAuthClient.universalIdentifier,
       });
     }
+  };
+
+  it('should keep a member limited to the role of the OAuth client they run another application agent through', async () => {
+    await withOAuthClientToken(
+      [
+        {
+          applicationUniversalIdentifier: application.universalIdentifier,
+          canAccessApplication: true,
+        },
+      ],
+      async (token, oAuthClientId) => {
+        const { executionContext } = await captureAgentRunExecution({
+          agentUniversalIdentifier: globalTestContext.agentUniversalIdentifier,
+          token,
+        });
+
+        expect(executionContext.authContext).toMatchObject({
+          type: 'user',
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+          agentId: application.agentId,
+          application: expect.objectContaining({ id: application.id }),
+          limits: [{ type: 'application', applicationId: oAuthClientId }],
+        });
+      },
+    );
+  });
+
+  it('should refuse to run an agent whose application the OAuth client role does not allow', async () => {
+    await withOAuthClientToken([], async (token) => {
+      const response = await makeMetadataApiRequest(
+        runAgentQueryFactory({
+          agentUniversalIdentifier: globalTestContext.agentUniversalIdentifier,
+          prompt: 'Run',
+        }),
+        token,
+      );
+
+      expect(response.body.errors?.[0]?.extensions?.subCode).toBe(
+        'RUN_AGENT_NOT_ALLOWED',
+      );
+    });
   });
 });

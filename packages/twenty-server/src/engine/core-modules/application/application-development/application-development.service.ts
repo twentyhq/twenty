@@ -35,6 +35,7 @@ import { ApplicationLookupService } from 'src/engine/core-modules/application/ap
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { resolveAcceptedBillingOperationAmountsOnInstallCompleted } from 'src/engine/core-modules/application/utils/resolve-accepted-billing-operation-amounts-on-install-completed.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { LogicFunctionWarmUpService } from 'src/engine/core-modules/logic-function/logic-function-warm-up/logic-function-warm-up.service';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { validateFilePath } from 'src/engine/core-modules/file-storage/utils/validate-file-path.util';
@@ -60,6 +61,7 @@ export class ApplicationDevelopmentService {
     private readonly fileStorageService: FileStorageService,
     private readonly throttlerService: ThrottlerService,
     private readonly cacheLockService: CacheLockService,
+    private readonly logicFunctionWarmUpService: LogicFunctionWarmUpService,
   ) {}
 
   async createDevelopmentApplication({
@@ -332,6 +334,13 @@ export class ApplicationDevelopmentService {
       workspaceId,
     );
 
+    await this.logicFunctionWarmUpService.enqueueForWorkspaceMigration({
+      workspaceId,
+      applicationId: application.id,
+      applicationUniversalIdentifier: application.universalIdentifier,
+      workspaceMigration,
+    });
+
     return {
       applicationUniversalIdentifier:
         workspaceMigration.applicationUniversalIdentifier,
@@ -366,7 +375,7 @@ export class ApplicationDevelopmentService {
       resolveAcceptedBillingOperationAmountsOnInstallCompleted({
         acceptedBillingOperationAmounts: null,
         registrationBillingOperationAmounts:
-          await this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
+          this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
             applicationRegistration,
           ),
         declaredOperations,
