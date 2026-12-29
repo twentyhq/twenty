@@ -21234,6 +21234,11 @@ msgstr "Ваші записи імпортовано й упорядковано
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Ваша роль не може видалити деякі з цих записів, тому їх не можна об’єднати."
 
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Ваша роль не надає доступу до {applicationName}. Попросіть адміністратора дозволити його."
+
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts

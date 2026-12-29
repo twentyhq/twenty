@@ -21234,6 +21234,11 @@ msgstr "Vaši zapisi su uneti, organizovani prema načinu na koji radite."
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Vaša uloga ne može da obriše neke od ovih zapisa, pa se ne mogu spojiti."
 
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Vaša uloga ne daje pristup aplikaciji {applicationName}. Zatražite od administratora da ga omogući."
+
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts

@@ -21234,6 +21234,11 @@ msgstr "Rekaman Anda sudah masuk, terorganisasi sesuai cara Anda bekerja."
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Peran Anda tidak dapat menghapus beberapa rekaman ini, sehingga rekaman tersebut tidak dapat digabungkan."
 
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Peran Anda tidak memberikan akses ke {applicationName}. Minta admin untuk mengizinkannya."
+
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts

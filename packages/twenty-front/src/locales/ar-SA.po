@@ -717,6 +717,11 @@ msgstr "لم يعد بإمكان {applicationName} الوصول إلى حساب 
 msgid "{applicationName} can no longer access your account"
 msgstr "لم يعد بإمكان {applicationName} الوصول إلى حسابك"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "يتصل {applicationName} بمساحة العمل هذه نيابةً عن الأعضاء"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -4905,10 +4910,10 @@ msgstr "التطبيقات"
 msgid "Apps"
 msgstr "التطبيقات"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "التطبيقات المثبتة في مساحة العمل هذه"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "التطبيقات المثبتة في مساحة العمل هذه أو التي يتصل بها أعضاؤها"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5519,7 +5524,6 @@ msgid "Author"
 msgstr "المؤلف"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "فشل التفويض. يرجى المحاولة مرة أخرى."
@@ -19139,6 +19143,11 @@ msgstr "اسمح للمستخدمين باختيار فئة لكل رقم هات
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "لنُعِدّه بما يناسب طريقة عملك."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "يسمح للأعضاء بربطه بحساباتهم. يؤدي إيقافه إلى قطع الاتصالات الحالية."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

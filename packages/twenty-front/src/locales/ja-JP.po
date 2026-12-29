@@ -717,6 +717,11 @@ msgstr "{applicationName} は {memberName} のアカウントにアクセスで�
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} はあなたのアカウントにアクセスできなくなりました"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "{applicationName} はメンバーに代わってこのワークスペースに接続します"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -4905,10 +4910,10 @@ msgstr "アプリ"
 msgid "Apps"
 msgstr "アプリ"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "このワークスペースにインストールされているアプリ"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "このワークスペースにインストールされている、またはメンバーが接続しているアプリ"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5519,7 +5524,6 @@ msgid "Author"
 msgstr "作成者"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "認可に失敗しました。もう一度お試しください。"
@@ -19139,6 +19143,11 @@ msgstr "ユーザーが各電話番号のカテゴリを選択できるように
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "あなたの働き方に合わせて設定しましょう。"
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "メンバーが自身のアカウントに接続できるようにします。オフにすると、既存の接続が切断されます。"
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

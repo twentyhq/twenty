@@ -334,7 +334,7 @@ describe('app event triggers scoped to a connection and a condition (e2e)', () =
 
     expect(executionCountBefore).toBe(3);
 
-    // No manifest declares a condition on an app event trigger yet
+    // A manifest cannot declare a condition on an app event trigger
     await globalThis.testDataSource.query(
       `UPDATE core."trigger" SET settings = settings || $2::jsonb WHERE "universalIdentifier" = $1`,
       [
