@@ -21234,6 +21234,11 @@ msgstr "Oppføringene dine er importert og organisert etter måten du jobber på
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Rollen din kan ikke slette noen av disse postene, så de kan ikke slås sammen."
 
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Rollen din gir ikke tilgang til {applicationName}. Be en administrator om å tillate det."
+
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts

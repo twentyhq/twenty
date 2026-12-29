@@ -28,6 +28,7 @@ import { type ApplicationRefreshTokenJwtPayload } from 'src/engine/core-modules/
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
+import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
 @Injectable()
@@ -51,6 +52,7 @@ export class OAuthService {
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
     private readonly applicationService: ApplicationService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {}
 
   async exchangeAuthorizationCode(params: {
@@ -268,6 +270,16 @@ export class OAuthService {
       );
     }
 
+    if (
+      !(await this.oAuthClientAccessService.canMemberUseApplication({
+        workspaceId: authCodeToken.workspaceId,
+        userWorkspaceId: userWorkspace.id,
+        application,
+      }))
+    ) {
+      return this.roleDoesNotAuthorizeApplicationResponse();
+    }
+
     const grantedScope =
       authCodeToken.context?.scope ??
       applicationRegistration.oAuthScopes.join(' ');
@@ -439,7 +451,7 @@ export class OAuthService {
         ? await this.consumeUserAuthorization({
             userId: payload.userId,
             workspaceId: payload.workspaceId,
-            applicationId: application.id,
+            application,
             refreshToken: payload,
           })
         : undefined;
@@ -613,6 +625,17 @@ export class OAuthService {
         return { active: false };
       }
 
+      if (
+        isDefined(decoded.userWorkspaceId) &&
+        !(await this.oAuthClientAccessService.canMemberUseApplication({
+          workspaceId: decoded.workspaceId,
+          userWorkspaceId: decoded.userWorkspaceId,
+          application,
+        }))
+      ) {
+        return { active: false };
+      }
+
       return {
         active: true,
         sub: decoded.sub,
@@ -649,6 +672,17 @@ export class OAuthService {
           !(await this.applicationAuthorizationService.isAccessTokenAuthorized(
             payload,
           ))
+        ) {
+          return { active: false };
+        }
+
+        if (
+          isDefined(payload.userWorkspaceId) &&
+          !(await this.oAuthClientAccessService.canMemberUseApplication({
+            workspaceId: payload.workspaceId,
+            userWorkspaceId: payload.userWorkspaceId,
+            application,
+          }))
         ) {
           return { active: false };
         }
@@ -704,12 +738,12 @@ export class OAuthService {
   private async consumeUserAuthorization({
     userId,
     workspaceId,
-    applicationId,
+    application,
     refreshToken,
   }: {
     userId: string;
     workspaceId: string;
-    applicationId: string;
+    application: ApplicationEntity;
     refreshToken: Pick<ApplicationRefreshTokenJwtPayload, 'iat'>;
   }): Promise<
     | { error: OAuthErrorResponse; applicationAuthorizationId?: never }
@@ -718,7 +752,7 @@ export class OAuthService {
     const authorization =
       await this.applicationAuthorizationService.findByUserAndApplication({
         userId,
-        applicationId,
+        applicationId: application.id,
       });
 
     if (
@@ -752,6 +786,16 @@ export class OAuthService {
       };
     }
 
+    if (
+      !(await this.oAuthClientAccessService.canMemberUseApplication({
+        workspaceId,
+        userWorkspaceId: userWorkspace.id,
+        application,
+      }))
+    ) {
+      return { error: this.roleDoesNotAuthorizeApplicationResponse() };
+    }
+
     if (!isDefined(authorization)) {
       return {
         applicationAuthorizationId:
@@ -760,7 +804,7 @@ export class OAuthService {
               userId,
               workspaceId,
               userWorkspaceId: userWorkspace.id,
-              applicationId,
+              applicationId: application.id,
             },
           ),
       };
@@ -878,6 +922,13 @@ export class OAuthService {
     );
 
     return Math.floor(ms(duration) / 1000);
+  }
+
+  private roleDoesNotAuthorizeApplicationResponse(): OAuthErrorResponse {
+    return this.errorResponse(
+      'invalid_grant',
+      "The user's role does not authorize this application",
+    );
   }
 
   private errorResponse(
