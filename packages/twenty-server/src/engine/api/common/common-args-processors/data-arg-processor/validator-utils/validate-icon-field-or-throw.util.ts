@@ -1,7 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { isNull } from '@sniptt/guards';
 
-import { type IconFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/icon-field-input.type';
+import { type AvatarFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/avatar-field-input.type';
 import { getWrittenAvatarKindSubFieldNames } from 'src/engine/api/common/common-args-processors/data-arg-processor/utils/get-written-avatar-kind-sub-field-names.util';
 import { validateAvatarColorSubFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util';
 import { validateAvatarEmojiSubFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util';
@@ -23,7 +23,7 @@ export const validateIconFieldOrThrow = ({
 }: {
   value: unknown;
   fieldName: string;
-}): IconFieldInput | null => {
+}): AvatarFieldInput | null => {
   const preValidatedValue = validateRawJsonFieldOrThrow(
     value,
     fieldName,
@@ -34,7 +34,7 @@ export const validateIconFieldOrThrow = ({
     return null;
   }
 
-  const validatedValue: IconFieldInput = {};
+  const validatedValue: AvatarFieldInput = {};
 
   for (const [subField, subFieldValue] of Object.entries(preValidatedValue)) {
     switch (subField) {
