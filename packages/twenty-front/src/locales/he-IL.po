@@ -3416,11 +3416,6 @@ msgstr ""
 msgid "Admin & Member"
 msgstr "מנהל וחבר"
 
-#. js-lingui-id: ZHWySn
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Admin channel write access"
-msgstr "גישת כתיבה של ערוץ מנהל"
-
 #. js-lingui-id: SsHJsm
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -34053,11 +34048,6 @@ msgstr "טורקית"
 #: src/modules/advanced-text-editor/components/TurnIntoBlockDropdown.tsx
 msgid "Turn into"
 msgstr "הפוך ל־"
-
-#. js-lingui-id: rjkNOe
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "יש להפעיל עבור סביבת עבודה שדיווחה על קישורים שבורים, מיזוגים או מחיקות. מחזיר לתפקיד מנהל את גישת הכתיבה שלו להודעות ולאירועי יומן, בלי לאפשר לו לראות יותר מהם."
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx

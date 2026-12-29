@@ -3416,11 +3416,6 @@ msgstr "Admin"
 msgid "Admin & Member"
 msgstr "Administrator va a’zo"
 
-#. js-lingui-id: ZHWySn
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Admin channel write access"
-msgstr "Admin kanaliga yozish ruxsati"
-
 #. js-lingui-id: SsHJsm
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -34053,11 +34048,6 @@ msgstr "Turkcha"
 #: src/modules/advanced-text-editor/components/TurnIntoBlockDropdown.tsx
 msgid "Turn into"
 msgstr "O'zgartirish"
-
-#. js-lingui-id: rjkNOe
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "Buzilgan havolalar, birlashtirishlar yoki o‘chirishlar haqida xabar bergan ish maydoni uchun yoqing. Admin roliga xabarlar va taqvim voqealariga yozish ruxsatini qaytaradi, biroq unga ularning ko‘prog‘ini ko‘rishga ruxsat bermaydi."
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx

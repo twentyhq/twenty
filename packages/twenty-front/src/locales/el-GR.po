@@ -3416,11 +3416,6 @@ msgstr ""
 msgid "Admin & Member"
 msgstr "Διαχειριστής και μέλος"
 
-#. js-lingui-id: ZHWySn
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Admin channel write access"
-msgstr "Πρόσβαση εγγραφής καναλιού διαχειριστή"
-
 #. js-lingui-id: SsHJsm
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -34055,11 +34050,6 @@ msgstr "Τουρκικά"
 #: src/modules/advanced-text-editor/components/TurnIntoBlockDropdown.tsx
 msgid "Turn into"
 msgstr "Μετατροπή σε"
-
-#. js-lingui-id: rjkNOe
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them."
-msgstr "Ενεργοποιήστε το για έναν χώρο εργασίας που ανέφερε κατεστραμμένους συνδέσμους, συγχωνεύσεις ή διαγραφές. Επαναφέρει στον ρόλο Διαχειριστή την πρόσβαση εγγραφής του σε μηνύματα και συμβάντα ημερολογίου, χωρίς να του επιτρέπει να βλέπει περισσότερα από αυτά."
 
 #. js-lingui-id: Njwcqh
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
