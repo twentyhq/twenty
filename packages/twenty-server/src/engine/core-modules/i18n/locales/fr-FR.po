@@ -3624,6 +3624,11 @@ msgstr "Impossible de modifier le prédicat pour changer son rôle"
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "Impossible de modifier le prédicat pour changer son rôle de {existingRoleIdentifier} à {updatedRoleIdentifier}"
 
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr ""
+
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot remove the last admin from the workspace."
@@ -15880,6 +15885,12 @@ msgstr "L'agent que vous recherchez n'a pas pu être trouvé. Il a peut-être é
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "La valeur API de l’option \"{optionLabel}\" est fournie avec le champ et ne peut pas être modifiée."
 
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr ""
+
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -21158,6 +21169,11 @@ msgstr "Vous devez être authentifié pour gérer la liste de blocage."
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Vous devez être authentifié pour effectuer cette action."
+
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr ""
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
