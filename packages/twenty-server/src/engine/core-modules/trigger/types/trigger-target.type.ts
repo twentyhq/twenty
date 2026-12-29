@@ -21,6 +21,9 @@ export type WorkflowTriggerTarget = {
 export type ConversationTriggerTarget = {
   type: 'CONVERSATION';
   inboxThreadId: string;
+  userWorkspaceId: string;
+  // The application the member subscribed through, whose access limits what the trigger reads
+  memberApplicationId: string | null;
 };
 
 export type TriggerTarget =

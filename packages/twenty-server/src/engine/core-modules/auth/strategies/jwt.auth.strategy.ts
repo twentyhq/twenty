@@ -359,18 +359,21 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       );
     }
 
-    if (
-      !(await this.applicationAuthorizationService.isAccessTokenAuthorized(
-        payload,
-      ))
-    ) {
+    const grant =
+      await this.applicationAuthorizationService.findAccessTokenGrant(payload);
+
+    if (!isDefined(grant)) {
       throw new AuthException(
         'Application authorization was revoked',
         AuthExceptionCode.UNAUTHENTICATED,
       );
     }
 
-    const context: RawAuthContext = { application, workspace };
+    const context: RawAuthContext = {
+      application,
+      workspace,
+      oAuthScopes: grant.scopes,
+    };
 
     if (isDefined(payload.agentId)) {
       context.agentId = payload.agentId;

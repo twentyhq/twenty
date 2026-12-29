@@ -20,6 +20,7 @@ const buildFlatTrigger = (
   logicFunctionId: null,
   agentId: null,
   workflowId: null,
+  inboxThreadId: null,
   ...overrides,
 });
 
@@ -39,9 +40,10 @@ describe('findTriggerTargetTypesListeningToRecordEvent', () => {
       findTargetTypes([
         buildFlatTrigger({ agentId: 'agent-id', settings: {} }),
         buildFlatTrigger({ logicFunctionId: 'logic-function-id' }),
+        buildFlatTrigger({ inboxThreadId: 'thread-id' }),
         buildFlatTrigger({ logicFunctionId: 'other-logic-function-id' }),
       ]),
-    ).toEqual(['LOGIC_FUNCTION', 'AGENT']);
+    ).toEqual(['LOGIC_FUNCTION', 'AGENT', 'CONVERSATION']);
   });
 
   it('should name workflows from their rows, like any other target', () => {

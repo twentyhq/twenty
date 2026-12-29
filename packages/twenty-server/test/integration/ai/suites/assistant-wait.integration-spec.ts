@@ -20,7 +20,6 @@ import { type ScriptedModelResponse } from 'test/utils/scripted-model-response.t
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
-import { type PendingWakeUpResolverService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up-resolver.service';
 import { type PendingWakeUpService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up.service';
 import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { type AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
@@ -30,24 +29,6 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 
 const workspaceId = SEED_APPLE_WORKSPACE_ID;
 const schema = getWorkspaceSchemaName(workspaceId);
-
-const WAIT_FOR_DELETION: ScriptedModelResponse = {
-  content: [
-    {
-      type: 'tool-call',
-      toolCallId: 'wait-1',
-      toolName: 'wait_for_event',
-      input: JSON.stringify({
-        objectName: 'opportunity',
-        action: 'deleted',
-        recordId: randomUUID(),
-        timeoutInMinutes: 60,
-      }),
-    },
-  ],
-  finishReason: { unified: 'tool-calls', raw: undefined },
-  usage: SCRIPTED_MODEL_USAGE,
-};
 
 const ASK_WHICH_PLAN: ScriptedModelResponse = {
   content: [
@@ -143,7 +124,7 @@ const findWaitCallStatus = async (threadId: string) => {
   const [part] = await global.testDataSource.query(
     `SELECT part."toolOutput"->'result'->>'status' AS status FROM "${schema}"."inboxMessagePart" part
      JOIN "${schema}"."inboxMessage" message ON message.id = part."messageId"
-     WHERE message."threadId" = $1 AND part."toolName" IN ('wait_for_event', 'run_agent')`,
+     WHERE message."threadId" = $1 AND part."toolName" = 'run_agent'`,
     [threadId],
   );
 
@@ -182,7 +163,7 @@ describe('the assistant waiting in a chat (integration)', () => {
       )
       .mockReturnValue([{ modelId: TEST_AI_MODEL_ID }] as never);
 
-    await sendChatMessage({ threadId, text: 'Check on this in an hour' });
+    await sendChatMessage({ threadId, text: 'Take care of this' });
     await expectEventually(async () => {
       expect(await findSuspensions(threadId)).toHaveLength(1);
     });
@@ -218,7 +199,6 @@ describe('the assistant waiting in a chat (integration)', () => {
 
   afterEach(async () => {
     jest.restoreAllMocks();
-    // the hour the assistant asked for outlasts the test
     await removePendingWakeUpJobs({ wakeUpIds: wakeUpIds.splice(0) });
 
     for (const threadId of threadIds.splice(0)) {
@@ -269,7 +249,7 @@ describe('the assistant waiting in a chat (integration)', () => {
         releaseModel = resolve;
       });
 
-      return WAIT_FOR_DELETION;
+      return ASK_WHICH_PLAN;
     });
     jest
       .spyOn(
@@ -285,7 +265,7 @@ describe('the assistant waiting in a chat (integration)', () => {
       'runTurn',
     );
 
-    await sendChatMessage({ threadId, text: 'Check back in an hour' });
+    await sendChatMessage({ threadId, text: 'Quote Acme' });
     await expectEventually(async () => {
       expect(modelCallCount).toBe(1);
     });
@@ -301,92 +281,6 @@ describe('the assistant waiting in a chat (integration)', () => {
     wakeUpIds.push(...suspensions.map(({ id }: { id: string }) => id));
     expect(suspensions).toEqual([]);
     expect(outcome).toEqual({ status: 'FAILED', error: 'The run was stopped' });
-  });
-
-  it('continues the conversation as its member once the wait is over', async () => {
-    const calls: LanguageModelV4CallOptions[] = [];
-    const { threadId, suspension } = await startWaitingChat(
-      ({ callIndex, options }) => {
-        calls.push(options);
-
-        return callIndex === 0
-          ? WAIT_FOR_DELETION
-          : answerWith('The hour is over');
-      },
-    );
-
-    expect(suspension).toMatchObject({
-      conditionType: 'EVENT',
-      caller: { type: 'INBOX_MEMBER_CONVERSATION', ref: { threadId } },
-      assistant: { modelId: null },
-    });
-    expect(await findTurns(threadId)).toMatchObject([
-      { status: 'waiting_for_input' },
-    ]);
-    expect(await findAssistantTexts(threadId)).toEqual([]);
-
-    await getAppProviderByClassName<PendingWakeUpResolverService>(
-      'PendingWakeUpResolverService',
-    ).resolve({ workspaceId, wakeUpId: suspension.id });
-
-    await expectEventually(async () => {
-      expect(await findAssistantTexts(threadId)).toEqual(['The hour is over']);
-    });
-    await expectEventually(async () => {
-      expect(await findSuspensions(threadId)).toEqual([]);
-      expect((await findTurns(threadId)).at(-1)?.status).toBe('completed');
-    });
-
-    const [waitingTurn, continuedTurn] = await findTurns(threadId);
-
-    expect(waitingTurn.status).toBe('completed');
-    expect(continuedTurn).toEqual({
-      status: 'completed',
-      workspaceMemberId: waitingTurn.workspaceMemberId,
-      isBuiltInAssistant: 'true',
-    });
-    expect(calls).toHaveLength(2);
-    expect(readToolResults(calls[1])).toMatchObject([
-      {
-        toolCallId: 'wait-1',
-        output: { value: { result: { status: 'expired' } } },
-      },
-    ]);
-  });
-
-  it('goes on with the paused turn when a member writes', async () => {
-    const calls: LanguageModelV4CallOptions[] = [];
-    const { threadId } = await startWaitingChat(({ callIndex, options }) => {
-      calls.push(options);
-
-      return callIndex === 0
-        ? WAIT_FOR_DELETION
-        : answerWith('Here is the update');
-    });
-
-    await sendChatMessage({ threadId, text: 'Any update?' });
-
-    await expectEventually(async () => {
-      expect(await findAssistantTexts(threadId)).toEqual([
-        'Here is the update',
-      ]);
-    });
-    await expectEventually(async () => {
-      expect(await findSuspensions(threadId)).toEqual([]);
-      expect(await findTurns(threadId)).toMatchObject([
-        { status: 'completed' },
-        { status: 'completed', isBuiltInAssistant: 'true' },
-      ]);
-    });
-
-    expect(calls).toHaveLength(2);
-    expect(readToolResults(calls[1])).toMatchObject([
-      {
-        toolCallId: 'wait-1',
-        output: { value: { result: { status: 'cancelled' } } },
-      },
-    ]);
-    expect(await findWaitCallStatus(threadId)).toBe('cancelled');
   });
 
   describe('handing work to an agent', () => {
@@ -431,10 +325,17 @@ describe('the assistant waiting in a chat (integration)', () => {
           : answerWith('The researcher found three leads');
       });
 
-      expect(suspension.conditionType).toBe('RUN');
+      expect(suspension).toMatchObject({
+        conditionType: 'RUN',
+        caller: { type: 'INBOX_MEMBER_CONVERSATION', ref: { threadId } },
+        assistant: { modelId: null },
+      });
       expect(
         offeredToolNamesByCall[0].filter((name) => name === 'run_agent'),
       ).toHaveLength(1);
+      expect(offeredToolNamesByCall[0]).not.toEqual(
+        expect.arrayContaining([expect.stringMatching(/^wait_for_/)]),
+      );
 
       await expectEventually(async () => {
         expect(await findAssistantTexts(threadId)).toEqual([
@@ -446,6 +347,64 @@ describe('the assistant waiting in a chat (integration)', () => {
         'Three leads found',
       );
       expect(await findWaitCallStatus(threadId)).toBe('completed');
+
+      const [waitingTurn, continuedTurn] = await findTurns(threadId);
+
+      expect(continuedTurn).toMatchObject({
+        workspaceMemberId: waitingTurn.workspaceMemberId,
+        isBuiltInAssistant: 'true',
+      });
+    });
+
+    it('goes on with the paused turn when a member writes', async () => {
+      const assistantCalls: LanguageModelV4CallOptions[] = [];
+      let releaseResearcher: () => void = () => {};
+      const researcherIsDone = new Promise<void>((resolve) => {
+        releaseResearcher = resolve;
+      });
+      const { threadId } = await startWaitingChat(async ({ options }) => {
+        const isAssistant = (options.tools ?? []).some(
+          ({ name }) => name === 'run_agent',
+        );
+
+        if (!isAssistant) {
+          await researcherIsDone;
+
+          return answerWith('Three leads found');
+        }
+
+        assistantCalls.push(options);
+
+        return assistantCalls.length === 1
+          ? runResearcher(researcherAgentId)
+          : answerWith('Here is the update');
+      });
+
+      try {
+        await sendChatMessage({ threadId, text: 'Any update?' });
+
+        await expectEventually(async () => {
+          expect(await findAssistantTexts(threadId)).toEqual([
+            'Here is the update',
+          ]);
+          expect(await findSuspensions(threadId)).toEqual([]);
+          expect(await findTurns(threadId)).toMatchObject([
+            { status: 'completed' },
+            { status: 'completed', isBuiltInAssistant: 'true' },
+          ]);
+        });
+      } finally {
+        releaseResearcher();
+      }
+
+      expect(assistantCalls).toHaveLength(2);
+      expect(readToolResults(assistantCalls[1])).toMatchObject([
+        {
+          toolCallId: 'run-1',
+          output: { value: { result: { status: 'cancelled' } } },
+        },
+      ]);
+      expect(await findWaitCallStatus(threadId)).toBe('cancelled');
     });
   });
 

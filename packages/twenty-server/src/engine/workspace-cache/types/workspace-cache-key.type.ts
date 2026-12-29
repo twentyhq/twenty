@@ -44,7 +44,7 @@ export type WorkspaceCacheDataMap = AllFlatEntityMaps<true> &
 
 export type WorkspaceCacheKeyName = keyof WorkspaceCacheDataMap;
 
-// TODO: remove a key once no upgrade command names it
+// TODO(@FelixMalfait): remove a key once no upgrade command names it
 export type RemovedWorkspaceCacheKeyName =
   | 'ORMEntityMetadatas'
   | 'workflowAutomatedTriggerMaps';
