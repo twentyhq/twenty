@@ -13,6 +13,7 @@ import { isFieldAvatar } from '@/object-record/record-field/ui/types/guards/isFi
 import { isFieldAvatarValue } from '@/object-record/record-field/ui/types/guards/isFieldAvatarValue';
 import { isFieldBoolean } from '@/object-record/record-field/ui/types/guards/isFieldBoolean';
 import { isFieldFiles } from '@/object-record/record-field/ui/types/guards/isFieldFiles';
+import { isFieldIcon } from '@/object-record/record-field/ui/types/guards/isFieldIcon';
 import { isFieldFilesValue } from '@/object-record/record-field/ui/types/guards/isFieldFilesValue';
 import { isFieldCurrency } from '@/object-record/record-field/ui/types/guards/isFieldCurrency';
 import { isFieldCurrencyValue } from '@/object-record/record-field/ui/types/guards/isFieldCurrencyValue';
@@ -136,7 +137,7 @@ export const isFieldValueEmpty = ({
     );
   }
 
-  if (isFieldAvatar(fieldDefinition)) {
+  if (isFieldAvatar(fieldDefinition) || isFieldIcon(fieldDefinition)) {
     return (
       !isFieldAvatarValue(fieldValue) ||
       (isValueEmpty(fieldValue.iconName) &&

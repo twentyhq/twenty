@@ -14,6 +14,7 @@ import {
   type FieldMapsForObject,
 } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-maps-from-flat-object-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { formatIconFieldValue } from 'src/engine/twenty-orm/utils/format-icon-field-value.util';
 
 export function formatData<T>(
   data: T,
@@ -121,6 +122,10 @@ function formatFieldMetadataValue(
     typeof value === 'string'
   ) {
     return JSON.parse(value as string);
+  }
+
+  if (fieldMetadata.type === FieldMetadataType.ICON) {
+    return formatIconFieldValue(value);
   }
 
   return value;

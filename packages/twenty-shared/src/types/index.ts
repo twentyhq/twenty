@@ -185,6 +185,7 @@ export type { FormulaAggregateFunctionName } from './FormulaAggregateFunctionNam
 export type { FormulaFieldMetadataType } from './FormulaFieldMetadataType';
 export type { FromTo } from './FromToType';
 export { HTTPMethod } from './HttpMethod';
+export type { IconFieldValue } from './IconFieldValue';
 export type { IframeMediaPermission } from './IframeMediaPermission';
 export type { IndexOf } from './IndexOf';
 export { IndexType } from './IndexType';
