@@ -1,4 +1,4 @@
-export type RecordSummaryAvatar = {
+export type RecordSummaryIcon = {
   url?: string | null;
   iconName?: string | null;
   iconColor?: string | null;

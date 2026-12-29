@@ -7567,15 +7567,6 @@ export type RatioAggregateConfig = {
   optionValue: Scalars['String']['output'];
 };
 
-export type RecordAvatar = {
-  __typename?: 'RecordAvatar';
-  backgroundColor?: Maybe<Scalars['String']['output']>;
-  emoji?: Maybe<Scalars['String']['output']>;
-  iconColor?: Maybe<Scalars['String']['output']>;
-  iconName?: Maybe<Scalars['String']['output']>;
-  url?: Maybe<Scalars['String']['output']>;
-};
-
 export type RecordExport = {
   __typename?: 'RecordExport';
   downloadPath?: Maybe<Scalars['String']['output']>;
@@ -7585,11 +7576,20 @@ export type RecordExport = {
   progress: Scalars['Int']['output'];
 };
 
+export type RecordIcon = {
+  __typename?: 'RecordIcon';
+  backgroundColor?: Maybe<Scalars['String']['output']>;
+  emoji?: Maybe<Scalars['String']['output']>;
+  iconColor?: Maybe<Scalars['String']['output']>;
+  iconName?: Maybe<Scalars['String']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+};
+
 export type RecordIdentifier = {
   __typename?: 'RecordIdentifier';
-  avatar?: Maybe<RecordAvatar>;
+  icon?: Maybe<RecordIcon>;
   id: Scalars['UUID']['output'];
-  /** @deprecated Use avatar.url instead. */
+  /** @deprecated Use icon.url instead. */
   imageIdentifier?: Maybe<Scalars['String']['output']>;
   labelIdentifier: Scalars['String']['output'];
 };

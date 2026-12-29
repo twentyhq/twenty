@@ -93,10 +93,8 @@ export const SidePanelMergeWithRecordList = ({
                     recordId: searchRecord.recordId,
                     name: searchRecord.label,
                     avatarShape: getAvatarShape(objectMetadataItem),
-                    avatarUrl: searchRecord.avatar?.url ?? '',
-                    avatarGlyph: getRecordSummaryAvatarGlyph(
-                      searchRecord.avatar,
-                    ),
+                    avatarUrl: searchRecord.icon?.url ?? '',
+                    avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord.icon),
                   }}
                   size="md"
                 />

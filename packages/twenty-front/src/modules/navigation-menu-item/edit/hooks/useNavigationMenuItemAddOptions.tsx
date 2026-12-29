@@ -419,8 +419,8 @@ export const useNavigationMenuItemAddOptions = ({
                   recordId: record.recordId,
                   name: record.label,
                   avatarShape: getAvatarShape(object),
-                  avatarUrl: record.avatar?.url ?? '',
-                  avatarGlyph: getRecordSummaryAvatarGlyph(record.avatar),
+                  avatarUrl: record.icon?.url ?? '',
+                  avatarGlyph: getRecordSummaryAvatarGlyph(record.icon),
                 }}
                 size="md"
               />
@@ -433,7 +433,7 @@ export const useNavigationMenuItemAddOptions = ({
                 targetRecordIdentifier: {
                   id: record.recordId,
                   labelIdentifier: record.label,
-                  avatar: record.avatar ?? null,
+                  icon: record.icon ?? null,
                 },
               }),
           },

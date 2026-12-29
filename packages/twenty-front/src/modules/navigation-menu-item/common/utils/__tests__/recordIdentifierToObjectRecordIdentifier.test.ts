@@ -17,7 +17,7 @@ describe('recordIdentifierToObjectRecordIdentifier', () => {
   const baseRecordIdentifier = {
     id: 'record-123',
     labelIdentifier: 'John Doe',
-    avatar: { url: 'https://example.com/avatar.jpg' },
+    icon: { url: 'https://example.com/avatar.jpg' },
   };
 
   const baseObjectMetadataItem: EnrichedObjectMetadataItem = {
@@ -43,9 +43,9 @@ describe('recordIdentifierToObjectRecordIdentifier', () => {
     });
   });
 
-  it('should use undefined for avatarUrl when avatar is null', () => {
+  it('should use undefined for avatarUrl when icon is null', () => {
     const result = recordIdentifierToObjectRecordIdentifier({
-      recordIdentifier: { ...baseRecordIdentifier, avatar: null },
+      recordIdentifier: { ...baseRecordIdentifier, icon: null },
       objectMetadataItem: baseObjectMetadataItem,
     });
 

@@ -9,7 +9,7 @@ export const NAVIGATION_MENU_ITEM_QUERY_FRAGMENT = gql`
     targetRecordIdentifier {
       id
       labelIdentifier
-      avatar {
+      icon {
         url
         iconName
         iconColor

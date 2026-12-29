@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
-import { buildRecordAvatar } from 'src/engine/core-modules/record-crud/utils/build-record-avatar.util';
+import { buildRecordIcon } from 'src/engine/core-modules/record-crud/utils/build-record-icon.util';
 import { getRecordAvatarGlyph } from 'src/engine/core-modules/record-crud/utils/get-record-avatar-glyph.util';
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { getRecordImageIdentifier } from 'src/engine/core-modules/record-crud/utils/get-record-image-identifier.util';
@@ -144,7 +144,7 @@ export class NavigationMenuItemRecordIdentifierService {
 
       return {
         ...recordIdentifier,
-        avatar: buildRecordAvatar({
+        icon: buildRecordIcon({
           url: recordIdentifier.imageIdentifier,
           avatarGlyph: null,
         }),
@@ -176,7 +176,7 @@ export class NavigationMenuItemRecordIdentifierService {
       id: record.id,
       labelIdentifier,
       imageIdentifier,
-      avatar: buildRecordAvatar({
+      icon: buildRecordIcon({
         url: imageIdentifier,
         avatarGlyph: getRecordAvatarGlyph({
           record,

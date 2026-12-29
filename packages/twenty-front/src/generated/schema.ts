@@ -825,8 +825,8 @@ export type QueryWorkflowStepConnectedAccountHandleArgs = {
   connectedAccountId: Scalars['UUID']['input'];
 };
 
-export type RecordAvatar = {
-  __typename?: 'RecordAvatar';
+export type RecordIcon = {
+  __typename?: 'RecordIcon';
   backgroundColor?: Maybe<Scalars['String']['output']>;
   emoji?: Maybe<Scalars['String']['output']>;
   iconColor?: Maybe<Scalars['String']['output']>;
@@ -850,8 +850,8 @@ export type RunWorkflowVersion = {
 
 export type SearchRecord = {
   __typename?: 'SearchRecord';
-  avatar?: Maybe<RecordAvatar>;
-  /** @deprecated Use avatar.url instead. */
+  icon?: Maybe<RecordIcon>;
+  /** @deprecated Use icon.url instead. */
   imageUrl?: Maybe<Scalars['String']['output']>;
   label: Scalars['String']['output'];
   objectLabelSingular: Scalars['String']['output'];

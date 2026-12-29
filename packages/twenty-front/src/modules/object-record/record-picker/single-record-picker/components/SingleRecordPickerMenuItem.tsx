@@ -99,10 +99,8 @@ export const SingleRecordPickerMenuItem = ({
               recordId: morphItem.recordId,
               name: searchRecordStore.label,
               avatarShape: getAvatarShape(objectMetadataItem),
-              avatarUrl: searchRecordStore.avatar?.url ?? '',
-              avatarGlyph: getRecordSummaryAvatarGlyph(
-                searchRecordStore.avatar,
-              ),
+              avatarUrl: searchRecordStore.icon?.url ?? '',
+              avatarGlyph: getRecordSummaryAvatarGlyph(searchRecordStore.icon),
             }}
             size="md"
           />
