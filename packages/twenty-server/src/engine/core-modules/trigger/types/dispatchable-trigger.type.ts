@@ -1,25 +1,29 @@
 import {
-  type AppEventTriggerSettings,
-  type CronTriggerSettings,
   type DatabaseEventTriggerSettings,
   type TriggerOnceSettings,
+  type TriggerSettings,
 } from 'twenty-shared/application';
 
 import { type TriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 
 type DispatchableTriggerBase<TTarget extends TriggerTarget> = {
-  // Stable across edits: cron spread hashes it
   universalIdentifier: string;
   applicationId: string;
   target: TTarget;
 };
 
+// TODO(@FelixMalfait): workflows keep their step filter until it is converted to a condition tree
+type WorkflowStepFilter = { filter?: TriggerFilterSettings };
+
+// TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. A trigger read from a legacy store keeps the settings stored there
+export type LegacyDatabaseEventTriggerSettings = DatabaseEventTriggerSettings;
+
 export type DispatchableCronTrigger<
   TTarget extends TriggerTarget = TriggerTarget,
 > = DispatchableTriggerBase<TTarget> & {
   type: 'CRON';
-  settings: CronTriggerSettings;
+  settings: TriggerSettings<'CRON'>;
 };
 
 export type DispatchableOnceTrigger<
@@ -33,17 +37,18 @@ export type DispatchableDatabaseEventTrigger<
   TTarget extends TriggerTarget = TriggerTarget,
 > = DispatchableTriggerBase<TTarget> & {
   type: 'DATABASE_EVENT';
-  settings: DatabaseEventTriggerSettings & { filter?: TriggerFilterSettings };
+  settings: (
+    | TriggerSettings<'DATABASE_EVENT'>
+    | LegacyDatabaseEventTriggerSettings
+  ) &
+    WorkflowStepFilter;
 };
 
 export type DispatchableAppEventTrigger<
   TTarget extends TriggerTarget = TriggerTarget,
 > = DispatchableTriggerBase<TTarget> & {
   type: 'APP_EVENT';
-  settings: AppEventTriggerSettings & {
-    connectedAccountId?: string;
-    filter?: TriggerFilterSettings;
-  };
+  settings: TriggerSettings<'APP_EVENT'> & WorkflowStepFilter;
 };
 
 export type DispatchableTrigger<

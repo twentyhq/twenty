@@ -6,6 +6,10 @@ import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/uti
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
+import { type TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 import { type ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
 import { type ConversationTriggerSchedule } from 'src/engine/metadata-modules/trigger/types/conversation-trigger-schedule.type';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -36,6 +40,30 @@ const findRows = (inboxThreadId: string) =>
      FROM core."trigger" WHERE "inboxThreadId" = $1 ORDER BY type`,
     [inboxThreadId],
   );
+
+const findWorkspaceIdsOfNextTick = async () => {
+  const bulkAdd = jest
+    .spyOn(
+      global.app.get<MessageQueueService>(
+        getQueueToken(MessageQueue.triggerQueue),
+        { strict: false },
+      ),
+      'bulkAdd',
+    )
+    .mockResolvedValue({ jobs: [], availableBytes: null });
+
+  await getAppProviderByClassName<TriggerDispatchWorkspaceService>(
+    'TriggerDispatchWorkspaceService',
+  ).enqueueDueCronTriggerDispatches();
+
+  const workspaceIds = bulkAdd.mock.calls.flatMap(([, jobs]) =>
+    jobs.map(({ workspaceId }) => workspaceId),
+  );
+
+  bulkAdd.mockRestore();
+
+  return workspaceIds;
+};
 
 describe('triggers of a conversation', () => {
   let service: ConversationTriggerService;
@@ -110,6 +138,27 @@ describe('triggers of a conversation', () => {
     });
 
     expect(await findRows(inboxThreadId)).toEqual([]);
+  });
+
+  it('get their workspace ticked when the only one fires once', async () => {
+    const once = await createTrigger({
+      inboxThreadId: randomUUID(),
+      schedule: IN_AN_HOUR,
+    });
+
+    expect(await findWorkspaceIdsOfNextTick()).toContain(
+      SEED_APPLE_WORKSPACE_ID,
+    );
+
+    await service.deleteConversationTriggers({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      flatTriggers: [once],
+      authContext: buildMemberAuthContext(USER_WORKSPACE_DATA_SEED_IDS.JANE),
+    });
+
+    expect(await findWorkspaceIdsOfNextTick()).not.toContain(
+      SEED_APPLE_WORKSPACE_ID,
+    );
   });
 
   it('cannot fire more than once an hour', async () => {

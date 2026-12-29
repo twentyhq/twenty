@@ -419,6 +419,7 @@ import { AddRouteTriggerTypeFastInstanceCommand } from 'src/database/commands/up
 import { BackfillRouteTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798402536418-backfill-route-triggers';
 import { AddScopeToRolePermissionFlagFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468327959-add-scope-to-role-permission-flag';
 import { AddConversationTargetToTriggerFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798468984300-add-conversation-target-to-trigger';
+import { ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798388197578-reconcile-logic-function-and-agent-triggers';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -840,4 +841,5 @@ export const INSTANCE_COMMANDS = [
   BackfillRouteTriggersSlowInstanceCommand,
   AddScopeToRolePermissionFlagFastInstanceCommand,
   AddConversationTargetToTriggerFastInstanceCommand,
+  ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand,
 ];

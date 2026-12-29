@@ -1,3 +1,4 @@
+import { fromFlatTriggerToDispatchableTrigger } from 'src/engine/core-modules/trigger/utils/from-flat-trigger-to-dispatchable-trigger.util';
 import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
@@ -5,12 +6,10 @@ import { isDefined } from 'twenty-shared/utils';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type ConversationTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { RunConversationTriggerJob } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/jobs/run-conversation-trigger.job';
 import { type RunConversationTriggerJobData } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/types/run-conversation-trigger-job-data.type';
-import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/utils/is-flat-trigger-of-type.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type ConversationTriggerTargetServiceContract =
@@ -33,42 +32,27 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
           'flatTriggerMaps',
         ]);
 
-      return Object.values(flatTriggerMaps.byUniversalIdentifier).flatMap(
-        (flatTrigger): DispatchableTrigger<ConversationTriggerTarget>[] => {
-          if (!flatTrigger?.isActive || !isDefined(flatTrigger.inboxThreadId)) {
-            return [];
-          }
-
-          const { universalIdentifier, applicationId, inboxThreadId } =
-            flatTrigger;
-          const trigger = {
-            universalIdentifier,
-            applicationId,
-            target: { type: 'CONVERSATION' as const, inboxThreadId },
-          };
-
-          if (isFlatTriggerOfType(flatTrigger, 'CRON')) {
-            return [
-              {
-                ...trigger,
-                type: 'CRON',
-                settings: flatTrigger.universalSettings,
-              },
-            ];
-          }
-
-          return isFlatTriggerOfType(flatTrigger, 'ONCE')
-            ? [
-                {
-                  ...trigger,
-                  type: 'ONCE',
-                  settings: flatTrigger.universalSettings,
+      return Object.values(flatTriggerMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .map((flatTrigger) =>
+          isDefined(flatTrigger.inboxThreadId)
+            ? fromFlatTriggerToDispatchableTrigger<ConversationTriggerTarget>({
+                flatTrigger,
+                target: {
+                  type: 'CONVERSATION',
+                  inboxThreadId: flatTrigger.inboxThreadId,
                 },
-              ]
-            : [];
-        },
-      );
+              })
+            : undefined,
+        )
+        .filter(isDefined);
     };
+
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: ConversationTriggerTargetServiceContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
+    async () => [];
+
+  getCronSpreadIdentifier: ConversationTriggerTargetServiceContract['getCronSpreadIdentifier'] =
+    ({ universalIdentifier }) => universalIdentifier;
 
   resolveCronDeduplicationKey: ConversationTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
     async ({ workspaceId, trigger }) =>
