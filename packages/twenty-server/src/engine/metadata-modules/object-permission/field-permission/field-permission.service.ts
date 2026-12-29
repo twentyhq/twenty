@@ -377,9 +377,9 @@ export class FieldPermissionService {
 
     if (
       (isDefined(fieldPermission.canUpdateFieldValue) &&
-        fieldPermission.canUpdateFieldValue !== false) ||
+        fieldPermission.canUpdateFieldValue) ||
       (isDefined(fieldPermission.canReadFieldValue) &&
-        fieldPermission.canReadFieldValue !== false)
+        fieldPermission.canReadFieldValue)
     ) {
       throw new PermissionsException(
         PermissionsExceptionMessage.ONLY_FIELD_RESTRICTION_ALLOWED,
