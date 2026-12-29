@@ -44,7 +44,6 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
   // Set when runs act as an agent, on top of the application
   getActingAgentId?: (target: TTarget) => string;
 
-  // Set when runs act as a member instead of the application
   getActingMember?: (target: TTarget) => TriggerActingMember;
 
   // Runs once per batch; the returned function gives the events a trigger is matched against

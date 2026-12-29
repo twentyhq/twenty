@@ -407,7 +407,6 @@ export class TriggerDispatchWorkspaceService {
         continue;
       }
 
-      // Triggers of the same actor read the same events
       if (!readableEventsByActor.has(actorKey)) {
         readableEventsByActor.set(
           actorKey,
