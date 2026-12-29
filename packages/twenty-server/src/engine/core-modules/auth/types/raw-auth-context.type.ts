@@ -16,6 +16,8 @@ export type RawAuthContext = {
   workspaceMember?: WorkspaceMemberWorkspaceEntity;
   workspace?: FlatWorkspace;
   application?: FlatApplication | null | undefined;
+  // Set only on tokens a member granted through OAuth: nothing else is limited by scopes
+  oAuthScopes?: string[];
   agentId?: string;
   limits?: AccessLimit[];
   userWorkspaceId?: string;

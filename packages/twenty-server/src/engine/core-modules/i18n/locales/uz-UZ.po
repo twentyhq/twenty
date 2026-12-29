@@ -343,10 +343,10 @@ msgstr "Boshqaruv paneli (dashboard)"
 msgid "A database event trigger in this application is invalid."
 msgstr "Ushbu ilovadagi ma’lumotlar bazasi hodisasi triggeri yaroqsiz."
 
-#. js-lingui-id: cj99Z3
+#. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A database event trigger that starts an agent needs one object and one action"
-msgstr "Agentni ishga tushiradigan ma'lumotlar bazasi hodisasi triggeri bitta obyekt va bitta amalni talab qiladi"
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -922,10 +922,10 @@ msgstr "Suhbatga xabar joylaydigan ishga tushirgich soatiga bir martadan ko‘p 
 msgid "A trigger that posts into a conversation is invalid"
 msgstr "Suhbatga xabar joylaydigan ishga tushirgich yaroqsiz"
 
-#. js-lingui-id: gsPsqO
+#. js-lingui-id: mZWuDn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
-msgstr "Suhbatga xabar joylaydigan ishga tushirgich CRON yoki ONCE turida bo‘lishi kerak"
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
+msgstr ""
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -933,10 +933,10 @@ msgstr "Suhbatga xabar joylaydigan ishga tushirgich CRON yoki ONCE turida bo‘l
 msgid "A trigger that posts into a conversation must be private to a member"
 msgstr "Suhbatga xabar joylaydigan ishga tushirgich a’zoga xos maxfiy bo‘lishi kerak"
 
-#. js-lingui-id: W7t5Hp
+#. js-lingui-id: MgewHL
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must follow a schedule"
-msgstr "Suhbatga xabar joylaydigan ishga tushirgich jadvalga amal qilishi kerak"
+msgid "A trigger that posts into a conversation must follow a schedule or record changes"
+msgstr ""
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -961,16 +961,16 @@ msgstr "Mantiqiy funksiyani ishga tushiradigan trigger maqsad sozlamalarini qabu
 msgid "A trigger that starts a workflow takes no target settings"
 msgstr "Ish jarayonini boshlaydigan trigger maqsad sozlamalarini qabul qilmaydi"
 
-#. js-lingui-id: pLJDmp
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A trigger that starts an agent needs one object and one action"
-msgstr "Agentni ishga tushiradigan tetiklagich uchun bitta obyekt va bitta amal kerak"
-
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
 msgstr "Agentni ishga tushiradigan tetiklagich uchun nishon sozlamalari kerak"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
@@ -3623,6 +3623,11 @@ msgstr "Predikatning rolini oʻzgartirish uchun uni oʻzgartirib boʻlmaydi."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "Predikat rolini {existingRoleIdentifier} dan {updatedRoleIdentifier} ga o‘zgartirish uchun uni tahrirlab bo‘lmaydi"
+
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr ""
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -15880,6 +15885,12 @@ msgstr "Siz izlayotgan agent topilmadi. U o‘chirilgan bo‘lishi yoki sizda un
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "\"{optionLabel}\" parametrining API qiymati maydon bilan birga keladi va uni o‘zgartirib bo‘lmaydi."
 
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr ""
+
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -21159,6 +21170,11 @@ msgstr "Blok ro‘yxatini boshqarish uchun siz autentifikatsiyadan o‘tgan bo�
 msgid "You must be authenticated to perform this action."
 msgstr "Bu amalni bajarish uchun siz autentifikatsiyadan o‘tgan bo‘lishingiz kerak."
 
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr ""
+
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
@@ -21237,7 +21253,7 @@ msgstr "Sizning rolingiz ushbu yozuvlarning ayrimlarini o‘chira olmaydi, shuni
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Sizning rolingiz {applicationName} ga kirish imkonini bermaydi. Ruxsat berishini administratordan so‘rang."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

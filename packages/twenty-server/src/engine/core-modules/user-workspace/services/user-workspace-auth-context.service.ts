@@ -214,7 +214,7 @@ export class UserWorkspaceAuthContextService {
           userWorkspaceId,
           application,
         })) &&
-        (await this.applicationAuthorizationService.hasActiveAuthorization({
+        (await this.applicationAuthorizationService.hasActiveApiAuthorization({
           userId,
           applicationId: application.id,
         }))

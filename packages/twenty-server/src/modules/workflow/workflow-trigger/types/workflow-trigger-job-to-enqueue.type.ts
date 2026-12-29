@@ -4,4 +4,5 @@ import { type WorkflowTriggerJobData } from 'src/modules/workflow/workflow-trigg
 export type WorkflowTriggerJobToEnqueue = {
   jobData: WorkflowTriggerJobData;
   jobScope: QueueJobScope;
+  jobId?: string;
 };

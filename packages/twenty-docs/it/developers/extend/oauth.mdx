@@ -54,12 +54,43 @@ La registrazione dinamica crea un client pubblico: non viene emesso alcun `clien
 
 ## Ambiti {#scopes}
 
-| Ambito    | Accesso                                                                  |
-| --------- | ------------------------------------------------------------------------ |
-| `api`     | Accedi ai dati del workspace in base al ruolo assegnato all'applicazione |
-| `profilo` | Legge le informazioni del profilo dell'utente autenticato                |
+| Ambito    | Accesso                                                                   |
+| --------- | ------------------------------------------------------------------------- |
+| `api`     | Usa le API REST, GraphQL e MCP con le autorizzazioni del ruolo del membro |
+| `profilo` | Leggi chi è il membro, senza dati dello spazio di lavoro                  |
 
-Richiedi gli ambiti come stringa separata da spazi: `scope=api profile`
+Imposta gli ambiti durante la registrazione del client, come stringa separata da spazi: `"scope": "profile"`. Senza di esso, il client ottiene entrambi. La schermata di consenso mostra gli ambiti registrati e il membro li concede tutti: lo `scope` della richiesta di autorizzazione viene ignorato. Le risposte di token, refresh e introspezione riportano gli ambiti concessi.
+
+`profile` da solo apre solo l'endpoint userinfo:
+
+```bash
+GET /oauth/userinfo
+Authorization: Bearer ACCESS_TOKEN
+```
+
+```json
+{
+  "sub": "20202020-e6b5-4680-8a32-b8209737156b",
+  "given_name": "Jane",
+  "family_name": "Austen",
+  "email": "jane.austen@apple.dev",
+  "locale": "en"
+}
+```
+
+`sub` è l'ID utente del membro. Non cambia mai, a differenza dell'email.
+
+L'endpoint usa nomi di claim OpenID Connect, ma Twenty non è un provider OpenID Connect: non esistono uno scope `openid` né un token ID.
+
+Qualsiasi altra richiesta effettuata senza `api` viene rifiutata con un `403` e questa intestazione:
+
+```
+WWW-Authenticate: Bearer error="insufficient_scope", resource_metadata="https://{your-domain}/.well-known/oauth-protected-resource", scope="api"
+```
+
+Un `403` senza `insufficient_scope` deriva dal ruolo del membro: riconnettersi non lo modifica.
+
+L'ultimo consenso si applica a ogni token dello stesso membro e client, inclusi i token emessi in precedenza.
 
 ## Flusso con codice di autorizzazione {#authorization-code-flow}
 
@@ -72,7 +103,6 @@ GET /authorize?
   client_id=YOUR_CLIENT_ID&
   response_type=code&
   redirect_uri=https://myapp.com/callback&
-  scope=api&
   state=random_state_value&
   code_challenge=CHALLENGE&
   code_challenge_method=S256
@@ -83,7 +113,6 @@ GET /authorize?
 | `client_id`             | Sì           | ID client registrato                                                |
 | `response_type`         | Sì           | Deve essere `code`                                                  |
 | `redirect_uri`          | Sì           | Deve corrispondere a un URI di reindirizzamento registrato          |
-| `scope`                 | No           | Ambiti separati da spazi (predefinito `api`)                        |
 | `stato`                 | Consigliato  | Stringa casuale per prevenire attacchi CSRF                         |
 | `code_challenge`        | Consigliato  | Challenge PKCE (hash SHA-256 del verifier, codificato in base64url) |
 | `code_challenge_method` | Consigliato  | Deve essere `S256` quando si usa PKCE                               |
@@ -126,7 +155,7 @@ I client riservati devono inviare `client_secret`. Se hai usato PKCE nella richi
   "token_type": "Bearer",
   "expires_in": 1800,
   "refresh_token": "dGhpcyBpcyBh...",
-  "scope": "api"
+  "scope": "api profile"
 }
 ```
 
@@ -165,7 +194,7 @@ client_secret=YOUR_CLIENT_SECRET&
 scope=api
 ```
 
-Il token restituito ha accesso a livello di spazio di lavoro, non legato a un utente specifico.
+Il token restituito ha accesso a livello di spazio di lavoro, non legato a un utente specifico, quindi gli ambiti non lo limitano.
 
 ## Scoperta del server {#server-discovery}
 
@@ -187,6 +216,7 @@ Questo restituisce tutti gli endpoint, i tipi di grant supportati, gli ambiti e 
 | `/oauth/token`                            | Scambio e aggiornamento dei token      |
 | `/oauth/revoke`                           | Revoca token                           |
 | `/oauth/introspect`                       | Ispezione token                        |
+| `/oauth/userinfo`                         | Chi è il membro                        |
 
 | Ambiente          | URL di base              |
 | ----------------- | ------------------------ |
@@ -201,6 +231,6 @@ Questo restituisce tutti gli endpoint, i tipi di grant supportati, gli ambiti e 
 | **Contesto utente**     | Nessuno (a livello di spazio di lavoro) | Autorizzazioni dell'utente specifico     |
 | **Ideale per**          | Script, strumenti interni               | App esterne, integrazioni multiutente    |
 | **Rotazione dei token** | Manuale                                 | Automatica tramite token di refresh      |
-| **Accesso con ambiti**  | Accesso completo alle API               | Granulare tramite ambiti                 |
+| **Accesso con ambiti**  | Accesso completo alle API               | Limitato dall'ambito, poi dal ruolo      |
 
 <PageBanner illustration="card-page-sso" />

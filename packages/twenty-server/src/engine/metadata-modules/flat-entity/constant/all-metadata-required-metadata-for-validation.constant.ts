@@ -61,7 +61,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     fieldMetadata: true,
     view: true,
   },
-  role: {},
+  role: {
+    roleTarget: true,
+  },
   roleTarget: {
     role: true,
     agent: true,
@@ -99,6 +101,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   },
   objectPermission: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
   },
   fieldPermission: {
