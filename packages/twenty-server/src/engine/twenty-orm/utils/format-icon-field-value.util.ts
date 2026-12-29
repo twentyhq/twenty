@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { isPlainObject } from 'twenty-shared/utils';
 
 export const formatIconFieldValue = (value: unknown): unknown => {
@@ -6,7 +6,7 @@ export const formatIconFieldValue = (value: unknown): unknown => {
     return value;
   }
 
-  const hasImage = Array.isArray(value.files) && value.files.length > 0;
+  const hasImage = isNonEmptyArray(value.files);
 
   if (
     !isNonEmptyString(value.iconName) &&

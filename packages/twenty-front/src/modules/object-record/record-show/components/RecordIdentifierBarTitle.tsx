@@ -33,7 +33,7 @@ export const RecordIdentifierBarTitle = ({
   const {
     recordIdentifier,
     onUploadPicture,
-    avatarImageIdentifierFieldMetadataItem,
+    iconImageIdentifierFieldMetadataItem,
     titleFieldContextValue,
   } = useRecordIdentifierTitle({
     objectNameSingular,
@@ -104,16 +104,16 @@ export const RecordIdentifierBarTitle = ({
       <HeaderIdentifier
         fontSize={isInSidePanel ? 'md' : 'lg'}
         avatar={
-          isDefined(avatarImageIdentifierFieldMetadataItem)
+          isDefined(iconImageIdentifierFieldMetadataItem)
             ? undefined
             : imageAvatar
         }
         icon={
-          isDefined(avatarImageIdentifierFieldMetadataItem) ? (
+          isDefined(iconImageIdentifierFieldMetadataItem) ? (
             <RecordIdentifierBarAvatarPicker
               objectNameSingular={objectNameSingular}
               objectRecordId={objectRecordId}
-              avatarFieldMetadataItem={avatarImageIdentifierFieldMetadataItem}
+              avatarFieldMetadataItem={iconImageIdentifierFieldMetadataItem}
               recordIdentifier={recordIdentifier}
               avatarSize={isInSidePanel ? 'md' : 'lg'}
             />

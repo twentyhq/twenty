@@ -51,7 +51,7 @@ export const useRecordIdentifierTitle = ({
   const imageIdentifierFieldMetadataItem =
     getImageIdentifierFieldMetadataItem(objectMetadataItem);
 
-  const avatarImageIdentifierFieldMetadataItem =
+  const iconImageIdentifierFieldMetadataItem =
     imageIdentifierFieldMetadataItem?.type === FieldMetadataType.ICON
       ? imageIdentifierFieldMetadataItem
       : undefined;
@@ -92,7 +92,7 @@ export const useRecordIdentifierTitle = ({
   return {
     recordIdentifier,
     onUploadPicture,
-    avatarImageIdentifierFieldMetadataItem,
+    iconImageIdentifierFieldMetadataItem,
     titleFieldContextValue,
   };
 };

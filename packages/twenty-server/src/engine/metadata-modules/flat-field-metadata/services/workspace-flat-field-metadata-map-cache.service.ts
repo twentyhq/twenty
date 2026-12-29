@@ -131,8 +131,7 @@ export class WorkspaceFlatFieldMetadataMapCacheService extends MetadataFlatEntit
     const flatFieldMetadataMaps = createEmptyFlatEntityMaps();
 
     for (const fieldMetadataEntity of fieldMetadatas) {
-      // TODO(@bosiraphael): remove once 2.77 leaves the cross-upgrade window. Fields the
-      // 2.77 icon command has not converted yet have a type this version no longer knows
+      // TODO(@bosiraphael): remove after the 2.77 cross-upgrade window, unconverted fields have an unknown type
       if (fieldMetadataEntity.type === LEGACY_AVATAR_FIELD_METADATA_TYPE) {
         continue;
       }
