@@ -91,7 +91,7 @@ export class FlatObjectPermissionValidatorService {
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
-          isGrantRecordPermissionsChange: isDefined(editableGrant),
+          isEditableGrantChange: isDefined(editableGrant),
         }),
       );
 
@@ -239,7 +239,7 @@ export class FlatObjectPermissionValidatorService {
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
-          isGrantRecordPermissionsChange: isDefined(editableGrant),
+          isEditableGrantChange: isDefined(editableGrant),
         }),
       );
 
@@ -375,7 +375,7 @@ export class FlatObjectPermissionValidatorService {
             buildOptions,
             // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
             isRecordPermissionsChange: true,
-            isGrantRecordPermissionsChange: isDefined(editableGrant),
+            isEditableGrantChange: isDefined(editableGrant),
           }),
         );
 

@@ -18,6 +18,7 @@ export const findApplicationsOwnRoles = async ({
       role: {
         objectPermissions: true,
         fieldPermissions: true,
+        roleApplications: true,
         rowLevelPermissionRules: true,
         rowLevelPermissionPredicates: true,
       },

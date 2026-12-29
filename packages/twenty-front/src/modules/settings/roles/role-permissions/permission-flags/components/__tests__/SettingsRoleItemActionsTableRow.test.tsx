@@ -1,3 +1,4 @@
+import { type ApplicationGrantConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ApplicationGrantConstraints';
 import { SettingsRoleItemActionsTableRow } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow';
 import { SETTINGS_ROLE_ITEM_TYPES } from '@/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes';
 import { toSettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/utils/toSettingsRolePermissionsSettingPermission';
@@ -15,7 +16,10 @@ import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 
 const ROLE_ID = 'role-id';
 
-const renderRows = (permissionFlagUniversalIdentifiers: string[]) => {
+const renderRows = (
+  permissionFlagUniversalIdentifiers: string[],
+  applicationGrantConstraints?: ApplicationGrantConstraints,
+) => {
   const store = createStore();
 
   store.set(settingsDraftRoleFamilyState.atomFamily(ROLE_ID), (role) => ({
@@ -38,6 +42,7 @@ const renderRows = (permissionFlagUniversalIdentifiers: string[]) => {
               }),
             )}
             isEditable
+            applicationGrantConstraints={applicationGrantConstraints}
           />
         ))}
       </Provider>
@@ -75,5 +80,51 @@ describe('SettingsRoleItemActionsTableRow', () => {
 
     expect(screen.getByRole('option', { name: /Run/ })).toBeDisabled();
     expect(screen.getAllByText('Included in Ask AI')).toHaveLength(2);
+  });
+
+  it('should keep the workflow action an app requested', async () => {
+    const user = userEvent.setup();
+    const { WORKFLOWS, 'workflow.run': workflowRun } =
+      TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER;
+
+    renderRows([WORKFLOWS], {
+      applicationName: 'Lead enricher',
+      requestedRole: { permissionFlagUniversalIdentifiers: [workflowRun] },
+      grantedRole: {
+        permissionFlagUniversalIdentifiers: [WORKFLOWS, workflowRun],
+      },
+    });
+
+    await user.click(
+      screen.getByText('See, run, edit, create, create private, delete'),
+    );
+
+    expect(screen.getByRole('option', { name: /Run/ })).toBeDisabled();
+    expect(screen.getAllByText('Requested by Lead enricher')).toHaveLength(1);
+
+    await user.click(screen.getByRole('option', { name: 'See' }));
+
+    expect(
+      screen
+        .getAllByRole('option', { selected: true })
+        .map((option) => option.textContent),
+    ).toEqual(['RunRequested by Lead enricher']);
+  });
+
+  it('should lock every action of a permission an app requested as a whole', async () => {
+    const user = userEvent.setup();
+    const { WORKFLOWS } = TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER;
+
+    renderRows([WORKFLOWS], {
+      applicationName: 'Lead enricher',
+      requestedRole: { permissionFlagUniversalIdentifiers: [WORKFLOWS] },
+      grantedRole: { permissionFlagUniversalIdentifiers: [WORKFLOWS] },
+    });
+
+    await user.click(
+      screen.getByText('See, run, edit, create, create private, delete'),
+    );
+
+    expect(screen.getAllByText('Requested by Lead enricher')).toHaveLength(6);
   });
 });
