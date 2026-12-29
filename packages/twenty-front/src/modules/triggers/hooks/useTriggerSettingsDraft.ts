@@ -15,7 +15,9 @@ export const useTriggerSettingsDraft = <TSettings extends TriggerSettings>({
   triggerId: string;
   savedSettings: TSettings;
 }) => {
-  const [settings, setSettings] = useState(savedSettings);
+  // Only the edited values are held, so the others follow what the server returns
+  const [editedSettings, setEditedSettings] = useState<Partial<TSettings>>({});
+  const settings = { ...savedSettings, ...editedSettings };
   const { objectMetadataItems } = useObjectMetadataItems();
   const { updateTriggerSettings } = usePersistTrigger();
   const saveSettings = useDebouncedCallback(
@@ -28,7 +30,7 @@ export const useTriggerSettingsDraft = <TSettings extends TriggerSettings>({
   const updateSettings = (update: Partial<TSettings>) => {
     const nextSettings = { ...settings, ...update };
 
-    setSettings(nextSettings);
+    setEditedSettings((previous) => ({ ...previous, ...update }));
 
     // An unfinished value also drops the previous pending save, which it replaces
     saveSettings.cancel();

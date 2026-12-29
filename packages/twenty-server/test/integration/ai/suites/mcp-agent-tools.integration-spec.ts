@@ -229,6 +229,51 @@ describe('MCP agent tools (integration)', () => {
     expect(await listAgentIds()).not.toContain(agent.id);
   });
 
+  it('refuses to touch the triggers of an agent while agents are off', async () => {
+    const created = await executeTool<AgentSummary>('create_agent', {
+      label: `Gated agent ${randomUUID().slice(0, 8)}`,
+      prompt: 'Wait for a schedule.',
+    });
+
+    jestExpectToBeDefined(created.result);
+    createdAgentIds.push(created.result.id);
+
+    const agentId = created.result.id;
+    const definition = { type: 'CRON', pattern: '0 9 * * 1' };
+    const trigger = await executeTool<TriggerSummary>('create_trigger', {
+      agentId,
+      definition,
+    });
+
+    jestExpectToBeDefined(trigger.result);
+
+    const { id } = trigger.result;
+
+    await setAiChatInboxEnabled(false);
+
+    try {
+      for (const [toolName, toolArguments] of [
+        ['list_triggers', { agentId }],
+        ['create_trigger', { agentId, definition }],
+        ['update_trigger', { id, isActive: false }],
+        ['delete_trigger', { id }],
+      ] as const) {
+        const refused = await executeTool(toolName, toolArguments);
+
+        expect(refused.success).toBe(false);
+        expect(refused.error).toContain('is not enabled for this workspace');
+      }
+    } finally {
+      await setAiChatInboxEnabled(true);
+    }
+
+    const listed = await executeTool<TriggerSummary[]>('list_triggers', {
+      agentId,
+    });
+
+    expect(listed.result).toMatchObject([{ id, isActive: true }]);
+  });
+
   it('refuses to run an agent that does not exist', async () => {
     const run = await executeTool('run_agent', {
       agentId: randomUUID(),

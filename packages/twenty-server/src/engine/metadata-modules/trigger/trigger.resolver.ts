@@ -21,7 +21,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
 import { ConnectedAccountGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/connected-account/interceptors/connected-account-graphql-api-exception.interceptor';
 import { TRIGGER_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-access-policy.constant';
-import { TRIGGER_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-create-access-policy.constant';
+import { TRIGGER_CREATE_DELETE_ACCESS_POLICY } from 'src/engine/metadata-modules/trigger/constants/trigger-create-delete-access-policy.constant';
 import { CreateTriggerInput } from 'src/engine/metadata-modules/trigger/dtos/create-trigger.input';
 import { DeleteTriggerInput } from 'src/engine/metadata-modules/trigger/dtos/delete-trigger.input';
 import { TriggerTargetArgs } from 'src/engine/metadata-modules/trigger/dtos/trigger-target.args';
@@ -66,7 +66,7 @@ export class TriggerResolver {
   }
 
   @Mutation(() => TriggerDTO)
-  @UseGuards(AccessPolicyGuard(TRIGGER_CREATE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(TRIGGER_CREATE_DELETE_ACCESS_POLICY))
   async createTrigger(
     @Args('input') input: CreateTriggerInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
@@ -102,15 +102,9 @@ export class TriggerResolver {
   }
 
   @Mutation(() => TriggerDTO)
-  @UseGuards(AccessPolicyGuard(TRIGGER_ACCESS_POLICY), ApplicationTargetGuard)
+  @UseGuards(AccessPolicyGuard(TRIGGER_CREATE_DELETE_ACCESS_POLICY))
   async deleteTrigger(
-    @ApplicationTargetArg<DeleteTriggerInput>('input', {
-      kind: 'applicationOwnedEntity',
-      metadataName: 'trigger',
-      idKey: 'id',
-      requireApplicationRegistrationOwnership: false,
-    })
-    { id }: DeleteTriggerInput,
+    @Args('input') { id }: DeleteTriggerInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthContext() authContext: WorkspaceAuthContext,
     @AuthApplication({ allowUndefined: true })
