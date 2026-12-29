@@ -14,12 +14,11 @@ import {
 } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
 import { isApplicationTokenCoveredByAuthorization } from 'src/engine/core-modules/application/application-authorization/utils/is-application-token-covered-by-authorization.util';
-import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
+import { OAuthClientInstallService } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
-import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { OAuthErrorResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-error-response.type';
 import { OAuthTokenResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-token-response.type';
 import { isConfidentialApplicationOAuthClient } from 'src/engine/core-modules/application/application-oauth/utils/is-confidential-application-oauth-client.util';
@@ -50,7 +49,7 @@ export class OAuthService {
     private readonly applicationAuthorizationService: ApplicationAuthorizationService,
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
-    private readonly applicationService: ApplicationService,
+    private readonly oAuthClientInstallService: OAuthClientInstallService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {}
@@ -244,18 +243,6 @@ export class OAuthService {
       );
     }
 
-    const application = await this.findOrCreateOAuthApplication({
-      applicationRegistration,
-      workspaceId: authCodeToken.workspaceId,
-    });
-
-    if (!isDefined(application)) {
-      return this.errorResponse(
-        'invalid_grant',
-        'This application is not installed in this workspace',
-      );
-    }
-
     const userWorkspace = await this.userWorkspaceRepository.findOne({
       where: {
         userId: authCodeToken.userId,
@@ -267,6 +254,20 @@ export class OAuthService {
       return this.errorResponse(
         'invalid_grant',
         'User no longer has access to this workspace',
+      );
+    }
+
+    const application =
+      await this.oAuthClientInstallService.findOrInstallApplication({
+        applicationRegistration,
+        workspaceId: authCodeToken.workspaceId,
+        userWorkspaceId: userWorkspace.id,
+      });
+
+    if (!isDefined(application)) {
+      return this.errorResponse(
+        'invalid_grant',
+        'This application is not installed in this workspace',
       );
     }
 
@@ -877,42 +878,6 @@ export class OAuthService {
   // RFC 6749 §3.3: an empty scope means no scopes, not one blank one
   private parseScopes(scope: string): string[] {
     return scope.split(' ').filter((entry) => entry.length > 0);
-  }
-
-  private async findOrCreateOAuthApplication({
-    applicationRegistration,
-    workspaceId,
-  }: {
-    applicationRegistration: ApplicationRegistrationEntity;
-    workspaceId: string;
-  }): Promise<ApplicationEntity | null> {
-    const existingApplication = await this.applicationRepository.findOne(
-      workspaceId,
-      {
-        where: {
-          applicationRegistrationId: applicationRegistration.id,
-        },
-      },
-    );
-
-    if (isDefined(existingApplication)) {
-      return existingApplication;
-    }
-
-    if (!isOAuthOnlyApplication(applicationRegistration)) {
-      return null;
-    }
-
-    return this.applicationService.create({
-      universalIdentifier: applicationRegistration.universalIdentifier,
-      name: applicationRegistration.name,
-      description: `OAuth application registered as "${applicationRegistration.name}"`,
-      version: applicationRegistration.latestAvailableVersion ?? '1.0.0',
-      sourcePath: 'oauth-install',
-      sourceType: applicationRegistration.sourceType,
-      applicationRegistrationId: applicationRegistration.id,
-      workspaceId,
-    });
   }
 
   // OAuth RFC 6749 requires expires_in as seconds

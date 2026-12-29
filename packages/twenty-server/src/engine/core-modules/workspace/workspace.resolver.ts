@@ -323,6 +323,15 @@ export class WorkspaceResolver {
     return this.workspaceAiDataPolicyService.findStoredAiDataPolicy(workspace);
   }
 
+  // Null while the column is hidden, until the upgrade that adds it has completed
+  @ResolveField(() => Boolean, { nullable: true })
+  @UseGuards(NoPermissionGuard)
+  isOAuthClientInstallRestricted(
+    @Parent() workspace: WorkspaceEntity,
+  ): boolean | null {
+    return workspace.isOAuthClientInstallRestricted ?? null;
+  }
+
   @ResolveField(() => String)
   @UseGuards(NoPermissionGuard)
   accentColor(@Parent() workspace: WorkspaceEntity): WorkspaceAccentColor {

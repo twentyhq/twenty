@@ -4111,6 +4111,7 @@ export enum ModelFamily {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  acceptOAuthClientInstallRequest: Scalars['Boolean']['output'];
   activateSkill: Skill;
   activateWorkspace: Workspace;
   addAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
@@ -4191,6 +4192,7 @@ export type Mutation = {
   createViewSort: ViewSort;
   createWebhook: Webhook;
   deactivateSkill: Skill;
+  declineOAuthClientInstallRequest: Scalars['Boolean']['output'];
   deleteAgentChatChannel: Scalars['Boolean']['output'];
   deleteAppKeyValue: Scalars['Boolean']['output'];
   deleteAppMessageChannel: MessageChannel;
@@ -4299,6 +4301,7 @@ export type Mutation = {
   /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   reopenAgentChatThreadInChannel: Scalars['Boolean']['output'];
   reportAppConnectionAuthFailure: Scalars['Boolean']['output'];
+  requestOAuthClientInstall: OAuthClientInstallRequestStatus;
   resendEmailVerificationToken: ResendEmailVerificationToken;
   resendWorkspaceInvitation: SendInvitations;
   resetAiChatAssistantProfile: AiChatAssistantProfile;
@@ -4453,6 +4456,11 @@ export type Mutation = {
   verifyEmailAndGetWorkspaceAgnosticToken: AvailableWorkspacesAndAccessTokens;
   verifyEmailingDomain: EmailingDomain;
   verifyTwoFactorAuthenticationMethodForAuthenticatedUser: VerifyTwoFactorAuthenticationMethod;
+};
+
+
+export type MutationAcceptOAuthClientInstallRequestArgs = {
+  id: Scalars['UUID']['input'];
 };
 
 
@@ -4860,6 +4868,11 @@ export type MutationCreateWebhookArgs = {
 
 
 export type MutationDeactivateSkillArgs = {
+  id: Scalars['UUID']['input'];
+};
+
+
+export type MutationDeclineOAuthClientInstallRequestArgs = {
   id: Scalars['UUID']['input'];
 };
 
@@ -5354,6 +5367,11 @@ export type MutationReopenAgentChatThreadInChannelArgs = {
 
 export type MutationReportAppConnectionAuthFailureArgs = {
   input: ReportAppConnectionAuthFailureInput;
+};
+
+
+export type MutationRequestOAuthClientInstallArgs = {
+  clientId: Scalars['String']['input'];
 };
 
 
@@ -6184,6 +6202,21 @@ export type NotesConfiguration = {
   configurationType: WidgetConfigurationType;
 };
 
+export type OAuthClientInstallRequest = {
+  __typename?: 'OAuthClientInstallRequest';
+  applicationRegistration: PublicApplicationRegistration;
+  id: Scalars['UUID']['output'];
+  redirectUris: Array<Scalars['String']['output']>;
+  userId: Scalars['UUID']['output'];
+};
+
+export enum OAuthClientInstallRequestStatus {
+  CAN_REQUEST = 'CAN_REQUEST',
+  DECLINED = 'DECLINED',
+  NOT_NEEDED = 'NOT_NEEDED',
+  PENDING = 'PENDING'
+}
+
 export type Object = {
   __typename?: 'Object';
   applicationId: Scalars['UUID']['output'];
@@ -6932,10 +6965,12 @@ export type Query = {
   myUserApplicationVariables: Array<WorkspaceMemberApplicationVariables>;
   navigationMenuItem?: Maybe<NavigationMenuItem>;
   navigationMenuItems: Array<NavigationMenuItem>;
+  oAuthClientInstallRequestStatus: OAuthClientInstallRequestStatus;
   object: Object;
   objectRecordCounts: Array<ObjectRecordCount>;
   objects: ObjectConnection;
   onlineWorkspaceMemberIds: Array<Scalars['UUID']['output']>;
+  pendingOAuthClientInstallRequests: Array<OAuthClientInstallRequest>;
   pieChartData: PieChartData;
   previewMessageCampaignAudience: CampaignAudiencePreviewDto;
   previewMessageCampaignSend: PreviewMessageCampaignSendOutputDto;
@@ -7478,6 +7513,11 @@ export type QueryMyMessageFoldersArgs = {
 
 export type QueryNavigationMenuItemArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+export type QueryOAuthClientInstallRequestStatusArgs = {
+  clientId: Scalars['String']['input'];
 };
 
 
@@ -9147,6 +9187,7 @@ export type UpdateWorkspaceInput = {
   isInternalMessagesImportEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   isMicrosoftAuthBypassEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   isMicrosoftAuthEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+  isOAuthClientInstallRestricted?: InputMaybe<Scalars['Boolean']['input']>;
   isPasswordAuthBypassEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   isPasswordAuthEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   isPublicInviteLinkEnabled?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10044,6 +10085,7 @@ export type Workspace = {
   isInternalMessagesImportEnabled: Scalars['Boolean']['output'];
   isMicrosoftAuthBypassEnabled: Scalars['Boolean']['output'];
   isMicrosoftAuthEnabled: Scalars['Boolean']['output'];
+  isOAuthClientInstallRestricted?: Maybe<Scalars['Boolean']['output']>;
   isPasswordAuthBypassEnabled: Scalars['Boolean']['output'];
   isPasswordAuthEnabled: Scalars['Boolean']['output'];
   isPublicInviteLinkEnabled: Scalars['Boolean']['output'];

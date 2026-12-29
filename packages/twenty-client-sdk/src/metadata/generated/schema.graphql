@@ -3897,6 +3897,7 @@ enum ModelFamily {
 }
 
 type Mutation {
+  acceptOAuthClientInstallRequest(id: UUID!): Boolean!
   activateSkill(id: UUID!): Skill!
   activateWorkspace(data: ActivateWorkspaceInput!): Workspace!
   addAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
@@ -3977,6 +3978,7 @@ type Mutation {
   createViewSort(input: CreateViewSortInput!): ViewSort!
   createWebhook(input: CreateWebhookInput!): Webhook!
   deactivateSkill(id: UUID!): Skill!
+  declineOAuthClientInstallRequest(id: UUID!): Boolean!
   deleteAgentChatChannel(channelId: UUID!, destinationChannelId: UUID): Boolean!
   deleteAppKeyValue(key: String!, scope: AppKeyValueScope = WORKSPACE): Boolean!
   deleteAppMessageChannel(id: UUID!): MessageChannel!
@@ -4080,6 +4082,7 @@ type Mutation {
   renewToken(appToken: String!): AuthTokens! @deprecated(reason: "Refresh tokens are no longer issued; this is removed once the last one expires.")
   reopenAgentChatThreadInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   reportAppConnectionAuthFailure(input: ReportAppConnectionAuthFailureInput!): Boolean!
+  requestOAuthClientInstall(clientId: String!): OAuthClientInstallRequestStatus!
   resendEmailVerificationToken(affiliatePartnerName: String, email: String!, origin: String!): ResendEmailVerificationToken!
   resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
   resetAiChatAssistantProfile: AiChatAssistantProfile!
@@ -4281,6 +4284,20 @@ enum NavigationMenuItemType {
 
 type NotesConfiguration {
   configurationType: WidgetConfigurationType!
+}
+
+type OAuthClientInstallRequest {
+  applicationRegistration: PublicApplicationRegistration!
+  id: UUID!
+  redirectUris: [String!]!
+  userId: UUID!
+}
+
+enum OAuthClientInstallRequestStatus {
+  CAN_REQUEST
+  DECLINED
+  NOT_NEEDED
+  PENDING
 }
 
 type Object {
@@ -5004,6 +5021,7 @@ type Query {
   myUserApplicationVariables: [WorkspaceMemberApplicationVariables!]!
   navigationMenuItem(id: UUID!): NavigationMenuItem
   navigationMenuItems: [NavigationMenuItem!]!
+  oAuthClientInstallRequestStatus(clientId: String!): OAuthClientInstallRequestStatus!
   object(
     """The id of the record to find."""
     id: UUID!
@@ -5017,6 +5035,7 @@ type Query {
     paging: CursorPaging! = {first: 10}
   ): ObjectConnection!
   onlineWorkspaceMemberIds: [UUID!]!
+  pendingOAuthClientInstallRequests: [OAuthClientInstallRequest!]!
   pieChartData(input: PieChartDataInput!): PieChartData!
   previewMessageCampaignAudience(input: PreviewMessageCampaignAudienceInput!): CampaignAudiencePreviewDTO!
   previewMessageCampaignSend(input: PreviewMessageCampaignSendInput!): PreviewMessageCampaignSendOutputDTO!
@@ -6561,6 +6580,7 @@ input UpdateWorkspaceInput {
   isInternalMessagesImportEnabled: Boolean
   isMicrosoftAuthBypassEnabled: Boolean
   isMicrosoftAuthEnabled: Boolean
+  isOAuthClientInstallRestricted: Boolean
   isPasswordAuthBypassEnabled: Boolean
   isPasswordAuthEnabled: Boolean
   isPublicInviteLinkEnabled: Boolean
@@ -7444,6 +7464,7 @@ type Workspace {
   isInternalMessagesImportEnabled: Boolean! @deprecated(reason: "Use isInternalImportEnabled")
   isMicrosoftAuthBypassEnabled: Boolean!
   isMicrosoftAuthEnabled: Boolean!
+  isOAuthClientInstallRestricted: Boolean
   isPasswordAuthBypassEnabled: Boolean!
   isPasswordAuthEnabled: Boolean!
   isPublicInviteLinkEnabled: Boolean!

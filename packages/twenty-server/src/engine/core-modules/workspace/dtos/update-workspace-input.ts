@@ -102,6 +102,11 @@ export class UpdateWorkspaceInput {
   @IsOptional()
   isCampaignOpenTrackingEnabled?: boolean;
 
+  @Field({ nullable: true })
+  @IsBoolean()
+  @IsOptional()
+  isOAuthClientInstallRestricted?: boolean;
+
   @Field(() => WorkspaceDiscoverability, { nullable: true })
   @IsEnum(WorkspaceDiscoverability)
   @IsOptional()
