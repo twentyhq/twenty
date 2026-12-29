@@ -57,7 +57,10 @@ export const SettingsRolePermissions = ({
         isEditable={areRecordPermissionsEditable}
         applicationGrantConstraints={applicationGrantConstraints}
       />
-      <SettingsRolePermissionsTwentySection roleId={roleId} />
+      <SettingsRolePermissionsTwentySection
+        roleId={roleId}
+        isEditable={arePermissionFlagsEditable}
+      />
       <SettingsRolePermissionsApplicationsSection
         roleId={roleId}
         isEditable={arePermissionFlagsEditable}

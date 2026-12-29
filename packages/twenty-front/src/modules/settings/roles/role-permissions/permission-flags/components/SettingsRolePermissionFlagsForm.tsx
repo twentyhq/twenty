@@ -1,6 +1,7 @@
 import { SettingsRoleSubPageLayout } from '@/settings/roles/components/SettingsRoleSubPageLayout';
 import { SettingsRolePermissionFlagsTable } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTable';
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
+import { getPermissionFlagsWithoutItemActions } from '@/settings/roles/role-permissions/permission-flags/utils/getPermissionFlagsWithoutItemActions';
 import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
 import { useEditableApplicationGrant } from '@/settings/roles/hooks/useEditableApplicationGrant';
 import { getRequiredPermissionFlagUniversalIdentifiers } from '@/settings/roles/role-permissions/permission-flags/utils/getRequiredPermissionFlagUniversalIdentifiers';
@@ -49,7 +50,9 @@ export const SettingsRolePermissionFlagsForm = ({
   const { isRoleEditable } = useSettingsRoleEditability(roleId);
   const editableApplicationGrant = useEditableApplicationGrant(roleId);
   const permissions = getRolePermissionFlags({
-    permissionFlags: useSettingsPermissionFlags(),
+    permissionFlags: getPermissionFlagsWithoutItemActions(
+      useSettingsPermissionFlags(),
+    ),
     role: settingsDraftRole,
     applicationId,
     permissionType,

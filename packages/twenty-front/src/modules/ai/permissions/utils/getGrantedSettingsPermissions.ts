@@ -14,17 +14,25 @@ export const getGrantedSettingsPermissions = ({
   >;
   settingsPermissions: SettingsRolePermissionsSettingPermission[];
 }): { id: string; label: string; Icon: IconComponent }[] => {
-  if (grants.canUpdateAllSettings === true) {
-    return [{ id: 'all-settings', label: t`All settings`, Icon: IconSettings }];
-  }
-
-  return settingsPermissions
-    .filter(({ universalIdentifier }) =>
-      grants.permissionFlagUniversalIdentifiers?.includes(universalIdentifier),
+  const hasAllSettings = grants.canUpdateAllSettings === true;
+  const grantedPermissions = settingsPermissions
+    .filter(
+      ({ universalIdentifier, permissionType }) =>
+        !(hasAllSettings && permissionType === 'settings') &&
+        grants.permissionFlagUniversalIdentifiers?.includes(
+          universalIdentifier,
+        ),
     )
     .map(({ universalIdentifier, label, Icon }) => ({
       id: universalIdentifier,
       label,
       Icon,
     }));
+
+  return hasAllSettings
+    ? [
+        { id: 'all-settings', label: t`All settings`, Icon: IconSettings },
+        ...grantedPermissions,
+      ]
+    : grantedPermissions;
 };
