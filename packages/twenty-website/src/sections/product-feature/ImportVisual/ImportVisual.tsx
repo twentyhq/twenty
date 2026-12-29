@@ -5,8 +5,6 @@ import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
-
 import { MappingRow } from './components/MappingRow';
 import { MAPPINGS } from './data/import-mappings';
 
@@ -33,7 +31,7 @@ const HeaderCell = styled.span`
   color: ${THEME_LIGHT.font.color.light};
   display: flex;
   flex: 1;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.semiBold};
   padding: 0 16px;
 `;

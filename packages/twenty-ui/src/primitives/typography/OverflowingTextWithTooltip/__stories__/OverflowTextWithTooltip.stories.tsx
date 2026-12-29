@@ -342,18 +342,13 @@ export const Typography: Story = {
     );
     const inheritedStyle = getComputedStyle(inherited);
     const explicitStyle = getComputedStyle(explicit);
-    const rootFontSize = Number.parseFloat(
-      getComputedStyle(canvasElement.ownerDocument.documentElement).fontSize,
-    );
 
-    await expect(Number.parseFloat(inheritedStyle.fontSize)).toBeCloseTo(
-      rootFontSize * 1.85,
-      1,
+    await expect(inheritedStyle.fontSize).toBe(
+      inheritedStyle.getPropertyValue('--t-font-size-xxl').trim(),
     );
     await expect(inheritedStyle.fontWeight).toBe('600');
-    await expect(Number.parseFloat(explicitStyle.fontSize)).toBeCloseTo(
-      rootFontSize * 1.23,
-      1,
+    await expect(explicitStyle.fontSize).toBe(
+      explicitStyle.getPropertyValue('--t-font-size-lg').trim(),
     );
     await expect(explicitStyle.fontWeight).toBe('400');
     await expect(explicit.scrollWidth).toBeGreaterThan(explicit.clientWidth);
@@ -364,8 +359,11 @@ export const Typography: Story = {
     );
 
     await waitFor(() => expect(popup).toBeVisible());
-    await expect(
-      Number.parseFloat(getComputedStyle(popup).fontSize),
-    ).toBeCloseTo(rootFontSize * 0.92, 1);
+
+    const popupStyle = getComputedStyle(popup);
+
+    await expect(popupStyle.fontSize).toBe(
+      popupStyle.getPropertyValue('--t-font-size-sm').trim(),
+    );
   },
 };
