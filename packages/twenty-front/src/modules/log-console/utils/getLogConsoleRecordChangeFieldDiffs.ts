@@ -2,7 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { findFieldMetadataItemByDiffKey } from '@/activities/timeline-activities/utils/findFieldMetadataItemByDiffKey';
 import { LOG_CONSOLE_RECORD_ACTIONS } from '@/log-console/constants/LogConsoleRecordActions';
-import { isLogConsoleFieldValueEmpty } from '@/log-console/utils/isLogConsoleFieldValueEmpty';
+import { isFieldDiffValueEmpty } from '@/activities/timeline-activities/utils/isFieldDiffValueEmpty';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type EventLogRecord } from '~/generated-metadata/graphql';
 
@@ -45,7 +45,7 @@ export const getLogConsoleRecordChangeFieldDiffs = ({
     }
 
     const isEmpty = (value: unknown) =>
-      isLogConsoleFieldValueEmpty({ fieldMetadataItem, value });
+      isFieldDiffValueEmpty({ fieldMetadataItem, value });
 
     if (isEmpty(before) && isEmpty(after)) {
       return [];

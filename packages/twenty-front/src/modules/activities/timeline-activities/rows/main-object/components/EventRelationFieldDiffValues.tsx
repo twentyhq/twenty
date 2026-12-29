@@ -16,6 +16,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 type EventRelationFieldDiffValuesProps = {
   fieldDiff: { before: unknown; after: unknown };
   fieldMetadataItem: FieldMetadataItem;
+  shouldShowPreviousValue?: boolean;
 };
 
 const StyledRelationValue = styled.div`
@@ -23,6 +24,17 @@ const StyledRelationValue = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+`;
+
+const StyledRelationValues = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[1]};
+  min-width: 0;
+`;
+
+const StyledArrow = styled.span`
+  color: ${themeCssVariables.font.color.secondary};
 `;
 
 const StyledEmptyValue = styled.div`
@@ -44,9 +56,11 @@ const getRelationRecordId = (value: unknown): string | null => {
 const EventRelationFieldDiffValuesWithFetch = ({
   fieldDiff,
   relationTargetObjectMetadataNameSingular,
+  shouldShowPreviousValue,
 }: {
   fieldDiff: { before: unknown; after: unknown };
   relationTargetObjectMetadataNameSingular: string;
+  shouldShowPreviousValue: boolean;
 }) => {
   const relationRecordIds = useMemo(() => {
     const recordIds = new Set<string>();
@@ -121,6 +135,7 @@ const EventRelationFieldDiffValuesWithFetch = ({
     <RelationFieldDiffValue
       beforeDisplayName={beforeDisplayName}
       afterDisplayName={afterDisplayName}
+      shouldShowPreviousValue={shouldShowPreviousValue}
     />
   );
 };
@@ -128,9 +143,11 @@ const EventRelationFieldDiffValuesWithFetch = ({
 const RelationFieldDiffValue = ({
   beforeDisplayName,
   afterDisplayName,
+  shouldShowPreviousValue,
 }: {
   beforeDisplayName: string | null;
   afterDisplayName: string | null;
+  shouldShowPreviousValue: boolean;
 }) => {
   const { t } = useLingui();
   const emptyLabel = t`Empty`;
@@ -145,13 +162,19 @@ const RelationFieldDiffValue = ({
       side="bottom"
       positionMethod="fixed"
     >
-      {afterDisplayName !== null ? (
-        <StyledRelationValue>{afterDisplayName}</StyledRelationValue>
-      ) : (
-        <StyledEmptyValue>
-          <Trans>Empty</Trans>
-        </StyledEmptyValue>
-      )}
+      <StyledRelationValues>
+        {shouldShowPreviousValue && isDefined(beforeDisplayName) && (
+          <StyledRelationValue>{beforeDisplayName}</StyledRelationValue>
+        )}
+        {shouldShowPreviousValue && <StyledArrow>→</StyledArrow>}
+        {isDefined(afterDisplayName) ? (
+          <StyledRelationValue>{afterDisplayName}</StyledRelationValue>
+        ) : (
+          <StyledEmptyValue>
+            <Trans>Empty</Trans>
+          </StyledEmptyValue>
+        )}
+      </StyledRelationValues>
     </Tooltip>
   );
 };
@@ -159,6 +182,7 @@ const RelationFieldDiffValue = ({
 export const EventRelationFieldDiffValues = ({
   fieldDiff,
   fieldMetadataItem,
+  shouldShowPreviousValue = false,
 }: EventRelationFieldDiffValuesProps) => {
   const relationTargetObjectMetadataNameSingular =
     fieldMetadataItem.relation?.targetObjectMetadata.nameSingular;
@@ -171,6 +195,7 @@ export const EventRelationFieldDiffValues = ({
       <RelationFieldDiffValue
         beforeDisplayName={beforeDisplayName}
         afterDisplayName={afterDisplayName}
+        shouldShowPreviousValue={shouldShowPreviousValue}
       />
     );
   }
@@ -181,6 +206,7 @@ export const EventRelationFieldDiffValues = ({
       relationTargetObjectMetadataNameSingular={
         relationTargetObjectMetadataNameSingular
       }
+      shouldShowPreviousValue={shouldShowPreviousValue}
     />
   );
 };

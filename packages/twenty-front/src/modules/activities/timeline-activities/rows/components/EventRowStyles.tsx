@@ -18,9 +18,10 @@ export const StyledEventRowContainer = styled.div`
   min-height: ${TIMELINE_ICON_SLOT_SIZE}px;
 `;
 
-export const StyledEventRowContent = styled.div`
+export const StyledEventRowContent = styled.div<{ shouldWrap?: boolean }>`
   align-items: center;
   display: flex;
+  flex-wrap: ${({ shouldWrap }) => (shouldWrap ? 'wrap' : 'nowrap')};
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
   overflow: hidden;
