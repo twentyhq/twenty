@@ -139,6 +139,7 @@ export { MAX_APPLICATION_BILLING_OPERATION_CREDITS_PER_UNIT_MICRO } from './cons
 export { MAX_APPLICATION_BILLING_OPERATION_NAME_LENGTH } from './constants/MaxApplicationBillingOperationNameLength';
 export { MAX_APPLICATION_BILLING_PRICE_AMOUNT_CENTS } from './constants/MaxApplicationBillingPriceAmountCents';
 export { MAX_APP_MESSAGE_ATTACHMENTS_PER_MESSAGE } from './constants/MaxAppMessageAttachmentsPerMessage';
+export { MAX_TRIGGERS_PER_TARGET } from './constants/MaxTriggersPerTarget';
 export { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from './constants/McpAppViewOnlyResultMetaKey';
 export { MINIMUM_UNIVERSAL_IDENTIFIER_UUID_VERSION } from './constants/MinimumUniversalIdentifierUuidVersion';
 export { NODE_ESM_CJS_BANNER } from './constants/NodeEsmCjsBanner';
