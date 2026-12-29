@@ -16,15 +16,16 @@ export const resolveApplicationGrantRoleId = ({
   workspaceCustomApplicationId: string;
   roleIdsByTarget: Pick<RoleIdsByTarget, 'targetApplicationId'>;
 }): string | undefined => {
-  if (
-    isOAuthOnlyApplication(flatApplication) ||
-    !isDefined(flatApplication.requestedRoleId)
-  ) {
-    return undefined;
+  if (flatApplication.id === workspaceCustomApplicationId) {
+    return flatApplication.requestedRoleId ?? undefined;
   }
 
-  if (flatApplication.id === workspaceCustomApplicationId) {
-    return flatApplication.requestedRoleId;
+  // An application that ships code gets nothing it does not request, while an OAuth client has nothing to request with
+  if (
+    !isDefined(flatApplication.requestedRoleId) &&
+    !isOAuthOnlyApplication(flatApplication)
+  ) {
+    return undefined;
   }
 
   return roleIdsByTarget.targetApplicationId[flatApplication.id]?.[0];

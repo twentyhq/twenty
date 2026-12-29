@@ -5,11 +5,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import {
-  assertIsDefinedOrThrow,
-  isDefined,
-  isNonEmptyArray,
-} from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
@@ -185,17 +181,9 @@ export class UserWorkspaceAuthContextService {
       }
     }
 
-    const limits = isDefined(application)
-      ? await this.applicationGrantRoleLookupService.findOAuthClientLimits({
-          workspaceId,
-          flatApplication: application,
-        })
-      : [];
-
     return buildUserAuthContext({
       workspace,
       application,
-      ...(isNonEmptyArray(limits) ? { limits } : {}),
       userWorkspaceId,
       user: fromUserEntityToFlat(userWorkspace.user),
       workspaceMemberId,
@@ -218,7 +206,7 @@ export class UserWorkspaceAuthContextService {
       'id' | 'universalIdentifier' | 'requestedRoleId' | 'sourceType'
     >;
   }): Promise<boolean> {
-    // OAuth-only applications have no role and act with the member's role
+    // An OAuth client needs the member's approval, whatever its role
     if (isOAuthOnlyApplication(application)) {
       return (
         (await this.oAuthClientAccessService.canMemberUseApplication({

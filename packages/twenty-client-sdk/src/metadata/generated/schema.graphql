@@ -558,7 +558,6 @@ type Application {
   logoFileId: UUID
   logoUrl: String
   name: String!
-  oAuthClientRecordsLimit: OAuthClientRecordsLimit
   objects: [Object!]!
   packageJsonChecksum: String
   packageJsonFileId: UUID
@@ -4104,7 +4103,6 @@ type Mutation {
   runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
   runSettingsFormAi(input: RunSettingsFormAiInput!): SettingsFormAiResult!
   saveImapSmtpCaldavAccount(connectionParameters: EmailAccountConnectionParameters!, handle: String!, id: UUID): ImapSmtpCaldavConnectionSuccess!
-  saveOAuthClientRecordsLimit(input: SaveOAuthClientRecordsLimitInput!): Application!
   saveRole(role: RoleManifest!): Role!
   sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
   sendChatMessage(browsingContext: JSON, channelId: UUID, fileAttachments: [FileAttachmentInput!], isAssistantMentioned: Boolean, isAssistantParticipant: Boolean, mentionedWorkspaceMemberIds: [UUID!], messageId: UUID!, modelId: String, quotedMessageId: UUID, recipientWorkspaceMemberIds: [UUID!], shouldAssistantReply: Boolean, text: String!, threadId: UUID!): SendChatMessageResult!
@@ -4284,33 +4282,6 @@ enum NavigationMenuItemType {
 
 type NotesConfiguration {
   configurationType: WidgetConfigurationType!
-}
-
-type OAuthClientObjectRecordsLimit {
-  canCreateAllRecords: Boolean
-  canDestroyAllRecords: Boolean
-  canReadAllRecords: Boolean
-  canSoftDeleteAllRecords: Boolean
-  canUpdateAllRecords: Boolean
-  objectUniversalIdentifier: String!
-}
-
-input OAuthClientObjectRecordsLimitInput {
-  canCreateAllRecords: Boolean
-  canDestroyAllRecords: Boolean
-  canReadAllRecords: Boolean
-  canSoftDeleteAllRecords: Boolean
-  canUpdateAllRecords: Boolean
-  objectUniversalIdentifier: String!
-}
-
-type OAuthClientRecordsLimit {
-  canCreateAllRecords: Boolean!
-  canDestroyAllRecords: Boolean!
-  canReadAllRecords: Boolean!
-  canSoftDeleteAllRecords: Boolean!
-  canUpdateAllRecords: Boolean!
-  objects: [OAuthClientObjectRecordsLimit!]!
 }
 
 type Object {
@@ -5475,16 +5446,6 @@ enum SSOIdentityProviderStatus {
   Active
   Error
   Inactive
-}
-
-input SaveOAuthClientRecordsLimitInput {
-  applicationId: UUID!
-  canCreateAllRecords: Boolean!
-  canDestroyAllRecords: Boolean!
-  canReadAllRecords: Boolean!
-  canSoftDeleteAllRecords: Boolean!
-  canUpdateAllRecords: Boolean!
-  objects: [OAuthClientObjectRecordsLimitInput!]!
 }
 
 type SdkClientChecksums {

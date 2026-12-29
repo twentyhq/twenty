@@ -73,8 +73,6 @@ import { getSettingsMenuItemDisplayTitle } from '~/pages/settings/applications/u
 import { useLingui } from '@lingui/react/macro';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsApplicationAccessTab } from '@/settings/applications/components/SettingsApplicationAccessTab';
-import { SettingsOAuthClientAccessTab } from '@/settings/applications/components/SettingsOAuthClientAccessTab';
-import { useOAuthClientAccess } from '@/settings/applications/hooks/useOAuthClientAccess';
 import { useApplicationAccess } from '@/settings/applications/hooks/useApplicationAccess';
 
 const APPLICATION_DETAIL_ID = 'application-detail-id';
@@ -214,15 +212,11 @@ export const SettingsApplicationDetails = () => {
       saveApplicationVariables,
     });
 
-  const grantAccess = useApplicationAccess({
+  const applicationAccess = useApplicationAccess({
     grantRoleId: application?.grantRoleId,
     requestedRoleId: application?.requestedRoleId,
     sourceType,
   });
-  const oAuthClientAccess = useOAuthClientAccess({ application });
-  const applicationAccess = oAuthClientAccess.hasAccessTab
-    ? oAuthClientAccess
-    : grantAccess;
 
   const tabs: SingleTabProps[] = [
     { id: SETTINGS_GENERAL_TAB_ID, title: t`Overview`, Icon: IconInfoCircle },
@@ -349,16 +343,6 @@ export const SettingsApplicationDetails = () => {
           />
         );
       case SETTINGS_ACCESS_TAB_ID:
-        if (oAuthClientAccess.hasAccessTab) {
-          return (
-            <SettingsOAuthClientAccessTab
-              applicationId={application.id}
-              applicationName={displayName}
-              savedRole={oAuthClientAccess.savedRole}
-            />
-          );
-        }
-
         return isDefined(application.grantRoleId) ? (
           <SettingsApplicationAccessTab
             applicationName={displayName}

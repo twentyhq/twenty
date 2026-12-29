@@ -40,14 +40,12 @@ type SettingsRolePermissionsObjectsSectionProps = {
   roleId: string;
   isEditable: boolean;
   applicationGrantConstraints?: ApplicationGrantConstraints;
-  description?: string;
 };
 
 export const SettingsRolePermissionsObjectsSection = ({
   roleId,
   isEditable,
   applicationGrantConstraints,
-  description,
 }: SettingsRolePermissionsObjectsSectionProps) => {
   const { t } = useLingui();
 
@@ -126,7 +124,7 @@ export const SettingsRolePermissionsObjectsSection = ({
     <Section.Root>
       <Section.Header
         title={t`Objects`}
-        description={description ?? t`Objects and fields permissions settings`}
+        description={t`Objects and fields permissions settings`}
       />
       <SettingsRolePermissionsAllObjectsCard
         roleId={roleId}

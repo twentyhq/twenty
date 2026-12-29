@@ -2,7 +2,6 @@ import { type ApplicationDTO } from 'src/engine/core-modules/application/dtos/ap
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 
 export const fromFlatApplicationToApplicationDto = ({
-  applicationRegistrationId,
   canBeUninstalled,
   autoUpgrade,
   createdAt,
@@ -22,7 +21,6 @@ export const fromFlatApplicationToApplicationDto = ({
   isUserHealthCheckEnabled,
 }: FlatApplication): ApplicationDTO => {
   return {
-    applicationRegistrationId: applicationRegistrationId ?? undefined,
     canBeUninstalled,
     autoUpgrade,
     createdAt: new Date(createdAt),

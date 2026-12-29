@@ -47,7 +47,7 @@ export const getGrantRoleRequestedMinimumErrors = ({
   fromObjectRecordsPermissions,
   toObjectRecordsPermissions,
 }: {
-  requestedFlatRole: UniversalFlatRole;
+  requestedFlatRole: UniversalFlatRole | undefined;
   flatObjectPermissionMaps?: UniversalFlatEntityMaps<UniversalFlatObjectPermission>;
   fromRoleRecordsSwitches: RoleRecordsSwitches;
   toRoleRecordsSwitches: RoleRecordsSwitches;
@@ -55,6 +55,10 @@ export const getGrantRoleRequestedMinimumErrors = ({
   fromObjectRecordsPermissions?: ObjectRecordsPermissions;
   toObjectRecordsPermissions?: ObjectRecordsPermissions;
 }): FlatEntityValidationError[] => {
+  if (!isDefined(requestedFlatRole)) {
+    return [];
+  }
+
   const requestedObjectPermission =
     isDefined(objectUniversalIdentifier) && isDefined(flatObjectPermissionMaps)
       ? requestedFlatRole.objectPermissionUniversalIdentifiers

@@ -426,7 +426,6 @@ export interface Application {
     logoFileId?: Scalars['UUID']
     logoUrl?: Scalars['String']
     name: Scalars['String']
-    oAuthClientRecordsLimit?: OAuthClientRecordsLimit
     objects: Object[]
     packageJsonChecksum?: Scalars['String']
     packageJsonFileId?: Scalars['UUID']
@@ -2940,7 +2939,6 @@ export interface Mutation {
     runMyApplicationHealthCheck?: ApplicationHealthCheckResult
     runSettingsFormAi: SettingsFormAiResult
     saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess
-    saveOAuthClientRecordsLimit: Application
     saveRole: Role
     sendAppChannelMessage: SendAppChannelMessageOutput
     sendChatMessage: SendChatMessageResult
@@ -3121,26 +3119,6 @@ export type NavigationMenuItemType = 'AGENT' | 'AGENT_CHAT_CHANNEL' | 'FOLDER' |
 export interface NotesConfiguration {
     configurationType: WidgetConfigurationType
     __typename: 'NotesConfiguration'
-}
-
-export interface OAuthClientObjectRecordsLimit {
-    canCreateAllRecords?: Scalars['Boolean']
-    canDestroyAllRecords?: Scalars['Boolean']
-    canReadAllRecords?: Scalars['Boolean']
-    canSoftDeleteAllRecords?: Scalars['Boolean']
-    canUpdateAllRecords?: Scalars['Boolean']
-    objectUniversalIdentifier: Scalars['String']
-    __typename: 'OAuthClientObjectRecordsLimit'
-}
-
-export interface OAuthClientRecordsLimit {
-    canCreateAllRecords: Scalars['Boolean']
-    canDestroyAllRecords: Scalars['Boolean']
-    canReadAllRecords: Scalars['Boolean']
-    canSoftDeleteAllRecords: Scalars['Boolean']
-    canUpdateAllRecords: Scalars['Boolean']
-    objects: OAuthClientObjectRecordsLimit[]
-    __typename: 'OAuthClientRecordsLimit'
 }
 
 export interface Object {
@@ -5513,7 +5491,6 @@ export interface ApplicationGenqlSelection{
     logoFileId?: boolean | number
     logoUrl?: boolean | number
     name?: boolean | number
-    oAuthClientRecordsLimit?: OAuthClientRecordsLimitGenqlSelection
     objects?: ObjectGenqlSelection
     packageJsonChecksum?: boolean | number
     packageJsonFileId?: boolean | number
@@ -8341,7 +8318,6 @@ export interface MutationGenqlSelection{
     runMyApplicationHealthCheck?: (ApplicationHealthCheckResultGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     runSettingsFormAi?: (SettingsFormAiResultGenqlSelection & { __args: {input: RunSettingsFormAiInput} })
     saveImapSmtpCaldavAccount?: (ImapSmtpCaldavConnectionSuccessGenqlSelection & { __args: {connectionParameters: EmailAccountConnectionParameters, handle: Scalars['String'], id?: (Scalars['UUID'] | null)} })
-    saveOAuthClientRecordsLimit?: (ApplicationGenqlSelection & { __args: {input: SaveOAuthClientRecordsLimitInput} })
     saveRole?: (RoleGenqlSelection & { __args: {role: Scalars['RoleManifest']} })
     sendAppChannelMessage?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: SendAppChannelMessageInput} })
     sendChatMessage?: (SendChatMessageResultGenqlSelection & { __args: {browsingContext?: (Scalars['JSON'] | null), channelId?: (Scalars['UUID'] | null), fileAttachments?: (FileAttachmentInput[] | null), isAssistantMentioned?: (Scalars['Boolean'] | null), isAssistantParticipant?: (Scalars['Boolean'] | null), mentionedWorkspaceMemberIds?: (Scalars['UUID'][] | null), messageId: Scalars['UUID'], modelId?: (Scalars['String'] | null), quotedMessageId?: (Scalars['UUID'] | null), recipientWorkspaceMemberIds?: (Scalars['UUID'][] | null), shouldAssistantReply?: (Scalars['Boolean'] | null), text: Scalars['String'], threadId: Scalars['UUID']} })
@@ -8522,30 +8498,6 @@ export interface NavigationMenuItemGenqlSelection{
 
 export interface NotesConfigurationGenqlSelection{
     configurationType?: boolean | number
-    __typename?: boolean | number
-    __scalar?: boolean | number
-}
-
-export interface OAuthClientObjectRecordsLimitGenqlSelection{
-    canCreateAllRecords?: boolean | number
-    canDestroyAllRecords?: boolean | number
-    canReadAllRecords?: boolean | number
-    canSoftDeleteAllRecords?: boolean | number
-    canUpdateAllRecords?: boolean | number
-    objectUniversalIdentifier?: boolean | number
-    __typename?: boolean | number
-    __scalar?: boolean | number
-}
-
-export interface OAuthClientObjectRecordsLimitInput {canCreateAllRecords?: (Scalars['Boolean'] | null),canDestroyAllRecords?: (Scalars['Boolean'] | null),canReadAllRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllRecords?: (Scalars['Boolean'] | null),canUpdateAllRecords?: (Scalars['Boolean'] | null),objectUniversalIdentifier: Scalars['String']}
-
-export interface OAuthClientRecordsLimitGenqlSelection{
-    canCreateAllRecords?: boolean | number
-    canDestroyAllRecords?: boolean | number
-    canReadAllRecords?: boolean | number
-    canSoftDeleteAllRecords?: boolean | number
-    canUpdateAllRecords?: boolean | number
-    objects?: OAuthClientObjectRecordsLimitGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -9566,8 +9518,6 @@ export interface SSOIdentityProviderGenqlSelection{
     __typename?: boolean | number
     __scalar?: boolean | number
 }
-
-export interface SaveOAuthClientRecordsLimitInput {applicationId: Scalars['UUID'],canCreateAllRecords: Scalars['Boolean'],canDestroyAllRecords: Scalars['Boolean'],canReadAllRecords: Scalars['Boolean'],canSoftDeleteAllRecords: Scalars['Boolean'],canUpdateAllRecords: Scalars['Boolean'],objects: OAuthClientObjectRecordsLimitInput[]}
 
 export interface SdkClientChecksumsGenqlSelection{
     core?: boolean | number
@@ -12956,22 +12906,6 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isNotesConfiguration = (obj?: { __typename?: any } | null): obj is NotesConfiguration => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isNotesConfiguration"')
       return NotesConfiguration_possibleTypes.includes(obj.__typename)
-    }
-    
-
-
-    const OAuthClientObjectRecordsLimit_possibleTypes: string[] = ['OAuthClientObjectRecordsLimit']
-    export const isOAuthClientObjectRecordsLimit = (obj?: { __typename?: any } | null): obj is OAuthClientObjectRecordsLimit => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isOAuthClientObjectRecordsLimit"')
-      return OAuthClientObjectRecordsLimit_possibleTypes.includes(obj.__typename)
-    }
-    
-
-
-    const OAuthClientRecordsLimit_possibleTypes: string[] = ['OAuthClientRecordsLimit']
-    export const isOAuthClientRecordsLimit = (obj?: { __typename?: any } | null): obj is OAuthClientRecordsLimit => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isOAuthClientRecordsLimit"')
-      return OAuthClientRecordsLimit_possibleTypes.includes(obj.__typename)
     }
     
 

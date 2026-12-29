@@ -10,9 +10,8 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { resolveApplicationGrantRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-application-grant-role-id.util';
-import { resolveOAuthClientLimitingRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-oauth-client-limiting-role-id.util';
+import { resolveMemberlessApplicationRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-memberless-application-role-id.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
   WorkspaceException,
@@ -66,6 +65,29 @@ export class ApplicationGrantRoleLookupService {
       'id' | 'requestedRoleId' | 'sourceType'
     >;
   }): Promise<string | undefined> {
+    return resolveApplicationGrantRoleId({
+      flatApplication,
+      ...(await this.findGrantRoleMaps(workspaceId)),
+    });
+  }
+
+  async findMemberlessApplicationRoleId({
+    workspaceId,
+    flatApplication,
+  }: {
+    workspaceId: string;
+    flatApplication: Pick<
+      FlatApplication,
+      'id' | 'requestedRoleId' | 'sourceType'
+    >;
+  }): Promise<string | undefined> {
+    return resolveMemberlessApplicationRoleId({
+      flatApplication,
+      ...(await this.findGrantRoleMaps(workspaceId)),
+    });
+  }
+
+  private async findGrantRoleMaps(workspaceId: string) {
     const workspaceCustomApplicationId =
       await this.findWorkspaceCustomApplicationIdOrThrow(workspaceId);
     const { roleIdsByTarget } = await this.workspaceCacheService.getOrRecompute(
@@ -73,31 +95,7 @@ export class ApplicationGrantRoleLookupService {
       ['roleIdsByTarget'],
     );
 
-    return resolveApplicationGrantRoleId({
-      flatApplication,
-      workspaceCustomApplicationId,
-      roleIdsByTarget,
-    });
-  }
-
-  // What an OAuth client starts must stay within its limit once the client itself is out of the picture
-  async findOAuthClientLimits({
-    workspaceId,
-    flatApplication,
-  }: {
-    workspaceId: string;
-    flatApplication: Pick<FlatApplication, 'id' | 'sourceType'>;
-  }): Promise<AccessLimit[]> {
-    const { roleIdsByTarget } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['roleIdsByTarget'],
-    );
-
-    return isDefined(
-      resolveOAuthClientLimitingRoleId({ flatApplication, roleIdsByTarget }),
-    )
-      ? [{ type: 'application', applicationId: flatApplication.id }]
-      : [];
+    return { workspaceCustomApplicationId, roleIdsByTarget };
   }
 
   async findApplicationAndGrantRoleIdOrThrow({

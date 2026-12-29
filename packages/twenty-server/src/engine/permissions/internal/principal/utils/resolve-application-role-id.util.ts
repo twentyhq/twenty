@@ -11,14 +11,13 @@ export const resolveApplicationRoleId = ({
   application: Pick<FlatApplication, 'id' | 'requestedRoleId' | 'sourceType'>;
   workspaceCustomApplicationId: string;
   roleIdsByTarget: Pick<RoleIdsByTarget, 'targetApplicationId'>;
-}): string | undefined => {
-  if (isOAuthOnlyApplication(application)) {
-    return application.requestedRoleId ?? undefined;
-  }
-
-  return resolveApplicationGrantRoleId({
+}): string | undefined =>
+  resolveApplicationGrantRoleId({
     flatApplication: application,
     workspaceCustomApplicationId,
     roleIdsByTarget,
-  });
-};
+  }) ??
+  // An OAuth client that got a manifest before 2.77 only has the role it requests until the backfill gives it its own
+  (isOAuthOnlyApplication(application)
+    ? (application.requestedRoleId ?? undefined)
+    : undefined);

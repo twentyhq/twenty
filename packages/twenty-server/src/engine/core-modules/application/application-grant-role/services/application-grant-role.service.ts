@@ -8,20 +8,15 @@ import {
   type RolePermissionGrants,
   restrictGrants,
 } from 'twenty-shared/application';
-import {
-  PermissionFlagType,
-  SystemPermissionFlag,
-} from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { FULL_ACCESS_ROLE_PERMISSION_GRANTS } from 'src/engine/core-modules/application/application-grant-role/constants/full-access-role-permission-grants.constant';
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
-import { IS_PERMISSION_FLAG_KEPT_BY_LIMITED_OAUTH_CLIENT } from 'src/engine/core-modules/application/application-grant-role/constants/is-permission-flag-kept-by-limited-oauth-client.constant';
 import { buildApplicationGrantRoleFromToFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
-import { type OAuthClientRecordsLimit } from 'src/engine/core-modules/application/application-grant-role/types/oauth-client-records-limit.type';
 import { type ApplicationGrantRole } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
 import { ApplicationPermissionsApprovalHookService } from 'src/engine/core-modules/application/application-grant-role/services/application-permissions-approval-hook.service';
+import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
 import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
 import { fromFlatRoleToRolePermissionGrants } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-role-permission-grants.util';
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
@@ -36,7 +31,6 @@ import { APPLICATION_LIFECYCLE_LOCK_OPTIONS } from 'src/engine/core-modules/appl
 import { buildApplicationLifecycleLockKey } from 'src/engine/core-modules/application/application-install/utils/build-application-lifecycle-lock-key.util';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -56,7 +50,6 @@ export class ApplicationGrantRoleService {
     private readonly applicationPermissionsApprovalHookService: ApplicationPermissionsApprovalHookService,
     private readonly applicationService: ApplicationService,
     private readonly cacheLockService: CacheLockService,
-    private readonly featureFlagService: FeatureFlagService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
   ) {}
@@ -92,7 +85,11 @@ export class ApplicationGrantRoleService {
         `Application ${flatApplication.universalIdentifier} has no default role in workspace ${workspaceId}, it gets no grant role`,
       );
 
-      if (isDefined(grantFlatRole)) {
+      // Requesting nothing is the normal case of an OAuth client, whose role an admin may have limited
+      if (
+        isDefined(grantFlatRole) &&
+        !isOAuthOnlyApplication(flatApplication)
+      ) {
         await this.deleteFlatGrantRole({
           workspaceId,
           grantFlatRole,
@@ -150,6 +147,66 @@ export class ApplicationGrantRoleService {
       hasPendingPermissions:
         isApprovalRequired && isDefined(pendingPermissions),
     };
+  }
+
+  // An OAuth client starts with full access, still bounded by the role of whichever member uses it
+  async createOAuthClientGrantRoleIfMissing({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<void> {
+    const grantRole = await this.findGrantRole({ workspaceId, applicationId });
+
+    if (!isDefined(grantRole) || isDefined(grantRole.grantFlatRole)) {
+      return;
+    }
+
+    await this.cacheLockService.withLock(
+      () =>
+        this.createOAuthClientGrantRoleIfMissingInner({
+          workspaceId,
+          applicationId,
+        }),
+      buildApplicationLifecycleLockKey({
+        workspaceId,
+        universalIdentifier: grantRole.flatApplication.universalIdentifier,
+      }),
+      APPLICATION_LIFECYCLE_LOCK_OPTIONS,
+    );
+  }
+
+  private async createOAuthClientGrantRoleIfMissingInner({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<void> {
+    const grantRole = await this.findGrantRole({ workspaceId, applicationId });
+
+    if (!isDefined(grantRole) || isDefined(grantRole.grantFlatRole)) {
+      return;
+    }
+
+    const { flatApplication, requestedFlatRole, grantFlatRole } = grantRole;
+
+    await this.writeGrantRole({
+      workspaceId,
+      grantRole,
+      requestedFlatRole,
+      grantPermissions: isDefined(requestedFlatRole)
+        ? (
+            await this.findGrantRolePermissionsComparison({
+              workspaceId,
+              flatApplication,
+              requestedFlatRole,
+              grantFlatRole,
+            })
+          ).requestedPermissions
+        : FULL_ACCESS_ROLE_PERMISSION_GRANTS,
+    });
   }
 
   async approvePendingPermissions({
@@ -315,156 +372,6 @@ export class ApplicationGrantRoleService {
     );
 
     return pendingPermissions;
-  }
-
-  async findOAuthClientRecordsLimit({
-    workspaceId,
-    applicationId,
-  }: {
-    workspaceId: string;
-    applicationId: string;
-  }): Promise<OAuthClientRecordsLimit | null> {
-    const grantRole = await this.findGrantRole({ workspaceId, applicationId });
-
-    if (
-      !isDefined(grantRole?.grantFlatRole) ||
-      !isOAuthOnlyApplication(grantRole.flatApplication)
-    ) {
-      return null;
-    }
-
-    const { grantFlatRole } = grantRole;
-    const { flatObjectPermissionMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectPermissionMaps',
-      ]);
-
-    return {
-      canReadAllRecords: grantFlatRole.canReadAllObjectRecords,
-      canCreateAllRecords: grantFlatRole.canCreateAllObjectRecords,
-      canUpdateAllRecords: grantFlatRole.canUpdateAllObjectRecords,
-      canSoftDeleteAllRecords: grantFlatRole.canSoftDeleteAllObjectRecords,
-      canDestroyAllRecords: grantFlatRole.canDestroyAllObjectRecords,
-      objects: grantFlatRole.objectPermissionUniversalIdentifiers
-        .map(
-          (universalIdentifier) =>
-            flatObjectPermissionMaps.byUniversalIdentifier[universalIdentifier],
-        )
-        .filter(isDefined)
-        .map((flatObjectPermission) => ({
-          objectUniversalIdentifier:
-            flatObjectPermission.objectMetadataUniversalIdentifier,
-          canReadAllRecords: flatObjectPermission.canReadObjectRecords,
-          canCreateAllRecords: flatObjectPermission.canCreateObjectRecords,
-          canUpdateAllRecords: flatObjectPermission.canUpdateObjectRecords,
-          canSoftDeleteAllRecords:
-            flatObjectPermission.canSoftDeleteObjectRecords,
-          canDestroyAllRecords: flatObjectPermission.canDestroyObjectRecords,
-        })),
-    };
-  }
-
-  // An OAuth client acts with its member's rights, so its role only takes some away: records, and
-  // the permissions that would get around the limit. There is no role while no record is limited.
-  async saveOAuthClientRecordsLimit({
-    workspaceId,
-    applicationId,
-    recordsLimit,
-  }: {
-    workspaceId: string;
-    applicationId: string;
-    recordsLimit: OAuthClientRecordsLimit;
-  }): Promise<void> {
-    if (
-      !(await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-        workspaceId,
-      ))
-    ) {
-      throw new ApplicationException(
-        'Editing what an application can access is not enabled',
-        ApplicationExceptionCode.FORBIDDEN,
-      );
-    }
-
-    const { universalIdentifier } =
-      await this.applicationService.findOneApplicationOrThrow({
-        id: applicationId,
-        workspaceId,
-      });
-
-    await this.cacheLockService.withLock(
-      () =>
-        this.saveOAuthClientRecordsLimitInner({
-          workspaceId,
-          applicationId,
-          recordsLimit,
-        }),
-      buildApplicationLifecycleLockKey({ workspaceId, universalIdentifier }),
-      APPLICATION_LIFECYCLE_LOCK_OPTIONS,
-    );
-  }
-
-  private async saveOAuthClientRecordsLimitInner({
-    workspaceId,
-    applicationId,
-    recordsLimit,
-  }: {
-    workspaceId: string;
-    applicationId: string;
-    recordsLimit: OAuthClientRecordsLimit;
-  }): Promise<void> {
-    const grantRole = await this.findGrantRole({ workspaceId, applicationId });
-
-    if (
-      !isDefined(grantRole) ||
-      !isOAuthOnlyApplication(grantRole.flatApplication)
-    ) {
-      throw new ApplicationException(
-        `Application ${applicationId} is not an OAuth client`,
-        ApplicationExceptionCode.INVALID_INPUT,
-      );
-    }
-
-    const { objects, ...allObjectsPermissions } = recordsLimit;
-    const isLimited = [allObjectsPermissions, ...objects].some((permissions) =>
-      Object.values(permissions).includes(false),
-    );
-
-    if (!isLimited) {
-      return this.deleteGrantRole({ workspaceId, applicationId });
-    }
-
-    await this.writeGrantRole({
-      workspaceId,
-      grantRole,
-      requestedFlatRole: undefined,
-      grantPermissions: {
-        recordsPermissions: {
-          ...allObjectsPermissions,
-          objects: objects.map((object) => ({
-            objectUniversalIdentifier: object.objectUniversalIdentifier,
-            canReadAllRecords: object.canReadAllRecords ?? undefined,
-            canCreateAllRecords:
-              object.canCreateAllRecords ??
-              object.canUpdateAllRecords ??
-              undefined,
-            canUpdateAllRecords: object.canUpdateAllRecords ?? undefined,
-            canSoftDeleteAllRecords:
-              object.canSoftDeleteAllRecords ?? undefined,
-            canDestroyAllRecords: object.canDestroyAllRecords ?? undefined,
-          })),
-        },
-        permissionFlagUniversalIdentifiers: Object.values(PermissionFlagType)
-          .filter(
-            (permissionFlag) =>
-              IS_PERMISSION_FLAG_KEPT_BY_LIMITED_OAUTH_CLIENT[permissionFlag],
-          )
-          .map((permissionFlag) => SystemPermissionFlag[permissionFlag]),
-        canAccessAllInboxChannels: true,
-        canAccessAllApplications: true,
-      },
-    });
   }
 
   async deleteGrantRole({
@@ -648,7 +555,10 @@ export class ApplicationGrantRoleService {
 
     if (
       !isDefined(flatApplication) ||
-      flatApplication.id === workspaceCustomFlatApplication.id
+      !canApplicationHaveGrantRole({
+        flatApplication,
+        workspaceCustomApplicationId: workspaceCustomFlatApplication.id,
+      })
     ) {
       return undefined;
     }

@@ -21,8 +21,8 @@ import {
   type PermissionsMainPrincipalWithRole,
   type PermissionsPrincipalsWithRolesContext,
 } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { resolveMemberlessApplicationRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-memberless-application-role-id.util';
 import { resolveApplicationRoleId } from 'src/engine/permissions/internal/principal/utils/resolve-application-role-id.util';
-import { resolveOAuthClientLimitingRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-oauth-client-limiting-role-id.util';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
@@ -100,7 +100,11 @@ const findMainPrincipalRoleIds = ({
       });
 
       const applicationRoleId = isDefined(flatApplication)
-        ? findApplicationRoleId({ flatApplication, roleMaps })
+        ? resolveMemberlessApplicationRoleId({
+            flatApplication,
+            workspaceCustomApplicationId: roleMaps.workspaceCustomApplicationId,
+            roleIdsByTarget: roleMaps.roleIdsByTarget,
+          })
         : undefined;
 
       return isDefined(applicationRoleId)
@@ -160,13 +164,12 @@ const resolveApplicationPrincipal = ({
     roleMaps,
   });
 
-  if (
-    !isDefined(applicationRoleId) &&
-    !(
-      isOAuthOnlyApplication(flatApplication) &&
-      isPermissionMainPrincipalWorkspaceMember(mainPrincipal)
-    )
-  ) {
+  // Until every OAuth client has its role, one without it keeps the reach of its member
+  const canActForMainPrincipal = isOAuthOnlyApplication(flatApplication)
+    ? isPermissionMainPrincipalWorkspaceMember(mainPrincipal)
+    : isDefined(applicationRoleId);
+
+  if (!canActForMainPrincipal) {
     return undefined;
   }
 
@@ -202,39 +205,10 @@ const findLimitRoleIds = ({
     roleMaps,
   });
 
-  // Once an admin lifts an OAuth client's limit, the work it started is no longer limited either
-  return isOAuthOnlyApplication(flatApplication)
-    ? [
-        applicationRoleId,
-        resolveOAuthClientLimitingRoleId({
-          flatApplication,
-          roleIdsByTarget: roleMaps.roleIdsByTarget,
-        }),
-      ].filter(isDefined)
+  return !isDefined(applicationRoleId) &&
+    isOAuthOnlyApplication(flatApplication)
+    ? []
     : [applicationRoleId];
-};
-
-const findOAuthClientLimitingRoleId = ({
-  applicationPrincipal,
-  roleMaps,
-}: {
-  applicationPrincipal: PermissionsApplicationPrincipal;
-  roleMaps: PermissionsPrincipalsRoleMaps;
-}): string | undefined => {
-  const flatApplication =
-    applicationPrincipal.type === 'application'
-      ? findActiveFlatApplication({
-          applicationId: applicationPrincipal.applicationId,
-          roleMaps,
-        })
-      : undefined;
-
-  return isDefined(flatApplication)
-    ? resolveOAuthClientLimitingRoleId({
-        flatApplication,
-        roleIdsByTarget: roleMaps.roleIdsByTarget,
-      })
-    : undefined;
 };
 
 type PermissionsIdentities = {
@@ -389,25 +363,13 @@ export const resolvePermissionsPrincipalsWithRoles = ({
     return undefined;
   }
 
-  const limitRoleIds = (identities.limits ?? [])
+  const inheritedLimitingRoleIds = (identities.limits ?? [])
     .filter((limit) => limit.type !== 'scope')
     .flatMap((limit) => findLimitRoleIds({ limit, roleMaps }));
 
-  if (!limitRoleIds.every(isDefined)) {
+  if (!inheritedLimitingRoleIds.every(isDefined)) {
     return undefined;
   }
-
-  const inheritedLimitingRoleIds = [
-    ...new Set(
-      [
-        ...limitRoleIds,
-        findOAuthClientLimitingRoleId({
-          applicationPrincipal: identities.applicationPrincipal,
-          roleMaps,
-        }),
-      ].filter(isDefined),
-    ),
-  ];
 
   return {
     workspaceId,

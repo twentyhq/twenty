@@ -600,7 +600,6 @@ export type Application = {
   logoFileId?: Maybe<Scalars['UUID']['output']>;
   logoUrl?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
-  oAuthClientRecordsLimit?: Maybe<OAuthClientRecordsLimit>;
   objects: Array<Object>;
   packageJsonChecksum?: Maybe<Scalars['String']['output']>;
   packageJsonFileId?: Maybe<Scalars['UUID']['output']>;
@@ -4323,7 +4322,6 @@ export type Mutation = {
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   runSettingsFormAi: SettingsFormAiResult;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
-  saveOAuthClientRecordsLimit: Application;
   saveRole: Role;
   sendAppChannelMessage: SendAppChannelMessageOutput;
   sendChatMessage: SendChatMessageResult;
@@ -5460,11 +5458,6 @@ export type MutationSaveImapSmtpCaldavAccountArgs = {
 };
 
 
-export type MutationSaveOAuthClientRecordsLimitArgs = {
-  input: SaveOAuthClientRecordsLimitInput;
-};
-
-
 export type MutationSaveRoleArgs = {
   role: Scalars['RoleManifest']['input'];
 };
@@ -6190,35 +6183,6 @@ export enum NavigationMenuItemType {
 export type NotesConfiguration = {
   __typename?: 'NotesConfiguration';
   configurationType: WidgetConfigurationType;
-};
-
-export type OAuthClientObjectRecordsLimit = {
-  __typename?: 'OAuthClientObjectRecordsLimit';
-  canCreateAllRecords?: Maybe<Scalars['Boolean']['output']>;
-  canDestroyAllRecords?: Maybe<Scalars['Boolean']['output']>;
-  canReadAllRecords?: Maybe<Scalars['Boolean']['output']>;
-  canSoftDeleteAllRecords?: Maybe<Scalars['Boolean']['output']>;
-  canUpdateAllRecords?: Maybe<Scalars['Boolean']['output']>;
-  objectUniversalIdentifier: Scalars['String']['output'];
-};
-
-export type OAuthClientObjectRecordsLimitInput = {
-  canCreateAllRecords?: InputMaybe<Scalars['Boolean']['input']>;
-  canDestroyAllRecords?: InputMaybe<Scalars['Boolean']['input']>;
-  canReadAllRecords?: InputMaybe<Scalars['Boolean']['input']>;
-  canSoftDeleteAllRecords?: InputMaybe<Scalars['Boolean']['input']>;
-  canUpdateAllRecords?: InputMaybe<Scalars['Boolean']['input']>;
-  objectUniversalIdentifier: Scalars['String']['input'];
-};
-
-export type OAuthClientRecordsLimit = {
-  __typename?: 'OAuthClientRecordsLimit';
-  canCreateAllRecords: Scalars['Boolean']['output'];
-  canDestroyAllRecords: Scalars['Boolean']['output'];
-  canReadAllRecords: Scalars['Boolean']['output'];
-  canSoftDeleteAllRecords: Scalars['Boolean']['output'];
-  canUpdateAllRecords: Scalars['Boolean']['output'];
-  objects: Array<OAuthClientObjectRecordsLimit>;
 };
 
 export type Object = {
@@ -8018,16 +7982,6 @@ export enum SsoIdentityProviderStatus {
   Error = 'Error',
   Inactive = 'Inactive'
 }
-
-export type SaveOAuthClientRecordsLimitInput = {
-  applicationId: Scalars['UUID']['input'];
-  canCreateAllRecords: Scalars['Boolean']['input'];
-  canDestroyAllRecords: Scalars['Boolean']['input'];
-  canReadAllRecords: Scalars['Boolean']['input'];
-  canSoftDeleteAllRecords: Scalars['Boolean']['input'];
-  canUpdateAllRecords: Scalars['Boolean']['input'];
-  objects: Array<OAuthClientObjectRecordsLimitInput>;
-};
 
 export type SdkClientChecksums = {
   __typename?: 'SdkClientChecksums';

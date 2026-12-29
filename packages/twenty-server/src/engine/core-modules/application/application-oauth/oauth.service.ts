@@ -13,6 +13,7 @@ import {
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
+import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
 import { isApplicationTokenCoveredByAuthorization } from 'src/engine/core-modules/application/application-authorization/utils/is-application-token-covered-by-authorization.util';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
@@ -51,6 +52,7 @@ export class OAuthService {
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
     private readonly applicationService: ApplicationService,
+    private readonly applicationGrantRoleService: ApplicationGrantRoleService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {}
@@ -895,24 +897,34 @@ export class OAuthService {
       },
     );
 
-    if (isDefined(existingApplication)) {
-      return existingApplication;
-    }
-
-    if (!isOAuthOnlyApplication(applicationRegistration)) {
+    if (
+      !isDefined(existingApplication) &&
+      !isOAuthOnlyApplication(applicationRegistration)
+    ) {
       return null;
     }
 
-    return this.applicationService.create({
-      universalIdentifier: applicationRegistration.universalIdentifier,
-      name: applicationRegistration.name,
-      description: `OAuth application registered as "${applicationRegistration.name}"`,
-      version: applicationRegistration.latestAvailableVersion ?? '1.0.0',
-      sourcePath: 'oauth-install',
-      sourceType: applicationRegistration.sourceType,
-      applicationRegistrationId: applicationRegistration.id,
-      workspaceId,
-    });
+    const application =
+      existingApplication ??
+      (await this.applicationService.create({
+        universalIdentifier: applicationRegistration.universalIdentifier,
+        name: applicationRegistration.name,
+        description: `OAuth application registered as "${applicationRegistration.name}"`,
+        version: applicationRegistration.latestAvailableVersion ?? '1.0.0',
+        sourcePath: 'oauth-install',
+        sourceType: applicationRegistration.sourceType,
+        applicationRegistrationId: applicationRegistration.id,
+        workspaceId,
+      }));
+
+    if (isOAuthOnlyApplication(application)) {
+      // Also repairs a role a previous connection could not create
+      await this.applicationGrantRoleService.createOAuthClientGrantRoleIfMissing(
+        { workspaceId, applicationId: application.id },
+      );
+    }
+
+    return application;
   }
 
   // OAuth RFC 6749 requires expires_in as seconds

@@ -1,4 +1,4 @@
-import { UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
+import { UseFilters, UseGuards } from '@nestjs/common';
 import { Args, Mutation, Parent, ResolveField } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
@@ -8,8 +8,6 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { ApplicationPendingPermissionsDTO } from 'src/engine/core-modules/application/application-grant-role/dtos/application-pending-permissions.dto';
-import { OAuthClientRecordsLimitDTO } from 'src/engine/core-modules/application/application-grant-role/dtos/oauth-client-records-limit.dto';
-import { SaveOAuthClientRecordsLimitInput } from 'src/engine/core-modules/application/application-grant-role/dtos/save-oauth-client-records-limit.input';
 import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
 import { fromApplicationGrantRolePendingPermissionsToDto } from 'src/engine/core-modules/application/application-grant-role/utils/from-application-grant-role-pending-permissions-to-dto.util';
 import { type ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -22,28 +20,7 @@ import { AuthApplication } from 'src/engine/decorators/auth/auth-application.dec
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
-
-// A client must not be able to widen its own access
-const APPLICATION_GRANT_ROLE_WRITE_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: false,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
-    oauthClient: false,
-    application: false,
-  },
-  requiredPermissionFlags: [
-    PermissionFlagType.APPLICATIONS,
-    PermissionFlagType.ROLES,
-  ],
-};
 
 @MetadataResolver(() => ApplicationDTO)
 @UseFilters(ApplicationExceptionFilter, AuthGraphqlApiExceptionFilter)
@@ -96,40 +73,26 @@ export class ApplicationGrantRoleResolver {
     });
   }
 
-  @ResolveField(() => OAuthClientRecordsLimitDTO, { nullable: true })
-  @UseGuards(NoPermissionGuard)
-  async oAuthClientRecordsLimit(
-    @Parent() application: Pick<ApplicationDTO, 'id'>,
-    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-  ): Promise<OAuthClientRecordsLimitDTO | null> {
-    return this.applicationGrantRoleService.findOAuthClientRecordsLimit({
-      workspaceId,
-      applicationId: application.id,
-    });
-  }
-
   @Mutation(() => ApplicationDTO)
-  @UseGuards(AccessPolicyGuard(APPLICATION_GRANT_ROLE_WRITE_ACCESS_POLICY))
-  @UseInterceptors(WorkspaceMigrationGraphqlApiExceptionInterceptor)
-  async saveOAuthClientRecordsLimit(
-    @Args('input')
-    { applicationId, ...recordsLimit }: SaveOAuthClientRecordsLimitInput,
-    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-  ): Promise<ApplicationEntity> {
-    await this.applicationGrantRoleService.saveOAuthClientRecordsLimit({
-      workspaceId,
-      applicationId,
-      recordsLimit,
-    });
-
-    return this.applicationService.findOneApplicationOrThrow({
-      id: applicationId,
-      workspaceId,
-    });
-  }
-
-  @Mutation(() => ApplicationDTO)
-  @UseGuards(AccessPolicyGuard(APPLICATION_GRANT_ROLE_WRITE_ACCESS_POLICY))
+  @UseGuards(
+    AccessPolicyGuard({
+      authPrincipals: {
+        userSession: {
+          standard: true,
+          impersonated: true,
+          playground: false,
+          workspaceAgnostic: false,
+        },
+        apiKey: false,
+        oauthClient: false,
+        application: false,
+      },
+      requiredPermissionFlags: [
+        PermissionFlagType.APPLICATIONS,
+        PermissionFlagType.ROLES,
+      ],
+    }),
+  )
   async approveApplicationPendingPermissions(
     @Args('applicationId', { type: () => UUIDScalarType })
     applicationId: string,
