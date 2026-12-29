@@ -91,7 +91,7 @@ export class AgentTriggerRunnerService
   }: {
     workspaceId: string;
     agent: Pick<TriggeredRun['agent'], 'id' | 'applicationId'>;
-    trigger: Pick<RunnableAgentTrigger, 'id' | 'conversation'>;
+    trigger: Pick<RunnableAgentTrigger, 'universalIdentifier' | 'conversation'>;
   }): Promise<{ threadId: string; isCreated: boolean }> {
     const buildThreadId = (threadKey: string) =>
       buildAgentRunThreadId({
@@ -100,7 +100,11 @@ export class AgentTriggerRunnerService
         threadKey,
       });
     const ownConversation = {
-      threadId: buildThreadId(buildAgentTriggerThreadKey({ id: trigger.id })),
+      threadId: buildThreadId(
+        buildAgentTriggerThreadKey({
+          universalIdentifier: trigger.universalIdentifier,
+        }),
+      ),
       isCreated: true,
     };
 
@@ -230,7 +234,7 @@ export class AgentTriggerRunnerService
       ]);
     const trigger = findRunnableAgentTrigger({
       agent,
-      agentTriggerId: triggerId,
+      triggerId,
       applicationUniversalIdentifier:
         flatApplicationMaps.byId[agent.applicationId]?.universalIdentifier,
       flatTriggerMaps,

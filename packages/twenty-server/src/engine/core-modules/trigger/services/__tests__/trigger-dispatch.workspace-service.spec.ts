@@ -65,7 +65,6 @@ const OTHER_APPLICATION = buildApplication(OTHER_APPLICATION_ID);
 const LOGIC_FUNCTION_TARGET: LogicFunctionTriggerTarget = {
   type: 'LOGIC_FUNCTION',
   logicFunctionId: 'logic-function-id',
-  logicFunctionUniversalIdentifier: 'logic-function-universal-identifier',
   retryLimit: null,
 };
 
@@ -78,7 +77,6 @@ const WORKFLOW_TARGET: WorkflowTriggerTarget = {
 const buildAgentTarget = (agentId: string): AgentTriggerTarget => ({
   type: 'AGENT',
   agentId,
-  agentTriggerId: `${agentId}-trigger-id`,
 });
 
 const buildDatabaseEventTrigger = ({
@@ -189,13 +187,6 @@ const buildTargetService = (type: TriggerTarget['type']) => ({
   ),
   prepareRecordEventBatch: jest.fn().mockResolvedValue(undefined),
   enqueueRecordEventRuns: jest.fn().mockResolvedValue(undefined),
-  resolveCronDeduplicationKey: jest.fn(
-    async ({ trigger }: { trigger: DispatchableCronTrigger }) =>
-      `deduplication-key:${trigger.universalIdentifier}`,
-  ),
-  getCronSpreadIdentifier: jest.fn(
-    (trigger: DispatchableCronTrigger) => trigger.universalIdentifier,
-  ),
   enqueueCronRun: jest.fn().mockResolvedValue(undefined),
   enqueueOnceRun: jest.fn().mockResolvedValue(undefined),
   enqueueAppEventRuns: jest.fn().mockResolvedValue(undefined),
@@ -985,16 +976,10 @@ describe('TriggerDispatchWorkspaceService', () => {
 
       expect(shouldDispatch).toHaveBeenCalledTimes(1);
       expect(shouldDispatch).toHaveBeenCalledWith(
-        'deduplication-key:cron-trigger',
+        `trigger-cron:${WORKSPACE_ID}:cron-trigger`,
         '*/5 * * * *',
         NOW,
       );
-      expect(
-        logicFunctionTargetService.resolveCronDeduplicationKey,
-      ).toHaveBeenCalledWith({
-        workspaceId: WORKSPACE_ID,
-        trigger: cronTrigger,
-      });
       expect(logicFunctionTargetService.enqueueCronRun.mock.calls).toEqual([
         [
           {
@@ -1091,12 +1076,12 @@ describe('TriggerDispatchWorkspaceService', () => {
       ['an agent', () => agentTargetService],
       ['a workflow', () => workflowTargetService],
     ])(
-      'should shift the due time of a spread trigger of %s by the offset of what its target spreads on',
+      'should shift the due time of a spread trigger of %s by the offset of its row',
       async (_, getTargetService) => {
         const targetService = getTargetService();
         const spreadMs = 30 * 60_000;
-        const spreadIdentifiers = ['first-target', 'second-target'];
-        const spreadOffsets = spreadIdentifiers.map(
+        const universalIdentifiers = ['first-trigger', 'second-trigger'];
+        const spreadOffsets = universalIdentifiers.map(
           (triggerUniversalIdentifier) =>
             computeCronTriggerSpreadOffsetMs({
               workspaceId: WORKSPACE_ID,
@@ -1105,12 +1090,8 @@ describe('TriggerDispatchWorkspaceService', () => {
             }),
         );
 
-        targetService.getCronSpreadIdentifier.mockImplementation(
-          (trigger: DispatchableCronTrigger) =>
-            trigger.universalIdentifier.replace('trigger', 'target'),
-        );
         targetService.findTriggers.mockResolvedValue(
-          ['first-trigger', 'second-trigger'].map((universalIdentifier) =>
+          universalIdentifiers.map((universalIdentifier) =>
             buildCronTrigger({ universalIdentifier, spreadMs }),
           ),
         );

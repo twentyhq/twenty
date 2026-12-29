@@ -9,12 +9,12 @@ import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decora
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
+import { type DispatchableTrigger } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import { type AgentTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { AGENT_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-run-limits.constant';
 import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/run-agent-trigger.job';
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
-import { getAgentTriggerCronSpreadIdentifier } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/get-agent-trigger-cron-spread-identifier.util';
 import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
 import { isDatabaseEventCausedByAgent } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/is-database-event-caused-by-agent.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
@@ -82,14 +82,14 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
         ]);
 
       for (const { trigger, application, events } of matches) {
-        const { agentId, agentTriggerId } = trigger.target;
+        const { agentId } = trigger.target;
         const eventGroups = trigger.settings.batchMode
           ? chunk(events, AGENT_TRIGGER_RUN_LIMITS.MAX_EVENTS_PER_BATCHED_RUN)
           : events.map((event) => [event]);
 
         const grantedRunCount = await this.consumeAvailableRuns({
           workspaceId,
-          target: trigger.target,
+          trigger,
           requestedRunCount: eventGroups.length,
         });
 
@@ -103,7 +103,7 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
             data: {
               workspaceId,
               agentId,
-              triggerId: agentTriggerId,
+              triggerId: trigger.universalIdentifier,
               dispatchedRoleId: roleIdsByTarget.agentId[agentId]?.[0],
               payload: {
                 type: 'DATABASE_EVENT',
@@ -119,13 +119,6 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
       }
     };
 
-  getCronSpreadIdentifier: AgentTriggerTargetServiceContract['getCronSpreadIdentifier'] =
-    getAgentTriggerCronSpreadIdentifier;
-
-  resolveCronDeduplicationKey: AgentTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
-    async ({ workspaceId, trigger }) =>
-      `agent-cron:${workspaceId}:${trigger.target.agentId}:${trigger.target.agentTriggerId}`;
-
   enqueueCronRun: AgentTriggerTargetServiceContract['enqueueCronRun'] = async ({
     trigger,
     application,
@@ -134,7 +127,7 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
   }) => {
     const grantedRunCount = await this.consumeAvailableRuns({
       workspaceId,
-      target: trigger.target,
+      trigger,
       requestedRunCount: 1,
     });
 
@@ -147,7 +140,7 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
       {
         workspaceId,
         agentId: trigger.target.agentId,
-        triggerId: trigger.target.agentTriggerId,
+        triggerId: trigger.universalIdentifier,
         payload: { type: 'CRON', firedAt: firedAt.toISOString() },
       },
       {
@@ -160,8 +153,8 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
   enqueueAppEventRuns: AgentTriggerTargetServiceContract['enqueueAppEventRuns'] =
     async ({ workspaceId, occurrence, triggers }) => {
       for (const { trigger, application } of triggers) {
-        const { agentId, agentTriggerId } = trigger.target;
-        const runId = `appEvent.${occurrence.id}.${agentId}.${agentTriggerId}`;
+        const { agentId } = trigger.target;
+        const runId = `appEvent.${occurrence.id}.${trigger.universalIdentifier}`;
 
         await runOncePerAppEventOccurrence({
           cacheStorage: this.cacheStorage,
@@ -169,7 +162,7 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
           enqueueRun: async () => {
             const grantedRunCount = await this.consumeAvailableRuns({
               workspaceId,
-              target: trigger.target,
+              trigger,
               requestedRunCount: 1,
             });
 
@@ -183,7 +176,7 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
                 {
                   workspaceId,
                   agentId,
-                  triggerId: agentTriggerId,
+                  triggerId: trigger.universalIdentifier,
                   payload: { type: 'APP_EVENT', occurrence },
                 },
                 {
@@ -212,11 +205,17 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
 
   private async consumeAvailableRuns({
     workspaceId,
-    target: { agentId, agentTriggerId },
+    trigger: {
+      universalIdentifier,
+      target: { agentId },
+    },
     requestedRunCount,
   }: {
     workspaceId: string;
-    target: AgentTriggerTarget;
+    trigger: Pick<
+      DispatchableTrigger<AgentTriggerTarget>,
+      'universalIdentifier' | 'target'
+    >;
     requestedRunCount: number;
   }): Promise<number> {
     const grantedRunCount =
@@ -228,7 +227,7 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
 
     if (grantedRunCount < requestedRunCount) {
       this.logger.warn(
-        `Run limit reached for agent ${agentId} in workspace ${workspaceId}: skipping ${requestedRunCount - grantedRunCount} run(s) of trigger ${agentTriggerId}`,
+        `Run limit reached for agent ${agentId} in workspace ${workspaceId}: skipping ${requestedRunCount - grantedRunCount} run(s) of trigger ${universalIdentifier}`,
       );
     }
 

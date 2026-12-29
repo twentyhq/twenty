@@ -50,7 +50,6 @@ const TRIGGER_BASE = {
   target: {
     type: 'AGENT' as const,
     agentId: AGENT_ID,
-    agentTriggerId: TRIGGER_ID,
   },
 };
 
@@ -310,15 +309,6 @@ describe('AgentTriggerTargetService', () => {
         firedAt: new Date('2026-11-30T09:00:00.000Z'),
       });
 
-    it('should deduplicate ticks per trigger of an agent', async () => {
-      await expect(
-        service.resolveCronDeduplicationKey({
-          workspaceId: WORKSPACE_ID,
-          trigger: CRON_TRIGGER,
-        }),
-      ).resolves.toBe(`agent-cron:${WORKSPACE_ID}:${AGENT_ID}:${TRIGGER_ID}`);
-    });
-
     it('should enqueue a run telling when the trigger fired', async () => {
       await enqueueCronRun();
 
@@ -364,7 +354,7 @@ describe('AgentTriggerTargetService', () => {
       await enqueueAppEventRuns();
 
       expect([...claims]).toEqual([
-        `agent-app-event-run:${WORKSPACE_ID}:appEvent.occurrence-id.${AGENT_ID}.${TRIGGER_ID}`,
+        `agent-app-event-run:${WORKSPACE_ID}:appEvent.occurrence-id.${TRIGGER_ID}`,
       ]);
       expect(throttler.consumeAvailableRuns).toHaveBeenCalledTimes(1);
       expect(messageQueueService.add).toHaveBeenCalledTimes(1);
@@ -377,7 +367,7 @@ describe('AgentTriggerTargetService', () => {
           payload: { type: 'APP_EVENT', occurrence: OCCURRENCE },
         },
         {
-          id: `appEvent.occurrence-id.${AGENT_ID}.${TRIGGER_ID}`,
+          id: `appEvent.occurrence-id.${TRIGGER_ID}`,
           doNotCheckDuplicatesBasedOnPrefix: true,
           ...QUEUE_SCOPE,
         },

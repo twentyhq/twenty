@@ -281,18 +281,14 @@ export class TriggerDispatchWorkspaceService {
         const spreadOffsetMs = isValidCronTriggerSpreadMs(spreadMs)
           ? computeCronTriggerSpreadOffsetMs({
               workspaceId,
-              triggerUniversalIdentifier:
-                targetService.getCronSpreadIdentifier(trigger),
+              triggerUniversalIdentifier: trigger.universalIdentifier,
               spreadMs,
             })
           : 0;
 
         const shouldDispatch =
           await this.cronTriggerDeduplicationService.shouldDispatch(
-            await targetService.resolveCronDeduplicationKey({
-              workspaceId,
-              trigger,
-            }),
+            `trigger-cron:${workspaceId}:${trigger.universalIdentifier}`,
             pattern,
             new Date(now.getTime() - spreadOffsetMs),
           );
