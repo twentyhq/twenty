@@ -34,9 +34,10 @@ export class ApplicationGrantRoleEditService {
   }: {
     workspace: Pick<WorkspaceEntity, 'id' | 'workspaceCustomApplicationId'>;
     authContext: WorkspaceAuthContext;
-    roleUniversalIdentifier: string;
+    roleUniversalIdentifier: string | undefined;
   }): Promise<void> {
     if (
+      !isDefined(roleUniversalIdentifier) ||
       !(await this.isApplicationGrant({ workspace, roleUniversalIdentifier }))
     ) {
       return;

@@ -13,7 +13,6 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
-import { msg } from '@lingui/core/macro';
 import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -212,11 +211,10 @@ export class RoleResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
-    const roleUniversalIdentifier =
-      await this.findRoleUniversalIdentifierOrThrow({
-        workspaceId: workspace.id,
-        roleId: updateRoleInput.id,
-      });
+    const roleUniversalIdentifier = await this.findRoleUniversalIdentifier({
+      workspaceId: workspace.id,
+      roleId: updateRoleInput.id,
+    });
 
     await this.applicationGrantRoleEditService.assertCanEditRole({
       workspace,
@@ -279,13 +277,13 @@ export class RoleResolver {
     return deletedRole.id;
   }
 
-  private async findRoleUniversalIdentifierOrThrow({
+  private async findRoleUniversalIdentifier({
     workspaceId,
     roleId,
   }: {
     workspaceId: string;
     roleId: string;
-  }): Promise<string> {
+  }): Promise<string | undefined> {
     const { flatRoleMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         { workspaceId, flatMapsKeys: ['flatRoleMaps'] },
@@ -296,17 +294,7 @@ export class RoleResolver {
       flatEntityMaps: flatRoleMaps,
     });
 
-    if (!isDefined(flatRole)) {
-      throw new PermissionsException(
-        PermissionsExceptionMessage.ROLE_NOT_FOUND,
-        PermissionsExceptionCode.ROLE_NOT_FOUND,
-        {
-          userFriendlyMessage: msg`The role you are trying to modify could not be found.`,
-        },
-      );
-    }
-
-    return flatRole.universalIdentifier;
+    return flatRole?.universalIdentifier;
   }
 
   // Lockout protection only applies to human actors; API-key callers have no user workspace
@@ -335,11 +323,10 @@ export class RoleResolver {
     upsertObjectPermissionsInput: UpsertObjectPermissionsInput,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ObjectPermissionDTO[]> {
-    const roleUniversalIdentifier =
-      await this.findRoleUniversalIdentifierOrThrow({
-        workspaceId: workspace.id,
-        roleId: upsertObjectPermissionsInput.roleId,
-      });
+    const roleUniversalIdentifier = await this.findRoleUniversalIdentifier({
+      workspaceId: workspace.id,
+      roleId: upsertObjectPermissionsInput.roleId,
+    });
 
     await this.applicationGrantRoleEditService.assertCanEditRole({
       workspace,
