@@ -1,3 +1,4 @@
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
@@ -12,10 +13,13 @@ import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 type UseSettingsRoleDraftArgs = Omit<
   Parameters<typeof useSaveDraftRoleToDB>[0],
   'draftRole'
->;
+> & {
+  getRoleToSave?: (draftRole: RoleManifest) => RoleManifest;
+};
 
 export const useSettingsRoleDraft = ({
   roleId,
+  getRoleToSave,
   ...saveOptions
 }: UseSettingsRoleDraftArgs) => {
   const settingsDraftRole = useAtomFamilyStateValue(
@@ -38,7 +42,7 @@ export const useSettingsRoleDraft = ({
   const { saveDraftRoleToDB } = useSaveDraftRoleToDB({
     ...saveOptions,
     roleId,
-    draftRole: settingsDraftRole,
+    draftRole: getRoleToSave?.(settingsDraftRole) ?? settingsDraftRole,
   });
 
   const saveDraftRole = async () => {

@@ -213,6 +213,7 @@ export const SettingsApplicationDetails = () => {
 
   const grantAccess = useApplicationAccess({
     grantRoleId: application?.grantRoleId,
+    requestedRoleId: application?.requestedRoleId,
     sourceType,
   });
   const oAuthClientAccess = useOAuthClientAccess({ application });

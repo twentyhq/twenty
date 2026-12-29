@@ -5,20 +5,29 @@ import { useToast } from 'twenty-ui/components/feedback';
 
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useCanEditApplicationAccess } from '@/settings/applications/hooks/useCanEditApplicationAccess';
+import { useSettingsPersistedRoleManifest } from '@/settings/roles/hooks/useSettingsPersistedRoleManifest';
+import { getRoleWithRequiredCreateAccess } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithRequiredCreateAccess';
 import { useSettingsRoleDraft } from '@/settings/roles/role/hooks/useSettingsRoleDraft';
 import { ApplicationRegistrationSourceType } from '~/generated-metadata/graphql';
 
 export const useApplicationAccess = ({
   grantRoleId,
+  requestedRoleId,
   sourceType,
 }: {
   grantRoleId: string | null | undefined;
+  requestedRoleId: string | null | undefined;
   sourceType: ApplicationRegistrationSourceType | null | undefined;
 }) => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const canEditApplicationAccess = useCanEditApplicationAccess();
+
+  const grantRoleManifest = useSettingsPersistedRoleManifest(grantRoleId ?? '');
+  const requestedRoleManifest = useSettingsPersistedRoleManifest(
+    requestedRoleId ?? '',
+  );
 
   const {
     settingsDraftRole,
@@ -30,6 +39,14 @@ export const useApplicationAccess = ({
     roleId: grantRoleId ?? '',
     isCreateMode: false,
     newRoleTargets: {},
+    getRoleToSave: (role) =>
+      getRoleWithRequiredCreateAccess({
+        role,
+        applicationGrantConstraints: {
+          requestedRole: requestedRoleManifest ?? {},
+          grantedRole: grantRoleManifest ?? {},
+        },
+      }),
   });
 
   // LOCAL apps' grant mirrors their request on every sync, so there is nothing to extend
