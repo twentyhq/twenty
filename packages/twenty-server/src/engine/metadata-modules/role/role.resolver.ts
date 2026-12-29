@@ -13,6 +13,7 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
+import { msg } from '@lingui/core/macro';
 import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -37,6 +38,7 @@ import { AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto
 import { FieldPermissionDTO } from 'src/engine/metadata-modules/object-permission/dtos/field-permission.dto';
 import { ObjectPermissionDTO } from 'src/engine/metadata-modules/object-permission/dtos/object-permission.dto';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { UpsertFieldPermissionsInput } from 'src/engine/metadata-modules/object-permission/dtos/upsert-field-permissions.input';
 import { UpsertObjectPermissionsInput } from 'src/engine/metadata-modules/object-permission/dtos/upsert-object-permissions.input';
 import { FieldPermissionService } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.service';
@@ -222,13 +224,19 @@ export class RoleResolver {
         actingRoleIds,
       });
 
-    const grantedApplication =
-      await this.applicationGrantRoleEditService.findGrantedApplication({
-        workspace,
-        role: { id: updateRoleInput.id },
-      });
+    const grantedApplicationUniversalIdentifier =
+      await this.applicationGrantRoleEditService.findGrantedApplicationUniversalIdentifier(
+        {
+          workspace,
+          roleUniversalIdentifier:
+            await this.findRoleUniversalIdentifierOrThrow({
+              workspaceId: workspace.id,
+              roleId: updateRoleInput.id,
+            }),
+        },
+      );
 
-    if (!isDefined(grantedApplication)) {
+    if (!isDefined(grantedApplicationUniversalIdentifier)) {
       return updateRole();
     }
 
@@ -238,7 +246,7 @@ export class RoleResolver {
 
     return this.applicationGrantRoleEditService.withApplicationLock({
       workspaceId: workspace.id,
-      application: grantedApplication,
+      applicationUniversalIdentifier: grantedApplicationUniversalIdentifier,
       edit: updateRole,
     });
   }
@@ -264,13 +272,15 @@ export class RoleResolver {
         actingRoleIds,
       });
 
-    const grantedApplication =
-      await this.applicationGrantRoleEditService.findGrantedApplication({
-        workspace,
-        role: { universalIdentifier: role.universalIdentifier },
-      });
+    const grantedApplicationUniversalIdentifier =
+      await this.applicationGrantRoleEditService.findGrantedApplicationUniversalIdentifier(
+        {
+          workspace,
+          roleUniversalIdentifier: role.universalIdentifier,
+        },
+      );
 
-    if (!isDefined(grantedApplication)) {
+    if (!isDefined(grantedApplicationUniversalIdentifier)) {
       return saveRole();
     }
 
@@ -280,7 +290,7 @@ export class RoleResolver {
 
     return this.applicationGrantRoleEditService.withApplicationLock({
       workspaceId: workspace.id,
-      application: grantedApplication,
+      applicationUniversalIdentifier: grantedApplicationUniversalIdentifier,
       edit: saveRole,
     });
   }
@@ -303,6 +313,36 @@ export class RoleResolver {
     });
 
     return deletedRole.id;
+  }
+
+  private async findRoleUniversalIdentifierOrThrow({
+    workspaceId,
+    roleId,
+  }: {
+    workspaceId: string;
+    roleId: string;
+  }): Promise<string> {
+    const { flatRoleMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatRoleMaps'] },
+      );
+
+    const flatRole = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: roleId,
+      flatEntityMaps: flatRoleMaps,
+    });
+
+    if (!isDefined(flatRole)) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.ROLE_NOT_FOUND,
+        PermissionsExceptionCode.ROLE_NOT_FOUND,
+        {
+          userFriendlyMessage: msg`The role you are trying to modify could not be found.`,
+        },
+      );
+    }
+
+    return flatRole.universalIdentifier;
   }
 
   // Lockout protection only applies to human actors; API-key callers have no user workspace
@@ -343,13 +383,19 @@ export class RoleResolver {
       );
     };
 
-    const grantedApplication =
-      await this.applicationGrantRoleEditService.findGrantedApplication({
-        workspace,
-        role: { id: upsertObjectPermissionsInput.roleId },
-      });
+    const grantedApplicationUniversalIdentifier =
+      await this.applicationGrantRoleEditService.findGrantedApplicationUniversalIdentifier(
+        {
+          workspace,
+          roleUniversalIdentifier:
+            await this.findRoleUniversalIdentifierOrThrow({
+              workspaceId: workspace.id,
+              roleId: upsertObjectPermissionsInput.roleId,
+            }),
+        },
+      );
 
-    if (!isDefined(grantedApplication)) {
+    if (!isDefined(grantedApplicationUniversalIdentifier)) {
       return upsertObjectPermissions();
     }
 
@@ -359,7 +405,7 @@ export class RoleResolver {
 
     return this.applicationGrantRoleEditService.withApplicationLock({
       workspaceId: workspace.id,
-      application: grantedApplication,
+      applicationUniversalIdentifier: grantedApplicationUniversalIdentifier,
       edit: upsertObjectPermissions,
     });
   }
