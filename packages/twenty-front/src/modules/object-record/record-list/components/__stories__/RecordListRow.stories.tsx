@@ -18,6 +18,7 @@ import { recordIndexIsCompactComponentState } from '@/object-record/record-index
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { RecordList } from '@/object-record/record-list/components/RecordList';
 import { RecordListRow } from '@/object-record/record-list/components/RecordListRow';
+import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
@@ -236,6 +237,56 @@ export const NavigatesRowsWithKeyboard: Story = {
       expect(rows[0]).toHaveAttribute('data-focused', 'false'),
     );
     await expect(rows[1]).toHaveAttribute('data-selected', 'false');
+  },
+};
+
+export const SelectsWholeViewWithKeyboard: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    const rows = canvas.getAllByRole('button', { name: 'Open record' });
+
+    focusRecordIndexPage();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveAttribute('data-focused', 'true'),
+    );
+
+    await userEvent.keyboard('{Meta>}a{/Meta}');
+
+    await waitFor(() => {
+      for (const row of rows) {
+        expect(row).toHaveAttribute('data-selected', 'true');
+      }
+    });
+    await expect(
+      jotaiStore.get(
+        hasUserSelectedAllRecordsComponentState.atomFamily({
+          instanceId: companyRecordIndexId,
+        }),
+      ),
+    ).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(rows[0]).toHaveAttribute('data-selected', 'false'),
+    );
+    await expect(
+      jotaiStore.get(
+        hasUserSelectedAllRecordsComponentState.atomFamily({
+          instanceId: companyRecordIndexId,
+        }),
+      ),
+    ).toBe(false);
   },
 };
 

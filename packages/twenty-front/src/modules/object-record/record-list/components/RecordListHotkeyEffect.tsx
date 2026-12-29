@@ -7,7 +7,7 @@ import { focusedRecordListRowRecordIdComponentState } from '@/object-record/reco
 import { recordListNavigableRecordIdsComponentSelector } from '@/object-record/record-list/states/selectors/recordListNavigableRecordIdsComponentSelector';
 import { getRecordListRowFocusId } from '@/object-record/record-list/utils/getRecordListRowFocusId';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
-import { useSelectAllRecords } from '@/object-record/record-selection/hooks/useSelectAllRecords';
+import { useSelectAllRows } from '@/object-record/record-selection/hooks/useSelectAllRows';
 import { useToggleRecordSelection } from '@/object-record/record-selection/hooks/useToggleRecordSelection';
 import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
@@ -42,7 +42,7 @@ export const RecordListHotkeyEffect = () => {
   const { unfocusRecordListRow } = useFocusedRecordListRow();
   const { toggleRecordSelection } = useToggleRecordSelection();
   const { resetRecordSelection } = useResetRecordSelection();
-  const { selectAllRecords } = useSelectAllRecords();
+  const { selectAllRows } = useSelectAllRows();
   const { openRecordFromIndexView } = useOpenRecordFromIndexView();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
 
@@ -146,9 +146,9 @@ export const RecordListHotkeyEffect = () => {
 
   useHotkeysOnFocusedElement({
     keys: ['ctrl+a', 'meta+a'],
-    callback: selectAllRecords,
+    callback: selectAllRows,
     focusId: recordListRowFocusId,
-    dependencies: [selectAllRecords, recordListRowFocusId],
+    dependencies: [selectAllRows, recordListRowFocusId],
     options: {
       enableOnFormTags: false,
     },
