@@ -51,8 +51,14 @@ const renderNotice = (canUpdateAllRecords: boolean) =>
 
 describe('AuthorizeRecordsLimitNotice', () => {
   it.each([
-    [false, 'Limited by an admin. Allowed on records: see.'],
-    [true, 'Limited by an admin. Allowed on records: see, edit.'],
+    [
+      false,
+      'Limited by an admin. Allowed on records: see. Some settings are blocked too.',
+    ],
+    [
+      true,
+      'Limited by an admin. Allowed on records: see, edit. Some settings are blocked too.',
+    ],
   ])('tells the member what is left', async (canUpdateAllRecords, notice) => {
     renderNotice(canUpdateAllRecords);
 

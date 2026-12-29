@@ -4,17 +4,11 @@ import gql from 'graphql-tag';
 import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
 import { captureCodeInterpreterSandboxToken } from 'test/integration/graphql/suites/user-session/utils/capture-code-interpreter-sandbox-token.util';
 import {
-  activateCoreWorkflowVersion,
   createCoreWorkflow,
-  createCoreWorkflowVersionStep,
   deleteCoreWorkflows,
-  updateCoreWorkflowVersionStep,
-  updateCoreWorkflowVersionTrigger,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { runWorkflowThroughMcp } from 'test/integration/graphql/suites/workflow/utils/run-workflow-through-mcp.util';
-import { waitForWorkflowCompletion } from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
-import { findManyApplications } from 'test/integration/graphql/utils/find-many-applications.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationWithResources } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
@@ -32,10 +26,10 @@ import {
   registerOAuthClient,
 } from 'test/integration/oauth/utils/connect-oauth-client.util';
 import { saveOAuthClientRecordsLimit } from 'test/integration/oauth/utils/save-oauth-client-records-limit.util';
+import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { buildRecordsPermissions } from 'twenty-shared/application';
-import { DEFAULT_APP_ACCESS_TOKEN_NAME } from 'twenty-shared/application-runtime';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
@@ -85,17 +79,6 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
     });
 
     return data.findResponse?.id === companyId;
-  };
-
-  const countCompanies = async (name: string): Promise<number> => {
-    const [{ count }] = await global.testDataSource.query(
-      `SELECT COUNT(*)::int AS count
-       FROM "${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."company"
-       WHERE name = $1`,
-      [name],
-    );
-
-    return count;
   };
 
   const findLimitingRole = async () => {
@@ -258,18 +241,12 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
     expect(await updateCompany()).toMatchObject({ success: true });
   });
 
-  it('keeps the permissions that are not about records', async () => {
+  it('keeps the permissions that do not get around it', async () => {
     await setLimit(buildRecordsPermissions(() => false));
 
     expect(await canReadCompany(adminClientToken)).toBe(false);
 
-    const { data } = await findManyApplications({
-      gqlFields: 'id',
-      accessToken: adminClientToken,
-      expectToFail: false,
-    });
-
-    expect(data.findManyApplications).toContainEqual({ id: applicationId });
+    await findRoles({ expectToFail: false, token: adminClientToken });
     await expect(
       getAppProviderByClassName<RecordExportWorkspaceService>(
         'RecordExportWorkspaceService',
@@ -349,77 +326,79 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
     expect((await createCompany(adminClientToken)).errors).toBeDefined();
   });
 
-  it('follows the client into the workflows it runs', async () => {
-    const companyName = `${companyNamePrefix} workflow`;
-    const { coreWorkflowId, coreWorkflowVersionId } = await createCoreWorkflow({
-      name: companyName,
-    });
-
-    await updateCoreWorkflowVersionTrigger({
-      coreWorkflowVersionId,
-      trigger: {
-        name: 'Trigger',
-        type: 'MANUAL',
-        settings: { outputSchema: {} },
-        nextStepIds: [],
-        position: { x: 0, y: 0 },
-      },
-    });
-
-    const codeStep = await createCoreWorkflowVersionStep({
-      coreWorkflowVersionId,
-      stepType: 'CODE',
-      parentStepId: 'trigger',
-    });
-
-    await updateCoreWorkflowVersionStep({
-      coreWorkflowVersionId,
-      step: {
-        ...codeStep,
-        settings: {
-          ...codeStep.settings,
-          input: {
-            code: `export const main = async () => {
-              const response = await fetch('http://localhost:${APP_PORT}/graphql', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  Authorization: 'Bearer ' + process.env.${DEFAULT_APP_ACCESS_TOKEN_NAME},
-                },
-                body: JSON.stringify({
-                  query: 'mutation { createCompany(data: { name: "${companyName}" }) { id } }',
-                }),
-              });
-
-              return response.json();
-            };`,
-            logicFunctionInput: {},
-          },
-        },
-      },
-    });
-    await activateCoreWorkflowVersion({ coreWorkflowVersionId });
-
-    const runWorkflow = async () => {
-      const output = await runWorkflowThroughMcp({
-        coreWorkflowVersionId,
-        token: adminClientToken,
-      });
-
-      return waitForWorkflowCompletion(output.result!.workflowRunId);
+  it('withholds the settings that would let the client get around it, and gives them back', async () => {
+    // Past the permission check, each of these stops on its own input, so nothing is left behind
+    const attempts: Record<string, string> = {
+      applicationRegistration:
+        'mutation { createApplicationRegistration(input: { name: "", universalIdentifier: "invalid" }) { clientSecret } }',
+      webhook: `mutation { createWebhook(input: { targetUrl: "https://example.com", operations: ["company.*"], roleId: "${randomUUID()}" }) { id } }`,
+      invitation: 'mutation { sendInvitations(emails: []) { success } }',
+      identityProvider:
+        'mutation { createOIDCIdentityProvider(input: { name: "Escape", issuer: "https://idp.invalid", clientID: "id", clientSecret: "secret" }) { id } }',
+      applicationCode: `mutation { createDevelopmentApplication(universalIdentifier: "${randomUUID()}", name: "Escape") { id } }`,
+      applicationUpload: `mutation { completeAppTarballUpload(fileId: "${randomUUID()}") { id } }`,
+      agent: `mutation { updateWorkspace(data: { aiEvaluationModelId: "invalid" }) { id } }`,
     };
 
-    try {
-      await setLimit();
-      expect((await runWorkflow())?.status).toBe('COMPLETED');
-      expect(await countCompanies(companyName)).toBe(0);
+    const findRefusedAttempts = async () => {
+      const refusedAttempts: string[] = [];
 
-      await setLimit(FULL_ACCESS);
-      expect((await runWorkflow())?.status).toBe('COMPLETED');
-      expect(await countCompanies(companyName)).toBe(1);
-    } finally {
-      await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
-    }
+      for (const [name, mutation] of Object.entries(attempts)) {
+        const { body } = await makeMetadataApiRequest(
+          { query: gql(mutation) },
+          adminClientToken,
+        );
+
+        if (body.errors?.[0]?.extensions?.code === 'FORBIDDEN') {
+          refusedAttempts.push(name);
+        }
+      }
+
+      return refusedAttempts;
+    };
+
+    expect(await findRefusedAttempts()).toEqual([]);
+
+    await setLimit();
+
+    expect(await findRefusedAttempts()).toEqual(Object.keys(attempts));
+
+    await setLimit(FULL_ACCESS);
+
+    expect(await findRefusedAttempts()).toEqual([]);
+  });
+
+  it('keeps the client away from workflows, whose own triggers run with the full role of the member', async () => {
+    const { coreWorkflowId, coreWorkflowVersionId } = await createCoreWorkflow({
+      name: `${companyNamePrefix} workflow`,
+      token: adminClientToken,
+    });
+
+    await setLimit();
+
+    const { body } = await makeGraphqlApiRequest(
+      {
+        query: gql`
+          mutation CreateCoreWorkflow($input: CreateCoreWorkflowInput!) {
+            createCoreWorkflow(input: $input) {
+              id
+            }
+          }
+        `,
+        variables: { input: { name: 'Escape' } },
+      },
+      adminClientToken,
+    );
+
+    expect(body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(
+      await runWorkflowThroughMcp({
+        coreWorkflowVersionId,
+        token: adminClientToken,
+      }),
+    ).toMatchObject({ success: false });
+
+    await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
   });
 
   it('follows the client into queued work, and into the tokens that work hands out', async () => {

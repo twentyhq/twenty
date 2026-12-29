@@ -9,10 +9,15 @@ import {
   type RolePermissionGrants,
   restrictGrants,
 } from 'twenty-shared/application';
+import {
+  PermissionFlagType,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
+import { IS_PERMISSION_FLAG_KEPT_BY_LIMITED_OAUTH_CLIENT } from 'src/engine/core-modules/application/application-grant-role/constants/is-permission-flag-kept-by-limited-oauth-client.constant';
 import { buildApplicationGrantRoleFromToFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
 import { type ApplicationGrantRole } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role.type';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
@@ -339,8 +344,8 @@ export class ApplicationGrantRoleService {
     };
   }
 
-  // An OAuth client acts with its member's rights, so its role only takes records away from them.
-  // It keeps every other permission, and there is no role while nothing is taken away.
+  // An OAuth client acts with its member's rights, so its role only takes some away: records, and
+  // the permissions that would get around the limit. There is no role while no record is limited.
   async saveOAuthClientRecordsLimit({
     workspaceId,
     applicationId,
@@ -411,8 +416,12 @@ export class ApplicationGrantRoleService {
       requestedFlatRole: undefined,
       grantPermissions: {
         recordsPermissions,
-        canUpdateAllSettings: true,
-        canAccessAllTools: true,
+        permissionFlagUniversalIdentifiers: Object.values(PermissionFlagType)
+          .filter(
+            (permissionFlag) =>
+              IS_PERMISSION_FLAG_KEPT_BY_LIMITED_OAUTH_CLIENT[permissionFlag],
+          )
+          .map((permissionFlag) => SystemPermissionFlag[permissionFlag]),
         canAccessAllInboxChannels: true,
         canAccessAllApplications: true,
       },

@@ -42,7 +42,7 @@ export const AuthorizeRecordsLimitNotice = ({
   return (
     <StyledContainer>
       <InlineBanner status="info" icon={<IconInfoCircle aria-hidden="true" />}>
-        {t`Limited by an admin. Allowed on records: ${allowedActions}.`}
+        {t`Limited by an admin. Allowed on records: ${allowedActions}. Some settings are blocked too.`}
       </InlineBanner>
     </StyledContainer>
   );
