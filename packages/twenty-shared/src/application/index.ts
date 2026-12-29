@@ -8,13 +8,6 @@
  */
 
 export type { AgentManifest } from './agentManifestType';
-export {
-  agentDatabaseEventTriggerSchema,
-  agentCronTriggerSchema,
-  agentAppEventTriggerSchema,
-  agentTriggerSchema,
-  agentTriggersSchema,
-} from './agentTriggerSchema';
 export type {
   AgentTriggerType,
   AgentTriggerConversationScope,

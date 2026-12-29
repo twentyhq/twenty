@@ -8,6 +8,10 @@ import {
   buildToolPayloadFromSchema,
   type TriggerKind,
 } from '@/settings/logic-functions/utils/getTriggerSamplePayload';
+import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
+import { getTriggerRecordEvent } from '@/settings/logic-functions/utils/getTriggerRecordEvent';
+import { type Trigger } from '@/triggers/types/Trigger';
+import { type TriggerSettings } from '@/triggers/types/TriggerSettings';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
@@ -57,11 +61,13 @@ export const SettingsLogicFunctionTestTab = ({
   handleExecute,
   logicFunctionId,
   formValues,
+  triggers,
   isTesting = false,
 }: {
   handleExecute: () => void;
   logicFunctionId: string;
   formValues: LogicFunctionFormValues;
+  triggers: Trigger[];
   isTesting?: boolean;
 }) => {
   const { t } = useLingui();
@@ -71,21 +77,35 @@ export const SettingsLogicFunctionTestTab = ({
       logicFunctionId,
     });
 
-  const {
-    httpRouteTriggerSettings,
-    cronTriggerSettings,
-    databaseEventTriggerSettings,
-    toolTriggerSettings,
-  } = formValues;
+  const { objectMetadataItems } = useFilteredObjectMetadataItems();
+  const { toolTriggerSettings } = formValues;
+
+  const findTriggerSettings = <TTypename extends TriggerSettings['__typename']>(
+    typename: TTypename,
+  ) =>
+    triggers
+      .map(({ settings }) => settings)
+      .find(
+        (
+          settings,
+        ): settings is Extract<TriggerSettings, { __typename: TTypename }> =>
+          settings.__typename === typename,
+      );
+
+  const routeSettings = findTriggerSettings('TriggerRouteSettings');
+  const cronSettings = findTriggerSettings('TriggerCronSettings');
+  const recordEventSettings = findTriggerSettings(
+    'TriggerDatabaseEventSettings',
+  );
 
   const triggerButtons: TriggerButton[] = [];
-  if (isDefined(httpRouteTriggerSettings)) {
+  if (isDefined(routeSettings)) {
     triggerButtons.push({ kind: 'http', label: t`HTTP`, Icon: IconWebhook });
   }
-  if (isDefined(cronTriggerSettings)) {
+  if (isDefined(cronSettings)) {
     triggerButtons.push({ kind: 'cron', label: t`Cron`, Icon: IconClock });
   }
-  if (isDefined(databaseEventTriggerSettings)) {
+  if (isDefined(recordEventSettings)) {
     triggerButtons.push({
       kind: 'databaseEvent',
       label: t`Database event`,
@@ -112,14 +132,19 @@ export const SettingsLogicFunctionTestTab = ({
     const payload = (() => {
       switch (kind) {
         case 'http':
-          return isDefined(httpRouteTriggerSettings)
-            ? buildHttpPayload(httpRouteTriggerSettings)
+          return isDefined(routeSettings)
+            ? buildHttpPayload(routeSettings)
             : {};
         case 'cron':
           return {};
         case 'databaseEvent':
-          return isDefined(databaseEventTriggerSettings)
-            ? buildDatabaseEventPayload(databaseEventTriggerSettings)
+          return isDefined(recordEventSettings)
+            ? buildDatabaseEventPayload(
+                getTriggerRecordEvent({
+                  settings: recordEventSettings,
+                  objectMetadataItems,
+                }),
+              )
             : {};
         case 'tool':
           return buildToolPayloadFromSchema(toolTriggerSettings?.inputSchema);

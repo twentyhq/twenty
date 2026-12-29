@@ -1,77 +1,74 @@
+import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { SettingsDatabaseEventsForm } from '@/settings/components/SettingsDatabaseEventsForm';
 import { SettingsLogicFunctionTriggerPayloadFormat } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerPayloadFormat';
-import { SettingsLogicFunctionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerSection';
+import { getTriggerRecordEvent } from '@/settings/logic-functions/utils/getTriggerRecordEvent';
 import { buildDatabaseEventPayload } from '@/settings/logic-functions/utils/getTriggerSamplePayload';
+import { type TriggerDatabaseEventSettings } from '@/triggers/types/TriggerSettings';
 import { useLingui } from '@lingui/react/macro';
-import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-const DEFAULT_DATABASE_EVENT_SETTINGS: DatabaseEventTriggerSettings = {
-  eventName: '*.created',
-};
+const WILDCARD = '*';
 
-type SettingsLogicFunctionDatabaseEventTriggerSectionProps = {
-  value: DatabaseEventTriggerSettings | null;
-  onChange: (value: DatabaseEventTriggerSettings | null) => void;
+type SettingsLogicFunctionDatabaseEventTriggerFieldsProps = {
+  triggerId: string;
+  settings: TriggerDatabaseEventSettings;
+  onChange: (settings: TriggerDatabaseEventSettings) => void;
+  onRemove: () => void;
   readonly: boolean;
 };
 
-export const SettingsLogicFunctionDatabaseEventTriggerSection = ({
-  value,
+export const SettingsLogicFunctionDatabaseEventTriggerFields = ({
+  triggerId,
+  settings,
   onChange,
+  onRemove,
   readonly,
-}: SettingsLogicFunctionDatabaseEventTriggerSectionProps) => {
+}: SettingsLogicFunctionDatabaseEventTriggerFieldsProps) => {
   const { t } = useLingui();
+  const { objectMetadataItems } = useFilteredObjectMetadataItems();
+  const recordEvent = getTriggerRecordEvent({ settings, objectMetadataItems });
 
-  const [object = '', action = 'created'] = value?.eventName.split('.') ?? [];
+  const handleObjectChange = (objectNameSingular: string | null) => {
+    const objectMetadataItem = objectMetadataItems.find(
+      ({ nameSingular }) => nameSingular === objectNameSingular,
+    );
 
-  const updateEventNamePart = ({
-    field,
-    fieldValue,
-  }: {
-    field: 'object' | 'action';
-    fieldValue: string | null;
-  }) => {
-    if (!isDefined(value)) {
+    if (!isDefined(objectMetadataItem) && objectNameSingular !== WILDCARD) {
       return;
     }
-    const nextObject = field === 'object' ? (fieldValue ?? '') : object;
-    const nextAction = field === 'action' ? (fieldValue ?? action) : action;
-    onChange({ ...value, eventName: `${nextObject}.${nextAction}` });
+
+    onChange({
+      ...settings,
+      objectMetadataId: objectMetadataItem?.id ?? null,
+      watchedFieldMetadataIds: null,
+      condition: null,
+    });
   };
 
+  const handleActionChange = (action: string | null) =>
+    onChange({
+      ...settings,
+      action: action === WILDCARD ? null : action,
+      watchedFieldMetadataIds: null,
+    });
+
   return (
-    <SettingsLogicFunctionTriggerSection
-      title={t`Database event`}
-      description={t`Triggers the function when a record changes`}
-      enabled={isDefined(value)}
-      onEnabledChange={(checked) =>
-        onChange(checked ? DEFAULT_DATABASE_EVENT_SETTINGS : null)
-      }
-      readonly={readonly}
-    >
-      {isDefined(value) && (
-        <>
-          <SettingsDatabaseEventsForm
-            events={[
-              {
-                object: object || null,
-                action,
-                updatedFields: value.updatedFields,
-              },
-            ]}
-            updateOperation={(_, field, fieldValue) =>
-              updateEventNamePart({ field, fieldValue })
-            }
-            removeOperation={() => onChange(null)}
-            disabled={readonly}
-          />
-          <SettingsLogicFunctionTriggerPayloadFormat
-            payload={buildDatabaseEventPayload(value)}
-            hint={t`Your handler receives this event object. "after" holds the new state, "before" the previous one (null for created), and "updatedFields" lists the field names that changed on update.`}
-          />
-        </>
-      )}
-    </SettingsLogicFunctionTriggerSection>
+    <>
+      <SettingsDatabaseEventsForm
+        dropdownIdSuffix={`-${triggerId}`}
+        events={[recordEvent]}
+        updateOperation={(_, field, fieldValue) =>
+          field === 'object'
+            ? handleObjectChange(fieldValue)
+            : handleActionChange(fieldValue)
+        }
+        removeOperation={onRemove}
+        disabled={readonly}
+      />
+      <SettingsLogicFunctionTriggerPayloadFormat
+        payload={buildDatabaseEventPayload(recordEvent)}
+        hint={t`Your handler receives this event object. "after" holds the new state, "before" the previous one (null for created), and "updatedFields" lists the field names that changed on update.`}
+      />
+    </>
   );
 };

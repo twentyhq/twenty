@@ -1,15 +1,9 @@
 import { SettingsLogicFunctionTriggerPayloadFormat } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerPayloadFormat';
-import { SettingsLogicFunctionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerSection';
+import { type TriggerCronSettings } from '@/triggers/types/TriggerSettings';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type CronTriggerSettings } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
-
-const DEFAULT_CRON_SETTINGS: CronTriggerSettings = {
-  pattern: '0 */1 * * *',
-};
 
 const StyledHint = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
@@ -17,51 +11,39 @@ const StyledHint = styled.div`
   margin-top: ${themeCssVariables.spacing[2]};
 `;
 
-type SettingsLogicFunctionCronTriggerSectionProps = {
-  value: CronTriggerSettings | null;
-  onChange: (value: CronTriggerSettings | null) => void;
+type SettingsLogicFunctionCronTriggerFieldsProps = {
+  triggerId: string;
+  settings: TriggerCronSettings;
+  onChange: (settings: TriggerCronSettings) => void;
   readonly: boolean;
 };
 
-export const SettingsLogicFunctionCronTriggerSection = ({
-  value,
+export const SettingsLogicFunctionCronTriggerFields = ({
+  triggerId,
+  settings,
   onChange,
   readonly,
-}: SettingsLogicFunctionCronTriggerSectionProps) => {
+}: SettingsLogicFunctionCronTriggerFieldsProps) => {
   const { t } = useLingui();
 
   return (
-    <SettingsLogicFunctionTriggerSection
-      title={t`Cron`}
-      description={t`Triggers the function at regular intervals`}
-      enabled={isDefined(value)}
-      onEnabledChange={(checked) =>
-        onChange(checked ? DEFAULT_CRON_SETTINGS : null)
-      }
-      readonly={readonly}
-    >
-      {isDefined(value) && (
-        <>
-          <SettingsTextInput
-            instanceId="logic-function-cron-trigger-pattern"
-            label={t`Expression`}
-            placeholder="0 */1 * * *"
-            value={value.pattern}
-            onChange={(newPattern: string) =>
-              onChange({ ...value, pattern: newPattern })
-            }
-            readOnly={readonly}
-            fullWidth
-          />
-          <StyledHint>
-            {t`Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]`}
-          </StyledHint>
-          <SettingsLogicFunctionTriggerPayloadFormat
-            payload={{}}
-            hint={t`Cron triggers pass no payload — the handler is called with an empty object.`}
-          />
-        </>
-      )}
-    </SettingsLogicFunctionTriggerSection>
+    <>
+      <SettingsTextInput
+        instanceId={`logic-function-cron-trigger-pattern-${triggerId}`}
+        label={t`Expression`}
+        placeholder="0 */1 * * *"
+        value={settings.pattern}
+        onChange={(pattern: string) => onChange({ ...settings, pattern })}
+        readOnly={readonly}
+        fullWidth
+      />
+      <StyledHint>
+        {t`Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]`}
+      </StyledHint>
+      <SettingsLogicFunctionTriggerPayloadFormat
+        payload={{}}
+        hint={t`Cron triggers pass no payload — the handler is called with an empty object.`}
+      />
+    </>
   );
 };

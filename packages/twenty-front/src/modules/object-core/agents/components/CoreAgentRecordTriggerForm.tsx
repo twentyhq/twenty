@@ -1,65 +1,79 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { type AgentDatabaseEventTrigger } from 'twenty-shared/application';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { CoreAgentTriggerConditionInput } from '@/object-core/agents/components/CoreAgentTriggerConditionInput';
+import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { TriggerRecordEventFields } from '@/triggers/components/TriggerRecordEventFields';
-import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
+import { type TriggerDatabaseEventSettings } from '@/triggers/types/TriggerSettings';
+import { getTriggerWatchedFieldMetadataIds } from '@/triggers/utils/getTriggerWatchedFieldMetadataIds';
+import { getTriggerWatchedFieldNames } from '@/triggers/utils/getTriggerWatchedFieldNames';
 import { RECORD_IS_UPDATED_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/RecordIsUpdatedTrigger';
 
 type CoreAgentRecordTriggerFormProps = {
-  trigger: AgentDatabaseEventTrigger;
-  onTriggerUpdate: (trigger: AgentDatabaseEventTrigger) => void;
+  triggerId: string;
+  settings: TriggerDatabaseEventSettings;
+  onSettingsChange: (nextSettings: TriggerDatabaseEventSettings) => void;
   isReadOnly: boolean;
 };
 
 export const CoreAgentRecordTriggerForm = ({
-  trigger,
-  onTriggerUpdate,
+  triggerId,
+  settings,
+  onSettingsChange,
   isReadOnly,
 }: CoreAgentRecordTriggerFormProps) => {
-  const { objectType, event } = splitWorkflowTriggerEventName(
-    trigger.settings.eventName,
+  const { objectMetadataItems } = useFilteredObjectMetadataItems();
+  const objectMetadataItem = objectMetadataItems.find(
+    ({ id }) => id === settings.objectMetadataId,
   );
 
-  const updateSettings = (
-    settings: Partial<AgentDatabaseEventTrigger['settings']>,
-  ) =>
-    onTriggerUpdate({
-      ...trigger,
-      settings: { ...trigger.settings, ...settings },
+  const handleObjectNameSingularChange = (objectNameSingular: string) => {
+    const nextObjectMetadataItem = objectMetadataItems.find(
+      ({ nameSingular }) => nameSingular === objectNameSingular,
+    );
+
+    // Without an object, the trigger would listen to every object
+    if (!isDefined(nextObjectMetadataItem)) {
+      return;
+    }
+
+    onSettingsChange({
+      ...settings,
+      objectMetadataId: nextObjectMetadataItem.id,
+      watchedFieldMetadataIds: null,
+      condition: null,
     });
+  };
 
   return (
     <TriggerRecordEventFields
-      dropdownId={`core-agent-trigger-record-type-${trigger.id}`}
-      objectNameSingular={objectType}
-      onObjectNameSingularChange={(nextObjectType) =>
-        updateSettings({
-          eventName: `${nextObjectType}.${event}`,
-          updatedFields: undefined,
-          condition: undefined,
+      dropdownId={`core-agent-trigger-record-type-${triggerId}`}
+      objectNameSingular={objectMetadataItem?.nameSingular ?? ''}
+      onObjectNameSingularChange={handleObjectNameSingularChange}
+      updatedFields={getTriggerWatchedFieldNames({
+        objectMetadataItem,
+        watchedFieldMetadataIds: settings.watchedFieldMetadataIds,
+      })}
+      onUpdatedFieldsChange={(fieldNames) =>
+        isDefined(objectMetadataItem) &&
+        onSettingsChange({
+          ...settings,
+          watchedFieldMetadataIds: getTriggerWatchedFieldMetadataIds({
+            objectMetadataItem,
+            fieldNames,
+          }),
         })
       }
-      updatedFields={trigger.settings.updatedFields}
-      onUpdatedFieldsChange={(updatedFields) =>
-        updateSettings({
-          updatedFields: isNonEmptyArray(updatedFields)
-            ? updatedFields
-            : undefined,
-        })
-      }
-      hasUpdatedFields={event === RECORD_IS_UPDATED_TRIGGER.event}
-      renderCondition={(objectMetadataItem) => (
+      hasUpdatedFields={settings.action === RECORD_IS_UPDATED_TRIGGER.event}
+      renderCondition={(selectedObjectMetadataItem) => (
         <CoreAgentTriggerConditionInput
-          key={objectType}
-          objectMetadataItem={objectMetadataItem}
-          condition={trigger.settings.condition ?? ''}
+          key={selectedObjectMetadataItem.id}
+          objectMetadataItem={selectedObjectMetadataItem}
+          condition={settings.condition ?? ''}
           onConditionChange={(condition) =>
-            updateSettings({
-              condition: isNonEmptyString(condition.trim())
-                ? condition
-                : undefined,
+            onSettingsChange({
+              ...settings,
+              condition: isNonEmptyString(condition.trim()) ? condition : null,
             })
           }
           isReadOnly={isReadOnly}

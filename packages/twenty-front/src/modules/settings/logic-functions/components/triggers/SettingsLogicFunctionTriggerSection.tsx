@@ -6,6 +6,7 @@ type SettingsLogicFunctionTriggerSectionProps = {
   title: string;
   description: string;
   enabled: boolean;
+  disabled?: boolean;
   onEnabledChange: (enabled: boolean) => void;
   readonly: boolean;
   children?: ReactNode;
@@ -18,6 +19,7 @@ export const SettingsLogicFunctionTriggerSection = ({
   title,
   description,
   enabled,
+  disabled = false,
   onEnabledChange,
   readonly,
   children,
@@ -36,6 +38,7 @@ export const SettingsLogicFunctionTriggerSection = ({
             <Switch
               aria-label={title}
               checked={enabled}
+              disabled={disabled}
               onCheckedChange={onEnabledChange}
               size="sm"
             />

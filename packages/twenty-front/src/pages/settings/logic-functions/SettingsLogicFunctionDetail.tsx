@@ -11,6 +11,7 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useTriggersOfTarget } from '@/triggers/hooks/useTriggersOfTarget';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import {
@@ -74,6 +75,10 @@ export const SettingsLogicFunctionDetail = () => {
   const { formValues, logicFunction, loading, onChange } = useLogicFunctionForm(
     { logicFunctionId },
   );
+
+  const { triggers, isLoading: triggersLoading } = useTriggersOfTarget({
+    logicFunctionId,
+  });
 
   const { executeLogicFunction, isExecuting } = useExecuteLogicFunction({
     logicFunctionId,
@@ -174,7 +179,7 @@ export const SettingsLogicFunctionDetail = () => {
     },
   ];
 
-  if (loading || applicationLoading) {
+  if (loading || applicationLoading || triggersLoading) {
     return <SettingsSkeletonLoader />;
   }
 
@@ -209,6 +214,8 @@ export const SettingsLogicFunctionDetail = () => {
         )}
         {isTriggersTab && (
           <SettingsLogicFunctionTriggersTab
+            logicFunctionId={logicFunctionId}
+            triggers={triggers}
             formValues={formValues}
             onChange={onChange}
             readonly={isReadonly}
@@ -228,6 +235,7 @@ export const SettingsLogicFunctionDetail = () => {
             handleExecute={executeLogicFunction}
             logicFunctionId={logicFunctionId}
             formValues={formValues}
+            triggers={triggers}
             isTesting={isExecuting}
           />
         )}

@@ -1,10 +1,14 @@
-import { isDefined } from 'twenty-shared/utils';
-
-import { type Application } from '~/generated-metadata/graphql';
+import {
+  type FindOneApplicationQuery,
+  TriggerType,
+} from '~/generated-metadata/graphql';
 
 export const applicationHasHttpTriggeredFunctions = (
-  application?: Pick<Application, 'logicFunctions'>,
+  application?: Pick<
+    NonNullable<FindOneApplicationQuery['findOneApplication']>,
+    'logicFunctions'
+  >,
 ): boolean =>
-  (application?.logicFunctions ?? []).some((logicFunction) =>
-    isDefined(logicFunction.httpRouteTriggerSettings),
+  (application?.logicFunctions ?? []).some(({ triggerTypes }) =>
+    triggerTypes.includes(TriggerType.ROUTE),
   );

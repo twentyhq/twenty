@@ -1,12 +1,11 @@
-import { type AgentTrigger } from 'twenty-shared/application';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { getCoreAgentTriggerTypeLabelAndIcon } from '@/object-core/agents/utils/getCoreAgentTriggerTypeLabelAndIcon';
-import { getTriggerIconColor } from '@/workflow/workflow-trigger/utils/getTriggerIconColor';
+import { type Trigger } from '@/triggers/types/Trigger';
 
 type CoreAgentTriggerTypeIconProps = {
-  trigger: AgentTrigger;
+  trigger: Pick<Trigger, 'settings'>;
 };
 
 export const CoreAgentTriggerTypeIcon = ({
@@ -16,9 +15,9 @@ export const CoreAgentTriggerTypeIcon = ({
   const Icon = getIcon(getCoreAgentTriggerTypeLabelAndIcon(trigger).icon);
 
   const color =
-    trigger.type === 'APP_EVENT'
-      ? themeCssVariables.color.purple9
-      : getTriggerIconColor(trigger.type);
+    trigger.settings.__typename === 'TriggerDatabaseEventSettings'
+      ? themeCssVariables.color.blue9
+      : themeCssVariables.color.purple9;
 
   return <Icon color={color} size={16} />;
 };
