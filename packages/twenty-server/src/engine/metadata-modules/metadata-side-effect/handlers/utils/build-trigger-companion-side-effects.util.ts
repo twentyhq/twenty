@@ -1,6 +1,9 @@
 import { fromArrayToUniqueKeyRecord, isDefined } from 'twenty-shared/utils';
 
-import { type MetadataSideEffectResult } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
+import {
+  type MetadataSideEffectFailure,
+  type MetadataSideEffectResult,
+} from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
 import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
 import { compareTwoFlatEntity } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/compare-two-universal-flat-entity.util';
 
@@ -10,7 +13,7 @@ export const buildTriggerCompanionSideEffects = ({
 }: {
   derivedFlatTriggers: UniversalFlatTrigger[];
   existingFlatTriggers: UniversalFlatTrigger[];
-}): MetadataSideEffectResult => {
+}): Exclude<MetadataSideEffectResult, MetadataSideEffectFailure> => {
   const existingFlatTriggerByUniversalIdentifier = fromArrayToUniqueKeyRecord({
     array: existingFlatTriggers,
     uniqueKey: 'universalIdentifier',

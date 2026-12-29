@@ -16,9 +16,15 @@ export type WorkflowTriggerTarget = {
   coreWorkflowVersionId: string;
 };
 
+export type ConversationTriggerTarget = {
+  type: 'CONVERSATION';
+  inboxThreadId: string;
+};
+
 export type TriggerTarget =
   | LogicFunctionTriggerTarget
   | AgentTriggerTarget
-  | WorkflowTriggerTarget;
+  | WorkflowTriggerTarget
+  | ConversationTriggerTarget;
 
 export type TriggerTargetType = TriggerTarget['type'];

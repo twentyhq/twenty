@@ -15,7 +15,7 @@ import {
   InboxThreadConversationType,
   type ExtendedUIMessage,
 } from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -36,6 +36,7 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
+import { isInboxTriggerMessage } from 'src/engine/metadata-modules/ai/ai-chat/utils/is-inbox-trigger-message.util';
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 
 @Injectable()
@@ -379,7 +380,12 @@ export class InboxStreamingService {
       ]);
 
     // a run that went on to ask something reads what was sent meanwhile, as a message sent now would skip its question
-    if (isNonEmptyArray(queuedMessages) && isDefined(suspendedRun)) {
+    if (isDefined(suspendedRun)) {
+      // a trigger is no answer to what the run waits on: its message is read once the run goes on
+      if (queuedMessages.every(isInboxTriggerMessage)) {
+        return null;
+      }
+
       await this.agentRunSuspensionService.scheduleContinuation({
         workspaceId,
         threadId,

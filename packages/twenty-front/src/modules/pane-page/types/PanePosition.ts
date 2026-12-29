@@ -1,1 +1,1 @@
-export type PanePosition = 'first' | 'second';
+export type { PanePosition } from 'twenty-shared/types';

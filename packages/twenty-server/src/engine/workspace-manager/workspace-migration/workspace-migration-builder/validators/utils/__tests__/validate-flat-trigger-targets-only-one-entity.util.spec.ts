@@ -5,6 +5,7 @@ const NO_TARGET = {
   logicFunctionUniversalIdentifier: null,
   agentUniversalIdentifier: null,
   workflowUniversalIdentifier: null,
+  inboxThreadId: null,
 };
 
 describe('validateFlatTriggerTargetsOnlyOneEntity', () => {
@@ -12,6 +13,7 @@ describe('validateFlatTriggerTargetsOnlyOneEntity', () => {
     'logicFunctionUniversalIdentifier',
     'agentUniversalIdentifier',
     'workflowUniversalIdentifier',
+    'inboxThreadId',
   ] as const)('should accept a trigger that only sets %s', (property) => {
     expect(
       validateFlatTriggerTargetsOnlyOneEntity({

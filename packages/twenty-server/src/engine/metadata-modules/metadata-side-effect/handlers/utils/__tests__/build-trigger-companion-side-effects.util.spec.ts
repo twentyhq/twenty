@@ -1,3 +1,4 @@
+import { COMPANION_TRIGGER_DEFAULT_PROPERTIES } from 'src/engine/metadata-modules/flat-trigger/constants/companion-trigger-default-properties.constant';
 import { buildTriggerCompanionSideEffects } from 'src/engine/metadata-modules/metadata-side-effect/handlers/utils/build-trigger-companion-side-effects.util';
 import { type UniversalFlatTrigger } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-trigger.type';
 
@@ -21,6 +22,7 @@ const buildFlatTrigger = ({
   logicFunctionUniversalIdentifier: 'logic-function',
   agentUniversalIdentifier: null,
   workflowUniversalIdentifier: null,
+  ...COMPANION_TRIGGER_DEFAULT_PROPERTIES,
   targetSettings: null,
   createdAt,
   updatedAt: createdAt,

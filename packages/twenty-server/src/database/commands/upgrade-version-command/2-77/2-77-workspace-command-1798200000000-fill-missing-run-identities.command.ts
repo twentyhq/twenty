@@ -23,8 +23,20 @@ export class FillMissingRunIdentitiesCommand extends BackfillWorkflowRunAsComman
       return;
     }
 
+    const workflowRunTable = `"${getWorkspaceSchemaName(workspaceId)}"."workflowRun"`;
+
+    const [{ workflowRunTableExists }] = await dataSource.query(
+      `SELECT to_regclass($1) IS NOT NULL AS "workflowRunTableExists"`,
+      [workflowRunTable],
+    );
+
+    // A workspace without a schema has no runs
+    if (workflowRunTableExists !== true) {
+      return;
+    }
+
     const [, filledRunCount] = await dataSource.query(
-      `UPDATE "${getWorkspaceSchemaName(workspaceId)}"."workflowRun" AS "workflowRun"
+      `UPDATE ${workflowRunTable} AS "workflowRun"
        SET state = jsonb_set("workflowRun".state, '{identity}', jsonb_build_object(
          'authority', CASE
            WHEN "workflowRun"."createdBySource" = 'MANUAL'

@@ -360,10 +360,6 @@ export class WorkspaceMigrationBuildOrchestratorService {
         workspaceMigrationEventMetadataActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
-        ALL_METADATA_NAME.trigger,
-        workspaceMigrationTriggerActionsBuilderService,
-      ),
-      createEntityActionsBuilderTask(
         ALL_METADATA_NAME.timelineActivityType,
         workspaceMigrationTimelineActivityTypeActionsBuilderService,
       ),
@@ -382,6 +378,11 @@ export class WorkspaceMigrationBuildOrchestratorService {
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.workflowVersion,
         workspaceMigrationWorkflowVersionActionsBuilderService,
+      ),
+      // triggers validate the logic function, agent or workflow they start
+      createEntityActionsBuilderTask(
+        ALL_METADATA_NAME.trigger,
+        workspaceMigrationTriggerActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.settingsMenuItem,

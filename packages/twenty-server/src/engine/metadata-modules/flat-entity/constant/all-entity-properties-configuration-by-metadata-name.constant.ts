@@ -1838,6 +1838,21 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: 'roleUniversalIdentifier',
     },
+    scope: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    workflowId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'workflowUniversalIdentifier',
+    },
+    inboxChannelId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'inboxChannelUniversalIdentifier',
+    },
     flag: {
       toCompare: false,
       toStringify: false,
@@ -2731,9 +2746,29 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: 'workflowUniversalIdentifier',
     },
+    inboxThreadId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
     targetSettings: {
       toCompare: true,
       toStringify: true,
+      universalProperty: undefined,
+    },
+    expiresAt: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isPrivate: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    createdByUserWorkspaceId: {
+      toCompare: false,
+      toStringify: false,
       universalProperty: undefined,
     },
     createdAt: {

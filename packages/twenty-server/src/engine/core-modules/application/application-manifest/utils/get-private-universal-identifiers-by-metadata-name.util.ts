@@ -12,6 +12,7 @@ export const getPrivateUniversalIdentifiersByMetadataName = (
     view: new Set(),
     workflow: new Set(),
     agent: new Set(),
+    trigger: new Set(),
   };
 
   for (const [metadataName] of typedObjectEntries(PRIVATABLE_METADATA_NAMES)) {

@@ -24,7 +24,8 @@ export const agentTriggerPromptDetailsSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('CRON'),
-    agentId: z.string(),
+    // null when the built-in assistant answers, in a conversation that subscribed
+    agentId: z.string().nullable(),
     instructions: z.string().nullable(),
   }),
   z.object({

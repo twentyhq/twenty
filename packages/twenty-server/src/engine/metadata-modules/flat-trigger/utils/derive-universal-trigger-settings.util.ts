@@ -1,5 +1,6 @@
 import {
   type AgentTrigger,
+  type TriggerRouteSettings,
   type UniversalTriggerSettings,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
@@ -7,23 +8,28 @@ import { isDefined } from 'twenty-shared/utils';
 import { type FlatTriggerDerivationLookup } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger-derivation-lookup.type';
 import { deriveUniversalTriggerDatabaseEventSettings } from 'src/engine/metadata-modules/flat-trigger/utils/derive-universal-trigger-database-event-settings.util';
 import { validateFlatTriggerCronSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util';
+import { validateFlatTriggerRouteSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util';
 import { isTriggerDatabaseEventSettingsResolved } from 'src/engine/metadata-modules/flat-trigger/utils/is-trigger-database-event-settings-resolved.util';
 
-export type LegacyTriggerSettings = {
-  [TAgentTrigger in AgentTrigger as TAgentTrigger['type']]: Pick<
-    TAgentTrigger,
-    'type' | 'settings'
-  >;
-}[AgentTrigger['type']];
+export type LegacyTriggerSettings =
+  | {
+      [TAgentTrigger in AgentTrigger as TAgentTrigger['type']]: Pick<
+        TAgentTrigger,
+        'type' | 'settings'
+      >;
+    }[AgentTrigger['type']]
+  | { type: 'ROUTE'; settings: TriggerRouteSettings };
 
 // Undefined for a trigger that could never fire, or that the trigger entity cannot express: no row is produced for it
 export const deriveUniversalTriggerSettings = ({
   legacyTrigger,
   applicationUniversalIdentifier,
+  canListenToOtherApplications = false,
   lookup,
 }: {
   legacyTrigger: LegacyTriggerSettings;
   applicationUniversalIdentifier: string;
+  canListenToOtherApplications?: boolean;
   lookup: FlatTriggerDerivationLookup;
 }): UniversalTriggerSettings | undefined => {
   switch (legacyTrigger.type) {
@@ -51,11 +57,18 @@ export const deriveUniversalTriggerSettings = ({
         .map((maps) => maps.byUniversalIdentifier[eventUniversalIdentifier])
         .find(isDefined)?.applicationUniversalIdentifier;
 
-      // Only its own application's events reach a logic function or an agent
-      return eventApplicationUniversalIdentifier ===
-        applicationUniversalIdentifier
+      return isDefined(eventApplicationUniversalIdentifier) &&
+        (canListenToOtherApplications ||
+          eventApplicationUniversalIdentifier ===
+            applicationUniversalIdentifier)
         ? { eventUniversalIdentifier }
         : undefined;
     }
+    case 'ROUTE':
+      return validateFlatTriggerRouteSettings({
+        universalSettings: legacyTrigger.settings,
+      }).length === 0
+        ? legacyTrigger.settings
+        : undefined;
   }
 };
