@@ -300,6 +300,19 @@ describe('filterEventsMatchingDatabaseEventTrigger', () => {
     });
   });
 
+  it('should reject previous values of the fields of a relation', async () => {
+    const { events, conditionErrorMessage } =
+      await filterEventsMatchingDatabaseEventTrigger({
+        events: [buildEvent({ before: {}, after: {}, updatedFields: [] })],
+        eventName: 'opportunity.updated',
+        conditionTree: toConditionTree('previous.company.employees > 100'),
+        fields: FIELDS,
+      });
+
+    expect(events).toEqual([]);
+    expect(conditionErrorMessage).toContain('previous values only cover');
+  });
+
   it('should read the previous id of a relation from a stored tree', async () => {
     const moved = buildEvent(
       {
