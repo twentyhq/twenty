@@ -50,8 +50,10 @@ describe('useCachedMetadata', () => {
     cacheSetter = jest.fn().mockResolvedValue(undefined),
     dependencyHashGetter = jest.fn().mockResolvedValue('dependency-hash'),
     onCacheMiss = jest.fn().mockResolvedValue(undefined),
+    cacheVersion = '1.0.0',
   } = {}) =>
     useCachedMetadata({
+      cacheVersion,
       cacheGetter,
       cacheSetter,
       operationsToCache: {
@@ -173,6 +175,21 @@ describe('useCachedMetadata', () => {
 
     expect(cacheKey).toContain('dependency-hash');
     expect(cacheSetter).toHaveBeenCalledWith(cacheKey, responseBody);
+  });
+
+  it('does not share cached responses between releases', async () => {
+    const cacheGetter = jest.fn().mockResolvedValue({ data: { views: [] } });
+
+    for (const cacheVersion of ['2.76.0', '2.77.0']) {
+      await createPlugin({ cacheGetter, cacheVersion }).onRequest?.({
+        endResponse: jest.fn(),
+        serverContext: { req: createRequest() },
+      } as never);
+    }
+
+    const [[previousReleaseKey], [nextReleaseKey]] = cacheGetter.mock.calls;
+
+    expect(previousReleaseKey).not.toBe(nextReleaseKey);
   });
 
   it.each([

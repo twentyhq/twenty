@@ -37,7 +37,7 @@ export const ObjectOptionsDropdownVisibilityContent = () => {
   const { currentView } = useGetCurrentViewOnly();
   const { updateCurrentView } = useUpdateCurrentView();
   const { copyToClipboard } = useCopyToClipboard();
-  const hasViewsPermission = useHasPermissionFlag(PermissionFlagType.VIEWS);
+  const canCreateViews = useHasPermissionFlag(PermissionFlagType.VIEW_CREATE);
   const { canPersistChanges } = useCanPersistViewChanges();
 
   const selectedItemId = useAtomComponentStateValue(
@@ -88,7 +88,7 @@ export const ObjectOptionsDropdownVisibilityContent = () => {
           <SelectableListItem
             itemId={WORKSPACE_ITEM_ID}
             onEnter={() =>
-              hasViewsPermission &&
+              canCreateViews &&
               canPersistChanges &&
               handleIsPrivateChange(false)
             }
@@ -97,13 +97,13 @@ export const ObjectOptionsDropdownVisibilityContent = () => {
               content={t`Workspace views require manage views permission`}
               positionMethod="fixed"
               delay={TooltipDelay.mediumDelay}
-              disabled={!!hasViewsPermission}
+              disabled={canCreateViews}
             >
               <div id="workspace-visibility-option">
                 <ListItemButton
                   focused={selectedItemId === WORKSPACE_ITEM_ID}
                   onClick={() => handleIsPrivateChange(false)}
-                  disabled={!hasViewsPermission || !canPersistChanges}
+                  disabled={!canCreateViews || !canPersistChanges}
                   role="option"
                   aria-selected={!isPrivate}
                   selected={!isPrivate}

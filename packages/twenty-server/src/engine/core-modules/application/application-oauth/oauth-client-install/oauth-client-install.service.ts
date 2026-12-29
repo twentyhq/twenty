@@ -18,6 +18,8 @@ import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
+import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
+import { findOAuthClientLogoPath } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-oauth-client-logo-path.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -38,6 +40,7 @@ export class OAuthClientInstallService {
     @InjectWorkspaceScopedRepository(ApplicationEntity)
     private readonly applicationRepository: WorkspaceScopedRepository<ApplicationEntity>,
     private readonly applicationService: ApplicationService,
+    private readonly applicationGrantRoleService: ApplicationGrantRoleService,
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
@@ -75,17 +78,8 @@ export class OAuthClientInstallService {
   }: WorkspaceMemberIds & {
     applicationRegistration: ApplicationRegistrationEntity;
   }): Promise<ApplicationEntity | null> {
-    const existingApplication = await this.findApplication({
-      applicationRegistration,
-      workspaceId,
-    });
-
-    if (isDefined(existingApplication)) {
-      return existingApplication;
-    }
-
     if (
-      !(await this.canMemberInstall({
+      !(await this.isInstalledOrInstallableByMember({
         applicationRegistration,
         workspaceId,
         userWorkspaceId,
@@ -328,18 +322,17 @@ export class OAuthClientInstallService {
     applicationRegistration: ApplicationRegistrationEntity;
     workspaceId: string;
   }): Promise<ApplicationEntity> {
-    const application =
-      (await this.findApplication({ applicationRegistration, workspaceId })) ??
-      (await this.applicationService.create({
-        universalIdentifier: applicationRegistration.universalIdentifier,
-        name: applicationRegistration.name,
-        description: `OAuth application registered as "${applicationRegistration.name}"`,
-        version: applicationRegistration.latestAvailableVersion ?? '1.0.0',
-        sourcePath: 'oauth-install',
-        sourceType: applicationRegistration.sourceType,
-        applicationRegistrationId: applicationRegistration.id,
-        workspaceId,
-      }));
+    const application = await this.createOrUpdateApplication({
+      applicationRegistration,
+      workspaceId,
+    });
+
+    if (isOAuthOnlyApplication(application)) {
+      // Also repairs a role a previous install could not create
+      await this.applicationGrantRoleService.createOAuthClientGrantRoleIfMissing(
+        { workspaceId, applicationId: application.id },
+      );
+    }
 
     await this.installRequestRepository.delete(workspaceId, {
       applicationRegistrationId: applicationRegistration.id,
@@ -348,16 +341,69 @@ export class OAuthClientInstallService {
     return application;
   }
 
-  private findApplication({
+  private async createOrUpdateApplication({
+    applicationRegistration,
+    workspaceId,
+  }: {
+    applicationRegistration: ApplicationRegistrationEntity;
+    workspaceId: string;
+  }): Promise<ApplicationEntity> {
+    const existingApplication = await this.findApplication({
+      applicationRegistration,
+      workspaceId,
+    });
+    const logo = findOAuthClientLogoPath(applicationRegistration);
+
+    if (!isDefined(existingApplication)) {
+      return this.applicationService.create({
+        logo,
+        universalIdentifier: applicationRegistration.universalIdentifier,
+        name: applicationRegistration.name,
+        description: `OAuth application registered as "${applicationRegistration.name}"`,
+        version: applicationRegistration.latestAvailableVersion ?? '1.0.0',
+        sourcePath: 'oauth-install',
+        sourceType: applicationRegistration.sourceType,
+        applicationRegistrationId: applicationRegistration.id,
+        workspaceId,
+      });
+    }
+
+    if (
+      existingApplication.logo === logo ||
+      !isOAuthOnlyApplication(applicationRegistration) ||
+      !isOAuthOnlyApplication(existingApplication)
+    ) {
+      return existingApplication;
+    }
+
+    // A client known by a metadata document can move to other redirect hosts, which must not keep the former logo
+    return this.applicationService.update(existingApplication.id, {
+      workspaceId,
+      logo,
+    });
+  }
+
+  private async findApplication({
     applicationRegistration,
     workspaceId,
   }: {
     applicationRegistration: ApplicationRegistrationEntity;
     workspaceId: string;
   }): Promise<ApplicationEntity | null> {
-    return this.applicationRepository.findOne(workspaceId, {
-      where: { applicationRegistrationId: applicationRegistration.id },
-    });
+    // A workspace may hold an older application of the same client beside the one with its identity
+    const registrationApplications = await this.applicationRepository.find(
+      workspaceId,
+      { where: { applicationRegistrationId: applicationRegistration.id } },
+    );
+
+    return (
+      registrationApplications.find(
+        ({ universalIdentifier }) =>
+          universalIdentifier === applicationRegistration.universalIdentifier,
+      ) ??
+      registrationApplications[0] ??
+      null
+    );
   }
 
   // Inner joins drop requests of removed members and of cleaned up registrations

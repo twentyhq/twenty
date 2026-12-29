@@ -4,6 +4,7 @@ import gql from 'graphql-tag';
 import request from 'supertest';
 import { authorizeApp } from 'test/integration/graphql/suites/user-session/utils/authorize-app.util';
 import { updateWorkspace } from 'test/integration/graphql/utils/update-workspace.util';
+import { findApplicationGrantRole } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
@@ -188,6 +189,18 @@ describe('Restricting OAuth clients to the ones installed by an admin', () => {
     return count;
   };
 
+  const findInstalledClientRole = async () => {
+    const [{ id }] = await global.testDataSource.query(
+      `SELECT id FROM core.application WHERE "universalIdentifier" = $1 AND "workspaceId" = $2 AND "deletedAt" IS NULL`,
+      [client.universalIdentifier, SEED_APPLE_WORKSPACE_ID],
+    );
+
+    return findApplicationGrantRole({
+      applicationId: id,
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+    });
+  };
+
   beforeEach(async () => {
     client = await registerClient();
     await setRestricted(true);
@@ -296,6 +309,8 @@ describe('Restricting OAuth clients to the ones installed by an admin', () => {
     expect(
       (await findPendingRequests()).data.pendingOAuthClientInstallRequests,
     ).toEqual([]);
+    // Admins can limit the client before any member connects it
+    expect(await findInstalledClientRole()).toBeDefined();
     await connect(APPLE_JONY_MEMBER_ACCESS_TOKEN);
   });
 
@@ -352,7 +367,7 @@ describe('Restricting OAuth clients to the ones installed by an admin', () => {
     ).toHaveLength(MAX_PENDING_INSTALL_REQUESTS_PER_MEMBER);
   });
 
-  it('keeps the setting and the reviews to members who manage applications', async () => {
+  it('keeps the setting and the reviews to admins', async () => {
     await requestInstall();
 
     const { data } = await findPendingRequests();

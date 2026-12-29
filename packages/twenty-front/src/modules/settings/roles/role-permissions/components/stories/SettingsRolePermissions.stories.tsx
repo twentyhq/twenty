@@ -48,14 +48,12 @@ export const Default: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const settingsPages = await canvas.findByRole('link', {
-      name: /Settings pages/,
-    });
 
+    await expect(await canvas.findByText('Settings pages')).toBeVisible();
+    await expect(canvas.getByText('Actions')).toBeVisible();
     await expect(
-      within(settingsPages).getByText('All, including later ones'),
+      canvas.getAllByText('All, including later ones')[0],
     ).toBeVisible();
-    await expect(canvas.getByRole('link', { name: /Actions/ })).toBeVisible();
     await expect(
       canvas.getByRole('switch', { name: 'All apps' }),
     ).toBeChecked();

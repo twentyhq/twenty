@@ -92,18 +92,17 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     },
   ) => Promise<void>;
 
-  isListeningToAppEventEmitter: (args: {
-    trigger: DispatchableAppEventTrigger<TTarget>;
-    emittingApplicationId: string;
-    connectedAccountId: string | undefined;
-  }) => boolean;
+  canListenToOtherApplications: boolean;
 
-  // Throws when the occurrence is refused, so the emitter can report it
-  enqueueAppEventRuns: (args: {
-    workspaceId: string;
-    emittingApplicationId: string;
-    eventUniversalIdentifier: string;
-    occurrence: EventOccurrence;
-    triggers: TriggerWithApplication<DispatchableAppEventTrigger<TTarget>>[];
-  }) => Promise<void>;
+  // Names the run of an occurrence, so a retried emission starts it once
+  getAppEventRunKey: (trigger: DispatchableAppEventTrigger<TTarget>) => string;
+
+  // False when skipped, for a retry to try again. Throws when refused, so the emitter can report it
+  enqueueAppEventRun: (
+    args: TriggerWithApplication<DispatchableAppEventTrigger<TTarget>> & {
+      workspaceId: string;
+      occurrence: EventOccurrence;
+      runId: string;
+    },
+  ) => Promise<boolean>;
 };

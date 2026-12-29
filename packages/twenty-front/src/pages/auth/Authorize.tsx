@@ -4,6 +4,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Key } from 'ts-key-enum';
+import { getKnownOAuthClientLogoUrl } from 'twenty-shared/application';
 import { AppPath } from 'twenty-shared/types';
 
 import { AppConnectionHeader } from '@/applications/components/AppConnectionHeader';
@@ -11,7 +12,6 @@ import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActio
 import { AuthorizeClientIdentityNotice } from '@/applications/components/AuthorizeClientIdentityNotice';
 import { AuthorizeInstallRequest } from '@/applications/components/AuthorizeInstallRequest';
 import { OAUTH_SCOPE_LABELS } from '@/applications/constants/OAuthScopeLabels';
-import { getKnownOAuthClientLogoUrl } from '@/applications/utils/getKnownOAuthClientLogoUrl';
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useRedirect } from '@/domain-manager/hooks/useRedirect';
@@ -336,7 +336,7 @@ export const Authorize = () => {
   const requestedScopes: string[] = applicationRegistration.oAuthScopes ?? [];
   const redirectHost = getUrlSafely(redirectUrl)?.host;
   const appLogoUrl =
-    applicationRegistration.logoUrl ?? getKnownOAuthClientLogoUrl(redirectHost);
+    applicationRegistration.logoUrl ?? getKnownOAuthClientLogoUrl(redirectUrl);
   const workspaceName = currentWorkspace?.displayName;
 
   return (

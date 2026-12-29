@@ -98,30 +98,68 @@ const emptyFlatRoleTargetMaps = {
   byUniversalIdentifier: {},
 } as MetadataUniversalFlatEntityMaps<'roleTarget'>;
 
-const validate = (targetApplicationUniversalIdentifier: string) =>
+const validate = ({
+  targetApplicationUniversalIdentifier,
+  isSystemBuild = true,
+}: {
+  targetApplicationUniversalIdentifier: string;
+  isSystemBuild?: boolean;
+}) =>
   validateFlatRoleTargetApplicationTarget({
     flatRole: grantFlatRole,
     flatRoleTarget: buildApplicationFlatRoleTarget(
       targetApplicationUniversalIdentifier,
     ),
     flatRoleTargetMaps: emptyFlatRoleTargetMaps,
-    buildOptions,
+    buildOptions: { ...buildOptions, isSystemBuild },
   });
 
 describe('validateFlatRoleTargetApplicationTarget', () => {
   it('should accept an installed application', () => {
-    expect(validate(installedApplication.universalIdentifier)).toEqual([]);
+    expect(
+      validate({
+        targetApplicationUniversalIdentifier:
+          installedApplication.universalIdentifier,
+      }),
+    ).toEqual([]);
   });
 
   it('should accept the twenty standard application', () => {
-    expect(validate(twentyStandardApplication.universalIdentifier)).toEqual([]);
+    expect(
+      validate({
+        targetApplicationUniversalIdentifier:
+          twentyStandardApplication.universalIdentifier,
+      }),
+    ).toEqual([]);
   });
 
-  it.each([
-    ['the workspace custom application', workspaceCustomApplication],
-    ['an OAuth-only application', oauthOnlyApplication],
-  ])('should reject %s', (_, flatApplication) => {
-    expect(validate(flatApplication.universalIdentifier)).toEqual([
+  it('should accept an OAuth-only application only from the system', () => {
+    expect(
+      validate({
+        targetApplicationUniversalIdentifier:
+          oauthOnlyApplication.universalIdentifier,
+      }),
+    ).toEqual([]);
+    expect(
+      validate({
+        targetApplicationUniversalIdentifier:
+          oauthOnlyApplication.universalIdentifier,
+        isSystemBuild: false,
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: RoleTargetExceptionCode.ROLE_CANNOT_BE_ASSIGNED_TO_ENTITY,
+      }),
+    ]);
+  });
+
+  it('should reject the workspace custom application', () => {
+    expect(
+      validate({
+        targetApplicationUniversalIdentifier:
+          workspaceCustomApplication.universalIdentifier,
+      }),
+    ).toEqual([
       expect.objectContaining({
         code: RoleTargetExceptionCode.ROLE_CANNOT_BE_ASSIGNED_TO_ENTITY,
       }),

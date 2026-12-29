@@ -23,6 +23,8 @@ type ConversationTriggerTargetServiceContract =
 export class ConversationTriggerTargetService implements ConversationTriggerTargetServiceContract {
   readonly type = 'CONVERSATION';
 
+  readonly canListenToOtherApplications = true;
+
   constructor(
     @InjectMessageQueue(MessageQueue.aiQueue)
     private readonly messageQueueService: MessageQueueService,
@@ -148,11 +150,21 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
       }
     };
 
-  isListeningToAppEventEmitter: ConversationTriggerTargetServiceContract['isListeningToAppEventEmitter'] =
-    () => false;
+  getAppEventRunKey: ConversationTriggerTargetServiceContract['getAppEventRunKey'] =
+    ({ universalIdentifier }) => universalIdentifier;
 
-  enqueueAppEventRuns: ConversationTriggerTargetServiceContract['enqueueAppEventRuns'] =
-    async () => {};
+  enqueueAppEventRun: ConversationTriggerTargetServiceContract['enqueueAppEventRun'] =
+    async ({ workspaceId, trigger, occurrence }) => {
+      await this.enqueueRun({
+        workspaceId,
+        triggerUniversalIdentifier: trigger.universalIdentifier,
+        occurredAt: occurrence.occurredAt,
+        occurrenceId: occurrence.id,
+        appEventOccurrence: occurrence,
+      });
+
+      return true;
+    };
 
   private async enqueueRun(data: RunConversationTriggerJobData): Promise<void> {
     await this.messageQueueService.add<RunConversationTriggerJobData>(

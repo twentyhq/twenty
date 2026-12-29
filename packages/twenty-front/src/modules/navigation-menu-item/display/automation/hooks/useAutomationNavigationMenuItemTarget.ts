@@ -1,7 +1,7 @@
 import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { PermissionFlagType } from 'twenty-shared/constants';
+
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -10,6 +10,7 @@ import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFla
 import { GetCoreWorkflowDocument } from '~/generated/graphql';
 import {
   FindOneAgentDocument,
+  PermissionFlagType,
   type NavigationMenuItem,
 } from '~/generated-metadata/graphql';
 
@@ -19,9 +20,9 @@ export const useAutomationNavigationMenuItemTarget = (
   const { t } = useLingui();
   const apolloCoreClient = useApolloCoreClient();
   const hasWorkflowsPermission = useHasPermissionFlag(
-    PermissionFlagType.WORKFLOWS,
+    PermissionFlagType.WORKFLOW_READ,
   );
-  const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
+  const canReadAgents = useHasPermissionFlag(PermissionFlagType.AGENT_READ);
 
   const workflowId =
     item.type === NavigationMenuItemType.WORKFLOW ? item.workflowId : null;
@@ -35,7 +36,7 @@ export const useAutomationNavigationMenuItemTarget = (
   });
   const agentQuery = useQuery(FindOneAgentDocument, {
     variables: { id: agentId ?? '' },
-    skip: !isDefined(agentId) || !hasAiPermission,
+    skip: !isDefined(agentId) || !canReadAgents,
   });
 
   const workflow = workflowQuery.data?.coreWorkflow;
@@ -52,7 +53,7 @@ export const useAutomationNavigationMenuItemTarget = (
 
     if (item.type === NavigationMenuItemType.AGENT) {
       return (
-        !hasAiPermission ||
+        !canReadAgents ||
         isDefined(agentQuery.error) ||
         (!agentQuery.loading && !isDefined(agent))
       );

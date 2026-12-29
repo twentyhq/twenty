@@ -10,6 +10,7 @@ import {
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
+import { FULL_ACCESS_ROLE_PERMISSION_GRANTS } from 'src/engine/core-modules/application/application-grant-role/constants/full-access-role-permission-grants.constant';
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
 import { buildApplicationGrantRoleFromToFlatEntityMaps } from 'src/engine/core-modules/application/application-grant-role/utils/build-application-grant-role-from-to-flat-entity-maps.util';
 import { type ApplicationGrantRole } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role.type';
@@ -28,6 +29,7 @@ import {
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { APPLICATION_LIFECYCLE_LOCK_OPTIONS } from 'src/engine/core-modules/application/application-install/constants/application-lifecycle-lock-options.constant';
 import { buildApplicationLifecycleLockKey } from 'src/engine/core-modules/application/application-install/utils/build-application-lifecycle-lock-key.util';
+import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -77,6 +79,11 @@ export class ApplicationGrantRoleService {
       requestedFlatRole,
       grantFlatRole,
     } = grantRole;
+
+    // The role of an OAuth client belongs to the admins: what the client requests limits it on top, at runtime
+    if (isOAuthOnlyApplication(flatApplication)) {
+      return { hasPendingPermissions: false };
+    }
 
     if (!isDefined(requestedFlatRole)) {
       this.logger.log(
@@ -141,6 +148,55 @@ export class ApplicationGrantRoleService {
       hasPendingPermissions:
         isApprovalRequired && isDefined(pendingPermissions),
     };
+  }
+
+  // An OAuth client starts with full access, still bounded by the role of whichever member uses it
+  async createOAuthClientGrantRoleIfMissing({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<void> {
+    const grantRole = await this.findGrantRole({ workspaceId, applicationId });
+
+    if (!isDefined(grantRole) || isDefined(grantRole.grantFlatRole)) {
+      return;
+    }
+
+    await this.cacheLockService.withLock(
+      () =>
+        this.createOAuthClientGrantRoleIfMissingInner({
+          workspaceId,
+          applicationId,
+        }),
+      buildApplicationLifecycleLockKey({
+        workspaceId,
+        universalIdentifier: grantRole.flatApplication.universalIdentifier,
+      }),
+      APPLICATION_LIFECYCLE_LOCK_OPTIONS,
+    );
+  }
+
+  private async createOAuthClientGrantRoleIfMissingInner({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<void> {
+    const grantRole = await this.findGrantRole({ workspaceId, applicationId });
+
+    if (!isDefined(grantRole) || isDefined(grantRole.grantFlatRole)) {
+      return;
+    }
+
+    await this.writeGrantRole({
+      workspaceId,
+      grantRole,
+      requestedFlatRole: undefined,
+      grantPermissions: FULL_ACCESS_ROLE_PERMISSION_GRANTS,
+    });
   }
 
   async approvePendingPermissions({
@@ -366,7 +422,7 @@ export class ApplicationGrantRoleService {
   }: {
     workspaceId: string;
     grantRole: ApplicationGrantRole;
-    requestedFlatRole: FlatRole;
+    requestedFlatRole: FlatRole | undefined;
     grantPermissions: RolePermissionGrants;
   }): Promise<void> {
     const {

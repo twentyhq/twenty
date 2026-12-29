@@ -11,6 +11,9 @@ import { In, Repository } from 'typeorm';
 
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
+import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
@@ -22,6 +25,7 @@ import { DISPATCH_WORKSPACE_CRON_TRIGGERS_JOB_NAME } from 'src/engine/core-modul
 import { type DispatchWorkspaceCronTriggersJobData } from 'src/engine/core-modules/trigger/types/dispatch-workspace-cron-triggers-job-data.type';
 import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
 import {
+  type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
   type DispatchableDatabaseEventTrigger,
   type DispatchableTrigger,
@@ -39,10 +43,16 @@ import {
 import { computeCronTriggerSpreadOffsetMs } from 'src/engine/core-modules/trigger/utils/compute-cron-trigger-spread-offset-ms.util';
 import { isDispatchableTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-dispatchable-trigger-listening-to-record-event.util';
 import { isLegacyDatabaseEventTriggerSettings } from 'src/engine/core-modules/trigger/utils/is-legacy-database-event-trigger-settings.util';
+import { isTriggerListeningToAppEventOccurrence } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-app-event-occurrence.util';
+import { matchAppEventOccurrenceCondition } from 'src/engine/core-modules/trigger/utils/match-app-event-occurrence-condition.util';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-target.service';
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
+import { type OccurrenceConnectedAccount } from 'src/engine/core-modules/trigger/types/occurrence-connected-account.type';
+import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
+import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -66,9 +76,12 @@ export class TriggerDispatchWorkspaceService {
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     @InjectMessageQueue(MessageQueue.triggerQueue)
     private readonly triggerQueueService: MessageQueueService,
+    @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
+    private readonly cacheStorage: CacheStorageService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
     private readonly recordEventPermissionsReadService: RecordEventPermissionsReadService,
+    private readonly applicationAccessService: ApplicationAccessService,
     private readonly databaseEventTriggerConditionService: DatabaseEventTriggerConditionService,
     private readonly cronTriggerDeduplicationService: CronTriggerDeduplicationService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
@@ -132,13 +145,13 @@ export class TriggerDispatchWorkspaceService {
     emittingApplicationId,
     eventUniversalIdentifier,
     occurrence,
-    connectedAccountId,
+    connectedAccount,
   }: {
     workspaceId: string;
     emittingApplicationId: string;
     eventUniversalIdentifier: string;
     occurrence: EventOccurrence;
-    connectedAccountId?: string;
+    connectedAccount?: OccurrenceConnectedAccount;
   }): Promise<void> {
     await this.runForEachTargetService({
       workspaceId,
@@ -146,14 +159,20 @@ export class TriggerDispatchWorkspaceService {
         const listeningTriggers = triggers.flatMap(
           ({ trigger, application }) =>
             trigger.type === 'APP_EVENT' &&
-            trigger.settings.eventUniversalIdentifier ===
-              eventUniversalIdentifier &&
-            // TODO(@FelixMalfait): evaluate conditions on occurrences; until then a trigger that has one matches nothing
-            !isDefined(trigger.settings.conditionTree) &&
-            targetService.isListeningToAppEventEmitter({
+            isTriggerListeningToAppEventOccurrence({
               trigger,
-              emittingApplicationId,
-              connectedAccountId,
+              occurrence: {
+                eventUniversalIdentifier,
+                emittingApplicationId,
+                connectedAccountId: connectedAccount?.id,
+              },
+              canListenToOtherApplications:
+                targetService.canListenToOtherApplications,
+            }) &&
+            this.isAppEventOccurrenceMatchingCondition({
+              trigger,
+              occurrence,
+              workspaceId,
             }) &&
             this.isPayloadMatchingFilter({
               trigger,
@@ -165,17 +184,35 @@ export class TriggerDispatchWorkspaceService {
               : [],
         );
 
-        if (listeningTriggers.length === 0) {
-          return;
-        }
+        for (const { trigger, application } of listeningTriggers) {
+          const member = targetService.getActingMember?.(trigger.target);
 
-        await targetService.enqueueAppEventRuns({
-          workspaceId,
-          emittingApplicationId,
-          eventUniversalIdentifier,
-          occurrence,
-          triggers: listeningTriggers,
-        });
+          if (
+            isDefined(member) &&
+            !(await this.canMemberFollowAppEventOccurrence({
+              member: { ...member, workspaceId },
+              emittingApplicationId,
+              connectedAccount,
+            }))
+          ) {
+            continue;
+          }
+
+          const runId = `appEvent.${occurrence.id}.${targetService.getAppEventRunKey(trigger)}`;
+
+          await runOncePerAppEventOccurrence({
+            cacheStorage: this.cacheStorage,
+            claimKey: `app-event-run:${workspaceId}:${targetService.type}:${eventUniversalIdentifier}:${runId}`,
+            enqueueRun: () =>
+              targetService.enqueueAppEventRun({
+                workspaceId,
+                trigger,
+                application,
+                occurrence,
+                runId,
+              }),
+          });
+        }
       },
     });
   }
@@ -461,6 +498,39 @@ export class TriggerDispatchWorkspaceService {
   }
 
   // Null once the member lost access
+  private async canMemberFollowAppEventOccurrence({
+    member,
+    emittingApplicationId,
+    connectedAccount,
+  }: {
+    member: TriggerActingMember & { workspaceId: string };
+    emittingApplicationId: string;
+    connectedAccount: OccurrenceConnectedAccount | undefined;
+  }): Promise<boolean> {
+    if (
+      isDefined(connectedAccount) &&
+      (isDefined(connectedAccount.archivedAt) ||
+        !isConnectedAccountUsableByCaller({
+          connectedAccount,
+          userWorkspaceId: member.userWorkspaceId,
+        }))
+    ) {
+      return false;
+    }
+
+    const authContext = await this.findMemberAuthContext(member);
+
+    return (
+      isDefined(authContext) &&
+      (await this.applicationAccessService.isReachable({
+        authContext,
+        callingApplication: authContext.application,
+        operation: 'read',
+        applicationId: emittingApplicationId,
+      }))
+    );
+  }
+
   private async findMemberAuthContext(
     member: TriggerActingMember & { workspaceId: string },
   ): Promise<UserWorkspaceAuthContext | null> {
@@ -502,6 +572,7 @@ export class TriggerDispatchWorkspaceService {
     });
   }
 
+  // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Only a workflow trigger read from its legacy store has a step filter
   private isPayloadMatchingFilter({
     trigger,
     filter,
@@ -524,6 +595,33 @@ export class TriggerDispatchWorkspaceService {
 
       return false;
     }
+  }
+
+  private isAppEventOccurrenceMatchingCondition({
+    trigger,
+    occurrence,
+    workspaceId,
+  }: {
+    trigger: Pick<
+      DispatchableAppEventTrigger,
+      'settings' | 'universalIdentifier'
+    >;
+    occurrence: EventOccurrence;
+    workspaceId: string;
+  }): boolean {
+    const { isMatching, conditionErrorMessage } =
+      matchAppEventOccurrenceCondition({
+        conditionTree: trigger.settings.conditionTree,
+        occurrence,
+      });
+
+    if (isDefined(conditionErrorMessage)) {
+      this.logger.warn(
+        `Condition of trigger ${trigger.universalIdentifier} in workspace ${workspaceId} failed to evaluate: ${conditionErrorMessage}`,
+      );
+    }
+
+    return isMatching;
   }
 
   // A target that fails must not keep the others from dispatching, so the first failure is thrown last

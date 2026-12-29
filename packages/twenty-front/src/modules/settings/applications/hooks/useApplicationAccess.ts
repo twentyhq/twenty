@@ -1,19 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useCanEditApplicationGrants } from '@/settings/applications/hooks/useCanEditApplicationGrants';
 import { useSettingsPersistedRoleManifest } from '@/settings/roles/hooks/useSettingsPersistedRoleManifest';
 import { getRoleWithRequiredCreateAccess } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithRequiredCreateAccess';
 import { useSettingsRoleDraft } from '@/settings/roles/role/hooks/useSettingsRoleDraft';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import {
-  ApplicationRegistrationSourceType,
-  PermissionFlagType,
-} from '~/generated-metadata/graphql';
+import { ApplicationRegistrationSourceType } from '~/generated-metadata/graphql';
 
 export const useApplicationAccess = ({
   grantRoleId,
@@ -27,13 +22,7 @@ export const useApplicationAccess = ({
   const { t } = useLingui();
   const { enqueueToast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
-  const canManageApplications = useHasPermissionFlag(
-    PermissionFlagType.APPLICATIONS,
-  );
-  const canManageRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
-  const isApplicationGrantEditEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED,
-  );
+  const canEditApplicationGrants = useCanEditApplicationGrants();
 
   const requestedRoleManifest = useSettingsPersistedRoleManifest(
     requestedRoleId ?? '',
@@ -53,11 +42,9 @@ export const useApplicationAccess = ({
 
   // LOCAL apps' grant mirrors their request on every sync, so there is nothing to extend
   const hasAccessTab =
-    isApplicationGrantEditEnabled &&
+    canEditApplicationGrants &&
     isDefined(grantRoleId) &&
-    sourceType !== ApplicationRegistrationSourceType.LOCAL &&
-    canManageApplications &&
-    canManageRoles;
+    sourceType !== ApplicationRegistrationSourceType.LOCAL;
 
   // The draft is only seeded from the saved grant once the tab is open
   const isDirty =

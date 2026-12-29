@@ -8,8 +8,10 @@ import {
 } from '@/application/roleAccessType';
 import { type TwentyPermissionFlag } from '@/application/twentyPermissionFlagType';
 import { getGrantingPermissionFlagType } from '@/application/utils/getGrantingPermissionFlagType';
-import { SystemPermissionFlag } from '@/constants/SystemPermissionFlag';
 import { TOOL_PERMISSION_FLAGS } from '@/constants/ToolPermissionFlags';
+import { TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER } from '@/constants/TwentyPermissionFlagByUniversalIdentifier';
+import { TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from '@/constants/TwentyPermissionFlagUniversalIdentifier';
+import { isDefined } from '@/utils/validation/isDefined';
 
 // Everyone reaches Twenty's application, whose flags follow the role-wide
 // switches; every other application, the workspace's own included, follows
@@ -59,41 +61,6 @@ export const isApplicationAuthorizedByRoleAccess = ({
   resolveApplicationAccess({ roleAccess, applicationUniversalIdentifier })
     .canAccessApplication;
 
-export const isPermissionFlagGrantedByRoleAccess = ({
-  roleAccess,
-  permissionFlag,
-}: {
-  roleAccess: RoleAccess;
-  permissionFlag: PermissionFlagReference;
-}): boolean => {
-  if (
-    roleAccess.permissionFlagUniversalIdentifiers.includes(
-      permissionFlag.universalIdentifier,
-    )
-  ) {
-    return true;
-  }
-
-  if (
-    permissionFlag.applicationUniversalIdentifier ===
-    TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
-  ) {
-    return isGrantedByRoleWideSwitch({
-      roleAccess,
-      permissionType: permissionFlag.permissionType,
-    });
-  }
-
-  const { canAccessApplication, canAccessAllPermissionFlags } =
-    resolveApplicationAccess({
-      roleAccess,
-      applicationUniversalIdentifier:
-        permissionFlag.applicationUniversalIdentifier,
-    });
-
-  return canAccessApplication && canAccessAllPermissionFlags;
-};
-
 export const isTwentyPermissionFlagGrantedByRoleAccess = ({
   roleAccess,
   permissionFlag,
@@ -104,8 +71,10 @@ export const isTwentyPermissionFlagGrantedByRoleAccess = ({
   const permissionFlagType = getGrantingPermissionFlagType(permissionFlag);
 
   return (
-    roleAccess.permissionFlagUniversalIdentifiers.includes(
-      SystemPermissionFlag[permissionFlagType],
+    [permissionFlag, permissionFlagType].some((grantingPermissionFlag) =>
+      roleAccess.permissionFlagUniversalIdentifiers.includes(
+        TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[grantingPermissionFlag],
+      ),
     ) ||
     isGrantedByRoleWideSwitch({
       roleAccess,
@@ -113,5 +82,39 @@ export const isTwentyPermissionFlagGrantedByRoleAccess = ({
         ? 'tool'
         : 'settings',
     })
+  );
+};
+
+export const isPermissionFlagGrantedByRoleAccess = ({
+  roleAccess,
+  permissionFlag,
+}: {
+  roleAccess: RoleAccess;
+  permissionFlag: PermissionFlagReference;
+}): boolean => {
+  const twentyPermissionFlag =
+    TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER.get(
+      permissionFlag.universalIdentifier,
+    );
+
+  if (isDefined(twentyPermissionFlag)) {
+    return isTwentyPermissionFlagGrantedByRoleAccess({
+      roleAccess,
+      permissionFlag: twentyPermissionFlag,
+    });
+  }
+
+  const { canAccessApplication, canAccessAllPermissionFlags } =
+    resolveApplicationAccess({
+      roleAccess,
+      applicationUniversalIdentifier:
+        permissionFlag.applicationUniversalIdentifier,
+    });
+
+  return (
+    roleAccess.permissionFlagUniversalIdentifiers.includes(
+      permissionFlag.universalIdentifier,
+    ) ||
+    (canAccessApplication && canAccessAllPermissionFlags)
   );
 };

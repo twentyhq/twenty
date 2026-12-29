@@ -41,6 +41,7 @@ type ViewPickerOptionDropdownProps = {
   isCurrentView: boolean;
 };
 
+import { useCanDeleteView } from '@/views/hooks/useCanDeleteView';
 export const ViewPickerOptionDropdown = ({
   isIndexView,
   isLastView,
@@ -57,7 +58,8 @@ export const ViewPickerOptionDropdown = ({
   const setViewPickerReferenceViewId = useSetAtomComponentState(
     viewPickerReferenceViewIdComponentState,
   );
-  const hasViewsPermission = useHasPermissionFlag(PermissionFlagType.VIEWS);
+  const canUpdateViews = useHasPermissionFlag(PermissionFlagType.VIEW_UPDATE);
+  const canDeleteView = useCanDeleteView(view);
 
   const { createManyNavigationMenuItems } = useCreateManyNavigationMenuItems();
   const { navigationMenuItems, currentUserWorkspaceId } =
@@ -65,8 +67,8 @@ export const ViewPickerOptionDropdown = ({
 
   const { deleteManyNavigationMenuItems } = useDeleteManyNavigationMenuItems();
 
-  // Users without VIEWS permission can only edit unlisted views (which are always their own, filtered by backend)
-  const canEditView = hasViewsPermission || view.isPrivate;
+  // Unlisted views are always the member's own, filtered by the server
+  const canEditView = canUpdateViews || view.isPrivate;
 
   const currentNavigationMenuItem = navigationMenuItems.find(
     (item) =>
@@ -132,21 +134,19 @@ export const ViewPickerOptionDropdown = ({
               {isFavorite ? t`Remove Favorite` : t`Add to Favorite`}
             </Dropdown.ActionItem>
             {!isIndexView && canEditView && (
-              <>
-                <Dropdown.ActionItem
-                  startIcon={<IconPencil />}
-                  onClick={(event) => {
-                    onEdit(event, view.id);
-                  }}
-                >{t`Edit`}</Dropdown.ActionItem>
-                {!isLastView && (
-                  <Dropdown.ActionItem
-                    startIcon={<IconTrash />}
-                    onClick={handleDelete}
-                    color="danger"
-                  >{t`Delete`}</Dropdown.ActionItem>
-                )}
-              </>
+              <Dropdown.ActionItem
+                startIcon={<IconPencil />}
+                onClick={(event) => {
+                  onEdit(event, view.id);
+                }}
+              >{t`Edit`}</Dropdown.ActionItem>
+            )}
+            {!isIndexView && !isLastView && canDeleteView && (
+              <Dropdown.ActionItem
+                startIcon={<IconTrash />}
+                onClick={handleDelete}
+                color="danger"
+              >{t`Delete`}</Dropdown.ActionItem>
             )}
           </Dropdown.Section>
         }

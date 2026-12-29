@@ -25,7 +25,9 @@ export const SettingsSecurityApplicationInstallPolicy = ({
   const [currentWorkspace, setCurrentWorkspace] = useAtomState(
     currentWorkspaceState,
   );
-  const [updateWorkspace] = useMutation(UpdateWorkspaceDocument);
+  const [updateWorkspace, { loading: isSaving }] = useMutation(
+    UpdateWorkspaceDocument,
+  );
 
   const isRestricted = currentWorkspace?.isOAuthClientInstallRestricted;
 
@@ -66,6 +68,7 @@ export const SettingsSecurityApplicationInstallPolicy = ({
           dropdownWidth={INSTALL_POLICY_SELECT_WIDTH}
           value={isRestricted}
           onChange={handleChange}
+          disabled={isSaving}
           options={[
             { value: false, label: t`Any app` },
             { value: true, label: t`Only apps installed by an admin` },

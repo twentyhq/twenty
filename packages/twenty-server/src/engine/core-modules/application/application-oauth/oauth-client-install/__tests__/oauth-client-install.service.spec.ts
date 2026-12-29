@@ -1,4 +1,5 @@
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
+import { type ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
 import { type OAuthClientInstallRequestEntity } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install-request.entity';
 import { OAuthClientInstallService } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service';
 import { type OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
@@ -34,9 +35,10 @@ const canConnect = ({
   new OAuthClientInstallService(
     {} as WorkspaceScopedRepository<OAuthClientInstallRequestEntity>,
     {
-      findOne: async () => (isInstalled ? { id: 'application' } : null),
+      find: async () => (isInstalled ? [{ id: 'application' }] : []),
     } as unknown as WorkspaceScopedRepository<ApplicationEntity>,
     {} as ApplicationService,
+    {} as ApplicationGrantRoleService,
     {} as OAuthClientRegistrationResolverService,
     {
       userWorkspaceHasPermissionFlag: async () => canManageApplications,

@@ -1557,6 +1557,8 @@ type ChatConfiguration {
 }
 
 type ChatFollowUp {
+  appEventApplicationName: String
+  appEventLabel: String
   cronPattern: String
   expiresAt: DateTime
   id: UUID!
@@ -2766,7 +2768,6 @@ type FeatureFlag {
 }
 
 enum FeatureFlagKey {
-  IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
   IS_ALL_VIEWS_ENABLED
@@ -3909,6 +3910,9 @@ type Mutation {
   approveApplicationPendingPermissions(applicationId: UUID!, applicationVersion: String!): Application!
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
   assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
+
+  """Assigns up to 200 threads and returns the number skipped."""
+  assignAgentChatThreads(assigneeWorkspaceMemberId: UUID, threadIds: [UUID!]!): Int!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
   assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!): Boolean!
   attachRecordToInboxThread(input: InboxThreadRecordInput!): Boolean!
@@ -4698,6 +4702,12 @@ type PermissionFlag {
 }
 
 enum PermissionFlagType {
+  AGENT_CREATE
+  AGENT_CREATE_PRIVATE
+  AGENT_DELETE
+  AGENT_READ
+  AGENT_RUN
+  AGENT_UPDATE
   AI
   AI_SETTINGS
   API_KEYS_AND_WEBHOOKS
@@ -4713,6 +4723,11 @@ enum PermissionFlagType {
   IMPERSONATE
   IMPORT_CSV
   LAYOUTS
+  LOGIC_FUNCTION_CREATE
+  LOGIC_FUNCTION_DELETE
+  LOGIC_FUNCTION_READ
+  LOGIC_FUNCTION_RUN
+  LOGIC_FUNCTION_UPDATE
   MARKETPLACE_APPS
   PROFILE_INFORMATION
   READ_PRIVATE_CHANNELS
@@ -4722,7 +4737,16 @@ enum PermissionFlagType {
   SSO_BYPASS
   UPLOAD_FILE
   VIEWS
+  VIEW_CREATE
+  VIEW_DELETE
+  VIEW_UPDATE
   WORKFLOWS
+  WORKFLOW_CREATE
+  WORKFLOW_CREATE_PRIVATE
+  WORKFLOW_DELETE
+  WORKFLOW_READ
+  WORKFLOW_RUN
+  WORKFLOW_UPDATE
   WORKSPACE
   WORKSPACE_MEMBERS
 }
