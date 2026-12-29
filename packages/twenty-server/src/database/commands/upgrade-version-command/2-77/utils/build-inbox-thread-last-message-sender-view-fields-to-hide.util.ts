@@ -6,13 +6,18 @@ const LAST_MESSAGE_SENDER_FIELD_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.inboxThread.fields.lastMessageSenderWorkspaceMemberId
     .universalIdentifier;
 
-export const buildInboxThreadLastMessageSenderViewFieldsToHide = ({
+export const buildInboxThreadLastMessageSenderViewFieldsToHide = <
+  TFlatViewField extends Pick<
+    FlatViewField,
+    'fieldMetadataUniversalIdentifier' | 'isVisible' | 'updatedAt'
+  >,
+>({
   flatViewFields,
   now,
 }: {
-  flatViewFields: FlatViewField[];
+  flatViewFields: TFlatViewField[];
   now: string;
-}): FlatViewField[] =>
+}): TFlatViewField[] =>
   flatViewFields
     .filter(
       (flatViewField) =>
