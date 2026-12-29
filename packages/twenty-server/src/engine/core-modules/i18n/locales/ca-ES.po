@@ -922,9 +922,9 @@ msgstr "Un activador que publica en una conversa no es pot executar més d'una v
 msgid "A trigger that posts into a conversation is invalid"
 msgstr "Un activador que publica en una conversa no és vàlid"
 
-#. js-lingui-id: mZWuDn
+#. js-lingui-id: k9aB8X
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
 msgstr ""
 
 #. js-lingui-id: 7WUH/d
@@ -933,9 +933,9 @@ msgstr ""
 msgid "A trigger that posts into a conversation must be private to a member"
 msgstr "Un activador que publica en una conversa ha de ser privat per a un membre"
 
-#. js-lingui-id: MgewHL
+#. js-lingui-id: 2zFDXk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must follow a schedule or record changes"
+msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
 msgstr ""
 
 #. js-lingui-id: eNb5gh
