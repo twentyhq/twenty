@@ -10,16 +10,15 @@ import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
-import { base64UrlEncode, isDefined } from 'twenty-shared/utils';
+import { base64UrlEncode } from 'twenty-shared/utils';
 
 import { type UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
 const REDIRECT_URI = 'https://example.com/callback';
 const ALL_SCOPES = 'api profile';
-const PROFILE_QUERY =
-  'query Me { currentUser { id firstName lastName email locale __typename } }';
 
 const baseUrl = `http://localhost:${APP_PORT}`;
 
@@ -35,7 +34,6 @@ const get = (path: string) => (accessToken: string) =>
 type SurfaceTestContext = {
   send: (accessToken: string) => request.Test;
   acceptedStatus: number;
-  isAcceptedWithErrors?: boolean;
   resourceMetadataPath?: string;
 };
 
@@ -51,14 +49,6 @@ const SURFACES: EachTestingContext<SurfaceTestContext>[] = [
     },
   },
   {
-    title: 'core GraphQL, where a custom object can be named currentUser',
-    context: {
-      send: postGraphql('/graphql', '{ currentUser { id } }'),
-      acceptedStatus: 200,
-      isAcceptedWithErrors: true,
-    },
-  },
-  {
     title: 'metadata GraphQL',
     context: {
       send: postGraphql('/metadata', '{ currentWorkspace { id } }'),
@@ -66,24 +56,9 @@ const SURFACES: EachTestingContext<SurfaceTestContext>[] = [
     },
   },
   {
-    title: 'workspace data reached through the current user',
+    title: 'the current user of metadata GraphQL',
     context: {
-      send: postGraphql(
-        '/metadata',
-        '{ currentUser { id workspaceMembers { id } } }',
-      ),
-      acceptedStatus: 200,
-    },
-  },
-  {
-    title: 'a metadata query sent in the URL behind a profile query body',
-    context: {
-      send: (accessToken) =>
-        request(baseUrl)
-          .get('/metadata')
-          .query({ query: '{ currentWorkspace { id } }' })
-          .set('Authorization', `Bearer ${accessToken}`)
-          .send({ query: PROFILE_QUERY }),
+      send: postGraphql('/metadata', '{ currentUser { id } }'),
       acceptedStatus: 200,
     },
   },
@@ -264,25 +239,31 @@ describe('OAuth scope enforcement', () => {
 
     it.each(eachTestingContextFilter(SURFACES))(
       'accepts the api scope on $title',
-      async ({ context: { send, acceptedStatus, isAcceptedWithErrors } }) => {
+      async ({ context: { send, acceptedStatus } }) => {
         const response = await send(apiAccessToken);
 
         expect(response.status).toBe(acceptedStatus);
-        expect(isDefined(response.body.errors)).toBe(
-          isAcceptedWithErrors === true,
-        );
+        expect(response.body.errors).toBeUndefined();
         expect(response.headers['www-authenticate']).toBeUndefined();
       },
     );
 
-    it('lets the profile scope read who the member is', async () => {
-      const { status, body } = await postGraphql(
-        '/metadata',
-        PROFILE_QUERY,
-      )(profileAccessToken);
+    it.each([
+      ['profile', () => profileAccessToken],
+      ['api', () => apiAccessToken],
+    ])('lets the %s scope read who the member is', async (_, getToken) => {
+      const { status, body, headers } =
+        await get('/oauth/userinfo')(getToken());
 
       expect(status).toBe(200);
-      expect(body.data.currentUser.email).toBe('jane.austen@apple.dev');
+      expect(headers['cache-control']).toBe('no-store');
+      expect(body).toEqual({
+        sub: USER_DATA_SEED_IDS.JANE,
+        given_name: 'Jane',
+        family_name: 'Austen',
+        email: 'jane.austen@apple.dev',
+        locale: 'en',
+      });
     });
   });
 
@@ -418,6 +399,22 @@ describe('OAuth scope enforcement', () => {
     )(body.access_token);
 
     expect(response.status).toBe(200);
+    expect(response.headers['www-authenticate']).toBeUndefined();
+  });
+
+  it('answers userinfo with a 401 challenge without a valid token', async () => {
+    const response = await get('/oauth/userinfo')('invalid');
+
+    expect(response.status).toBe(401);
+    expect(response.headers['www-authenticate']).toBe(
+      `Bearer resource_metadata="${baseUrl}/.well-known/oauth-protected-resource", scope="api profile"`,
+    );
+  });
+
+  it('refuses userinfo to a token that no member stands behind', async () => {
+    const response = await get('/oauth/userinfo')(API_KEY_ACCESS_TOKEN);
+
+    expect(response.status).toBe(403);
     expect(response.headers['www-authenticate']).toBeUndefined();
   });
 

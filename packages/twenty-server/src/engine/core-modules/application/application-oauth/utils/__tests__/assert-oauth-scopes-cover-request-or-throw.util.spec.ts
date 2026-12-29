@@ -16,9 +16,7 @@ const assertScopes = ({
     request: {
       protocol: 'https',
       get: () => 'acme.twenty.com',
-      method: 'POST',
       originalUrl,
-      body: { query: '{ currentUser { id } }' },
       res: { setHeader },
     } as unknown as Request,
     oAuthScopes,
@@ -36,11 +34,11 @@ describe('assertOAuthScopesCoverRequestOrThrow', () => {
     expect(setHeader).not.toHaveBeenCalled();
   });
 
-  it('should accept the profile scope only for a profile query', () => {
+  it('should accept the profile scope only for userinfo', () => {
     expect(() =>
       assertScopes({
         oAuthScopes: ['profile'],
-        originalUrl: '/metadata',
+        originalUrl: '/oauth/userinfo',
       }),
     ).not.toThrow();
     expect(() => assertScopes({ oAuthScopes: ['profile'] })).toThrow(
@@ -48,9 +46,9 @@ describe('assertOAuthScopesCoverRequestOrThrow', () => {
     );
   });
 
-  it('should refuse an unknown scope even for a profile query', () => {
+  it('should refuse an unknown scope even for userinfo', () => {
     expect(() =>
-      assertScopes({ oAuthScopes: ['read'], originalUrl: '/metadata' }),
+      assertScopes({ oAuthScopes: ['read'], originalUrl: '/oauth/userinfo' }),
     ).toThrow(InsufficientOAuthScopeException);
   });
 
