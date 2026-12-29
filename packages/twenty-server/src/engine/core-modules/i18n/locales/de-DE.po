@@ -1681,6 +1681,11 @@ msgstr "Ein Agent mit diesem Namen existiert bereits"
 msgid "An agent with this name already exists."
 msgstr "Ein Agent mit diesem Namen existiert bereits."
 
+#. js-lingui-id: 3fi2Kw
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "An app can't change its own access. Do it from the app's settings."
+msgstr ""
+
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
@@ -3595,7 +3600,7 @@ msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} 
 msgstr "Das Prädikat kann nicht so geändert werden, dass seine Rolle von {existingRoleIdentifier} auf {updatedRoleIdentifier} geändert wird."
 
 #. js-lingui-id: rZkW9f
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "Cannot remove a permission the application requests"
 msgstr "Eine von der Anwendung angeforderte Berechtigung kann nicht entfernt werden"
 
@@ -4775,6 +4780,12 @@ msgstr "Erstelle {objectLabelSingular}"
 msgid "Create a kickoff task"
 msgstr "Eine Kickoff-Aufgabe erstellen"
 
+#. js-lingui-id: 0zdANg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create agents"
+msgstr "Agenten erstellen"
+
 #. js-lingui-id: hcd55G
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
@@ -4809,6 +4820,24 @@ msgstr "Kampagne erstellen"
 msgid "Create File Upload"
 msgstr "Datei-Upload erstellen"
 
+#. js-lingui-id: 9mkKqT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create functions"
+msgstr "Funktionen erstellen"
+
+#. js-lingui-id: XpC2Gp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private agents"
+msgstr "Private Agenten erstellen"
+
+#. js-lingui-id: b0Usph
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private workflows"
+msgstr "Private Workflows erstellen"
+
 #. js-lingui-id: oh0oix
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -4821,11 +4850,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Create View"
 msgstr "Ansicht erstellen"
 
+#. js-lingui-id: TryATi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create views"
+msgstr "Ansichten erstellen"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Create Workflow"
 msgstr "Workflow erstellen"
+
+#. js-lingui-id: qSKac7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create workflows"
+msgstr "Workflows erstellen"
 
 #. js-lingui-id: xvnKst
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5555,6 +5596,18 @@ msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "{objectLabel} löschen"
 
+#. js-lingui-id: cZdkkw
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete agents"
+msgstr "Agenten löschen"
+
+#. js-lingui-id: GncdyH
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete functions"
+msgstr "Funktionen löschen"
+
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
@@ -5564,6 +5617,18 @@ msgstr "Löschen Sie die Indizes dieser Formel, bevor Sie sie beim Lesen berechn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Delete the relation field together with its targets"
 msgstr "Löschen Sie das Beziehungsfeld zusammen mit seinen Zielen"
+
+#. js-lingui-id: gMdsx3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete views"
+msgstr "Ansichten löschen"
+
+#. js-lingui-id: 78JFFU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete workflows"
+msgstr "Workflows löschen"
 
 #. js-lingui-id: pYUji4
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5943,6 +6008,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Edit"
 msgstr "Bearbeiten"
 
+#. js-lingui-id: PXVqu9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit agents"
+msgstr "Agenten bearbeiten"
+
 #. js-lingui-id: AEhPtE
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -5954,6 +6025,12 @@ msgstr "Dashboard bearbeiten"
 msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Datenstruktur und Felder bearbeiten"
+
+#. js-lingui-id: RiarkX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit functions"
+msgstr "Funktionen bearbeiten"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5978,6 +6055,18 @@ msgstr "Eigene Profilinformationen bearbeiten"
 msgctxt "permissionFlag.label"
 msgid "Edit Profile"
 msgstr "Profil bearbeiten"
+
+#. js-lingui-id: jmAngv
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit views"
+msgstr "Ansichten bearbeiten"
+
+#. js-lingui-id: SMfHYb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit workflows"
+msgstr "Workflows bearbeiten"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -14254,11 +14343,29 @@ msgctxt "fieldMetadata.label"
 msgid "Rule"
 msgstr "Regel"
 
+#. js-lingui-id: EYTIec
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run agents"
+msgstr "Agenten ausführen"
+
 #. js-lingui-id: BrGrSV
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Run code to analyze files and data"
 msgstr "Code ausführen, um Dateien und Daten zu analysieren"
+
+#. js-lingui-id: bjJuUu
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run functions"
+msgstr "Funktionen ausführen"
+
+#. js-lingui-id: 2xAyNL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run workflows"
+msgstr "Workflows ausführen"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14481,11 +14588,23 @@ msgctxt "permissionFlag.label"
 msgid "Security"
 msgstr "Sicherheit"
 
+#. js-lingui-id: Tp+sqi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See agents"
+msgstr "Agenten anzeigen"
+
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See deleted {objectLabelPlural}"
 msgstr "Gelöschte {objectLabelPlural} anzeigen"
+
+#. js-lingui-id: 1Rmhna
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See functions"
+msgstr "Funktionen anzeigen"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14522,6 +14641,12 @@ msgstr "Workflow anzeigen"
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Workflow"
 msgstr "Workflow anzeigen"
+
+#. js-lingui-id: g/xrUE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See workflows"
+msgstr "Workflows anzeigen"
 
 #. js-lingui-id: qWQwt8
 #: src/engine/metadata-modules/flat-webhook/utils/from-create-webhook-input-to-flat-webhook-to-create-or-throw.util.ts
@@ -15887,7 +16012,7 @@ msgstr "Der API-Wert der Option \"{optionLabel}\" gehört zum Feld und kann nich
 
 #. js-lingui-id: 1sqLDT
 #: src/engine/permissions/permissions.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "The app asks for this permission, so it can't be turned off."
 msgstr "Die App fordert diese Berechtigung an, daher kann sie nicht deaktiviert werden."
 

@@ -125,3 +125,30 @@ export const ReadOnly: Story = {
     ).toBeChecked();
   },
 };
+
+export const RequestedByApplication: Story = {
+  args: {
+    requiredUniversalIdentifiers: ['send-notification-flag'],
+    requestingApplicationName: 'Lead enricher',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const requestedFlag = await canvas.findByRole('checkbox', {
+      name: 'Send notification',
+    });
+
+    expect(canvas.getByText('Requested by Lead enricher')).toBeVisible();
+
+    const toggleAll = canvas.getByRole('checkbox', {
+      name: 'Toggle all permissions',
+    });
+
+    await userEvent.click(toggleAll);
+    await userEvent.click(toggleAll);
+
+    expect(requestedFlag).toBeChecked();
+    expect(
+      canvas.getByRole('checkbox', { name: 'Configure notifications' }),
+    ).not.toBeChecked();
+  },
+};

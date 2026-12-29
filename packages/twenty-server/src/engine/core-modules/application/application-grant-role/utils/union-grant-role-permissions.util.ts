@@ -6,6 +6,8 @@ import {
   type RolePermissionGrants,
 } from 'twenty-shared/application';
 
+import { withGrantedPermissionFlags } from 'src/engine/core-modules/application/application-grant-role/utils/with-granted-permission-flags.util';
+
 export const unionGrantRolePermissions = ({
   requestedPermissions,
   grantPermissions,
@@ -17,7 +19,10 @@ export const unionGrantRolePermissions = ({
   const granted = resolveEffectiveGrants({ grants: grantPermissions });
 
   return buildGrantsFromPredicate({
-    requested: requestedPermissions,
+    requested: withGrantedPermissionFlags({
+      requestedPermissions,
+      grantPermissions,
+    }),
     granted: grantPermissions,
     isKept: (grant) =>
       isGranted({ effectiveGrants: requested, grant }) ||

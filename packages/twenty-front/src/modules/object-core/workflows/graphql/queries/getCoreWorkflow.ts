@@ -7,10 +7,10 @@ export const GET_CORE_WORKFLOW = gql`
       name
       statuses
       lastPublishedCoreWorkflowVersionId
-      applicationId
       workspaceWorkflowId
       isPrivate
       canChangeVisibility
+      canUpdate
       createdAt
       updatedAt
     }

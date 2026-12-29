@@ -1,5 +1,7 @@
+import gql from 'graphql-tag';
 import {
   activateCoreWorkflowVersion,
+  coreWorkflowGraphqlRequest,
   createCoreWorkflow,
   deleteCoreWorkflows,
   runCoreWorkflowVersion,
@@ -7,6 +9,7 @@ import {
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { createManualCoreWorkflowDraft } from 'test/integration/graphql/suites/workflow/utils/create-manual-core-workflow-draft.util';
 import { arrangeMemberWithPermissionFlags } from 'test/integration/graphql/utils/arrange-member-with-permission-flags.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { ItemPermissionFlag } from 'twenty-shared/constants';
 
 import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
@@ -45,6 +48,49 @@ describe('A role holding single workflow actions', () => {
         token: memberToken,
       }),
     ).resolves.toEqual(expect.any(String));
+  });
+
+  it('tells the front which actions it holds', async () => {
+    const response = await makeMetadataApiRequest(
+      {
+        query: gql`
+          query {
+            currentUser {
+              currentUserWorkspace {
+                permissionFlags
+              }
+            }
+          }
+        `,
+      },
+      memberToken,
+    );
+
+    expect(
+      response.body.data.currentUser.currentUserWorkspace.permissionFlags.sort(),
+    ).toEqual(['WORKFLOW_READ', 'WORKFLOW_RUN']);
+
+    const { coreWorkflow } = await coreWorkflowGraphqlRequest<{
+      coreWorkflow: Record<string, boolean>;
+    }>({
+      query: `
+        query CoreWorkflowById($coreWorkflowId: UUID!) {
+          coreWorkflow: coreWorkflowById(coreWorkflowId: $coreWorkflowId) {
+            canUpdate
+            canDelete
+            canRun
+          }
+        }
+      `,
+      variables: { coreWorkflowId: workflow.coreWorkflowId },
+      token: memberToken,
+    });
+
+    expect(coreWorkflow).toEqual({
+      canUpdate: false,
+      canDelete: false,
+      canRun: true,
+    });
   });
 
   it.each([

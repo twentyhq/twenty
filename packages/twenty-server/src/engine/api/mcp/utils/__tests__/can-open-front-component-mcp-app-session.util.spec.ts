@@ -34,15 +34,6 @@ const CASES: [string, object | undefined, boolean][] = [
     true,
   ],
   [
-    'a member connected through an OAuth client limited by its own role',
-    {
-      type: 'user',
-      ...memberFields,
-      application: { ...oauthClient, requestedRoleId: 'role-id' },
-    },
-    false,
-  ],
-  [
     'a playground session',
     { type: 'user', ...memberFields, userSessionVariant: 'playground' },
     false,

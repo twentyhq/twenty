@@ -3,6 +3,8 @@ import { SettingsRolePermissionFlagsTable } from '@/settings/roles/role-permissi
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
 import { getPermissionFlagsWithoutItemActions } from '@/settings/roles/role-permissions/permission-flags/utils/getPermissionFlagsWithoutItemActions';
 import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
+import { useEditableApplicationGrant } from '@/settings/roles/hooks/useEditableApplicationGrant';
+import { getRequiredPermissionFlagUniversalIdentifiers } from '@/settings/roles/role-permissions/permission-flags/utils/getRequiredPermissionFlagUniversalIdentifiers';
 import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -25,7 +27,6 @@ type SettingsRolePermissionFlagsFormProps = {
   description: string;
   accessSwitches?: ReactNode;
   applicationId: string | undefined;
-  permissionType?: string;
   access: ApplicationAccess;
   children?: ReactNode;
 };
@@ -37,7 +38,6 @@ export const SettingsRolePermissionFlagsForm = ({
   description,
   accessSwitches,
   applicationId,
-  permissionType,
   access,
   children,
 }: SettingsRolePermissionFlagsFormProps) => {
@@ -46,13 +46,13 @@ export const SettingsRolePermissionFlagsForm = ({
     roleId,
   );
   const { isRoleEditable } = useSettingsRoleEditability(roleId);
+  const editableApplicationGrant = useEditableApplicationGrant(roleId);
   const permissions = getRolePermissionFlags({
     permissionFlags: getPermissionFlagsWithoutItemActions(
       useSettingsPermissionFlags(),
     ),
     role: settingsDraftRole,
     applicationId,
-    permissionType,
   });
 
   return (
@@ -68,8 +68,17 @@ export const SettingsRolePermissionFlagsForm = ({
           <SettingsRolePermissionFlagsTable
             roleId={roleId}
             permissions={permissions}
-            isEditable={isRoleEditable && access.canAccessApplication}
+            isEditable={
+              (isRoleEditable || isDefined(editableApplicationGrant)) &&
+              access.canAccessApplication
+            }
             hasAllAccess={access.canAccessAllPermissionFlags}
+            requiredUniversalIdentifiers={getRequiredPermissionFlagUniversalIdentifiers(
+              editableApplicationGrant?.constraints,
+            )}
+            requestingApplicationName={
+              editableApplicationGrant?.constraints.applicationName
+            }
           />
         )}
       </Section.Root>
