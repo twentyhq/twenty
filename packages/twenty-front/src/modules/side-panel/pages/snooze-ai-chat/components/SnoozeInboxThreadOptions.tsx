@@ -49,8 +49,7 @@ export const SnoozeInboxThreadOptions = ({
     timeZone: userTimezone,
   });
 
-  // An option can pass while the page stays open, so the list is refreshed
-  // instead of snoozing into the past
+  // A passed option refreshes the list instead of snoozing into the past
   const handleOptionPick = (option: AiChatThreadSnoozeOption) => {
     if (disabled) {
       return;
