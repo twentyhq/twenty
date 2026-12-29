@@ -2418,7 +2418,24 @@ describe('Application export - agents, skills and AI workflow steps', () => {
         (entry) => entry.universalIdentifier === universalIdentifier,
       )?.status;
 
-    expect(exportedManifest.agents).toEqual(EXPORTED_AGENTS);
+    expect(exportedManifest.agents).toEqual(
+      EXPORTED_AGENTS.map(({ triggers: _triggers, ...agent }) => agent),
+    );
+    // Declared inline or not, a trigger is exported on its own
+    expect(exportedManifest.triggers).toMatchObject([
+      {
+        agentUniversalIdentifier: DIGEST_AGENT_ID,
+        type: 'CRON',
+        settings: { pattern: '0 9 * * 1' },
+        isActive: false,
+        targetSettings: { instructions: 'Send the weekly digest' },
+      },
+      {
+        agentUniversalIdentifier: DIGEST_AGENT_ID,
+        type: 'EVENT',
+        settings: { on: 'recordEvent', action: 'updated' },
+      },
+    ]);
     expect(exportedManifest.skills).toEqual(EXPORTED_SKILLS);
     expect(exportedManifest.workflows).toEqual([AI_STEPS_WORKFLOW]);
 

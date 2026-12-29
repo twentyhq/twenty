@@ -274,15 +274,7 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
           updateOneAgent({
             input: {
               id: otherApplication.agentId,
-              triggers: [
-                {
-                  id: '0d2b1a8c-77a4-4e2e-8f0c-3a8e9f6b4c22',
-                  type: 'CRON',
-                  isActive: true,
-                  instructions: null,
-                  settings: { pattern: '* * * * *' },
-                },
-              ],
+              prompt: 'Taken over by another application',
             },
             token,
             expectToFail: true,

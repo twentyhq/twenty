@@ -73,7 +73,12 @@ export class TriggerToolDefinitionService {
         'flatFieldMetadataMaps',
       ]);
 
-    return triggers.map(({ type, settings, ...trigger }) => {
+    return triggers.map(({ type, settings, targetSettings, ...rest }) => {
+      const trigger = {
+        ...rest,
+        ...(isDefined(targetSettings) && { agentRun: targetSettings }),
+      };
+
       if (
         !('objectMetadataId' in settings) ||
         !isDefined(settings.objectMetadataId)
