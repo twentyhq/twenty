@@ -105,6 +105,7 @@ import { WorkspaceGraphqlApiExceptionFilter } from 'src/engine/core-modules/work
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthProvider } from 'src/engine/decorators/auth/auth-provider.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
@@ -1088,6 +1089,8 @@ export class AuthResolver {
         userId: user.id,
         workspaceId,
       });
+
+    assertUserWorkspaceIsNotSuspendedOrThrow(userWorkspace);
 
     return { user, userWorkspace };
   }

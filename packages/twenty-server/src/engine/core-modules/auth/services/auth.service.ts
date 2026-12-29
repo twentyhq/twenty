@@ -83,6 +83,7 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { UserSessionRevokedReason } from 'src/engine/core-modules/user-session/types/user-session-revoked-reason.type';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { UserService } from 'src/engine/core-modules/user/services/user.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { INVITATION_APP_TOKEN_TYPES } from 'src/engine/core-modules/workspace-invitation/constants/invitation-app-token-types';
@@ -236,17 +237,22 @@ export class AuthService {
     await this.assertPasswordAuthAllowedOnWorkspaceOrThrow(user, workspace);
 
     // Access is checked before the password so that a non-member cannot tell a right password from a wrong one
-    const isWorkspaceMember =
+    const userWorkspace =
       await this.userWorkspaceService.checkUserWorkspaceExists(
         user.id,
         workspace.id,
       );
 
-    const workspaceInvitation = isWorkspaceMember
+    const workspaceInvitation = isDefined(userWorkspace)
       ? undefined
       : await this.getValidWorkspaceInvitationOrThrow(workspace, user);
 
     await assertUserPasswordIsValidOrThrow({ user, password: input.password });
+
+    // Only a caller who knows the password learns that the member is suspended
+    if (isDefined(userWorkspace)) {
+      assertUserWorkspaceIsNotSuspendedOrThrow(userWorkspace);
+    }
 
     await this.resendVerificationEmailIfEmailIsNotVerified({ user, workspace });
 

@@ -26,6 +26,7 @@ import { JWT_SUPPORTED_VERIFY_ALGORITHMS } from 'src/engine/core-modules/jwt/con
 import { JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
 import { type FlatUserWorkspace } from 'src/engine/core-modules/user-workspace/types/flat-user-workspace.type';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { fromWorkspaceEntityToFlat } from 'src/engine/core-modules/workspace/utils/from-workspace-entity-to-flat.util';
 import { isWorkspaceDeletionRequestPending } from 'src/engine/core-modules/workspace/utils/is-workspace-deletion-request-pending.util';
@@ -243,6 +244,12 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
     ) {
       return null;
     }
+
+    // The front signs out on UNAUTHENTICATED only
+    assertUserWorkspaceIsNotSuspendedOrThrow(
+      userWorkspace,
+      AuthExceptionCode.UNAUTHENTICATED,
+    );
 
     return { user, userWorkspace };
   }
