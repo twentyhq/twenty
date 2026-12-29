@@ -21237,7 +21237,7 @@ msgstr "Peran Anda tidak dapat menghapus beberapa rekaman ini, sehingga rekaman 
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Peran Anda tidak memberikan akses ke {applicationName}. Minta admin untuk mengizinkannya."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

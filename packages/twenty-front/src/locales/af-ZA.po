@@ -720,7 +720,7 @@ msgstr "{applicationName} kan nie meer toegang tot jou rekening verkry nie"
 #. js-lingui-id: Xy5tH4
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "{applicationName} connects to this workspace on behalf of members"
-msgstr ""
+msgstr "{applicationName} koppel aan hierdie werkruimte namens lede"
 
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
@@ -4913,7 +4913,7 @@ msgstr "Apps"
 #. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace or connected by its members"
-msgstr ""
+msgstr "Toepassings wat in hierdie werkruimte geïnstalleer is of deur sy lede gekoppel is"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -19147,7 +19147,7 @@ msgstr "Kom ons stel dit op rondom die manier waarop jy werk."
 #. js-lingui-id: u9M96g
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Lets members connect it to their account. Turning it off cuts existing connections."
-msgstr ""
+msgstr "Laat lede toe om dit aan hul rekening te koppel. As jy dit afskakel, word bestaande verbindings verbreek."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

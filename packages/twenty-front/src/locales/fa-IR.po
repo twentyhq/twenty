@@ -720,7 +720,7 @@ msgstr "{applicationName} دیگر نمی‌تواند به حساب شما دس
 #. js-lingui-id: Xy5tH4
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "{applicationName} connects to this workspace on behalf of members"
-msgstr ""
+msgstr "{applicationName} از طرف اعضا به این فضای کاری متصل می‌شود"
 
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
@@ -4913,7 +4913,7 @@ msgstr "برنامه‌ها"
 #. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace or connected by its members"
-msgstr ""
+msgstr "برنامه‌های نصب‌شده در این فضای کاری یا متصل‌شده توسط اعضای آن"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -19147,7 +19147,7 @@ msgstr "بیایید آن را متناسب با شیوه کار شما تنظی
 #. js-lingui-id: u9M96g
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Lets members connect it to their account. Turning it off cuts existing connections."
-msgstr ""
+msgstr "به اعضا اجازه می‌دهد آن را به حساب کاربری‌شان متصل کنند. خاموش کردن آن اتصال‌های موجود را قطع می‌کند."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

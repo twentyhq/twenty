@@ -21237,7 +21237,7 @@ msgstr "Vai trò của bạn không thể xóa một số bản ghi này nên kh
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Vai trò của bạn không cho phép truy cập vào {applicationName}. Hãy yêu cầu quản trị viên cho phép."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

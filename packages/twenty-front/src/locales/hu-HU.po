@@ -720,7 +720,7 @@ msgstr "{applicationName} többé nem férhet hozzá a fiókjához"
 #. js-lingui-id: Xy5tH4
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "{applicationName} connects to this workspace on behalf of members"
-msgstr ""
+msgstr "{applicationName} a tagok nevében kapcsolódik ehhez a munkaterülethez"
 
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
@@ -4913,7 +4913,7 @@ msgstr "Alkalmazások"
 #. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace or connected by its members"
-msgstr ""
+msgstr "Az ebben a munkaterületen telepített vagy annak tagjai által csatlakoztatott alkalmazások"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -19147,7 +19147,7 @@ msgstr "Állítsuk be az Ön munkamódszeréhez igazítva."
 #. js-lingui-id: u9M96g
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Lets members connect it to their account. Turning it off cuts existing connections."
-msgstr ""
+msgstr "Lehetővé teszi, hogy a tagok csatlakoztassák a fiókjukhoz. Kikapcsolása megszakítja a meglévő kapcsolatokat."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

@@ -720,7 +720,7 @@ msgstr "{applicationName} ja no pot accedir al teu compte"
 #. js-lingui-id: Xy5tH4
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "{applicationName} connects to this workspace on behalf of members"
-msgstr ""
+msgstr "{applicationName} es connecta a aquest espai de treball en nom dels membres"
 
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
@@ -4913,7 +4913,7 @@ msgstr "Aplicacions"
 #. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace or connected by its members"
-msgstr ""
+msgstr "Aplicacions instal·lades en aquest espai de treball o connectades pels seus membres"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -19147,7 +19147,7 @@ msgstr "Configurem-ho segons la teva manera de treballar."
 #. js-lingui-id: u9M96g
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Lets members connect it to their account. Turning it off cuts existing connections."
-msgstr ""
+msgstr "Permet als membres connectar-la al seu compte. En desactivar-la, es tallen les connexions existents."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

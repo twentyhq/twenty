@@ -21237,7 +21237,7 @@ msgstr "Votre rôle ne peut pas supprimer certains de ces enregistrements, ils n
 #. js-lingui-id: wVLv07
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
-msgstr ""
+msgstr "Votre rôle ne donne pas accès à {applicationName}. Demandez à un administrateur de l'autoriser."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
