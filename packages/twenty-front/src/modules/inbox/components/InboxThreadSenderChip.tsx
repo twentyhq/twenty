@@ -4,9 +4,8 @@ import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { Chip } from 'twenty-ui/primitives/data-display';
 
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
-import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon';
+import { InboxThreadSenderAvatar } from '@/inbox/components/InboxThreadSenderAvatar';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type InboxThreadSenderChipProps = {
   coreRecordId: string;
@@ -29,12 +28,7 @@ export const InboxThreadSenderChip = ({
     <Chip
       variant="plain"
       startElement={
-        <AvatarOrIcon
-          name={senderName}
-          colorSeed={coreRecordId}
-          shape="circle"
-          src={getAbsoluteImageUrl(sender?.avatarUrl ?? undefined)}
-        />
+        <InboxThreadSenderAvatar senderWorkspaceMemberId={coreRecordId} />
       }
     >
       {senderName}
