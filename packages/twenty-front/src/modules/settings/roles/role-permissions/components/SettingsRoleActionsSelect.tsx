@@ -6,6 +6,7 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useLingui } from '@lingui/react/macro';
 import { Dropdown } from 'twenty-ui/components/navigation';
+import { type IconComponent } from 'twenty-ui/icon';
 
 type SettingsRoleActionsSelectProps<TAction extends string> = {
   dropdownId: string;
@@ -13,6 +14,7 @@ type SettingsRoleActionsSelectProps<TAction extends string> = {
   selectedActions: TAction[];
   onChange: (selectedActions: TAction[]) => void;
   disabled?: boolean;
+  summary?: { label: string; Icon: IconComponent };
 };
 
 export const SettingsRoleActionsSelect = <TAction extends string>({
@@ -21,12 +23,15 @@ export const SettingsRoleActionsSelect = <TAction extends string>({
   selectedActions,
   onChange,
   disabled = false,
+  summary,
 }: SettingsRoleActionsSelectProps<TAction>) => {
   const { t } = useLingui();
 
-  const { label, Icon } = getActionsSummary(
-    options.filter(({ value }) => selectedActions.includes(value)),
-  );
+  const { label, Icon } =
+    summary ??
+    getActionsSummary(
+      options.filter(({ value }) => selectedActions.includes(value)),
+    );
 
   const selectControl = (
     <MultiSelectControl

@@ -1,5 +1,5 @@
 import { PERMISSION_FLAG_TYPES_MADE_OF_ACTIONS } from '@/settings/roles/role-permissions/permission-flags/constants/PermissionFlagTypesMadeOfActions';
-import { TWENTY_ROLE_PERMISSION_FLAGS_PAGES } from '@/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages';
+import { TWENTY_ROLE_PERMISSION_FLAG_TYPES } from '@/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagTypes';
 import { type SettingsRoleItemTypeAction } from '@/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { i18n } from '@lingui/core';
@@ -62,7 +62,7 @@ export const getRoleItemActions = ({
     );
 
     const { allAccessField, allAccessLabel } =
-      TWENTY_ROLE_PERMISSION_FLAGS_PAGES[
+      TWENTY_ROLE_PERMISSION_FLAG_TYPES[
         permissionFlag.permissionType === 'settings' ? 'settings' : 'tool'
       ];
 

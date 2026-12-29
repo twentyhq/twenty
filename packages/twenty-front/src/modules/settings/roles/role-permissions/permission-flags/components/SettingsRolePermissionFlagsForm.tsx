@@ -27,7 +27,6 @@ type SettingsRolePermissionFlagsFormProps = {
   description: string;
   accessSwitches?: ReactNode;
   applicationId: string | undefined;
-  permissionType?: string;
   access: ApplicationAccess;
   children?: ReactNode;
 };
@@ -39,7 +38,6 @@ export const SettingsRolePermissionFlagsForm = ({
   description,
   accessSwitches,
   applicationId,
-  permissionType,
   access,
   children,
 }: SettingsRolePermissionFlagsFormProps) => {
@@ -55,7 +53,6 @@ export const SettingsRolePermissionFlagsForm = ({
     ),
     role: settingsDraftRole,
     applicationId,
-    permissionType,
   });
 
   return (
