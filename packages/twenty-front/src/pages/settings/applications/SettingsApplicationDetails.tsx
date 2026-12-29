@@ -186,7 +186,10 @@ export const SettingsApplicationDetails = () => {
   });
 
   const workspaceSettingsMenuItems = getSettingsMenuItemsForScope({
-    settingsMenuItems: application?.settingsMenuItems ?? [],
+    // Apps installed before this slug was reserved can still declare it: the built-in tab wins
+    settingsMenuItems: (application?.settingsMenuItems ?? []).filter(
+      ({ slug }) => slug !== SETTINGS_ACCESS_TAB_ID,
+    ),
     scope: SettingsMenuItemScope.WORKSPACE,
   });
 
