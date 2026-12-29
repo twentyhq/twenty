@@ -8,13 +8,21 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
+  /** The `BigInt` scalar type represents non-fractional signed whole numeric values. */
   BigInt: { input: any; output: any; }
+  /** Cursor for paging through collections */
   ConnectionCursor: { input: any; output: any; }
+  /** A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format. */
   DateTime: { input: string; output: string; }
+  /** The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf). */
   JSON: { input: any; output: any; }
+  /** The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf). */
   JSONObject: { input: any; output: any; }
+  /** A role as an application manifest declares it */
   RoleManifest: { input: RoleManifest; output: RoleManifest; }
+  /** A UUID scalar type */
   UUID: { input: string; output: string; }
+  /** The `Upload` scalar type represents a file upload. */
   Upload: { input: any; output: any; }
 };
 
@@ -6617,6 +6625,12 @@ export type PermissionFlag = {
 };
 
 export enum PermissionFlagType {
+  AGENT_CREATE = 'AGENT_CREATE',
+  AGENT_CREATE_PRIVATE = 'AGENT_CREATE_PRIVATE',
+  AGENT_DELETE = 'AGENT_DELETE',
+  AGENT_READ = 'AGENT_READ',
+  AGENT_RUN = 'AGENT_RUN',
+  AGENT_UPDATE = 'AGENT_UPDATE',
   AI = 'AI',
   AI_SETTINGS = 'AI_SETTINGS',
   API_KEYS_AND_WEBHOOKS = 'API_KEYS_AND_WEBHOOKS',
@@ -6632,6 +6646,11 @@ export enum PermissionFlagType {
   IMPERSONATE = 'IMPERSONATE',
   IMPORT_CSV = 'IMPORT_CSV',
   LAYOUTS = 'LAYOUTS',
+  LOGIC_FUNCTION_CREATE = 'LOGIC_FUNCTION_CREATE',
+  LOGIC_FUNCTION_DELETE = 'LOGIC_FUNCTION_DELETE',
+  LOGIC_FUNCTION_READ = 'LOGIC_FUNCTION_READ',
+  LOGIC_FUNCTION_RUN = 'LOGIC_FUNCTION_RUN',
+  LOGIC_FUNCTION_UPDATE = 'LOGIC_FUNCTION_UPDATE',
   MARKETPLACE_APPS = 'MARKETPLACE_APPS',
   PROFILE_INFORMATION = 'PROFILE_INFORMATION',
   READ_PRIVATE_CHANNELS = 'READ_PRIVATE_CHANNELS',
@@ -6641,7 +6660,16 @@ export enum PermissionFlagType {
   SSO_BYPASS = 'SSO_BYPASS',
   UPLOAD_FILE = 'UPLOAD_FILE',
   VIEWS = 'VIEWS',
+  VIEW_CREATE = 'VIEW_CREATE',
+  VIEW_DELETE = 'VIEW_DELETE',
+  VIEW_UPDATE = 'VIEW_UPDATE',
   WORKFLOWS = 'WORKFLOWS',
+  WORKFLOW_CREATE = 'WORKFLOW_CREATE',
+  WORKFLOW_CREATE_PRIVATE = 'WORKFLOW_CREATE_PRIVATE',
+  WORKFLOW_DELETE = 'WORKFLOW_DELETE',
+  WORKFLOW_READ = 'WORKFLOW_READ',
+  WORKFLOW_RUN = 'WORKFLOW_RUN',
+  WORKFLOW_UPDATE = 'WORKFLOW_UPDATE',
   WORKSPACE = 'WORKSPACE',
   WORKSPACE_MEMBERS = 'WORKSPACE_MEMBERS'
 }

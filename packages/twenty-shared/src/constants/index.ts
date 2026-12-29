@@ -124,6 +124,7 @@ export { TOTAL_COUNT_GQL_FIELD_NAME } from './TotalCountGqlFieldName';
 export { TWENTY_COMPANIES_BASE_URL } from './TwentyCompaniesBaseUrl';
 export { TWENTY_ICONS_BASE_URL } from './TwentyIconsBaseUrl';
 export { TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER } from './TwentyPermissionFlagByUniversalIdentifier';
+export { TWENTY_PERMISSION_FLAGS } from './TwentyPermissionFlags';
 export { TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from './TwentyPermissionFlagUniversalIdentifier';
 export { UI_SCALE_VALUES } from './UiScaleValues';
 export { VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION } from './ValidationRuleExpressionSyntaxDescription';

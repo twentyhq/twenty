@@ -4,17 +4,17 @@ import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useCanPersistViewChanges = () => {
   const { currentView } = useGetCurrentViewOnly();
-  const hasViewsPermission = useHasPermissionFlag(PermissionFlagType.VIEWS);
+  const canUpdateViews = useHasPermissionFlag(PermissionFlagType.VIEW_UPDATE);
 
   if (!currentView) {
     return { canPersistChanges: false };
   }
 
-  if (hasViewsPermission) {
+  if (canUpdateViews) {
     return { canPersistChanges: true };
   }
 
-  // Users without VIEWS permission can only persist unlisted views
+  // Members who cannot update views can only persist unlisted views
   // (which are always their own, filtered by backend)
   const canPersistChanges = currentView.isPrivate;
 

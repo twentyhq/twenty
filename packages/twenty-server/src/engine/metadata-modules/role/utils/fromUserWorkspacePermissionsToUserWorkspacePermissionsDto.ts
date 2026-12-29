@@ -1,4 +1,4 @@
-import { type PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
 import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -52,7 +52,7 @@ export const fromUserWorkspacePermissionsToUserWorkspacePermissionsDto = ({
   }
 
   const permissionFlags = (
-    Object.keys(rawSettingsPermissions) as PermissionFlagType[]
+    Object.keys(rawSettingsPermissions) as TwentyPermissionFlag[]
   ).filter((feature) => rawSettingsPermissions[feature]);
 
   return {
