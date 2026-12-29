@@ -301,6 +301,7 @@ describe('record export lifecycle (integration)', () => {
         label: `Export test ${v4()}`,
         canUpdateAllSettings: false,
         canAccessAllTools: true,
+        canAccessAllApplications: true,
         canReadAllObjectRecords: true,
         canBeAssignedToUsers: true,
         canBeAssignedToApiKeys: true,

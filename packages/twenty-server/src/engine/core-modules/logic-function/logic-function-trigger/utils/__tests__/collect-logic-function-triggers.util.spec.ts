@@ -100,6 +100,7 @@ describe('collectLogicFunctionTriggers', () => {
         target: {
           type: 'LOGIC_FUNCTION',
           logicFunctionId: 'retried',
+          logicFunctionUniversalIdentifier: 'retried-universal-identifier',
           retryLimit: 5,
         },
         type: 'DATABASE_EVENT',
@@ -111,6 +112,8 @@ describe('collectLogicFunctionTriggers', () => {
         target: {
           type: 'LOGIC_FUNCTION',
           logicFunctionId: 'default-retries',
+          logicFunctionUniversalIdentifier:
+            'default-retries-universal-identifier',
           retryLimit: null,
         },
         type: 'DATABASE_EVENT',

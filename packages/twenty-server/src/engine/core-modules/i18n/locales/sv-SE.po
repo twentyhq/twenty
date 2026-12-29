@@ -315,6 +315,12 @@ msgstr "En anslutningsleverantör med detta namn finns redan för denna applikat
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
 msgstr "En anslutningsleverantör utan en resurs-URL kan endast länkas när MCP-servern skapas"
 
+#. js-lingui-id: CzNWZt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A conversation cannot have more than {maxTriggers} triggers"
+msgstr "En konversation kan inte ha fler än {maxTriggers} utlösare"
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -337,10 +343,10 @@ msgstr "En instrumentpanel"
 msgid "A database event trigger in this application is invalid."
 msgstr "En databashändelseutlösare i den här applikationen är ogiltig."
 
-#. js-lingui-id: cj99Z3
+#. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A database event trigger that starts an agent needs one object and one action"
-msgstr "En databashändelseutlösare som startar en agent behöver ett objekt och en åtgärd"
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -730,6 +736,12 @@ msgstr "Ett relationsomfång kan endast anges för ett en-till-många-relationsf
 msgid "A relation scope related record field can only be used on a many-to-one relation field"
 msgstr "Ett fält för relaterade poster i ett relationsomfång kan endast användas i ett många-till-en-relationsfält"
 
+#. js-lingui-id: k0k2o6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A repeating trigger that posts into a conversation must expire within 30 days"
+msgstr "En återkommande utlösare som publicerar i en konversation måste upphöra inom 30 dagar"
+
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "A required configuration is missing."
@@ -755,19 +767,19 @@ msgstr "En roll med denna etikett finns redan."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger cannot start an agent"
-msgstr ""
+msgstr "En ruttutlösare kan inte starta en agent"
 
 #. js-lingui-id: h6OCXW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a logic function needs a path"
-msgstr ""
+msgstr "En ruttutlösare som startar en logikfunktion behöver en sökväg"
 
 #. js-lingui-id: CSI539
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a workflow takes no path"
-msgstr ""
+msgstr "En ruttutlösare som startar ett arbetsflöde får inte ha någon sökväg"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -868,20 +880,74 @@ msgstr "En utlösare är ogiltig"
 msgid "A trigger must belong to the application that owns its target"
 msgstr "En utlösare måste tillhöra applikationen som äger dess mål"
 
-#. js-lingui-id: CZQq8C
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "A trigger must start exactly one logic function, agent or workflow"
-msgstr "En utlösare måste starta exakt en logikfunktion, agent eller workflow"
-
 #. js-lingui-id: rivIYT
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "A trigger must start exactly one logic function, agent or workflow."
 msgstr "En utlösare måste starta exakt en logikfunktion, agent eller workflow."
 
+#. js-lingui-id: HqACSr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
+msgstr "En utlösare måste starta exakt en logikfunktion, agent, workflow eller konversation"
+
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger references an object that does not exist"
 msgstr "En utlösare refererar till ett objekt som inte finns"
+
+#. js-lingui-id: o4bvRY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs a date and time"
+msgstr "En utlösare som körs en gång behöver ett datum och en tid"
+
+#. js-lingui-id: bexOnE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs an ISO date and time"
+msgstr "En utlösare som körs en gång behöver ett ISO-datum och en tid"
+
+#. js-lingui-id: fF9TCX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that fires once takes no expiry"
+msgstr "En utlösare som körs en gång kan inte ha någon utgångstid"
+
+#. js-lingui-id: p0437w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation cannot fire more than once an hour"
+msgstr "En utlösare som publicerar i en konversation kan inte köras mer än en gång i timmen"
+
+#. js-lingui-id: sweQP2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation is invalid"
+msgstr "En utlösare som publicerar i en konversation är ogiltig"
+
+#. js-lingui-id: mZWuDn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
+msgstr ""
+
+#. js-lingui-id: 7WUH/d
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be private to a member"
+msgstr "En utlösare som publicerar i en konversation måste vara privat för en medlem"
+
+#. js-lingui-id: MgewHL
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must follow a schedule or record changes"
+msgstr ""
+
+#. js-lingui-id: eNb5gh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must state the application it was created through, or null"
+msgstr "En utlösare som publicerar i en konversation måste ange programmet som den skapades via, eller null"
+
+#. js-lingui-id: iFsrJg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
+msgstr "En utlösare som publicerar i en konversation behöver instruktioner på högst {maxLength} tecken"
 
 #. js-lingui-id: P8nKn1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
@@ -895,16 +961,16 @@ msgstr "En utlösare som startar en logikfunktion har inga målinställningar"
 msgid "A trigger that starts a workflow takes no target settings"
 msgstr "En utlösare som startar ett arbetsflöde har inga målinställningar"
 
-#. js-lingui-id: pLJDmp
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A trigger that starts an agent needs one object and one action"
-msgstr "En utlösare som startar en agent behöver ett objekt och en åtgärd"
-
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
 msgstr "En utlösare som startar en agent behöver målinställningar"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
@@ -3557,6 +3623,11 @@ msgstr "Det går inte att ändra predikatets roll"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "Det går inte att ändra predikatets roll från {existingRoleIdentifier} till {updatedRoleIdentifier}"
+
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr ""
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -11602,6 +11673,11 @@ msgstr "Endast ett urvalsfilter kan ha ett källfält"
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Endast en serveradministratör kan hantera återställningskoder för denna medlem."
 
+#. js-lingui-id: /XTwTq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
+msgstr "Endast en utlösare som publicerar i en konversation kan köras en gång, ha en utgångstid eller vara privat"
+
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
@@ -11730,7 +11806,7 @@ msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Endast arbetsytans anpassade applikation kan tilldela roller till applikationer"
 
 #. js-lingui-id: MD1/gU
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Endast arbetsytemedlemmen som skapade detta arbetsflöde kan ta bort det"
 
@@ -14036,22 +14112,22 @@ msgstr "Ruttsökväg finns redan."
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
-msgstr ""
+msgstr "Ruttutlösarens forwardedRequestHeaders måste vara en matris med strängar"
 
 #. js-lingui-id: 27XgeR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
-msgstr ""
+msgstr "Ruttutlösarens httpMethods måste lista minst en av följande: {supportedHttpMethods}"
 
 #. js-lingui-id: wq9KyC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger isAuthRequired must be true or false"
-msgstr ""
+msgstr "Ruttutlösarens isAuthRequired måste vara true eller false"
 
 #. js-lingui-id: Ka+CKk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "Ruttutlösarens path måste vara ett ruttmönster som börjar med \"/\", till exempel \"/orders/:id\""
 
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14061,17 +14137,17 @@ msgstr "Ruttutlösare kan inte vidarebefordra autentiseringsrubriker"
 #. js-lingui-id: 6MzpgH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers must say whether they require authentication"
-msgstr ""
+msgstr "Ruttutlösare måste ange om de kräver autentisering"
 
 #. js-lingui-id: E6WBNx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "Ruttutlösare behöver en path som börjar med \"/\", till exempel \"/orders/:id\""
 
 #. js-lingui-id: mfCnfO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need at least one supported HTTP method"
-msgstr ""
+msgstr "Ruttutlösare behöver minst en HTTP-metod som stöds"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -15814,6 +15890,12 @@ msgstr "Agenten du letar efter kunde inte hittas. Den kan ha raderats eller så 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "API-värdet för alternativet \"{optionLabel}\" ingår i fältet och kan inte ändras."
+
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr ""
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -18431,10 +18513,10 @@ msgstr "Utlösarinstruktioner måste vara text eller null"
 msgid "Trigger isActive must be true or false"
 msgstr "Utlösarens isActive måste vara true eller false"
 
-#. js-lingui-id: XLfk9G
+#. js-lingui-id: kIVKja
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier"
-msgstr "Utlösaren måste ha exakt en av följande: logicFunctionUniversalIdentifier, agentUniversalIdentifier eller workflowUniversalIdentifier"
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
+msgstr "Utlösaren måste ha exakt ett av följande: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier eller inboxThreadId"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -20225,9 +20307,9 @@ msgid "Workflow linked to the run."
 msgstr "Arbetsflöde kopplat till körningen."
 
 #. js-lingui-id: dNmZ33
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -20871,10 +20953,21 @@ msgstr "Du kan inte generera en återställningskod åt dig själv. Återställ 
 msgid "You cannot change your own role. Please ask another administrator to update your role."
 msgstr "Du kan inte ändra din egen roll. Be en annan administratör att uppdatera din roll."
 
+#. js-lingui-id: 7ETzuC
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot create this workflow"
+msgstr "Du kan inte skapa det här arbetsflödet"
+
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot delete a role you are assigned to. Ask another administrator to delete it."
 msgstr "Du kan inte ta bort en roll som du är tilldelad. Be en annan administratör ta bort den."
+
+#. js-lingui-id: oS1gzN
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot edit this workflow"
+msgstr "Du kan inte redigera det här arbetsflödet"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20897,6 +20990,11 @@ msgstr "Du kan inte ta bort administratörsrollen från den sista administratör
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "You cannot revoke admin panel access from the last server administrator."
 msgstr "Du kan inte återkalla adminpanelsåtkomst från den sista serveradministratören."
+
+#. js-lingui-id: wwpjaW
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot run this workflow"
+msgstr "Du kan inte köra det här arbetsflödet"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts
@@ -21078,6 +21176,11 @@ msgstr "Du måste vara autentiserad för att hantera blocklistan."
 msgid "You must be authenticated to perform this action."
 msgstr "Du måste vara autentiserad för att utföra denna åtgärd."
 
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr ""
+
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
@@ -21152,6 +21255,11 @@ msgstr "Dina poster finns på plats, organiserade utifrån hur du arbetar."
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Din roll kan inte ta bort vissa av dessa poster, så de kan inte sammanfogas."
+
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Din roll ger inte åtkomst till {applicationName}. Be en administratör att tillåta det."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

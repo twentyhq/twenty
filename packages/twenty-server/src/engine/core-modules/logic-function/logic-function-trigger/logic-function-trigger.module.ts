@@ -9,10 +9,10 @@ import { ApplicationLifecycleHookJob } from 'src/engine/core-modules/logic-funct
 import { LogicFunctionTriggerJob } from 'src/engine/core-modules/logic-function/logic-function-trigger/jobs/logic-function-trigger.job';
 import { LogicFunctionFailedJobListener } from 'src/engine/core-modules/logic-function/logic-function-trigger/listeners/logic-function-failed-job.listener';
 import { LogicFunctionJobRunnerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-job-runner.service';
-import { CronTriggerCronCommand } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/cron/cron-trigger.cron.command';
 import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
 import { LogicFunctionTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger.service';
 import { RouteTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/route-trigger.service';
+import { TriggerRowsReadinessModule } from 'src/engine/core-modules/trigger/trigger-rows-readiness.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
@@ -30,6 +30,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     CronModule,
     EventLogEmitterModule,
     PermissionsModule,
+    TriggerRowsReadinessModule,
   ],
   providers: [
     provideWorkspaceScopedRepository(LogicFunctionEntity),
@@ -37,13 +38,11 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     ApplicationLifecycleHookJob,
     LogicFunctionJobRunnerService,
     LogicFunctionFailedJobListener,
-    CronTriggerCronCommand,
     LogicFunctionTriggerService,
     LogicFunctionTriggerTargetService,
     RouteTriggerService,
   ],
   exports: [
-    CronTriggerCronCommand,
     LogicFunctionTriggerService,
     LogicFunctionTriggerTargetService,
     RouteTriggerService,

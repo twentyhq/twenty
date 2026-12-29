@@ -38,11 +38,17 @@ export type TriggerRouteSettings = {
   forwardedRequestHeaders?: string[];
 };
 
+export type TriggerOnceSettings = {
+  // ISO date and time
+  at: string;
+};
+
 export type TriggerSettingsByType = {
   CRON: CronTriggerSettings;
   DATABASE_EVENT: TriggerDatabaseEventSettings;
   APP_EVENT: TriggerAppEventSettings;
   ROUTE: TriggerRouteSettings;
+  ONCE: TriggerOnceSettings;
 };
 
 export type TriggerSettings<TTriggerType extends TriggerType = TriggerType> =
@@ -57,11 +63,18 @@ export type AgentTriggerTargetSettings = {
   conversation?: AgentTriggerConversation;
 };
 
+export type ConversationTriggerTargetSettings = {
+  instructions: string;
+  // The application the member subscribed through, whose access limits what the turn can do
+  applicationId: string | null;
+};
+
 // How the target runs once the trigger fired; null for a target that takes no settings
 export type TriggerTargetSettingsByTarget = {
   logicFunction: null;
   agent: AgentTriggerTargetSettings;
   workflow: null;
+  conversation: ConversationTriggerTargetSettings;
 };
 
 export type TriggerTargetSettings =

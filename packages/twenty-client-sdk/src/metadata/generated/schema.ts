@@ -1350,6 +1350,18 @@ export interface ChatConfiguration {
     __typename: 'ChatConfiguration'
 }
 
+export interface ChatFollowUp {
+    appEventApplicationName?: Scalars['String']
+    appEventLabel?: Scalars['String']
+    cronPattern?: Scalars['String']
+    expiresAt?: Scalars['DateTime']
+    id: Scalars['UUID']
+    instructions: Scalars['String']
+    recordEventName?: Scalars['String']
+    runsOnceAt?: Scalars['DateTime']
+    __typename: 'ChatFollowUp'
+}
+
 export interface ChatStreamCatchupChunks {
     chunks: Scalars['JSON'][]
     error?: ChatStreamError
@@ -1839,7 +1851,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_APPLICATION_GRANT_EDIT_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2806,6 +2818,7 @@ export interface Mutation {
     deleteApplicationRegistration: Scalars['Boolean']
     deleteApplicationRegistrationBillingPrice: ApplicationRegistration
     deleteApprovedAccessDomain: Scalars['Boolean']
+    deleteChatFollowUp: Scalars['Boolean']
     deleteCommandMenuItem: CommandMenuItem
     deleteConnectedAccount: ConnectedAccountPublicDTO
     deleteCurrentWorkspace: Workspace
@@ -3606,6 +3619,7 @@ export interface Query {
     calendarChannels: PublicCalendarChannel[]
     callRecordingIdForCalendarEvent?: Scalars['UUID']
     callRecordingIdForCall?: Scalars['UUID']
+    chatFollowUps: ChatFollowUp[]
     chatMessages: AgentMessage[]
     chatStreamCatchupChunks: ChatStreamCatchupChunks
     chatThread: AgentChatThread
@@ -6442,6 +6456,19 @@ export interface ChatConfigurationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ChatFollowUpGenqlSelection{
+    appEventApplicationName?: boolean | number
+    appEventLabel?: boolean | number
+    cronPattern?: boolean | number
+    expiresAt?: boolean | number
+    id?: boolean | number
+    instructions?: boolean | number
+    recordEventName?: boolean | number
+    runsOnceAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ChatStreamCatchupChunksGenqlSelection{
     chunks?: boolean | number
     error?: ChatStreamErrorGenqlSelection
@@ -8173,6 +8200,7 @@ export interface MutationGenqlSelection{
     deleteApplicationRegistration?: { __args: {id: Scalars['String']} }
     deleteApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: DeleteApplicationRegistrationBillingPriceInput} })
     deleteApprovedAccessDomain?: { __args: {input: DeleteApprovedAccessDomainInput} }
+    deleteChatFollowUp?: { __args: {id: Scalars['UUID'], threadId: Scalars['UUID']} }
     deleteCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteConnectedAccount?: (ConnectedAccountPublicDTOGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteCurrentWorkspace?: WorkspaceGenqlSelection
@@ -9020,6 +9048,7 @@ export interface QueryGenqlSelection{
     calendarChannels?: PublicCalendarChannelGenqlSelection
     callRecordingIdForCalendarEvent?: { __args: {calendarEventId: Scalars['UUID']} }
     callRecordingIdForCall?: { __args: {callId: Scalars['UUID']} }
+    chatFollowUps?: (ChatFollowUpGenqlSelection & { __args: {threadId: Scalars['UUID']} })
     chatMessages?: (AgentMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatStreamCatchupChunks?: (ChatStreamCatchupChunksGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatThread?: (AgentChatThreadGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -11823,6 +11852,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ChatFollowUp_possibleTypes: string[] = ['ChatFollowUp']
+    export const isChatFollowUp = (obj?: { __typename?: any } | null): obj is ChatFollowUp => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isChatFollowUp"')
+      return ChatFollowUp_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ChatStreamCatchupChunks_possibleTypes: string[] = ['ChatStreamCatchupChunks']
     export const isChatStreamCatchupChunks = (obj?: { __typename?: any } | null): obj is ChatStreamCatchupChunks => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isChatStreamCatchupChunks"')
@@ -14606,6 +14643,7 @@ export const enumFeatureFlagKey = {
    IS_AI_CHAT_INBOX_ENABLED: 'IS_AI_CHAT_INBOX_ENABLED' as const,
    IS_AI_DATA_POLICY_ENABLED: 'IS_AI_DATA_POLICY_ENABLED' as const,
    IS_ALL_VIEWS_ENABLED: 'IS_ALL_VIEWS_ENABLED' as const,
+   IS_APPLICATION_GRANT_EDIT_ENABLED: 'IS_APPLICATION_GRANT_EDIT_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,

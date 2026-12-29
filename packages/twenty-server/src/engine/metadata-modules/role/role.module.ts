@@ -13,6 +13,7 @@ import { RolePermissionFlagModule } from 'src/engine/metadata-modules/role-permi
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RoleResolver } from 'src/engine/metadata-modules/role/role.resolver';
 import { RoleService } from 'src/engine/metadata-modules/role/role.service';
+import { ApplicationGrantRoleEditService } from 'src/engine/metadata-modules/role/services/application-grant-role-edit.service';
 import { WorkspaceActivationRoleService } from 'src/engine/metadata-modules/role/services/workspace-activation-role.service';
 import { WorkspaceFlatRoleMapCacheService } from 'src/engine/metadata-modules/role/services/workspace-flat-role-map-cache.service';
 import { WorkspaceRolesAccessCacheService } from 'src/engine/metadata-modules/role/services/workspace-roles-access-cache.service';
@@ -41,6 +42,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     FlatAgentModule,
   ],
   providers: [
+    ApplicationGrantRoleEditService,
     RoleService,
     RoleResolver,
     WorkspaceFlatRoleMapCacheService,

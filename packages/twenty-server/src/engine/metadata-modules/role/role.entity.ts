@@ -16,6 +16,7 @@ import { ADD_AGENT_CHAT_CHANNEL_UPGRADE_COMMAND_NAME } from 'src/database/comman
 import { ADD_ROLE_APPLICATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-role-application-upgrade-command-name.constant';
 import { RENAME_ROLE_CAN_ACCESS_ALL_INBOX_CHANNELS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/rename-role-can-access-all-inbox-channels-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
+import { type WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
 import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-renamed-in-upgrade.decorator';
 import { FieldPermissionEntity } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.entity';
 import { InboxChannelRoleEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel-role.entity';
@@ -55,6 +56,16 @@ export class RoleEntity extends SyncableEntity implements Required<RoleEntity> {
   ])
   @Column({ nullable: false, default: false })
   canAccessAllInboxChannels: boolean;
+
+  @Column({
+    type: 'boolean',
+    nullable: false,
+    default: false,
+    select: false,
+    insert: false,
+    update: false,
+  })
+  canAccessAllAgentChatChannels: WasRemovedInUpgrade<boolean>;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_ROLE_APPLICATION_UPGRADE_COMMAND_NAME,

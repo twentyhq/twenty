@@ -6,6 +6,7 @@ import { type ContextStorePageType } from './ContextStorePageType';
 import { type NativePageKey } from './NativePageKey';
 import { type ObjectPermissions } from './ObjectPermissions';
 import { type ObjectRecord } from './ObjectRecord';
+import { type PanePosition } from './PanePosition';
 
 export type CommandMenuCurrentView = {
   id: string;
@@ -15,6 +16,8 @@ export type CommandMenuCurrentView = {
 export type CommandMenuContextApi = {
   pageType: ContextStorePageType;
   isInSidePanel: boolean;
+  isInSplitView: boolean;
+  panePosition: PanePosition | null;
   isDashboardPageLayoutInEditMode: boolean;
   isLayoutCustomizationModeEnabled: boolean;
   favoriteRecordIds: string[];

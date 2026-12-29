@@ -1674,6 +1674,18 @@ export type ChatConfiguration = {
   configurationType: WidgetConfigurationType;
 };
 
+export type ChatFollowUp = {
+  __typename?: 'ChatFollowUp';
+  appEventApplicationName?: Maybe<Scalars['String']['output']>;
+  appEventLabel?: Maybe<Scalars['String']['output']>;
+  cronPattern?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['UUID']['output'];
+  instructions: Scalars['String']['output'];
+  recordEventName?: Maybe<Scalars['String']['output']>;
+  runsOnceAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
 export type ChatStreamCatchupChunks = {
   __typename?: 'ChatStreamCatchupChunks';
   chunks: Array<Scalars['JSON']['output']>;
@@ -2908,6 +2920,7 @@ export enum FeatureFlagKey {
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
   IS_ALL_VIEWS_ENABLED = 'IS_ALL_VIEWS_ENABLED',
+  IS_APPLICATION_GRANT_EDIT_ENABLED = 'IS_APPLICATION_GRANT_EDIT_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
@@ -4188,6 +4201,7 @@ export type Mutation = {
   deleteApplicationRegistration: Scalars['Boolean']['output'];
   deleteApplicationRegistrationBillingPrice: ApplicationRegistration;
   deleteApprovedAccessDomain: Scalars['Boolean']['output'];
+  deleteChatFollowUp: Scalars['Boolean']['output'];
   deleteCommandMenuItem: CommandMenuItem;
   deleteConnectedAccount: ConnectedAccountPublicDto;
   deleteCurrentWorkspace: Workspace;
@@ -4883,6 +4897,12 @@ export type MutationDeleteApplicationRegistrationBillingPriceArgs = {
 
 export type MutationDeleteApprovedAccessDomainArgs = {
   input: DeleteApprovedAccessDomainInput;
+};
+
+
+export type MutationDeleteChatFollowUpArgs = {
+  id: Scalars['UUID']['input'];
+  threadId: Scalars['UUID']['input'];
 };
 
 
@@ -6803,6 +6823,7 @@ export type Query = {
   calendarChannels: Array<PublicCalendarChannel>;
   callRecordingIdForCalendarEvent?: Maybe<Scalars['UUID']['output']>;
   callRecordingIdForCall?: Maybe<Scalars['UUID']['output']>;
+  chatFollowUps: Array<ChatFollowUp>;
   chatMessages: Array<AgentMessage>;
   chatStreamCatchupChunks: ChatStreamCatchupChunks;
   chatThread: AgentChatThread;
@@ -7044,6 +7065,11 @@ export type QueryCallRecordingIdForCalendarEventArgs = {
 
 export type QueryCallRecordingIdForCallArgs = {
   callId: Scalars['UUID']['input'];
+};
+
+
+export type QueryChatFollowUpsArgs = {
+  threadId: Scalars['UUID']['input'];
 };
 
 
