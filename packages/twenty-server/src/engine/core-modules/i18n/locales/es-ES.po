@@ -325,7 +325,7 @@ msgstr "Una conversación no puede tener más de {maxTriggers} desencadenantes"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A conversation in the inbox"
-msgstr ""
+msgstr "Una conversación en la bandeja de entrada"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -352,7 +352,7 @@ msgstr "Un desencadenador de eventos de base de datos en esta aplicación no es 
 #. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "Un desencadenador de eventos de base de datos que inicia un agente o publica en una conversación necesita un objeto y una acción"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -528,7 +528,7 @@ msgstr "Un rol de aplicación del marketplace solo puede asignarse a agentes."
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A message in an inbox thread"
-msgstr ""
+msgstr "Un mensaje en un hilo de la bandeja de entrada"
 
 #. js-lingui-id: Spm4/x
 #: src/engine/metadata-modules/message-channel/services/application-message-send.service.ts
@@ -696,7 +696,7 @@ msgstr "Un evento de registro solo puede observar relaciones que apuntan a un ú
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A record linked to an inbox thread"
-msgstr ""
+msgstr "Un registro vinculado a un hilo de la bandeja de entrada"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -943,7 +943,7 @@ msgstr "Un desencadenador que publica en una conversación no es válido"
 #. js-lingui-id: k9aB8X
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
-msgstr ""
+msgstr "Un desencadenador que publica en una conversación debe ser de tipo CRON, ONCE, DATABASE_EVENT o APP_EVENT"
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -954,7 +954,7 @@ msgstr "Un desencadenador que publica en una conversación debe ser privado para
 #. js-lingui-id: 2zFDXk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
-msgstr ""
+msgstr "Un desencadenador que publica en una conversación debe seguir una programación, cambios en los registros o eventos de la aplicación"
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -988,7 +988,7 @@ msgstr "Un desencadenador que inicia un agente necesita ajustes de destino"
 #. js-lingui-id: k1dxmY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "Un desencadenador que inicia un agente o publica en una conversación necesita un objeto y una acción"
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
@@ -1731,7 +1731,7 @@ msgstr "Un avatar contiene solo uno de los siguientes elementos: un icono, un em
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "An emoji reaction to an inbox message"
-msgstr ""
+msgstr "Una reacción con emoji a un mensaje de la bandeja de entrada"
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -3597,7 +3597,7 @@ msgstr "No se puede modificar el predicado para cambiar su rol de {existingRoleI
 #. js-lingui-id: rZkW9f
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
 msgid "Cannot remove a permission the application requests"
-msgstr ""
+msgstr "No se puede eliminar un permiso que solicita la aplicación"
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -8032,73 +8032,73 @@ msgstr "La bandeja de entrada no está habilitada para este espacio de trabajo."
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox message"
-msgstr ""
+msgstr "Mensaje de la bandeja de entrada"
 
 #. js-lingui-id: WuG4bG
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox message part"
-msgstr ""
+msgstr "Parte de mensaje de la bandeja de entrada"
 
 #. js-lingui-id: OpkasV
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox message parts"
-msgstr ""
+msgstr "Partes de mensajes de la bandeja de entrada"
 
 #. js-lingui-id: NxVafu
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox message reaction"
-msgstr ""
+msgstr "Reacción a un mensaje de la bandeja de entrada"
 
 #. js-lingui-id: DP+tL3
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox message reactions"
-msgstr ""
+msgstr "Reacciones a mensajes de la bandeja de entrada"
 
 #. js-lingui-id: 1H/jV5
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox messages"
-msgstr ""
+msgstr "Mensajes de la bandeja de entrada"
 
 #. js-lingui-id: CU8Jy9
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox thread"
-msgstr ""
+msgstr "Hilo de la bandeja de entrada"
 
 #. js-lingui-id: rRd2kS
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox thread participant"
-msgstr ""
+msgstr "Participante de un hilo de la bandeja de entrada"
 
 #. js-lingui-id: xgF00F
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox thread participants"
-msgstr ""
+msgstr "Participantes de hilos de la bandeja de entrada"
 
 #. js-lingui-id: v6k2dI
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox thread target"
-msgstr ""
+msgstr "Destino de un hilo de la bandeja de entrada"
 
 #. js-lingui-id: 3+se/Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox thread targets"
-msgstr ""
+msgstr "Destinos de hilos de la bandeja de entrada"
 
 #. js-lingui-id: fgdf8I
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox threads"
-msgstr ""
+msgstr "Hilos de la bandeja de entrada"
 
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
@@ -12367,7 +12367,7 @@ msgstr "parentId y folderId deben coincidir. folderId está obsoleto; use parent
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Part of an inbox message"
-msgstr ""
+msgstr "Parte de un mensaje de la bandeja de entrada"
 
 #. js-lingui-id: EBFc2s
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13124,7 +13124,7 @@ msgstr "Leer información de canales privados"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Read status and inbox state for a member of a thread"
-msgstr ""
+msgstr "Estado de lectura y estado de la bandeja de entrada para un miembro de un hilo"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -15889,7 +15889,7 @@ msgstr "El valor de API de la opción \"{optionLabel}\" viene con el campo y no 
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
 msgid "The app asks for this permission, so it can't be turned off."
-msgstr ""
+msgstr "La aplicación solicita este permiso, por lo que no se puede desactivar."
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -18646,7 +18646,7 @@ msgstr "No se puede acceder al historial de IA. Inténtalo de nuevo."
 #. js-lingui-id: vTTIK4
 #: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
 msgid "Unable to clean up OAuth applications."
-msgstr ""
+msgstr "No se pudieron eliminar las aplicaciones OAuth."
 
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
@@ -20929,7 +20929,7 @@ msgstr "Puede fusionar hasta {MUTATION_MAX_MERGE_RECORDS} registros a la vez."
 #. js-lingui-id: WTQYBP
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
-msgstr ""
+msgstr "Solo puede asignar hasta {QUERY_MAX_RECORDS} chats a la vez."
 
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
@@ -21183,7 +21183,7 @@ msgstr "Debe estar autenticado para realizar esta acción."
 #. js-lingui-id: 6FK6on
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
 msgid "You need the Applications permission to change what an app can access."
-msgstr ""
+msgstr "Necesitas el permiso Aplicaciones para cambiar a qué puede acceder una aplicación."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
