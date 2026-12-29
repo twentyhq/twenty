@@ -2,5 +2,5 @@ import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connect
 
 export type OccurrenceConnectedAccount = Pick<
   ConnectedAccountEntity,
-  'id' | 'scope' | 'userWorkspaceId'
+  'id' | 'scope' | 'userWorkspaceId' | 'archivedAt'
 >;

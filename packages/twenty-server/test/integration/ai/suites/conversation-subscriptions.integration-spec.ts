@@ -612,10 +612,10 @@ describe('a conversation subscribing (integration)', () => {
     const receiveMessage = (accountId: string, text: string, id?: string) =>
       emit({ event: 'messageReceived', id, properties: { accountId, text } });
 
-    const setAccountOwner = (accountId: string, userWorkspaceId: string) =>
+    const updateOwnAccount = (change: string) =>
       global.testDataSource.query(
-        `UPDATE core."connectedAccount" SET "userWorkspaceId" = $2 WHERE id = $1`,
-        [accountId, userWorkspaceId],
+        `UPDATE core."connectedAccount" SET ${change} WHERE id = $1`,
+        [OWN_ACCOUNT_ID],
       );
 
     beforeAll(async () => {
@@ -768,37 +768,44 @@ describe('a conversation subscribing (integration)', () => {
       ]);
     });
 
-    it('stops coming back once the member can no longer use the account', async () => {
-      const threadId = await startChat([
-        subscribeTo({
-          eventUniversalIdentifier: MESSAGE_RECEIVED_EVENT_ID,
-          connectedAccountId: OWN_ACCOUNT_ID,
-        }),
-        answerWith('I will tell you'),
-        answerWith('They wrote'),
-      ]);
+    it.each([
+      [
+        'belongs to someone else',
+        `"userWorkspaceId" = '${USER_WORKSPACE_DATA_SEED_IDS.TIM}'`,
+        `"userWorkspaceId" = '${USER_WORKSPACE_DATA_SEED_IDS.JANE}'`,
+      ],
+      ['is disconnected', '"archivedAt" = now()', '"archivedAt" = NULL'],
+    ])(
+      'does not come back while the account %s',
+      async (_, change, restore) => {
+        const threadId = await startChat([
+          subscribeTo({
+            eventUniversalIdentifier: MESSAGE_RECEIVED_EVENT_ID,
+            connectedAccountId: OWN_ACCOUNT_ID,
+          }),
+          answerWith('I will tell you'),
+          answerWith('They wrote'),
+        ]);
 
-      await expectAnswers(threadId, ['I will tell you']);
+        await expectAnswers(threadId, ['I will tell you']);
 
-      try {
-        await setAccountOwner(OWN_ACCOUNT_ID, USER_WORKSPACE_DATA_SEED_IDS.TIM);
-        await receiveMessage(OWN_ACCOUNT_ID, 'Private to Tim');
-        expect(await findTexts(threadId, 'user')).toHaveLength(1);
-      } finally {
-        await setAccountOwner(
-          OWN_ACCOUNT_ID,
-          USER_WORKSPACE_DATA_SEED_IDS.JANE,
-        );
-      }
+        try {
+          await updateOwnAccount(change);
+          await receiveMessage(OWN_ACCOUNT_ID, 'Out of reach');
+          expect(await findTexts(threadId, 'user')).toHaveLength(1);
+        } finally {
+          await updateOwnAccount(restore);
+        }
 
-      await receiveMessage(OWN_ACCOUNT_ID, 'Back to Jane');
-      await expectAnswers(threadId, ['I will tell you', 'They wrote']);
+        await receiveMessage(OWN_ACCOUNT_ID, 'Back to Jane');
+        await expectAnswers(threadId, ['I will tell you', 'They wrote']);
 
-      const memberTexts = await findTexts(threadId, 'user');
+        const memberTexts = await findTexts(threadId, 'user');
 
-      expect(memberTexts).toHaveLength(2);
-      expect(memberTexts[1]).toContain('Back to Jane');
-    });
+        expect(memberTexts).toHaveLength(2);
+        expect(memberTexts[1]).toContain('Back to Jane');
+      },
+    );
 
     it('follows an event that names no account', async () => {
       const threadId = await startChat([

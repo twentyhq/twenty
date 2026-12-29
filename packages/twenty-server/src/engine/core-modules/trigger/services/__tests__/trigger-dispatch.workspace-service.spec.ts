@@ -232,6 +232,7 @@ const CONNECTED_ACCOUNT: OccurrenceConnectedAccount = {
   id: CONNECTED_ACCOUNT_ID,
   scope: 'WORKSPACE',
   userWorkspaceId: 'user-workspace-id',
+  archivedAt: null,
 };
 
 const CONVERSATION_TARGET: ConversationTriggerTarget = {
@@ -1313,6 +1314,7 @@ describe('TriggerDispatchWorkspaceService', () => {
       id: CONNECTED_ACCOUNT_ID,
       scope: 'USER',
       userWorkspaceId: CONVERSATION_TARGET.userWorkspaceId,
+      archivedAt: null,
     };
 
     const dispatchToConversation = (
@@ -1350,6 +1352,11 @@ describe('TriggerDispatchWorkspaceService', () => {
           userWorkspaceId: 'other-user-workspace-id',
         },
         1,
+      ],
+      [
+        'a disconnected account of the member',
+        { ...PRIVATE_ACCOUNT_OF_MEMBER, archivedAt: new Date() },
+        0,
       ],
       [
         'a private account of someone else',

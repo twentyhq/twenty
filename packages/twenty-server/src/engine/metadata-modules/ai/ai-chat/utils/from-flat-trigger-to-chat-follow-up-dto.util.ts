@@ -12,8 +12,11 @@ import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/ut
 type FromFlatTriggerToChatFollowUpDtoArgs = {
   flatTrigger: FlatTrigger;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
-  flatEventMetadataMaps: FlatEntityMaps<FlatEventMetadata>;
-  flatApplicationMaps: FlatApplicationCacheMaps;
+  flatEventMetadataMaps: Pick<
+    FlatEntityMaps<FlatEventMetadata>,
+    'byUniversalIdentifier'
+  >;
+  flatApplicationMaps: Pick<FlatApplicationCacheMaps, 'byId'>;
 };
 
 export const fromFlatTriggerToChatFollowUpDto = ({

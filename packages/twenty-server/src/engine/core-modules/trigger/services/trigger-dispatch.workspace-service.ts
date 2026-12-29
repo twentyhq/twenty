@@ -509,10 +509,11 @@ export class TriggerDispatchWorkspaceService {
   }): Promise<boolean> {
     if (
       isDefined(connectedAccount) &&
-      !isConnectedAccountUsableByCaller({
-        connectedAccount,
-        userWorkspaceId: member.userWorkspaceId,
-      })
+      (isDefined(connectedAccount.archivedAt) ||
+        !isConnectedAccountUsableByCaller({
+          connectedAccount,
+          userWorkspaceId: member.userWorkspaceId,
+        }))
     ) {
       return false;
     }

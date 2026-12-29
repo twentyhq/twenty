@@ -133,7 +133,12 @@ export class ApplicationEventEmitterService {
     const connectedAccount = isString(connectedAccountId)
       ? await this.connectedAccountRepository.findOne({
           where: { id: connectedAccountId, workspaceId, applicationId },
-          select: { id: true, scope: true, userWorkspaceId: true },
+          select: {
+            id: true,
+            scope: true,
+            userWorkspaceId: true,
+            archivedAt: true,
+          },
         })
       : null;
 

@@ -15,6 +15,7 @@ const CONNECTED_ACCOUNT = {
   id: CONNECTED_ACCOUNT_ID,
   scope: 'WORKSPACE',
   userWorkspaceId: 'user-workspace-id',
+  archivedAt: null,
 };
 
 describe('ApplicationEventEmitterService', () => {
@@ -137,7 +138,12 @@ describe('ApplicationEventEmitterService', () => {
         workspaceId: 'workspace-id',
         applicationId: APPLICATION_ID,
       },
-      select: { id: true, scope: true, userWorkspaceId: true },
+      select: {
+        id: true,
+        scope: true,
+        userWorkspaceId: true,
+        archivedAt: true,
+      },
     });
     expect(dispatchAppEventOccurrence).toHaveBeenCalledTimes(1);
     expect(dispatchAppEventOccurrence).toHaveBeenCalledWith(

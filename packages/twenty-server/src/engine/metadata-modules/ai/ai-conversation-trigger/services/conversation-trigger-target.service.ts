@@ -136,7 +136,7 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
           triggerUniversalIdentifier: trigger.universalIdentifier,
           occurredAt,
           occurrenceId: dispatchId,
-          eventPayload: {
+          recordEventPayload: {
             type: 'DATABASE_EVENT',
             eventName: name,
             objectNameSingular: objectMetadata.nameSingular,
@@ -160,7 +160,7 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
         triggerUniversalIdentifier: trigger.universalIdentifier,
         occurredAt: occurrence.occurredAt,
         occurrenceId: occurrence.id,
-        eventPayload: { type: 'APP_EVENT', occurrence },
+        appEventOccurrence: occurrence,
       });
 
       return true;
