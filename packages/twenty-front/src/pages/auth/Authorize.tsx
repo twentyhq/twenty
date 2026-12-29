@@ -309,7 +309,7 @@ export const Authorize = () => {
   const requestedScopes: string[] = applicationRegistration.oAuthScopes ?? [];
   const redirectHost = getUrlSafely(redirectUrl)?.host;
   const appLogoUrl =
-    applicationRegistration.logoUrl ?? getKnownOAuthClientLogoUrl(redirectHost);
+    applicationRegistration.logoUrl ?? getKnownOAuthClientLogoUrl(redirectUrl);
   const workspaceName = currentWorkspace?.displayName;
 
   return (

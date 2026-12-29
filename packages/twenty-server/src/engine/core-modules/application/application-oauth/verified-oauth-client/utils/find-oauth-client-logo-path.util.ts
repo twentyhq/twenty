@@ -1,5 +1,5 @@
 import { getKnownOAuthClientLogoUrl } from 'twenty-shared/application';
-import { getUrlSafely, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type OAuthClientLogoRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/types/oauth-client-logo-registration.type';
 import { findMarketplaceConnectListingForRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-marketplace-connect-listing-for-registration.util';
@@ -24,7 +24,7 @@ export const findOAuthClientLogoPath = (
   // A client picks its own name, but codes only reach its redirect hosts: all must belong to the brand
   const [logoPath, ...otherLogoPaths] = new Set(
     registration.oAuthRedirectUris.map((redirectUri) =>
-      getKnownOAuthClientLogoUrl(getUrlSafely(redirectUri)?.host),
+      getKnownOAuthClientLogoUrl(redirectUri),
     ),
   );
 

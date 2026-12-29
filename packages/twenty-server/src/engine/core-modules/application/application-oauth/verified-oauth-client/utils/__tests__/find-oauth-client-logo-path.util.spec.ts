@@ -41,6 +41,7 @@ describe('findOAuthClientLogoPath', () => {
   });
 
   it.each([
+    ['a custom scheme on a known host', ['vscode://claude.ai/callback']],
     ['a loopback callback', ['http://localhost:4321/callback']],
     [
       'a known host next to an unknown one',
