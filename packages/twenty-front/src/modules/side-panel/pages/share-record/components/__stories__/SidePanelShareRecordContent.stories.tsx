@@ -148,7 +148,7 @@ const meta: Meta<typeof SidePanelShareRecordContent> = {
   ],
   args: {
     recordUrl: 'https://example.com/chat/shared-chat',
-    objectLabelPlural: 'Chats',
+    objectLabelPlural: 'Inbox threads',
     sharingState: {
       sharing: SHARING,
       loading: false,
@@ -441,7 +441,9 @@ export const InviteEveryone: Story = {
       'Everyone',
     );
     await userEvent.click(
-      page.getByRole('checkbox', { name: /Everyone with access to Chats/ }),
+      page.getByRole('checkbox', {
+        name: /Everyone with access to Inbox threads/,
+      }),
     );
     await userEvent.click(
       page.getByRole('button', { name: 'Invite as Viewer' }),
@@ -519,12 +521,12 @@ export const DefaultGeneralAccess: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const generalAccess = await page.findByRole('button', {
-      name: 'Everyone with access to Chats As their role allows',
+      name: 'Everyone with access to Inbox threads As their role allows',
     });
     await userEvent.click(generalAccess);
     await expect(
       await page.findByRole('menuitemradio', {
-        name: 'Everyone with access to Chats',
+        name: 'Everyone with access to Inbox threads',
       }),
     ).toBeVisible();
     await expect(
