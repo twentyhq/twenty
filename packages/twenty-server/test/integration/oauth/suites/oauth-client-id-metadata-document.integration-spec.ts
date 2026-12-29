@@ -9,11 +9,13 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { base64UrlEncode } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
+import { type BackfillOAuthApplicationLogosCommand } from 'src/database/commands/oauth-application-logo/backfill-oauth-application-logos.command';
 import { MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-connect-listing-universal-identifiers.constant';
 import { findMarketplaceConnectListing } from 'src/engine/core-modules/application/application-marketplace/utils/find-marketplace-connect-listing.util';
 import { CLIENT_ID_METADATA_DOCUMENT_FETCH_RATE_LIMIT_MAX } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/constants/client-id-metadata-document-fetch-rate-limit.constant';
 import { type ClientIdMetadataDocumentService } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/services/client-id-metadata-document.service';
 import { type ClientIdMetadataDocument } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/types/client-id-metadata-document.type';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const CODE_VERIFIER = 'integration-verifier';
 
@@ -452,6 +454,49 @@ describe('OAuth client ID metadata documents (integration)', () => {
         universalIdentifier: registration.universalIdentifier,
         applicationRegistration: { id: registration.id },
       });
+    });
+
+    it('should save the logo of an application created without one, on backfill or on the next sign-in', async () => {
+      await authorizeAndExchange(WEB_CLIENT_DOCUMENT);
+
+      const findLogo = async () => {
+        const [application] = await dataSource.query(
+          `SELECT application.logo FROM core."application" application
+           JOIN core."applicationRegistration" registration ON registration.id = application."applicationRegistrationId"
+           WHERE registration."oAuthClientId" = $1`,
+          [WEB_CLIENT_DOCUMENT.clientId],
+        );
+
+        return application.logo;
+      };
+      const setLogo = (logo: string | null) =>
+        dataSource.query(
+          `UPDATE core."application" application SET logo = $2
+           FROM core."applicationRegistration" registration
+           WHERE registration.id = application."applicationRegistrationId" AND registration."oAuthClientId" = $1`,
+          [WEB_CLIENT_DOCUMENT.clientId, logo],
+        );
+      const runBackfill = (options: { dryRun?: boolean } = {}) =>
+        getAppProviderByClassName<BackfillOAuthApplicationLogosCommand>(
+          'BackfillOAuthApplicationLogosCommand',
+        ).run([], {
+          ...options,
+          workspaceId: new Set([SEED_APPLE_WORKSPACE_ID]),
+        });
+      const savedLogo = await findLogo();
+
+      expect(savedLogo).toMatch(/\/images\/oauth-clients\/chatgpt\.webp$/);
+
+      await setLogo(null);
+      await runBackfill({ dryRun: true });
+      expect(await findLogo()).toBeNull();
+
+      await runBackfill();
+      expect(await findLogo()).toBe(savedLogo);
+
+      await setLogo('https://example.com/former-host.webp');
+      await authorizeAndExchange(WEB_CLIENT_DOCUMENT);
+      expect(await findLogo()).toBe(savedLogo);
     });
 
     it('should reject a callback the document does not list, without registering the client', async () => {

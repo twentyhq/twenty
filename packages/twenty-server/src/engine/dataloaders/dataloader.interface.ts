@@ -17,7 +17,6 @@ import {
   type SearchFieldMetadataLoaderPayload,
   type MorphRelationLoaderPayload,
   type ApplicationAuthorIdentifiersLoaderPayload,
-  type OAuthClientLogoRegistrationLoaderPayload,
   type ObjectMetadataLoaderPayload,
   type RelationLoaderPayload,
   type RowLevelPermissionsByRoleIdLoaderPayload,
@@ -31,7 +30,6 @@ import {
   type WorkspaceMembersByRoleIdLoaderPayload,
 } from 'src/engine/dataloaders/dataloader.service';
 import { type ApplicationRegistrationConfigurationIssue } from 'src/engine/core-modules/application/application-registration/enums/application-registration-configuration-issue.enum';
-import { type OAuthClientLogoRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/types/oauth-client-logo-registration.type';
 import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
 import { type CommandMenuItemDTO } from 'src/engine/metadata-modules/command-menu-item/dtos/command-menu-item.dto';
 import { type FlatApplicationVariable } from 'src/engine/metadata-modules/flat-application-variable/types/flat-application-variable.type';
@@ -189,11 +187,6 @@ export interface IDataloaders {
   applicationRegistrationInstalledBillingOperationNamesLoader: DataLoader<
     ApplicationRegistrationBillingLoaderPayload,
     string[]
-  >;
-
-  oAuthClientLogoRegistrationLoader: DataLoader<
-    OAuthClientLogoRegistrationLoaderPayload,
-    OAuthClientLogoRegistration | null
   >;
 
   applicationAuthorIdentifiersLoader: DataLoader<

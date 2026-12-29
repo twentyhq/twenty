@@ -46,7 +46,6 @@ import { areApplicationBillingPricesValid } from 'src/engine/core-modules/applic
 import { ApplicationRegistrationAssetUrlService } from 'src/engine/core-modules/application/application-registration/application-registration-asset-url.service';
 import { ApplicationRegistrationLookupService } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.service';
 import { isVerifiedOAuthClientUniversalIdentifier } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/is-verified-oauth-client-universal-identifier.util';
-import { type OAuthClientLogoRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/types/oauth-client-logo-registration.type';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { APPLICATION_REGISTRATION_WITHOUT_MANIFEST_SELECT } from 'src/engine/core-modules/application/application-registration/constants/application-registration-without-manifest-select.constant';
 import {
@@ -1554,35 +1553,6 @@ export class ApplicationRegistrationService {
       .getRawMany<{ id: string; billing: ApplicationBilling | null }>();
 
     return new Map(rows.map((row) => [row.id, row.billing]));
-  }
-
-  async findOAuthClientLogoRegistrationsByIds(
-    applicationRegistrationIds: string[],
-  ): Promise<Map<string, OAuthClientLogoRegistration>> {
-    if (!isNonEmptyArray(applicationRegistrationIds)) {
-      return new Map();
-    }
-
-    const registrations = await this.applicationRegistrationRepository.find({
-      select: {
-        id: true,
-        universalIdentifier: true,
-        sourceType: true,
-        ownerWorkspaceId: true,
-        createdByUserId: true,
-        oAuthClientSecretHash: true,
-        oAuthClientId: true,
-        oAuthRedirectUris: true,
-      },
-      where: {
-        id: In(applicationRegistrationIds),
-        sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
-      },
-    });
-
-    return new Map(
-      registrations.map((registration) => [registration.id, registration]),
-    );
   }
 
   async findInstalledBillingOperationNamesByApplicationRegistrationIds(

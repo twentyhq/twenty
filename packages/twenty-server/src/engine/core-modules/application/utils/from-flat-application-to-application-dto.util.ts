@@ -15,7 +15,6 @@ export const fromFlatApplicationToApplicationDto = ({
   yarnLockFileId,
   availablePackages,
   universalIdentifier,
-  applicationRegistrationId,
   version,
   settingsCustomTabFrontComponentId,
   healthCheckLogicFunctionId,
@@ -36,7 +35,6 @@ export const fromFlatApplicationToApplicationDto = ({
     yarnLockFileId: yarnLockFileId ?? undefined,
     availablePackages: availablePackages ?? {},
     universalIdentifier,
-    applicationRegistrationId: applicationRegistrationId ?? undefined,
     version: version ?? undefined,
     settingsCustomTabFrontComponentId:
       settingsCustomTabFrontComponentId ?? undefined,
