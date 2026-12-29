@@ -53,6 +53,23 @@ export const assign = (
     token,
   );
 
+const ASSIGN_THREADS = parse(
+  `mutation AssignThreads($threadIds: [UUID!]!, $assigneeWorkspaceMemberId: UUID) { assignAgentChatThreads(threadIds: $threadIds, assigneeWorkspaceMemberId: $assigneeWorkspaceMemberId) }`,
+);
+
+export const assignThreads = (
+  threadIds: string[],
+  assigneeWorkspaceMemberId: string | null,
+  token: string = APPLE_JANE_ADMIN_ACCESS_TOKEN,
+) =>
+  makeMetadataApiRequest(
+    {
+      query: ASSIGN_THREADS,
+      variables: { threadIds, assigneeWorkspaceMemberId },
+    },
+    token,
+  );
+
 export const readAssigneeId = async (
   threadId: string,
 ): Promise<string | null> => {

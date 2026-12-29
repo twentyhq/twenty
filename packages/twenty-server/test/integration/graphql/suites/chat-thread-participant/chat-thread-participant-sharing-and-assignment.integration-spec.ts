@@ -7,7 +7,6 @@ import {
   openDirectMessageWithJony,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/inbox-attention-test.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
 import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
@@ -23,6 +22,7 @@ import {
   SCHEMA,
   buildFutureSnoozedUntil,
   assign,
+  assignThreads,
   readAssigneeId,
   addParticipants,
   runInboxAction,
@@ -442,18 +442,12 @@ describe('Chat thread participant sharing, subscription and assignment through t
       archivedAt: expect.anything(),
     });
 
-    const skippedCount = await getAppProviderByClassName<InboxThreadService>(
-      'InboxThreadService',
-    ).assignBatch({
-      authContext: await resolveWorkspaceMemberAuthContext({
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-      }),
-      threadIds: [alreadyAssignedId, otherThreadId],
+    const response = await assignThreads(
+      [alreadyAssignedId, otherThreadId],
       assigneeWorkspaceMemberId,
-    });
+    );
 
-    expect(skippedCount).toBe(0);
+    expect(response.body).toEqual({ data: { assignAgentChatThreads: 0 } });
     expect(await readAssigneeId(otherThreadId)).toBe(assigneeWorkspaceMemberId);
     expect(await findMyParticipant(alreadyAssignedId, token)).toEqual(before);
   });
