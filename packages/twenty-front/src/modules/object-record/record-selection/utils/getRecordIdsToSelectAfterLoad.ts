@@ -1,6 +1,5 @@
 import { fastDeepEqual } from 'twenty-shared/utils';
 
-// Same rule as the table: a group selects all its rows again when they change, a flat list only the rows that just loaded
 export const getRecordIdsToSelectAfterLoad = ({
   previouslyLoadedRecordIds,
   loadedRecordIds,
