@@ -76,6 +76,19 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
     );
   };
 
+  const setOwnRoleRecordsAccess = ({
+    applicationId,
+    isFull,
+  }: {
+    applicationId: string;
+    isFull: boolean;
+  }) =>
+    global.testDataSource.query(
+      `UPDATE core."role" SET "canUpdateAllObjectRecords" = $2
+       WHERE id IN (SELECT "roleId" FROM core."roleTarget" WHERE "targetApplicationId" = $1)`,
+      [applicationId, isFull],
+    );
+
   beforeEach(clearOAuthRateLimits);
   afterAll(clearOAuthRateLimits);
 
@@ -158,6 +171,17 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         `DELETE FROM core."roleApplication" WHERE "authorizedApplicationId" = $1`,
         [claudeCode.id],
       );
+
+      await setOwnRoleRecordsAccess({
+        applicationId: claudeCode.id,
+        isFull: false,
+      });
+      await runMove();
+      expect(await findApplications()).toEqual([claude, claudeCode]);
+      await setOwnRoleRecordsAccess({
+        applicationId: claudeCode.id,
+        isFull: true,
+      });
 
       await runMove({ dryRun: true });
       expect(await findApplications()).toEqual([claude, claudeCode]);
@@ -303,13 +327,23 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
       const unreachable = await connectSelfRegisteredClient();
       const blocked = await connectSelfRegisteredClient();
       const owner = await connectSelfRegisteredClient();
-      const applicationIds = [live, unreachable, blocked, owner].map(
+      const limited = await connectSelfRegisteredClient();
+      const applicationIds = [live, unreachable, blocked, owner, limited].map(
         ({ applicationId }) => applicationId,
       );
+      const [{ roleId: unreachableRoleId }] = await global.testDataSource.query(
+        `SELECT "roleId" FROM core."roleTarget" WHERE "targetApplicationId" = $1`,
+        [unreachable.applicationId],
+      );
 
-      for (const { applicationId } of [unreachable, blocked, owner]) {
+      for (const { applicationId } of [unreachable, blocked, owner, limited]) {
         await age(applicationId);
       }
+
+      await setOwnRoleRecordsAccess({
+        applicationId: limited.applicationId,
+        isFull: false,
+      });
 
       await blockForMembers(blocked.applicationId);
       await global.testDataSource.query(
@@ -325,8 +359,16 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
 
       await runDelete();
       expect((await findRemainingIds(applicationIds)).sort()).toEqual(
-        [live, blocked, owner].map(({ applicationId }) => applicationId).sort(),
+        [live, blocked, owner, limited]
+          .map(({ applicationId }) => applicationId)
+          .sort(),
       );
+      expect(
+        await global.testDataSource.query(
+          `SELECT id FROM core."role" WHERE id = $1`,
+          [unreachableRoleId],
+        ),
+      ).toEqual([]);
       expect(await refresh(live.clientId, live.refreshToken)).toBe(200);
     });
 

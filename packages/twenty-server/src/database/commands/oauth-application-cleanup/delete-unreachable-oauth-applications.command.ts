@@ -18,6 +18,7 @@ import {
   type WorkspaceCommandOptions,
 } from 'src/database/commands/command-runners/workspace.command-runner';
 import { OAuthApplicationCleanupException } from 'src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception';
+import { findApplicationsOwnRoles } from 'src/database/commands/oauth-application-cleanup/utils/find-applications-own-roles.util';
 import { findReferencedApplicationIds } from 'src/database/commands/oauth-application-cleanup/utils/find-referenced-application-ids.util';
 import { isDuplicableOAuthApplication } from 'src/database/commands/oauth-application-cleanup/utils/is-duplicable-oauth-application.util';
 import { isOAuthApplicationUnreachable } from 'src/database/commands/oauth-application-cleanup/utils/is-oauth-application-unreachable.util';
@@ -30,8 +31,10 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { getRegisteredInstanceCommandMetadata } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { UpgradeMigrationEntity } from 'src/engine/core-modules/upgrade/upgrade-migration.entity';
 import { RoleApplicationEntity } from 'src/engine/metadata-modules/role-application/role-application.entity';
+import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const buildCreateAuthorizationTableCommandName = (): string => {
   const { name } = CreateApplicationAuthorizationCoreTableFastInstanceCommand;
@@ -60,6 +63,7 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
     private readonly upgradeMigrationRepository: Repository<UpgradeMigrationEntity>,
     private readonly applicationService: ApplicationService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {
     super(workspaceIteratorService);
   }
@@ -122,12 +126,19 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
         await this.applicationService.delete({
           universalIdentifier,
           workspaceId,
-          assertDeletable: (entityManager) =>
-            this.lockAndAssertStillDeletableOrThrow({
+          assertDeletable: async (entityManager) => {
+            await this.lockAndAssertStillDeletableOrThrow({
               entityManager,
               application,
-            }),
+            });
+            await this.deleteOwnRole({ entityManager, applicationId: id });
+          },
         });
+        await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+          'flatRoleMaps',
+          'flatRoleTargetMaps',
+          'rolesPermissions',
+        ]);
       } catch (error) {
         if (
           error instanceof OAuthApplicationCleanupException &&
@@ -142,6 +153,23 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
 
       this.logger.log(`Deleted ${label}`);
     }
+  }
+
+  private async deleteOwnRole({
+    entityManager,
+    applicationId,
+  }: {
+    entityManager: EntityManager;
+    applicationId: string;
+  }): Promise<void> {
+    const ownRoles = await findApplicationsOwnRoles({
+      entityManager,
+      applicationIds: [applicationId],
+    });
+
+    await entityManager.delete(RoleEntity, {
+      id: In(ownRoles.map(({ roleId }) => roleId)),
+    });
   }
 
   // Both locks are needed: a sign-in updates the member's authorization, or inserts one that references the application
@@ -166,6 +194,23 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
         lock: { mode: 'pessimistic_write' },
       },
     );
+
+    // Keeps an admin from limiting the role between the check and the deletion
+    await entityManager.find(RoleEntity, {
+      select: { id: true },
+      where: {
+        id: In(
+          (
+            await findApplicationsOwnRoles({
+              entityManager,
+              applicationIds: [id],
+            })
+          ).map(({ roleId }) => roleId),
+        ),
+      },
+      lock: { mode: 'pessimistic_write' },
+    });
+
     const restrictedApplicationIds =
       await this.findApplicationIdsRestrictedByRole({
         entityManager,
@@ -246,11 +291,19 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
       ],
     });
 
-    return new Set(
-      roleApplications.map(
+    const ownRoles = await findApplicationsOwnRoles({
+      entityManager,
+      applicationIds,
+    });
+
+    return new Set([
+      ...roleApplications.map(
         (roleApplication) => roleApplication.authorizedApplicationId,
       ),
-    );
+      ...ownRoles
+        .filter(({ isLimited }) => isLimited)
+        .map(({ applicationId }) => applicationId),
+    ]);
   }
 
   // Refresh tokens issued before the table existed only get a row once used

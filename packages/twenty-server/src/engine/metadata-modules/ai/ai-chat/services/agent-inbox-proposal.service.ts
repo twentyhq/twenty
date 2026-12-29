@@ -37,10 +37,12 @@ export class AgentInboxProposalService {
 
     const authContext = workspaceAuthContextStorage.getStore();
     const grantRoleId =
-      await this.applicationGrantRoleLookupService.findGrantRoleId({
-        workspaceId,
-        flatApplication: application,
-      });
+      await this.applicationGrantRoleLookupService.findMemberlessApplicationRoleId(
+        {
+          workspaceId,
+          flatApplication: application,
+        },
+      );
 
     if (!isDefined(authContext) || !isDefined(grantRoleId)) {
       return {

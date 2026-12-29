@@ -1,5 +1,6 @@
 import { SettingsRolePermissionsApplicationsSection } from '@/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection';
 import { SettingsRolePermissionsObjectsSection } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection';
+import { type ApplicationGrantConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ApplicationGrantConstraints';
 import { SettingsRolePermissionsTwentySection } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection';
 import { SettingsRoleDraftSyncEffect } from '@/settings/roles/role/components/SettingsRoleDraftSyncEffect';
 import { SettingsRolePermissionsVisibilitySection } from '@/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection';
@@ -25,6 +26,7 @@ type SettingsRolePermissionsProps = {
   areRecordPermissionsEditable: boolean;
   arePermissionFlagsEditable: boolean;
   fromAgentId?: string;
+  applicationGrantConstraints?: ApplicationGrantConstraints;
 };
 
 export const SettingsRolePermissions = ({
@@ -32,6 +34,7 @@ export const SettingsRolePermissions = ({
   areRecordPermissionsEditable,
   arePermissionFlagsEditable,
   fromAgentId,
+  applicationGrantConstraints,
 }: SettingsRolePermissionsProps) => {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -52,14 +55,17 @@ export const SettingsRolePermissions = ({
       <SettingsRolePermissionsObjectsSection
         roleId={roleId}
         isEditable={areRecordPermissionsEditable}
+        applicationGrantConstraints={applicationGrantConstraints}
       />
       <SettingsRolePermissionsTwentySection
         roleId={roleId}
         isEditable={arePermissionFlagsEditable}
+        applicationGrantConstraints={applicationGrantConstraints}
       />
       <SettingsRolePermissionsApplicationsSection
         roleId={roleId}
         isEditable={arePermissionFlagsEditable}
+        applicationGrantConstraints={applicationGrantConstraints}
       />
       <SettingsRolePermissionsVisibilitySection roleId={roleId} />
       {shouldShowInboxChannelsSection && (

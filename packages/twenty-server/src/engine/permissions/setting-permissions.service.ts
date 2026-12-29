@@ -235,10 +235,12 @@ export class SettingPermissionsService {
     }
 
     const grantRoleId =
-      await this.applicationGrantRoleLookupService.findGrantRoleId({
-        workspaceId,
-        flatApplication: application,
-      });
+      await this.applicationGrantRoleLookupService.findMemberlessApplicationRoleId(
+        {
+          workspaceId,
+          flatApplication: application,
+        },
+      );
 
     return (
       isDefined(grantRoleId) &&

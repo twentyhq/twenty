@@ -8,7 +8,6 @@ import {
 
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
-import { isRoleLimitedOAuthClient } from 'src/engine/core-modules/application/utils/is-role-limited-oauth-client.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
 import {
   type ToolProvider,
@@ -34,13 +33,9 @@ export class LogicFunctionToolProvider implements ToolProvider {
     private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
   ) {}
 
-  // A logic function runs with its application's role and the user's access, which a client's own narrower role does not bound;
-  // it checks its caller, so a context without one is offered none
+  // A logic function checks its caller, so a context without one is offered none
   async isAvailable(context: ToolContext): Promise<boolean> {
-    return (
-      isDefined(context.authContext) &&
-      !isRoleLimitedOAuthClient(context.application)
-    );
+    return isDefined(context.authContext);
   }
 
   async execute({
