@@ -465,6 +465,7 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
             currentWorkspace {
               installedApplications {
                 id
+                applicationRegistrationId
                 oAuthClientRecordsLimit {
                   canReadAllRecords
                   canUpdateAllRecords
@@ -479,6 +480,8 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
 
     expect(body.data.currentWorkspace.installedApplications).toContainEqual({
       id: applicationId,
+      // How the consent page finds the client it is asked about
+      applicationRegistrationId: expect.any(String),
       oAuthClientRecordsLimit: {
         canReadAllRecords: true,
         canUpdateAllRecords: false,
