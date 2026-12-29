@@ -1,0 +1,268 @@
+import { InjectDataSource } from '@nestjs/typeorm';
+
+import { Command } from 'nest-commander';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { DataSource, type EntityManager, In, IsNull } from 'typeorm';
+
+import {
+  type MigrationCommandOptions,
+  MigrationCommandRunner,
+} from 'src/database/commands/command-runners/migration.command-runner';
+import { type PerUrlApplication } from 'src/database/commands/oauth-application-cleanup/types/per-url-application.type';
+import { pickApplicationsTakingStoreCardIdentity } from 'src/database/commands/oauth-application-cleanup/utils/pick-applications-taking-store-card-identity.util';
+import { type MarketplaceConnectListing } from 'src/engine/core-modules/application/application-marketplace/types/marketplace-connect-listing.type';
+import { findMarketplaceConnectListing } from 'src/engine/core-modules/application/application-marketplace/utils/find-marketplace-connect-listing.util';
+import { ALL_OAUTH_SCOPES } from 'src/engine/core-modules/application/application-oauth/constants/oauth-scopes';
+import { VERIFIED_OAUTH_CLIENTS } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/constants/verified-oauth-clients.constant';
+import { isVerifiedOAuthClientRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/is-verified-oauth-client-registration.util';
+import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
+import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
+import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
+import { ALL_FLAT_ENTITY_MAPS_PROPERTIES } from 'src/engine/metadata-modules/flat-entity/constant/all-flat-entity-maps-properties.constant';
+import { RoleApplicationEntity } from 'src/engine/metadata-modules/role-application/role-application.entity';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+@Command({
+  name: 'application:move-oauth-registrations-to-store-cards',
+  description:
+    'Move the registrations verified OAuth clients got for their URL onto the registration of their store card',
+})
+export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandRunner {
+  constructor(
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
+    private readonly applicationRegistrationService: ApplicationRegistrationService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+  ) {
+    super();
+  }
+
+  protected override async runMigrationCommand(
+    _passedParams: string[],
+    options: MigrationCommandOptions,
+  ): Promise<void> {
+    const storeCards = [
+      ...new Set(
+        VERIFIED_OAUTH_CLIENTS.map(
+          ({ universalIdentifier }) => universalIdentifier,
+        ),
+      ),
+    ]
+      .map(findMarketplaceConnectListing)
+      .filter(isDefined);
+
+    for (const storeCard of storeCards) {
+      await this.moveRegistrationsToStoreCard({
+        storeCard,
+        dryRun: options.dryRun ?? false,
+      });
+    }
+  }
+
+  private async moveRegistrationsToStoreCard({
+    storeCard,
+    dryRun,
+  }: {
+    storeCard: MarketplaceConnectListing;
+    dryRun: boolean;
+  }): Promise<void> {
+    const perUrlRegistrations = await this.dataSource
+      .getRepository(ApplicationRegistrationEntity)
+      .find({
+        select: { id: true, oAuthClientId: true },
+        where: {
+          oAuthClientId: In(
+            VERIFIED_OAUTH_CLIENTS.filter(
+              ({ universalIdentifier }) =>
+                universalIdentifier === storeCard.universalIdentifier,
+            )
+              .map(
+                ({ clientIdMetadataDocumentUrl }) =>
+                  clientIdMetadataDocumentUrl,
+              )
+              .filter(isDefined),
+          ),
+          sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
+          ownerWorkspaceId: IsNull(),
+          createdByUserId: IsNull(),
+          oAuthClientSecretHash: IsNull(),
+        },
+      });
+
+    if (!isNonEmptyArray(perUrlRegistrations)) {
+      this.logger.log(`${storeCard.name}: nothing to move`);
+
+      return;
+    }
+
+    const perUrlRegistrationIds = perUrlRegistrations.map(({ id }) => id);
+
+    if (dryRun) {
+      const plan = await this.planMove({
+        entityManager: this.dataSource.manager,
+        perUrlRegistrationIds,
+        storeCard,
+      });
+
+      this.logPlan({ ...plan, storeCard, perUrlRegistrations, dryRun });
+
+      return;
+    }
+
+    const storeCardRegistration =
+      await this.applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(
+        {
+          universalIdentifier: storeCard.universalIdentifier,
+          name: storeCard.name,
+          oAuthScopes: [...ALL_OAUTH_SCOPES],
+        },
+      );
+
+    if (!isVerifiedOAuthClientRegistration(storeCardRegistration)) {
+      throw new Error(
+        `The identifier of the ${storeCard.name} card is held by another registration`,
+      );
+    }
+
+    // A refresh needs the application to be on the registration its client resolves to, so both change at once
+    const { perUrlApplications, applicationsTakingIdentity } =
+      await this.dataSource.transaction(async (entityManager) => {
+        const plan = await this.planMove({
+          entityManager,
+          perUrlRegistrationIds,
+          storeCard,
+        });
+
+        await entityManager.update(
+          ApplicationEntity,
+          { id: In(plan.applicationsTakingIdentity.map(({ id }) => id)) },
+          {
+            universalIdentifier: storeCard.universalIdentifier,
+            name: storeCard.name,
+          },
+        );
+        await entityManager.update(
+          ApplicationEntity,
+          { applicationRegistrationId: In(perUrlRegistrationIds) },
+          { applicationRegistrationId: storeCardRegistration.id },
+        );
+        await entityManager.softDelete(ApplicationRegistrationEntity, {
+          id: In(perUrlRegistrationIds),
+        });
+
+        return plan;
+      });
+
+    this.logPlan({
+      perUrlApplications,
+      applicationsTakingIdentity,
+      storeCard,
+      perUrlRegistrations,
+      dryRun,
+    });
+
+    await this.recomputeCaches(perUrlApplications);
+  }
+
+  private async planMove({
+    entityManager,
+    perUrlRegistrationIds,
+    storeCard,
+  }: {
+    entityManager: EntityManager;
+    perUrlRegistrationIds: string[];
+    storeCard: MarketplaceConnectListing;
+  }): Promise<{
+    perUrlApplications: PerUrlApplication[];
+    applicationsTakingIdentity: PerUrlApplication[];
+  }> {
+    const perUrlApplications = await entityManager.find(ApplicationEntity, {
+      select: { id: true, name: true, workspaceId: true, createdAt: true },
+      where: { applicationRegistrationId: In(perUrlRegistrationIds) },
+    });
+    const storeCardApplications = await entityManager.find(ApplicationEntity, {
+      select: { id: true, workspaceId: true },
+      where: { universalIdentifier: storeCard.universalIdentifier },
+    });
+
+    return {
+      perUrlApplications,
+      applicationsTakingIdentity: pickApplicationsTakingStoreCardIdentity({
+        perUrlApplications,
+        workspaceIdsWithStoreCardApplication: new Set(
+          storeCardApplications.map(({ workspaceId }) => workspaceId),
+        ),
+      }),
+    };
+  }
+
+  private logPlan({
+    perUrlApplications,
+    applicationsTakingIdentity,
+    storeCard,
+    perUrlRegistrations,
+    dryRun,
+  }: {
+    perUrlApplications: PerUrlApplication[];
+    applicationsTakingIdentity: PerUrlApplication[];
+    storeCard: MarketplaceConnectListing;
+    perUrlRegistrations: Pick<
+      ApplicationRegistrationEntity,
+      'id' | 'oAuthClientId'
+    >[];
+    dryRun: boolean;
+  }): void {
+    const clientIds = perUrlRegistrations
+      .map(({ oAuthClientId }) => oAuthClientId)
+      .join(', ');
+
+    this.logger.log(
+      `${dryRun ? '[DRY RUN] Would move' : 'Moved'} ${perUrlApplications.length} application(s) of ${clientIds} to the ${storeCard.name} card: ${applicationsTakingIdentity.length} take its identity, ${perUrlApplications.length - applicationsTakingIdentity.length} stay beside the one their workspace has`,
+    );
+  }
+
+  private async recomputeCaches(
+    applications: PerUrlApplication[],
+  ): Promise<void> {
+    const roleApplications = await this.dataSource
+      .getRepository(RoleApplicationEntity)
+      .find({
+        select: { id: true, workspaceId: true },
+        where: {
+          authorizedApplicationId: In(applications.map(({ id }) => id)),
+        },
+      });
+
+    // Until recomputed, a role that blocks or allows the application still knows its former identifier: those go first
+    const workspaceIds = new Set([
+      ...roleApplications.map(({ workspaceId }) => workspaceId),
+      ...applications.map(({ workspaceId }) => workspaceId),
+    ]);
+    const failedWorkspaceIds: string[] = [];
+
+    for (const workspaceId of workspaceIds) {
+      try {
+        await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+          'flatApplicationMaps',
+        ]);
+        await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+          ...ALL_FLAT_ENTITY_MAPS_PROPERTIES,
+          'rolesAccess',
+        ]);
+      } catch (error) {
+        failedWorkspaceIds.push(workspaceId);
+        this.logger.error(
+          `Failed to recompute the cache of workspace ${workspaceId}`,
+          error,
+        );
+      }
+    }
+
+    if (isNonEmptyArray(failedWorkspaceIds)) {
+      throw new Error(
+        `The move is done, but run cache:flush: ${failedWorkspaceIds.length} workspace(s) may still serve the former applications`,
+      );
+    }
+  }
+}
