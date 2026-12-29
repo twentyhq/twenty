@@ -97,14 +97,12 @@ export const ObjectRecordShowPageBreadcrumb = ({
     },
   });
 
-  const {
-    recordIdentifier,
-    avatarImageIdentifierFieldMetadataItem,
-    titleFieldContextValue,
-  } = useRecordIdentifierTitle({
-    objectNameSingular,
-    objectRecordId,
-  });
+  const { recordIdentifier, titleFieldContextValue } = useRecordIdentifierTitle(
+    {
+      objectNameSingular,
+      objectRecordId,
+    },
+  );
 
   const position = useRecordPositionInView({
     objectNameSingular,
@@ -155,12 +153,10 @@ export const ObjectRecordShowPageBreadcrumb = ({
             {recordIndexLabel}
             <span>{' / '}</span>
           </StyledEditableTitlePrefix>
-          {isRecordIdentifierBarHidden && isDefined(recordIdentifier) && (
+          {isRecordIdentifierBarHidden && (
             <RecordBreadcrumbAvatar
               objectNameSingular={objectNameSingular}
               objectRecordId={objectRecordId}
-              recordIdentifier={recordIdentifier}
-              avatarFieldMetadataItem={avatarImageIdentifierFieldMetadataItem}
             />
           )}
         </>

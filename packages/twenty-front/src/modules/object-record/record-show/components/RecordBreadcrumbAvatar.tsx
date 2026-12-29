@@ -3,10 +3,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { AVATAR_PROPERTIES_BY_SIZE } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { RecordIdentifierBarAvatarPicker } from '@/object-record/record-show/components/RecordIdentifierBarAvatarPicker';
-import { type ObjectRecordIdentifier } from '@/object-record/types/ObjectRecordIdentifier';
+import { useRecordIdentifierTitle } from '@/object-record/record-show/hooks/useRecordIdentifierTitle';
 import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
 
 const StyledAvatar = styled.div`
@@ -23,17 +22,20 @@ const StyledAvatar = styled.div`
 type RecordBreadcrumbAvatarProps = {
   objectNameSingular: string;
   objectRecordId: string;
-  recordIdentifier: ObjectRecordIdentifier;
-  avatarFieldMetadataItem: FieldMetadataItem | undefined;
 };
 
 export const RecordBreadcrumbAvatar = ({
   objectNameSingular,
   objectRecordId,
-  recordIdentifier,
-  avatarFieldMetadataItem,
 }: RecordBreadcrumbAvatarProps) => {
-  if (!isDefined(avatarFieldMetadataItem)) {
+  const { recordIdentifier, avatarImageIdentifierFieldMetadataItem } =
+    useRecordIdentifierTitle({ objectNameSingular, objectRecordId });
+
+  if (!isDefined(recordIdentifier)) {
+    return null;
+  }
+
+  if (!isDefined(avatarImageIdentifierFieldMetadataItem)) {
     return (
       <StyledAvatar>
         <RecordAvatar
@@ -51,7 +53,7 @@ export const RecordBreadcrumbAvatar = ({
       <RecordIdentifierBarAvatarPicker
         objectNameSingular={objectNameSingular}
         objectRecordId={objectRecordId}
-        avatarFieldMetadataItem={avatarFieldMetadataItem}
+        avatarFieldMetadataItem={avatarImageIdentifierFieldMetadataItem}
         recordIdentifier={recordIdentifier}
         avatarSize="md"
       />
