@@ -5,7 +5,7 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { TRIGGER_CRON_PATTERN } from 'src/engine/core-modules/trigger/crons/trigger-cron-pattern.constant';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 
-// Scheduled under this name since before the single tick; TriggerCronJob replaces it
+// TODO(@FelixMalfait): remove in 2.78. A tick scheduled by 2.76 under this name can still be waiting when workers of 2.77 start
 @Processor(MessageQueue.cronQueue)
 export class WorkflowCronTriggerCronJob {
   constructor(
@@ -15,10 +15,8 @@ export class WorkflowCronTriggerCronJob {
   @Process(WorkflowCronTriggerCronJob.name)
   @SentryCronMonitor(WorkflowCronTriggerCronJob.name, TRIGGER_CRON_PATTERN)
   async handle(): Promise<void> {
-    await this.triggerDispatchWorkspaceService.dispatchDueCronTriggersOfActiveWorkspaces(
-      {
-        targetTypes: ['WORKFLOW'],
-      },
-    );
+    await this.triggerDispatchWorkspaceService.enqueueDueCronTriggerDispatches({
+      targetTypes: ['WORKFLOW'],
+    });
   }
 }

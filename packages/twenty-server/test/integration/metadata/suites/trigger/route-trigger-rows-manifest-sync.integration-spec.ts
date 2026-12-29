@@ -19,6 +19,7 @@ import { HTTPMethod } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 import { backfillRouteTriggers } from 'src/database/commands/upgrade-version-command/2-76/utils/backfill-route-triggers.util';
+import { reconcileLogicFunctionAndAgentTriggers } from 'src/database/commands/upgrade-version-command/2-77/utils/reconcile-logic-function-and-agent-triggers.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const TEST_APP_ID = uuidv4();
@@ -108,7 +109,7 @@ const findRow = async (universalIdentifier: string) =>
 const seedLegacyRouteColumn = async (httpRouteTriggerSettings: object) => {
   const writeColumn = (settings: object) =>
     globalThis.testDataSource.query(
-      `UPDATE core."logicFunction" SET "httpRouteTriggerSettings" = $2::jsonb WHERE "universalIdentifier" = $1`,
+      `UPDATE core."logicFunction" SET "httpRouteTriggerSettings" = $2::jsonb, "updatedAt" = now() WHERE "universalIdentifier" = $1`,
       [ROUTE_FUNCTION_ID, JSON.stringify(settings)],
     );
 
@@ -241,6 +242,44 @@ describe('route trigger rows of an application (e2e)', () => {
         SEED_APPLE_WORKSPACE_ID,
       ),
     ).toBe(1);
+  });
+
+  it('keeps through the 2.77 reconciliation the rows the engine wrote', async () => {
+    const rowsBefore = await findRows();
+
+    await reconcileLogicFunctionAndAgentTriggers(globalThis.testDataSource);
+
+    expect(await findRows()).toEqual(rowsBefore);
+  });
+
+  it('gets from the 2.77 reconciliation the row of a route an older release changed', async () => {
+    const rowBefore = await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER);
+    const restoreLegacyRouteColumn = await seedLegacyRouteColumn({
+      path: '/route-trigger-rows/invoices',
+      httpMethod: HTTPMethod.GET,
+      isAuthRequired: false,
+    });
+
+    try {
+      await reconcileLogicFunctionAndAgentTriggers(globalThis.testDataSource);
+
+      expect(await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER)).toMatchObject({
+        id: rowBefore?.id,
+        settings: {
+          path: '/route-trigger-rows/invoices',
+          httpMethods: ['GET'],
+          isAuthRequired: false,
+        },
+      });
+    } finally {
+      await restoreLegacyRouteColumn();
+      await reconcileLogicFunctionAndAgentTriggers(globalThis.testDataSource);
+    }
+
+    expect(await findRow(LOGIC_FUNCTION_ROUTE_IDENTIFIER)).toMatchObject({
+      id: rowBefore?.id,
+      settings: rowBefore?.settings,
+    });
   });
 
   it('changes nothing when the same manifest is synced again', async () => {
