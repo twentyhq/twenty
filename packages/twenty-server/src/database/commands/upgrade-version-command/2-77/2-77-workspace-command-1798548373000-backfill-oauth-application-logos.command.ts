@@ -14,7 +14,7 @@ import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-@RegisteredWorkspaceCommand('2.77.0', 1798546150000)
+@RegisteredWorkspaceCommand('2.77.0', 1798548373000)
 @Command({
   name: 'upgrade:2-77:backfill-oauth-application-logos',
   description:
