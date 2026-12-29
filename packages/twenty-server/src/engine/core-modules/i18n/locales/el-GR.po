@@ -315,6 +315,12 @@ msgstr "Υπάρχει ήδη πάροχος σύνδεσης με αυτό το
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
 msgstr "Ένας πάροχος σύνδεσης χωρίς URL πόρου μπορεί να συνδεθεί μόνο κατά τη δημιουργία του διακομιστή MCP"
 
+#. js-lingui-id: CzNWZt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A conversation cannot have more than {maxTriggers} triggers"
+msgstr "Μια συνομιλία δεν μπορεί να έχει περισσότερα από {maxTriggers} εναύσματα"
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -730,6 +736,12 @@ msgstr "Ένα πεδίο εφαρμογής σχέσης μπορεί να ορ
 msgid "A relation scope related record field can only be used on a many-to-one relation field"
 msgstr "Ένα πεδίο σχετικής εγγραφής στο πεδίο εφαρμογής σχέσης μπορεί να χρησιμοποιηθεί μόνο σε πεδίο σχέσης πολλά-προς-ένα"
 
+#. js-lingui-id: k0k2o6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A repeating trigger that posts into a conversation must expire within 30 days"
+msgstr "Ένα επαναλαμβανόμενο έναυσμα που δημοσιεύει σε μια συνομιλία πρέπει να λήγει εντός 30 ημερών"
+
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "A required configuration is missing."
@@ -755,19 +767,19 @@ msgstr "Η ετικέτα αυτή ήδη υπάρχει σε κάποιον ρ�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger cannot start an agent"
-msgstr ""
+msgstr "Ένα έναυσμα διαδρομής δεν μπορεί να εκκινήσει έναν πράκτορα"
 
 #. js-lingui-id: h6OCXW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a logic function needs a path"
-msgstr ""
+msgstr "Ένα έναυσμα διαδρομής που εκκινεί μια συνάρτηση λογικής χρειάζεται μια διαδρομή"
 
 #. js-lingui-id: CSI539
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
 msgid "A route trigger that starts a workflow takes no path"
-msgstr ""
+msgstr "Ένα έναυσμα διαδρομής που εκκινεί μια ροή εργασίας δεν δέχεται διαδρομή"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -868,20 +880,74 @@ msgstr "Ένας ενεργοποιητής δεν είναι έγκυρος"
 msgid "A trigger must belong to the application that owns its target"
 msgstr "Ένας ενεργοποιητής πρέπει να ανήκει στην εφαρμογή στην οποία ανήκει ο στόχος του"
 
-#. js-lingui-id: CZQq8C
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "A trigger must start exactly one logic function, agent or workflow"
-msgstr "Ένας ενεργοποιητής πρέπει να εκκινεί ακριβώς μία λογική συνάρτηση, πράκτορα ή ροή εργασίας"
-
 #. js-lingui-id: rivIYT
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "A trigger must start exactly one logic function, agent or workflow."
 msgstr "Ένας ενεργοποιητής πρέπει να εκκινεί ακριβώς μία λογική συνάρτηση, πράκτορα ή ροή εργασίας."
 
+#. js-lingui-id: HqACSr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
+msgstr "Ένα έναυσμα πρέπει να εκκινεί ακριβώς μία συνάρτηση λογικής, πράκτορα, Workflow ή συνομιλία"
+
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger references an object that does not exist"
 msgstr "Ένας ενεργοποιητής αναφέρεται σε ένα αντικείμενο που δεν υπάρχει"
+
+#. js-lingui-id: o4bvRY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs a date and time"
+msgstr "Ένας ενεργοποιητής που εκτελείται μία φορά χρειάζεται ημερομηνία και ώρα"
+
+#. js-lingui-id: bexOnE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs an ISO date and time"
+msgstr "Ένας ενεργοποιητής που εκτελείται μία φορά χρειάζεται ημερομηνία και ώρα ISO"
+
+#. js-lingui-id: fF9TCX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that fires once takes no expiry"
+msgstr "Ένας ενεργοποιητής που εκτελείται μία φορά δεν δέχεται λήξη"
+
+#. js-lingui-id: p0437w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation cannot fire more than once an hour"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία δεν μπορεί να εκτελείται περισσότερες από μία φορές την ώρα"
+
+#. js-lingui-id: sweQP2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation is invalid"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία δεν είναι έγκυρος"
+
+#. js-lingui-id: gsPsqO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία πρέπει να είναι τύπου CRON ή ONCE"
+
+#. js-lingui-id: 7WUH/d
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be private to a member"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία πρέπει να είναι ιδιωτικός για ένα μέλος"
+
+#. js-lingui-id: W7t5Hp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must follow a schedule"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία πρέπει να ακολουθεί ένα χρονοδιάγραμμα"
+
+#. js-lingui-id: eNb5gh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must state the application it was created through, or null"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία πρέπει να αναφέρει την εφαρμογή μέσω της οποίας δημιουργήθηκε ή null"
+
+#. js-lingui-id: iFsrJg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
+msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία χρειάζεται οδηγίες έως {maxLength} χαρακτήρων"
 
 #. js-lingui-id: P8nKn1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
@@ -11600,6 +11666,11 @@ msgstr "Μόνο ένα φίλτρο επιλογής μπορεί να έχει
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Μόνο ένας διαχειριστής διακομιστή μπορεί να διαχειριστεί κωδικούς ανάκτησης για αυτό το μέλος."
 
+#. js-lingui-id: /XTwTq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
+msgstr "Μόνο ένας ενεργοποιητής που δημοσιεύει σε μια συνομιλία μπορεί να εκτελείται μία φορά, να λήγει ή να είναι ιδιωτικός"
+
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
@@ -14034,22 +14105,22 @@ msgstr "Η διαδρομή υπάρχει ήδη."
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
-msgstr ""
+msgstr "Το forwardedRequestHeaders του ενεργοποιητή διαδρομής πρέπει να είναι πίνακας συμβολοσειρών"
 
 #. js-lingui-id: 27XgeR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
-msgstr ""
+msgstr "Το httpMethods του ενεργοποιητή διαδρομής πρέπει να περιλαμβάνει τουλάχιστον ένα από τα εξής: {supportedHttpMethods}"
 
 #. js-lingui-id: wq9KyC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger isAuthRequired must be true or false"
-msgstr ""
+msgstr "Το isAuthRequired του ενεργοποιητή διαδρομής πρέπει να είναι true ή false"
 
 #. js-lingui-id: Ka+CKk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "Η διαδρομή του ενεργοποιητή διαδρομής πρέπει να είναι μοτίβο διαδρομής που αρχίζει με \"/\", όπως \"/orders/:id\""
 
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -14059,17 +14130,17 @@ msgstr "Οι ενεργοποιήσεις διαδρομής δεν μπορού
 #. js-lingui-id: 6MzpgH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers must say whether they require authentication"
-msgstr ""
+msgstr "Οι ενεργοποιητές διαδρομής πρέπει να δηλώνουν αν απαιτούν έλεγχο ταυτότητας"
 
 #. js-lingui-id: E6WBNx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
-msgstr ""
+msgstr "Οι ενεργοποιητές διαδρομής χρειάζονται μια διαδρομή που αρχίζει με \"/\", όπως \"/orders/:id\""
 
 #. js-lingui-id: mfCnfO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route triggers need at least one supported HTTP method"
-msgstr ""
+msgstr "Οι ενεργοποιητές διαδρομής χρειάζονται τουλάχιστον μία υποστηριζόμενη μέθοδο HTTP"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18425,10 +18496,10 @@ msgstr "Οι οδηγίες ενεργοποιητή πρέπει να είνα�
 msgid "Trigger isActive must be true or false"
 msgstr "Το isActive του ενεργοποιητή πρέπει να είναι true ή false"
 
-#. js-lingui-id: XLfk9G
+#. js-lingui-id: kIVKja
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier"
-msgstr "Ο ενεργοποιητής πρέπει να έχει ακριβώς ένα από τα εξής: logicFunctionUniversalIdentifier, agentUniversalIdentifier ή workflowUniversalIdentifier"
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
+msgstr "Ο ενεργοποιητής πρέπει να έχει ακριβώς ένα από τα: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier ή inboxThreadId"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -20867,8 +20938,9 @@ msgstr "Δεν μπορείτε να αλλάξετε το δικό σας ρό�
 
 #. js-lingui-id: 7ETzuC
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot create this workflow"
-msgstr ""
+msgstr "Δεν μπορείτε να δημιουργήσετε αυτήν τη ροή εργασίας"
 
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
@@ -20878,7 +20950,7 @@ msgstr "Δεν μπορείτε να διαγράψετε έναν ρόλο στ
 #. js-lingui-id: oS1gzN
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot edit this workflow"
-msgstr ""
+msgstr "Δεν μπορείτε να επεξεργαστείτε αυτήν τη ροή εργασίας"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20905,7 +20977,7 @@ msgstr "Δεν μπορείτε να ανακαλέσετε την πρόσβα�
 #. js-lingui-id: wwpjaW
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "You cannot run this workflow"
-msgstr ""
+msgstr "Δεν μπορείτε να εκτελέσετε αυτήν τη ροή εργασίας"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts
