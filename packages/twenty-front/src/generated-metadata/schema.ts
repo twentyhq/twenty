@@ -1680,6 +1680,7 @@ export type ChatFollowUp = {
   expiresAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['UUID']['output'];
   instructions: Scalars['String']['output'];
+  recordEventName?: Maybe<Scalars['String']['output']>;
   runsOnceAt?: Maybe<Scalars['DateTime']['output']>;
 };
 

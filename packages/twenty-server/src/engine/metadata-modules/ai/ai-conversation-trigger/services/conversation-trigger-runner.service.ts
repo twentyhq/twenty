@@ -11,8 +11,9 @@ import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/servic
 import { InboxMemberMessageSenderService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-message-sender.service';
 import { type InboxAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-authorized-conversation.type';
 import { CONVERSATION_TRIGGER_MESSAGE_ID_NAMESPACE } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-message-id-namespace.constant';
-import { CONVERSATION_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-run-limits.constant';
+import { CONVERSATION_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-limits.constant';
 import { type RunConversationTriggerJobData } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/types/run-conversation-trigger-job-data.type';
+import { buildAgentTriggerPromptDetails } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-prompt-details.util';
 import { buildConversationTriggerMessageParts } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/utils/build-conversation-trigger-message-parts.util';
 import { isConversationAccessLostError } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/utils/is-conversation-access-lost-error.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
@@ -35,7 +36,7 @@ export class ConversationTriggerRunnerService {
   async run({
     workspaceId,
     triggerUniversalIdentifier,
-    occurredAt,
+    ...occurrence
   }: RunConversationTriggerJobData): Promise<void> {
     const { flatTriggerMaps } = await this.workspaceCacheService.getOrRecompute(
       workspaceId,
@@ -61,7 +62,7 @@ export class ConversationTriggerRunnerService {
     const isPosted = await this.postMessage({
       flatTrigger,
       conversation,
-      occurredAt,
+      occurrence,
     });
 
     if (isPosted && flatTrigger.type === 'ONCE') {
@@ -106,11 +107,14 @@ export class ConversationTriggerRunnerService {
   private async postMessage({
     flatTrigger: { workspaceId, universalIdentifier, targetSettings },
     conversation: { authContext, thread },
-    occurredAt,
+    occurrence: { occurredAt, occurrenceId = occurredAt, recordEventPayload },
   }: {
     flatTrigger: FlatTrigger;
     conversation: InboxAuthorizedConversation;
-    occurredAt: string;
+    occurrence: Pick<
+      RunConversationTriggerJobData,
+      'occurredAt' | 'occurrenceId' | 'recordEventPayload'
+    >;
   }): Promise<boolean> {
     const { instructions, applicationId } =
       targetSettings as ConversationTriggerTargetSettings;
@@ -121,7 +125,7 @@ export class ConversationTriggerRunnerService {
       ...(isDefined(applicationId) ? { applicationId } : {}),
     };
     const messageId = v5(
-      `${universalIdentifier}:${occurredAt}`,
+      `${universalIdentifier}:${occurrenceId}`,
       CONVERSATION_TRIGGER_MESSAGE_ID_NAMESPACE,
     );
 
@@ -150,6 +154,16 @@ export class ConversationTriggerRunnerService {
       return false;
     }
 
+    const payload = recordEventPayload ?? {
+      type: 'CRON' as const,
+      firedAt: occurredAt,
+    };
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
+      ]);
+
     await this.memberMessageSenderService.queueMemberMessage({
       actor,
       thread,
@@ -159,6 +173,14 @@ export class ConversationTriggerRunnerService {
         parts: buildConversationTriggerMessageParts({
           instructions,
           occurredAt,
+          payload,
+          promptDetails: buildAgentTriggerPromptDetails({
+            agentId: null,
+            instructions,
+            payload,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+          }),
         }),
       },
     });
