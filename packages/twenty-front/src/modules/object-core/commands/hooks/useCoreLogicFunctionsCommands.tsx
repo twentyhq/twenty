@@ -16,14 +16,26 @@ import { useIsCoreLogicFunctionsIndexPage } from '@/object-core/logic-functions/
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import {
+  FeatureFlagKey,
+  PermissionFlagType,
+} from '~/generated-metadata/graphql';
 
 export const useCoreLogicFunctionsCommands = () => {
   const { t } = useLingui();
   const { isInPreviewMode } = useContext(CommandMenuContext);
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
-  const isIndexPage = useIsCoreLogicFunctionsIndexPage();
-  const currentCoreLogicFunction = useCurrentCoreLogicFunction();
+  const isFunctionsPageEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_FUNCTIONS_PAGE_ENABLED,
+  );
+  const canRead = useHasPermissionFlag(PermissionFlagType.LOGIC_FUNCTION_READ);
+  const arePagesAvailable = isFunctionsPageEnabled && canRead;
+  const isIndexPage = useIsCoreLogicFunctionsIndexPage() && arePagesAvailable;
+  const matchedCoreLogicFunction = useCurrentCoreLogicFunction();
+  const currentCoreLogicFunction = arePagesAvailable
+    ? matchedCoreLogicFunction
+    : undefined;
   const { logicFunction: currentLogicFunctionDetail } = useGetOneLogicFunction({
     id: currentCoreLogicFunction?.id ?? '',
     skip: !isDefined(currentCoreLogicFunction),

@@ -50,6 +50,13 @@ export const useLogicFunctionDetail = ({
     },
   );
   const application = data?.findOneApplication;
+  // Reading the whole application takes the Applications permission; members
+  // who only have function permissions still get its name.
+  const applicationName =
+    application?.name ??
+    currentWorkspace?.installedApplications.find(
+      ({ id }) => id === applicationId,
+    )?.name;
 
   const canUpdate = useHasPermissionFlag(
     PermissionFlagType.LOGIC_FUNCTION_UPDATE,
@@ -70,9 +77,12 @@ export const useLogicFunctionDetail = ({
     logicFunctionId,
   });
 
+  const hasServerRouteTrigger = isDefined(
+    logicFunction?.serverRouteTriggerSettings,
+  );
   const serverRouteUrl =
     isDefined(logicFunction) &&
-    isDefined(logicFunction.serverRouteTriggerSettings) &&
+    hasServerRouteTrigger &&
     isDefined(application?.applicationRegistrationId) &&
     isDefined(logicFunction.universalIdentifier)
       ? getLogicFunctionServerRouteUrl({
@@ -119,7 +129,7 @@ export const useLogicFunctionDetail = ({
   });
 
   return {
-    application,
+    applicationName,
     applicationVariableKeys:
       application?.applicationVariables?.map(({ key }) => key) ?? [],
     formValues,
@@ -127,6 +137,7 @@ export const useLogicFunctionDetail = ({
     onChange,
     loading: logicFunctionLoading || applicationLoading,
     isReadonly,
+    hasServerRouteTrigger,
     serverRouteUrl,
     executeLogicFunction,
     hasTestTab,

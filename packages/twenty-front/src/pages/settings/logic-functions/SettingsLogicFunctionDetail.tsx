@@ -26,7 +26,7 @@ export const SettingsLogicFunctionDetail = () => {
     tabListComponentInstanceId: instanceId,
   });
   const {
-    application,
+    applicationName,
     formValues,
     logicFunction,
     onChange,
@@ -52,7 +52,7 @@ export const SettingsLogicFunctionDetail = () => {
             children: t`Applications`,
             href: getSettingsPath(SettingsPath.Applications),
           },
-          { children: application?.name ?? '', href: applicationContentHref },
+          { children: applicationName ?? '', href: applicationContentHref },
           { children: t`Logic functions`, href: applicationContentHref },
           { children: logicFunction?.name ?? '' },
         ];

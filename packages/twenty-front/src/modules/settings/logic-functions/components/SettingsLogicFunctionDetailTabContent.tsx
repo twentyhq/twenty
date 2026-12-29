@@ -12,11 +12,12 @@ type SettingsLogicFunctionDetailTabContentProps = {
 export const SettingsLogicFunctionDetailTabContent = ({
   logicFunctionId,
   logicFunctionDetail: {
-    application,
+    applicationName,
     applicationVariableKeys,
     formValues,
     onChange,
     isReadonly,
+    hasServerRouteTrigger,
     serverRouteUrl,
     executeLogicFunction,
     hasTestTab,
@@ -48,7 +49,8 @@ export const SettingsLogicFunctionDetailTabContent = ({
           formValues={formValues}
           onChange={onChange}
           readonly={isReadonly}
-          applicationName={application?.name}
+          applicationName={applicationName}
+          hasServerRouteTrigger={hasServerRouteTrigger}
           serverRouteUrl={serverRouteUrl}
         />
       );
