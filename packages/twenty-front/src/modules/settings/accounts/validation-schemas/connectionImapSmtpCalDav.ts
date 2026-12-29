@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { ACCOUNT_TYPES } from 'twenty-shared/constants';
 import { z } from 'zod';
-import { type ConnectionParametersInput } from '~/generated-metadata/graphql';
+import { EmailConnectionSecurity } from '~/generated-metadata/graphql';
 
 import {
   isProtocolConfigured,
@@ -17,8 +17,8 @@ const getConnectionParametersSchema = () =>
       username: z.string().trim().optional(),
       password: z.string().default(''),
       connectionSecurity: z
-        .enum(['NONE', 'STARTTLS', 'SSL_TLS'])
-        .default('SSL_TLS'),
+        .enum(EmailConnectionSecurity)
+        .default(EmailConnectionSecurity.SSL_TLS),
     })
     .refine(
       (data) => {
@@ -46,7 +46,7 @@ export const getConnectionImapSmtpCalDavSchema = () =>
     .refine(
       (data) => {
         return ACCOUNT_TYPES.some((protocol) =>
-          isProtocolConfigured(data[protocol] as ConnectionParametersInput),
+          isProtocolConfigured(data[protocol]),
         );
       },
       {
@@ -68,9 +68,7 @@ export const getConnectionImapSmtpCalDavUpdateSchema = () =>
     .refine(
       (data) => {
         return ACCOUNT_TYPES.some((protocol) =>
-          isProtocolConfiguredForUpdate(
-            data[protocol] as ConnectionParametersInput,
-          ),
+          isProtocolConfiguredForUpdate(data[protocol]),
         );
       },
       {
