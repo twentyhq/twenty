@@ -1,6 +1,4 @@
-// Scopes are a thin consent boundary shown to the user during OAuth authorization.
-// Actual permissions are enforced by the role assigned to the application at the
-// workspace level (object, field, and row-level permissions).
+// Few and broad on purpose: detailed permissions belong to roles
 export const OAUTH_SCOPES = {
   API: 'api',
   PROFILE: 'profile',

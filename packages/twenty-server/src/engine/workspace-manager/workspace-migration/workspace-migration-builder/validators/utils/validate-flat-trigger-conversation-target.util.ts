@@ -79,17 +79,20 @@ const validateSchedule = (
       : [];
   }
 
-  if (!isFlatTriggerOfType(flatTrigger, 'CRON')) {
+  if (
+    !isFlatTriggerOfType(flatTrigger, 'CRON') &&
+    !isFlatTriggerOfType(flatTrigger, 'DATABASE_EVENT')
+  ) {
     return [
       buildError({
-        message: t`A trigger that posts into a conversation must be of type CRON or ONCE`,
-        userFriendlyMessage: msg`A trigger that posts into a conversation must follow a schedule`,
+        message: t`A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT`,
+        userFriendlyMessage: msg`A trigger that posts into a conversation must follow a schedule or record changes`,
       }),
     ];
   }
 
   const errors: FlatEntityValidationError<TriggerExceptionCode>[] = [];
-  const { expiresAt, universalSettings } = flatTrigger;
+  const { expiresAt } = flatTrigger;
 
   if (
     !isDefined(expiresAt) ||
@@ -107,9 +110,12 @@ const validateSchedule = (
   }
 
   if (
-    validateFlatTriggerCronSettings({ universalSettings }).length === 0 &&
+    isFlatTriggerOfType(flatTrigger, 'CRON') &&
+    validateFlatTriggerCronSettings({
+      universalSettings: flatTrigger.universalSettings,
+    }).length === 0 &&
     isCronPatternFiringMoreOftenThan({
-      pattern: universalSettings.pattern,
+      pattern: flatTrigger.universalSettings.pattern,
       intervalMs: CONVERSATION_TRIGGER_LIMITS.MIN_CRON_INTERVAL_MS,
     })
   ) {

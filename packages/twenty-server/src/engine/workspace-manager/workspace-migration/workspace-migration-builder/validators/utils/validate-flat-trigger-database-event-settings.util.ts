@@ -154,7 +154,7 @@ export const validateFlatTriggerDatabaseEventSettings = ({
   flatFieldMetadataMaps,
 }: {
   universalSettings: UniversalTriggerSettings<'DATABASE_EVENT'>;
-  // Agents only react to a concrete object and action: wildcards would start a paid run on every write
+  // Agents and conversations only react to a concrete object and action: wildcards would start a paid run on every write
   shouldListenToOneObjectAndAction: boolean;
   flatObjectMetadataMaps: MetadataUniversalFlatEntityMaps<'objectMetadata'>;
   flatFieldMetadataMaps: MetadataUniversalFlatEntityMaps<'fieldMetadata'>;
@@ -204,8 +204,8 @@ export const validateFlatTriggerDatabaseEventSettings = ({
   ) {
     errors.push({
       code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-      message: t`A database event trigger that starts an agent needs one object and one action`,
-      userFriendlyMessage: msg`A trigger that starts an agent needs one object and one action`,
+      message: t`A database event trigger that starts an agent or posts into a conversation needs one object and one action`,
+      userFriendlyMessage: msg`A trigger that starts an agent or posts into a conversation needs one object and one action`,
     });
   }
 
