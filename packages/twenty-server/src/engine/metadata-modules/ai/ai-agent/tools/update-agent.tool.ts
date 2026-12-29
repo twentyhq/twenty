@@ -9,10 +9,8 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 import { AGENT_UPDATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-update-access-policy.constant';
-import { agentTriggersSchema } from 'src/engine/metadata-modules/ai/ai-agent/tools/schemas/agent-trigger.schema';
 import { ManageableAgentService } from 'src/engine/metadata-modules/ai/ai-agent/tools/services/manageable-agent.service';
 import { toAgentSummary } from 'src/engine/metadata-modules/ai/ai-agent/tools/utils/to-agent-summary.util';
-import { toAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent/tools/utils/to-agent-triggers.util';
 import { AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { WorkspaceAiDataPolicyService } from 'src/engine/metadata-modules/ai/ai-models/services/workspace-ai-data-policy.service';
 
@@ -28,11 +26,6 @@ const updateAgentInputSchema = z.strictObject({
     .nullable()
     .optional()
     .describe('New role of the agent, or null to remove its role'),
-  triggers: agentTriggersSchema
-    .optional()
-    .describe(
-      'Replaces the whole trigger list. To keep an existing trigger, pass it again with its id from list_agents. Pass an empty list to remove all triggers.',
-    ),
 });
 
 @DefineTool({
@@ -45,7 +38,7 @@ const updateAgentInputSchema = z.strictObject({
   },
   description: `Update an AI agent. Only the fields you pass are changed.
 
-To pause an agent without deleting it, set isActive to false on its triggers. Confirm changes to the role or triggers with the user first.`,
+Its triggers are changed with update_trigger, which can also pause them. Confirm a change of role with the user first.`,
 })
 export class UpdateAgentTool extends BaseTool<typeof updateAgentInputSchema> {
   readonly inputSchema = updateAgentInputSchema;
@@ -60,7 +53,7 @@ export class UpdateAgentTool extends BaseTool<typeof updateAgentInputSchema> {
   }
 
   async execute({
-    input: { triggers, ...parameters },
+    input: parameters,
     context,
   }: ToolExecuteArgs<typeof updateAgentInputSchema>): Promise<ToolOutput> {
     await this.manageableAgentService.findManageableAgentOrThrow({
@@ -81,10 +74,7 @@ export class UpdateAgentTool extends BaseTool<typeof updateAgentInputSchema> {
     }
 
     const agent = await this.agentService.updateOneAgent({
-      input: {
-        ...parameters,
-        ...(isDefined(triggers) && { triggers: toAgentTriggers(triggers) }),
-      },
+      input: parameters,
       workspaceId: context.workspaceId,
       authContext: context.authContext,
     });

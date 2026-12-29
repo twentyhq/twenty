@@ -21,7 +21,7 @@ const listAgentsInputSchema = z.strictObject({});
     ...AGENT_READ_ACCESS_POLICY,
     requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
   },
-  description: `List the AI agents of the workspace with their prompt, model, role and triggers. System agents, such as those backing workflow AI steps, and archived agents are not included. Agents installed by an application are listed, but only that application can change them.`,
+  description: `List the AI agents of the workspace with their prompt, model and role. Use list_triggers to see what starts one. System agents, such as those backing workflow AI steps, and archived agents are not included. Agents installed by an application are listed, but only that application can change them.`,
 })
 export class ListAgentsTool extends BaseTool<typeof listAgentsInputSchema> {
   readonly inputSchema = listAgentsInputSchema;
