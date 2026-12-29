@@ -8,10 +8,13 @@ import { RecordListRow } from '@/object-record/record-list/components/RecordList
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
 import { RECORD_LIST_ROW_DND_TYPE } from '@/object-record/record-list/constants/RecordListRowDndType';
+import { RecordListComponentInstanceContext } from '@/object-record/record-list/states/contexts/RecordListComponentInstanceContext';
+import { getRecordListRowElementId } from '@/object-record/record-list/utils/getRecordListRowElementId';
 import { DragDropItemDropTarget } from '@/ui/utilities/drag-and-drop/components/DragDropItemDropTarget';
 import { DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC } from '@/ui/utilities/drag-and-drop/constants/DndKitPluginsWithoutOptimistic';
 import { DRAG_SOURCE_OPACITY } from '@/ui/utilities/drag-and-drop/constants/DragSourceOpacity';
 import { preventNativeDragStart } from '@/ui/utilities/drag-and-drop/utils/preventNativeDragStart';
+import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { canAccessThroughAllRecordsOrRlsPermission } from 'twenty-shared/utils';
 
 const StyledDraggableRow = styled.div<{ $isDragSourceFaded: boolean }>`
@@ -38,6 +41,9 @@ export const RecordListDraggableRow = ({
   index,
   droppableId,
 }: RecordListDraggableRowProps) => {
+  const recordListId = useAvailableComponentInstanceIdOrThrow(
+    RecordListComponentInstanceContext,
+  );
   const { objectMetadataItem } = useRecordIndexContextOrThrow();
   const objectPermissions = useObjectPermissionsForObject(
     objectMetadataItem.id,
@@ -71,6 +77,7 @@ export const RecordListDraggableRow = ({
 
   return (
     <StyledDraggableRow
+      id={getRecordListRowElementId({ recordListId, recordId })}
       $isDragSourceFaded={isDragSource || isRecordIdSecondaryDragMultiple}
       onDragStart={preventNativeDragStart}
     >

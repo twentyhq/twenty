@@ -7,11 +7,16 @@ import { hasRecordGroupsComponentSelector } from '@/object-record/record-group/s
 import { RecordListBody } from '@/object-record/record-list/components/RecordListBody';
 import { RecordListDragDropProvider } from '@/object-record/record-list/components/RecordListDragDropProvider';
 import { RecordListFieldTooltip } from '@/object-record/record-list/components/RecordListFieldTooltip';
+import { RecordListHotkeyEffect } from '@/object-record/record-list/components/RecordListHotkeyEffect';
 import { RecordListRecordGroupsBody } from '@/object-record/record-list/components/RecordListRecordGroupsBody';
 import { RecordListResponsiveFieldsEffect } from '@/object-record/record-list/components/RecordListResponsiveFieldsEffect';
+import { RecordListRowFocusClickOutsideEffect } from '@/object-record/record-list/components/RecordListRowFocusClickOutsideEffect';
+import { RecordListRowFocusUnmountCleanupEffect } from '@/object-record/record-list/components/RecordListRowFocusUnmountCleanupEffect';
+import { RecordListScrollToFocusedRowEffect } from '@/object-record/record-list/components/RecordListScrollToFocusedRowEffect';
 import { RecordListSSESubscribeEffect } from '@/object-record/record-list/components/RecordListSSESubscribeEffect';
 import { RECORD_LIST_ROW_DND_TYPE } from '@/object-record/record-list/constants/RecordListRowDndType';
 import { RecordListComponentInstanceContext } from '@/object-record/record-list/states/contexts/RecordListComponentInstanceContext';
+import { getRecordListClickOutsideId } from '@/object-record/record-list/utils/getRecordListClickOutsideId';
 import { RecordSelectionEscapeHotkeyEffect } from '@/object-record/record-selection/components/RecordSelectionEscapeHotkeyEffect';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
@@ -57,9 +62,14 @@ export const RecordList = () => {
     <StyledContainer
       ref={setContainerElement}
       $isCompact={recordIndexIsCompact}
+      data-click-outside-id={getRecordListClickOutsideId({ recordListId })}
     >
       <RecordListResponsiveFieldsEffect containerElement={containerElement} />
       <RecordSelectionEscapeHotkeyEffect />
+      <RecordListHotkeyEffect />
+      <RecordListScrollToFocusedRowEffect />
+      <RecordListRowFocusClickOutsideEffect />
+      <RecordListRowFocusUnmountCleanupEffect />
       <RecordListSSESubscribeEffect />
       <RecordIndexRemoveSortingModal />
       <RecordGroupTabsPortalProvider>
