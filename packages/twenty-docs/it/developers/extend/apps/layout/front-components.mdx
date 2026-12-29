@@ -169,7 +169,7 @@ Dichiarane quante te ne servono. La scheda **Panoramica** di Twenty — aggiorna
 
 La scheda di ciascun elemento è identificata da un hash nell'URL della pagina, quindi puoi collegarti direttamente a essa, ad esempio `/settings/applications/\<applicationId>#sync` o `/settings/app-preferences/\<applicationId>#sync`. Imposta `slug` per scegliere quell'hash; senza di esso, la scheda è identificata da `universalIdentifier` dell'elemento. L'aggiunta successiva di uno slug mantiene funzionanti i link che utilizzano `universalIdentifier`: aprono la stessa scheda.
 
-Uno slug è in kebab-case minuscolo (lettere, cifre e trattini singoli, ad esempio `sync` o `sync-settings`) e contiene al massimo 64 caratteri. `general` e `variables` sono riservati alle schede integrate, uno slug in formato UUID viene rifiutato perché potrebbe oscurare il link di un'altra scheda e due elementi della stessa app non possono condividere uno slug, nemmeno in ambiti diversi. Sia la build sia la sincronizzazione rifiutano uno slug che viola queste regole.
+Uno slug è in kebab-case minuscolo (lettere, cifre e trattini singoli, ad esempio `sync` o `sync-settings`) e contiene al massimo 64 caratteri. `general`, `variables` e `access` sono riservati alle schede integrate, uno slug in formato UUID viene rifiutato perché potrebbe mascherare il link di un'altra scheda e due elementi della stessa app non possono condividere uno slug, nemmeno tra ambiti. Sia la build sia la sincronizzazione rifiutano uno slug che viola queste regole.
 
 Dopo che un membro connette o riconnette un account in **Impostazioni > Preferenze dell'app**, viene indirizzato alla prima scheda dell'elemento `USER` dell'app, nell'ordine di `position`, oppure a **Panoramica** quando l'app non ne dichiara nessuna.
 
