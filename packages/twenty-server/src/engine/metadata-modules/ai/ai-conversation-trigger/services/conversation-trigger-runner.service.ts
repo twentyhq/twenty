@@ -11,7 +11,7 @@ import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/servic
 import { InboxMemberMessageSenderService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-message-sender.service';
 import { type InboxAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-authorized-conversation.type';
 import { CONVERSATION_TRIGGER_MESSAGE_ID_NAMESPACE } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-message-id-namespace.constant';
-import { CONVERSATION_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-run-limits.constant';
+import { CONVERSATION_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-limits.constant';
 import { type RunConversationTriggerJobData } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/types/run-conversation-trigger-job-data.type';
 import { buildAgentTriggerPromptDetails } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-prompt-details.util';
 import { buildConversationTriggerMessageParts } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/utils/build-conversation-trigger-message-parts.util';
