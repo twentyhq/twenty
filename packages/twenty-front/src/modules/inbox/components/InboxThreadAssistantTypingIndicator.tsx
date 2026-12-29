@@ -11,8 +11,6 @@ const StyledContainer = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
 `;
 
 const StyledLoaderIconContainer = styled.span`
@@ -25,6 +23,16 @@ const StyledLoaderIconContainer = styled.span`
   }
 `;
 
+const StyledLabelContainer = styled.div`
+  min-width: 0;
+`;
+
+const StyledLabel = styled.div`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
 export const InboxThreadAssistantTypingIndicator = () => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -35,7 +43,11 @@ export const InboxThreadAssistantTypingIndicator = () => {
       <StyledLoaderIconContainer>
         <ThinkingOrbitLoaderIcon size={theme.icon.size.sm} />
       </StyledLoaderIconContainer>
-      <ShimmeringText>{t`${assistantDisplayName} is typing`}</ShimmeringText>
+      <StyledLabelContainer>
+        <ShimmeringText>
+          <StyledLabel>{t`${assistantDisplayName} is typing`}</StyledLabel>
+        </ShimmeringText>
+      </StyledLabelContainer>
     </StyledContainer>
   );
 };
