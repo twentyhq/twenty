@@ -18,7 +18,7 @@ import { RecordShowPageResourceEffect } from '@/object-record/record-show/compon
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { CommandMenuButton } from '@/command-menu/components/CommandMenuButton';
-import { CoreAgentPinnedCommandMenuItems } from '@/object-core/commands/components/CoreAgentPinnedCommandMenuItems';
+import { CoreObjectPinnedCommandMenuItems } from '@/object-core/commands/components/CoreObjectPinnedCommandMenuItems';
 import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRolesQueryEffect';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -175,7 +175,7 @@ export const CoreAgentFormContent = ({
                     onClick={() => openDialog(CORE_AGENT_DELETE_DIALOG_ID)}
                   >{t`Delete`}</Button>
                 )}
-                <CoreAgentPinnedCommandMenuItems
+                <CoreObjectPinnedCommandMenuItems
                   commandMenuInstanceId={`core-agent-${agent.id}`}
                   containerType={CommandMenuItemContainerType.ShowPageHeader}
                 />

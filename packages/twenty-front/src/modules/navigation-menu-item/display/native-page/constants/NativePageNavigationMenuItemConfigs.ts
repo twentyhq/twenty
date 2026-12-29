@@ -5,6 +5,7 @@ import { AppPath, type NativePageKey } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
 import {
   type IconComponent,
+  IconBrandTypescript,
   IconLego,
   IconSettingsAutomation,
 } from 'twenty-ui/icon';
@@ -35,5 +36,15 @@ export const NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS: Record<
     path: getAppPath(AppPath.AgentIndexPage),
     activePathPatterns: [AppPath.AgentIndexPage, AppPath.AgentShowPage],
     requiredPermissionFlag: PermissionFlagType.AI,
+  },
+  functions: {
+    label: msg`Functions`,
+    Icon: IconBrandTypescript,
+    path: getAppPath(AppPath.LogicFunctionIndexPage),
+    activePathPatterns: [
+      AppPath.LogicFunctionIndexPage,
+      AppPath.LogicFunctionShowPage,
+    ],
+    requiredPermissionFlag: PermissionFlagType.WORKFLOWS,
   },
 };

@@ -1,0 +1,74 @@
+import { SettingsLogicFunctionCodeEditorTab } from '@/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab';
+import { SettingsLogicFunctionSettingsTab } from '@/settings/logic-functions/components/tabs/SettingsLogicFunctionSettingsTab';
+import { SettingsLogicFunctionTestTab } from '@/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab';
+import { SettingsLogicFunctionTriggersTab } from '@/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab';
+import { type useLogicFunctionDetail } from '@/settings/logic-functions/hooks/useLogicFunctionDetail';
+
+type SettingsLogicFunctionDetailTabContentProps = {
+  logicFunctionId: string;
+  logicFunctionDetail: ReturnType<typeof useLogicFunctionDetail>;
+};
+
+export const SettingsLogicFunctionDetailTabContent = ({
+  logicFunctionId,
+  logicFunctionDetail: {
+    application,
+    applicationVariableKeys,
+    formValues,
+    onChange,
+    isReadonly,
+    serverRouteUrl,
+    executeLogicFunction,
+    openTestTabAndExecute,
+    isExecuting,
+    activeTabId,
+  },
+}: SettingsLogicFunctionDetailTabContentProps) => {
+  switch (activeTabId) {
+    case 'editor':
+      return (
+        <SettingsLogicFunctionCodeEditorTab
+          files={[
+            {
+              path: 'index.ts',
+              content: formValues.sourceHandlerCode,
+              language: 'typescript',
+            },
+          ]}
+          handleExecute={openTestTabAndExecute}
+          onChange={onChange('sourceHandlerCode')}
+          isTesting={isExecuting}
+          applicationVariableKeys={applicationVariableKeys}
+        />
+      );
+    case 'triggers':
+      return (
+        <SettingsLogicFunctionTriggersTab
+          formValues={formValues}
+          onChange={onChange}
+          readonly={isReadonly}
+          applicationName={application?.name}
+          serverRouteUrl={serverRouteUrl}
+        />
+      );
+    case 'settings':
+      return (
+        <SettingsLogicFunctionSettingsTab
+          formValues={formValues}
+          onChange={onChange}
+          readonly={isReadonly}
+        />
+      );
+    case 'test':
+      return (
+        <SettingsLogicFunctionTestTab
+          handleExecute={executeLogicFunction}
+          logicFunctionId={logicFunctionId}
+          formValues={formValues}
+          isTesting={isExecuting}
+        />
+      );
+    default:
+      return null;
+  }
+};

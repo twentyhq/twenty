@@ -1,0 +1,105 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
+import { renderHook } from '@testing-library/react';
+import { createStore, Provider as JotaiProvider } from 'jotai';
+import { type ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { SOURCE_LOCALE } from 'twenty-shared/translations';
+import { messages } from '~/locales/generated/en';
+
+import { type LogicFunction } from '@/logic-functions/types/LogicFunction';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionDeleteCurrentCommandId';
+import { CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionsCreateCommandId';
+import { useCoreLogicFunctionsCommands } from '@/object-core/commands/hooks/useCoreLogicFunctionsCommands';
+
+i18n.load({ [SOURCE_LOCALE]: messages });
+i18n.activate(SOURCE_LOCALE);
+
+const CUSTOM_APPLICATION_ID = 'custom-application';
+const CUSTOM_FUNCTION_ID = 'custom-function';
+const APP_FUNCTION_ID = 'app-function';
+
+const mockHasPermission = jest.fn();
+
+jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
+  useHasPermissionFlag: () => mockHasPermission(),
+}));
+
+jest.mock('@/object-metadata/hooks/useGetIsMetadataItemCustom', () => ({
+  useGetIsMetadataItemCustom:
+    () =>
+    ({ applicationId }: { applicationId?: string | null }) =>
+      applicationId === 'custom-application',
+}));
+
+const renderCommandsAt = (pathname: string) => {
+  const store = createStore();
+
+  store.set(metadataStoreState.atomFamily('logicFunctions'), {
+    current: [
+      {
+        id: CUSTOM_FUNCTION_ID,
+        name: 'Score lead',
+        applicationId: CUSTOM_APPLICATION_ID,
+      },
+      { id: APP_FUNCTION_ID, name: 'Sync', applicationId: 'installed-app' },
+    ] as LogicFunction[],
+    draft: [],
+    status: 'up-to-date',
+  });
+
+  const Wrapper = ({ children }: { children: ReactNode }) => (
+    <JotaiProvider store={store}>
+      <I18nProvider i18n={i18n}>
+        <MemoryRouter initialEntries={[pathname]}>{children}</MemoryRouter>
+      </I18nProvider>
+    </JotaiProvider>
+  );
+
+  return renderHook(useCoreLogicFunctionsCommands, { wrapper: Wrapper }).result
+    .current;
+};
+
+describe('useCoreLogicFunctionsCommands', () => {
+  beforeEach(() => mockHasPermission.mockReturnValue(true));
+
+  it('offers creation on the functions list', () => {
+    const commands = renderCommandsAt('/functions');
+
+    expect(commands.coreLogicFunctionsIndexCommandIds).toEqual([
+      CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID,
+    ]);
+    expect(commands.coreLogicFunctionPageCommandIds).toEqual([]);
+  });
+
+  it('offers deletion on the page of a function the workspace wrote', () => {
+    const commands = renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`);
+
+    expect(commands.coreLogicFunctionPageCommandIds).toEqual([
+      CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID,
+    ]);
+    expect(commands.coreLogicFunctionSelectionSectionContext?.label).toBe(
+      'Score lead',
+    );
+  });
+
+  it('does not offer deletion of a function an app installed', () => {
+    expect(
+      renderCommandsAt(`/function/${APP_FUNCTION_ID}`)
+        .coreLogicFunctionPageCommandIds,
+    ).toEqual([]);
+  });
+
+  it('offers nothing without the workflows permission', () => {
+    mockHasPermission.mockReturnValue(false);
+
+    expect(
+      renderCommandsAt('/functions').coreLogicFunctionsIndexCommandIds,
+    ).toEqual([]);
+    expect(
+      renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`)
+        .coreLogicFunctionPageCommandIds,
+    ).toEqual([]);
+  });
+});
