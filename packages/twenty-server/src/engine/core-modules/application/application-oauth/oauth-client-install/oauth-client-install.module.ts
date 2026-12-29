@@ -9,6 +9,7 @@ import { OAuthClientRegistrationModule } from 'src/engine/core-modules/applicati
 import { ApplicationRegistrationModule } from 'src/engine/core-modules/application/application-registration/application-registration.module';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
+import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 
@@ -21,6 +22,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     ApplicationModule,
     ApplicationRegistrationModule,
     OAuthClientRegistrationModule,
+    CacheLockModule,
     CoreEntityCacheModule,
     PermissionsModule,
   ],

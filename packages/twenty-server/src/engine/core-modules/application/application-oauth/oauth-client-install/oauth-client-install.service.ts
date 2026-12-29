@@ -20,6 +20,7 @@ import {
 } from 'src/engine/core-modules/application/application.exception';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
+import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -40,6 +41,7 @@ export class OAuthClientInstallService {
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
+    private readonly cacheLockService: CacheLockService,
   ) {}
 
   // A client without a registration is only described by its metadata document, so it cannot be installed yet
@@ -122,6 +124,76 @@ export class OAuthClientInstallService {
       clientId,
       requestIp,
     });
+
+    // Parallel requests would each see room under the limit
+    return this.cacheLockService.withLock(
+      () =>
+        this.createRequestIfAllowed({
+          resolvedClient,
+          clientId,
+          workspaceId,
+          userWorkspaceId,
+        }),
+      `oauth-client-install-request:${userWorkspaceId}`,
+    );
+  }
+
+  async findPendingRequests(
+    workspaceId: string,
+  ): Promise<OAuthClientInstallRequestEntity[]> {
+    return this.buildPendingRequestsQuery(workspaceId)
+      .orderBy('installRequest.createdAt', 'ASC')
+      .getMany();
+  }
+
+  async acceptRequest({
+    requestId,
+    workspaceId,
+  }: {
+    requestId: string;
+    workspaceId: string;
+  }): Promise<void> {
+    const installRequest = await this.buildPendingRequestsQuery(workspaceId)
+      .andWhere('installRequest.id = :requestId', { requestId })
+      .getOne();
+
+    if (!isDefined(installRequest)) {
+      throw this.buildRequestNotFoundException(requestId);
+    }
+
+    await this.installApplication({
+      applicationRegistration: installRequest.applicationRegistration,
+      workspaceId,
+    });
+  }
+
+  async declineRequest({
+    requestId,
+    workspaceId,
+  }: {
+    requestId: string;
+    workspaceId: string;
+  }): Promise<void> {
+    const { affected } = await this.installRequestRepository.update(
+      workspaceId,
+      { id: requestId, declinedAt: IsNull() },
+      { declinedAt: new Date() },
+    );
+
+    if (!affected) {
+      throw this.buildRequestNotFoundException(requestId);
+    }
+  }
+
+  private async createRequestIfAllowed({
+    resolvedClient,
+    clientId,
+    workspaceId,
+    userWorkspaceId,
+  }: WorkspaceMemberIds & {
+    resolvedClient: ResolvedOAuthClient;
+    clientId: string;
+  }): Promise<OAuthClientInstallRequestStatus> {
     const status = await this.computeRequestStatus({
       resolvedClient,
       workspaceId,
@@ -177,53 +249,6 @@ export class OAuthClientInstallService {
     );
 
     return OAuthClientInstallRequestStatus.PENDING;
-  }
-
-  async findPendingRequests(
-    workspaceId: string,
-  ): Promise<OAuthClientInstallRequestEntity[]> {
-    return this.buildPendingRequestsQuery(workspaceId)
-      .orderBy('installRequest.createdAt', 'ASC')
-      .getMany();
-  }
-
-  async acceptRequest({
-    requestId,
-    workspaceId,
-  }: {
-    requestId: string;
-    workspaceId: string;
-  }): Promise<void> {
-    const installRequest = await this.buildPendingRequestsQuery(workspaceId)
-      .andWhere('installRequest.id = :requestId', { requestId })
-      .getOne();
-
-    if (!isDefined(installRequest)) {
-      throw this.buildRequestNotFoundException(requestId);
-    }
-
-    await this.installApplication({
-      applicationRegistration: installRequest.applicationRegistration,
-      workspaceId,
-    });
-  }
-
-  async declineRequest({
-    requestId,
-    workspaceId,
-  }: {
-    requestId: string;
-    workspaceId: string;
-  }): Promise<void> {
-    const { affected } = await this.installRequestRepository.update(
-      workspaceId,
-      { id: requestId, declinedAt: IsNull() },
-      { declinedAt: new Date() },
-    );
-
-    if (!affected) {
-      throw this.buildRequestNotFoundException(requestId);
-    }
   }
 
   private async canMemberInstall({

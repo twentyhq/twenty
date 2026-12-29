@@ -6,6 +6,7 @@ import { type ApplicationRegistrationEntity } from 'src/engine/core-modules/appl
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { type SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { type WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
@@ -43,6 +44,7 @@ const canConnect = ({
     {
       get: async () => ({ isOAuthClientInstallRestricted: isRestricted }),
     } as unknown as CoreEntityCacheService,
+    {} as CacheLockService,
   ).isInstalledOrInstallableByMember({
     applicationRegistration,
     workspaceId: 'workspace',

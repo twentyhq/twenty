@@ -332,20 +332,24 @@ describe('Restricting OAuth clients to the ones installed by an admin', () => {
   });
 
   it('limits the pending requests of a member', async () => {
-    for (
-      let index = 0;
-      index < MAX_PENDING_INSTALL_REQUESTS_PER_MEMBER;
-      index++
-    ) {
-      await requestInstall((await registerClient()).clientId);
+    const clients: OAuthClient[] = [];
+
+    while (clients.length < MAX_PENDING_INSTALL_REQUESTS_PER_MEMBER) {
+      clients.push(await registerClient());
     }
 
-    const { errors } = await requestInstall();
+    const responses = await Promise.all(
+      [client, ...clients].map(({ clientId }) => requestInstall(clientId)),
+    );
+    const refusals = responses.flatMap(({ errors }) => errors ?? []);
 
-    expect(errors[0].extensions.userFriendlyMessage).toBe(
+    expect(refusals).toHaveLength(1);
+    expect(refusals[0].extensions.userFriendlyMessage).toBe(
       'You have too many pending requests. Ask an admin to review them first.',
     );
-    expect(await findRequestStatus()).toBe('CAN_REQUEST');
+    expect(
+      (await findPendingRequests()).data.pendingOAuthClientInstallRequests,
+    ).toHaveLength(MAX_PENDING_INSTALL_REQUESTS_PER_MEMBER);
   });
 
   it('keeps the setting and the reviews to members who manage applications', async () => {
