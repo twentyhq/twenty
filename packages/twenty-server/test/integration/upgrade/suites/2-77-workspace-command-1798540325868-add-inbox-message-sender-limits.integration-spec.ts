@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
-import { type AddInboxMessageSenderLimitsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798402610133-add-inbox-message-sender-limits.command';
+import { type AddInboxMessageSenderLimitsCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798540325868-add-inbox-message-sender-limits.command';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -20,7 +20,7 @@ const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const SENDER_LIMITS_FIELD_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.inboxMessage.fields.senderLimits.universalIdentifier;
 
-describe('2-76 workspace command - add inbox message sender limits (integration)', () => {
+describe('2-77 workspace command - add inbox message sender limits (integration)', () => {
   let command: AddInboxMessageSenderLimitsCommand;
   let workspaceCacheService: WorkspaceCacheService;
 

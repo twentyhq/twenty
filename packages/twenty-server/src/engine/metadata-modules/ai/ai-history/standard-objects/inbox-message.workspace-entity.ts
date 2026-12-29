@@ -21,7 +21,6 @@ export class InboxMessageWorkspaceEntity extends BaseWorkspaceEntity {
   senderWorkspaceMember: EntityRelation<WorkspaceMemberWorkspaceEntity> | null;
   senderWorkspaceMemberId: string | null;
   senderApplicationId: string | null;
-  // what narrowed the sender's token, so the turn the message starts is narrowed the same way
   senderLimits: AccessLimit[] | null;
   role: InboxMessageRole;
   status: InboxMessageStatus;

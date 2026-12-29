@@ -81,7 +81,7 @@ export class InboxSharingService {
     return hasInboxThreadChannelField({ flatFieldMetadataMaps });
   }
 
-  // TODO(@FelixMalfait): remove once 2.76 leaves the cross-upgrade window
+  // TODO(@FelixMalfait): remove once 2.77 leaves the cross-upgrade window
   async assertHasMessageSenderLimitsOrThrow(
     workspaceId: string,
   ): Promise<void> {

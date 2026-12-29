@@ -18,9 +18,9 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 const INBOX_MESSAGE_SENDER_LIMITS_FIELD_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.inboxMessage.fields.senderLimits.universalIdentifier;
 
-@RegisteredWorkspaceCommand('2.76.0', 1798402610133)
+@RegisteredWorkspaceCommand('2.77.0', 1798540325868)
 @Command({
-  name: 'upgrade:2-76:add-inbox-message-sender-limits',
+  name: 'upgrade:2-77:add-inbox-message-sender-limits',
   description:
     'Give inbox messages a field for what narrowed the access of their sender',
 })
