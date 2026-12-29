@@ -16,6 +16,7 @@ import { preserveNestedPullEntities } from '@/app/pull/preserve-nested-pull-enti
 import { reconcilePullBaseManifest } from '@/app/pull/reconcile-pull-base-manifest';
 import { createPullBaseWrite } from '@/app/pull/create-pull-base-write';
 import { readTargetBoundPullBase } from '@/app/pull/read-target-bound-pull-base';
+import { resolveInlineTriggerIdentifiers } from '@/app/pull/resolve-inline-trigger-identifiers';
 import { resolveAppSystemPermissionFlag } from '@/app/project/resolve-app-system-permission-flag';
 import { type PullAppOptions, type PullAppResult } from '@/app/pull/types';
 import { type ToolingResult } from '@/app/types/tooling-result.type';
@@ -46,11 +47,25 @@ export const pullApplication = async (
     const baseManifest = isDefined(base.manifest)
       ? toPullManifest(base.manifest)
       : null;
-    const scannedFiles = await scanProjectSourceFiles({
-      appPath,
-      includeConfig: true,
-      signal,
-    });
+    const standaloneTriggerIdentifiers = new Set(
+      [...(manifest.triggers ?? []), ...(baseManifest?.triggers ?? [])].map(
+        ({ universalIdentifier }) => universalIdentifier.toLowerCase(),
+      ),
+    );
+    const scannedFiles = (
+      await scanProjectSourceFiles({
+        appPath,
+        includeConfig: true,
+        signal,
+      })
+    ).map((scannedFile) =>
+      resolveInlineTriggerIdentifiers({
+        scannedFile,
+        applicationUniversalIdentifier:
+          applicationExport.application.universalIdentifier,
+        standaloneTriggerIdentifiers,
+      }),
+    );
     const unreconciledBaseIdentifiers = new Set(
       base.unreconciledUniversalIdentifiers,
     );
