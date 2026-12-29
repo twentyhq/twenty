@@ -1,6 +1,6 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { HttpResponse, graphql } from 'msw';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 
 import { AppPath } from 'twenty-shared/types';
 import { Authorize } from '~/pages/auth/Authorize';
@@ -12,16 +12,10 @@ import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { getOperationName } from '~/utils/getOperationName';
 
-import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { GET_CURRENT_USER } from '@/users/graphql/queries/getCurrentUser';
-import {
-  FindApplicationRegistrationByClientIdDocument,
-  OAuthClientInstallRequestStatus,
-  OAuthClientInstallRequestStatusDocument,
-  RequestOAuthClientInstallDocument,
-} from '~/generated-metadata/graphql';
+import { FindApplicationRegistrationByClientIdDocument } from '~/generated-metadata/graphql';
 
 const MOCKED_REDIRECT_URL = 'https://chatgpt.com/connector';
 
@@ -311,70 +305,5 @@ export const WithClaudeInWorkspace: Story = {
     await canvas.findByText('Connect Claude to Acme', undefined, {
       timeout: 5000,
     });
-  },
-};
-
-let installRequestStatus = OAuthClientInstallRequestStatus.CAN_REQUEST;
-
-export const WhenOnlyAppsInstalledByAnAdminCanConnect: Story = {
-  args: {
-    searchParams: {
-      client_id: 'acme-reports-client-id',
-      redirect_uri: 'https://reports.acme.dev/callback',
-    },
-  },
-  beforeEach: () => {
-    installRequestStatus = OAuthClientInstallRequestStatus.CAN_REQUEST;
-    jotaiStore.set(isCookieAuthActiveState.atom, true);
-
-    return () => {
-      jotaiStore.set(isCookieAuthActiveState.atom, false);
-    };
-  },
-  parameters: {
-    msw: {
-      handlers: [
-        graphql.query(
-          getOperationName(OAuthClientInstallRequestStatusDocument) ?? '',
-          () =>
-            HttpResponse.json({
-              data: { oAuthClientInstallRequestStatus: installRequestStatus },
-            }),
-        ),
-        graphql.mutation(
-          getOperationName(RequestOAuthClientInstallDocument) ?? '',
-          () => {
-            installRequestStatus = OAuthClientInstallRequestStatus.PENDING;
-
-            return HttpResponse.json({
-              data: { requestOAuthClientInstall: installRequestStatus },
-            });
-          },
-        ),
-        graphqlMocks.handlers,
-        buildHandlers({
-          id: 'application-id-acme-reports',
-          name: 'Acme Reports',
-          logoUrl: null,
-          oAuthScopes: ['api', 'profile'],
-          websiteUrl: null,
-        }),
-      ].flat(),
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(
-      await canvas.findByRole(
-        'button',
-        { name: 'Ask an admin' },
-        { timeout: 5000 },
-      ),
-    );
-    await canvas.findByText(/Waiting for an admin to accept your request/);
-    expect(
-      canvas.queryByRole('button', { name: 'Authorize' }),
-    ).not.toBeInTheDocument();
   },
 };

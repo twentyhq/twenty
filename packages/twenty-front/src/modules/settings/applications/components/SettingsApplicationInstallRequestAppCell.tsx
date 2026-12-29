@@ -16,7 +16,7 @@ const StyledContainer = styled.div`
 export const SettingsApplicationInstallRequestAppCell = ({
   item: { applicationRegistration },
 }: {
-  item: SettingsApplicationInstallRequest;
+  item: Pick<SettingsApplicationInstallRequest, 'applicationRegistration'>;
 }) => {
   const { t } = useLingui();
   const { name, logoUrl, isVerified, isClaimingVerifiedClientName } =
