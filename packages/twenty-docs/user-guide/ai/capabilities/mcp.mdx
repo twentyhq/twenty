@@ -165,6 +165,9 @@ The MCP endpoint, OAuth endpoints, and discovery metadata all derive from this v
 - OAuth: re-authorize by clearing the stored tokens in your MCP client and reconnecting.
 - API Key: verify the key is valid and hasn't expired. Regenerate it if needed.
 
+**403 error with `insufficient_scope`**
+- The connection only covers the member's profile. Reconnect with a client registered with the `api` [scope](/developers/extend/oauth#scopes).
+
 **OAuth flow doesn't open a browser**
 - Ensure your MCP client supports MCP Authorization. Fall back to the API Key method if it doesn't.
 

@@ -343,10 +343,10 @@ msgstr "Panel"
 msgid "A database event trigger in this application is invalid."
 msgstr "Databázový trigger události v této aplikaci je neplatný."
 
-#. js-lingui-id: cj99Z3
+#. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A database event trigger that starts an agent needs one object and one action"
-msgstr "Trigger databázové události, který spouští agenta, vyžaduje jeden objekt a jednu akci"
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -922,10 +922,10 @@ msgstr "Spouštěč, který odesílá příspěvky do konverzace, se nemůže sp
 msgid "A trigger that posts into a conversation is invalid"
 msgstr "Spouštěč, který odesílá příspěvky do konverzace, je neplatný"
 
-#. js-lingui-id: gsPsqO
+#. js-lingui-id: mZWuDn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
-msgstr "Spouštěč, který odesílá příspěvky do konverzace, musí být typu CRON nebo ONCE"
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
+msgstr ""
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -933,10 +933,10 @@ msgstr "Spouštěč, který odesílá příspěvky do konverzace, musí být typ
 msgid "A trigger that posts into a conversation must be private to a member"
 msgstr "Spouštěč, který odesílá příspěvky do konverzace, musí být soukromý pro člena"
 
-#. js-lingui-id: W7t5Hp
+#. js-lingui-id: MgewHL
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must follow a schedule"
-msgstr "Spouštěč, který odesílá příspěvky do konverzace, musí dodržovat plán"
+msgid "A trigger that posts into a conversation must follow a schedule or record changes"
+msgstr ""
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -961,16 +961,16 @@ msgstr "Spouštěč, který spouští logickou funkci, nepřijímá žádné cí
 msgid "A trigger that starts a workflow takes no target settings"
 msgstr "Spouštěč, který spouští workflow, nepřijímá žádné nastavení cíle"
 
-#. js-lingui-id: pLJDmp
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A trigger that starts an agent needs one object and one action"
-msgstr "Spouštěč, který spouští agenta, vyžaduje jeden objekt a jednu akci"
-
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
 msgstr "Spouštěč, který spouští agenta, vyžaduje nastavení cíle"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts

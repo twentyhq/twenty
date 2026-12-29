@@ -168,9 +168,9 @@ const validateTriggerSettings = ({
   if (isFlatTriggerOfType(flatTrigger, 'DATABASE_EVENT')) {
     return validateFlatTriggerDatabaseEventSettings({
       universalSettings: flatTrigger.universalSettings,
-      shouldListenToOneObjectAndAction: isDefined(
-        flatTrigger.agentUniversalIdentifier,
-      ),
+      shouldListenToOneObjectAndAction:
+        isDefined(flatTrigger.agentUniversalIdentifier) ||
+        isDefined(flatTrigger.inboxThreadId),
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     });

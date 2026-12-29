@@ -9,15 +9,18 @@ export const TRIGGER_TARGET_TYPES: TriggerTargetType[] = [
   'LOGIC_FUNCTION',
   'AGENT',
   'WORKFLOW',
+  'CONVERSATION',
 ];
 
 const findTargetType = ({
   logicFunctionId,
   agentId,
   workflowId,
-}: Pick<FlatTrigger, 'logicFunctionId' | 'agentId' | 'workflowId'>):
-  | TriggerTargetType
-  | undefined => {
+  inboxThreadId,
+}: Pick<
+  FlatTrigger,
+  'logicFunctionId' | 'agentId' | 'workflowId' | 'inboxThreadId'
+>): TriggerTargetType | undefined => {
   if (isDefined(logicFunctionId)) {
     return 'LOGIC_FUNCTION';
   }
@@ -26,7 +29,11 @@ const findTargetType = ({
     return 'AGENT';
   }
 
-  return isDefined(workflowId) ? 'WORKFLOW' : undefined;
+  if (isDefined(workflowId)) {
+    return 'WORKFLOW';
+  }
+
+  return isDefined(inboxThreadId) ? 'CONVERSATION' : undefined;
 };
 
 export const findTriggerTargetTypesListeningToRecordEvent = ({
@@ -45,6 +52,7 @@ export const findTriggerTargetTypesListeningToRecordEvent = ({
           | 'logicFunctionId'
           | 'agentId'
           | 'workflowId'
+          | 'inboxThreadId'
         >
       >
     >;

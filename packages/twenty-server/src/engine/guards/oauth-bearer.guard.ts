@@ -8,14 +8,14 @@ import {
 import { type Request, type Response } from 'express';
 
 import { ALL_OAUTH_SCOPES } from 'src/engine/core-modules/application/application-oauth/constants/oauth-scopes';
+import { buildOAuthChallenge } from 'src/engine/core-modules/application/application-oauth/utils/build-oauth-challenge.util';
 import { JwtAuthGuard } from 'src/engine/guards/jwt-auth.guard';
 
-// RFC 9728 / MCP authorization spec: when the MCP endpoint returns 401,
-// include a WWW-Authenticate header pointing to the path-aware Protected
-// Resource Metadata URL so the client discovers the correct resource
-// identifier. The `scope` parameter tells the client which scopes to request.
+// RFC 9728 / MCP authorization spec: a 401 carries a WWW-Authenticate header
+// pointing to the Protected Resource Metadata, so the client discovers the
+// resource identifier. The `scope` parameter tells it which scopes to request.
 @Injectable()
-export class McpAuthGuard implements CanActivate {
+export class OAuthBearerGuard implements CanActivate {
   constructor(private readonly jwtAuthGuard: JwtAuthGuard) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -23,9 +23,6 @@ export class McpAuthGuard implements CanActivate {
 
     if (!isAuthenticated) {
       const request = context.switchToHttp().getRequest<Request>();
-      const baseUrl = `${request.protocol}://${request.get('host')}`;
-      const resourceMetadataUrl = `${baseUrl}/.well-known/oauth-protected-resource/mcp`;
-      const scope = ALL_OAUTH_SCOPES.join(' ');
 
       // Set the header on the response before throwing, because exception
       // filters may not preserve custom headers from the exception payload.
@@ -33,7 +30,7 @@ export class McpAuthGuard implements CanActivate {
 
       response.setHeader(
         'WWW-Authenticate',
-        `Bearer resource_metadata="${resourceMetadataUrl}", scope="${scope}"`,
+        buildOAuthChallenge({ request, scopes: ALL_OAUTH_SCOPES }),
       );
 
       throw new UnauthorizedException();

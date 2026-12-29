@@ -1,4 +1,3 @@
-import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-target.service';
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -9,7 +8,13 @@ import { type StoredExpressionTree } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { In } from 'typeorm';
 
+import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-target.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import {
+  AuthException,
+  AuthExceptionCode,
+} from 'src/engine/core-modules/auth/auth.exception';
+import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
@@ -24,6 +29,7 @@ import {
 } from 'src/engine/core-modules/trigger/types/dispatchable-trigger.type';
 import {
   type AgentTriggerTarget,
+  type ConversationTriggerTarget,
   type LogicFunctionTriggerTarget,
   type TriggerTarget,
   type WorkflowTriggerTarget,
@@ -175,6 +181,13 @@ const buildTextCondition = (text: string): StoredExpressionTree => ({
   right: { type: 'LITERAL', value: text },
 });
 
+const CONVERSATION_TARGET: ConversationTriggerTarget = {
+  type: 'CONVERSATION',
+  inboxThreadId: 'thread-id',
+  userWorkspaceId: 'user-workspace-id',
+  memberApplicationId: null,
+};
+
 const buildTargetService = (type: TriggerTarget['type']) => ({
   type,
   canListenToOtherApplications: type === 'WORKFLOW',
@@ -184,6 +197,14 @@ const buildTargetService = (type: TriggerTarget['type']) => ({
   isApplicationReady: jest.fn().mockReturnValue(true),
   getActingAgentId: jest.fn((target: TriggerTarget) =>
     target.type === 'AGENT' ? target.agentId : undefined,
+  ),
+  getActingMember: jest.fn((target: TriggerTarget) =>
+    target.type === 'CONVERSATION'
+      ? {
+          userWorkspaceId: target.userWorkspaceId,
+          applicationId: target.memberApplicationId,
+        }
+      : undefined,
   ),
   prepareRecordEventBatch: jest.fn().mockResolvedValue(undefined),
   enqueueRecordEventRuns: jest.fn().mockResolvedValue(undefined),
@@ -206,6 +227,7 @@ describe('TriggerDispatchWorkspaceService', () => {
   let shouldDispatch: jest.Mock;
   let captureExceptions: jest.Mock;
   let logWarning: jest.SpyInstance;
+  let resolveMemberAuthContext: jest.Mock;
   let service: TriggerDispatchWorkspaceService;
 
   beforeEach(async () => {
@@ -231,6 +253,7 @@ describe('TriggerDispatchWorkspaceService', () => {
         idByUniversalIdentifier: {},
       },
     });
+    resolveMemberAuthContext = jest.fn();
     filterReadableEvents = jest.fn(
       async ({
         eventBatch,
@@ -258,6 +281,10 @@ describe('TriggerDispatchWorkspaceService', () => {
           useValue: { bulkAdd },
         },
         { provide: WorkspaceCacheService, useValue: { getOrRecompute } },
+        {
+          provide: UserWorkspaceAuthContextService,
+          useValue: { resolve: resolveMemberAuthContext },
+        },
         {
           provide: RecordEventPermissionsReadService,
           useValue: { filterReadableEvents },
@@ -345,6 +372,71 @@ describe('TriggerDispatchWorkspaceService', () => {
       expect(agentTargetService.enqueueRecordEventRuns).not.toHaveBeenCalled();
       expect(
         workflowTargetService.enqueueRecordEventRuns,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('should match a conversation against what its member can read', async () => {
+      const memberAuthContext = {
+        type: 'user',
+        userWorkspaceId: CONVERSATION_TARGET.userWorkspaceId,
+      };
+      const trigger = buildDatabaseEventTrigger({
+        target: CONVERSATION_TARGET,
+      });
+
+      const otherTrigger = buildDatabaseEventTrigger({
+        target: { ...CONVERSATION_TARGET, inboxThreadId: 'other-thread-id' },
+      });
+
+      conversationTargetService.findTriggers.mockResolvedValue([
+        trigger,
+        otherTrigger,
+      ]);
+      resolveMemberAuthContext.mockResolvedValue(memberAuthContext);
+      filterReadableEvents.mockResolvedValue([ALICE_EVENT]);
+
+      await dispatchRecordEventBatch();
+
+      expect(resolveMemberAuthContext).toHaveBeenCalledTimes(1);
+      expect(filterReadableEvents).toHaveBeenCalledTimes(1);
+      expect(filterReadableEvents).toHaveBeenCalledWith(
+        expect.objectContaining({ authContext: memberAuthContext }),
+      );
+      expect(filterMatchingEvents).toHaveBeenCalledWith(
+        expect.objectContaining({ memberAuthContext, events: [ALICE_EVENT] }),
+      );
+      expect(
+        conversationTargetService.enqueueRecordEventRuns,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          matches: [
+            { trigger, application: APPLICATION, events: [ALICE_EVENT] },
+            {
+              trigger: otherTrigger,
+              application: APPLICATION,
+              events: [ALICE_EVENT],
+            },
+          ],
+        }),
+      );
+    });
+
+    it('should skip a conversation whose member can no longer act', async () => {
+      conversationTargetService.findTriggers.mockResolvedValue([
+        buildDatabaseEventTrigger({ target: CONVERSATION_TARGET }),
+      ]);
+      resolveMemberAuthContext.mockRejectedValue(
+        new AuthException(
+          'User is not a member of the workspace',
+          AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        ),
+      );
+
+      await dispatchRecordEventBatch();
+
+      expect(filterReadableEvents).not.toHaveBeenCalled();
+      expect(
+        conversationTargetService.enqueueRecordEventRuns,
       ).not.toHaveBeenCalled();
     });
 
@@ -999,7 +1091,7 @@ describe('TriggerDispatchWorkspaceService', () => {
       ): DispatchableTrigger => ({
         universalIdentifier,
         applicationId: APPLICATION_ID,
-        target: { type: 'CONVERSATION', inboxThreadId: 'thread-id' },
+        target: CONVERSATION_TARGET,
         type: 'ONCE',
         settings: { at: at.toISOString() },
       });

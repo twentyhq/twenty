@@ -9,6 +9,10 @@ import {
   SCRIPTED_MODEL_USAGE,
 } from 'test/integration/ai/utils/mock-scripted-ai-model.util';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
+import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
+import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
+import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
@@ -113,6 +117,7 @@ const findListedSubscriptions = async (threadId: string, token: string) => {
             instructions
             cronPattern
             runsOnceAt
+            recordEventName
           }
         }
       `,
@@ -158,7 +163,7 @@ const runTrigger = (triggerUniversalIdentifier: string, occurredAt: string) =>
 
 const inTwoHours = () => new Date(Date.now() + 2 * HOUR_IN_MS);
 
-describe('a conversation subscribing to a schedule (integration)', () => {
+describe('a conversation subscribing (integration)', () => {
   let featureFlagService: FeatureFlagService;
   let wasInboxEnabled: boolean;
   let calls: LanguageModelV4CallOptions[] = [];
@@ -407,6 +412,7 @@ describe('a conversation subscribing to a schedule (integration)', () => {
         instructions: INSTRUCTIONS,
         cronPattern: '0 9 * * 1',
         runsOnceAt: null,
+        recordEventName: null,
       },
     ]);
     expect(await findListedSubscriptions(threadId, other)).toEqual([]);
@@ -416,6 +422,147 @@ describe('a conversation subscribing to a schedule (integration)', () => {
 
     expect(await deleteListedSubscription({ threadId, id }, own)).toBe(true);
     expect(await findTriggers(threadId)).toEqual([]);
+  });
+
+  describe('to record changes', () => {
+    const WON_OPPORTUNITY = {
+      type: 'recordEvent',
+      objectName: 'opportunity',
+      action: 'updated',
+      updatedFields: ['stage'],
+    };
+    const opportunityIds: string[] = [];
+
+    const subscribeTo = (schedule: Record<string, unknown>) =>
+      callTool('subscribe', { instructions: INSTRUCTIONS, schedule });
+
+    const createOpportunity = async (stage: string) => {
+      const id = randomUUID();
+
+      opportunityIds.push(id);
+
+      const { body } = await makeGraphqlApiRequest(
+        createOneOperationFactory({
+          objectMetadataSingularName: 'opportunity',
+          gqlFields: 'id',
+          data: { id, name: `Deal ${id}`, stage },
+        }),
+      );
+
+      expect(body.errors).toBeUndefined();
+
+      return id;
+    };
+
+    const moveTo = async (recordId: string, stage: string) => {
+      const { body } = await makeGraphqlApiRequest(
+        updateOneOperationFactory({
+          objectMetadataSingularName: 'opportunity',
+          gqlFields: 'id',
+          recordId,
+          data: { stage },
+        }),
+      );
+
+      expect(body.errors).toBeUndefined();
+    };
+
+    afterEach(async () => {
+      for (const recordId of opportunityIds.splice(0)) {
+        await makeGraphqlApiRequest(
+          destroyOneOperationFactory({
+            objectMetadataSingularName: 'opportunity',
+            gqlFields: 'id',
+            recordId,
+          }),
+        );
+      }
+    });
+
+    it('comes back when the record it follows meets its condition', async () => {
+      const followedId = await createOpportunity('NEW');
+      const otherId = await createOpportunity('NEW');
+      const threadId = await startChat([
+        subscribeTo({
+          ...WON_OPPORTUNITY,
+          condition: `id == '${followedId}' and stage == 'CUSTOMER'`,
+        }),
+        callTool('list_subscriptions', {}),
+        answerWith('I will tell you'),
+        answerWith('It is won'),
+      ]);
+
+      await expectAnswers(threadId, ['I will tell you']);
+      expect(await findTriggers(threadId)).toMatchObject([
+        { type: 'DATABASE_EVENT', expiresAt: expect.anything() },
+      ]);
+      expect(
+        await findListedSubscriptions(threadId, APPLE_JANE_ADMIN_ACCESS_TOKEN),
+      ).toMatchObject([{ recordEventName: 'opportunity.updated' }]);
+
+      const listedPrompt = JSON.stringify(calls[2].prompt);
+
+      expect(listedPrompt).toContain('"updatedFields":["stage"]');
+      expect(listedPrompt).toContain(`id == '${followedId}'`);
+
+      await moveTo(otherId, 'CUSTOMER');
+      await moveTo(followedId, 'MEETING');
+      await moveTo(followedId, 'CUSTOMER');
+      await expectAnswers(threadId, ['I will tell you', 'It is won']);
+
+      const memberTexts = await findTexts(threadId, 'user');
+
+      expect(memberTexts).toHaveLength(2);
+      expect(memberTexts[1]).toContain(followedId);
+      expect(memberTexts[1]).toContain(INSTRUCTIONS);
+      expect(await findTriggers(threadId)).toHaveLength(1);
+    });
+
+    it('is not woken by what the assistant changes for the member', async () => {
+      const recordId = await createOpportunity('NEW');
+      const threadId = await startChat([
+        subscribeTo(WON_OPPORTUNITY),
+        callTool('update_record', {
+          objectName: 'opportunity',
+          id: recordId,
+          data: { stage: 'MEETING' },
+        }),
+        answerWith('Moved to meeting'),
+        answerWith('Someone won it'),
+      ]);
+
+      await expectAnswers(threadId, ['Moved to meeting']);
+
+      const [{ stage }] = await global.testDataSource.query(
+        `SELECT stage FROM "${schema}"."opportunity" WHERE id = $1`,
+        [recordId],
+      );
+
+      expect(stage).toBe('MEETING');
+
+      await moveTo(recordId, 'CUSTOMER');
+      await expectAnswers(threadId, ['Moved to meeting', 'Someone won it']);
+      expect(await findTexts(threadId, 'user')).toHaveLength(2);
+    });
+
+    it.each([
+      ['an unknown object', { objectName: 'deal' }, 'was not found'],
+      [
+        'an unknown field',
+        { updatedFields: ['stage', 'color'] },
+        'has no field',
+      ],
+      ['an invalid condition', { condition: 'color == 1' }, 'is invalid'],
+    ])('tells the assistant why %s is refused', async (_, change, reason) => {
+      const threadId = await startChat([
+        subscribeTo({ ...WON_OPPORTUNITY, ...change }),
+        answerWith('I cannot follow that'),
+      ]);
+
+      await expectAnswers(threadId, ['I cannot follow that']);
+      expect(JSON.stringify(calls[1].prompt)).toContain(reason);
+      expect(await findTriggers(threadId)).toEqual([]);
+    });
   });
 
   it('tells the assistant why a schedule is refused', async () => {
