@@ -149,7 +149,6 @@ const fireSubscriptions = (firedAt: Date) =>
   ).dispatchDueCronTriggers({
     workspaceId,
     firedAt,
-    targetTypes: ['CONVERSATION'],
   });
 
 const runTrigger = (triggerUniversalIdentifier: string, occurredAt: string) =>

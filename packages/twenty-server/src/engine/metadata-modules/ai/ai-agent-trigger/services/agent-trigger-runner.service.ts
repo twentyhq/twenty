@@ -6,7 +6,6 @@ import { z } from 'zod';
 
 import { buildCreatedByFromAgent } from 'src/engine/core-modules/actor/utils/build-created-by-from-agent.util';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
 import {
   type RunIdentity,
@@ -77,7 +76,6 @@ export class AgentTriggerRunnerService
     @InjectWorkspaceScopedRepository(AgentEntity)
     private readonly agentRepository: WorkspaceScopedRepository<AgentEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
   ) {}
 
   onModuleInit(): void {
@@ -224,19 +222,6 @@ export class AgentTriggerRunnerService
     }
 
     const agent = resolveEffectiveAgent(agentRow);
-
-    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
-    if (
-      !(await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT'))
-    ) {
-      const trigger = agent.triggers.find(
-        (agentTrigger) => agentTrigger.id === triggerId,
-      );
-
-      return agent.isActive && isDefined(trigger) && trigger.isActive
-        ? { agent, trigger }
-        : null;
-    }
 
     const { flatTriggerMaps, flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [

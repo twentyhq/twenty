@@ -50,9 +50,6 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
         .filter(isDefined);
     };
 
-  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: ConversationTriggerTargetServiceContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
-    async () => [];
-
   getCronSpreadIdentifier: ConversationTriggerTargetServiceContract['getCronSpreadIdentifier'] =
     ({ universalIdentifier }) => universalIdentifier;
 

@@ -1,5 +1,4 @@
 import { Test } from '@nestjs/testing';
-import { getDataSourceToken } from '@nestjs/typeorm';
 
 import { type EventOccurrence } from 'twenty-shared/application';
 
@@ -21,7 +20,6 @@ import {
   ThrottlerException,
   ThrottlerExceptionCode,
 } from 'src/engine/core-modules/throttler/throttler.exception';
-import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import {
   type DispatchableAppEventTrigger,
   type DispatchableCronTrigger,
@@ -166,8 +164,6 @@ describe('LogicFunctionTriggerTargetService', () => {
   let messageQueueService: { bulkAdd: jest.Mock };
   let throttler: { throttleOrThrow: jest.Mock };
   let recorder: { record: jest.Mock };
-  let areTriggerRowsReady: jest.Mock;
-  let query: jest.Mock;
   let service: LogicFunctionTriggerTargetService;
 
   const getEnqueuedJobIds = () =>
@@ -180,8 +176,6 @@ describe('LogicFunctionTriggerTargetService', () => {
     messageQueueService = { bulkAdd: jest.fn().mockResolvedValue(undefined) };
     throttler = { throttleOrThrow: jest.fn().mockResolvedValue(undefined) };
     recorder = { record: jest.fn() };
-    areTriggerRowsReady = jest.fn().mockResolvedValue(true);
-    query = jest.fn();
 
     const cacheStorage = {
       setIfAbsent: jest.fn(async (key: string) => {
@@ -221,11 +215,6 @@ describe('LogicFunctionTriggerTargetService', () => {
           provide: CacheStorageNamespace.EngineWorkspace,
           useValue: cacheStorage,
         },
-        {
-          provide: TriggerRowsReadinessService,
-          useValue: { areTriggerRowsReady },
-        },
-        { provide: getDataSourceToken(), useValue: { query } },
       ],
     }).compile();
 
@@ -242,24 +231,6 @@ describe('LogicFunctionTriggerTargetService', () => {
           }),
         ),
       ).toBe(false);
-    });
-  });
-
-  describe('findWorkspaceIdsHavingCronTriggersOutsideTriggerRows', () => {
-    it('should name no workspace once the trigger rows are ready', async () => {
-      await expect(
-        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
-      ).resolves.toEqual([]);
-      expect(query).not.toHaveBeenCalled();
-    });
-
-    it('should name the workspaces whose logic functions store a cron trigger until the trigger rows are ready', async () => {
-      areTriggerRowsReady.mockResolvedValue(false);
-      query.mockResolvedValue([{ id: 'workspace-1' }, { id: 'workspace-2' }]);
-
-      await expect(
-        service.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
-      ).resolves.toEqual(['workspace-1', 'workspace-2']);
     });
   });
 

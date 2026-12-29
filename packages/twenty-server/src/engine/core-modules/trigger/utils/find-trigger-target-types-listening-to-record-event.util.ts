@@ -29,7 +29,6 @@ const findTargetType = ({
   return isDefined(workflowId) ? 'WORKFLOW' : undefined;
 };
 
-// Naming the targets keeps a worker of 2.76, which reads `company.*` as including upserts, off the others
 export const findTriggerTargetTypesListeningToRecordEvent = ({
   flatTriggerMaps,
   recordEvent,
