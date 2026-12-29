@@ -81,7 +81,7 @@ const CORE_WORKFLOW_UPDATE_ACCESS_POLICY: AccessPolicy = {
 
 const CORE_WORKFLOW_CREATE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: CORE_WORKFLOW_WRITE_AUTH_PRINCIPALS,
-  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE],
+  requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE],
 };
 
 const CORE_WORKFLOW_DELETE_ACCESS_POLICY: AccessPolicy = {

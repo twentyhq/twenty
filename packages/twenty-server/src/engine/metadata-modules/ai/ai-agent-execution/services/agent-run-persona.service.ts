@@ -4,8 +4,14 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type AgentRunPersonaSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
-import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
+import {
+  type AgentRunPersonaSpec,
+  type ConfiguredAgentRunPersonaSpec,
+} from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
+import {
+  type ResolvedAgentRunPersona,
+  type ResolvedConfiguredAgentRunPersona,
+} from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { fromFlatRoleToRolePermissionGrants } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-role-permission-grants.util';
 import { resolveAgentRunPersonaFromAgent } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-persona-from-agent.util';
 import { resolveAgentRunPersonaFromInlineConfig } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-persona-from-inline-config.util';
@@ -30,6 +36,16 @@ export class AgentRunPersonaService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
+  async resolveOrThrow(input: {
+    workspaceId: string;
+    spec: ConfiguredAgentRunPersonaSpec;
+  }): Promise<ResolvedConfiguredAgentRunPersona>;
+
+  async resolveOrThrow(input: {
+    workspaceId: string;
+    spec: AgentRunPersonaSpec;
+  }): Promise<ResolvedAgentRunPersona>;
+
   async resolveOrThrow({
     workspaceId,
     spec,
@@ -37,6 +53,15 @@ export class AgentRunPersonaService {
     workspaceId: string;
     spec: AgentRunPersonaSpec;
   }): Promise<ResolvedAgentRunPersona> {
+    if (spec.assistant !== undefined) {
+      return {
+        type: 'assistant',
+        agentId: null,
+        modelId: spec.assistant.modelId,
+        responseFormat: null,
+      };
+    }
+
     if (spec.agentId === null) {
       return resolveAgentRunPersonaFromInlineConfig({
         inlineConfig: spec.inlineConfig,
@@ -115,7 +140,10 @@ export class AgentRunPersonaService {
     workspaceId: string;
     agentId: string;
   }): Promise<
-    Pick<ResolvedAgentRunPersona['permissions'], 'explicitObjectGrants'>
+    Pick<
+      ResolvedConfiguredAgentRunPersona['permissions'],
+      'explicitObjectGrants'
+    >
   > {
     const agentRoleId = await this.aiAgentRoleService.findAgentRoleId({
       workspaceId,

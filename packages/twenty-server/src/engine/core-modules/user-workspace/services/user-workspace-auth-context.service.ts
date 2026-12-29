@@ -19,6 +19,7 @@ import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-u
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { fromUserEntityToFlat } from 'src/engine/core-modules/user/utils/from-user-entity-to-flat.util';
 import { findUserWorkspaceIdOfActiveMember } from 'src/engine/core-modules/user/utils/find-user-workspace-id-of-active-member.util';
+import { OAuthClientAccessService } from 'src/engine/permissions/application-access/oauth-client-access.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -30,6 +31,7 @@ export class UserWorkspaceAuthContextService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
     private readonly applicationAuthorizationService: ApplicationAuthorizationService,
+    private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {}
 
   async resolveWorkspaceMember({
@@ -164,6 +166,7 @@ export class UserWorkspaceAuthContextService {
         !(await this.hasApplicationAccess({
           workspaceId,
           userId: userWorkspace.userId,
+          userWorkspaceId,
           application,
         }))
       ) {
@@ -188,18 +191,29 @@ export class UserWorkspaceAuthContextService {
   private async hasApplicationAccess({
     workspaceId,
     userId,
+    userWorkspaceId,
     application,
   }: {
     workspaceId: string;
     userId: string;
-    application: Pick<FlatApplication, 'id' | 'requestedRoleId' | 'sourceType'>;
+    userWorkspaceId: string;
+    application: Pick<
+      FlatApplication,
+      'id' | 'universalIdentifier' | 'requestedRoleId' | 'sourceType'
+    >;
   }): Promise<boolean> {
-    // OAuth-only applications have no role and act with the member's role
     if (isOAuthOnlyApplication(application)) {
-      return this.applicationAuthorizationService.hasActiveAuthorization({
-        userId,
-        applicationId: application.id,
-      });
+      return (
+        (await this.oAuthClientAccessService.canMemberUseApplication({
+          workspaceId,
+          userWorkspaceId,
+          application,
+        })) &&
+        (await this.applicationAuthorizationService.hasActiveApiAuthorization({
+          userId,
+          applicationId: application.id,
+        }))
+      );
     }
 
     return isDefined(

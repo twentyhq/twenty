@@ -1,7 +1,7 @@
 import { isReservedSettingsMenuItemSlug } from '@/application/utils/isReservedSettingsMenuItemSlug';
 
 describe('isReservedSettingsMenuItemSlug', () => {
-  it.each(['general', 'variables'])(
+  it.each(['general', 'variables', 'access'])(
     'should reserve the built-in "%s" tab id',
     (slug) => {
       expect(isReservedSettingsMenuItemSlug(slug)).toBe(true);

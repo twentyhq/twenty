@@ -14,7 +14,21 @@ const runAgentInputSchema = z.object({
     .string()
     .min(1)
     .describe(
-      'The task, with everything the agent needs to know: it starts in a new conversation and sees nothing of this one.',
+      'The task, with everything the agent needs to know: it sees nothing of this conversation.',
+    ),
+  thread: z
+    .object({
+      key: z
+        .string()
+        .min(1)
+        .max(100)
+        .describe(
+          'A name of your choice for the conversation, such as "leads".',
+        ),
+    })
+    .optional()
+    .describe(
+      'Omit for a new conversation. Give a key to follow up later: a call with the same agent and key continues that conversation, where the agent still has its earlier work.',
     ),
 });
 
@@ -38,7 +52,11 @@ export const createRunAgentTool = ({
     ...agents.map(describeAgent),
   ].join('\n'),
   inputSchema: runAgentInputSchema,
-  execute: async ({ agentId, input }: z.infer<typeof runAgentInputSchema>) => {
+  execute: async ({
+    agentId,
+    input,
+    thread,
+  }: z.infer<typeof runAgentInputSchema>) => {
     if (waitSlot.isTaken) {
       return buildSecondWaitRefusalOutput();
     }
@@ -51,7 +69,7 @@ export const createRunAgentTool = ({
     }
 
     try {
-      const { runId, threadId } = await startRun({ agentId, input });
+      const { runId, threadId } = await startRun({ agentId, input, thread });
 
       waitSlot.isTaken = true;
 

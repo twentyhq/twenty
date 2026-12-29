@@ -25,6 +25,7 @@ import { renderApolloPlayground } from 'src/engine/utils/render-apollo-playgroun
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ModulesModule } from 'src/modules/modules.module';
 import { WORKSPACE_CACHE_TTL_MS } from 'src/engine/workspace-cache/constants/workspace-cache-ttl-ms.constant';
+import { getWorkspaceCacheVersion } from 'src/engine/workspace-cache/utils/get-workspace-cache-version.util';
 
 export const metadataModuleFactory = async (
   twentyConfigService: TwentyConfigService,
@@ -57,6 +58,7 @@ export const metadataModuleFactory = async (
         twentyConfigService,
       }),
       useCachedMetadata({
+        cacheVersion: getWorkspaceCacheVersion(twentyConfigService),
         cacheGetter: async (key: string) => {
           await cacheStorageService.expire(key, WORKSPACE_CACHE_TTL_MS);
 

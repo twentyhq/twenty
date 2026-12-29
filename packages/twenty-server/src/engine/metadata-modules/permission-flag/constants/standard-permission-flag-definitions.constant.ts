@@ -1,8 +1,15 @@
 import { msg } from '@lingui/core/macro';
 import {
+  getGrantingPermissionFlagType,
+  type ItemPermissionFlagType,
+  type TwentyPermissionFlag,
+} from 'twenty-shared/application';
+import {
+  ItemPermissionFlag,
+  PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG,
   PermissionFlagType,
-  SystemPermissionFlag,
   TOOL_PERMISSION_FLAGS,
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/constants';
 
 import { type PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
@@ -20,7 +27,7 @@ export type StandardPermissionFlagDefinition = Pick<
   'universalIdentifier' | 'label' | 'description' | 'icon' | 'permissionType'
 > &
   PermissionFlagRelevance & {
-    key: PermissionFlagType;
+    key: TwentyPermissionFlag;
     position: number;
   };
 
@@ -42,12 +49,16 @@ const RELEVANT_FOR_USERS_AND_API_KEYS: PermissionFlagRelevance = {
   isRelevantForApiKeys: true,
 };
 
-// In display order
-const STANDARD_PERMISSION_FLAGS: (Pick<
+type StandardPermissionFlag = Pick<
   StandardPermissionFlagDefinition,
   'key' | 'label' | 'description' | 'icon'
 > &
-  PermissionFlagRelevance)[] = [
+  PermissionFlagRelevance;
+
+// In display order
+const BROAD_PERMISSION_FLAGS: (StandardPermissionFlag & {
+  key: PermissionFlagType;
+})[] = [
   {
     key: PermissionFlagType.API_KEYS_AND_WEBHOOKS,
     label: i18nLabel(
@@ -153,7 +164,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Enable bypass options',
+        message: 'Log in with another method when single sign-on is required',
         context: 'permissionFlag.description',
       }),
     ),
@@ -281,7 +292,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Allow uploading files and attachments',
+        message: 'Upload files and attachments',
         context: 'permissionFlag.description',
       }),
     ),
@@ -295,7 +306,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Allow downloading files and attachments',
+        message: 'Download files and attachments',
         context: 'permissionFlag.description',
       }),
     ),
@@ -372,7 +383,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Allow importing data from CSV files',
+        message: 'Import data from CSV files',
         context: 'permissionFlag.description',
       }),
     ),
@@ -386,7 +397,7 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
     ),
     description: i18nLabel(
       msg({
-        message: 'Allow exporting data to CSV files',
+        message: 'Export data to CSV files',
         context: 'permissionFlag.description',
       }),
     ),
@@ -437,12 +448,98 @@ const STANDARD_PERMISSION_FLAGS: (Pick<
   },
 ];
 
+const ITEM_PERMISSION_FLAG_LABELS: Record<ItemPermissionFlagType, string> = {
+  [ItemPermissionFlag.WORKFLOW_READ]: i18nLabel(
+    msg({ message: 'See workflows', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WORKFLOW_CREATE]: i18nLabel(
+    msg({ message: 'Create workflows', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WORKFLOW_CREATE_PRIVATE]: i18nLabel(
+    msg({
+      message: 'Create private workflows',
+      context: 'permissionFlag.label',
+    }),
+  ),
+  [ItemPermissionFlag.WORKFLOW_UPDATE]: i18nLabel(
+    msg({ message: 'Edit workflows', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WORKFLOW_DELETE]: i18nLabel(
+    msg({ message: 'Delete workflows', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.WORKFLOW_RUN]: i18nLabel(
+    msg({ message: 'Run workflows', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.LOGIC_FUNCTION_READ]: i18nLabel(
+    msg({ message: 'See functions', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.LOGIC_FUNCTION_CREATE]: i18nLabel(
+    msg({ message: 'Create functions', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.LOGIC_FUNCTION_UPDATE]: i18nLabel(
+    msg({ message: 'Edit functions', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.LOGIC_FUNCTION_DELETE]: i18nLabel(
+    msg({ message: 'Delete functions', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.LOGIC_FUNCTION_RUN]: i18nLabel(
+    msg({ message: 'Run functions', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.AGENT_READ]: i18nLabel(
+    msg({ message: 'See agents', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.AGENT_CREATE]: i18nLabel(
+    msg({ message: 'Create agents', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.AGENT_CREATE_PRIVATE]: i18nLabel(
+    msg({ message: 'Create private agents', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.AGENT_UPDATE]: i18nLabel(
+    msg({ message: 'Edit agents', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.AGENT_DELETE]: i18nLabel(
+    msg({ message: 'Delete agents', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.AGENT_RUN]: i18nLabel(
+    msg({ message: 'Run agents', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.VIEW_CREATE]: i18nLabel(
+    msg({ message: 'Create views', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.VIEW_UPDATE]: i18nLabel(
+    msg({ message: 'Edit views', context: 'permissionFlag.label' }),
+  ),
+  [ItemPermissionFlag.VIEW_DELETE]: i18nLabel(
+    msg({ message: 'Delete views', context: 'permissionFlag.label' }),
+  ),
+};
+
+const ITEM_PERMISSION_FLAGS: StandardPermissionFlag[] = Object.values(
+  ItemPermissionFlag,
+).flatMap((key) =>
+  BROAD_PERMISSION_FLAGS.filter(
+    (broadPermissionFlag) =>
+      broadPermissionFlag.key ===
+      PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG[key],
+  ).map((broadPermissionFlag) => ({
+    ...broadPermissionFlag,
+    key,
+    label: ITEM_PERMISSION_FLAG_LABELS[key],
+    description: null,
+  })),
+);
+
 export const STANDARD_PERMISSION_FLAG_DEFINITIONS: StandardPermissionFlagDefinition[] =
-  STANDARD_PERMISSION_FLAGS.map((standardPermissionFlag, position) => ({
-    ...standardPermissionFlag,
-    universalIdentifier: SystemPermissionFlag[standardPermissionFlag.key],
-    permissionType: TOOL_PERMISSION_FLAGS.includes(standardPermissionFlag.key)
-      ? 'tool'
-      : 'settings',
-    position,
-  }));
+  [...BROAD_PERMISSION_FLAGS, ...ITEM_PERMISSION_FLAGS].map(
+    (standardPermissionFlag, position) => ({
+      ...standardPermissionFlag,
+      universalIdentifier:
+        TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[standardPermissionFlag.key],
+      permissionType: TOOL_PERMISSION_FLAGS.includes(
+        getGrantingPermissionFlagType(standardPermissionFlag.key),
+      )
+        ? 'tool'
+        : 'settings',
+      position,
+    }),
+  );

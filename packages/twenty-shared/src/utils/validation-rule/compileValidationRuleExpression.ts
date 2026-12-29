@@ -1,16 +1,28 @@
 import { type ExpressionCompilationResult } from '@/types/ExpressionCompilationResult';
-import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { compileExpression } from '@/utils/expression/compileExpression';
 import { evaluateValidationRuleExpression } from '@/utils/validation-rule/evaluateValidationRuleExpression';
 
 export const compileValidationRuleExpression = ({
   expression,
   fields,
-}: {
-  expression: string;
-  fields: ExpressionFieldDescriptor[];
-}): ExpressionCompilationResult => {
-  const compilation = compileExpression({ expression, fields });
+  variableRootNames,
+  shouldAllowPreviousRelationId,
+  shouldAllowInternalFunctions,
+}: Pick<
+  Parameters<typeof compileExpression>[0],
+  | 'expression'
+  | 'fields'
+  | 'variableRootNames'
+  | 'shouldAllowPreviousRelationId'
+  | 'shouldAllowInternalFunctions'
+>): ExpressionCompilationResult => {
+  const compilation = compileExpression({
+    expression,
+    fields,
+    variableRootNames,
+    shouldAllowPreviousRelationId,
+    shouldAllowInternalFunctions,
+  });
 
   if (!compilation.isValid) {
     return compilation;

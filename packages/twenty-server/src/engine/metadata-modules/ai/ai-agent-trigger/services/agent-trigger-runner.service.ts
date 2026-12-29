@@ -1,13 +1,13 @@
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
-import { type AgentTrigger } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { buildCreatedByFromAgent } from 'src/engine/core-modules/actor/utils/build-created-by-from-agent.util';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
 import { APPLICATION_RUN_IDENTITY } from 'src/engine/core-modules/run-identity/constants/application-run-identity.constant';
+import { TriggerRowsReadinessService } from 'src/engine/core-modules/trigger/services/trigger-rows-readiness.service';
 import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
 import { runIdentitySchema } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { buildAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-auth-context.util';
@@ -22,8 +22,10 @@ import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-e
 import { buildAgentTriggerThreadKey } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-thread-key.util';
 import { AGENT_TRIGGER_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-trigger/constants/agent-trigger-base-system-prompt.constant';
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
+import { type RunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/runnable-agent-trigger.type';
 import { buildAgentTriggerMessages } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-messages.util';
 import { buildAgentTriggerPromptDetails } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-prompt-details.util';
+import { findRunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-runnable-agent-trigger.util';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import {
@@ -46,7 +48,7 @@ type AgentTriggerCallerRef = z.infer<typeof agentTriggerCallerRefSchema>;
 
 type TriggeredRun = {
   agent: AgentEntity;
-  trigger: AgentTrigger;
+  trigger: RunnableAgentTrigger;
   executionContext: AgentRunExecutionContext;
 };
 
@@ -67,6 +69,7 @@ export class AgentTriggerRunnerService
     @InjectWorkspaceScopedRepository(AgentEntity)
     private readonly agentRepository: WorkspaceScopedRepository<AgentEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly triggerRowsReadinessService: TriggerRowsReadinessService,
   ) {}
 
   onModuleInit(): void {
@@ -82,7 +85,7 @@ export class AgentTriggerRunnerService
   }: {
     workspaceId: string;
     agent: Pick<TriggeredRun['agent'], 'id' | 'applicationId'>;
-    trigger: Pick<AgentTrigger, 'id' | 'conversation'>;
+    trigger: Pick<RunnableAgentTrigger, 'id' | 'conversation'>;
   }): Promise<{ threadId: string; isCreated: boolean }> {
     const buildThreadId = (threadKey: string) =>
       buildAgentRunThreadId({
@@ -213,13 +216,34 @@ export class AgentTriggerRunnerService
     }
 
     const agent = resolveEffectiveAgent(agentRow);
-    const trigger = agent.triggers.find(
-      (agentTrigger) => agentTrigger.id === triggerId,
-    );
 
-    return agent.isActive && isDefined(trigger) && trigger.isActive
-      ? { agent, trigger }
-      : null;
+    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence
+    if (
+      !(await this.triggerRowsReadinessService.areTriggerRowsReady('AGENT'))
+    ) {
+      const trigger = agent.triggers.find(
+        (agentTrigger) => agentTrigger.id === triggerId,
+      );
+
+      return agent.isActive && isDefined(trigger) && trigger.isActive
+        ? { agent, trigger }
+        : null;
+    }
+
+    const { flatTriggerMaps, flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatTriggerMaps',
+        'flatApplicationMaps',
+      ]);
+    const trigger = findRunnableAgentTrigger({
+      agent,
+      agentTriggerId: triggerId,
+      applicationUniversalIdentifier:
+        flatApplicationMaps.byId[agent.applicationId]?.universalIdentifier,
+      flatTriggerMaps,
+    });
+
+    return isDefined(trigger) ? { agent, trigger } : null;
   }
 
   // The trigger may have been turned off or removed, or the agent's role changed, since the run was queued

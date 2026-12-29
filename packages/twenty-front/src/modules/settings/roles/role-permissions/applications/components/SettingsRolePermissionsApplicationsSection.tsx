@@ -13,6 +13,8 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { SettingsRolePermissionsNavigationTableRow } from '@/settings/roles/role-permissions/components/SettingsRolePermissionsNavigationTableRow';
+import { type ApplicationGrantConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ApplicationGrantConstraints';
+import { isRoleSwitchRequiredByApplication } from '@/settings/roles/role-permissions/permission-flags/utils/isRoleSwitchRequiredByApplication';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
 import { getGrantedPermissionFlagCount } from '@/settings/roles/role-permissions/permission-flags/utils/getGrantedPermissionFlagCount';
@@ -35,11 +37,13 @@ const StyledCardContainer = styled.div`
 type SettingsRolePermissionsApplicationsSectionProps = {
   roleId: string;
   isEditable: boolean;
+  applicationGrantConstraints?: ApplicationGrantConstraints;
 };
 
 export const SettingsRolePermissionsApplicationsSection = ({
   roleId,
   isEditable,
+  applicationGrantConstraints,
 }: SettingsRolePermissionsApplicationsSectionProps) => {
   const { t } = useLingui();
   const settingsDraftRole = useAtomFamilyStateValue(
@@ -53,12 +57,18 @@ export const SettingsRolePermissionsApplicationsSection = ({
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const applications = getPermissionApplications(currentWorkspace);
   const permissionFlags = useSettingsPermissionFlags();
+  const requestingApplicationName =
+    applicationGrantConstraints?.applicationName;
+  const isAllApplicationsRequired = isRoleSwitchRequiredByApplication({
+    applicationGrantConstraints,
+    roleSwitch: 'canAccessAllApplications',
+  });
 
   return (
     <Section.Root>
       <Section.Header
         title={t`Apps`}
-        description={t`Apps installed in this workspace`}
+        description={t`Apps installed in this workspace or connected by its members`}
       />
       <StyledCardContainer>
         <Card.Root>
@@ -67,9 +77,13 @@ export const SettingsRolePermissionsApplicationsSection = ({
             title={t(
               SETTINGS_ROLE_FORM_DEFINITION.canAccessAllApplications.label,
             )}
-            description={t`Default for every app without its own setting, with all its permissions`}
+            description={
+              isAllApplicationsRequired
+                ? t`Requested by ${requestingApplicationName}`
+                : t`Default for every app without its own setting, with all its permissions`
+            }
             checked={settingsDraftRole.canAccessAllApplications ?? false}
-            disabled={!isEditable}
+            disabled={!isEditable || isAllApplicationsRequired}
             onChange={() =>
               setSettingsDraftRole((currentSettingsDraftRole) => ({
                 ...currentSettingsDraftRole,

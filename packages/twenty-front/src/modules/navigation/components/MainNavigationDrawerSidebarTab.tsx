@@ -92,7 +92,6 @@ export const MainNavigationDrawerSidebarTab = ({
       label={tabLabel}
       isActive={isActive}
       isExpanded={isExpanded}
-      isDisabled={false}
       tooltip={tabLabel}
       shouldShowTooltip={shouldShowTooltip}
       isLabelHidden={isLabelHidden}

@@ -23,5 +23,5 @@ export const VALIDATION_RULE_FUNCTION_DESCRIPTIONS: Record<
   min: msg`The smallest of the numbers. Values that are not numbers are ignored.`,
   max: msg`The largest of the numbers. Values that are not numbers are ignored.`,
   roundTo: msg`The number rounded to a number of decimals.`,
-  isInRelativeDateRange: msg`True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period.`,
+  isInRelativeDateRange: msg`True when the date falls in a period counted from today, in UTC: PAST, NEXT or THIS, an amount, and a unit such as DAY, WEEK or MONTH. PAST and NEXT leave out the current period. Weeks start on Monday unless a fifth value says SUNDAY or SATURDAY.`,
 };

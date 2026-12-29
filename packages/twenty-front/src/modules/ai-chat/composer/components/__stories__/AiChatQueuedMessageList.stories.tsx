@@ -44,6 +44,7 @@ const meta = {
       },
     ],
     onRemove: fn(),
+    onSendNow: fn(),
   },
 } satisfies Meta<typeof AiChatQueuedMessageList>;
 
@@ -82,14 +83,28 @@ export const Default: Story = {
   },
 };
 
+export const SendNow: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Send now' }),
+    );
+    expect(args.onSendNow).toHaveBeenCalledTimes(1);
+  },
+};
+
 export const ReadOnly: Story = {
-  args: { onRemove: undefined },
+  args: { onRemove: undefined, onSendNow: undefined },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText('Queued')).toBeVisible();
     expect(
       canvas.queryByRole('button', { name: 'Remove queued message' }),
+    ).not.toBeInTheDocument();
+    expect(
+      canvas.queryByRole('button', { name: 'Send now' }),
     ).not.toBeInTheDocument();
   },
 };

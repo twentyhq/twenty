@@ -11,6 +11,7 @@ import {
 import { INBOX_CHANNELS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxChannelsNavigationSectionId';
 import { INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT } from '@/inbox/constants/InboxDirectMessagesCollapsedMaxCount';
 import { INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxDirectMessagesNavigationSectionId';
+import { INBOX_LABEL } from '@/inbox/constants/InboxLabel';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
 import { INBOX_TRIAGE_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxTriageNavigationSectionId';
 import { AI_AGENTS_NAVIGATION_SECTION_ID } from '@/navigation-menu-item/common/constants/AiAgentsNavigationSectionId';
@@ -32,7 +33,7 @@ export const NAVIGATION_MENU_BUILT_IN_SECTIONS = [
   {
     key: 'aiChatInbox',
     navigationSectionId: INBOX_TRIAGE_NAVIGATION_SECTION_ID,
-    label: msg`Inbox`,
+    label: INBOX_LABEL,
     Icon: IconInbox,
     color: 'blue',
     isAi: true,

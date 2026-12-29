@@ -56,6 +56,7 @@ import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/worksp
 export type ValidateAndBuildArgs<T extends AllMetadataName> = {
   buildOptions: WorkspaceMigrationValidationBuildOptions;
   dependencyOptimisticFlatEntityMaps: AllUniversalFlatEntityMaps;
+  failedUniversalIdentifiers: ReadonlySet<string>;
   workspaceId: string;
   additionalCacheDataMaps: WorkspaceMigrationBuilderAdditionalCacheDataMaps;
 } & FromTo<MetadataUniversalFlatEntityMaps<T>>;
@@ -83,6 +84,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
     buildOptions,
     dependencyOptimisticFlatEntityMaps:
       optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+    failedUniversalIdentifiers,
     from: fromFlatEntityMaps,
     to: toFlatEntityMaps,
     additionalCacheDataMaps,
@@ -294,6 +296,15 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         },
       );
 
+      if (
+        this.isDerivedFromFailedFlatEntity({
+          universalFlatEntity: universalFlatEntityToCreate,
+          failedUniversalIdentifiers,
+        })
+      ) {
+        continue;
+      }
+
       const privatableEntityVisibilityFailure =
         this.getPrivatableEntityVisibilityFailure({
           type: 'create',
@@ -394,6 +405,20 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         fromFlatEntityMaps.byUniversalIdentifier[
           flatEntityToUpdateUniversalIdentifier
         ];
+      const toFlatEntity =
+        toFlatEntityMaps.byUniversalIdentifier[
+          flatEntityToUpdateUniversalIdentifier
+        ];
+
+      if (
+        isDefined(toFlatEntity) &&
+        this.isDerivedFromFailedFlatEntity({
+          universalFlatEntity: toFlatEntity,
+          failedUniversalIdentifiers,
+        })
+      ) {
+        continue;
+      }
 
       const validationResult = await this.validateFlatEntityUpdate({
         finalFlatEntityMaps,
@@ -532,6 +557,25 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       status: 'success',
       actions: actionsResult,
     };
+  }
+
+  protected getSourceUniversalIdentifiers(
+    _universalFlatEntity: MetadataUniversalFlatEntity<T>,
+  ): string[] {
+    return [];
+  }
+
+  private isDerivedFromFailedFlatEntity({
+    universalFlatEntity,
+    failedUniversalIdentifiers,
+  }: {
+    universalFlatEntity: MetadataUniversalFlatEntity<T>;
+    failedUniversalIdentifiers: ReadonlySet<string>;
+  }): boolean {
+    return this.getSourceUniversalIdentifiers(universalFlatEntity).some(
+      (sourceUniversalIdentifier) =>
+        failedUniversalIdentifiers.has(sourceUniversalIdentifier),
+    );
   }
 
   private recordBuildEntityDurationMetric({

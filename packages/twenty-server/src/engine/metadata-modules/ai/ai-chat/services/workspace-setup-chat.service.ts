@@ -175,7 +175,6 @@ export class WorkspaceSetupChatService {
     const openingTurn = await this.inboxStreamingService.startOpeningTurn({
       thread,
       userWorkspaceId,
-      workspaceMemberId,
       workspace,
       context: buildWorkspaceSetupKickoffMessageText({
         companyEnrichment: companyContext,

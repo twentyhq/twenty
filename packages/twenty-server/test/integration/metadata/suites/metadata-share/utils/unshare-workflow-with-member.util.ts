@@ -4,15 +4,15 @@ import { unshareWorkflow } from 'test/integration/metadata/suites/metadata-share
 
 export const unshareWorkflowWithMember = ({
   coreWorkflowId,
-  userWorkspaceId,
+  workspaceMemberId,
   token,
 }: {
   coreWorkflowId: string;
-  userWorkspaceId: string;
+  workspaceMemberId: string;
   token?: string;
 }) =>
   unshareWorkflow({
     coreWorkflowId,
-    sharedWithUserWorkspaceId: userWorkspaceId,
+    workspaceMemberId,
     token,
   });

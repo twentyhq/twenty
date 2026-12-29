@@ -11,6 +11,7 @@ import { mockedApolloClient } from '~/testing/mockedApolloClient';
 
 import { SettingsRoleEdit } from '~/pages/settings/members/roles/SettingsRoleEdit';
 
+const GUEST_ROLE_ID = '7e1d1fc4-e9b2-4376-b052-0ddc77428863';
 const OBJECT_RESTRICTED_ROLE_ID = '1e5b6baf-cd29-4d78-a3f1-55fb1fd27a81';
 
 const meta: Meta<PageDecoratorArgs> = {
@@ -67,6 +68,32 @@ export const ObjectOverrideExpandsInPlace: Story = {
     expect(
       canvas.getByRole('button', { name: 'New record-level permission' }),
     ).toBeVisible();
+  },
+};
+
+export const WorkflowActions: Story = {
+  args: {
+    routeParams: {
+      ':roleId': GUEST_ROLE_ID,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText('Workflows', undefined, { timeout: 5000 });
+
+    // The draft is seeded from the saved role after the first render
+    await waitFor(() =>
+      expect(canvas.getAllByText('No access')).toHaveLength(4),
+    );
+
+    const [workflowsSelect] = canvas.getAllByText('No access');
+
+    await userEvent.click(workflowsSelect);
+    await userEvent.click(await body.findByRole('option', { name: 'Run' }));
+
+    expect(await canvas.findByText('See, run')).toBeVisible();
   },
 };
 

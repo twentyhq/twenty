@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { type ItemPermissionFlagType } from 'twenty-shared/application';
 import {
   ItemPermissionFlag,
   PermissionFlagType,
@@ -11,6 +10,7 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { ViewEntityLookupService } from 'src/engine/metadata-modules/view/services/view-entity-lookup.service';
+import { type ViewPermissionFlag } from 'src/engine/metadata-modules/view/types/view-permission-flag.type';
 import { type ViewChildEntityKind } from 'src/engine/metadata-modules/view/types/view-permissions.type';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import {
@@ -21,8 +21,9 @@ import {
   generateViewUserFriendlyExceptionMessage,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
+import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
 
 @Injectable()
 export class ViewAccessService {
@@ -30,6 +31,7 @@ export class ViewAccessService {
     private readonly viewService: ViewService,
     private readonly viewEntityLookupService: ViewEntityLookupService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly itemAccessService: ItemAccessService,
     private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
@@ -41,7 +43,7 @@ export class ViewAccessService {
   }: {
     viewId: string | null;
     authContext: WorkspaceAuthContext;
-    permissionFlag: ItemPermissionFlagType;
+    permissionFlag: ViewPermissionFlag;
     nextIsPrivate?: boolean;
   }): Promise<boolean> {
     // A missing view or child entity is let through so the service throws
@@ -83,20 +85,12 @@ export class ViewAccessService {
     isPrivate: boolean;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<boolean> {
-    // Only a user can own a private view; API keys and applications cannot
-    if (isPrivate) {
-      if (!isDefined(getUserWorkspaceIdFromAuthContext(authContext))) {
-        this.throwCreatePermissionDenied();
-      }
-
-      return true;
-    }
-
-    const hasPermission =
-      await this.settingPermissionsService.hasPermissionFlag({
-        authContext,
-        permissionFlag: ItemPermissionFlag.VIEW_CREATE,
-      });
+    const hasPermission = isPrivate
+      ? await this.canOwnPrivateView(authContext)
+      : await this.settingPermissionsService.hasPermissionFlag({
+          authContext,
+          permissionFlag: ItemPermissionFlag.VIEW_CREATE,
+        });
 
     if (!hasPermission) {
       this.throwCreatePermissionDenied();
@@ -114,7 +108,7 @@ export class ViewAccessService {
   }: {
     viewId: string;
     authContext: WorkspaceAuthContext | undefined;
-    permissionFlag: ItemPermissionFlagType;
+    permissionFlag: ViewPermissionFlag;
     // A widget view is part of its page layout, as upsertViewWidget treats it
     isLayoutsPermissionEnoughForWidgetView?: (
       view: ViewDTO,
@@ -197,35 +191,47 @@ export class ViewAccessService {
     });
   }
 
+  private async canOwnPrivateView(
+    authContext: WorkspaceAuthContext | undefined,
+  ): Promise<boolean> {
+    return (
+      isDefined(getUserWorkspaceIdFromAuthContext(authContext)) &&
+      (await this.settingPermissionsService.isPermissionFlagWithinLimits({
+        authContext,
+        permissionFlag: ItemPermissionFlag.VIEW_CREATE,
+      }))
+    );
+  }
+
   private async assertCanModifyViewOrThrow({
     view,
     authContext,
     permissionFlag,
     nextIsPrivate,
   }: {
-    view: Pick<ViewDTO, 'isPrivate' | 'createdByUserWorkspaceId'>;
+    view: VisibilityCandidate;
     authContext: WorkspaceAuthContext;
-    permissionFlag: ItemPermissionFlagType;
+    permissionFlag: ViewPermissionFlag;
     nextIsPrivate?: boolean;
   }): Promise<void> {
-    const isOwnUnlistedView =
-      view.isPrivate &&
-      isPrivatableEntityOwnedByCaller({ privatableEntity: view, authContext });
+    const isPermittedToCaller =
+      await this.itemAccessService.buildIsPermittedToCaller({
+        workspaceId: authContext.workspace.id,
+        metadataName: 'view',
+        permissionFlag,
+        authContext,
+      });
+
+    const isBecomingPublic = view.isPrivate && nextIsPrivate === false;
 
     // Publishing an unlisted view creates a workspace view
-    const isStayingUnlisted = !isDefined(nextIsPrivate) || nextIsPrivate;
-
-    if (isOwnUnlistedView && isStayingUnlisted) {
-      return;
-    }
-
     const hasPermission =
-      await this.settingPermissionsService.hasPermissionFlag({
-        authContext,
-        permissionFlag: isOwnUnlistedView
-          ? ItemPermissionFlag.VIEW_CREATE
-          : permissionFlag,
-      });
+      isPermittedToCaller(view) &&
+      (!isBecomingPublic ||
+        (await this.settingPermissionsService.hasPermissionFlag({
+          authContext,
+          permissionFlag: ItemPermissionFlag.VIEW_CREATE,
+        })));
 
     if (!hasPermission) {
       this.throwModifyPermissionDenied();

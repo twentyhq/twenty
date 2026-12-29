@@ -2,7 +2,10 @@ import { type LegacyCompliantRoleManifest } from '@/application/roleManifestType
 import { type PermissionFlagManifest } from '@/application/permissionFlagManifestType';
 import { diffGrants } from '@/application/utils/diffGrants';
 import { normalizeLegacyCompliantRoleManifest } from '@/application/utils/normalizeLegacyCompliantRoleManifest';
-import { SystemPermissionFlag } from '@/constants';
+import {
+  SystemPermissionFlag,
+  TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from '@/constants';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
@@ -202,6 +205,37 @@ describe('diffGrants', () => {
       {
         type: 'PERMISSION_FLAG',
         permissionFlagUniversalIdentifier: SystemPermissionFlag.DATA_MODEL,
+      },
+    ]);
+  });
+
+  it('covers an action through the broad flag, and not the other way round', () => {
+    const roleWithAction = buildRole({
+      permissionFlagUniversalIdentifiers: [
+        TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER['workflow.run'],
+      ],
+    });
+    const roleWithBroadFlag = buildRole({
+      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
+    });
+
+    expect(
+      diffRoleManifests({
+        role: roleWithAction,
+        superset: roleWithBroadFlag,
+        ...NO_APPLICATION_PERMISSION_FLAGS,
+      }),
+    ).toEqual([]);
+    expect(
+      diffRoleManifests({
+        role: roleWithBroadFlag,
+        superset: roleWithAction,
+        ...NO_APPLICATION_PERMISSION_FLAGS,
+      }),
+    ).toEqual([
+      {
+        type: 'PERMISSION_FLAG',
+        permissionFlagUniversalIdentifier: SystemPermissionFlag.WORKFLOWS,
       },
     ]);
   });

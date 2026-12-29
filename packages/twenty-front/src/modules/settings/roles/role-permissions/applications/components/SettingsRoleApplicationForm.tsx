@@ -1,8 +1,10 @@
 import { AppChip } from '@/applications/components/AppChip';
+import { useInstalledApplications } from '@/applications/hooks/useInstalledApplications';
 import { getPermissionApplications } from '@/applications/utils/getPermissionApplications';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
 import { useInstalledApplicationContent } from '@/settings/applications/hooks/useInstalledApplicationContent';
+import { isOAuthOnlyApplication } from '@/settings/applications/utils/isOAuthOnlyApplication';
 import { SettingsRoleApplicationContentSection } from '@/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection';
 import { getRoleApplicationContentDescription } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
@@ -11,6 +13,8 @@ import { getRoleWithApplicationToggled } from '@/settings/roles/role-permissions
 import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
 import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
+import { useEditableApplicationGrant } from '@/settings/roles/hooks/useEditableApplicationGrant';
+import { getRequiredApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRequiredApplicationAccess';
 import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -45,11 +49,18 @@ export const SettingsRoleApplicationForm = ({
     settingsDraftRoleFamilyState,
     roleId,
   );
-  const { isRoleEditable: isEditable } = useSettingsRoleEditability(roleId);
+  const { isRoleEditable } = useSettingsRoleEditability(roleId);
+  const editableApplicationGrant = useEditableApplicationGrant(roleId);
+  const isEditable = isRoleEditable || isDefined(editableApplicationGrant);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const application = getPermissionApplications(currentWorkspace).find(
     ({ id }) => id === applicationId,
+  );
+  const isOAuthClient = useInstalledApplications().some(
+    (installedApplication) =>
+      installedApplication.id === applicationId &&
+      isOAuthOnlyApplication(installedApplication),
   );
   const { content } = useInstalledApplicationContent({ applicationId });
   const permissionFlags = useSettingsPermissionFlags();
@@ -76,6 +87,24 @@ export const SettingsRoleApplicationForm = ({
     application,
   });
 
+  const requiredAccess = getRequiredApplicationAccess({
+    applicationGrantConstraints: editableApplicationGrant?.constraints,
+    application,
+  });
+
+  const requestingApplicationName =
+    editableApplicationGrant?.constraints.applicationName;
+
+  const getAccessDescription = () => {
+    if (requiredAccess.canAccessApplication) {
+      return t`Requested by ${requestingApplicationName}`;
+    }
+
+    return isOAuthClient
+      ? t`Lets members connect it to their account. Turning it off cuts existing connections.`
+      : t`Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts.`;
+  };
+
   const updateAccess = (accessUpdate: Partial<ApplicationAccess>) =>
     setSettingsDraftRole((currentSettingsDraftRole) =>
       getRoleWithApplicationAccess({
@@ -91,18 +120,20 @@ export const SettingsRoleApplicationForm = ({
       title={applicationName}
       icon={<AppChip applicationId={application.id} chipOnly />}
       description={
-        isDefined(content)
-          ? getRoleApplicationContentDescription({ applicationName, content })
-          : ''
+        isOAuthClient
+          ? t`${applicationName} connects to this workspace on behalf of members`
+          : isDefined(content)
+            ? getRoleApplicationContentDescription({ applicationName, content })
+            : ''
       }
       accessSwitches={
         <>
           <SettingsOptionCardContentSwitch
             Icon={IconApps}
             title={t`Can use ${applicationName}`}
-            description={t`Covers its logic functions, agents, skills and MCP servers. Its screens follow page layouts.`}
+            description={getAccessDescription()}
             checked={access.canAccessApplication}
-            disabled={!isEditable}
+            disabled={!isEditable || requiredAccess.canAccessApplication}
             onChange={() =>
               setSettingsDraftRole((currentSettingsDraftRole) =>
                 getRoleWithApplicationToggled({
@@ -118,9 +149,17 @@ export const SettingsRoleApplicationForm = ({
             <SettingsOptionCardContentSwitch
               Icon={IconLock}
               title={t`All permissions`}
-              description={t`Including permissions ${applicationName} adds later`}
+              description={
+                requiredAccess.canAccessAllPermissionFlags
+                  ? t`Requested by ${requestingApplicationName}`
+                  : t`Including permissions ${applicationName} adds later`
+              }
               checked={access.canAccessAllPermissionFlags}
-              disabled={!isEditable || !access.canAccessApplication}
+              disabled={
+                !isEditable ||
+                !access.canAccessApplication ||
+                requiredAccess.canAccessAllPermissionFlags
+              }
               onChange={() =>
                 updateAccess({
                   canAccessAllPermissionFlags:
@@ -134,7 +173,7 @@ export const SettingsRoleApplicationForm = ({
       applicationId={application.id}
       access={access}
     >
-      {isDefined(content) && (
+      {isDefined(content) && !isOAuthClient && (
         <SettingsRoleApplicationContentSection
           applicationId={application.id}
           content={content}

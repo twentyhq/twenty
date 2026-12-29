@@ -37,6 +37,7 @@ export const ALL_METADATA_NAME = {
   messagingProvider: 'messagingProvider',
   mcpServer: 'mcpServer',
   eventMetadata: 'eventMetadata',
+  trigger: 'trigger',
   searchFieldMetadata: 'searchFieldMetadata',
   timelineActivityType: 'timelineActivityType',
   settingsMenuItem: 'settingsMenuItem',

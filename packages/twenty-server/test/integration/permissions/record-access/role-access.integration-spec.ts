@@ -9,10 +9,11 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { v4 } from 'uuid';
 
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
+import { type RecordAccessService } from 'src/engine/permissions/internal/record-access/services/record-access.service';
 import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 
 const REACHES_EVERY_OPERATION: PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: true,
     canUpdate: true,
     canSoftDelete: true,
@@ -23,7 +24,7 @@ const REACHES_EVERY_OPERATION: PermissionTestExpectedAnswers = {
 };
 
 const REACHES_NOTHING: PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: false,
     canUpdate: false,
     canSoftDelete: false,
@@ -34,7 +35,7 @@ const REACHES_NOTHING: PermissionTestExpectedAnswers = {
 };
 
 const REACHES_READ_AND_UPDATE: PermissionTestExpectedAnswers = {
-  findRecordsActions: {
+  findRecordsPermissions: {
     canRead: true,
     canUpdate: true,
     canSoftDelete: false,
@@ -348,19 +349,17 @@ describePermissionTestWorkspace({
           objectMetadataId,
           recordIds: [recordIds.insideEveryFilter],
         };
-        const recordPermissionsReadService =
-          getAppProviderByClassName<RecordPermissionsReadService>(
-            'RecordPermissionsReadService',
-          );
+        const recordAccessService =
+          getAppProviderByClassName<RecordAccessService>('RecordAccessService');
 
         expect(
-          await recordPermissionsReadService.canAccessRecords({
+          await recordAccessService.canAccessRecords({
             ...recordsQuestion,
             operationType: 'read',
           }),
         ).toBe(true);
         expect(
-          await recordPermissionsReadService.canAccessRecords({
+          await recordAccessService.canAccessRecords({
             ...recordsQuestion,
             operationType: 'update',
           }),
@@ -373,8 +372,8 @@ describePermissionTestWorkspace({
         const { workspaceId, roleIds, objectMetadataId } = findWorkspace();
 
         const roleIdsUnableToRead =
-          await getAppProviderByClassName<RecordPermissionsReadService>(
-            'RecordPermissionsReadService',
+          await getAppProviderByClassName<RecordAccessService>(
+            'RecordAccessService',
           ).filterRoleIdsWithoutReadAccess({
             workspaceId,
             roleIds: [roleIds.none, roleIds.rowLevel, roleIds.allRecords],

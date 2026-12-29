@@ -16,6 +16,7 @@ import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { LogicFunctionWarmUpService } from 'src/engine/core-modules/logic-function/logic-function-warm-up/logic-function-warm-up.service';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -91,10 +92,7 @@ describe('ApplicationInstallService failure metrics', () => {
           provide: getQueueToken(MessageQueue.applicationLifecycleHookQueue),
           useValue: {},
         },
-        {
-          provide: getQueueToken(MessageQueue.lambdaManagementQueue),
-          useValue: {},
-        },
+        { provide: LogicFunctionWarmUpService, useValue: {} },
         { provide: WorkspaceCacheService, useValue: {} },
         { provide: MetricsService, useValue: metricsService },
         { provide: EventLogEmitterService, useValue: eventLogEmitterService },

@@ -22,7 +22,7 @@ import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/
 import { type AgentTrigger } from 'twenty-shared/application';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
-import { type ApplicationLookupService } from 'src/engine/core-modules/application/application-lookup/application-lookup.service';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
@@ -276,10 +276,11 @@ describe('agent runs that wait (integration)', () => {
         { id: workspaceId },
       ),
     );
-    const callerApplication =
-      await getAppProviderByClassName<ApplicationLookupService>(
-        'ApplicationLookupService',
-      ).findById({ id: agentApplicationId, workspaceId });
+    const { flatApplicationMaps } =
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).getOrRecompute(workspaceId, ['flatApplicationMaps']);
+    const callerApplication = flatApplicationMaps.byId[agentApplicationId];
 
     assertIsDefinedOrThrow(callerApplication);
 
@@ -598,16 +599,11 @@ describe('agent runs that wait (integration)', () => {
 
       context.registerThread(threadId);
       await giveThreadToMember(threadId);
+      await context.addJonyAsParticipant(threadId);
 
       const thread = await getStoredThread(threadId);
 
-      const queueMemberMessage = async ({
-        text,
-        isAssistantMentioned,
-      }: {
-        text: string;
-        isAssistantMentioned: boolean;
-      }) => {
+      const queueMemberMessage = async (text: string) => {
         const streamId = await holdConversation(threadId);
 
         await writeChatMemberMessage({
@@ -619,19 +615,12 @@ describe('agent runs that wait (integration)', () => {
           thread,
           message: { text },
           placement: InboxMemberMessagePlacement.QUEUED,
-          assistantReplyContext: {
-            isAssistantMentioned,
-            isDirectAssistantChat: false,
-          },
         });
 
         return streamId;
       };
       const blockedMessageText = 'Continue with the queued update';
-      const blockedStreamId = await queueMemberMessage({
-        text: blockedMessageText,
-        isAssistantMentioned: false,
-      });
+      const blockedStreamId = await queueMemberMessage(blockedMessageText);
 
       await context.setAssistantModes({
         aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
@@ -680,10 +669,9 @@ describe('agent runs that wait (integration)', () => {
           return openTurn(queuedMessageClaim);
         });
 
-      const removedStreamId = await queueMemberMessage({
-        text: 'Marcel, disregard this cancelled queued message',
-        isAssistantMentioned: true,
-      });
+      const removedStreamId = await queueMemberMessage(
+        'Marcel, disregard this cancelled queued message',
+      );
 
       await releaseConversation(threadId, removedStreamId);
 
@@ -703,10 +691,9 @@ describe('agent runs that wait (integration)', () => {
         expect.objectContaining({ id: wakeUpId }),
       ]);
 
-      const allowedStreamId = await queueMemberMessage({
-        text: 'Marcel, continue with this update',
-        isAssistantMentioned: true,
-      });
+      const allowedStreamId = await queueMemberMessage(
+        'Marcel, continue with this update',
+      );
 
       await releaseConversation(threadId, allowedStreamId);
 
@@ -773,6 +760,7 @@ describe('agent runs that wait (integration)', () => {
 
         context.registerThread(threadId);
         await giveThreadToMember(threadId);
+        await context.addJonyAsParticipant(threadId);
 
         const thread = await getStoredThread(threadId);
 
@@ -785,10 +773,6 @@ describe('agent runs that wait (integration)', () => {
           thread,
           message: { text: 'Marcel, continue with the approved update' },
           placement: InboxMemberMessagePlacement.QUEUED,
-          assistantReplyContext: {
-            isAssistantMentioned: true,
-            isDirectAssistantChat: false,
-          },
         });
 
         await context.setAssistantModes({
@@ -818,10 +802,9 @@ describe('agent runs that wait (integration)', () => {
               thread,
               message: { text: lateMessageText },
               placement: InboxMemberMessagePlacement.QUEUED,
-              assistantReplyContext: {
-                isAssistantMentioned: false,
-                isDirectAssistantChat: false,
-              },
+            });
+            await context.setAssistantModes({
+              aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
             });
 
             return allowedMessageIds;
@@ -925,10 +908,6 @@ describe('agent runs that wait (integration)', () => {
           thread,
           message: { text: 'Marcel, continue after this update' },
           placement: InboxMemberMessagePlacement.QUEUED,
-          assistantReplyContext: {
-            isAssistantMentioned: true,
-            isDirectAssistantChat: false,
-          },
         });
         const executionContext =
           await getAppProviderByClassName<AgentTriggerRunnerService>(
@@ -1126,10 +1105,6 @@ describe('agent runs that wait (integration)', () => {
         thread,
         message: { text: 'Marcel, continue with this update' },
         placement: InboxMemberMessagePlacement.QUEUED,
-        assistantReplyContext: {
-          isAssistantMentioned: true,
-          isDirectAssistantChat: false,
-        },
       });
 
       const updatePayload =

@@ -368,7 +368,7 @@ export const DeletesPrice: Story = {
 
     const dialog = within(await body.findByRole('dialog'));
 
-    await expect(dialog.getByText('Delete price')).toBeVisible();
+    await waitFor(() => expect(dialog.getByText('Delete price')).toBeVisible());
     await userEvent.click(dialog.getByRole('button', { name: 'Delete' }));
 
     await waitFor(() =>
