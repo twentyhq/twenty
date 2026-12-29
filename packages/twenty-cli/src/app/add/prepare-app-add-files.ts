@@ -120,7 +120,7 @@ export const prepareAppAddFiles = async ({
 
     if (!isDefined(selected)) {
       const answer = await readValue({
-        option: 'entity',
+        option: choices[0].option,
         label,
         choices: choices.map(({ option }) => kebabCase(option)),
       });

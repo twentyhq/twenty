@@ -496,6 +496,21 @@ describe('app add', () => {
     }
   });
 
+  it('names a flag when the target prompt is left blank', async () => {
+    vi.stubEnv('CI', 'false');
+    vi.spyOn(process, 'stdin', 'get').mockReturnValue(
+      createStandardInputStub({ isTerminal: true }),
+    );
+    vi.mocked(promptInTerminal)
+      .mockResolvedValueOnce('')
+      .mockResolvedValueOnce('');
+
+    const result = await run(['trigger', '--name', 'sweep']);
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain('Provide --logic-function.');
+  });
+
   it('asks which target a trigger runs when no flag names it', async () => {
     vi.stubEnv('CI', 'false');
     vi.spyOn(process, 'stdin', 'get').mockReturnValue(
