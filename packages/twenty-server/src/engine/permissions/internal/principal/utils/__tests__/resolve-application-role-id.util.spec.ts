@@ -79,7 +79,17 @@ describe('resolveApplicationRoleId', () => {
     ).toBe('custom-application-role-id');
   });
 
-  it('restricts an OAuth-only application to its role', () => {
+  it('restricts an OAuth-only application to its grant', () => {
+    expect(
+      resolve({
+        requestedRoleId: 'application-role-id',
+        sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
+        grantRoleId: 'grant-role-id',
+      }),
+    ).toBe('grant-role-id');
+  });
+
+  it('restricts an OAuth-only application to its requested role until it has a grant', () => {
     expect(
       resolve({
         requestedRoleId: 'application-role-id',
