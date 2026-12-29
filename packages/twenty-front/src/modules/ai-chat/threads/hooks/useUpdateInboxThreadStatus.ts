@@ -1,6 +1,9 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { useUpdateAiChatThreadChannelCopy } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadChannelCopy';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import { getInboxThreadChannelCopyChange } from '@/ai-chat/threads/utils/getInboxThreadChannelCopyChange';
+import { type AgentChatInboxAction } from '~/generated-metadata/graphql';
 
 export const useUpdateInboxThreadStatus = () => {
   const { updateAiChatThreadInboxState } = useUpdateAiChatThreadInboxState();
@@ -15,12 +18,16 @@ export const useUpdateInboxThreadStatus = () => {
     action: AgentChatInboxAction;
     isInChannel: boolean;
   }) => {
-    if (
-      isInChannel &&
-      (action === AgentChatInboxAction.ARCHIVE ||
-        action === AgentChatInboxAction.MOVE_TO_INBOX)
-    ) {
-      await updateAiChatThreadChannelCopy({ threadIds, change: { action } });
+    const channelCopyChange = getInboxThreadChannelCopyChange({
+      action,
+      isInChannel,
+    });
+
+    if (isDefined(channelCopyChange)) {
+      await updateAiChatThreadChannelCopy({
+        threadIds,
+        change: channelCopyChange,
+      });
 
       return;
     }
