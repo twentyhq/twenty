@@ -38,7 +38,7 @@ export const SidePanelChangeRecordAvatarInfo = ({
     { recordId: recordId ?? '', allowRequestsToTwentyIcons },
   );
 
-  if (!isDefined(recordId)) {
+  if (!isDefined(recordIdentifier)) {
     return <HeaderIdentifier title={title} />;
   }
 
@@ -47,7 +47,7 @@ export const SidePanelChangeRecordAvatarInfo = ({
       icon={
         <RecordAvatar
           recordChipData={getRecordAvatarDataFromObjectRecordIdentifier(
-            recordIdentifier ?? { id: recordId, name: '' },
+            recordIdentifier,
           )}
           size="md"
         />
