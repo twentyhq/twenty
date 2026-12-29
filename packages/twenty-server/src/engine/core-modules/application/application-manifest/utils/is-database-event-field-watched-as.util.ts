@@ -8,7 +8,7 @@ export const isDatabaseEventFieldWatchedAs = ({
   watchedFieldName,
 }: {
   field: Parameters<typeof computeDatabaseEventWatchedFieldName>[0];
-  watchedFieldName: unknown;
+  watchedFieldName: string;
 }): boolean => {
   const eventFieldName = computeDatabaseEventWatchedFieldName(field);
 
