@@ -4,8 +4,10 @@ import { type AgentTriggerPayload } from 'src/engine/metadata-modules/ai/ai-agen
 export type ConversationTriggerRecordEventPayload = Extract<
   AgentTriggerPayload,
   { type: 'DATABASE_EVENT' }
-> & { matchedEventCount: number };
+> & {
+  matchedEventCount: number;
+};
 
 export type ConversationTriggerPayload =
-  | Extract<AgentTriggerPayload, { type: 'CRON' }>
+  | Extract<AgentTriggerPayload, { type: 'CRON' | 'APP_EVENT' }>
   | ConversationTriggerRecordEventPayload;

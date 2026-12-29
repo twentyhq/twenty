@@ -12,6 +12,7 @@ import { InboxMemberMessageSenderService } from 'src/engine/metadata-modules/ai/
 import { type InboxAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-authorized-conversation.type';
 import { CONVERSATION_TRIGGER_MESSAGE_ID_NAMESPACE } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-message-id-namespace.constant';
 import { CONVERSATION_TRIGGER_RUN_LIMITS } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/constants/conversation-trigger-limits.constant';
+import { type ConversationTriggerPayload } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/types/conversation-trigger-payload.type';
 import { type RunConversationTriggerJobData } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/types/run-conversation-trigger-job-data.type';
 import { buildAgentTriggerPromptDetails } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-prompt-details.util';
 import { buildConversationTriggerMessageParts } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/utils/build-conversation-trigger-message-parts.util';
@@ -107,13 +108,21 @@ export class ConversationTriggerRunnerService {
   private async postMessage({
     flatTrigger: { workspaceId, universalIdentifier, targetSettings },
     conversation: { authContext, thread },
-    occurrence: { occurredAt, occurrenceId = occurredAt, recordEventPayload },
+    occurrence: {
+      occurredAt,
+      occurrenceId = occurredAt,
+      recordEventPayload,
+      appEventOccurrence,
+    },
   }: {
     flatTrigger: FlatTrigger;
     conversation: InboxAuthorizedConversation;
     occurrence: Pick<
       RunConversationTriggerJobData,
-      'occurredAt' | 'occurrenceId' | 'recordEventPayload'
+      | 'occurredAt'
+      | 'occurrenceId'
+      | 'recordEventPayload'
+      | 'appEventOccurrence'
     >;
   }): Promise<boolean> {
     const { instructions, applicationId } =
@@ -154,10 +163,11 @@ export class ConversationTriggerRunnerService {
       return false;
     }
 
-    const payload = recordEventPayload ?? {
-      type: 'CRON' as const,
-      firedAt: occurredAt,
-    };
+    const payload: ConversationTriggerPayload =
+      recordEventPayload ??
+      (isDefined(appEventOccurrence)
+        ? { type: 'APP_EVENT', occurrence: appEventOccurrence }
+        : { type: 'CRON', firedAt: occurredAt });
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',

@@ -103,9 +103,14 @@ describe('validateFlatTriggerConversationTarget', () => {
       'more than once an hour',
     ],
     [
-      'listens to an application event',
-      { type: 'APP_EVENT', universalSettings: {} },
-      'must be of type CRON, ONCE or DATABASE_EVENT',
+      'answers a route',
+      { type: 'ROUTE', universalSettings: {} },
+      'must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT',
+    ],
+    [
+      'listens to an application event forever',
+      { type: 'APP_EVENT', universalSettings: {}, expiresAt: null },
+      'must expire within 30 days',
     ],
     [
       'listens to record changes forever',

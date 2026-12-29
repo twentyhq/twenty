@@ -24,6 +24,7 @@ import { ApplicationEntity } from 'src/engine/core-modules/application/applicati
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { OAuthErrorResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-error-response.type';
 import { OAuthTokenResponse } from 'src/engine/core-modules/application/application-oauth/types/oauth-token-response.type';
+import { findOAuthClientLogoPath } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-oauth-client-logo-path.util';
 import { isConfidentialApplicationOAuthClient } from 'src/engine/core-modules/application/application-oauth/utils/is-confidential-application-oauth-client.util';
 import { resolveGrantedOAuthScopes } from 'src/engine/core-modules/application/application-oauth/utils/resolve-granted-oauth-scopes.util';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
@@ -248,7 +249,7 @@ export class OAuthService {
       );
     }
 
-    const application = await this.findOrCreateOAuthApplication({
+    const application = await this.findOrCreateOAuthApplicationWithRole({
       applicationRegistration,
       workspaceId: authCodeToken.workspaceId,
     });
@@ -900,6 +901,22 @@ export class OAuthService {
     return scope.split(' ').filter((entry) => entry.length > 0);
   }
 
+  private async findOrCreateOAuthApplicationWithRole(args: {
+    applicationRegistration: ApplicationRegistrationEntity;
+    workspaceId: string;
+  }): Promise<ApplicationEntity | null> {
+    const application = await this.findOrCreateOAuthApplication(args);
+
+    if (isDefined(application) && isOAuthOnlyApplication(application)) {
+      // Also repairs a role a previous connection could not create
+      await this.applicationGrantRoleService.createOAuthClientGrantRoleIfMissing(
+        { workspaceId: args.workspaceId, applicationId: application.id },
+      );
+    }
+
+    return application;
+  }
+
   private async findOrCreateOAuthApplication({
     applicationRegistration,
     workspaceId,
@@ -907,7 +924,8 @@ export class OAuthService {
     applicationRegistration: ApplicationRegistrationEntity;
     workspaceId: string;
   }): Promise<ApplicationEntity | null> {
-    const existingApplication = await this.applicationRepository.findOne(
+    // A workspace may hold an older application of the same client beside the one with its identity
+    const registrationApplications = await this.applicationRepository.find(
       workspaceId,
       {
         where: {
@@ -915,35 +933,44 @@ export class OAuthService {
         },
       },
     );
+    const existingApplication =
+      registrationApplications.find(
+        ({ universalIdentifier }) =>
+          universalIdentifier === applicationRegistration.universalIdentifier,
+      ) ?? registrationApplications[0];
 
-    if (
-      !isDefined(existingApplication) &&
-      !isOAuthOnlyApplication(applicationRegistration)
-    ) {
-      return null;
+    if (!isOAuthOnlyApplication(applicationRegistration)) {
+      return existingApplication;
     }
 
-    const application =
-      existingApplication ??
-      (await this.applicationService.create({
-        universalIdentifier: applicationRegistration.universalIdentifier,
-        name: applicationRegistration.name,
-        description: `OAuth application registered as "${applicationRegistration.name}"`,
-        version: applicationRegistration.latestAvailableVersion ?? '1.0.0',
-        sourcePath: 'oauth-install',
-        sourceType: applicationRegistration.sourceType,
-        applicationRegistrationId: applicationRegistration.id,
+    const logo = findOAuthClientLogoPath(applicationRegistration);
+
+    if (isDefined(existingApplication)) {
+      if (
+        existingApplication.logo === logo ||
+        !isOAuthOnlyApplication(existingApplication)
+      ) {
+        return existingApplication;
+      }
+
+      // A client known by a metadata document can move to other redirect hosts, which must not keep the former logo
+      return this.applicationService.update(existingApplication.id, {
         workspaceId,
-      }));
-
-    if (isOAuthOnlyApplication(application)) {
-      // Also repairs a role a previous connection could not create
-      await this.applicationGrantRoleService.createOAuthClientGrantRoleIfMissing(
-        { workspaceId, applicationId: application.id },
-      );
+        logo,
+      });
     }
 
-    return application;
+    return this.applicationService.create({
+      logo,
+      universalIdentifier: applicationRegistration.universalIdentifier,
+      name: applicationRegistration.name,
+      description: `OAuth application registered as "${applicationRegistration.name}"`,
+      version: applicationRegistration.latestAvailableVersion ?? '1.0.0',
+      sourcePath: 'oauth-install',
+      sourceType: applicationRegistration.sourceType,
+      applicationRegistrationId: applicationRegistration.id,
+      workspaceId,
+    });
   }
 
   // OAuth RFC 6749 requires expires_in as seconds

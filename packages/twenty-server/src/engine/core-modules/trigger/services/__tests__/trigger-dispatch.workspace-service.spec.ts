@@ -24,6 +24,9 @@ import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handl
 import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { type OccurrenceConnectedAccount } from 'src/engine/core-modules/trigger/types/occurrence-connected-account.type';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
 import {
   type DispatchableAppEventTrigger,
@@ -225,6 +228,13 @@ const buildFilter = ({
   ],
 });
 
+const CONNECTED_ACCOUNT: OccurrenceConnectedAccount = {
+  id: CONNECTED_ACCOUNT_ID,
+  scope: 'WORKSPACE',
+  userWorkspaceId: 'user-workspace-id',
+  archivedAt: null,
+};
+
 const CONVERSATION_TARGET: ConversationTriggerTarget = {
   type: 'CONVERSATION',
   inboxThreadId: 'thread-id',
@@ -234,7 +244,7 @@ const CONVERSATION_TARGET: ConversationTriggerTarget = {
 
 const buildTargetService = (type: TriggerTarget['type']) => ({
   type,
-  canListenToOtherApplications: type === 'WORKFLOW',
+  canListenToOtherApplications: type === 'WORKFLOW' || type === 'CONVERSATION',
   findTriggers: jest
     .fn<Promise<DispatchableTrigger[]>, [string]>()
     .mockResolvedValue([]),
@@ -264,7 +274,11 @@ const buildTargetService = (type: TriggerTarget['type']) => ({
     .mockResolvedValue([]),
   enqueueCronRun: jest.fn().mockResolvedValue(undefined),
   enqueueOnceRun: jest.fn().mockResolvedValue(undefined),
-  enqueueAppEventRuns: jest.fn().mockResolvedValue(undefined),
+  getAppEventRunKey: jest.fn(
+    ({ universalIdentifier }: DispatchableAppEventTrigger) =>
+      universalIdentifier,
+  ),
+  enqueueAppEventRun: jest.fn().mockResolvedValue(true),
 });
 
 describe('TriggerDispatchWorkspaceService', () => {
@@ -284,6 +298,7 @@ describe('TriggerDispatchWorkspaceService', () => {
   let logWarning: jest.SpyInstance;
   let logError: jest.SpyInstance;
   let resolveMemberAuthContext: jest.Mock;
+  let isApplicationReachable: jest.Mock;
   let service: TriggerDispatchWorkspaceService;
 
   beforeEach(async () => {
@@ -310,6 +325,9 @@ describe('TriggerDispatchWorkspaceService', () => {
       },
     });
     resolveMemberAuthContext = jest.fn();
+    isApplicationReachable = jest.fn().mockResolvedValue(true);
+
+    const claims = new Set<string>();
     filterReadableEvents = jest.fn(
       async ({
         eventBatch,
@@ -338,6 +356,23 @@ describe('TriggerDispatchWorkspaceService', () => {
         {
           provide: getQueueToken(MessageQueue.triggerQueue),
           useValue: { bulkAdd },
+        },
+        {
+          provide: CacheStorageNamespace.EngineWorkspace,
+          useValue: {
+            setIfAbsent: async (key: string) => {
+              const isFirstClaim = !claims.has(key);
+
+              claims.add(key);
+
+              return isFirstClaim;
+            },
+            del: async (key: string) => claims.delete(key),
+          },
+        },
+        {
+          provide: ApplicationAccessService,
+          useValue: { isReachable: isApplicationReachable },
         },
         { provide: WorkspaceCacheService, useValue: { getOrRecompute } },
         {
@@ -984,13 +1019,20 @@ describe('TriggerDispatchWorkspaceService', () => {
   });
 
   describe('dispatchAppEventOccurrence', () => {
-    const dispatchAppEventOccurrence = (connectedAccountId?: string) =>
+    const getRunTriggers = ({
+      enqueueAppEventRun,
+    }: ReturnType<typeof buildTargetService>) =>
+      enqueueAppEventRun.mock.calls.map(([{ trigger }]) => trigger);
+
+    const dispatchAppEventOccurrence = (
+      connectedAccount?: OccurrenceConnectedAccount,
+    ) =>
       service.dispatchAppEventOccurrence({
         workspaceId: WORKSPACE_ID,
         emittingApplicationId: APPLICATION_ID,
         eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
         occurrence: OCCURRENCE,
-        connectedAccountId,
+        connectedAccount,
       });
 
     describe('a workflow trigger read from its legacy store', () => {
@@ -1033,15 +1075,13 @@ describe('TriggerDispatchWorkspaceService', () => {
 
         await dispatchAppEventOccurrence();
 
-        expect(workflowTargetService.enqueueAppEventRuns).toHaveBeenCalledWith(
-          expect.objectContaining({
-            triggers: [{ trigger: matchingTrigger, application: APPLICATION }],
-          }),
-        );
+        expect(getRunTriggers(workflowTargetService)).toEqual([
+          matchingTrigger,
+        ]);
       });
     });
 
-    it('should hand each target all its triggers listening to the event', async () => {
+    it('should run each trigger listening to the event', async () => {
       const firstTrigger = buildAppEventTrigger({
         universalIdentifier: 'first-trigger',
       });
@@ -1062,23 +1102,21 @@ describe('TriggerDispatchWorkspaceService', () => {
 
       await dispatchAppEventOccurrence();
 
+      expect(getRunTriggers(logicFunctionTargetService)).toEqual([
+        firstTrigger,
+        secondTrigger,
+      ]);
       expect(
-        logicFunctionTargetService.enqueueAppEventRuns,
-      ).toHaveBeenCalledTimes(1);
-      expect(
-        logicFunctionTargetService.enqueueAppEventRuns,
+        logicFunctionTargetService.enqueueAppEventRun,
       ).toHaveBeenCalledWith({
         workspaceId: WORKSPACE_ID,
-        emittingApplicationId: APPLICATION_ID,
-        eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
         occurrence: OCCURRENCE,
-        triggers: [
-          { trigger: firstTrigger, application: APPLICATION },
-          { trigger: secondTrigger, application: APPLICATION },
-        ],
+        trigger: firstTrigger,
+        application: APPLICATION,
+        runId: 'appEvent.occurrence-id.first-trigger',
       });
-      expect(agentTargetService.enqueueAppEventRuns).not.toHaveBeenCalled();
-      expect(workflowTargetService.enqueueAppEventRuns).not.toHaveBeenCalled();
+      expect(agentTargetService.enqueueAppEventRun).not.toHaveBeenCalled();
+      expect(workflowTargetService.enqueueAppEventRun).not.toHaveBeenCalled();
     });
 
     it('should keep the triggers of another application for the targets that listen to other applications', async () => {
@@ -1095,12 +1133,10 @@ describe('TriggerDispatchWorkspaceService', () => {
       await dispatchAppEventOccurrence();
 
       expect(
-        logicFunctionTargetService.enqueueAppEventRuns,
+        logicFunctionTargetService.enqueueAppEventRun,
       ).not.toHaveBeenCalled();
-      expect(agentTargetService.enqueueAppEventRuns).not.toHaveBeenCalled();
-      expect(workflowTargetService.enqueueAppEventRuns).toHaveBeenCalledTimes(
-        1,
-      );
+      expect(agentTargetService.enqueueAppEventRun).not.toHaveBeenCalled();
+      expect(workflowTargetService.enqueueAppEventRun).toHaveBeenCalledTimes(1);
     });
 
     it.each(['LOGIC_FUNCTION', 'AGENT', 'WORKFLOW'] as const)(
@@ -1128,16 +1164,12 @@ describe('TriggerDispatchWorkspaceService', () => {
           }),
         ]);
 
-        await dispatchAppEventOccurrence(CONNECTED_ACCOUNT_ID);
+        await dispatchAppEventOccurrence(CONNECTED_ACCOUNT);
 
-        expect(targetService.enqueueAppEventRuns).toHaveBeenCalledWith(
-          expect.objectContaining({
-            triggers: [
-              { trigger: triggerOfConnection, application: APPLICATION },
-              { trigger: triggerOfAnyConnection, application: APPLICATION },
-            ],
-          }),
-        );
+        expect(getRunTriggers(targetService)).toEqual([
+          triggerOfConnection,
+          triggerOfAnyConnection,
+        ]);
       },
     );
 
@@ -1173,11 +1205,7 @@ describe('TriggerDispatchWorkspaceService', () => {
 
         await dispatchAppEventOccurrence();
 
-        expect(targetService.enqueueAppEventRuns).toHaveBeenCalledWith(
-          expect.objectContaining({
-            triggers: [{ trigger: matchingTrigger, application: APPLICATION }],
-          }),
-        );
+        expect(getRunTriggers(targetService)).toEqual([matchingTrigger]);
         expect(logWarning).toHaveBeenCalledTimes(1);
         expect(logWarning).toHaveBeenCalledWith(
           expect.stringContaining('broken-condition-trigger'),
@@ -1196,9 +1224,9 @@ describe('TriggerDispatchWorkspaceService', () => {
 
       await dispatchAppEventOccurrence();
 
-      expect(workflowTargetService.enqueueAppEventRuns).not.toHaveBeenCalled();
+      expect(workflowTargetService.enqueueAppEventRun).not.toHaveBeenCalled();
       expect(
-        logicFunctionTargetService.enqueueAppEventRuns,
+        logicFunctionTargetService.enqueueAppEventRun,
       ).not.toHaveBeenCalled();
     });
 
@@ -1210,7 +1238,7 @@ describe('TriggerDispatchWorkspaceService', () => {
       ]) {
         targetService.findTriggers.mockResolvedValue([buildAppEventTrigger()]);
       }
-      logicFunctionTargetService.enqueueAppEventRuns.mockRejectedValue(
+      logicFunctionTargetService.enqueueAppEventRun.mockRejectedValue(
         new Error('Enqueue refused'),
       );
 
@@ -1218,10 +1246,163 @@ describe('TriggerDispatchWorkspaceService', () => {
         'Enqueue refused',
       );
 
-      expect(agentTargetService.enqueueAppEventRuns).toHaveBeenCalledTimes(1);
-      expect(workflowTargetService.enqueueAppEventRuns).toHaveBeenCalledTimes(
+      expect(agentTargetService.enqueueAppEventRun).toHaveBeenCalledTimes(1);
+      expect(workflowTargetService.enqueueAppEventRun).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('dispatchAppEventOccurrence, once per trigger', () => {
+    const dispatchOccurrence = (occurrence = OCCURRENCE) =>
+      service.dispatchAppEventOccurrence({
+        workspaceId: WORKSPACE_ID,
+        emittingApplicationId: APPLICATION_ID,
+        eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
+        occurrence,
+      });
+
+    it.each(['LOGIC_FUNCTION', 'AGENT', 'WORKFLOW'] as const)(
+      'should run a %s trigger once when an occurrence is emitted again',
+      async (targetType) => {
+        const { enqueueAppEventRun, findTriggers } = {
+          LOGIC_FUNCTION: logicFunctionTargetService,
+          AGENT: agentTargetService,
+          WORKFLOW: workflowTargetService,
+        }[targetType];
+
+        findTriggers.mockResolvedValue([buildAppEventTrigger()]);
+
+        await dispatchOccurrence();
+        await dispatchOccurrence();
+
+        expect(enqueueAppEventRun).toHaveBeenCalledTimes(1);
+
+        await dispatchOccurrence({ ...OCCURRENCE, id: 'other-occurrence-id' });
+
+        expect(enqueueAppEventRun).toHaveBeenCalledTimes(2);
+      },
+    );
+
+    it('should only retry the triggers that did not run', async () => {
+      const { enqueueAppEventRun, findTriggers } = logicFunctionTargetService;
+
+      findTriggers.mockResolvedValue([
+        buildAppEventTrigger({ universalIdentifier: 'first-trigger' }),
+        buildAppEventTrigger({ universalIdentifier: 'second-trigger' }),
+        buildAppEventTrigger({ universalIdentifier: 'third-trigger' }),
+      ]);
+      enqueueAppEventRun
+        .mockResolvedValueOnce(true)
+        .mockResolvedValueOnce(false)
+        .mockRejectedValueOnce(new Error('Enqueue refused'));
+
+      await expect(dispatchOccurrence()).rejects.toThrow('Enqueue refused');
+
+      enqueueAppEventRun.mockClear();
+      await dispatchOccurrence();
+
+      expect(
+        enqueueAppEventRun.mock.calls.map(
+          ([{ trigger }]) => trigger.universalIdentifier,
+        ),
+      ).toEqual(['second-trigger', 'third-trigger']);
+    });
+  });
+
+  describe('dispatchAppEventOccurrence to a conversation', () => {
+    const MEMBER_AUTH_CONTEXT = { application: undefined };
+    const PRIVATE_ACCOUNT_OF_MEMBER: OccurrenceConnectedAccount = {
+      id: CONNECTED_ACCOUNT_ID,
+      scope: 'USER',
+      userWorkspaceId: CONVERSATION_TARGET.userWorkspaceId,
+      archivedAt: null,
+    };
+
+    const dispatchToConversation = (
+      connectedAccount?: OccurrenceConnectedAccount,
+    ) => {
+      conversationTargetService.findTriggers.mockResolvedValue([
+        buildAppEventTrigger({
+          applicationId: OTHER_APPLICATION_ID,
+          target: CONVERSATION_TARGET,
+          settings: { connectedAccountId: connectedAccount?.id },
+        }),
+      ]);
+
+      return service.dispatchAppEventOccurrence({
+        workspaceId: WORKSPACE_ID,
+        emittingApplicationId: APPLICATION_ID,
+        eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
+        occurrence: OCCURRENCE,
+        connectedAccount,
+      });
+    };
+
+    beforeEach(() => {
+      resolveMemberAuthContext.mockResolvedValue(MEMBER_AUTH_CONTEXT);
+    });
+
+    it.each([
+      ['no account', undefined, 1],
+      ['an account of the member', PRIVATE_ACCOUNT_OF_MEMBER, 1],
+      [
+        'an account shared with the workspace',
+        {
+          ...PRIVATE_ACCOUNT_OF_MEMBER,
+          scope: 'WORKSPACE' as const,
+          userWorkspaceId: 'other-user-workspace-id',
+        },
         1,
+      ],
+      [
+        'a disconnected account of the member',
+        { ...PRIVATE_ACCOUNT_OF_MEMBER, archivedAt: new Date() },
+        0,
+      ],
+      [
+        'a private account of someone else',
+        {
+          ...PRIVATE_ACCOUNT_OF_MEMBER,
+          userWorkspaceId: 'other-user-workspace-id',
+        },
+        0,
+      ],
+    ])(
+      'should treat an occurrence on %s as the member may use it',
+      async (_, connectedAccount, expectedRunCount) => {
+        await dispatchToConversation(connectedAccount);
+
+        expect(
+          conversationTargetService.enqueueAppEventRun,
+        ).toHaveBeenCalledTimes(expectedRunCount);
+      },
+    );
+
+    it('should not run once the member lost access to the workspace', async () => {
+      resolveMemberAuthContext.mockRejectedValue(
+        new AuthException('No access', AuthExceptionCode.FORBIDDEN_EXCEPTION),
       );
+
+      await dispatchToConversation();
+
+      expect(
+        conversationTargetService.enqueueAppEventRun,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('should not run when the role of the member cannot use the application', async () => {
+      isApplicationReachable.mockResolvedValue(false);
+
+      await dispatchToConversation();
+
+      expect(isApplicationReachable).toHaveBeenCalledWith({
+        authContext: MEMBER_AUTH_CONTEXT,
+        callingApplication: undefined,
+        operation: 'read',
+        applicationId: APPLICATION_ID,
+      });
+      expect(
+        conversationTargetService.enqueueAppEventRun,
+      ).not.toHaveBeenCalled();
     });
   });
 
