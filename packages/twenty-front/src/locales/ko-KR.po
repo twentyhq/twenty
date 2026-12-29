@@ -717,6 +717,11 @@ msgstr "{applicationName}은(는) 더 이상 {memberName}의 계정에 액세스
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName}은(는) 더 이상 귀하의 계정에 액세스할 수 없습니다"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr ""
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -4905,10 +4910,10 @@ msgstr "앱"
 msgid "Apps"
 msgstr "앱"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "이 작업공간에 설치된 앱"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr ""
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5519,7 +5524,6 @@ msgid "Author"
 msgstr "작성자"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "승인에 실패했습니다. 다시 시도해 주세요."
@@ -19139,6 +19143,11 @@ msgstr "사용자가 각 전화번호의 카테고리(예: 휴대폰 또는 업�
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "업무 방식에 맞춰 설정해 보겠습니다."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr ""
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
