@@ -4,10 +4,13 @@ import { ApplicationAuthorizationEntity } from 'src/engine/core-modules/applicat
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { RoleApplicationEntity } from 'src/engine/metadata-modules/role-application/role-application.entity';
 
-const isDeletableWithApplication = (
-  target: string | Function,
-  columnName: string,
-): boolean =>
+const isDeletableWithApplication = ({
+  target,
+  columnName,
+}: {
+  target: string | Function;
+  columnName: string;
+}): boolean =>
   target === ApplicationAuthorizationEntity ||
   (target === RoleApplicationEntity &&
     columnName === 'authorizedApplicationId');
@@ -32,7 +35,10 @@ export const findReferencedApplicationIds = async ({
       .flatMap(({ columns }) => columns.map(({ propertyName }) => propertyName))
       .filter(
         (columnName) =>
-          !isDeletableWithApplication(entityMetadata.target, columnName),
+          !isDeletableWithApplication({
+            target: entityMetadata.target,
+            columnName,
+          }),
       );
 
     for (const columnName of columnNames) {

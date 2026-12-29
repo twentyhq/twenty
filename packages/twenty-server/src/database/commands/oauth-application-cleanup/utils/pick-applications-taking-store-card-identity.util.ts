@@ -1,6 +1,7 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { type PerUrlApplication } from 'src/database/commands/oauth-application-cleanup/types/per-url-application.type';
 
-// A workspace holds one application per identifier: its oldest one takes the card's, unless it already has the card's
 export const pickApplicationsTakingStoreCardIdentity = ({
   perUrlApplications,
   workspaceIdsWithStoreCardApplication,
@@ -16,8 +17,7 @@ export const pickApplicationsTakingStoreCardIdentity = ({
 
     if (
       !workspaceIdsWithStoreCardApplication.has(workspaceId) &&
-      (oldestApplication === undefined ||
-        createdAt < oldestApplication.createdAt)
+      (!isDefined(oldestApplication) || createdAt < oldestApplication.createdAt)
     ) {
       oldestApplicationByWorkspaceId.set(workspaceId, application);
     }

@@ -2,7 +2,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationAuthorizationEntity } from 'src/engine/core-modules/application/application-authorization/application-authorization.entity';
 
-// No refresh token outlives the cutoff, so nobody can use the application without signing in again
 export const isOAuthApplicationUnreachable = ({
   applicationCreatedAt,
   authorizations,

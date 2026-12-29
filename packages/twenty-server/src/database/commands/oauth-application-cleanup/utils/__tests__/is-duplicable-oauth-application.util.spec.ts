@@ -1,6 +1,8 @@
 import { isDuplicableOAuthApplication } from 'src/database/commands/oauth-application-cleanup/utils/is-duplicable-oauth-application.util';
 import { MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-connect-listing-universal-identifiers.constant';
+import { type VerifiableOAuthClientRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/types/verifiable-oauth-client-registration.type';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { type ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 
 const SELF_REGISTERED_IDENTIFIER = '7a1f1a3e-6a0e-4a39-9d59-0f3a3f1c2b01';
 
@@ -13,13 +15,15 @@ const SELF_REGISTERED = {
   oAuthClientId: '5d0c4c0e-52f7-4bb0-8f39-6f1f1f0b7a11',
 };
 
-const isDuplicable = (
-  registration: Partial<typeof SELF_REGISTERED> | Record<string, unknown> = {},
-  application: {
-    universalIdentifier?: string;
-    sourceType?: ApplicationRegistrationSourceType;
-  } = {},
-) => {
+const isDuplicable = ({
+  registration = {},
+  application = {},
+}: {
+  registration?: Partial<VerifiableOAuthClientRegistration>;
+  application?: Partial<
+    Pick<ApplicationEntity, 'sourceType' | 'universalIdentifier'>
+  >;
+} = {}) => {
   const applicationRegistration = { ...SELF_REGISTERED, ...registration };
 
   return isDuplicableOAuthApplication({
@@ -51,12 +55,14 @@ describe('isDuplicableOAuthApplication', () => {
       },
     ],
   ])('rejects an application whose registration %s', (_, registration) => {
-    expect(isDuplicable(registration)).toBe(false);
+    expect(isDuplicable({ registration })).toBe(false);
   });
 
   it('rejects an installed application that ships code', () => {
     expect(
-      isDuplicable({}, { sourceType: ApplicationRegistrationSourceType.NPM }),
+      isDuplicable({
+        application: { sourceType: ApplicationRegistrationSourceType.NPM },
+      }),
     ).toBe(false);
   });
 
@@ -71,13 +77,13 @@ describe('isDuplicableOAuthApplication', () => {
 
   it('accepts an extra application beside the one with the identity of a store card', () => {
     expect(
-      isDuplicable(
-        {
+      isDuplicable({
+        registration: {
           universalIdentifier:
             MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS.CLAUDE,
         },
-        { universalIdentifier: SELF_REGISTERED_IDENTIFIER },
-      ),
+        application: { universalIdentifier: SELF_REGISTERED_IDENTIFIER },
+      }),
     ).toBe(true);
   });
 });

@@ -8,7 +8,9 @@ import {
   type MigrationCommandOptions,
   MigrationCommandRunner,
 } from 'src/database/commands/command-runners/migration.command-runner';
+import { OAuthApplicationCleanupException } from 'src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception';
 import { type PerUrlApplication } from 'src/database/commands/oauth-application-cleanup/types/per-url-application.type';
+import { findWorkspaceIdsWithConflictingRoleAccess } from 'src/database/commands/oauth-application-cleanup/utils/find-workspace-ids-with-conflicting-role-access.util';
 import { pickApplicationsTakingStoreCardIdentity } from 'src/database/commands/oauth-application-cleanup/utils/pick-applications-taking-store-card-identity.util';
 import { type MarketplaceConnectListing } from 'src/engine/core-modules/application/application-marketplace/types/marketplace-connect-listing.type';
 import { findMarketplaceConnectListing } from 'src/engine/core-modules/application/application-marketplace/utils/find-marketplace-connect-listing.util';
@@ -106,6 +108,7 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
       });
 
       this.logPlan({ ...plan, storeCard, perUrlRegistrations, dryRun });
+      this.logConflicts({ ...plan, storeCard });
 
       return;
     }
@@ -120,39 +123,53 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
       );
 
     if (!isVerifiedOAuthClientRegistration(storeCardRegistration)) {
-      throw new Error(
+      throw new OAuthApplicationCleanupException(
         `The identifier of the ${storeCard.name} card is held by another registration`,
+        'STORE_CARD_IDENTIFIER_TAKEN',
       );
     }
 
     // A refresh needs the application to be on the registration its client resolves to, so both change at once
-    const { perUrlApplications, applicationsTakingIdentity } =
-      await this.dataSource.transaction(async (entityManager) => {
-        const plan = await this.planMove({
-          entityManager,
-          perUrlRegistrationIds,
-          storeCard,
-        });
-
-        await entityManager.update(
-          ApplicationEntity,
-          { id: In(plan.applicationsTakingIdentity.map(({ id }) => id)) },
-          {
-            universalIdentifier: storeCard.universalIdentifier,
-            name: storeCard.name,
-          },
-        );
-        await entityManager.update(
-          ApplicationEntity,
-          { applicationRegistrationId: In(perUrlRegistrationIds) },
-          { applicationRegistrationId: storeCardRegistration.id },
-        );
-        await entityManager.softDelete(ApplicationRegistrationEntity, {
-          id: In(perUrlRegistrationIds),
-        });
-
-        return plan;
+    const {
+      perUrlApplications,
+      applicationsTakingIdentity,
+      conflictingWorkspaceIds,
+    } = await this.dataSource.transaction(async (entityManager) => {
+      const plan = await this.planMove({
+        entityManager,
+        perUrlRegistrationIds,
+        storeCard,
       });
+
+      if (isNonEmptyArray(plan.conflictingWorkspaceIds)) {
+        return plan;
+      }
+
+      await entityManager.update(
+        ApplicationEntity,
+        { id: In(plan.applicationsTakingIdentity.map(({ id }) => id)) },
+        {
+          universalIdentifier: storeCard.universalIdentifier,
+          name: storeCard.name,
+        },
+      );
+      await entityManager.update(
+        ApplicationEntity,
+        { applicationRegistrationId: In(perUrlRegistrationIds) },
+        { applicationRegistrationId: storeCardRegistration.id },
+      );
+      await entityManager.softDelete(ApplicationRegistrationEntity, {
+        id: In(perUrlRegistrationIds),
+      });
+
+      return plan;
+    });
+
+    if (isNonEmptyArray(conflictingWorkspaceIds)) {
+      this.logConflicts({ conflictingWorkspaceIds, storeCard });
+
+      return;
+    }
 
     this.logPlan({
       perUrlApplications,
@@ -176,6 +193,7 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
   }): Promise<{
     perUrlApplications: PerUrlApplication[];
     applicationsTakingIdentity: PerUrlApplication[];
+    conflictingWorkspaceIds: string[];
   }> {
     const perUrlApplications = await entityManager.find(ApplicationEntity, {
       select: { id: true, name: true, workspaceId: true, createdAt: true },
@@ -185,8 +203,27 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
       select: { id: true, workspaceId: true },
       where: { universalIdentifier: storeCard.universalIdentifier },
     });
+    const perUrlWorkspaceIds = new Set(
+      perUrlApplications.map(({ workspaceId }) => workspaceId),
+    );
+    const mergingApplications = [
+      ...perUrlApplications,
+      ...storeCardApplications.filter(({ workspaceId }) =>
+        perUrlWorkspaceIds.has(workspaceId),
+      ),
+    ];
+    const roleApplications = await entityManager.find(RoleApplicationEntity, {
+      where: {
+        authorizedApplicationId: In(mergingApplications.map(({ id }) => id)),
+      },
+      relations: { role: true },
+    });
 
     return {
+      conflictingWorkspaceIds: findWorkspaceIdsWithConflictingRoleAccess({
+        applications: mergingApplications,
+        roleApplications,
+      }),
       perUrlApplications,
       applicationsTakingIdentity: pickApplicationsTakingStoreCardIdentity({
         perUrlApplications,
@@ -195,6 +232,23 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
         ),
       }),
     };
+  }
+
+  // Clients resolve to one registration on the whole instance, so a single workspace cannot be left out
+  private logConflicts({
+    conflictingWorkspaceIds,
+    storeCard,
+  }: {
+    conflictingWorkspaceIds: string[];
+    storeCard: MarketplaceConnectListing;
+  }): void {
+    if (!isNonEmptyArray(conflictingWorkspaceIds)) {
+      return;
+    }
+
+    this.logger.error(
+      `${storeCard.name} cannot be moved: give its applications the same access in every role of workspace(s) ${conflictingWorkspaceIds.join(', ')} first`,
+    );
   }
 
   private logPlan({
@@ -260,8 +314,9 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
     }
 
     if (isNonEmptyArray(failedWorkspaceIds)) {
-      throw new Error(
+      throw new OAuthApplicationCleanupException(
         `The move is done, but run cache:flush: ${failedWorkspaceIds.length} workspace(s) may still serve the former applications`,
+        'CACHE_RECOMPUTE_FAILED',
       );
     }
   }

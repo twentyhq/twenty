@@ -4,6 +4,7 @@ import request from 'supertest';
 import { authorizeApp } from 'test/integration/graphql/suites/user-session/utils/authorize-app.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
+import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { base64UrlEncode } from 'twenty-shared/utils';
 
@@ -50,7 +51,9 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
 
     expect(response.status).toBe(200);
 
-    return response.body.refresh_token as string;
+    const refreshToken: string = response.body.refresh_token;
+
+    return refreshToken;
   };
 
   const refresh = async (clientId: string, refreshToken: string) =>
@@ -61,6 +64,17 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         client_id: clientId,
       })
     ).status;
+
+  const blockForMembers = async (applicationId: string) => {
+    const { id: memberRoleId } = await findOneRoleByLabel({ label: 'Member' });
+
+    await global.testDataSource.query(
+      `INSERT INTO core."roleApplication"
+         ("workspaceId", "universalIdentifier", "applicationId", "roleId", "authorizedApplicationId", "canAccessApplication")
+       SELECT "workspaceId", gen_random_uuid(), "applicationId", id, $2, false FROM core."role" WHERE id = $1`,
+      [memberRoleId, applicationId],
+    );
+  };
 
   beforeEach(clearOAuthRateLimits);
   afterAll(clearOAuthRateLimits);
@@ -136,6 +150,14 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
       const claudeRefreshToken = await connect(CLAUDE_CLIENT_ID);
       const claudeCodeRefreshToken = await connect(CLAUDE_CODE_CLIENT_ID);
       const [claude, claudeCode] = await findApplications();
+
+      await blockForMembers(claudeCode.id);
+      await runMove();
+      expect(await findApplications()).toEqual([claude, claudeCode]);
+      await global.testDataSource.query(
+        `DELETE FROM core."roleApplication" WHERE "authorizedApplicationId" = $1`,
+        [claudeCode.id],
+      );
 
       await runMove({ dryRun: true });
       expect(await findApplications()).toEqual([claude, claudeCode]);
@@ -289,14 +311,7 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         await age(applicationId);
       }
 
-      const memberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
-
-      await global.testDataSource.query(
-        `INSERT INTO core."roleApplication"
-           ("workspaceId", "universalIdentifier", "applicationId", "roleId", "authorizedApplicationId", "canAccessApplication")
-         SELECT "workspaceId", gen_random_uuid(), "applicationId", id, $2, false FROM core."role" WHERE id = $1`,
-        [memberRoleId, blocked.applicationId],
-      );
+      await blockForMembers(blocked.applicationId);
       await global.testDataSource.query(
         `INSERT INTO core."keyValuePair" ("workspaceId", "applicationId", key, type)
          VALUES ($1, $2, 'cleanup-test', 'APPLICATION_VARIABLE')`,
@@ -313,6 +328,46 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         [live, blocked, owner].map(({ applicationId }) => applicationId).sort(),
       );
       expect(await refresh(live.clientId, live.refreshToken)).toBe(200);
+    });
+
+    it('keeps an application a member signs in to while the command runs', async () => {
+      await setAuthorizationTableAge('90 days');
+
+      const { applicationId } = await connectSelfRegisteredClient();
+
+      await age(applicationId);
+
+      const signIn = global.testDataSource.createQueryRunner();
+
+      await signIn.startTransaction();
+
+      try {
+        await signIn.query(
+          `UPDATE core."applicationAuthorization" SET "lastUsedAt" = now() WHERE "applicationId" = $1`,
+          [applicationId],
+        );
+
+        const deletion = runDelete();
+
+        await expectEventually(async () => {
+          const waitingQueries = await global.testDataSource.query(
+            `SELECT 1 FROM pg_stat_activity
+             WHERE datname = current_database() AND wait_event_type = 'Lock'
+               AND query LIKE '%applicationAuthorization%'`,
+          );
+
+          expect(waitingQueries).toHaveLength(1);
+        });
+        await signIn.commitTransaction();
+        await deletion;
+      } finally {
+        if (signIn.isTransactionActive) {
+          await signIn.rollbackTransaction();
+        }
+        await signIn.release();
+      }
+
+      expect(await findRemainingIds([applicationId])).toEqual([applicationId]);
     });
   });
 });

@@ -6,8 +6,7 @@ import { type VerifiableOAuthClientRegistration } from 'src/engine/core-modules/
 import { type ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 
-// A client that registered itself gets a new application each time it registers again. Clients known by a URL or a
-// store card come back to the same application, so only an extra one left behind by a move counts.
+// Clients known by a URL or a store card come back to the same application, unless a move left an extra one behind
 export const isDuplicableOAuthApplication = ({
   application,
   applicationRegistration,

@@ -9,7 +9,6 @@ import { ApplicationRegistrationModule } from 'src/engine/core-modules/applicati
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { UpgradeMigrationEntity } from 'src/engine/core-modules/upgrade/upgrade-migration.entity';
-import { RoleApplicationEntity } from 'src/engine/metadata-modules/role-application/role-application.entity';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
@@ -18,7 +17,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     TypeOrmModule.forFeature([
       ApplicationAuthorizationEntity,
       ApplicationEntity,
-      RoleApplicationEntity,
       UpgradeMigrationEntity,
     ]),
     ApplicationModule,
@@ -30,7 +28,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     DeleteUnreachableOAuthApplicationsCommand,
     MoveOAuthRegistrationsToStoreCardsCommand,
     provideWorkspaceScopedRepository(ApplicationEntity),
-    provideWorkspaceScopedRepository(RoleApplicationEntity),
   ],
 })
 export class OAuthApplicationCleanupModule {}
