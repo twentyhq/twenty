@@ -656,6 +656,7 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
 
   describe('when the queue refuses a run', () => {
     let addJob: jest.Mock;
+    let bulkAdd: jest.Mock;
     let createFailedRun: jest.Mock;
     let captureExceptions: jest.Mock;
 
@@ -669,6 +670,7 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
 
     beforeEach(async () => {
       addJob = jest.fn().mockResolvedValue(undefined);
+      bulkAdd = jest.fn().mockResolvedValue(undefined);
       createFailedRun = jest.fn().mockResolvedValue(undefined);
       captureExceptions = jest.fn();
       findCoreWorkflowById.mockImplementation(
@@ -682,7 +684,7 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
         WorkflowTriggerDispatchWorkspaceService,
         {
           provide: getQueueToken(MessageQueue.workflowQueue),
-          useValue: { add: addJob },
+          useValue: { add: addJob, bulkAdd },
         },
         { provide: CoreWorkflowRunnerService, useValue: { createFailedRun } },
         { provide: ExceptionHandlerService, useValue: { captureExceptions } },
@@ -722,6 +724,45 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
         }),
       );
       expect(captureExceptions).not.toHaveBeenCalled();
+    });
+
+    it('should keep the ids of the runs it adds one by one, so that a retried dispatch starts none twice', async () => {
+      bulkAdd.mockRejectedValueOnce(
+        new MessageQueueException(
+          'Job memory limit reached',
+          MessageQueueExceptionCode.JOB_QUEUE_MEMORY_LIMIT_REACHED,
+          {
+            requestedBytes: 2048,
+            availableBytes: 512,
+            refusedGroupKeys: [`workspace:${WORKSPACE_ID}`],
+          },
+        ),
+      );
+
+      await service.enqueueRecordEventRuns({
+        workspaceEventBatch: WORKSPACE_EVENT_BATCH,
+        matches: [
+          {
+            trigger: buildDatabaseEventTrigger(),
+            application: STANDARD_APPLICATION,
+            events: RAW_EVENTS,
+          },
+        ],
+        dispatchId: 'dispatch-id',
+      });
+
+      const [, ...oneByOneCalls] = bulkAdd.mock.calls;
+
+      expect(
+        oneByOneCalls.map(([, jobs]) =>
+          jobs.map(({ jobId }: { jobId: string }) => jobId),
+        ),
+      ).toEqual([
+        ['dispatch-id.workflow-id.alice-id.0'],
+        ['dispatch-id.workflow-id.bob-id.0'],
+      ]);
+      expect(addJob).not.toHaveBeenCalled();
+      expect(createFailedRun).not.toHaveBeenCalled();
     });
 
     it('should report a failure to record the refused run', async () => {
