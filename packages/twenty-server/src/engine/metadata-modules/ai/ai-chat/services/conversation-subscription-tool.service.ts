@@ -9,14 +9,17 @@ import { getAuthContextApplication } from 'src/engine/core-modules/auth/utils/ge
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import {
+  LIST_APP_EVENTS_TOOL_NAME,
   LIST_SUBSCRIPTIONS_TOOL_NAME,
   SUBSCRIBE_TOOL_NAME,
   UNSUBSCRIBE_TOOL_NAME,
 } from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-tool-names.constant';
 import { fromFlatTriggerToChatFollowUpDto } from 'src/engine/metadata-modules/ai/ai-chat/utils/from-flat-trigger-to-chat-follow-up-dto.util';
 import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types/flat-trigger.type';
+import { findTriggerAppEventFilter } from 'src/engine/metadata-modules/flat-trigger/utils/find-trigger-app-event-filter.util';
 import { findTriggerRecordEventFilter } from 'src/engine/metadata-modules/flat-trigger/utils/find-trigger-record-event-filter.util';
 import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
+import { FollowableAppEventService } from 'src/engine/metadata-modules/trigger/services/followable-app-event.service';
 import { type ConversationTriggerSchedule } from 'src/engine/metadata-modules/trigger/types/conversation-trigger-schedule.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -84,6 +87,25 @@ const subscribeInputSchema = z.object({
         ),
       expiresInDays: expiresInDaysSchema,
     }),
+    z.object({
+      type: z.literal('appEvent'),
+      eventUniversalIdentifier: z
+        .uuid()
+        .describe('A universalIdentifier from list_app_events.'),
+      connectedAccountId: z
+        .uuid()
+        .optional()
+        .describe(
+          'The account to follow, among the connectedAccounts of the event. Required when it has them: ask the member when several fit.',
+        ),
+      condition: z
+        .string()
+        .optional()
+        .describe(
+          "Fire only when this is true of the event, in the syntax of validation rules: event.properties.<name> == '<value>'.",
+        ),
+      expiresInDays: expiresInDaysSchema,
+    }),
   ]),
 });
 
@@ -115,6 +137,17 @@ const toSchedule = ({
     };
   }
 
+  if (schedule.type === 'appEvent') {
+    const { eventUniversalIdentifier, connectedAccountId, condition } =
+      schedule;
+
+    return {
+      type: 'APP_EVENT',
+      settings: { eventUniversalIdentifier, connectedAccountId, condition },
+      expiresAt: toExpirationDate(schedule.expiresInDays),
+    };
+  }
+
   const at =
     schedule.type === 'delay'
       ? new Date(Date.now() + schedule.delayInMinutes * MINUTE_IN_MS)
@@ -127,6 +160,7 @@ const toSchedule = ({
 export class ConversationSubscriptionToolService {
   constructor(
     private readonly conversationTriggerService: ConversationTriggerService,
+    private readonly followableAppEventService: FollowableAppEventService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
@@ -146,22 +180,22 @@ export class ConversationSubscriptionToolService {
     };
 
     const describeSubscriptions = async (flatTriggers: FlatTrigger[]) => {
-      const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      const { flatFieldMetadataMaps, ...flatMaps } =
         await this.workspaceCacheService.getOrRecompute(workspaceId, [
           'flatObjectMetadataMaps',
           'flatFieldMetadataMaps',
+          'flatEventMetadataMaps',
+          'flatApplicationMaps',
         ]);
 
       return flatTriggers.map((flatTrigger) => ({
-        ...fromFlatTriggerToChatFollowUpDto({
-          flatTrigger,
-          flatObjectMetadataMaps,
-        }),
+        ...fromFlatTriggerToChatFollowUpDto({ flatTrigger, ...flatMaps }),
         ...findTriggerRecordEventFilter({
           flatTrigger,
-          flatObjectMetadataMaps,
+          flatObjectMetadataMaps: flatMaps.flatObjectMetadataMaps,
           flatFieldMetadataMaps,
         }),
+        ...findTriggerAppEventFilter(flatTrigger),
       }));
     };
 
@@ -179,7 +213,7 @@ export class ConversationSubscriptionToolService {
     return {
       [SUBSCRIBE_TOOL_NAME]: {
         description:
-          'Have this conversation receive a message once, after a delay or at a date, repeatedly on a schedule, or each time records change. ' +
+          'Have this conversation receive a message once, after a delay or at a date, repeatedly on a schedule, or each time records change or an app event happens. ' +
           'You answer that message as a new turn. This does not pause you.',
         inputSchema: subscribeInputSchema,
         execute: (input: z.infer<typeof subscribeInputSchema>) =>
@@ -202,6 +236,39 @@ export class ConversationSubscriptionToolService {
               success: true,
               message: 'Subscribed',
               result,
+            };
+          }),
+      },
+      [LIST_APP_EVENTS_TOOL_NAME]: {
+        description:
+          'List the events of installed applications this conversation can subscribe to, such as a message received in a connected tool.',
+        inputSchema: z.object({}),
+        execute: () =>
+          reportFailure(LIST_APP_EVENTS_TOOL_NAME, async () => {
+            const followableAppEvents =
+              await this.followableAppEventService.findFollowableAppEvents(
+                authContext,
+              );
+
+            return {
+              success: true,
+              message: `${followableAppEvents.length} app event(s)`,
+              result: followableAppEvents.map(
+                ({
+                  flatEventMetadata,
+                  applicationName,
+                  connectedAccounts,
+                }) => ({
+                  universalIdentifier: flatEventMetadata.universalIdentifier,
+                  applicationName,
+                  label: flatEventMetadata.label,
+                  description: flatEventMetadata.description,
+                  properties: flatEventMetadata.schema.properties,
+                  connectedAccounts: connectedAccounts?.map(
+                    ({ id, name, handle }) => ({ id, name, handle }),
+                  ),
+                }),
+              ),
             };
           }),
       },
