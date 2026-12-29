@@ -4,6 +4,7 @@ import {
   AppPath,
   FeatureFlagKey,
   NavigationMenuItemType,
+  StandardObjectNameSingular,
 } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
@@ -17,6 +18,7 @@ import { getLinkNavigationMenuItemComputedLink } from '@/navigation-menu-item/co
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { isLinkNavigationMenuItemActive } from '@/navigation-menu-item/display/link/utils/isLinkNavigationMenuItemActive';
 import { isNativePageNavigationMenuItemActive } from '@/navigation-menu-item/display/native-page/utils/isNativePageNavigationMenuItemActive';
+import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
 import { getObjectMetadataForNavigationMenuItem } from '@/navigation-menu-item/display/object/utils/getObjectMetadataForNavigationMenuItem';
 import { getNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/utils/getNavigationMenuItemComputedLink';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
@@ -271,5 +273,21 @@ export const useIdentifyActiveNavigationMenuItems = (): {
       shouldHighlightViews,
     ]);
 
-  return { activeNavigationMenuItemIds, objectMetadataIdForOpenedSection };
+  const { isBuiltInSectionAvailable } =
+    useNavigationMenuBuiltInSectionAvailability();
+
+  const isCurrentObjectRepresentedByInbox =
+    currentObjectMetadataItem?.nameSingular ===
+      StandardObjectNameSingular.InboxThread &&
+    isBuiltInSectionAvailable('aiChatInbox') &&
+    navigationMenuItems.some(
+      ({ builtInSectionKey }) => builtInSectionKey === 'aiChatInbox',
+    );
+
+  return {
+    activeNavigationMenuItemIds,
+    objectMetadataIdForOpenedSection: isCurrentObjectRepresentedByInbox
+      ? null
+      : objectMetadataIdForOpenedSection,
+  };
 };
