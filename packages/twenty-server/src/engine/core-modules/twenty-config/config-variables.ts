@@ -869,6 +869,21 @@ export class ConfigVariables {
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'Memory in MB of each logic function Lambda. AWS gives CPU in proportion to memory. Existing functions are updated on their next run',
+    type: ConfigVariableType.NUMBER,
+  })
+  @ValidateIf(
+    (env) => env.LOGIC_FUNCTION_TYPE === LogicFunctionDriverType.LAMBDA,
+  )
+  @CastToPositiveNumber()
+  @IsInt()
+  @Min(128)
+  @Max(10_240)
+  LOGIC_FUNCTION_LAMBDA_MEMORY_MB = 512;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
     description: 'Role to assume when hosting lambdas in dedicated AWS account',
     type: ConfigVariableType.STRING,
   })

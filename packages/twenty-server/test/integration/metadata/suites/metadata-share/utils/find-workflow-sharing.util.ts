@@ -16,8 +16,8 @@ export const findWorkflowSharing = ({
         query MetadataSharing($metadata: ShareableMetadataInput!) {
           metadataSharing(metadata: $metadata) {
             shares {
-              sharedWithUserWorkspaceId
-              sharedWithRoleId
+              principalType
+              principalId
             }
           }
         }

@@ -33,9 +33,12 @@ export class PrivateMetadataSuccessorTransferService {
   }): Promise<void> {
     const { workspaceId } = removedUserWorkspace;
 
+    // A private trigger is deleted with its member
     const privatableMetadataNames = typedObjectEntries(
       PRIVATABLE_METADATA_NAMES,
-    ).map(([metadataName]) => metadataName);
+    )
+      .map(([metadataName]) => metadataName)
+      .filter((metadataName) => metadataName !== 'trigger');
 
     const privatableFlatEntityMaps =
       await this.workspaceCacheService.getOrRecompute(

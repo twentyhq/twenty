@@ -7,7 +7,10 @@ import { type DataSource } from 'typeorm';
 
 import { type FillMissingRunIdentitiesCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-workspace-command-1798200000000-fill-missing-run-identities.command';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import {
+  SEED_APPLE_WORKSPACE_ID,
+  SEED_EMPTY_WORKSPACE_3_ID,
+} from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
@@ -44,6 +47,17 @@ describe('2-77 fill missing run identities (integration)', () => {
 
     return id;
   };
+
+  const runCommand = (workspaceId: string) =>
+    getAppProviderByClassName<FillMissingRunIdentitiesCommand>(
+      'FillMissingRunIdentitiesCommand',
+    ).runOnWorkspace({
+      workspaceId,
+      options: {},
+      dataSource: getAppProviderByClassName<DataSource>('DataSource'),
+      index: 0,
+      total: 1,
+    });
 
   beforeAll(async () => {
     ({ coreWorkflowId } = await createCoreWorkflow({ name: 'Legacy runs' }));
@@ -86,15 +100,7 @@ describe('2-77 fill missing run identities (integration)', () => {
       ],
     ]);
 
-    await getAppProviderByClassName<FillMissingRunIdentitiesCommand>(
-      'FillMissingRunIdentitiesCommand',
-    ).runOnWorkspace({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      options: {},
-      dataSource: getAppProviderByClassName<DataSource>('DataSource'),
-      index: 0,
-      total: 1,
-    });
+    await runCommand(SEED_APPLE_WORKSPACE_ID);
 
     const runs = await global.testDataSource.query(
       `SELECT id, state->'identity' AS identity FROM "${SCHEMA}"."workflowRun" WHERE "coreWorkflowId" = $1`,
@@ -109,5 +115,11 @@ describe('2-77 fill missing run identities (integration)', () => {
         ]),
       ),
     ).toEqual(expectedIdentityByRunId);
+  });
+
+  it('skips a workspace without a schema', async () => {
+    await expect(
+      runCommand(SEED_EMPTY_WORKSPACE_3_ID),
+    ).resolves.toBeUndefined();
   });
 });

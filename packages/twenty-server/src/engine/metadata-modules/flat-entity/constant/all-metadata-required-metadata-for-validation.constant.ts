@@ -61,7 +61,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     fieldMetadata: true,
     view: true,
   },
-  role: {},
+  role: {
+    roleTarget: true,
+  },
   roleTarget: {
     role: true,
     agent: true,
@@ -88,6 +90,8 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   rolePermissionFlag: {
     permissionFlag: true,
     role: true,
+    workflow: true,
+    agentChatChannel: true,
   },
   roleApplication: {
     role: true,
@@ -97,6 +101,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   },
   objectPermission: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
   },
   fieldPermission: {
@@ -167,6 +172,14 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   },
   eventMetadata: {
     objectMetadata: true,
+  },
+  trigger: {
+    logicFunction: true,
+    agent: true,
+    workflow: true,
+    objectMetadata: true,
+    fieldMetadata: true,
+    eventMetadata: true,
   },
   searchFieldMetadata: {
     objectMetadata: true,

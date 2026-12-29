@@ -10,7 +10,11 @@ const RECIPIENTS: RecordSharingInvitationRecipient[] = [
   { kind: 'workspaceMember', id: 'sarah', label: 'Sarah Lin' },
   { kind: 'workspaceMember', id: 'marco', label: 'Marco Rossi' },
   { kind: 'role', id: 'sales', label: 'Sales' },
-  { kind: 'everyone', id: 'workspace', label: 'Everyone with access to Chats' },
+  {
+    kind: 'everyone',
+    id: 'workspace',
+    label: 'Everyone with access to Inbox threads',
+  },
 ];
 
 const InvitationStory = ({

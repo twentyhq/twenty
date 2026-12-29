@@ -6,8 +6,25 @@ import { type AgentToolLoadingStrategy } from 'src/engine/metadata-modules/ai/ai
 // What a suspended run needs to continue without its caller building it again.
 // The caller's roles are left out and derived anew on each continuation; an inline scope is kept with the run
 export type AgentRunPersonaSpec =
-  | { agentId: string; inlineConfig?: never }
-  | { agentId: null; inlineConfig: AgentRunInlineConfig };
+  | { agentId: string; inlineConfig?: never; assistant?: never }
+  | { agentId: null; inlineConfig: AgentRunInlineConfig; assistant?: never }
+  // the workspace's built-in assistant, whose turns its conversation's chat builds
+  | {
+      agentId: null;
+      inlineConfig?: never;
+      // null when the member left the model to the workspace
+      assistant: { modelId: string | null };
+    };
+
+export type ConfiguredAgentRunPersonaSpec = Exclude<
+  AgentRunPersonaSpec,
+  { assistant: object }
+>;
+
+export type ConfiguredAgentRunSpec = Exclude<
+  AgentRunSpec,
+  { assistant: object }
+>;
 
 export type AgentRunSpec = AgentRunPersonaSpec & {
   title: string;

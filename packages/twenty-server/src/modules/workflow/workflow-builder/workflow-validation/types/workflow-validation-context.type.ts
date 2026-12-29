@@ -5,6 +5,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 
 export type WorkflowValidationApplicationContext = {
   applicationId: string;
+  applicationUniversalIdentifier?: string;
   flatEventMetadataMaps: FlatEntityMaps<FlatEventMetadata>;
   buildCode?: (code: string) => Promise<unknown>;
 };

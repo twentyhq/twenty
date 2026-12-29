@@ -2,17 +2,30 @@ import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/pe
 import { useTwentyStandardApplicationId } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyStandardApplicationId';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { getApplicationPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getApplicationPermissionFlags';
-import { type PermissionFlagPermissionType } from 'twenty-shared/application';
+import { isItemPermissionFlag } from '@/settings/roles/role-permissions/permission-flags/utils/isItemPermissionFlag';
 
-export const useTwentyPermissionFlags = (
-  permissionType: PermissionFlagPermissionType,
-): SettingsRolePermissionsSettingPermission[] => {
+export const useTwentyPermissionFlags = (): {
+  toolPermissions: SettingsRolePermissionsSettingPermission[];
+  settingsPermissions: SettingsRolePermissionsSettingPermission[];
+} => {
   const permissionFlags = useSettingsPermissionFlags();
   const twentyStandardApplicationId = useTwentyStandardApplicationId();
 
-  return getApplicationPermissionFlags({
+  const twentyPermissionFlags = getApplicationPermissionFlags({
     permissionFlags,
     applicationId: twentyStandardApplicationId,
-    permissionType,
   });
+  // Actions on workflows, agents and views are chosen on the role page, like settings pages
+  const isToolPermission = (
+    permissionFlag: SettingsRolePermissionsSettingPermission,
+  ) =>
+    permissionFlag.permissionType === 'tool' &&
+    !isItemPermissionFlag(permissionFlag);
+
+  return {
+    toolPermissions: twentyPermissionFlags.filter(isToolPermission),
+    settingsPermissions: twentyPermissionFlags.filter(
+      (permissionFlag) => !isToolPermission(permissionFlag),
+    ),
+  };
 };

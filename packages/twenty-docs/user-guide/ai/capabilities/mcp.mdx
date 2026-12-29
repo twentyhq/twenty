@@ -146,7 +146,7 @@ The extension only accepts skill names made of lowercase letters, digits and sin
 
 MCP connections inherit the permissions of the authenticated user (OAuth) or the role assigned to the API key. To restrict what the MCP server can do:
 
-- **OAuth**: The user's workspace role applies.
+- **OAuth**: The user's workspace role applies. A role can also block a client: turn off **All apps**, or the client itself, in the role's apps. Members with only that role can no longer connect it, and existing connections stop working.
 - **API Key**: Assign a role to the API key under **Settings → Members → Roles**. See [Permissions](/user-guide/permissions-access/capabilities/permissions).
 
 ## Self-Hosted Configuration
@@ -164,6 +164,9 @@ The MCP endpoint, OAuth endpoints, and discovery metadata all derive from this v
 **"Unauthorized" or 401 errors**
 - OAuth: re-authorize by clearing the stored tokens in your MCP client and reconnecting.
 - API Key: verify the key is valid and hasn't expired. Regenerate it if needed.
+
+**403 error with `insufficient_scope`**
+- The connection only covers the member's profile. Reconnect with a client registered with the `api` [scope](/developers/extend/oauth#scopes).
 
 **OAuth flow doesn't open a browser**
 - Ensure your MCP client supports MCP Authorization. Fall back to the API Key method if it doesn't.

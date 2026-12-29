@@ -21,9 +21,9 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
-import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
-const PRIVATE_WORKFLOW_REFUSAL = 'is private to another member';
+const PRIVATE_WORKFLOW_REFUSAL = "'workflow.read' is not permitted";
 
 type SharedWorkflow = {
   coreWorkflowId: string;
@@ -51,7 +51,7 @@ const createActiveManualWorkflowSharedWithJony =
     });
     await shareWorkflowWithMember({
       coreWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     return { coreWorkflowId, coreWorkflowVersionId };
@@ -147,7 +147,7 @@ describe('Editing and running a private workflow shared with a member', () => {
           coreWorkflowIds: [workflow.coreWorkflowId],
           token: granteeToken,
         }),
-      ).rejects.toThrow('can only be deleted by its creator');
+      ).rejects.toThrow("'workflow.delete' is not permitted");
     });
 
     it('does not let the grantee change its privacy', async () => {

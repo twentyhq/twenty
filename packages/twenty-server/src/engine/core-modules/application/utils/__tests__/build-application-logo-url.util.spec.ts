@@ -24,6 +24,19 @@ describe('buildApplicationLogoUrl', () => {
     );
   });
 
+  it('should serve the logo saved for an OAuth client from the front', () => {
+    expect(
+      buildApplicationLogoUrl({
+        ...URLS,
+        application: {
+          id: 'application-id',
+          logo: '/images/oauth-clients/zapier.webp',
+          universalIdentifier: '00000000-0000-0000-0000-000000000000',
+        },
+      }),
+    ).toBe('https://app.acme.dev/images/oauth-clients/zapier.webp');
+  });
+
   it('should fall back to the store card logo when nothing is bundled', () => {
     const [connectListing] = MARKETPLACE_CONNECT_LISTINGS;
 

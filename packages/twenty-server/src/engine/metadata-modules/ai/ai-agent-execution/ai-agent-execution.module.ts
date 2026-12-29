@@ -2,7 +2,6 @@ import { ApplicationGrantRoleLookupModule } from 'src/engine/core-modules/applic
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { ApplicationLookupModule } from 'src/engine/core-modules/application/application-lookup/application-lookup.module';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
 import { FileModule } from 'src/engine/core-modules/file/file.module';
@@ -39,6 +38,7 @@ import { AgentFileLoaderService } from 'src/engine/metadata-modules/ai/ai-agent-
 import { AgentFilePartService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-part.service';
 import { AgentFileRejectionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-file-rejection.service';
 import { AgentToolsetService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-toolset.service';
+import { AgentRunTurnStarterRegistryService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn-starter-registry.service';
 import { AgentRunTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn.service';
 import { AgentTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-turn.service';
 import { RunAgentAttachmentService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/run-agent-attachment.service';
@@ -68,7 +68,6 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AiBillingModule,
     AiAgentModule,
     AiAgentRoleModule,
-    ApplicationLookupModule,
     FileModule,
     FileUrlModule,
     MetricsModule,
@@ -111,6 +110,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentFileRejectionService,
     AgentToolsetService,
     AgentRunTurnService,
+    AgentRunTurnStarterRegistryService,
     AgentTurnService,
     // continues suspended runs once answered or woken up, on the server and the worker alike
     AgentRunPendingWakeUpHandlerService,
@@ -130,6 +130,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentRunService,
     AgentRunPersonaService,
     AgentRunSuspensionService,
+    AgentRunTurnStarterRegistryService,
     AgentRunnerService,
     AgentTurnService,
     AiGenerateService,

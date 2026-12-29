@@ -6,5 +6,4 @@ export enum SidePanelSubPages {
   PageLayoutFieldRelationTableFields = 'page-layout-field-relation-table-fields',
   PageLayoutWidgetVisibility = 'page-layout-widget-visibility',
   PageLayoutFieldVisibility = 'page-layout-field-visibility',
-  CoreAgentApplication = 'core-agent-application',
 }

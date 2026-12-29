@@ -5,8 +5,8 @@ import { buildApplicationPermissionSummary } from '@/marketplace/utils/buildAppl
 import { buildObjectRecordsPermissionSummary } from '@/marketplace/utils/buildObjectRecordsPermissionSummary';
 import { buildPermissionFlagSummary } from '@/marketplace/utils/buildPermissionFlagSummary';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
+import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { t } from '@lingui/core/macro';
-import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
   IconAddressBook,
@@ -17,6 +17,7 @@ import {
 
 type BuildPermissionSummaryOptions = {
   defaultRole: PermissionSummaryRole;
+  permissionFlags: SettingsRolePermissionsSettingPermission[];
   objectLabelsByUniversalIdentifier?: Record<string, string>;
   applicationNamesByUniversalIdentifier?: Record<string, string>;
   appObjectUniversalIdentifiers?: ReadonlySet<string>;
@@ -36,6 +37,7 @@ const getRoleAccess = ({
 
 export const buildPermissionSummaryFromRoleManifest = ({
   defaultRole,
+  permissionFlags,
   objectLabelsByUniversalIdentifier = {},
   applicationNamesByUniversalIdentifier = {},
   appObjectUniversalIdentifiers = new Set(),
@@ -58,9 +60,6 @@ export const buildPermissionSummaryFromRoleManifest = ({
     target: t`all records`,
   });
 
-  const permissionFlagUniversalIdentifiers =
-    defaultRole.permissionFlagUniversalIdentifiers ?? [];
-
   return [
     ...(isDefined(allRecordsLabel)
       ? [{ Icon: IconAddressBook, label: allRecordsLabel }]
@@ -69,11 +68,6 @@ export const buildPermissionSummaryFromRoleManifest = ({
       defaultRole: roleWithoutAppObjectPermissions,
       objectLabelsByUniversalIdentifier,
     }),
-    ...buildPermissionFlagSummary(
-      permissionFlagUniversalIdentifiers.filter(
-        (flag) => flag === SystemPermissionFlag.DATA_MODEL,
-      ),
-    ),
     ...(defaultRole.canUpdateAllSettings
       ? [{ Icon: IconSettings, label: t`Update all workspace settings` }]
       : []),
@@ -87,10 +81,10 @@ export const buildPermissionSummaryFromRoleManifest = ({
       defaultRole,
       applicationNamesByUniversalIdentifier,
     }),
-    ...buildPermissionFlagSummary(
-      permissionFlagUniversalIdentifiers.filter(
-        (flag) => flag !== SystemPermissionFlag.DATA_MODEL,
-      ),
-    ),
+    ...buildPermissionFlagSummary({
+      requestedUniversalIdentifiers:
+        defaultRole.permissionFlagUniversalIdentifiers ?? [],
+      permissionFlags,
+    }),
   ];
 };

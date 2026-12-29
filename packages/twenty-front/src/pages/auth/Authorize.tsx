@@ -4,13 +4,13 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Key } from 'ts-key-enum';
+import { getKnownOAuthClientLogoUrl } from 'twenty-shared/application';
 import { AppPath } from 'twenty-shared/types';
 
 import { AppConnectionHeader } from '@/applications/components/AppConnectionHeader';
 import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActionButtons';
 import { AuthorizeClientIdentityNotice } from '@/applications/components/AuthorizeClientIdentityNotice';
 import { OAUTH_SCOPE_LABELS } from '@/applications/constants/OAuthScopeLabels';
-import { getKnownOAuthClientLogoUrl } from '@/applications/utils/getKnownOAuthClientLogoUrl';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useRedirect } from '@/domain-manager/hooks/useRedirect';
 import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
@@ -38,6 +38,7 @@ import {
   FindApplicationRegistrationByClientIdDocument,
 } from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
+import { getErrorMessageFromApolloError } from '~/utils/get-error-message-from-apollo-error.util';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const StyledCardWrapper = styled.div`
@@ -218,12 +219,12 @@ export const Authorize = () => {
     }
   };
 
-  const handleAuthorize = async () => {
+  const handleAuthorize = () => {
     if (isDefined(clientId) && isDefined(redirectUrl)) {
       setIsAuthorizing(true);
       setAuthorizeError(null);
 
-      await authorizeApp({
+      authorizeApp({
         variables: {
           clientId,
           codeChallenge: codeChallenge ?? undefined,
@@ -248,9 +249,7 @@ export const Authorize = () => {
         },
         onError: (error) => {
           setIsAuthorizing(false);
-          setAuthorizeError(
-            error.message || t`Authorization failed. Please try again.`,
-          );
+          setAuthorizeError(getErrorMessageFromApolloError(error));
         },
       });
     }
@@ -310,7 +309,7 @@ export const Authorize = () => {
   const requestedScopes: string[] = applicationRegistration.oAuthScopes ?? [];
   const redirectHost = getUrlSafely(redirectUrl)?.host;
   const appLogoUrl =
-    applicationRegistration.logoUrl ?? getKnownOAuthClientLogoUrl(redirectHost);
+    applicationRegistration.logoUrl ?? getKnownOAuthClientLogoUrl(redirectUrl);
   const workspaceName = currentWorkspace?.displayName;
 
   return (

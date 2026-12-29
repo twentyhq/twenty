@@ -72,13 +72,11 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
     private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
   ) {}
 
-  async findChannelRecordPredicateGroupIds(
-    workspaceId: string,
-  ): Promise<string[]> {
-    const { flatRoleMaps, flatRowLevelPermissionPredicateGroupMaps } =
+  async findChannelRecordRuleIds(workspaceId: string): Promise<string[]> {
+    const { flatRoleMaps, flatRowLevelPermissionRuleMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatRoleMaps',
-        'flatRowLevelPermissionPredicateGroupMaps',
+        'flatRowLevelPermissionRuleMaps',
       ]);
 
     return Object.values(flatRoleMaps.byUniversalIdentifier)
@@ -86,11 +84,11 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
       .flatMap(({ universalIdentifier: roleUniversalIdentifier }) =>
         CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS.map(
           (ruleUniversalIdentifierSeed) =>
-            flatRowLevelPermissionPredicateGroupMaps.byUniversalIdentifier[
+            flatRowLevelPermissionRuleMaps.byUniversalIdentifier[
               getChannelRecordRuleUniversalIdentifier({
                 ruleUniversalIdentifierSeed,
                 roleUniversalIdentifier,
-                kind: 'group',
+                kind: 'rule',
               })
             ]?.id,
         ),

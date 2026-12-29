@@ -46,6 +46,9 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.viewSort.update,
     ...aggregatedOrchestratorActionsReport.view.delete,
 
+    // Triggers delete before workflows, logic functions and agents (trigger FKs to one of them)
+    ...aggregatedOrchestratorActionsReport.trigger.delete,
+
     ...aggregatedOrchestratorActionsReport.workflowVersion.delete,
     ...aggregatedOrchestratorActionsReport.workflow.delete,
     ...aggregatedOrchestratorActionsReport.workflow.create,
@@ -184,6 +187,8 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.eventMetadata.delete,
     ...aggregatedOrchestratorActionsReport.eventMetadata.create,
     ...aggregatedOrchestratorActionsReport.eventMetadata.update,
+    ...aggregatedOrchestratorActionsReport.trigger.create,
+    ...aggregatedOrchestratorActionsReport.trigger.update,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.delete,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.create,
     ...aggregatedOrchestratorActionsReport.timelineActivityType.update,

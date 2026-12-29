@@ -1,22 +1,42 @@
-import { PERMISSION_FLAG_SUMMARY_CONFIGS } from '@/marketplace/constants/PermissionFlagSummaryConfigs';
-import { PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
+import { plural } from '@lingui/core/macro';
+import { isNonEmptyString } from '@sniptt/guards';
+import { IconLock } from 'twenty-ui/icon';
+
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
-import { isDefined } from 'twenty-shared/utils';
+import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 
-export const buildPermissionFlagSummary = (
-  permissionFlagUniversalIdentifiers: string[],
-): PermissionSummaryItem[] =>
-  Array.from(new Set(permissionFlagUniversalIdentifiers)).flatMap(
-    (universalIdentifier) => {
-      const flagType =
-        PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER.get(universalIdentifier);
-
-      if (!isDefined(flagType)) {
-        return [];
-      }
-
-      const { Icon, getLabel } = PERMISSION_FLAG_SUMMARY_CONFIGS[flagType];
-
-      return [{ Icon, label: getLabel() }];
-    },
+export const buildPermissionFlagSummary = ({
+  requestedUniversalIdentifiers,
+  permissionFlags,
+}: {
+  requestedUniversalIdentifiers: string[];
+  permissionFlags: Pick<
+    SettingsRolePermissionsSettingPermission,
+    'universalIdentifier' | 'label' | 'description' | 'Icon'
+  >[];
+}): PermissionSummaryItem[] => {
+  const requested = new Set(requestedUniversalIdentifiers);
+  const knownPermissionFlags = permissionFlags.filter(
+    ({ universalIdentifier }) => requested.has(universalIdentifier),
   );
+  const unknownCount = requested.size - knownPermissionFlags.length;
+
+  return [
+    ...knownPermissionFlags.map(({ Icon, label, description }) => ({
+      Icon,
+      label: isNonEmptyString(description) ? description : label,
+    })),
+    // Admins consent from this list, so a permission without a name still counts
+    ...(unknownCount > 0
+      ? [
+          {
+            Icon: IconLock,
+            label: plural(unknownCount, {
+              one: 'Get # other permission',
+              other: 'Get # other permissions',
+            }),
+          },
+        ]
+      : []),
+  ];
+};

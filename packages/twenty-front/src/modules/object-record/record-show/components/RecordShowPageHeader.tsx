@@ -13,13 +13,14 @@ type RecordShowPageHeaderProps = {
   title?: React.ReactNode;
   titleMode?: RecordShowPageHeaderTitleMode;
   titleAccessory?: React.ReactNode;
+  isRecordIdentifierBarHidden?: boolean;
   children?: React.ReactNode;
 };
 
 type RecordShowPageMainHeaderProps = RecordShowPageHeaderProps;
 type RecordShowPagePanelHeaderProps = Omit<
   RecordShowPageHeaderProps,
-  'children' | 'titleMode'
+  'children' | 'titleMode' | 'isRecordIdentifierBarHidden'
 >;
 
 const RecordShowPageMainHeader = ({
@@ -28,6 +29,7 @@ const RecordShowPageMainHeader = ({
   title,
   titleMode = 'breadcrumb',
   titleAccessory,
+  isRecordIdentifierBarHidden = false,
   children,
 }: RecordShowPageMainHeaderProps) => {
   if (titleMode === 'record-title') {
@@ -55,6 +57,7 @@ const RecordShowPageMainHeader = ({
         <RecordBreadcrumb
           objectNameSingular={objectNameSingular}
           objectRecordId={objectRecordId}
+          isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}
         />
       }
       actionButton={children}
@@ -102,6 +105,7 @@ export const RecordShowPageHeader = ({
   title,
   titleMode,
   titleAccessory,
+  isRecordIdentifierBarHidden,
   children,
 }: RecordShowPageHeaderProps) => {
   const workspaceSurface = useWorkspaceSurface();
@@ -120,6 +124,7 @@ export const RecordShowPageHeader = ({
       title={title}
       titleMode={titleMode}
       titleAccessory={titleAccessory}
+      isRecordIdentifierBarHidden={isRecordIdentifierBarHidden}
     >
       {children}
     </RecordShowPageMainHeader>

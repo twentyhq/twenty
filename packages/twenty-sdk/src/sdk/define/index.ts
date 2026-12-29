@@ -78,6 +78,7 @@ export {
   isDashboardPageLayoutInEditMode,
   isDefined,
   isInSidePanel,
+  isInSplitView,
   isLayoutCustomizationModeEnabled,
   isNonEmptyString,
   isSelectAll,
@@ -90,6 +91,7 @@ export {
   objectMetadataLabel,
   objectPermissions,
   pageType,
+  panePosition,
   selectedRecords,
   some,
   someDefined,
@@ -182,6 +184,9 @@ export { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/def
 
 export { defineInboxChannel } from '@/sdk/define/inbox-channels/define-inbox-channel';
 export type { InboxChannelManifest } from 'twenty-shared/application';
+
+export { defineInstalledApplication } from '@/sdk/define/installed-applications/define-installed-application';
+export type { InstalledApplicationManifest } from 'twenty-shared/application';
 
 export { defineObject } from '@/sdk/define/objects/define-object';
 export {

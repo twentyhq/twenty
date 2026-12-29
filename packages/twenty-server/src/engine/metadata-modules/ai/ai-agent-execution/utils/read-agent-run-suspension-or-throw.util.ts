@@ -39,6 +39,10 @@ const RUN_SPEC_SCHEMA: z.ZodType<AgentRunSpec> = z.intersection(
   z.union([
     z.object({ agentId: z.string() }),
     z.object({ agentId: z.null(), inlineConfig: INLINE_CONFIG_SCHEMA }),
+    z.object({
+      agentId: z.null(),
+      assistant: z.object({ modelId: z.string().nullable() }),
+    }),
   ]),
 );
 

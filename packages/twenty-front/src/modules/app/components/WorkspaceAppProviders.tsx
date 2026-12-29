@@ -7,6 +7,7 @@ import { SharedAppProviders } from '@/app/components/SharedAppProviders';
 import { InboxEffects } from '@/inbox/components/InboxEffects';
 import { WorkspaceAppPageTitle } from '@/app/components/WorkspaceAppPageTitle';
 import { CORE_RECORD_REFERENCE_FIELDS } from '@/app/constants/CoreRecordReferenceFields';
+import { RECORD_FIELD_DISPLAY_OVERRIDES } from '@/app/constants/RecordFieldDisplayOverrides';
 import { GotoHotkeysEffectsProvider } from '@/app/effect-components/GotoHotkeysEffectsProvider';
 import { InitializeQueryParamStateEffect } from '@/app/effect-components/InitializeQueryParamStateEffect';
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
@@ -28,6 +29,7 @@ import { MinimalMetadataLoadEffect } from '@/metadata-store/effect-components/Mi
 import { UserMetadataProviderInitialEffect } from '@/metadata-store/effect-components/UserMetadataProviderInitialEffect';
 import { ApolloCoreProvider } from '@/object-metadata/components/ApolloCoreProvider';
 import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/ui/contexts/CoreRecordReferenceFieldsContext';
+import { RecordFieldDisplayOverridesContext } from '@/object-record/record-field/ui/contexts/RecordFieldDisplayOverridesContext';
 import { RecordCreationFormProvider } from '@/object-record/record-form/components/RecordCreationFormProvider';
 import { RecordUpdateFormProvider } from '@/object-record/record-form/components/RecordUpdateFormProvider';
 import { CompanyEnrichmentOnboardingEffect } from '@/onboarding/effect-components/CompanyEnrichmentOnboardingEffect';
@@ -83,14 +85,18 @@ export const WorkspaceAppProviders = () => {
                             <CoreRecordReferenceFieldsContext.Provider
                               value={CORE_RECORD_REFERENCE_FIELDS}
                             >
-                              <RecordCreationFormProvider>
-                                <RecordUpdateFormProvider>
-                                  <Outlet />
-                                  <GlobalFilePreviewModal />
-                                  <CommandMenuConfirmationModalManager />
-                                  <CommandRunner />
-                                </RecordUpdateFormProvider>
-                              </RecordCreationFormProvider>
+                              <RecordFieldDisplayOverridesContext.Provider
+                                value={RECORD_FIELD_DISPLAY_OVERRIDES}
+                              >
+                                <RecordCreationFormProvider>
+                                  <RecordUpdateFormProvider>
+                                    <Outlet />
+                                    <GlobalFilePreviewModal />
+                                    <CommandMenuConfirmationModalManager />
+                                    <CommandRunner />
+                                  </RecordUpdateFormProvider>
+                                </RecordCreationFormProvider>
+                              </RecordFieldDisplayOverridesContext.Provider>
                             </CoreRecordReferenceFieldsContext.Provider>
                           </StrictMode>
                         </DialogManager>

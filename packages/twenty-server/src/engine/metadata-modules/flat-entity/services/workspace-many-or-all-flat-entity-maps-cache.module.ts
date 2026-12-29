@@ -1,3 +1,4 @@
+import { WorkspaceFlatTriggerMapCacheService } from 'src/engine/metadata-modules/flat-trigger/services/workspace-flat-trigger-map-cache.service';
 import { Module } from '@nestjs/common';
 
 import { WorkspaceFieldIdByObjectIdAndNameCacheService } from 'src/engine/metadata-modules/flat-field-metadata/services/workspace-field-id-by-object-id-and-name-cache.service';
@@ -79,6 +80,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     WorkspaceFlatValidationRuleMapCacheService,
     WorkspaceFlatMcpServerMapCacheService,
     WorkspaceFlatEventMetadataMapCacheService,
+    WorkspaceFlatTriggerMapCacheService,
   ],
   exports: [WorkspaceManyOrAllFlatEntityMapsCacheService],
 })
