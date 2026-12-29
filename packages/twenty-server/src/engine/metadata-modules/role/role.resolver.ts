@@ -212,13 +212,16 @@ export class RoleResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
+    const roleUniversalIdentifier =
+      await this.findRoleUniversalIdentifierOrThrow({
+        workspaceId: workspace.id,
+        roleId: updateRoleInput.id,
+      });
+
     await this.applicationGrantRoleEditService.assertCanEditRole({
       workspace,
       authContext,
-      roleUniversalIdentifier: await this.findRoleUniversalIdentifierOrThrow({
-        workspaceId: workspace.id,
-        roleId: updateRoleInput.id,
-      }),
+      roleUniversalIdentifier,
     });
 
     return this.roleService.updateRole({
@@ -332,13 +335,16 @@ export class RoleResolver {
     upsertObjectPermissionsInput: UpsertObjectPermissionsInput,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ObjectPermissionDTO[]> {
+    const roleUniversalIdentifier =
+      await this.findRoleUniversalIdentifierOrThrow({
+        workspaceId: workspace.id,
+        roleId: upsertObjectPermissionsInput.roleId,
+      });
+
     await this.applicationGrantRoleEditService.assertCanEditRole({
       workspace,
       authContext,
-      roleUniversalIdentifier: await this.findRoleUniversalIdentifierOrThrow({
-        workspaceId: workspace.id,
-        roleId: upsertObjectPermissionsInput.roleId,
-      }),
+      roleUniversalIdentifier,
     });
 
     const flatObjectPermissions =
