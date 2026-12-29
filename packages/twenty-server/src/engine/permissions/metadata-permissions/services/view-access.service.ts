@@ -191,7 +191,6 @@ export class ViewAccessService {
     });
   }
 
-  // Only a user can own a private view; API keys and applications cannot
   private async canOwnPrivateView(
     authContext: WorkspaceAuthContext | undefined,
   ): Promise<boolean> {
