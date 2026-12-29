@@ -20932,6 +20932,11 @@ msgstr "Du kan lämna en arbetsyta från dina egna inställningar, inte via ett 
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
 msgstr "Du kan slå samman upp till {MUTATION_MAX_MERGE_RECORDS} poster åt gången."
 
+#. js-lingui-id: WTQYBP
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
+msgstr ""
+
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
