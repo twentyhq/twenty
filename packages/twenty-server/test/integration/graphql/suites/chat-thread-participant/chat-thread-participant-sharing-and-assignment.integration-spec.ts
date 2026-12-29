@@ -1,5 +1,7 @@
 import { addMinutes } from 'date-fns';
+import { randomUUID } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { waitForBlockedDatabaseQueryOrThrow } from 'test/integration/ai/utils/wait-for-blocked-database-query-or-throw.util';
 import {
@@ -442,14 +444,27 @@ describe('Chat thread participant sharing, subscription and assignment through t
       archivedAt: expect.anything(),
     });
 
-    const response = await assignThreads(
-      [alreadyAssignedId, otherThreadId],
+    const response = await assignThreads({
+      threadIds: [alreadyAssignedId, otherThreadId, otherThreadId],
       assigneeWorkspaceMemberId,
-    );
+    });
 
     expect(response.body).toEqual({ data: { assignAgentChatThreads: 0 } });
     expect(await readAssigneeId(otherThreadId)).toBe(assigneeWorkspaceMemberId);
     expect(await findMyParticipant(alreadyAssignedId, token)).toEqual(before);
+  });
+
+  it('refuses to assign more chats at once than a single update allows', async () => {
+    const response = await assignThreads({
+      threadIds: Array.from({ length: QUERY_MAX_RECORDS + 1 }, () =>
+        randomUUID(),
+      ),
+      assigneeWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+
+    expect(response.body.errors?.[0]?.extensions).toMatchObject({
+      subCode: AiExceptionCode.TOO_MANY_CHAT_THREADS_TO_ASSIGN,
+    });
   });
 
   it('keeps both writers when two members are assigned the same chat concurrently', async () => {

@@ -57,11 +57,15 @@ const ASSIGN_THREADS = parse(
   `mutation AssignThreads($threadIds: [UUID!]!, $assigneeWorkspaceMemberId: UUID) { assignAgentChatThreads(threadIds: $threadIds, assigneeWorkspaceMemberId: $assigneeWorkspaceMemberId) }`,
 );
 
-export const assignThreads = (
-  threadIds: string[],
-  assigneeWorkspaceMemberId: string | null,
-  token: string = APPLE_JANE_ADMIN_ACCESS_TOKEN,
-) =>
+export const assignThreads = ({
+  threadIds,
+  assigneeWorkspaceMemberId,
+  token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
+}: {
+  threadIds: string[];
+  assigneeWorkspaceMemberId: string | null;
+  token?: string;
+}) =>
   makeMetadataApiRequest(
     {
       query: ASSIGN_THREADS,

@@ -4,6 +4,7 @@ import { isString } from '@sniptt/guards';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { InboxThreadConversationType } from 'twenty-shared/ai';
+import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import {
   assertIsDefinedOrThrow,
   isDefined,
@@ -567,13 +568,22 @@ export class InboxThreadService {
     threadIds: string[];
     assigneeWorkspaceMemberId: string | null;
   }): Promise<number> {
+    const uniqueThreadIds = [...new Set(threadIds)];
+
+    if (uniqueThreadIds.length > QUERY_MAX_RECORDS) {
+      throw new AiException(
+        `Cannot assign more than ${QUERY_MAX_RECORDS} threads at once`,
+        AiExceptionCode.TOO_MANY_CHAT_THREADS_TO_ASSIGN,
+      );
+    }
+
     const writableThreads = await this.sharingService.findCallerWritableThreads(
       {
         authContext,
-        threadIds,
+        threadIds: uniqueThreadIds,
       },
     );
-    const skippedForCaller = threadIds.length - writableThreads.length;
+    const skippedForCaller = uniqueThreadIds.length - writableThreads.length;
     const skippedForAssignee = await this.assignWritableThreads({
       authContext,
       threads: writableThreads,
