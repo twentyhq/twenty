@@ -906,7 +906,8 @@ export class OAuthService {
     applicationRegistration: ApplicationRegistrationEntity;
     workspaceId: string;
   }): Promise<ApplicationEntity | null> {
-    const existingApplication = await this.applicationRepository.findOne(
+    // A workspace may hold an older application of the same client beside the one with its identity
+    const registrationApplications = await this.applicationRepository.find(
       workspaceId,
       {
         where: {
@@ -914,6 +915,11 @@ export class OAuthService {
         },
       },
     );
+    const existingApplication =
+      registrationApplications.find(
+        ({ universalIdentifier }) =>
+          universalIdentifier === applicationRegistration.universalIdentifier,
+      ) ?? registrationApplications[0];
 
     if (!isOAuthOnlyApplication(applicationRegistration)) {
       return existingApplication;

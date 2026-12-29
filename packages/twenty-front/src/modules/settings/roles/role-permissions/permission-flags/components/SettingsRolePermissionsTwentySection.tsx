@@ -1,9 +1,12 @@
 import { SettingsRolePermissionsNavigationTableRow } from '@/settings/roles/role-permissions/components/SettingsRolePermissionsNavigationTableRow';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
+import { SettingsRoleItemActionsTableRow } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRoleItemActionsTableRow';
+import { SETTINGS_ROLE_ITEM_TYPES } from '@/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes';
 import { TWENTY_ROLE_PERMISSION_FLAGS_PAGES } from '@/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages';
 import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
 import { useTwentyStandardApplicationId } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyStandardApplicationId';
 import { getGrantedPermissionFlagCount } from '@/settings/roles/role-permissions/permission-flags/utils/getGrantedPermissionFlagCount';
+import { getPermissionFlagsWithoutItemActions } from '@/settings/roles/role-permissions/permission-flags/utils/getPermissionFlagsWithoutItemActions';
 import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
 import { getRolePermissionFlagsAccessSummary } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
@@ -25,10 +28,12 @@ const TWENTY_PERMISSION_TYPES: PermissionFlagPermissionType[] = [
 
 type SettingsRolePermissionsTwentySectionProps = {
   roleId: string;
+  isEditable: boolean;
 };
 
 export const SettingsRolePermissionsTwentySection = ({
   roleId,
+  isEditable,
 }: SettingsRolePermissionsTwentySectionProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -43,7 +48,7 @@ export const SettingsRolePermissionsTwentySection = ({
     <Section.Root>
       <Section.Header
         title={t`Twenty`}
-        description={t`Built-in settings pages and actions`}
+        description={t`Workflows, agents, functions, views, settings pages and actions`}
       />
       <Table>
         <TableRow
@@ -54,11 +59,21 @@ export const SettingsRolePermissionsTwentySection = ({
           <TableHeader />
         </TableRow>
         <TableBody>
+          {SETTINGS_ROLE_ITEM_TYPES.map((itemType) => (
+            <SettingsRoleItemActionsTableRow
+              key={itemType.key}
+              roleId={roleId}
+              itemType={itemType}
+              permissionFlags={permissionFlags}
+              isEditable={isEditable}
+            />
+          ))}
           {TWENTY_PERMISSION_TYPES.map((permissionType) => {
             const { path, label, Icon, allAccessField } =
               TWENTY_ROLE_PERMISSION_FLAGS_PAGES[permissionType];
             const permissions = getRolePermissionFlags({
-              permissionFlags,
+              permissionFlags:
+                getPermissionFlagsWithoutItemActions(permissionFlags),
               role: settingsDraftRole,
               applicationId: twentyStandardApplicationId,
               permissionType,

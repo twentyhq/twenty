@@ -1,0 +1,373 @@
+import crypto from 'crypto';
+
+import request from 'supertest';
+import { authorizeApp } from 'test/integration/graphql/suites/user-session/utils/authorize-app.util';
+import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
+import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
+import { expectEventually } from 'test/integration/utils/expect-eventually.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { base64UrlEncode } from 'twenty-shared/utils';
+
+import { type DeleteUnreachableOAuthApplicationsCommand } from 'src/database/commands/oauth-application-cleanup/delete-unreachable-oauth-applications.command';
+import { type MoveOAuthRegistrationsToStoreCardsCommand } from 'src/database/commands/oauth-application-cleanup/move-oauth-registrations-to-store-cards.command';
+import { MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-connect-listing-universal-identifiers.constant';
+import { type ClientIdMetadataDocumentService } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/services/client-id-metadata-document.service';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+
+const CLAUDE_CLIENT_ID = 'https://claude.ai/oauth/mcp-oauth-client-metadata';
+const CLAUDE_CODE_CLIENT_ID =
+  'https://claude.ai/oauth/claude-code-client-metadata';
+const PER_URL_CLIENT_IDS = [CLAUDE_CLIENT_ID, CLAUDE_CODE_CLIENT_ID];
+const REDIRECT_URI = 'https://example.com/callback';
+const CLAUDE_CARD_IDENTIFIER =
+  MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS.CLAUDE;
+const AUTHORIZATION_TABLE_COMMAND_NAME =
+  '2.27.0_CreateApplicationAuthorizationCoreTableFastInstanceCommand_1785681272278';
+
+describe('Cleanup of duplicated OAuth applications (integration)', () => {
+  const postToken = (body: Record<string, unknown>) =>
+    request(`http://localhost:${APP_PORT}`).post('/oauth/token').send(body);
+
+  const connect = async (clientId: string) => {
+    const codeVerifier = crypto.randomBytes(32).toString('hex');
+    const { data } = await authorizeApp({
+      input: {
+        clientId,
+        redirectUrl: REDIRECT_URI,
+        codeChallenge: base64UrlEncode(
+          crypto.createHash('sha256').update(codeVerifier).digest(),
+        ),
+      },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      expectToFail: false,
+    });
+    const response = await postToken({
+      grant_type: 'authorization_code',
+      code: new URL(data.authorizeApp.redirectUrl).searchParams.get('code'),
+      client_id: clientId,
+      code_verifier: codeVerifier,
+      redirect_uri: REDIRECT_URI,
+    });
+
+    expect(response.status).toBe(200);
+
+    const refreshToken: string = response.body.refresh_token;
+
+    return refreshToken;
+  };
+
+  const refresh = async (clientId: string, refreshToken: string) =>
+    (
+      await postToken({
+        grant_type: 'refresh_token',
+        refresh_token: refreshToken,
+        client_id: clientId,
+      })
+    ).status;
+
+  const blockForMembers = async (applicationId: string) => {
+    const { id: memberRoleId } = await findOneRoleByLabel({ label: 'Member' });
+
+    await global.testDataSource.query(
+      `INSERT INTO core."roleApplication"
+         ("workspaceId", "universalIdentifier", "applicationId", "roleId", "authorizedApplicationId", "canAccessApplication")
+       SELECT "workspaceId", gen_random_uuid(), "applicationId", id, $2, false FROM core."role" WHERE id = $1`,
+      [memberRoleId, applicationId],
+    );
+  };
+
+  beforeEach(clearOAuthRateLimits);
+  afterAll(clearOAuthRateLimits);
+
+  describe('Moving per-URL registrations to their store card', () => {
+    const findApplications = () =>
+      global.testDataSource.query(
+        `SELECT application.id, application.name, application."universalIdentifier",
+                registration."universalIdentifier" AS "registrationIdentifier"
+         FROM core."application" application
+         JOIN core."applicationRegistration" registration
+           ON registration.id = application."applicationRegistrationId"
+         WHERE registration."oAuthClientId" = ANY($1)
+            OR registration."universalIdentifier" = $2
+         ORDER BY application."createdAt"`,
+        [PER_URL_CLIENT_IDS, CLAUDE_CARD_IDENTIFIER],
+      );
+
+    const runMove = (options: { dryRun?: boolean } = {}) =>
+      getAppProviderByClassName<MoveOAuthRegistrationsToStoreCardsCommand>(
+        'MoveOAuthRegistrationsToStoreCardsCommand',
+      ).run([], options);
+
+    const deleteClaudeClients = async () => {
+      await global.testDataSource.query(
+        `DELETE FROM core."application" application
+         USING core."applicationRegistration" registration
+         WHERE registration.id = application."applicationRegistrationId"
+           AND (registration."oAuthClientId" = ANY($1) OR registration."universalIdentifier" = $2)`,
+        [PER_URL_CLIENT_IDS, CLAUDE_CARD_IDENTIFIER],
+      );
+      await global.testDataSource.query(
+        `DELETE FROM core."applicationRegistration"
+         WHERE "oAuthClientId" = ANY($1) OR "universalIdentifier" = $2`,
+        [PER_URL_CLIENT_IDS, CLAUDE_CARD_IDENTIFIER],
+      );
+    };
+
+    beforeAll(async () => {
+      await deleteClaudeClients();
+
+      const documentService =
+        getAppProviderByClassName<ClientIdMetadataDocumentService>(
+          'ClientIdMetadataDocumentService',
+        );
+
+      jest
+        .spyOn(documentService, 'findDocument')
+        .mockImplementation(async (clientId) => ({
+          clientId,
+          clientName: clientId === CLAUDE_CLIENT_ID ? 'Claude' : 'Claude Code',
+          logoUri: null,
+          redirectUris: [REDIRECT_URI],
+        }));
+      jest.spyOn(documentService, 'isFetchDue').mockResolvedValue(false);
+    });
+
+    afterAll(async () => {
+      jest.restoreAllMocks();
+      await deleteClaudeClients();
+    });
+
+    it('keeps every connection working and gives one application the identity of the card', async () => {
+      for (const clientId of PER_URL_CLIENT_IDS) {
+        await global.testDataSource.query(
+          `INSERT INTO core."applicationRegistration"
+             ("universalIdentifier", name, "oAuthClientId", "oAuthRedirectUris", "oAuthScopes", "sourceType")
+           VALUES (gen_random_uuid(), 'Per URL', $1, $2, $3, 'oauth-only')`,
+          [clientId, [REDIRECT_URI], ['api', 'profile']],
+        );
+      }
+
+      const claudeRefreshToken = await connect(CLAUDE_CLIENT_ID);
+      const claudeCodeRefreshToken = await connect(CLAUDE_CODE_CLIENT_ID);
+      const [claude, claudeCode] = await findApplications();
+
+      await blockForMembers(claudeCode.id);
+      await runMove();
+      expect(await findApplications()).toEqual([claude, claudeCode]);
+      await global.testDataSource.query(
+        `DELETE FROM core."roleApplication" WHERE "authorizedApplicationId" = $1`,
+        [claudeCode.id],
+      );
+
+      await runMove({ dryRun: true });
+      expect(await findApplications()).toEqual([claude, claudeCode]);
+
+      await runMove();
+
+      const movedApplications = [
+        {
+          id: claude.id,
+          name: 'Claude',
+          universalIdentifier: CLAUDE_CARD_IDENTIFIER,
+          registrationIdentifier: CLAUDE_CARD_IDENTIFIER,
+        },
+        { ...claudeCode, registrationIdentifier: CLAUDE_CARD_IDENTIFIER },
+      ];
+
+      expect(await findApplications()).toEqual(movedApplications);
+      expect(await refresh(CLAUDE_CLIENT_ID, claudeRefreshToken)).toBe(200);
+      expect(await refresh(CLAUDE_CODE_CLIENT_ID, claudeCodeRefreshToken)).toBe(
+        200,
+      );
+
+      await runMove();
+      expect(await findApplications()).toEqual(movedApplications);
+
+      const lastUsedBeforeReconnecting = await findLastUsedAt(claudeCode.id);
+
+      await connect(CLAUDE_CODE_CLIENT_ID);
+      expect(await findApplications()).toEqual(movedApplications);
+      expect(await findLastUsedAt(claudeCode.id)).toEqual(
+        lastUsedBeforeReconnecting,
+      );
+    });
+
+    const findLastUsedAt = async (applicationId: string) => {
+      const [authorization] = await global.testDataSource.query(
+        `SELECT "lastUsedAt" FROM core."applicationAuthorization" WHERE "applicationId" = $1`,
+        [applicationId],
+      );
+
+      return authorization.lastUsedAt;
+    };
+  });
+
+  describe('Deleting unreachable applications', () => {
+    const clientIds: string[] = [];
+    let authorizationTableCreatedAt: string;
+
+    const connectSelfRegisteredClient = async () => {
+      const registration = await request(`http://localhost:${APP_PORT}`)
+        .post('/oauth/register')
+        .send({ client_name: 'Codex', redirect_uris: [REDIRECT_URI] })
+        .expect(201);
+      const clientId: string = registration.body.client_id;
+
+      clientIds.push(clientId);
+
+      const refreshToken = await connect(clientId);
+      const [application] = await global.testDataSource.query(
+        `SELECT application.id FROM core."application" application
+         JOIN core."applicationRegistration" registration
+           ON registration.id = application."applicationRegistrationId"
+         WHERE registration."oAuthClientId" = $1`,
+        [clientId],
+      );
+
+      return { clientId, refreshToken, applicationId: application.id };
+    };
+
+    const age = async (applicationId: string) => {
+      await global.testDataSource.query(
+        `UPDATE core."application" SET "createdAt" = now() - interval '1 year' WHERE id = $1`,
+        [applicationId],
+      );
+      await global.testDataSource.query(
+        `UPDATE core."applicationAuthorization" SET "lastUsedAt" = now() - interval '61 days' WHERE "applicationId" = $1`,
+        [applicationId],
+      );
+    };
+
+    const findRemainingIds = async (applicationIds: string[]) =>
+      (
+        await global.testDataSource.query(
+          `SELECT id FROM core."application" WHERE id = ANY($1)`,
+          [applicationIds],
+        )
+      ).map(({ id }: { id: string }) => id);
+
+    const setAuthorizationTableAge = (interval: string) =>
+      global.testDataSource.query(
+        `UPDATE core."upgradeMigration" SET "createdAt" = now() - $2::interval
+         WHERE name = $1 AND "workspaceId" IS NULL`,
+        [AUTHORIZATION_TABLE_COMMAND_NAME, interval],
+      );
+
+    const runDelete = (options: { dryRun?: boolean } = {}) =>
+      getAppProviderByClassName<DeleteUnreachableOAuthApplicationsCommand>(
+        'DeleteUnreachableOAuthApplicationsCommand',
+      ).run([], {
+        ...options,
+        workspaceId: new Set([SEED_APPLE_WORKSPACE_ID]),
+      });
+
+    beforeAll(async () => {
+      [{ createdAt: authorizationTableCreatedAt }] =
+        await global.testDataSource.query(
+          `SELECT "createdAt"::text FROM core."upgradeMigration" WHERE name = $1 AND "workspaceId" IS NULL`,
+          [AUTHORIZATION_TABLE_COMMAND_NAME],
+        );
+    });
+
+    afterAll(async () => {
+      // The server reads the version of the instance from the order of these dates
+      await global.testDataSource.query(
+        `UPDATE core."upgradeMigration" SET "createdAt" = $2::timestamptz WHERE name = $1 AND "workspaceId" IS NULL`,
+        [AUTHORIZATION_TABLE_COMMAND_NAME, authorizationTableCreatedAt],
+      );
+      await global.testDataSource.query(
+        `DELETE FROM core."application" application
+         USING core."applicationRegistration" registration
+         WHERE registration.id = application."applicationRegistrationId"
+           AND registration."oAuthClientId" = ANY($1)`,
+        [clientIds],
+      );
+      await global.testDataSource.query(
+        `DELETE FROM core."applicationRegistration" WHERE "oAuthClientId" = ANY($1)`,
+        [clientIds],
+      );
+    });
+
+    it('refuses to run before authorizations cover a full refresh token lifetime', async () => {
+      await setAuthorizationTableAge('10 days');
+
+      await expect(runDelete({ dryRun: true })).rejects.toThrow(
+        'Application authorizations have not been recorded',
+      );
+    });
+
+    it('deletes only the applications nobody can use, restrict or own data through', async () => {
+      await setAuthorizationTableAge('90 days');
+
+      const live = await connectSelfRegisteredClient();
+      const unreachable = await connectSelfRegisteredClient();
+      const blocked = await connectSelfRegisteredClient();
+      const owner = await connectSelfRegisteredClient();
+      const applicationIds = [live, unreachable, blocked, owner].map(
+        ({ applicationId }) => applicationId,
+      );
+
+      for (const { applicationId } of [unreachable, blocked, owner]) {
+        await age(applicationId);
+      }
+
+      await blockForMembers(blocked.applicationId);
+      await global.testDataSource.query(
+        `INSERT INTO core."keyValuePair" ("workspaceId", "applicationId", key, type)
+         VALUES ($1, $2, 'cleanup-test', 'APPLICATION_VARIABLE')`,
+        [SEED_APPLE_WORKSPACE_ID, owner.applicationId],
+      );
+
+      await runDelete({ dryRun: true });
+      expect((await findRemainingIds(applicationIds)).sort()).toEqual(
+        [...applicationIds].sort(),
+      );
+
+      await runDelete();
+      expect((await findRemainingIds(applicationIds)).sort()).toEqual(
+        [live, blocked, owner].map(({ applicationId }) => applicationId).sort(),
+      );
+      expect(await refresh(live.clientId, live.refreshToken)).toBe(200);
+    });
+
+    it('keeps an application a member signs in to while the command runs', async () => {
+      await setAuthorizationTableAge('90 days');
+
+      const { applicationId } = await connectSelfRegisteredClient();
+
+      await age(applicationId);
+
+      const signIn = global.testDataSource.createQueryRunner();
+
+      await signIn.startTransaction();
+
+      try {
+        await signIn.query(
+          `UPDATE core."applicationAuthorization" SET "lastUsedAt" = now() WHERE "applicationId" = $1`,
+          [applicationId],
+        );
+
+        const deletion = runDelete();
+
+        await expectEventually(async () => {
+          const waitingQueries = await global.testDataSource.query(
+            `SELECT 1 FROM pg_stat_activity
+             WHERE datname = current_database() AND wait_event_type = 'Lock'
+               AND query LIKE '%applicationAuthorization%'`,
+          );
+
+          expect(waitingQueries).toHaveLength(1);
+        });
+        await signIn.commitTransaction();
+        await deletion;
+      } finally {
+        if (signIn.isTransactionActive) {
+          await signIn.rollbackTransaction();
+        }
+        await signIn.release();
+      }
+
+      expect(await findRemainingIds([applicationId])).toEqual([applicationId]);
+    });
+  });
+});

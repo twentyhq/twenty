@@ -8,6 +8,8 @@ import {
   type RolePermissionGrants,
 } from '@/application/rolePermissionGrantsSchema';
 import { buildRecordsPermissions } from '@/application/utils/buildRecordsPermissions';
+import { isGranted } from '@/application/utils/isGranted';
+import { resolveEffectiveGrants } from '@/application/utils/resolveEffectiveGrants';
 import { isDefined } from '@/utils/validation/isDefined';
 
 export const buildGrantsFromPredicate = ({
@@ -111,6 +113,27 @@ export const buildGrantsFromPredicate = ({
     },
   );
 
+  const requestedEffectiveGrants = resolveEffectiveGrants({
+    grants: requested,
+  });
+  // A granted action stays when the request replaces it with the broad flag that covers it
+  const permissionFlagUniversalIdentifiers = [
+    ...new Set([
+      ...(requested.permissionFlagUniversalIdentifiers ?? []),
+      ...(granted.permissionFlagUniversalIdentifiers ?? []),
+    ]),
+  ].filter((permissionFlagUniversalIdentifier) => {
+    const grant: RoleGrant = {
+      type: 'PERMISSION_FLAG',
+      permissionFlagUniversalIdentifier,
+    };
+
+    return (
+      isGranted({ effectiveGrants: requestedEffectiveGrants, grant }) &&
+      isKept(grant)
+    );
+  });
+
   return {
     recordsPermissions: { ...recordsPermissions, objects },
     canUpdateAllSettings: isKept({ type: 'ALL_SETTINGS' }),
@@ -118,10 +141,6 @@ export const buildGrantsFromPredicate = ({
     canAccessAllInboxChannels: isKept({ type: 'ALL_INBOX_CHANNELS' }),
     canAccessAllApplications,
     applicationPermissions,
-    permissionFlagUniversalIdentifiers: (
-      requested.permissionFlagUniversalIdentifiers ?? []
-    ).filter((permissionFlagUniversalIdentifier) =>
-      isKept({ type: 'PERMISSION_FLAG', permissionFlagUniversalIdentifier }),
-    ),
+    permissionFlagUniversalIdentifiers,
   };
 };

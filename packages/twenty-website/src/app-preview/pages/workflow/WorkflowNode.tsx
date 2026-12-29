@@ -13,7 +13,6 @@ import {
 
 import { EASING, REDUCED_MOTION } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { WORKFLOW_THEME } from './workflow-theme';
 import { PREVIEW_SKELETON } from '../../primitives/PreviewSkeleton';
@@ -123,7 +122,7 @@ const NodeLabel = styled.div`
 const NodeTitle = styled.div`
   color: ${colors.textPrimary};
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   line-height: 1.4;
   overflow: hidden;

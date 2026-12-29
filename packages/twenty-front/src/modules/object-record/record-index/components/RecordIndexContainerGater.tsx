@@ -20,7 +20,6 @@ import { useRecordIndexFieldMetadataDerivedStates } from '@/object-record/record
 import { useRecordIndexIdFromCurrentContextStore } from '@/object-record/record-index/hooks/useRecordIndexIdFromCurrentContextStore';
 import { RECORD_INDEX_DRAG_SELECT_BOUNDARY_CLASS } from '@/ui/utilities/drag-select/constants/RecordIndexDragSelectBoundaryClass';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
-import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { styled } from '@linaria/react';
 import { memo, useCallback } from 'react';
@@ -114,7 +113,6 @@ export const RecordIndexContainerGater = memo(() => {
                 instanceId: getCommandMenuIdFromRecordIndexId(recordIndexId),
               }}
             >
-              <PageTitle title={objectMetadataItem.labelPlural} />
               <PageCardLayout
                 header={<RecordIndexPageHeader />}
                 secondaryBar={

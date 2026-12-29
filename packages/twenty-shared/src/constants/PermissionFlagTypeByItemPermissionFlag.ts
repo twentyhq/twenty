@@ -3,7 +3,7 @@ import { type ItemPermissionFlagType } from '@/application/twentyPermissionFlagT
 import { ItemPermissionFlag } from './ItemPermissionFlag';
 import { PermissionFlagType } from './PermissionFlagType';
 
-// TODO(@FelixMalfait): remove once roles store item flags; today no role does, so a role flag grants each one
+// TODO(@FelixMalfait): remove once every role holds item flags instead of the broad flags that cover them
 export const PERMISSION_FLAG_TYPE_BY_ITEM_PERMISSION_FLAG = {
   [ItemPermissionFlag.WORKFLOW_READ]: PermissionFlagType.WORKFLOWS,
   [ItemPermissionFlag.WORKFLOW_CREATE]: PermissionFlagType.WORKFLOWS,
