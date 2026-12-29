@@ -69,7 +69,7 @@ export class ConnectionProviderConnectedAccountService {
     );
 
     if (isDefined(userWorkspace)) {
-      assertUserWorkspaceIsNotSuspendedOrThrow(userWorkspace);
+      assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
     }
 
     const reconnectTarget = await this.findReconnectTargetUsableByCallerOrThrow(

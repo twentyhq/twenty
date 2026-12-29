@@ -251,7 +251,7 @@ export class AuthService {
 
     // Only a caller who knows the password learns that the member is suspended
     if (isDefined(userWorkspace)) {
-      assertUserWorkspaceIsNotSuspendedOrThrow(userWorkspace);
+      assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
     }
 
     await this.resendVerificationEmailIfEmailIsNotVerified({ user, workspace });

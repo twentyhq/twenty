@@ -367,7 +367,9 @@ export class UserWorkspaceService {
     );
 
     if (existingUserWorkspace) {
-      assertUserWorkspaceIsNotSuspendedOrThrow(existingUserWorkspace);
+      assertUserWorkspaceIsNotSuspendedOrThrow({
+        userWorkspace: existingUserWorkspace,
+      });
 
       return;
     }

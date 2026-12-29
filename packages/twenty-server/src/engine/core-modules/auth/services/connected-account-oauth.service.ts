@@ -113,7 +113,7 @@ export class ConnectedAccountOAuthService {
       );
     }
 
-    assertUserWorkspaceIsNotSuspendedOrThrow(userWorkspace);
+    assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
 
     const canConnectAccount =
       await this.settingPermissionsService.userWorkspaceHasPermissionFlag({
