@@ -325,7 +325,7 @@ msgstr "Μια συνομιλία δεν μπορεί να έχει περισσ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A conversation in the inbox"
-msgstr ""
+msgstr "Μια συνομιλία στα εισερχόμενα"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -352,7 +352,7 @@ msgstr "Ένα έναυσμα συμβάντος βάσης δεδομένων �
 #. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "Ένα έναυσμα συμβάντος βάσης δεδομένων που εκκινεί έναν πράκτορα ή δημοσιεύει σε μια συνομιλία χρειάζεται ένα αντικείμενο και μία ενέργεια"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -528,7 +528,7 @@ msgstr "Ένας ρόλος εφαρμογής marketplace μπορεί να ε�
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A message in an inbox thread"
-msgstr ""
+msgstr "Ένα μήνυμα σε νήμα εισερχομένων"
 
 #. js-lingui-id: Spm4/x
 #: src/engine/metadata-modules/message-channel/services/application-message-send.service.ts
@@ -696,7 +696,7 @@ msgstr "Ένα συμβάν εγγραφής μπορεί να παρακολο�
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A record linked to an inbox thread"
-msgstr ""
+msgstr "Μια εγγραφή συνδεδεμένη με ένα νήμα εισερχομένων"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -943,7 +943,7 @@ msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μ�
 #. js-lingui-id: k9aB8X
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
-msgstr ""
+msgstr "Ένα έναυσμα που δημοσιεύει σε μια συνομιλία πρέπει να είναι τύπου CRON, ONCE, DATABASE_EVENT ή APP_EVENT"
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -954,7 +954,7 @@ msgstr "Ένας ενεργοποιητής που δημοσιεύει σε μ�
 #. js-lingui-id: 2zFDXk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
 msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
-msgstr ""
+msgstr "Ένα έναυσμα που δημοσιεύει σε μια συνομιλία πρέπει να ακολουθεί ένα χρονοδιάγραμμα, αλλαγές εγγραφών ή συμβάντα εφαρμογής"
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -988,7 +988,7 @@ msgstr "Ένας ενεργοποιητής που εκκινεί έναν πρ�
 #. js-lingui-id: k1dxmY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "Ένα έναυσμα που ξεκινά έναν πράκτορα ή δημοσιεύει σε μια συνομιλία χρειάζεται ένα αντικείμενο και μία ενέργεια"
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
@@ -1731,7 +1731,7 @@ msgstr "Ένα avatar περιέχει μόνο ένα από τα εξής: έ�
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "An emoji reaction to an inbox message"
-msgstr ""
+msgstr "Μια αντίδραση emoji σε μήνυμα εισερχομένων"
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -3597,7 +3597,7 @@ msgstr "Δεν είναι δυνατή η τροποποίηση της συνθ
 #. js-lingui-id: rZkW9f
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
 msgid "Cannot remove a permission the application requests"
-msgstr ""
+msgstr "Δεν είναι δυνατή η αφαίρεση ενός δικαιώματος που ζητά η εφαρμογή"
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -8032,73 +8032,73 @@ msgstr "Τα Εισερχόμενα δεν είναι ενεργοποιημέν
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox message"
-msgstr ""
+msgstr "Μήνυμα εισερχομένων"
 
 #. js-lingui-id: WuG4bG
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox message part"
-msgstr ""
+msgstr "Τμήμα μηνύματος εισερχομένων"
 
 #. js-lingui-id: OpkasV
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox message parts"
-msgstr ""
+msgstr "Τμήματα μηνυμάτων εισερχομένων"
 
 #. js-lingui-id: NxVafu
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox message reaction"
-msgstr ""
+msgstr "Αντίδραση σε μήνυμα εισερχομένων"
 
 #. js-lingui-id: DP+tL3
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox message reactions"
-msgstr ""
+msgstr "Αντιδράσεις σε μηνύματα εισερχομένων"
 
 #. js-lingui-id: 1H/jV5
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox messages"
-msgstr ""
+msgstr "Μηνύματα εισερχομένων"
 
 #. js-lingui-id: CU8Jy9
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox thread"
-msgstr ""
+msgstr "Νήμα εισερχομένων"
 
 #. js-lingui-id: rRd2kS
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox thread participant"
-msgstr ""
+msgstr "Συμμετέχων σε νήμα εισερχομένων"
 
 #. js-lingui-id: xgF00F
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox thread participants"
-msgstr ""
+msgstr "Συμμετέχοντες σε νήμα εισερχομένων"
 
 #. js-lingui-id: v6k2dI
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Inbox thread target"
-msgstr ""
+msgstr "Στόχος νήματος εισερχομένων"
 
 #. js-lingui-id: 3+se/Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox thread targets"
-msgstr ""
+msgstr "Στόχοι νημάτων εισερχομένων"
 
 #. js-lingui-id: fgdf8I
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox threads"
-msgstr ""
+msgstr "Νήματα εισερχομένων"
 
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
@@ -12367,7 +12367,7 @@ msgstr "Τα parentId και folderId πρέπει να ταιριάζουν. Τ
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Part of an inbox message"
-msgstr ""
+msgstr "Τμήμα ενός μηνύματος εισερχομένων"
 
 #. js-lingui-id: EBFc2s
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13124,7 +13124,7 @@ msgstr "Ανάγνωση πληροφοριών ιδιωτικού καναλι�
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Read status and inbox state for a member of a thread"
-msgstr ""
+msgstr "Κατάσταση ανάγνωσης και κατάσταση εισερχομένων για ένα μέλος ενός νήματος"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -15889,7 +15889,7 @@ msgstr "Η τιμή API της επιλογής \"{optionLabel}\" συνοδεύ
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
 msgid "The app asks for this permission, so it can't be turned off."
-msgstr ""
+msgstr "Η εφαρμογή ζητά αυτό το δικαίωμα, επομένως δεν μπορεί να απενεργοποιηθεί."
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -18646,7 +18646,7 @@ msgstr "Δεν είναι δυνατή η πρόσβαση στο ιστορικ
 #. js-lingui-id: vTTIK4
 #: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
 msgid "Unable to clean up OAuth applications."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η εκκαθάριση των εφαρμογών OAuth."
 
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
@@ -20929,7 +20929,7 @@ msgstr "Μπορείτε να συγχωνεύσετε έως και {MUTATION_M
 #. js-lingui-id: WTQYBP
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
-msgstr ""
+msgstr "Μπορείτε να αναθέσετε έως και {QUERY_MAX_RECORDS} συνομιλίες ταυτόχρονα."
 
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
@@ -21183,7 +21183,7 @@ msgstr "Πρέπει να είστε ταυτοποιημένος για να ε
 #. js-lingui-id: 6FK6on
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
 msgid "You need the Applications permission to change what an app can access."
-msgstr ""
+msgstr "Χρειάζεστε το δικαίωμα Εφαρμογές για να αλλάξετε σε τι μπορεί να έχει πρόσβαση μια εφαρμογή."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

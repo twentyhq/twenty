@@ -761,7 +761,7 @@ msgstr "{assistantDisplayName} می‌تواند بپیوندد"
 #. js-lingui-id: 4NMdHq
 #: src/modules/inbox/components/InboxThreadAssistantTypingIndicator.tsx
 msgid "{assistantDisplayName} is typing"
-msgstr ""
+msgstr "{assistantDisplayName} در حال تایپ است"
 
 #. js-lingui-id: wXviUj
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminJobStateBadge.tsx
@@ -1655,6 +1655,11 @@ msgstr "{shortName} آنلاین است"
 msgid "{size} B"
 msgstr "{size} بایت"
 
+#. js-lingui-id: yZ9aUN
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadsTargetedInContextStore.tsx
+msgid "{skippedInboxThreadCount, plural, one {# chat could not be assigned} other {# chats could not be assigned}}"
+msgstr ""
+
 #. js-lingui-id: LGYbkR
 #: src/modules/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue.ts
 msgid "{sourceCount} source types"
@@ -2362,7 +2367,7 @@ msgstr "شناسه کلید دسترسی"
 #. js-lingui-id: zy3xay
 #: src/modules/settings/applications/hooks/useApplicationAccess.ts
 msgid "Access saved"
-msgstr ""
+msgstr "دسترسی ذخیره شد"
 
 #. js-lingui-id: 6hdTJw
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
@@ -4648,7 +4653,7 @@ msgstr "برنامه"
 #. js-lingui-id: MoTJs0
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "App access editing"
-msgstr ""
+msgstr "ویرایش دسترسی برنامه"
 
 #. js-lingui-id: Y5ZsYw
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
@@ -7143,7 +7148,7 @@ msgstr "گفتگوها"
 #: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
-msgstr ""
+msgstr "گفتگوها"
 
 #. js-lingui-id: 6PmRvN
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
@@ -10610,7 +10615,7 @@ msgid "Day"
 msgstr "روز"
 
 #. js-lingui-id: 5w8B/7
-#: src/modules/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage.tsx
+#: src/modules/side-panel/pages/snooze-ai-chat/components/SnoozeInboxThreadOptions.tsx
 msgid "Day & Time"
 msgstr "روز و زمان"
 
@@ -17403,7 +17408,7 @@ msgstr "صندوق ورودی"
 #: src/modules/inbox/utils/getInboxThreadIndexLabel.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Inbox threads"
-msgstr ""
+msgstr "رشته‌های صندوق ورودی"
 
 #. js-lingui-id: j8Bj7e
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailSyncSection.tsx
@@ -19118,7 +19123,7 @@ msgstr "به {host} اجازه دهید از میکروفون و دوربین ش
 #. js-lingui-id: c/H8B+
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab."
-msgstr ""
+msgstr "به مدیران اجازه دهید از زبانه دسترسی برنامه، به یک برنامه بازار نصب‌شده دسترسی به رکوردها فراتر از آنچه درخواست می‌کند بدهند."
 
 #. js-lingui-id: /szIV7
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -21997,7 +22002,7 @@ msgstr "برنامه‌ای یافت نشد"
 
 #. js-lingui-id: 3bvkPk
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsAssigneeItem.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "No assignee"
 msgstr "بدون مسئول"
 
@@ -22419,7 +22424,7 @@ msgid "No members assigned"
 msgstr "هیچ عضوی اختصاص داده نشده است"
 
 #. js-lingui-id: /nLvVj
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "No members match your search"
 msgstr "هیچ عضوی با جستجوی شما مطابقت ندارد"
@@ -27310,7 +27315,7 @@ msgstr "فرم درخواست"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "Requested by {requestingApplicationName}"
-msgstr ""
+msgstr "درخواست‌شده توسط {requestingApplicationName}"
 
 #. js-lingui-id: Vhxipp
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -28652,7 +28657,7 @@ msgstr "جستجوی نماد"
 #. js-lingui-id: AaDUlx
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "Search members"
 msgstr "جستجوی اعضا"
 
@@ -37433,7 +37438,7 @@ msgstr "دیروز"
 #: src/modules/ai-chat/utils/getAiChatSenderLabel.ts
 #: src/modules/object-record/record-sharing/utils/getRecordShareLabel.ts
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
-#: src/modules/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage.tsx
+#: src/modules/side-panel/pages/assign-ai-chat/components/AssignInboxThreadOptions.tsx
 msgid "You"
 msgstr "شما"
 

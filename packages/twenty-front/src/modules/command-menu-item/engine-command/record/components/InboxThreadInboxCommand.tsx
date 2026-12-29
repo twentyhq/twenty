@@ -8,6 +8,8 @@ import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command
 import { channelInboxViewThreadScopeComponentSelector } from '@/inbox/states/selectors/channelInboxViewThreadScopeComponentSelector';
 import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
+import { useOpenAssignAiChatInSidePanel } from '@/side-panel/hooks/useOpenAssignAiChatInSidePanel';
+import { useOpenSnoozeAiChatInSidePanel } from '@/side-panel/hooks/useOpenSnoozeAiChatInSidePanel';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { AgentChatInboxAction } from '~/generated-metadata/graphql';
 
@@ -46,6 +48,12 @@ export const InboxThreadInboxCommand = ({
     recordIndexId ?? PLACEHOLDER_RECORD_INDEX_ID,
   );
 
+  const { openSnoozeInboxThreadsTargetedInContextStoreInSidePanel } =
+    useOpenSnoozeAiChatInSidePanel();
+
+  const { openAssignInboxThreadsTargetedInContextStoreInSidePanel } =
+    useOpenAssignAiChatInSidePanel();
+
   const handleExecute = async () => {
     if (targetedRecordsRule.mode === 'selection') {
       await executeAiChatThreadStatusAction({
@@ -57,11 +65,24 @@ export const InboxThreadInboxCommand = ({
       return;
     }
 
-    if (
-      action === 'assign' ||
-      action === AgentChatInboxAction.SNOOZE ||
-      !isDefined(graphqlFilter)
-    ) {
+    if (!isDefined(graphqlFilter)) {
+      return;
+    }
+
+    if (action === 'assign') {
+      openAssignInboxThreadsTargetedInContextStoreInSidePanel({
+        contextStoreInstanceId,
+      });
+
+      return;
+    }
+
+    if (action === AgentChatInboxAction.SNOOZE) {
+      openSnoozeInboxThreadsTargetedInContextStoreInSidePanel({
+        contextStoreInstanceId,
+        isInChannel: isOnChannelInboxView,
+      });
+
       return;
     }
 
