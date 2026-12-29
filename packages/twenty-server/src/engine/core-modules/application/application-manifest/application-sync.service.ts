@@ -574,10 +574,10 @@ export class ApplicationSyncService {
 
     await progressReporter.reportStepCompleted('RUN_WORKSPACE_MIGRATION');
 
-    await this.applicationService.delete(
-      applicationUniversalIdentifier,
+    await this.applicationService.delete({
+      universalIdentifier: applicationUniversalIdentifier,
       workspaceId,
-    );
+    });
 
     await progressReporter.reportStepCompleted('DELETE_APPLICATION');
 

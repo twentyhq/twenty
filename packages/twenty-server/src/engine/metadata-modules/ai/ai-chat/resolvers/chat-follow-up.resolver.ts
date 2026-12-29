@@ -53,16 +53,17 @@ export class ChatFollowUpResolver {
         userWorkspaceId,
       });
 
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+    const flatMaps = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      [
         'flatObjectMetadataMaps',
-      ]);
+        'flatEventMetadataMaps',
+        'flatApplicationMaps',
+      ],
+    );
 
     return flatTriggers.map((flatTrigger) =>
-      fromFlatTriggerToChatFollowUpDto({
-        flatTrigger,
-        flatObjectMetadataMaps,
-      }),
+      fromFlatTriggerToChatFollowUpDto({ flatTrigger, ...flatMaps }),
     );
   }
 

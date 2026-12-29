@@ -13,6 +13,7 @@ import {
   Not,
   type QueryRunner,
   type Repository,
+  type EntityManager,
 } from 'typeorm';
 import { v4 } from 'uuid';
 
@@ -993,7 +994,15 @@ export class ApplicationService {
     return updatedApplication;
   }
 
-  async delete(universalIdentifier: string, workspaceId: string) {
+  async delete({
+    universalIdentifier,
+    workspaceId,
+    assertDeletable,
+  }: {
+    universalIdentifier: string;
+    workspaceId: string;
+    assertDeletable?: (entityManager: EntityManager) => Promise<void>;
+  }) {
     const application =
       await this.applicationLookupService.findByUniversalIdentifier({
         universalIdentifier,
@@ -1013,6 +1022,8 @@ export class ApplicationService {
     await queryRunner.startTransaction();
 
     try {
+      await assertDeletable?.(queryRunner.manager);
+
       await queryRunner.manager.update(
         ApplicationEntity,
         { id: application.id },

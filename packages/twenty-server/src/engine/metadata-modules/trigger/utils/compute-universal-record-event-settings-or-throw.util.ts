@@ -3,19 +3,9 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { deriveUniversalTriggerDatabaseEventSettings } from 'src/engine/metadata-modules/flat-trigger/utils/derive-universal-trigger-database-event-settings.util';
-import {
-  TriggerException,
-  TriggerExceptionCode,
-} from 'src/engine/metadata-modules/trigger/trigger.exception';
+import { throwInvalidTriggerInput } from 'src/engine/metadata-modules/trigger/utils/throw-invalid-trigger-input.util';
 import { type ConversationTriggerRecordEvent } from 'src/engine/metadata-modules/trigger/types/conversation-trigger-record-event.type';
 import { computeDatabaseEventTriggerSettingsOrThrow } from 'src/engine/workspace-event-emitter/utils/compute-database-event-trigger-settings-or-throw.util';
-
-const throwInvalidInput = (message: string): never => {
-  throw new TriggerException({
-    message,
-    code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-  });
-};
 
 // Names are checked one by one: the derivation drops an unknown field while another one resolves
 export const computeUniversalRecordEventSettingsOrThrow = ({
@@ -33,7 +23,7 @@ export const computeUniversalRecordEventSettingsOrThrow = ({
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
     throwInvalidCondition: ({ condition: invalidCondition, reason }) =>
-      throwInvalidInput(
+      throwInvalidTriggerInput(
         `Condition "${invalidCondition}" is invalid: ${reason}`,
       ),
   });
@@ -49,11 +39,13 @@ export const computeUniversalRecordEventSettingsOrThrow = ({
   const universalSettings = deriveSettings(updatedFields);
 
   if (!isDefined(universalSettings?.objectMetadataUniversalIdentifier)) {
-    return throwInvalidInput(`Object "${objectName}" was not found`);
+    return throwInvalidTriggerInput(`Object "${objectName}" was not found`);
   }
 
   if (updatedFields.length > 0 && action !== 'updated') {
-    return throwInvalidInput('Only the updated action can name updated fields');
+    return throwInvalidTriggerInput(
+      'Only the updated action can name updated fields',
+    );
   }
 
   const unknownFieldName = updatedFields.find(
@@ -64,7 +56,7 @@ export const computeUniversalRecordEventSettingsOrThrow = ({
   );
 
   if (isDefined(unknownFieldName)) {
-    return throwInvalidInput(
+    return throwInvalidTriggerInput(
       `Object "${objectName}" has no field "${unknownFieldName}" that an update can change`,
     );
   }
