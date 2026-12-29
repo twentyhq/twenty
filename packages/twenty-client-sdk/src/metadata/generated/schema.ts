@@ -2738,7 +2738,7 @@ export interface Mutation {
     approveApplicationPendingPermissions: Application
     archiveInboxThread: Scalars['Boolean']
     assignAgentChatThread: Scalars['Boolean']
-    /** Assigns the threads and returns the number skipped. */
+    /** Assigns up to 200 threads and returns the number skipped. */
     assignAgentChatThreads: Scalars['Int']
     assignRoleToAgent: Scalars['Boolean']
     assignRoleToApiKey: Scalars['Boolean']
@@ -8119,7 +8119,7 @@ export interface MutationGenqlSelection{
     approveApplicationPendingPermissions?: (ApplicationGenqlSelection & { __args: {applicationId: Scalars['UUID'], applicationVersion: Scalars['String']} })
     archiveInboxThread?: { __args: {input: ArchiveInboxThreadInput} }
     assignAgentChatThread?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
-    /** Assigns the threads and returns the number skipped. */
+    /** Assigns up to 200 threads and returns the number skipped. */
     assignAgentChatThreads?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), threadIds: Scalars['UUID'][]} }
     assignRoleToAgent?: { __args: {agentId: Scalars['UUID'], roleId: Scalars['UUID']} }
     assignRoleToApiKey?: { __args: {apiKeyId: Scalars['UUID'], roleId: Scalars['UUID']} }

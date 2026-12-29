@@ -7,7 +7,10 @@ import {
 import { Args, Int, Mutation } from '@nestjs/graphql';
 
 import { isUndefined } from '@sniptt/guards';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  PermissionFlagType,
+  QUERY_MAX_RECORDS,
+} from 'twenty-shared/constants';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -75,7 +78,7 @@ export class AgentInboxThreadResolver {
   }
 
   @Mutation(() => Int, {
-    description: 'Assigns the threads and returns the number skipped.',
+    description: `Assigns up to ${QUERY_MAX_RECORDS} threads and returns the number skipped.`,
   })
   async assignAgentChatThreads(
     @Args('threadIds', { type: () => [UUIDScalarType] }) threadIds: string[],

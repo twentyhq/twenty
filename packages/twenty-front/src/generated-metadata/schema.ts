@@ -4121,7 +4121,7 @@ export type Mutation = {
   approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
-  /** Assigns the threads and returns the number skipped. */
+  /** Assigns up to 200 threads and returns the number skipped. */
   assignAgentChatThreads: Scalars['Int']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
   assignRoleToApiKey: Scalars['Boolean']['output'];
