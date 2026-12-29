@@ -3,7 +3,6 @@ import { IconHome, IconMessageCircle, IconSettings } from '@/icons';
 
 import { mediaUp } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { APP_PREVIEW_CHROME } from '@/app-preview/app-preview-chrome';
 
 // Collapsed, the product stacks the modes as square icon buttons
@@ -65,7 +64,7 @@ const ModeLabel = styled.span`
     [data-desktop-mode='expanded'] & {
       display: block;
       font-family: var(--font-product), sans-serif;
-      font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+      font-size: ${THEME_LIGHT.font.size.md};
       font-weight: ${THEME_LIGHT.font.weight.medium};
       line-height: 1.4;
       white-space: nowrap;
