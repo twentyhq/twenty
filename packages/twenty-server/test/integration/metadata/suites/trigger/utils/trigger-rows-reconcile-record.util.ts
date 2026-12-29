@@ -31,6 +31,11 @@ const TRIGGER_ROWS_RECONCILES = {
 
 export type TriggerRowsReconcile = keyof typeof TRIGGER_ROWS_RECONCILES;
 
+type TriggerRowsReconcileRecord = {
+  reconcile: TriggerRowsReconcile;
+  isRecorded: boolean;
+};
+
 const getUpgradeMigrationService = () =>
   getAppProviderByClassName<UpgradeMigrationService>('UpgradeMigrationService');
 
@@ -49,10 +54,7 @@ const isTriggerRowsReconcileRecorded = (reconcile: TriggerRowsReconcile) =>
 const recordOrForgetReconcile = async ({
   reconcile,
   isRecorded,
-}: {
-  reconcile: TriggerRowsReconcile;
-  isRecorded: boolean;
-}) => {
+}: TriggerRowsReconcileRecord) => {
   if ((await isTriggerRowsReconcileRecorded(reconcile)) === isRecorded) {
     return;
   }
@@ -89,10 +91,7 @@ export const setTriggerRowsReconcilesRecorded = async ({
   reconciles: TriggerRowsReconcile[];
   isRecorded: boolean;
 }): Promise<() => Promise<void>> => {
-  const recordsBefore: {
-    reconcile: TriggerRowsReconcile;
-    isRecorded: boolean;
-  }[] = [];
+  const recordsBefore: TriggerRowsReconcileRecord[] = [];
 
   for (const reconcile of reconciles) {
     recordsBefore.push({

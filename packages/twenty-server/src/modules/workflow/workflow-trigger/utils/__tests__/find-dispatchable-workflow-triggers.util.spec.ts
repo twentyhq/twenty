@@ -153,7 +153,7 @@ describe('findDispatchableWorkflowTriggers', () => {
         ],
       },
     ],
-  ])('should not dispatch a row that %s', (_caseName, args) => {
-    expect(findTriggers(args)).toEqual([]);
+  ])('should not dispatch a row that %s', (_caseName, overrides) => {
+    expect(findTriggers(overrides)).toEqual([]);
   });
 });
