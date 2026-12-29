@@ -1,7 +1,11 @@
 import { isProfileGraphqlRequest } from 'src/engine/core-modules/application/application-oauth/utils/is-profile-graphql-request.util';
 
 const post = (query: unknown) =>
-  isProfileGraphqlRequest({ method: 'POST', body: { query } });
+  isProfileGraphqlRequest({
+    method: 'POST',
+    originalUrl: '/metadata',
+    body: { query },
+  });
 
 describe('isProfileGraphqlRequest', () => {
   it.each([
@@ -34,20 +38,42 @@ describe('isProfileGraphqlRequest', () => {
   it('should refuse a batch and a missing body', () => {
     const query = '{ currentUser { id } }';
 
-    expect(isProfileGraphqlRequest({ method: 'POST', body: [{ query }] })).toBe(
-      false,
-    );
-    expect(isProfileGraphqlRequest({ method: 'POST', body: undefined })).toBe(
-      false,
-    );
+    expect(
+      isProfileGraphqlRequest({
+        method: 'POST',
+        originalUrl: '/metadata',
+        body: [{ query }],
+      }),
+    ).toBe(false);
+    expect(
+      isProfileGraphqlRequest({
+        method: 'POST',
+        originalUrl: '/metadata',
+        body: undefined,
+      }),
+    ).toBe(false);
   });
 
   it('should refuse a GET, which runs the query of its URL', () => {
     expect(
       isProfileGraphqlRequest({
         method: 'GET',
+        originalUrl: '/metadata',
         body: { query: '{ currentUser { id } }' },
       }),
     ).toBe(false);
   });
+
+  it.each(['/graphql', '/rest/metadata/objects', '/mcp', '/metadata/other'])(
+    'should refuse %s, even with a profile query as body',
+    (originalUrl) => {
+      expect(
+        isProfileGraphqlRequest({
+          method: 'POST',
+          originalUrl,
+          body: { query: '{ currentUser { id } }' },
+        }),
+      ).toBe(false);
+    },
+  );
 });

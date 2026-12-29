@@ -10,7 +10,7 @@ import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
-import { base64UrlEncode } from 'twenty-shared/utils';
+import { base64UrlEncode, isDefined } from 'twenty-shared/utils';
 
 import { type UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -35,6 +35,7 @@ const get = (path: string) => (accessToken: string) =>
 type SurfaceTestContext = {
   send: (accessToken: string) => request.Test;
   acceptedStatus: number;
+  isAcceptedWithErrors?: boolean;
   resourceMetadataPath?: string;
 };
 
@@ -47,6 +48,14 @@ const SURFACES: EachTestingContext<SurfaceTestContext>[] = [
         '{ companies(first: 1) { edges { node { id } } } }',
       ),
       acceptedStatus: 200,
+    },
+  },
+  {
+    title: 'core GraphQL, where a custom object can be named currentUser',
+    context: {
+      send: postGraphql('/graphql', '{ currentUser { id } }'),
+      acceptedStatus: 200,
+      isAcceptedWithErrors: true,
     },
   },
   {
@@ -255,11 +264,13 @@ describe('OAuth scope enforcement', () => {
 
     it.each(eachTestingContextFilter(SURFACES))(
       'accepts the api scope on $title',
-      async ({ context: { send, acceptedStatus } }) => {
+      async ({ context: { send, acceptedStatus, isAcceptedWithErrors } }) => {
         const response = await send(apiAccessToken);
 
         expect(response.status).toBe(acceptedStatus);
-        expect(response.body.errors).toBeUndefined();
+        expect(isDefined(response.body.errors)).toBe(
+          isAcceptedWithErrors === true,
+        );
         expect(response.headers['www-authenticate']).toBeUndefined();
       },
     );

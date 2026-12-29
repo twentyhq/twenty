@@ -194,11 +194,7 @@ export class AccessTokenService {
     return context;
   }
 
-  // Refuses the profile scope unless the caller knows the request reads nothing more
-  async validateTokenByRequest(
-    request: Request,
-    { isProfileScopeSufficient = false } = {},
-  ): Promise<RawAuthContext> {
+  async validateTokenByRequest(request: Request): Promise<RawAuthContext> {
     const authContext = await this.resolveAuthContextFromRequest(request);
 
     await this.serverAdminIdentityAssertionService.assertRequestAllowedInServerAdminWorkspaceOrThrow(
@@ -208,7 +204,6 @@ export class AccessTokenService {
     assertOAuthScopesCoverRequestOrThrow({
       request,
       oAuthScopes: authContext.oAuthScopes,
-      isProfileScopeSufficient,
     });
 
     return authContext;

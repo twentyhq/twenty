@@ -5,7 +5,6 @@ import { type Request, type Response } from 'express';
 import { isDefined } from 'twenty-shared/utils';
 
 import { InsufficientOAuthScopeException } from 'src/engine/core-modules/application/application-oauth/exceptions/insufficient-oauth-scope.exception';
-import { isProfileGraphqlRequest } from 'src/engine/core-modules/application/application-oauth/utils/is-profile-graphql-request.util';
 import {
   AuthException,
   AuthExceptionCode,
@@ -167,9 +166,7 @@ export class MiddlewareService {
     let data;
 
     try {
-      data = await this.accessTokenService.validateTokenByRequest(request, {
-        isProfileScopeSufficient: isProfileGraphqlRequest(request),
-      });
+      data = await this.accessTokenService.validateTokenByRequest(request);
     } catch (error) {
       // Never swallow: continuing unauthenticated yields "Cannot query field" instead of an auth error
       this.clearDeadSessionCookie(request, error);

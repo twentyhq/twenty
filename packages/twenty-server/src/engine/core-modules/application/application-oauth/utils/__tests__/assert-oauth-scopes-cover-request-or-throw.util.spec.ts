@@ -7,22 +7,21 @@ const setHeader = jest.fn();
 
 const assertScopes = ({
   oAuthScopes,
-  isProfileScopeSufficient = false,
   originalUrl = '/rest/companies',
 }: {
   oAuthScopes: string[] | undefined;
-  isProfileScopeSufficient?: boolean;
   originalUrl?: string;
 }) =>
   assertOAuthScopesCoverRequestOrThrow({
     request: {
       protocol: 'https',
       get: () => 'acme.twenty.com',
+      method: 'POST',
       originalUrl,
+      body: { query: '{ currentUser { id } }' },
       res: { setHeader },
     } as unknown as Request,
     oAuthScopes,
-    isProfileScopeSufficient,
   });
 
 describe('assertOAuthScopesCoverRequestOrThrow', () => {
@@ -37,11 +36,11 @@ describe('assertOAuthScopesCoverRequestOrThrow', () => {
     expect(setHeader).not.toHaveBeenCalled();
   });
 
-  it('should accept the profile scope only where it is sufficient', () => {
+  it('should accept the profile scope only for a profile query', () => {
     expect(() =>
       assertScopes({
         oAuthScopes: ['profile'],
-        isProfileScopeSufficient: true,
+        originalUrl: '/metadata',
       }),
     ).not.toThrow();
     expect(() => assertScopes({ oAuthScopes: ['profile'] })).toThrow(
@@ -49,9 +48,9 @@ describe('assertOAuthScopesCoverRequestOrThrow', () => {
     );
   });
 
-  it('should refuse an unknown scope even where the profile is sufficient', () => {
+  it('should refuse an unknown scope even for a profile query', () => {
     expect(() =>
-      assertScopes({ oAuthScopes: ['read'], isProfileScopeSufficient: true }),
+      assertScopes({ oAuthScopes: ['read'], originalUrl: '/metadata' }),
     ).toThrow(InsufficientOAuthScopeException);
   });
 

@@ -5,20 +5,23 @@ import { OAUTH_PROTECTED_RESOURCE_PATHS } from 'src/engine/core-modules/applicat
 import { OAUTH_SCOPES } from 'src/engine/core-modules/application/application-oauth/constants/oauth-scopes';
 import { InsufficientOAuthScopeException } from 'src/engine/core-modules/application/application-oauth/exceptions/insufficient-oauth-scope.exception';
 import { buildOAuthChallenge } from 'src/engine/core-modules/application/application-oauth/utils/build-oauth-challenge.util';
+import { isProfileGraphqlRequest } from 'src/engine/core-modules/application/application-oauth/utils/is-profile-graphql-request.util';
 
 export const assertOAuthScopesCoverRequestOrThrow = ({
   request,
   oAuthScopes,
-  isProfileScopeSufficient,
 }: {
-  request: Pick<Request, 'protocol' | 'get' | 'originalUrl' | 'res'>;
+  request: Pick<
+    Request,
+    'protocol' | 'get' | 'method' | 'originalUrl' | 'body' | 'res'
+  >;
   oAuthScopes: string[] | undefined;
-  isProfileScopeSufficient: boolean;
 }): void => {
   if (
     !isDefined(oAuthScopes) ||
     oAuthScopes.includes(OAUTH_SCOPES.API) ||
-    (isProfileScopeSufficient && oAuthScopes.includes(OAUTH_SCOPES.PROFILE))
+    (oAuthScopes.includes(OAUTH_SCOPES.PROFILE) &&
+      isProfileGraphqlRequest(request))
   ) {
     return;
   }
