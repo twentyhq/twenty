@@ -13,6 +13,7 @@ import { CallDatabaseEventTriggerJobsJob } from 'src/engine/core-modules/trigger
 import { DispatchRecordEventTriggersJob } from 'src/engine/core-modules/trigger/jobs/dispatch-record-event-triggers.job';
 import { DispatchWorkspaceCronTriggersJob } from 'src/engine/core-modules/trigger/jobs/dispatch-workspace-cron-triggers.job';
 import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
+import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AiAgentTriggerModule } from 'src/engine/metadata-modules/ai/ai-agent-trigger/ai-agent-trigger.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
@@ -26,6 +27,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
   imports: [
     TypeOrmModule.forFeature([WorkspaceEntity]),
     CronModule,
+    UserWorkspaceModule,
     PermissionsModule,
     RecordShareModule,
     WorkspaceCacheModule,

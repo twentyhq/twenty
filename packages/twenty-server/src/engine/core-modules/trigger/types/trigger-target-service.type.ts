@@ -22,6 +22,12 @@ export type TriggerRecordEventMatch<TTarget extends TriggerTarget> =
     events: ObjectRecordEvent[];
   };
 
+export type TriggerActingMember = {
+  userWorkspaceId: string;
+  // The application the member goes through, whose access limits theirs
+  applicationId: string | null;
+};
+
 // What differs per target once a trigger fired: who it runs as, admission, payload shape and queue
 export type TriggerTargetService<TTarget extends TriggerTarget> = {
   type: TTarget['type'];
@@ -37,6 +43,8 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
 
   // Set when runs act as an agent, on top of the application
   getActingAgentId?: (target: TTarget) => string;
+
+  getActingMember?: (target: TTarget) => TriggerActingMember;
 
   // Runs once per batch; the returned function gives the events a trigger is matched against
   prepareRecordEventBatch?: (args: {

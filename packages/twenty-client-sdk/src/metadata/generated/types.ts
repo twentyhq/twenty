@@ -319,7 +319,7 @@ export default {
         "ChannelVisibilityBypassingRoles": "{\"isAdminRoleIncluded\":[1],\"otherRoleCount\":[2],\"__typename\":[4]}",
         "ChartNumberFormat": "{}",
         "ChatConfiguration": "{\"configurationType\":[772],\"__typename\":[4]}",
-        "ChatFollowUp": "{\"cronPattern\":[4],\"expiresAt\":[251],\"id\":[626],\"instructions\":[4],\"runsOnceAt\":[251],\"__typename\":[4]}",
+        "ChatFollowUp": "{\"cronPattern\":[4],\"expiresAt\":[251],\"id\":[626],\"instructions\":[4],\"recordEventName\":[4],\"runsOnceAt\":[251],\"__typename\":[4]}",
         "ChatStreamCatchupChunks": "{\"chunks\":[383],\"error\":[181],\"maxSeq\":[2],\"__typename\":[4]}",
         "ChatStreamError": "{\"code\":[4],\"message\":[4],\"__typename\":[4]}",
         "ChatThreadsConfiguration": "{\"configurationType\":[772],\"__typename\":[4]}",

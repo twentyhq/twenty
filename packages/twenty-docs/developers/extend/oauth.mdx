@@ -56,10 +56,41 @@ Dynamic registration creates a public client: no `client_secret` is issued. The 
 
 | Scope | Access |
 |-------|--------|
-| `api` | Access workspace data according to the role assigned to the application |
-| `profile` | Read the authenticated user's profile information |
+| `api` | Use the REST, GraphQL and MCP APIs with the permissions of the member's role |
+| `profile` | Read who the member is, without any workspace data |
 
-Request scopes as a space-separated string: `scope=api profile`
+Set the scopes when you register the client, as a space-separated string: `"scope": "profile"`. Without it, the client gets both. The consent screen shows the registered scopes, and the member grants all of them: the `scope` of the authorization request is ignored. Token, refresh and introspection responses report the scopes that were granted.
+
+`profile` on its own only opens the userinfo endpoint:
+
+```bash
+GET /oauth/userinfo
+Authorization: Bearer ACCESS_TOKEN
+```
+
+```json
+{
+  "sub": "20202020-e6b5-4680-8a32-b8209737156b",
+  "given_name": "Jane",
+  "family_name": "Austen",
+  "email": "jane.austen@apple.dev",
+  "locale": "en"
+}
+```
+
+`sub` is the member's user ID. It never changes, unlike the email.
+
+The endpoint uses OpenID Connect claim names, but Twenty is not an OpenID Connect provider: there is no `openid` scope and no ID token.
+
+Any other request made without `api` is refused with a `403` and this header:
+
+```
+WWW-Authenticate: Bearer error="insufficient_scope", resource_metadata="https://{your-domain}/.well-known/oauth-protected-resource", scope="api"
+```
+
+A `403` without `insufficient_scope` comes from the member's role: reconnecting does not change it.
+
+The latest consent applies to every token of the same member and client, including tokens issued earlier.
 
 ## Authorization Code Flow
 
@@ -72,7 +103,6 @@ GET /authorize?
   client_id=YOUR_CLIENT_ID&
   response_type=code&
   redirect_uri=https://myapp.com/callback&
-  scope=api&
   state=random_state_value&
   code_challenge=CHALLENGE&
   code_challenge_method=S256
@@ -83,7 +113,6 @@ GET /authorize?
 | `client_id` | Yes | Your registered client ID |
 | `response_type` | Yes | Must be `code` |
 | `redirect_uri` | Yes | Must match a registered redirect URI |
-| `scope` | No | Space-separated scopes (defaults to `api`) |
 | `state` | Recommended | Random string to prevent CSRF attacks |
 | `code_challenge` | Recommended | PKCE challenge (SHA-256 hash of verifier, base64url-encoded) |
 | `code_challenge_method` | Recommended | Must be `S256` when using PKCE |
@@ -126,7 +155,7 @@ Confidential clients must send `client_secret`. If you used PKCE in the authoriz
   "token_type": "Bearer",
   "expires_in": 1800,
   "refresh_token": "dGhpcyBpcyBh...",
-  "scope": "api"
+  "scope": "api profile"
 }
 ```
 
@@ -165,7 +194,7 @@ client_secret=YOUR_CLIENT_SECRET&
 scope=api
 ```
 
-The returned token has workspace-level access, not tied to any specific user.
+The returned token has workspace-level access, not tied to any specific user, so scopes do not limit it.
 
 ## Server Discovery
 
@@ -187,6 +216,7 @@ This returns all endpoints, supported grant types, scopes, and capabilities — 
 | `/oauth/token` | Token exchange and refresh |
 | `/oauth/revoke` | Token revocation |
 | `/oauth/introspect` | Token introspection |
+| `/oauth/userinfo` | Who the member is |
 
 | Environment | Base URL |
 |-------------|----------|
@@ -201,6 +231,6 @@ This returns all endpoints, supported grant types, scopes, and capabilities — 
 | **User context** | None (workspace-level) | Specific user's permissions |
 | **Best for** | Scripts, internal tools | External apps, multi-user integrations |
 | **Token rotation** | Manual | Automatic via refresh tokens |
-| **Scoped access** | Full API access | Granular via scopes |
+| **Scoped access** | Full API access | Limited by scope, then by role |
 
 <PageBanner illustration="card-page-sso" />

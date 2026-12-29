@@ -10,7 +10,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 const MAX_LOGGED_WORKSPACE_IDS = 50;
 
 // Workers of 2.75 and 2.76 changed active versions without keeping the rows, which fire once this is recorded
-@RegisteredInstanceCommand('2.77.0', 1798399378478, { type: 'slow' })
+@RegisteredInstanceCommand('2.77.0', 1798546411695, { type: 'slow' })
 export class ReconcileWorkflowTriggersSlowInstanceCommand implements SlowInstanceCommand {
   private readonly logger = new Logger(
     ReconcileWorkflowTriggersSlowInstanceCommand.name,

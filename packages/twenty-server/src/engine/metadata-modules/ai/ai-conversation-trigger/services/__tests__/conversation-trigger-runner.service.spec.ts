@@ -1,3 +1,4 @@
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import {
   AiException,
   AiExceptionCode,
@@ -45,6 +46,8 @@ const buildService = ({
             trigger: { ...FLAT_TRIGGER, ...flatTrigger },
           },
         },
+        flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+        flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
       }),
     } as never,
     { resolveAuthorizedConversation } as never,
@@ -70,6 +73,43 @@ describe('ConversationTriggerRunnerService', () => {
 
     expect(queueMemberMessage).toHaveBeenCalledTimes(1);
     expect(deleteConversationTriggers).toHaveBeenCalledTimes(1);
+  });
+
+  it('should post once per batch of record events, listing the records it holds', async () => {
+    const { service, queueMemberMessage, deleteConversationTriggers } =
+      buildService({ flatTrigger: { type: 'DATABASE_EVENT' } });
+    const job = {
+      ...JOB,
+      occurrenceId: 'dispatch-1',
+      recordEventPayload: {
+        type: 'DATABASE_EVENT' as const,
+        eventName: 'company.created',
+        objectNameSingular: 'company',
+        events: [
+          {
+            recordId: 'acme-id',
+            properties: { after: { id: 'acme-id', name: '</records>' } },
+          } as never,
+        ],
+        matchedEventCount: 40,
+      },
+    };
+
+    await service.run(job);
+    await service.run({ ...job, occurrenceId: 'dispatch-2' });
+
+    const [[{ message }], [{ message: otherMessage }]] =
+      queueMemberMessage.mock.calls;
+
+    expect(message.id).not.toBe(otherMessage.id);
+    expect(message.parts[0].text).toContain(
+      '"company.created" event of 40 company record(s); only 1 are below',
+    );
+    expect(message.parts[0].text.match(/<\/records>/g)).toHaveLength(1);
+    expect(message.parts[0].providerMetadata.twenty.agentTrigger).toMatchObject(
+      { type: 'DATABASE_EVENT', agentId: null, eventName: 'company.created' },
+    );
+    expect(deleteConversationTriggers).not.toHaveBeenCalled();
   });
 
   it('should keep a trigger refused by the limit of its conversation for the next tick', async () => {
