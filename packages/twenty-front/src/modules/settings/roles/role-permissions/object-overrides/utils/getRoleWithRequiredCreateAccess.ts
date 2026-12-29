@@ -20,8 +20,7 @@ const canCreateRecords = ({
   resolveCreateGrant(role.recordsPermissions ?? {}) ??
   false;
 
-// No screen shows the create grant and it follows edit, so an edit could silently drop
-// a create the app asks for, which the server refuses
+// Create follows edit without being shown, so an edit could drop one the app asks for
 export const getRoleWithRequiredCreateAccess = ({
   role,
   applicationGrantConstraints: { requestedRole, grantedRole },

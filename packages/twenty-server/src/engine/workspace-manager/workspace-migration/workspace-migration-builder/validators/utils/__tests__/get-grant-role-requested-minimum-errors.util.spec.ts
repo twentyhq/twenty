@@ -26,7 +26,6 @@ const PETS_READ = {
 
 const PETS_CLEARED = { ...PETS_READ, canReadObjectRecords: null };
 
-// The request asks to see Pets through an object row, with every role-wide switch off
 const requestedFlatRole = {
   universalIdentifier: 'requested-role',
   objectPermissionUniversalIdentifiers: ['requested-pets'],

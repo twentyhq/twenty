@@ -95,8 +95,6 @@ export const getGrantRoleRequestedMinimumErrors = ({
         toObjectRecordsPermissions?.[objectPermissionColumn] ??
         toRoleRecordsSwitches[roleColumn];
 
-      // A value the request declares on the object stays declared on the grant, so turning
-      // the role-wide switch off later can't take it away
       const isDeclaredRowValueCleared =
         requestedObjectPermission?.[objectPermissionColumn] === true &&
         fromObjectRecordsPermissions?.[objectPermissionColumn] === true &&

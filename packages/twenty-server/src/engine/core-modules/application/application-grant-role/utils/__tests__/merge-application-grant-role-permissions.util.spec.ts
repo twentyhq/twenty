@@ -196,4 +196,35 @@ describe('mergeApplicationGrantRolePermissions', () => {
     expect(canRead(merged)).toBe(true);
     expect(canRead(merged, CUSTOM_PET)).toBe(true);
   });
+
+  it('gives access to a new own object while the role-wide request is pending', () => {
+    const merged = merge({
+      previousRequestedPermissions: {},
+      requestedPermissions: { recordsPermissions: { canReadAllRecords: true } },
+      grantPermissions: { recordsPermissions: { objects: [] } },
+    });
+
+    expect(canRead(merged, OWN_INVOICE)).toBe(true);
+    expect(canRead(merged, COMPANY)).toBe(false);
+    expect(canRead(merged)).toBe(false);
+  });
+
+  it('adds no entry for an own object the app does not request', () => {
+    const request = {
+      recordsPermissions: { objects: readObjects(COMPANY) },
+    };
+
+    const merged = merge({
+      previousRequestedPermissions: request,
+      requestedPermissions: request,
+      grantPermissions: request,
+    });
+
+    expect(
+      merged.recordsPermissions?.objects?.map(
+        ({ objectUniversalIdentifier }) => objectUniversalIdentifier,
+      ),
+    ).toEqual([COMPANY]);
+    expect(merged.applicationPermissions).toEqual([]);
+  });
 });

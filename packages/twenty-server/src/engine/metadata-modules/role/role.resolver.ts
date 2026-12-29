@@ -37,7 +37,6 @@ import { AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto
 import { FieldPermissionDTO } from 'src/engine/metadata-modules/object-permission/dtos/field-permission.dto';
 import { ObjectPermissionDTO } from 'src/engine/metadata-modules/object-permission/dtos/object-permission.dto';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { UpsertFieldPermissionsInput } from 'src/engine/metadata-modules/object-permission/dtos/upsert-field-permissions.input';
 import { UpsertObjectPermissionsInput } from 'src/engine/metadata-modules/object-permission/dtos/upsert-object-permissions.input';
 import { FieldPermissionService } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.service';
@@ -211,12 +210,13 @@ export class RoleResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
-    const roleUniversalIdentifier = await this.findRoleUniversalIdentifier({
-      workspaceId: workspace.id,
-      roleId: updateRoleInput.id,
-    });
+    const roleUniversalIdentifier =
+      await this.roleService.findRoleUniversalIdentifier({
+        workspaceId: workspace.id,
+        roleId: updateRoleInput.id,
+      });
 
-    await this.applicationGrantRoleEditService.assertCanEditRole({
+    await this.applicationGrantRoleEditService.assertCanEditRoleOrThrow({
       workspace,
       authContext,
       roleUniversalIdentifier,
@@ -241,7 +241,7 @@ export class RoleResolver {
     @AuthUserWorkspaceId({ allowUndefined: true })
     actingUserWorkspaceId?: string,
   ): Promise<RoleDTO> {
-    await this.applicationGrantRoleEditService.assertCanEditRole({
+    await this.applicationGrantRoleEditService.assertCanEditRoleOrThrow({
       workspace,
       authContext,
       roleUniversalIdentifier: role.universalIdentifier,
@@ -277,26 +277,6 @@ export class RoleResolver {
     return deletedRole.id;
   }
 
-  private async findRoleUniversalIdentifier({
-    workspaceId,
-    roleId,
-  }: {
-    workspaceId: string;
-    roleId: string;
-  }): Promise<string | undefined> {
-    const { flatRoleMaps } =
-      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId, flatMapsKeys: ['flatRoleMaps'] },
-      );
-
-    const flatRole = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: roleId,
-      flatEntityMaps: flatRoleMaps,
-    });
-
-    return flatRole?.universalIdentifier;
-  }
-
   // Lockout protection only applies to human actors; API-key callers have no user workspace
   private async getActingRoleIds({
     workspaceId,
@@ -323,12 +303,13 @@ export class RoleResolver {
     upsertObjectPermissionsInput: UpsertObjectPermissionsInput,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ObjectPermissionDTO[]> {
-    const roleUniversalIdentifier = await this.findRoleUniversalIdentifier({
-      workspaceId: workspace.id,
-      roleId: upsertObjectPermissionsInput.roleId,
-    });
+    const roleUniversalIdentifier =
+      await this.roleService.findRoleUniversalIdentifier({
+        workspaceId: workspace.id,
+        roleId: upsertObjectPermissionsInput.roleId,
+      });
 
-    await this.applicationGrantRoleEditService.assertCanEditRole({
+    await this.applicationGrantRoleEditService.assertCanEditRoleOrThrow({
       workspace,
       authContext,
       roleUniversalIdentifier,

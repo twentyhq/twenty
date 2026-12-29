@@ -4,7 +4,6 @@ import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-perm
 import { type ApplicationGrantConstraints } from '@/settings/roles/role-permissions/object-overrides/types/ApplicationGrantConstraints';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 
-// What the app asks for and was granted is required; a pending ask isn't granted yet
 export const getRequiredObjectOperations = ({
   applicationGrantConstraints,
   objectUniversalIdentifier,
