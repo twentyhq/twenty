@@ -343,10 +343,10 @@ msgstr "Un tableau de bord"
 msgid "A database event trigger in this application is invalid."
 msgstr "Un déclencheur d'événement de base de données dans cette application n'est pas valide."
 
-#. js-lingui-id: cj99Z3
+#. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A database event trigger that starts an agent needs one object and one action"
-msgstr "Un déclencheur d'événement de base de données qui démarre un agent nécessite un objet et une action"
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -922,10 +922,10 @@ msgstr "Un déclencheur qui publie dans une conversation ne peut pas se déclenc
 msgid "A trigger that posts into a conversation is invalid"
 msgstr "Un déclencheur qui publie dans une conversation n'est pas valide"
 
-#. js-lingui-id: gsPsqO
+#. js-lingui-id: mZWuDn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
-msgstr "Un déclencheur qui publie dans une conversation doit être de type CRON ou ONCE"
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
+msgstr ""
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -933,10 +933,10 @@ msgstr "Un déclencheur qui publie dans une conversation doit être de type CRON
 msgid "A trigger that posts into a conversation must be private to a member"
 msgstr "Un déclencheur qui publie dans une conversation doit être privé pour un membre"
 
-#. js-lingui-id: W7t5Hp
+#. js-lingui-id: MgewHL
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must follow a schedule"
-msgstr "Un déclencheur qui publie dans une conversation doit suivre une planification"
+msgid "A trigger that posts into a conversation must follow a schedule or record changes"
+msgstr ""
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -961,16 +961,16 @@ msgstr "Un déclencheur qui démarre une fonction logique ne prend aucun paramè
 msgid "A trigger that starts a workflow takes no target settings"
 msgstr "Un déclencheur qui démarre un workflow ne possède aucun paramètre de cible"
 
-#. js-lingui-id: pLJDmp
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A trigger that starts an agent needs one object and one action"
-msgstr "Un déclencheur qui démarre un agent nécessite un objet et une action"
-
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
 msgstr "Un déclencheur qui démarre un agent nécessite des paramètres de cible"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
@@ -3623,6 +3623,11 @@ msgstr "Impossible de modifier le prédicat pour changer son rôle"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "Impossible de modifier le prédicat pour changer son rôle de {existingRoleIdentifier} à {updatedRoleIdentifier}"
+
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr ""
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -15880,6 +15885,12 @@ msgstr "L'agent que vous recherchez n'a pas pu être trouvé. Il a peut-être é
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "La valeur API de l’option \"{optionLabel}\" est fournie avec le champ et ne peut pas être modifiée."
 
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr ""
+
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -21158,6 +21169,11 @@ msgstr "Vous devez être authentifié pour gérer la liste de blocage."
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Vous devez être authentifié pour effectuer cette action."
+
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr ""
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

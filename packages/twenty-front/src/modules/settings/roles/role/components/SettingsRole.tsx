@@ -13,29 +13,22 @@ import { SettingsRoleSettings } from '@/settings/roles/role-settings/components/
 import { SettingsRoleFormAi } from '@/settings/roles/role/components/SettingsRoleFormAi';
 import { SettingsRoleLabelContainer } from '@/settings/roles/role/components/SettingsRoleLabelContainer';
 import { SETTINGS_ROLE_DETAIL_TABS } from '@/settings/roles/role/constants/SettingsRoleDetailTabs';
-import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
-import { isDraftRoleDirty } from '@/settings/roles/role/utils/isDraftRoleDirty';
+import { useSettingsRoleDraft } from '@/settings/roles/role/hooks/useSettingsRoleDraft';
 import { useSettingsRoleEditability } from '@/settings/roles/hooks/useSettingsRoleEditability';
 import { useSettingsRoleTargets } from '@/settings/roles/hooks/useSettingsRoleTargets';
-import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
-import { settingsInitialDraftRoleFamilyState } from '@/settings/roles/states/settingsInitialDraftRoleFamilyState';
-import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useLoadCurrentUser } from '@/users/hooks/useLoadCurrentUser';
 import { useRefreshInboxChannels } from '@/inbox/hooks/useRefreshInboxChannels';
 import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { useState } from 'react';
 import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import { getSettingsPath } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { IconLock, IconSettings, IconUserPlus } from 'twenty-ui/icon';
 
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
-import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 import { useLingui } from '@lingui/react/macro';
 
 type SettingsRoleProps = {
@@ -58,24 +51,6 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
 
   const [isSaving, setIsSaving] = useState(false);
 
-  const settingsDraftRole = useAtomFamilyStateValue(
-    settingsDraftRoleFamilyState,
-    roleId,
-  );
-  const setSettingsDraftRole = useSetAtomFamilyState(
-    settingsDraftRoleFamilyState,
-    roleId,
-  );
-  const setSettingsInitialDraftRole = useSetAtomFamilyState(
-    settingsInitialDraftRoleFamilyState,
-    roleId,
-  );
-
-  const settingsPersistedRole = useAtomFamilyStateValue(
-    settingsPersistedRoleFamilyState,
-    roleId,
-  );
-
   const { loadCurrentUser } = useLoadCurrentUser();
   const { refreshInboxChannels } = useRefreshInboxChannels();
   const isRoleInboxChannelAccessDirty =
@@ -86,10 +61,16 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
 
   const { enqueueToast } = useToast();
 
-  const { saveDraftRoleToDB } = useSaveDraftRoleToDB({
+  const {
+    settingsDraftRole,
+    setSettingsDraftRole,
+    settingsPersistedRole,
+    isDraftDirty,
+    saveDraftRole,
+    resetDraftRole,
+  } = useSettingsRoleDraft({
     isCreateMode,
     roleId,
-    draftRole: settingsDraftRole,
     newRoleTargets: useSettingsRoleTargets(roleId),
     onSuccess: async (savedRoleId) => {
       if (isCreateMode) {
@@ -119,12 +100,7 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
     },
   ];
 
-  const isRoleDirty =
-    isCreateMode ||
-    isDraftRoleDirty({
-      draftRole: settingsDraftRole,
-      savedRole: settingsPersistedRole?.manifest,
-    });
+  const isRoleDirty = isCreateMode || isDraftDirty;
   const isDirty = isRoleDirty || isRoleInboxChannelAccessDirty;
 
   const handleCancel = () => {
@@ -136,9 +112,7 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
       return;
     }
 
-    if (isDefined(settingsPersistedRole)) {
-      setSettingsDraftRole(settingsPersistedRole.manifest);
-    }
+    resetDraftRole();
   };
 
   const handleSave = async () => {
@@ -154,14 +128,7 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
 
     try {
       if (isRoleDirty) {
-        const savedRole = await saveDraftRoleToDB();
-
-        setSettingsInitialDraftRole(savedRole.manifest);
-        setSettingsDraftRole((currentDraftRole) =>
-          isDeeplyEqual(currentDraftRole, settingsDraftRole)
-            ? savedRole.manifest
-            : currentDraftRole,
-        );
+        await saveDraftRole();
 
         await loadCurrentUser();
       }

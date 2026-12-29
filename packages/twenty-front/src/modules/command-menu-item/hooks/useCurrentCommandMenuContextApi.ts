@@ -1,4 +1,5 @@
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
+import { channelInboxViewThreadScopeComponentSelector } from '@/inbox/states/selectors/channelInboxViewThreadScopeComponentSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
@@ -119,9 +120,12 @@ export const useCurrentCommandMenuContextApi = (
     aiChatThreadParticipants.isLoaded
       ? (recordIds ?? [])
       : [];
+  const channelViewThreadScope = useAtomComponentSelectorValue(
+    channelInboxViewThreadScopeComponentSelector,
+  );
   const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
     inboxThreadStatusByThreadIdFamilySelector,
-    inboxStatusThreadIds,
+    { threadIds: inboxStatusThreadIds, channelViewThreadScope },
   );
 
   // Records shared below the role's access level carry their own permissions, which availability expressions read per record

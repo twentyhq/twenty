@@ -13,6 +13,7 @@ import { ChatFollowUpDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/cha
 import { fromFlatTriggerToChatFollowUpDto } from 'src/engine/metadata-modules/ai/ai-chat/utils/from-flat-trigger-to-chat-follow-up-dto.util';
 import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
 import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/services/conversation-trigger.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @UseGuards(
   AccessPolicyGuard({
@@ -36,6 +37,7 @@ import { ConversationTriggerService } from 'src/engine/metadata-modules/trigger/
 export class ChatFollowUpResolver {
   constructor(
     private readonly conversationTriggerService: ConversationTriggerService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   @Query(() => [ChatFollowUpDTO])
@@ -51,7 +53,17 @@ export class ChatFollowUpResolver {
         userWorkspaceId,
       });
 
-    return flatTriggers.map(fromFlatTriggerToChatFollowUpDto);
+    const { flatObjectMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+      ]);
+
+    return flatTriggers.map((flatTrigger) =>
+      fromFlatTriggerToChatFollowUpDto({
+        flatTrigger,
+        flatObjectMetadataMaps,
+      }),
+    );
   }
 
   @Mutation(() => Boolean)

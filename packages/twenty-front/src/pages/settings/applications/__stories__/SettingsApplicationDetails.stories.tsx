@@ -64,10 +64,12 @@ const buildSettingsMenuItem = ({
   id,
   title,
   scope,
+  slug = null,
 }: {
   id: string;
   title: string;
   scope: 'USER' | 'WORKSPACE';
+  slug?: string | null;
 }) => ({
   __typename: 'SettingsMenuItem',
   id,
@@ -78,7 +80,7 @@ const buildSettingsMenuItem = ({
   icon: null,
   position: 0,
   scope,
-  slug: null,
+  slug,
 });
 
 const savedValueByKey = new Map<string, string>();
@@ -424,6 +426,30 @@ export const SettingsTabsIgnoreUserScope: Story = {
     expect(
       canvas.queryByRole('link', { name: 'Variables' }),
     ).not.toBeInTheDocument();
+  },
+};
+
+export const SettingsTabsIgnoreReservedAccessSlug: Story = {
+  parameters: {
+    msw: {
+      handlers: buildApplicationHandlers({
+        settingsMenuItems: [
+          { ...WORKSPACE_SETTINGS_MENU_ITEM, slug: 'access' },
+          buildSettingsMenuItem({
+            id: '20202020-6a7b-4c3d-8e4f-000000000031',
+            title: 'Sync',
+            scope: 'WORKSPACE',
+            slug: 'sync',
+          }),
+        ],
+      }),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await findTabLink({ canvasElement, name: 'Sync' })).toBeVisible();
+    expect(canvas.queryByText('Recording rules')).not.toBeInTheDocument();
   },
 };
 

@@ -57,6 +57,20 @@ describe('validateFlatTriggerConversationTarget', () => {
     expect(validate(buildCronTrigger())).toEqual([]);
   });
 
+  it('should accept a trigger on record changes that expires', () => {
+    expect(
+      validate(
+        buildCronTrigger({
+          type: 'DATABASE_EVENT',
+          universalSettings: {
+            objectMetadataUniversalIdentifier: 'company',
+            action: 'created',
+          },
+        }),
+      ),
+    ).toEqual([]);
+  });
+
   it('should accept a trigger that fires once without an expiry', () => {
     expect(
       validate(
@@ -89,9 +103,14 @@ describe('validateFlatTriggerConversationTarget', () => {
       'more than once an hour',
     ],
     [
-      'listens to something else than time',
-      { type: 'DATABASE_EVENT', universalSettings: {} },
-      'must be of type CRON or ONCE',
+      'listens to an application event',
+      { type: 'APP_EVENT', universalSettings: {} },
+      'must be of type CRON, ONCE or DATABASE_EVENT',
+    ],
+    [
+      'listens to record changes forever',
+      { type: 'DATABASE_EVENT', universalSettings: {}, expiresAt: null },
+      'must expire within 30 days',
     ],
     [
       'has no instructions',
