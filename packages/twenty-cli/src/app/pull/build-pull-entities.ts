@@ -32,6 +32,7 @@ import { buildPullNavigationMenuItemFileName } from '@/app/pull/build-pull-navig
 import { getObjectNameForPullFile } from '@/app/pull/get-object-name-for-pull-file';
 import { getPageLayoutNameForPullFile } from '@/app/pull/get-page-layout-name-for-pull-file';
 import { getNavigationFolderNameForPullFile } from '@/app/pull/get-navigation-folder-name-for-pull-file';
+import { getTriggerTargetName } from '@/app/pull/get-trigger-target-name';
 import { isDefined } from 'twenty-shared/utils';
 import { type ScannedSourceFile } from '@/app/source/scan-project-source-files';
 
@@ -53,6 +54,7 @@ export const PULL_ENTITY_KINDS = [
   'workflow',
   'skill',
   'agent',
+  'trigger',
   'validationRule',
   'relatedRecordPath',
   'inboxChannel',
@@ -508,6 +510,26 @@ export const buildPullEntities = ({
       fileBaseName: toFileBaseName({
         segments: [agentManifest.name],
         universalIdentifier: agentManifest.universalIdentifier,
+      }),
+      parentName: null,
+    });
+  }
+
+  for (const triggerManifest of manifest.triggers ?? []) {
+    entities.push({
+      kind: 'trigger',
+      universalIdentifier: triggerManifest.universalIdentifier,
+      definer: 'defineTrigger',
+      config: triggerManifest,
+      enumBindings: [],
+      defaultFolder: 'src/triggers',
+      fileSuffix: '.trigger.ts',
+      fileBaseName: toFileBaseName({
+        segments: [
+          getTriggerTargetName({ triggerManifest, manifest }),
+          triggerManifest.type,
+        ],
+        universalIdentifier: triggerManifest.universalIdentifier,
       }),
       parentName: null,
     });
