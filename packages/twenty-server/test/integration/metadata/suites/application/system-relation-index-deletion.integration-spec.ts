@@ -5,6 +5,7 @@ import { setupApplicationForSync } from 'test/integration/metadata/suites/applic
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -88,6 +89,7 @@ describe.each(['sync', 'uninstall'] as const)(
           manifest: buildManifest(true),
           expectToFail: false,
         });
+        await waitForDeferredWorkspaceOperationsOrThrow();
 
         const indexes = await findRelationIndexes();
 
@@ -194,6 +196,7 @@ describe.each(['sync', 'uninstall'] as const)(
           manifest: buildManifest(true),
           expectToFail: false,
         });
+        await waitForDeferredWorkspaceOperationsOrThrow();
 
         expect(
           (await findRelationIndexes()).map(({ name }) => name).sort(),
