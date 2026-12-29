@@ -19,12 +19,6 @@ export type AnswerToolCallInput = {
   toolCallId: Scalars['String']['input'];
 };
 
-export type AnswerToolCallResult = {
-  __typename?: 'AnswerToolCallResult';
-  /** @deprecated Always null: the reply that follows an answer is started by the server. */
-  streamId?: Maybe<Scalars['String']['output']>;
-};
-
 export enum CalendarChannelVisibility {
   METADATA = 'METADATA',
   NONE = 'NONE',
@@ -460,7 +454,7 @@ export enum MessageChannelVisibility {
 export type Mutation = {
   __typename?: 'Mutation';
   activateCoreWorkflowVersion: Scalars['Boolean']['output'];
-  answerToolCall: AnswerToolCallResult;
+  answerToolCall: Scalars['Boolean']['output'];
   computeStepOutputSchema: Scalars['JSON']['output'];
   createCoreWorkflow: CoreWorkflowDto;
   createCoreWorkflowVersionEdge: WorkflowVersionStepChanges;
