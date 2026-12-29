@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
-import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
+import {
+  WorkflowVersionEntity,
+  WorkflowVersionStatus,
+} from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import {
   CoreWorkflowMetadataException,
@@ -10,6 +13,7 @@ import {
 } from 'src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUuidPropertyInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-uuid-property-in-flat-entity-maps.util';
@@ -24,6 +28,22 @@ export class CoreWorkflowTriggerService {
     private readonly coreWorkflowRepository: WorkspaceScopedRepository<WorkflowEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
+
+  async findWorkspaceIdsHavingActiveCronTrigger(): Promise<string[]> {
+    const workspaces = await this.coreWorkflowVersionRepository
+      .createQueryBuilder('workflowVersion')
+      .select('DISTINCT "workflowVersion"."workspaceId"', 'id')
+      .where('"workflowVersion".status = :status', {
+        status: WorkflowVersionStatus.ACTIVE,
+      })
+      .andWhere('"workflowVersion"."coreWorkflowId" IS NOT NULL')
+      .andWhere(`"workflowVersion".triggers -> 0 ->> 'type' = :triggerType`, {
+        triggerType: WorkflowTriggerType.CRON,
+      })
+      .getRawMany<{ id: string }>();
+
+    return workspaces.map(({ id }) => id);
+  }
 
   async findCoreVersionById(
     workspaceId: string,
