@@ -9,7 +9,7 @@ import { convertScheduleToCronExpression } from '@/triggers/utils/convertSchedul
 
 type TriggerCronFormProps = {
   settings: TriggerCronSettings;
-  onSettingsChange: (nextSettings: TriggerCronSettings) => void;
+  onSettingsChange: (update: Partial<TriggerCronSettings>) => void;
   isReadOnly: boolean;
 };
 
@@ -26,7 +26,6 @@ export const TriggerCronForm = ({
   const handleTriggerScheduleChange = (nextSchedule: TriggerSchedule) => {
     setTriggerSchedule(nextSchedule);
     onSettingsChange({
-      ...settings,
       pattern: convertScheduleToCronExpression(nextSchedule),
     });
   };
@@ -40,9 +39,7 @@ export const TriggerCronForm = ({
       />
       <TriggerCronSpreadField
         spreadMs={settings.spreadMs}
-        onSpreadMsChange={(spreadMs) =>
-          onSettingsChange({ ...settings, spreadMs })
-        }
+        onSpreadMsChange={(spreadMs) => onSettingsChange({ spreadMs })}
         isReadOnly={isReadOnly}
       />
     </>

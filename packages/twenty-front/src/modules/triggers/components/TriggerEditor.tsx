@@ -27,12 +27,12 @@ export const TriggerEditor = ({
     savedSettings: trigger.settings,
   });
 
-  const handleSettingsChange = (nextSettings: TriggerSettings) => {
+  const handleSettingsChange = (update: Partial<TriggerSettings>) => {
+    const nextSettings = updateSettings(update);
     const { label, icon } = getTriggerTypeLabelAndIcon({
       settings: nextSettings,
     });
 
-    updateSettings(nextSettings);
     updateSidePanelPageInfo({ pageTitle: label, pageIcon: getIcon(icon) });
   };
 

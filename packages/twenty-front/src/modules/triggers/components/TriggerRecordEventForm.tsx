@@ -17,7 +17,7 @@ type TriggerRecordEventFormProps = {
   triggerId: string;
   settings: TriggerDatabaseEventSettings;
   wildcardUnavailableReason: MessageDescriptor | null;
-  onSettingsChange: (nextSettings: TriggerDatabaseEventSettings) => void;
+  onSettingsChange: (update: Partial<TriggerDatabaseEventSettings>) => void;
   isReadOnly: boolean;
 };
 
@@ -39,7 +39,6 @@ export const TriggerRecordEventForm = ({
 
   const handleActionChange = (action: string | null) =>
     onSettingsChange({
-      ...settings,
       action,
       watchedFieldMetadataIds: canTriggerActionWatchFields(action)
         ? settings.watchedFieldMetadataIds
@@ -60,7 +59,6 @@ export const TriggerRecordEventForm = ({
     }
 
     onSettingsChange({
-      ...settings,
       objectMetadataId: nextObjectMetadataItem?.id ?? null,
       watchedFieldMetadataIds: null,
       condition: null,
@@ -95,7 +93,6 @@ export const TriggerRecordEventForm = ({
         onUpdatedFieldsChange={(fieldNames) =>
           isDefined(objectMetadataItem) &&
           onSettingsChange({
-            ...settings,
             watchedFieldMetadataIds: getTriggerWatchedFieldMetadataIds({
               objectMetadataItem,
               fieldNames,
@@ -108,9 +105,7 @@ export const TriggerRecordEventForm = ({
             key={selectedObjectMetadataItem.id}
             objectMetadataItem={selectedObjectMetadataItem}
             condition={settings.condition}
-            onConditionChange={(condition) =>
-              onSettingsChange({ ...settings, condition })
-            }
+            onConditionChange={(condition) => onSettingsChange({ condition })}
             isReadOnly={isReadOnly}
           />
         )}
@@ -118,10 +113,10 @@ export const TriggerRecordEventForm = ({
       />
       <TriggerSwitchField
         label={t`Group records`}
-        description={t`Run once for the records changed together, instead of once per record`}
+        description={t`Run once per batch of changes`}
         isChecked={settings.batchMode ?? false}
         onCheckedChange={(isChecked) =>
-          onSettingsChange({ ...settings, batchMode: isChecked ? true : null })
+          onSettingsChange({ batchMode: isChecked ? true : null })
         }
         isReadOnly={isReadOnly}
       />

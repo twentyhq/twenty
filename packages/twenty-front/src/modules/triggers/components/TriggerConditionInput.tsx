@@ -13,7 +13,7 @@ type TriggerConditionInputProps = {
   isReadOnly: boolean;
 } & Pick<
   ComponentProps<typeof ValidationRuleExpressionEditor>,
-  'fields' | 'editorFields' | 'compileExpression'
+  'fields' | 'editorFields' | 'compileExpression' | 'keywordDefinitions'
 >;
 
 export const TriggerConditionInput = ({
@@ -23,6 +23,7 @@ export const TriggerConditionInput = ({
   fields,
   editorFields,
   compileExpression,
+  keywordDefinitions,
 }: TriggerConditionInputProps) => {
   const { t } = useLingui();
 
@@ -47,6 +48,7 @@ export const TriggerConditionInput = ({
               )
             }
             compileExpression={compileExpression}
+            keywordDefinitions={keywordDefinitions}
           />
         </Card.Root>
       )}

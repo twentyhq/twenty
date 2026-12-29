@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { TriggerAppEventFields } from '@/triggers/components/TriggerAppEventFields';
 import { TriggerConditionInput } from '@/triggers/components/TriggerConditionInput';
+import { APP_EVENT_CONDITION_KEYWORDS } from '@/triggers/constants/AppEventConditionKeywords';
 import { useAppEvents } from '@/triggers/hooks/useAppEvents';
 import { type TriggerAppEventSettings } from '@/triggers/types/TriggerSettings';
 import { buildAppEventConditionEditorFields } from '@/triggers/utils/buildAppEventConditionEditorFields';
@@ -13,7 +14,7 @@ type TriggerAppEventFormProps = {
   triggerId: string;
   applicationId: string;
   settings: TriggerAppEventSettings;
-  onSettingsChange: (nextSettings: TriggerAppEventSettings) => void;
+  onSettingsChange: (update: Partial<TriggerAppEventSettings>) => void;
   isReadOnly: boolean;
 };
 
@@ -43,7 +44,6 @@ export const TriggerAppEventForm = ({
         isReadOnly={isReadOnly}
         onAppEventChange={({ universalIdentifier }) =>
           onSettingsChange({
-            ...settings,
             eventUniversalIdentifier: universalIdentifier,
             connectedAccountId: null,
             condition: null,
@@ -51,7 +51,6 @@ export const TriggerAppEventForm = ({
         }
         onConnectedAccountIdChange={(connectedAccountId) =>
           onSettingsChange({
-            ...settings,
             connectedAccountId: connectedAccountId ?? null,
           })
         }
@@ -60,13 +59,12 @@ export const TriggerAppEventForm = ({
         <TriggerConditionInput
           key={appEvent.universalIdentifier}
           condition={settings.condition}
-          onConditionChange={(condition) =>
-            onSettingsChange({ ...settings, condition })
-          }
+          onConditionChange={(condition) => onSettingsChange({ condition })}
           isReadOnly={isReadOnly}
           fields={[]}
           editorFields={buildAppEventConditionEditorFields(appEvent)}
           compileExpression={compileAppEventTriggerCondition}
+          keywordDefinitions={APP_EVENT_CONDITION_KEYWORDS}
         />
       )}
     </>

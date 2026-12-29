@@ -13,7 +13,7 @@ type TriggerFormProps = {
   targetDefinition: TriggerTargetDefinition;
   settings: TriggerSettings;
   isReadOnly: boolean;
-  onSettingsChange: (nextSettings: TriggerSettings) => void;
+  onSettingsChange: (update: Partial<TriggerSettings>) => void;
 };
 
 export const TriggerForm = ({

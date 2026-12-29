@@ -16,7 +16,7 @@ export const TriggerSampleInput = ({ settings }: TriggerSampleInputProps) => {
   const { buildTriggerSamplePayload } = useBuildTriggerSamplePayload();
 
   return (
-    <div>
+    <Field.Root>
       <InputLabel>{t`Sample input`}</InputLabel>
       <CodeEditor
         value={JSON.stringify(buildTriggerSamplePayload(settings), null, 2)}
@@ -27,6 +27,6 @@ export const TriggerSampleInput = ({ settings }: TriggerSampleInputProps) => {
       <Field.Description>
         {getTriggerSampleInputHint(settings)}
       </Field.Description>
-    </div>
+    </Field.Root>
   );
 };

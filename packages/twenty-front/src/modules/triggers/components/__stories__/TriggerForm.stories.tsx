@@ -87,7 +87,6 @@ export const ChangeSchedule: Story = {
 
     await waitFor(() =>
       expect(onSettingsChange).toHaveBeenLastCalledWith({
-        ...CRON_SETTINGS,
         pattern: '30 7 */2 * *',
       }),
     );
@@ -113,7 +112,6 @@ export const ChangeRecordType: Story = {
 
     await waitFor(() =>
       expect(onSettingsChange).toHaveBeenCalledWith({
-        ...RECORD_SETTINGS,
         objectMetadataId: companyObjectMetadataItem.id,
         watchedFieldMetadataIds: null,
         condition: null,
@@ -154,7 +152,6 @@ export const EveryObjectForFunctions: Story = {
 
     await waitFor(() =>
       expect(onSettingsChange).toHaveBeenCalledWith({
-        ...RECORD_SETTINGS,
         objectMetadataId: null,
         watchedFieldMetadataIds: null,
         condition: null,
@@ -171,16 +168,15 @@ export const EveryObjectUnavailableForAgents: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'People' }),
     );
-    await userEvent.type(
-      await screen.findByRole('searchbox', { name: 'Search' }),
-      'All objects',
-    );
+    const everyObjectOption = await screen.findByText('All objects');
+
+    await userEvent.hover(everyObjectOption);
 
     expect(
-      await screen.findByText('Agents need one, each run is paid'),
-    ).toBeVisible();
+      await screen.findByText('Agents need a specific object and event'),
+    ).toBeInTheDocument();
 
-    await userEvent.keyboard('{Enter}');
+    await userEvent.click(everyObjectOption);
 
     expect(onSettingsChange).not.toHaveBeenCalled();
   },
@@ -202,7 +198,6 @@ export const Route: Story = {
     );
 
     expect(onSettingsChange).toHaveBeenLastCalledWith({
-      ...ROUTE_SETTINGS,
       isAuthRequired: true,
     });
   },

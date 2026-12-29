@@ -101,7 +101,7 @@ describe('TriggerTypeList', () => {
       screen.getByText("Agents can't answer HTTP requests"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Agents need one, each run is paid'),
+      screen.getByText('Agents need a specific object and event'),
     ).toBeInTheDocument();
 
     await userEvent.click(screen.getByText('Webhook'));

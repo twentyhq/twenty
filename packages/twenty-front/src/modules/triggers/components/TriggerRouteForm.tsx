@@ -12,7 +12,7 @@ import { TextInput } from '@/ui/input/components/TextInput';
 type TriggerRouteFormProps = {
   triggerId: string;
   settings: TriggerRouteSettings;
-  onSettingsChange: (nextSettings: TriggerRouteSettings) => void;
+  onSettingsChange: (update: Partial<TriggerRouteSettings>) => void;
   isReadOnly: boolean;
 };
 
@@ -34,7 +34,7 @@ export const TriggerRouteForm = ({
         availableMethods={Object.values(HTTPMethod)}
         httpMethods={settings.httpMethods}
         onHttpMethodChange={(httpMethod) =>
-          onSettingsChange({ ...settings, httpMethods: [httpMethod] })
+          onSettingsChange({ httpMethods: [httpMethod] })
         }
         isReadOnly={isReadOnly}
       />
@@ -43,9 +43,7 @@ export const TriggerRouteForm = ({
         placeholder="/my-route"
         value={path}
         error={isNonEmptyString(path.trim()) ? undefined : t`Enter a path`}
-        onChange={(nextPath) =>
-          onSettingsChange({ ...settings, path: nextPath })
-        }
+        onChange={(nextPath) => onSettingsChange({ path: nextPath })}
         disabled={isReadOnly}
         fullWidth
       />
@@ -53,7 +51,7 @@ export const TriggerRouteForm = ({
         label={t`Require authentication`}
         isChecked={settings.isAuthRequired}
         onCheckedChange={(isAuthRequired) =>
-          onSettingsChange({ ...settings, isAuthRequired })
+          onSettingsChange({ isAuthRequired })
         }
         isReadOnly={isReadOnly}
       />
