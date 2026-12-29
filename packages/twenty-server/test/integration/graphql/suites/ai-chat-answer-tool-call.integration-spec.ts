@@ -327,7 +327,7 @@ describe('Answering a chat tool call', () => {
     const response = await answerQuestions('call-answered');
 
     expect(response.body.errors).toBeUndefined();
-    expect(response.body.data.answerToolCall).toEqual({ streamId: null });
+    expect(response.body.data.answerToolCall).toBe(true);
     expect(await readToolCallStatus('call-answered')).toBe('answered');
     expect(await readPendingQuestionMessageId()).toBeNull();
     expectRunContinuedAsAnswerer();
