@@ -20,6 +20,7 @@ import {
 import { ADD_USER_WORKSPACE_INBOX_NOTIFICATION_SETTINGS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-61/add-user-workspace-inbox-notification-settings-upgrade-command-name.constant';
 import { ADD_USER_WORKSPACE_DEFAULT_AVATAR_FILE_ID_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-64/add-user-workspace-default-avatar-file-id-upgrade-command-name.constant';
 import { ADD_USER_WORKSPACE_INBOX_ATTENTION_PREFERENCES_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-user-workspace-inbox-attention-preferences-upgrade-command-name.constant';
+import { ADD_SUSPENDED_AT_TO_USER_WORKSPACE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-77/add-suspended-at-to-user-workspace-upgrade-command-name.constant';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { TwoFactorAuthenticationMethodSummaryDTO } from 'src/engine/core-modules/two-factor-authentication/dto/two-factor-authentication-method.dto';
@@ -115,6 +116,12 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
   })
   @Column({ nullable: false, default: {}, type: 'jsonb' })
   inboxAttentionPreferences: InboxAttentionPreferences;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_SUSPENDED_AT_TO_USER_WORKSPACE_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'timestamptz' })
+  suspendedAt: Date | null;
 
   @Field()
   @CreateDateColumn({ type: 'timestamptz' })

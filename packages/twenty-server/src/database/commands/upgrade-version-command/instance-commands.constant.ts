@@ -423,6 +423,7 @@ import { ReconcileLogicFunctionAndAgentTriggersSlowInstanceCommand } from 'src/d
 import { AddOauthClientInstallRequestFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-fast-1798531394987-add-oauth-client-install-request';
 import { AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798531442537-add-is-oauth-client-install-restricted-to-workspace';
 import { ReconcileWorkflowTriggersSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798546411695-reconcile-workflow-triggers';
+import { AddSuspendedAtToUserWorkspaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-77/2-77-instance-command-slow-1798551104634-add-suspended-at-to-user-workspace';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -848,4 +849,5 @@ export const INSTANCE_COMMANDS = [
   AddOauthClientInstallRequestFastInstanceCommand,
   AddIsOauthClientInstallRestrictedToWorkspaceSlowInstanceCommand,
   ReconcileWorkflowTriggersSlowInstanceCommand,
+  AddSuspendedAtToUserWorkspaceSlowInstanceCommand,
 ];
