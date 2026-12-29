@@ -14,9 +14,6 @@ export const useCanPersistViewChanges = () => {
     return { canPersistChanges: true };
   }
 
-  // Members who cannot update views can only persist unlisted views
-  // (which are always their own, filtered by backend)
-  const canPersistChanges = currentView.isPrivate;
-
-  return { canPersistChanges };
+  // The server only returns a member's own private views
+  return { canPersistChanges: currentView.isPrivate };
 };

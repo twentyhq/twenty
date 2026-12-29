@@ -97,7 +97,7 @@ export const ObjectOptionsDropdownVisibilityContent = () => {
               content={t`Workspace views require manage views permission`}
               positionMethod="fixed"
               delay={TooltipDelay.mediumDelay}
-              disabled={!!canCreateViews}
+              disabled={canCreateViews}
             >
               <div id="workspace-visibility-option">
                 <ListItemButton
