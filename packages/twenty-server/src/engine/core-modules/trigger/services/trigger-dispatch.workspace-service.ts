@@ -7,11 +7,17 @@ import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { isValidCronTriggerSpreadMs } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { CronTriggerDeduplicationService } from 'src/engine/core-modules/cron/services/cron-trigger-deduplication.service';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
+import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { DISPATCH_WORKSPACE_CRON_TRIGGERS_JOB_NAME } from 'src/engine/core-modules/trigger/constants/dispatch-workspace-cron-triggers-job-name.constant';
+import { type DispatchWorkspaceCronTriggersJobData } from 'src/engine/core-modules/trigger/types/dispatch-workspace-cron-triggers-job-data.type';
 import { LogicFunctionTriggerTargetService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger-target.service';
 import {
   type DispatchableCronTrigger,
@@ -28,10 +34,12 @@ import {
   type TriggerTargetType,
 } from 'src/engine/core-modules/trigger/types/trigger-target.type';
 import { computeCronTriggerSpreadOffsetMs } from 'src/engine/core-modules/trigger/utils/compute-cron-trigger-spread-offset-ms.util';
-import { isTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-trigger-listening-to-record-event.util';
+import { isDispatchableTriggerListeningToRecordEvent } from 'src/engine/core-modules/trigger/utils/is-dispatchable-trigger-listening-to-record-event.util';
+import { isLegacyDatabaseEventTriggerSettings } from 'src/engine/core-modules/trigger/utils/is-legacy-database-event-trigger-settings.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ConversationTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-conversation-trigger/services/conversation-trigger-target.service';
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { DatabaseEventTriggerConditionService } from 'src/engine/workspace-event-emitter/services/database-event-trigger-condition.service';
@@ -52,6 +60,8 @@ export class TriggerDispatchWorkspaceService {
   constructor(
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
+    @InjectMessageQueue(MessageQueue.triggerQueue)
+    private readonly triggerQueueService: MessageQueueService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordEventPermissionsReadService: RecordEventPermissionsReadService,
     private readonly databaseEventTriggerConditionService: DatabaseEventTriggerConditionService,
@@ -72,7 +82,7 @@ export class TriggerDispatchWorkspaceService {
     targetTypes?: TriggerTargetType[];
     dispatchId?: string;
   }): Promise<void> {
-    const { workspaceId, name: eventName } = workspaceEventBatch;
+    const { workspaceId } = workspaceEventBatch;
 
     await this.runForEachTargetService({
       workspaceId,
@@ -80,7 +90,11 @@ export class TriggerDispatchWorkspaceService {
       run: async (targetService, triggers) => {
         const listeningTriggers = triggers.flatMap(
           ({ trigger, application }) =>
-            isTriggerListeningToRecordEvent(trigger, eventName)
+            trigger.type === 'DATABASE_EVENT' &&
+            isDispatchableTriggerListeningToRecordEvent({
+              trigger,
+              workspaceEventBatch,
+            })
               ? [{ trigger, application }]
               : [],
         );
@@ -129,6 +143,8 @@ export class TriggerDispatchWorkspaceService {
             trigger.type === 'APP_EVENT' &&
             trigger.settings.eventUniversalIdentifier ===
               eventUniversalIdentifier &&
+            // TODO(@FelixMalfait): evaluate conditions on occurrences; until then a trigger that has one matches nothing
+            !isDefined(trigger.settings.conditionTree) &&
             targetService.isListeningToAppEventEmitter({
               trigger,
               emittingApplicationId,
@@ -159,33 +175,26 @@ export class TriggerDispatchWorkspaceService {
     });
   }
 
-  async dispatchDueCronTriggersOfActiveWorkspaces({
+  async enqueueDueCronTriggerDispatches({
     targetTypes,
   }: {
     targetTypes?: TriggerTargetType[];
   } = {}): Promise<void> {
-    const activeWorkspaces = await this.workspaceRepository.find({
-      where: { activationStatus: WorkspaceActivationStatus.ACTIVE },
-      select: ['id'],
-    });
-    const firedAt = new Date();
+    const firedAt = new Date().toISOString();
+    const workspaceIds = await this.findActiveWorkspaceIdsHavingCronTriggers();
 
-    for (const { id: workspaceId } of activeWorkspaces) {
-      try {
-        await this.dispatchDueCronTriggers({
-          workspaceId,
-          firedAt,
-          targetTypes,
-        });
-      } catch (error) {
-        this.logger.error(
-          `Error processing workspace ${workspaceId}: ${error}`,
-        );
-        this.exceptionHandlerService.captureExceptions([error], {
-          workspace: { id: workspaceId },
-        });
-      }
+    if (workspaceIds.length === 0) {
+      return;
     }
+
+    await this.triggerQueueService.bulkAdd<DispatchWorkspaceCronTriggersJobData>(
+      DISPATCH_WORKSPACE_CRON_TRIGGERS_JOB_NAME,
+      workspaceIds.map((workspaceId) => ({
+        data: { workspaceId, firedAt, targetTypes },
+        workspaceId,
+        isWorkspaceJob: true,
+      })),
+    );
   }
 
   async dispatchDueCronTriggers({
@@ -233,6 +242,41 @@ export class TriggerDispatchWorkspaceService {
     });
   }
 
+  private async findActiveWorkspaceIdsHavingCronTriggers(): Promise<string[]> {
+    const [workspacesHavingCronTriggerRows, ...workspaceIdsOutsideTriggerRows] =
+      await Promise.all([
+        this.workspaceRepository.query<{ id: string }[]>(
+          `SELECT DISTINCT "trigger"."workspaceId" AS id
+          FROM "core"."trigger" "trigger"
+          WHERE "trigger".type IN ('CRON', 'ONCE') AND "trigger"."isActive"`,
+        ),
+        this.logicFunctionTriggerTargetService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+        this.agentTriggerTargetService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+        this.workflowTriggerTargetWorkspaceService.findWorkspaceIdsHavingCronTriggersOutsideTriggerRows(),
+      ]);
+
+    const workspaceIds = [
+      ...new Set([
+        ...workspacesHavingCronTriggerRows.map(({ id }) => id),
+        ...workspaceIdsOutsideTriggerRows.flat(),
+      ]),
+    ];
+
+    if (workspaceIds.length === 0) {
+      return [];
+    }
+
+    const activeWorkspaces = await this.workspaceRepository.find({
+      select: { id: true },
+      where: {
+        id: In(workspaceIds),
+        activationStatus: WorkspaceActivationStatus.ACTIVE,
+      },
+    });
+
+    return activeWorkspaces.map(({ id }) => id);
+  }
+
   private async dispatchCronTriggerIfDue<TTarget extends TriggerTarget>({
     targetService,
     trigger,
@@ -258,7 +302,8 @@ export class TriggerDispatchWorkspaceService {
         const spreadOffsetMs = isValidCronTriggerSpreadMs(spreadMs)
           ? computeCronTriggerSpreadOffsetMs({
               workspaceId,
-              triggerUniversalIdentifier: trigger.universalIdentifier,
+              triggerUniversalIdentifier:
+                targetService.getCronSpreadIdentifier(trigger),
               spreadMs,
             })
           : 0;
@@ -356,18 +401,13 @@ export class TriggerDispatchWorkspaceService {
         );
       }
 
-      const { updatedFields, condition, conditionTree, filter } =
-        trigger.settings;
-
       const { events: eventsMatchingCondition, conditionErrorMessage } =
-        await this.databaseEventTriggerConditionService.filterMatchingEvents({
+        await this.filterEventsMatchingSettings({
+          settings: trigger.settings,
           workspaceId,
           objectMetadata,
           events: readableEventsByActor.get(actorKey) ?? [],
           eventName,
-          watchedFields: updatedFields,
-          condition,
-          conditionTree,
           application,
           agentId,
         });
@@ -381,7 +421,7 @@ export class TriggerDispatchWorkspaceService {
       const events = eventsMatchingCondition.filter((event) =>
         this.isPayloadMatchingFilter({
           trigger,
-          filter,
+          filter: trigger.settings.filter,
           payload: event,
           workspaceId,
         }),
@@ -393,6 +433,32 @@ export class TriggerDispatchWorkspaceService {
     }
 
     return matches;
+  }
+
+  private async filterEventsMatchingSettings({
+    settings,
+    ...eventsToFilter
+  }: {
+    settings: DispatchableDatabaseEventTrigger['settings'];
+    workspaceId: string;
+    objectMetadata: FlatObjectMetadata;
+    events: ObjectRecordEvent[];
+    eventName: string;
+    application: FlatApplication;
+    agentId: string | undefined;
+  }) {
+    // TODO(@FelixMalfait): remove in 2.78 with the trigger rows fence. Legacy settings are matched as 2.76 matched them
+    if (isLegacyDatabaseEventTriggerSettings(settings)) {
+      return this.databaseEventTriggerConditionService.filterEventsMatchingLegacySettings(
+        { ...eventsToFilter, settings },
+      );
+    }
+
+    return this.databaseEventTriggerConditionService.filterMatchingEvents({
+      ...eventsToFilter,
+      watchedFieldMetadataIds: settings.watchedFieldMetadataIds,
+      conditionTree: settings.conditionTree,
+    });
   }
 
   private isPayloadMatchingFilter({

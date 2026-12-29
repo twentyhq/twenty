@@ -4,6 +4,7 @@ import { msg } from '@lingui/core/macro';
 
 import {
   type ApprovedPermissions,
+  type DeclaredRoleGrants,
   type RolePermissionGrants,
   restrictGrants,
 } from 'twenty-shared/application';
@@ -18,6 +19,8 @@ import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application
 import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
 import { fromFlatRoleToRolePermissionGrants } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-role-permission-grants.util';
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
+import { mergeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/merge-application-grant-role-permissions.util';
+import { unionGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/union-grant-role-permissions.util';
 import {
   ApplicationException,
   ApplicationExceptionCode,
@@ -54,11 +57,13 @@ export class ApplicationGrantRoleService {
     applicationId,
     isFirstInstall,
     isRequestedRoleDeclaredWithLegacyProperties,
+    previousRequestedPermissions,
   }: {
     workspaceId: string;
     applicationId: string;
     isFirstInstall: boolean;
     isRequestedRoleDeclaredWithLegacyProperties: boolean;
+    previousRequestedPermissions?: DeclaredRoleGrants;
   }): Promise<{ hasPendingPermissions: boolean }> {
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
@@ -105,18 +110,31 @@ export class ApplicationGrantRoleService {
     const { pendingPermissions, requestedPermissionsWithoutPending } =
       computeApplicationGrantRolePermissions(permissionsComparison);
 
-    const { requestedPermissions } = permissionsComparison;
+    const getGrantPermissions = (): RolePermissionGrants => {
+      if (!isApprovalRequired) {
+        const { requestedPermissions } = permissionsComparison;
+
+        return restrictGrants({
+          requested: requestedPermissions,
+          granted: requestedPermissions,
+        });
+      }
+
+      if (!isDefined(previousRequestedPermissions)) {
+        return requestedPermissionsWithoutPending;
+      }
+
+      return mergeApplicationGrantRolePermissions({
+        ...permissionsComparison,
+        previousRequestedPermissions,
+      });
+    };
 
     await this.writeGrantRole({
       workspaceId,
       grantRole,
       requestedFlatRole,
-      grantPermissions: isApprovalRequired
-        ? requestedPermissionsWithoutPending
-        : restrictGrants({
-            requested: requestedPermissions,
-            granted: requestedPermissions,
-          }),
+      grantPermissions: getGrantPermissions(),
     });
 
     return {
@@ -221,7 +239,7 @@ export class ApplicationGrantRoleService {
       workspaceId,
       grantRole,
       requestedFlatRole,
-      grantPermissions: permissionsComparison.requestedPermissions,
+      grantPermissions: unionGrantRolePermissions(permissionsComparison),
     });
 
     await this.applicationPermissionsApprovalHookService.enqueuePermissionsApprovalHook(
@@ -232,6 +250,30 @@ export class ApplicationGrantRoleService {
         approvedPermissions: pendingPermissions,
       },
     );
+  }
+
+  async findRequestedPermissions({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<DeclaredRoleGrants | undefined> {
+    const grantRole = await this.findGrantRole({ workspaceId, applicationId });
+
+    if (!isDefined(grantRole?.requestedFlatRole)) {
+      return undefined;
+    }
+
+    const { requestedPermissions } =
+      await this.findGrantRolePermissionsComparison({
+        workspaceId,
+        flatApplication: grantRole.flatApplication,
+        requestedFlatRole: grantRole.requestedFlatRole,
+        grantFlatRole: grantRole.grantFlatRole,
+      });
+
+    return requestedPermissions;
   }
 
   async findPendingPermissions({

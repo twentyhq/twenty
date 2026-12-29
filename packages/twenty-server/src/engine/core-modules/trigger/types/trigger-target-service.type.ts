@@ -30,6 +30,9 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     workspaceId: string,
   ) => Promise<DispatchableTrigger<TTarget>[]>;
 
+  // None once every cron trigger of the target is a trigger row
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: () => Promise<string[]>;
+
   isApplicationReady?: (application: FlatApplication) => boolean;
 
   // Set when runs act as an agent, on top of the application
@@ -55,6 +58,11 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
     // Deterministic across retries of one dispatch, when the caller has one
     dispatchId: string | undefined;
   }) => Promise<void>;
+
+  // Hashed into the spread offset, so it never changes for a trigger that already runs
+  getCronSpreadIdentifier: (
+    trigger: DispatchableCronTrigger<TTarget>,
+  ) => string;
 
   resolveCronDeduplicationKey: (args: {
     workspaceId: string;

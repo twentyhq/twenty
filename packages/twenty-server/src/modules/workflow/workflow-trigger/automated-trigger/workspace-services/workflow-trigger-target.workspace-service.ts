@@ -36,6 +36,11 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
     private readonly cacheStorage: CacheStorageService,
   ) {}
 
+  // Workflows have no trigger rows yet, so every active cron trigger of theirs is outside them
+  findWorkspaceIdsHavingCronTriggersOutsideTriggerRows: WorkflowTriggerTargetContract['findWorkspaceIdsHavingCronTriggersOutsideTriggerRows'] =
+    () =>
+      this.coreWorkflowTriggerService.findWorkspaceIdsHavingActiveCronTrigger();
+
   // An application has no version until its install completes
   isApplicationReady: WorkflowTriggerTargetContract['isApplicationReady'] = (
     application,
@@ -44,12 +49,21 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
   findTriggers: WorkflowTriggerTargetContract['findTriggers'] = async (
     workspaceId,
   ) => {
-    const { workflowAutomatedTriggerMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'workflowAutomatedTriggerMaps',
-      ]);
+    const {
+      workflowAutomatedTriggerMaps,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'workflowAutomatedTriggerMaps',
+      'flatObjectMetadataMaps',
+      'flatFieldMetadataMaps',
+    ]);
 
-    return collectWorkflowTriggers(workflowAutomatedTriggerMaps);
+    return collectWorkflowTriggers({
+      workflowAutomatedTriggerMaps,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    });
   };
 
   // Only standard and custom workflows read relations, so other applications keep the raw events
@@ -114,6 +128,9 @@ export class WorkflowTriggerTargetWorkspaceService implements WorkflowTriggerTar
         },
       );
     };
+
+  getCronSpreadIdentifier: WorkflowTriggerTargetContract['getCronSpreadIdentifier'] =
+    (trigger) => trigger.target.workflowId;
 
   // Keyed on the workspace-schema id where a workflow still has one, as workers of 2.76 do
   resolveCronDeduplicationKey: WorkflowTriggerTargetContract['resolveCronDeduplicationKey'] =

@@ -1,7 +1,16 @@
-import { StepLogicalOperator, ViewFilterOperand } from 'twenty-shared/types';
+import {
+  FieldMetadataType,
+  RelationType,
+  StepLogicalOperator,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
 
 import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
 import { type CachedWorkflowAutomatedTrigger } from 'src/engine/core-modules/workflow/types/workflow-automated-trigger-maps.type';
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
+import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import {
   type AutomatedTriggerSettings,
   type TriggerFilterSettings,
@@ -37,10 +46,59 @@ const buildCachedTrigger = (
   settings,
 });
 
-const collectTriggersOf = (cachedTrigger: CachedWorkflowAutomatedTrigger) =>
+const NAME_FIELD = getFlatFieldMetadataMock({
+  id: 'person-name-id',
+  universalIdentifier: 'person-name',
+  objectMetadataId: 'person-id',
+  type: FieldMetadataType.TEXT,
+  name: 'name',
+});
+const COMPANY_FIELD = getFlatFieldMetadataMock<FieldMetadataType.RELATION>({
+  id: 'person-company-id',
+  universalIdentifier: 'person-company',
+  objectMetadataId: 'person-id',
+  type: FieldMetadataType.RELATION,
+  name: 'company',
+  relationTargetObjectMetadataId: 'company-id',
+  settings: { relationType: RelationType.MANY_TO_ONE },
+  relationTargetObjectMetadataUniversalIdentifier: 'company',
+  universalSettings: { relationType: RelationType.MANY_TO_ONE },
+});
+const PERSON = getFlatObjectMetadataMock({
+  id: 'person-id',
+  universalIdentifier: 'person',
+  nameSingular: 'person',
+  fieldIds: [NAME_FIELD.id, COMPANY_FIELD.id],
+});
+
+const flatObjectMetadataMaps = addFlatEntityToFlatEntityMapsOrThrow({
+  flatEntity: PERSON,
+  flatEntityMaps: createEmptyFlatEntityMaps(),
+});
+const flatFieldMetadataMaps = addFlatEntityToFlatEntityMapsOrThrow({
+  flatEntity: COMPANY_FIELD,
+  flatEntityMaps: addFlatEntityToFlatEntityMapsOrThrow({
+    flatEntity: NAME_FIELD,
+    flatEntityMaps: createEmptyFlatEntityMaps(),
+  }),
+});
+
+const collectTriggersOfWorkflows = (
+  byWorkflowId: Record<string, CachedWorkflowAutomatedTrigger>,
+) =>
   collectWorkflowTriggers({
-    byWorkflowId: { [cachedTrigger.workflowId]: cachedTrigger },
+    workflowAutomatedTriggerMaps: { byWorkflowId },
+    flatObjectMetadataMaps,
+    flatFieldMetadataMaps,
   });
+
+const collectTriggersOf = (cachedTrigger: CachedWorkflowAutomatedTrigger) =>
+  collectTriggersOfWorkflows({ [cachedTrigger.workflowId]: cachedTrigger });
+
+const collectDatabaseEventSettings = (settings: AutomatedTriggerSettings) =>
+  collectTriggersOf(
+    buildCachedTrigger(AutomatedTriggerType.DATABASE_EVENT, settings),
+  ).map((trigger) => trigger.settings);
 
 const EXPECTED_TRIGGER_BASE = {
   universalIdentifier: 'workflow-id',
@@ -54,7 +112,7 @@ const EXPECTED_TRIGGER_BASE = {
 
 describe('collectWorkflowTriggers', () => {
   it('should return no trigger for a workspace without automated workflows', () => {
-    expect(collectWorkflowTriggers({ byWorkflowId: {} })).toEqual([]);
+    expect(collectTriggersOfWorkflows({})).toEqual([]);
   });
 
   it('should collect a cron trigger with its pattern', () => {
@@ -73,12 +131,12 @@ describe('collectWorkflowTriggers', () => {
     ]);
   });
 
-  it('should collect a database event trigger watching its fields and keeping its filter', () => {
+  it('should collect a database event trigger by the ids of its object and watched fields, keeping its filter', () => {
     expect(
       collectTriggersOf(
         buildCachedTrigger(AutomatedTriggerType.DATABASE_EVENT, {
           eventName: 'person.updated',
-          fields: ['name', 'city'],
+          fields: ['name', 'companyId'],
           filter: FILTER,
         }),
       ),
@@ -87,33 +145,61 @@ describe('collectWorkflowTriggers', () => {
         ...EXPECTED_TRIGGER_BASE,
         type: 'DATABASE_EVENT',
         settings: {
-          eventName: 'person.updated',
-          updatedFields: ['name', 'city'],
+          objectMetadataId: 'person-id',
+          action: 'updated',
+          watchedFieldMetadataIds: [NAME_FIELD.id, COMPANY_FIELD.id],
           filter: FILTER,
         },
       },
     ]);
   });
 
-  it('should collect a database event trigger that watches every field', () => {
-    expect(
-      collectTriggersOf(
-        buildCachedTrigger(AutomatedTriggerType.DATABASE_EVENT, {
-          eventName: 'person.created',
-        }),
-      ),
-    ).toEqual([
-      {
-        ...EXPECTED_TRIGGER_BASE,
-        type: 'DATABASE_EVENT',
-        settings: {
-          eventName: 'person.created',
-          updatedFields: undefined,
-          filter: undefined,
+  it.each<[string, AutomatedTriggerSettings, object[]]>([
+    [
+      'every field',
+      { eventName: 'person.created' },
+      [{ objectMetadataId: 'person-id', action: 'created' }],
+    ],
+    [
+      'any action',
+      { eventName: 'person.*' },
+      [{ objectMetadataId: 'person-id' }],
+    ],
+    ['any object', { eventName: '*.deleted' }, [{ action: 'deleted' }]],
+    [
+      'fields on an action that lists none',
+      { eventName: 'person.created', fields: ['name'] },
+      [{ objectMetadataId: 'person-id', action: 'created' }],
+    ],
+    [
+      'a field that is gone next to one that is not',
+      { eventName: 'person.updated', fields: ['name', 'gone'] },
+      [
+        {
+          objectMetadataId: 'person-id',
+          action: 'updated',
+          watchedFieldMetadataIds: [NAME_FIELD.id],
         },
-      },
-    ]);
-  });
+      ],
+    ],
+    [
+      'only fields that are gone',
+      { eventName: 'person.updated', fields: ['gone'] },
+      [],
+    ],
+    ['an object that is gone', { eventName: 'pet.created' }, []],
+    ['an action that does not exist', { eventName: 'person.archived' }, []],
+  ])(
+    'should collect a database event trigger on %s',
+    (_description, settings, expectedSettings) => {
+      expect(collectDatabaseEventSettings(settings)).toEqual(
+        expectedSettings.map((expected) => ({
+          ...expected,
+          filter: undefined,
+        })),
+      );
+    },
+  );
 
   it('should collect an app event trigger with its connection and filter', () => {
     expect(
@@ -139,17 +225,15 @@ describe('collectWorkflowTriggers', () => {
 
   it('should collect one trigger per workflow', () => {
     expect(
-      collectWorkflowTriggers({
-        byWorkflowId: {
-          'workflow-id': buildCachedTrigger(AutomatedTriggerType.CRON, {
-            pattern: '0 * * * *',
+      collectTriggersOfWorkflows({
+        'workflow-id': buildCachedTrigger(AutomatedTriggerType.CRON, {
+          pattern: '0 * * * *',
+        }),
+        'other-workflow-id': {
+          ...buildCachedTrigger(AutomatedTriggerType.APP_EVENT, {
+            eventUniversalIdentifier: 'event-universal-identifier',
           }),
-          'other-workflow-id': {
-            ...buildCachedTrigger(AutomatedTriggerType.APP_EVENT, {
-              eventUniversalIdentifier: 'event-universal-identifier',
-            }),
-            workflowId: 'other-workflow-id',
-          },
+          workflowId: 'other-workflow-id',
         },
       }).map(({ universalIdentifier, type }) => ({
         universalIdentifier,

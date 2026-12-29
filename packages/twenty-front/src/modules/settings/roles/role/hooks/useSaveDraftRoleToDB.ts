@@ -80,10 +80,10 @@ export const useSaveDraftRoleToDB = ({
     }
   };
 
-  const saveDraftRoleToDB = async () => {
+  const saveDraftRoleToDB = async (roleToSave: RoleManifest = draftRole) => {
     const { data } = await saveRole({
       variables: {
-        role: getRoleManifestToSave(draftRole),
+        role: getRoleManifestToSave(roleToSave),
       },
     });
 

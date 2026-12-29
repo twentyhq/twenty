@@ -3624,6 +3624,11 @@ msgstr "No es pot modificar el predicat per canviar-ne el rol"
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "No es pot modificar el predicat per canviar-ne el rol de {existingRoleIdentifier} a {updatedRoleIdentifier}"
 
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr ""
+
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot remove the last admin from the workspace."
@@ -15880,6 +15885,12 @@ msgstr "L'agent que estàs buscant no s'ha pogut trobar. Pot haver estat elimina
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "El valor de l'API de l'opció \"{optionLabel}\" s'inclou amb el camp i no es pot canviar."
 
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr ""
+
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -21159,6 +21170,11 @@ msgstr "Heu d'estar autenticat per gestionar la llista de bloqueig."
 msgid "You must be authenticated to perform this action."
 msgstr "Heu d'estar autenticat per realitzar aquesta acció."
 
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr ""
+
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
@@ -21233,6 +21249,11 @@ msgstr "Els teus registres ja hi són, organitzats segons la teva manera de treb
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "El vostre rol no pot suprimir alguns d'aquests registres, per la qual cosa no es poden fusionar."
+
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "El teu rol no dona accés a {applicationName}. Demana a un administrador que ho permeti."
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
