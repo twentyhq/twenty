@@ -28,6 +28,7 @@ import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
 import {
   connectOAuthClient,
+  connectOAuthClientWithoutMember,
   registerOAuthClient,
 } from 'test/integration/oauth/utils/connect-oauth-client.util';
 import { saveOAuthClientRecordsLimit } from 'test/integration/oauth/utils/save-oauth-client-records-limit.util';
@@ -400,6 +401,30 @@ describe('Limit an admin sets on what an OAuth client does with records', () => 
         input: { idToDelete: data.saveRole.id },
       });
     }
+  });
+
+  it('gives the client no rights of its own when it acts without a member', async () => {
+    const memberlessToken = await connectOAuthClientWithoutMember(clientId);
+
+    const expectNoRights = async () => {
+      const { data, errors } = await findOneOperation({
+        objectMetadataSingularName: 'company',
+        gqlFields: 'id',
+        filter: { id: { eq: companyId } },
+        token: memberlessToken,
+      });
+
+      expect(data?.findResponse ?? null).toBeNull();
+      expect(errors[0].extensions.code).toBe('FORBIDDEN');
+      expect((await createCompany(memberlessToken)).errors).toBeDefined();
+    };
+
+    await expectNoRights();
+
+    await setLimit({ ...FULL_ACCESS, canDestroyAllRecords: false });
+
+    expect(await findLimitingRole()).toBeDefined();
+    await expectNoRights();
   });
 
   it('cannot be lifted by the client, or by editing or deleting its role', async () => {
