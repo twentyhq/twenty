@@ -22,6 +22,7 @@ import { updateTrigger } from 'test/integration/metadata/suites/trigger/utils/up
 import {
   MAX_TRIGGERS_PER_TARGET,
   type AgentManifest,
+  type TriggerManifest,
 } from 'twenty-shared/application';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -349,25 +350,25 @@ describe('trigger API', () => {
       label: 'Installed agent',
       prompt: 'Qualify companies',
     };
-    const sync = (cronPattern: string) =>
+    const syncTriggers = (triggers: TriggerManifest[]) =>
       syncApplication({
         manifest: buildBaseManifest({
           appId: applicationUniversalIdentifier,
           roleId: randomUUID(),
-          overrides: {
-            agents: [agentManifest],
-            triggers: [
-              {
-                universalIdentifier: triggerUniversalIdentifier,
-                agentUniversalIdentifier: agentManifest.universalIdentifier,
-                type: 'CRON',
-                settings: { pattern: cronPattern },
-              },
-            ],
-          },
+          overrides: { agents: [agentManifest], triggers },
         }),
         expectToFail: false,
       });
+    const sync = (pattern: string, isActive?: boolean) =>
+      syncTriggers([
+        {
+          universalIdentifier: triggerUniversalIdentifier,
+          agentUniversalIdentifier: agentManifest.universalIdentifier,
+          type: 'CRON',
+          settings: { pattern },
+          isActive,
+        },
+      ]);
     const triggerUniversalIdentifier = randomUUID();
     let installedAgentId: string;
 
@@ -426,6 +427,41 @@ describe('trigger API', () => {
       });
 
       expect(data.updateTrigger.isActive).toBe(false);
+    });
+
+    it('keeps the pause of the workspace when a new version changes the trigger', async () => {
+      const [{ id }] = await findTriggerRowsOfAgent(installedAgentId);
+
+      await updateTrigger({ input: { id, update: { isActive: false } } });
+      await sync('0 10 * * *');
+
+      expect(await findTriggerRowsOfAgent(installedAgentId)).toMatchObject([
+        { settings: { pattern: '0 10 * * *' }, isActive: false },
+      ]);
+
+      await updateTrigger({ input: { id, update: { isActive: true } } });
+      await sync('0 11 * * *');
+
+      expect(await findTriggerRowsOfAgent(installedAgentId)).toMatchObject([
+        { settings: { pattern: '0 11 * * *' }, isActive: true },
+      ]);
+    });
+
+    it('keeps a trigger shipped inactive that way until the workspace resumes it', async () => {
+      await syncTriggers([]);
+      await sync('0 9 * * *', false);
+      await sync('0 10 * * *', false);
+
+      const [{ id, isActive }] = await findTriggerRowsOfAgent(installedAgentId);
+
+      expect(isActive).toBe(false);
+
+      await updateTrigger({ input: { id, update: { isActive: true } } });
+      await sync('0 11 * * *', false);
+
+      expect(await findTriggerRowsOfAgent(installedAgentId)).toMatchObject([
+        { settings: { pattern: '0 11 * * *' }, isActive: true },
+      ]);
     });
   });
 });
