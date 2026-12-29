@@ -10,7 +10,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.77.0', 1798479864017)
+@RegisteredWorkspaceCommand('2.77.0', 1798537010777)
 @Command({
   name: 'upgrade:2-77:hide-inbox-thread-last-message-sender-view-fields',
   description:
