@@ -1,15 +1,15 @@
 import { useCallback, useState } from 'react';
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { usePersistLogicFunction } from '@/logic-functions/hooks/usePersistLogicFunction';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useCreateCoreLogicFunction = () => {
   const canCreateCoreLogicFunction = useHasPermissionFlag(
-    PermissionFlagType.WORKFLOWS,
+    PermissionFlagType.LOGIC_FUNCTION_CREATE,
   );
   const { createLogicFunction } = usePersistLogicFunction();
   const [isCreatingCoreLogicFunction, setIsCreatingCoreLogicFunction] =

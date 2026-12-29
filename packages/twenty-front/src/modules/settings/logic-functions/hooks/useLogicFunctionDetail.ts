@@ -15,11 +15,15 @@ import { domainConfigurationState } from '@/domain-manager/states/domainConfigur
 import { useExecuteLogicFunction } from '@/logic-functions/hooks/useExecuteLogicFunction';
 import { useLogicFunctionForm } from '@/logic-functions/hooks/useLogicFunctionForm';
 import { getLogicFunctionServerRouteUrl } from '@/logic-functions/utils/getLogicFunctionServerRouteUrl';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useTabListActiveTabId } from '@/ui/layout/tab-list/hooks/useTabListActiveTabId';
 import { type SingleTabProps } from '@/ui/layout/tab-list/types/SingleTabProps';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
-import { FindOneApplicationDocument } from '~/generated-metadata/graphql';
+import {
+  FindOneApplicationDocument,
+  PermissionFlagType,
+} from '~/generated-metadata/graphql';
 
 export const useLogicFunctionDetail = ({
   logicFunctionId,
@@ -47,9 +51,13 @@ export const useLogicFunctionDetail = ({
   );
   const application = data?.findOneApplication;
 
+  const canUpdate = useHasPermissionFlag(
+    PermissionFlagType.LOGIC_FUNCTION_UPDATE,
+  );
   const isReadonly =
-    isDefined(applicationId) &&
-    applicationId !== currentWorkspace?.workspaceCustomApplication?.id;
+    !canUpdate ||
+    (isDefined(applicationId) &&
+      applicationId !== currentWorkspace?.workspaceCustomApplication?.id);
 
   const {
     formValues,

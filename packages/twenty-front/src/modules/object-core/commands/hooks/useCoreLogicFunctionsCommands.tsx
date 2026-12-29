@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { useContext } from 'react';
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { IconBrandTypescript } from 'twenty-ui/icon';
 
@@ -11,12 +10,13 @@ import { CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID } from '@/object-core/com
 import { CORE_LOGIC_FUNCTION_TEST_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionTestCommandId';
 import { CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionsCreateCommandId';
 import { isMatchingSidePanelSearch } from '@/object-core/commands/utils/isMatchingSidePanelSearch';
+import { useCoreLogicFunctionPermissions } from '@/object-core/logic-functions/hooks/useCoreLogicFunctionPermissions';
 import { useCurrentCoreLogicFunction } from '@/object-core/logic-functions/hooks/useCurrentCoreLogicFunction';
 import { useIsCoreLogicFunctionsIndexPage } from '@/object-core/logic-functions/hooks/useIsCoreLogicFunctionsIndexPage';
-import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useCoreLogicFunctionsCommands = () => {
   const { t } = useLingui();
@@ -28,31 +28,33 @@ export const useCoreLogicFunctionsCommands = () => {
     id: currentCoreLogicFunction?.id ?? '',
     skip: !isDefined(currentCoreLogicFunction),
   });
-  const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
-  const canManageLogicFunctions = useHasPermissionFlag(
-    PermissionFlagType.WORKFLOWS,
+  const canCreate = useHasPermissionFlag(
+    PermissionFlagType.LOGIC_FUNCTION_CREATE,
+  );
+  const { canTest } = useCoreLogicFunctionPermissions(
+    currentLogicFunctionDetail,
+  );
+  const { canDelete } = useCoreLogicFunctionPermissions(
+    currentCoreLogicFunction,
   );
 
   const createCommandLabel = t`Create Function`;
   const shouldDisplayCreateCommand =
     isIndexPage &&
     !isInPreviewMode &&
-    canManageLogicFunctions &&
+    canCreate &&
     isMatchingSidePanelSearch({ label: createCommandLabel, sidePanelSearch });
 
   const testCommandLabel = t`Test Function`;
   const shouldDisplayTestCommand =
-    currentLogicFunctionDetail?.canRunOnDemand === true &&
+    canTest &&
     !isInPreviewMode &&
-    canManageLogicFunctions &&
     isMatchingSidePanelSearch({ label: testCommandLabel, sidePanelSearch });
 
   const deleteCurrentCommandLabel = t`Delete Function`;
   const shouldDisplayDeleteCurrentCommand =
-    isDefined(currentCoreLogicFunction) &&
-    getIsMetadataItemCustom(currentCoreLogicFunction) &&
+    canDelete &&
     !isInPreviewMode &&
-    canManageLogicFunctions &&
     isMatchingSidePanelSearch({
       label: deleteCurrentCommandLabel,
       sidePanelSearch,

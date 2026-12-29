@@ -40,8 +40,11 @@ const LogicFunctionCoreIndexContent = () => {
 
   const hasError = isDefined(error);
 
-  const { createCoreLogicFunction, isCreatingCoreLogicFunction } =
-    useCreateCoreLogicFunction();
+  const {
+    createCoreLogicFunction,
+    canCreateCoreLogicFunction,
+    isCreatingCoreLogicFunction,
+  } = useCreateCoreLogicFunction();
 
   return (
     <CoreObjectIndexPageLayout
@@ -49,17 +52,19 @@ const LogicFunctionCoreIndexContent = () => {
       icon={<IconBrandTypescript size={16} />}
       actionButton={
         <>
-          <CommandMenuButton
-            command={{
-              key: CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID,
-              label: t`Create Function`,
-              shortLabel: t`Create`,
-              Icon: IconPlus,
-            }}
-            onClick={createCoreLogicFunction}
-            loading={isCreatingCoreLogicFunction}
-            isPrimaryAction
-          />
+          {canCreateCoreLogicFunction && (
+            <CommandMenuButton
+              command={{
+                key: CORE_LOGIC_FUNCTIONS_CREATE_COMMAND_ID,
+                label: t`Create Function`,
+                shortLabel: t`Create`,
+                Icon: IconPlus,
+              }}
+              onClick={createCoreLogicFunction}
+              loading={isCreatingCoreLogicFunction}
+              isPrimaryAction
+            />
+          )}
           <CoreObjectPinnedCommandMenuItems
             commandMenuInstanceId={getCommandMenuIdFromRecordIndexId(tableId)}
             containerType={CommandMenuItemContainerType.IndexPageHeader}
@@ -76,7 +81,9 @@ const LogicFunctionCoreIndexContent = () => {
         title: t`Add your first Function`,
         subTitle: t`Write code that runs from a workflow, an agent, a schedule or an HTTP request.`,
         buttonTitle: t`Add a Function`,
-        onButtonClick: createCoreLogicFunction,
+        onButtonClick: canCreateCoreLogicFunction
+          ? createCoreLogicFunction
+          : undefined,
       }}
     >
       <CoreObjectTable
@@ -87,11 +94,13 @@ const LogicFunctionCoreIndexContent = () => {
         getItemLink={getCoreLogicFunctionLink}
         initialSort={CORE_LOGIC_FUNCTIONS_INITIAL_SORT}
       />
-      <CoreObjectTableAddNewRow
-        label={t`New Function`}
-        onClick={createCoreLogicFunction}
-        disabled={isCreatingCoreLogicFunction}
-      />
+      {canCreateCoreLogicFunction && (
+        <CoreObjectTableAddNewRow
+          label={t`New Function`}
+          onClick={createCoreLogicFunction}
+          disabled={isCreatingCoreLogicFunction}
+        />
+      )}
     </CoreObjectIndexPageLayout>
   );
 };

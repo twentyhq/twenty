@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { messages } from '~/locales/generated/en';
 
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { type LogicFunction } from '@/logic-functions/types/LogicFunction';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionDeleteCurrentCommandId';
@@ -33,7 +34,8 @@ jest.mock('@/logic-functions/hooks/useGetOneLogicFunction', () => ({
 }));
 
 jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
-  useHasPermissionFlag: () => mockHasPermission(),
+  useHasPermissionFlag: (permissionFlag: PermissionFlagType) =>
+    mockHasPermission(permissionFlag),
 }));
 
 jest.mock('@/object-metadata/hooks/useGetIsMetadataItemCustom', () => ({
@@ -114,7 +116,19 @@ describe('useCoreLogicFunctionsCommands', () => {
     ).toEqual([CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID]);
   });
 
-  it('offers nothing without the workflows permission', () => {
+  it('only offers testing to a member who can run but not delete functions', () => {
+    mockHasPermission.mockImplementation(
+      (permissionFlag: PermissionFlagType) =>
+        permissionFlag === PermissionFlagType.LOGIC_FUNCTION_RUN,
+    );
+
+    expect(
+      renderCommandsAt(`/function/${CUSTOM_FUNCTION_ID}`)
+        .coreLogicFunctionPageCommandIds,
+    ).toEqual([CORE_LOGIC_FUNCTION_TEST_COMMAND_ID]);
+  });
+
+  it('offers nothing without permissions on functions', () => {
     mockHasPermission.mockReturnValue(false);
 
     expect(

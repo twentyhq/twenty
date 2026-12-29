@@ -14,6 +14,7 @@ import { CoreObjectIdentifierBar } from '@/object-core/components/CoreObjectIden
 import { CoreObjectShowPageTabList } from '@/object-core/components/CoreObjectShowPageTabList';
 import { CoreLogicFunctionDeleteConfirmationDialog } from '@/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog';
 import { CORE_LOGIC_FUNCTION_DELETE_DIALOG_ID } from '@/object-core/logic-functions/constants/CoreLogicFunctionDeleteDialogId';
+import { useCoreLogicFunctionPermissions } from '@/object-core/logic-functions/hooks/useCoreLogicFunctionPermissions';
 import { useOpenCoreLogicFunctionTestSidePanel } from '@/object-core/logic-functions/hooks/useOpenCoreLogicFunctionTestSidePanel';
 import { getCoreLogicFunctionBreadcrumbLinks } from '@/object-core/logic-functions/utils/getCoreLogicFunctionBreadcrumbLinks';
 import { RecordShowPageResourceEffect } from '@/object-record/record-show/components/RecordShowPageResourceEffect';
@@ -46,6 +47,8 @@ export const CoreLogicFunctionContent = ({
   const { openDialog } = useDialog();
   const { openCoreLogicFunctionTestSidePanel } =
     useOpenCoreLogicFunctionTestSidePanel();
+
+  const { canTest, canDelete } = useCoreLogicFunctionPermissions(logicFunction);
 
   const tabListComponentInstanceId = `core-logic-function-${logicFunction.id}`;
 
@@ -100,7 +103,7 @@ export const CoreLogicFunctionContent = ({
             links={getCoreLogicFunctionBreadcrumbLinks([{ children: title }])}
             actionButton={
               <>
-                {logicFunction.canRunOnDemand === true && (
+                {canTest && (
                   <CommandMenuButton
                     command={{
                       key: CORE_LOGIC_FUNCTION_TEST_COMMAND_ID,
@@ -113,7 +116,7 @@ export const CoreLogicFunctionContent = ({
                     }
                   />
                 )}
-                {!isReadonly && (
+                {canDelete && (
                   <Button
                     size="sm"
                     variant="outline"
@@ -164,7 +167,7 @@ export const CoreLogicFunctionContent = ({
           />
         </SettingsPageContainer>
       </PageCardLayout>
-      {!isReadonly && (
+      {canDelete && (
         <CoreLogicFunctionDeleteConfirmationDialog
           logicFunctionId={logicFunction.id}
         />
