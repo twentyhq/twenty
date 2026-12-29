@@ -57,6 +57,11 @@ export class CoreWorkflowListService {
         ...caller,
       });
 
+    const getCallerPermissions =
+      await this.coreWorkflowAccessService.buildGetCallerPermissions({
+        workspaceId,
+      });
+
     return visibleFlatWorkflows.flatMap((flatWorkflow) => {
       const coreWorkflowVersions =
         coreWorkflowVersionsByCoreWorkflowId[flatWorkflow.id];
@@ -91,6 +96,7 @@ export class CoreWorkflowListService {
           workflow: fromFlatWorkflowToCoreWorkflowDto({
             flatWorkflow,
             statuses: coreWorkflowVersions?.statuses ?? [],
+            callerPermissions: getCallerPermissions(flatWorkflow),
           }),
           versions,
           currentVersion: {
@@ -132,10 +138,16 @@ export class CoreWorkflowListService {
       ...getCoreWorkflowKeysetSort(orderBy),
     });
 
+    const getCallerPermissions =
+      await this.coreWorkflowAccessService.buildGetCallerPermissions({
+        workspaceId,
+      });
+
     const edges = page.entries.map(({ item: flatWorkflow, cursor }) => ({
       node: fromFlatWorkflowToCoreWorkflowDto({
         flatWorkflow,
         statuses: flatWorkflow.statuses,
+        callerPermissions: getCallerPermissions(flatWorkflow),
       }),
       cursor,
     }));
@@ -254,8 +266,14 @@ export class CoreWorkflowListService {
       return null;
     }
 
+    const getCallerPermissions =
+      await this.coreWorkflowAccessService.buildGetCallerPermissions({
+        workspaceId,
+      });
+
     return fromFlatWorkflowToCoreWorkflowDto({
       flatWorkflow,
+      callerPermissions: getCallerPermissions(flatWorkflow),
       statuses:
         coreWorkflowVersionsByCoreWorkflowId[flatWorkflow.id]?.statuses ?? [],
     });

@@ -4,7 +4,7 @@ import {
   isTwentyPermissionFlagGrantedByRoleAccess,
   type TwentyPermissionFlag,
 } from 'twenty-shared/application';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { TWENTY_PERMISSION_FLAGS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { computePrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/compute-principals-records-permissions.util';
@@ -61,7 +61,7 @@ export class SettingPermissionsService {
     });
 
     const permissionFlags = Object.fromEntries(
-      Object.values(PermissionFlagType).map((permissionFlag) => [
+      Object.values(TWENTY_PERMISSION_FLAGS).map((permissionFlag) => [
         permissionFlag,
         roleIds.some((roleId) =>
           isTwentyPermissionFlagGrantedByRoleAccess({
@@ -70,7 +70,7 @@ export class SettingPermissionsService {
           }),
         ),
       ]),
-    ) as Record<PermissionFlagType, boolean>;
+    ) as Record<TwentyPermissionFlag, boolean>;
 
     return {
       permissionFlags,
@@ -94,11 +94,11 @@ export class SettingPermissionsService {
 
   public getDefaultUserWorkspacePermissions = (): UserWorkspacePermissions => ({
     permissionFlags: Object.fromEntries(
-      Object.values(PermissionFlagType).map((permissionFlag) => [
+      Object.values(TWENTY_PERMISSION_FLAGS).map((permissionFlag) => [
         permissionFlag,
         false,
       ]),
-    ) as Record<PermissionFlagType, boolean>,
+    ) as Record<TwentyPermissionFlag, boolean>,
     recordsPermissions: NO_ROLE_RECORDS_PERMISSIONS,
   });
 

@@ -1,7 +1,8 @@
 import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
 
 import { type InboxAttentionPreferences } from 'twenty-shared/ai';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
+import { TWENTY_PERMISSION_FLAGS } from 'twenty-shared/constants';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import {
   Column,
@@ -30,7 +31,7 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { ObjectRecordsPermissionsDTO } from 'src/engine/permissions/dtos/object-records-permissions.dto';
 import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/workspace-related-entity.type';
 
-registerEnumType(PermissionFlagType, {
+registerEnumType(TWENTY_PERMISSION_FLAGS, {
   name: 'PermissionFlagType',
 });
 
@@ -138,8 +139,8 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
     TwoFactorAuthenticationMethodEntity[]
   >;
 
-  @Field(() => [PermissionFlagType], { nullable: true })
-  permissionFlags?: PermissionFlagType[];
+  @Field(() => [TWENTY_PERMISSION_FLAGS], { nullable: true })
+  permissionFlags?: TwentyPermissionFlag[];
 
   @Field(() => [ObjectRecordsPermissionsDTO], { nullable: true })
   objectRecordsPermissions?: ObjectRecordsPermissionsDTO[];
