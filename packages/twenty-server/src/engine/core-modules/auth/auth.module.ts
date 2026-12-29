@@ -67,6 +67,7 @@ import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-chan
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { ConnectedAccountTokenEncryptionModule } from 'src/engine/metadata-modules/connected-account/services/connected-account-token-encryption.module';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
+import { OAuthClientAccessModule } from 'src/engine/permissions/application-access/oauth-client-access.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { CalendarCommonModule } from 'src/modules/calendar/common/calendar-common.module';
@@ -120,6 +121,7 @@ import { AuthService } from './services/auth.service';
     DomainServerConfigModule,
     ApplicationRegistrationModule,
     OAuthClientRegistrationModule,
+    OAuthClientAccessModule,
     ApplicationModule,
     ConnectionProviderModule,
     ApplicationConnectionsModule,

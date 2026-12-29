@@ -21234,6 +21234,11 @@ msgstr "レコードが取り込まれ、働き方に合わせて整理されて
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "あなたのロールではこれらのレコードの一部を削除できないため、マージできません。"
 
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "あなたのロールでは{applicationName}にアクセスできません。管理者に許可を依頼してください。"
+
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts

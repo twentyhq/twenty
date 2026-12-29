@@ -717,6 +717,11 @@ msgstr "{applicationName} non può più accedere all'account di {memberName}"
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} non può più accedere al tuo account"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "{applicationName} si connette a questo spazio di lavoro per conto dei membri"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -4905,10 +4910,10 @@ msgstr "app"
 msgid "Apps"
 msgstr "App"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "App installate in questo spazio di lavoro"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "App installate in questo spazio di lavoro o connesse dai relativi membri"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5519,7 +5524,6 @@ msgid "Author"
 msgstr "Autore"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Autorizzazione non riuscita. Per favore riprova."
@@ -19139,6 +19143,11 @@ msgstr "Consenti agli utenti di scegliere una categoria per ogni numero di telef
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "Configuriamolo in base al tuo modo di lavorare."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "Consente ai membri di connetterla al proprio account. Disattivandola si interrompono le connessioni esistenti."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

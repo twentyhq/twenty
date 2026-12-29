@@ -21234,6 +21234,11 @@ msgstr "Deine Datensätze wurden importiert und entsprechend deiner Arbeitsweise
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Ihre Rolle kann einige dieser Datensätze nicht löschen, daher können sie nicht zusammengeführt werden."
 
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Ihre Rolle gewährt keinen Zugriff auf {applicationName}. Bitten Sie einen Administrator, ihn zu erlauben."
+
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts

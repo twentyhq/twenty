@@ -712,6 +712,11 @@ msgstr "{applicationName} can no longer access the account of {memberName}"
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} can no longer access your account"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "{applicationName} connects to this workspace on behalf of members"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -4900,10 +4905,10 @@ msgstr "apps"
 msgid "Apps"
 msgstr "Apps"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "Apps installed in this workspace"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "Apps installed in this workspace or connected by its members"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5514,7 +5519,6 @@ msgid "Author"
 msgstr "Author"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Authorization failed. Please try again."
@@ -19134,6 +19138,11 @@ msgstr "Let users pick a category for each phone number, e.g. Mobile or Work"
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "Let's set it up around the way you work."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "Lets members connect it to their account. Turning it off cuts existing connections."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts

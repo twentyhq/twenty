@@ -21234,6 +21234,11 @@ msgstr "Οι εγγραφές σας έχουν εισαχθεί και είνα
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Ο ρόλος σας δεν μπορεί να διαγράψει ορισμένες από αυτές τις εγγραφές, επομένως δεν μπορούν να συγχωνευτούν."
 
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Ο ρόλος σας δεν παρέχει πρόσβαση στο {applicationName}. Ζητήστε από έναν διαχειριστή να το επιτρέψει."
+
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts

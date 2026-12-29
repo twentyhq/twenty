@@ -58,7 +58,7 @@ export const SettingsRolePermissionsApplicationsSection = ({
     <Section.Root>
       <Section.Header
         title={t`Apps`}
-        description={t`Apps installed in this workspace`}
+        description={t`Apps installed in this workspace or connected by its members`}
       />
       <StyledCardContainer>
         <Card.Root>

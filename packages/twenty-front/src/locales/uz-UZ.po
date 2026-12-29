@@ -717,6 +717,11 @@ msgstr "{applicationName} endi {memberName} hisobiga kira olmaydi"
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} endi hisobingizga kira olmaydi"
 
+#. js-lingui-id: Xy5tH4
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "{applicationName} connects to this workspace on behalf of members"
+msgstr "{applicationName} a'zolar nomidan ushbu ish maydoniga ulanadi"
+
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
@@ -4905,10 +4910,10 @@ msgstr "ilovalar"
 msgid "Apps"
 msgstr "Ilovalar"
 
-#. js-lingui-id: 0q52gw
+#. js-lingui-id: NwHygc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
-msgid "Apps installed in this workspace"
-msgstr "Ushbu ish maydoniga o‘rnatilgan ilovalar"
+msgid "Apps installed in this workspace or connected by its members"
+msgstr "Bu ish maydonida o‘rnatilgan yoki uning a’zolari tomonidan ulangan ilovalar"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5519,7 +5524,6 @@ msgid "Author"
 msgstr "Muallif"
 
 #. js-lingui-id: SIFUTh
-#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Avtorizatsiya amalga oshmadi. Iltimos, yana urinib ko‘ring."
@@ -19139,6 +19143,11 @@ msgstr "Foydalanuvchilarga har bir telefon raqami uchun kategoriya tanlash imkon
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
 msgid "Let's set it up around the way you work."
 msgstr "Uni ishlash uslubingizga moslab sozlaymiz."
+
+#. js-lingui-id: u9M96g
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Lets members connect it to their account. Turning it off cuts existing connections."
+msgstr "A’zolarga uni o‘z hisobiga ulash imkonini beradi. Uni o‘chirish mavjud ulanishlarni uzadi."
 
 #. js-lingui-id: vhRvfF
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
