@@ -47,6 +47,8 @@ export {
   IconBoxMultiple2,
   IconBoxMultiple3,
   IconBoxMultiple4,
+  IconBoxMultiple5,
+  IconBoxMultiple6,
   IconBrackets,
   IconBracketsAngle,
   IconBracketsContain,
