@@ -280,6 +280,26 @@ msgctxt "objectMetadata.description"
 msgid "A company"
 msgstr "Կազմակերպություն"
 
+#. js-lingui-id: Z+3ygN
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A condition needs a database event trigger on one known object"
+msgstr "Պայմանը պահանջում է տվյալների բազայի իրադարձության գործարկիչ մեկ հայտնի օբյեկտի վրա"
+
+#. js-lingui-id: Y9lllK
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A condition needs a trigger on one object"
+msgstr "Պայմանը պահանջում է գործարկիչ մեկ օբյեկտի վրա"
+
+#. js-lingui-id: buyAt/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
+msgstr "Տրիգերի զտիչի պայմանը դաշտի փոխարեն համեմատում է \"{stepOutputKey}\" տեքստը։ Ընտրեք դաշտ կամ հեռացրեք պայմանը։"
+
+#. js-lingui-id: YYW/3I
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
+msgstr "Տրիգերի զտիչի պայմանը դաշտ չունի։ Ընտրեք դաշտ կամ հեռացրեք պայմանը։"
+
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "A connection provider with this name already exists for this application"
@@ -294,6 +314,12 @@ msgstr "Այս հավելվածի համար այս անվամբ միացման 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
 msgstr "Ռեսուրսի URL չունեցող կապի մատակարարը կարող է կապակցվել միայն MCP սերվերի ստեղծման ժամանակ"
+
+#. js-lingui-id: CzNWZt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A conversation cannot have more than {maxTriggers} triggers"
+msgstr "Զրույցը չի կարող ունենալ {maxTriggers}-ից ավելի գործարկիչ"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -316,6 +342,11 @@ msgstr "Վահանակ"
 #: src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util.ts
 msgid "A database event trigger in this application is invalid."
 msgstr "Այս հավելվածում տվյալների բազայի իրադարձության գործարկիչն անվավեր է."
+
+#. js-lingui-id: cj99Z3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A database event trigger that starts an agent needs one object and one action"
+msgstr "Գործակալ գործարկող տվյալների բազայի իրադարձության գործարկիչը պահանջում է մեկ օբյեկտ և մեկ գործողություն"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -705,6 +736,12 @@ msgstr "Կապի տիրույթը կարող է սահմանվել միայն մ
 msgid "A relation scope related record field can only be used on a many-to-one relation field"
 msgstr "Կապի տիրույթի կապակցված գրանցման դաշտը կարող է օգտագործվել միայն բազմաթիվ-մեկին կապի դաշտում"
 
+#. js-lingui-id: k0k2o6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A repeating trigger that posts into a conversation must expire within 30 days"
+msgstr "Զրույցում հրապարակող կրկնվող գործարկիչը պետք է ավարտվի 30 օրվա ընթացքում"
+
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "A required configuration is missing."
@@ -725,6 +762,24 @@ msgstr "Պարտադիր դաշտերից մեկը բացակայում է։ Խ�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-label-uniqueness.util.ts
 msgid "A role with this label already exists."
 msgstr "Այդ պիտակով դեր արդեն գոյություն ունի։"
+
+#. js-lingui-id: uhuI3S
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger cannot start an agent"
+msgstr "Երթուղու գործարկիչը չի կարող գործարկել գործակալ"
+
+#. js-lingui-id: h6OCXW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a logic function needs a path"
+msgstr "Տրամաբանական ֆունկցիա գործարկող երթուղու գործարկիչին անհրաժեշտ է ուղի"
+
+#. js-lingui-id: CSI539
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a workflow takes no path"
+msgstr "Աշխատանքային հոսք գործարկող երթուղու գործարկիչը ուղի չի ընդունում"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -813,6 +868,114 @@ msgstr "Օրացույցի իրադարձություն ստեղծելու հա�
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
 msgstr "Այս հավելվածի գործիքի քարտը չի կարող պատասխանել հաստատումներին, ուստի հավելվածը չի կարող տեղադրվել։"
+
+#. js-lingui-id: SzdLg9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A trigger is invalid"
+msgstr "Թրիգերն անվավեր է"
+
+#. js-lingui-id: bqgxw/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
+msgid "A trigger must belong to the application that owns its target"
+msgstr "Թրիգերը պետք է պատկանի այն հավելվածին, որին պատկանում է դրա թիրախը"
+
+#. js-lingui-id: rivIYT
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "A trigger must start exactly one logic function, agent or workflow."
+msgstr "Թրիգերը պետք է գործարկի ճիշտ մեկ տրամաբանական ֆունկցիա, գործակալ կամ աշխատանքային հոսք։"
+
+#. js-lingui-id: HqACSr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
+msgstr "Գործարկիչը պետք է սկսի ճիշտ մեկ տրամաբանական գործառույթ, գործակալ, աշխատանքային հոսք կամ զրույց"
+
+#. js-lingui-id: RyFlTG
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger references an object that does not exist"
+msgstr "Թրիգերը հղվում է չգոյություն ունեցող օբյեկտի"
+
+#. js-lingui-id: o4bvRY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs a date and time"
+msgstr "Մեկ անգամ գործարկվող գործարկիչին անհրաժեշտ են ամսաթիվ և ժամանակ"
+
+#. js-lingui-id: bexOnE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs an ISO date and time"
+msgstr "Մեկ անգամ գործարկվող գործարկիչին անհրաժեշտ են ISO ամսաթիվ և ժամանակ"
+
+#. js-lingui-id: fF9TCX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that fires once takes no expiry"
+msgstr "Մեկ անգամ գործարկվող գործարկիչը չունի ժամկետի ավարտ"
+
+#. js-lingui-id: p0437w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation cannot fire more than once an hour"
+msgstr "Զրույցում հրապարակում կատարող գործարկիչը չի կարող գործարկվել ժամում մեկից ավելի անգամ"
+
+#. js-lingui-id: sweQP2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation is invalid"
+msgstr "Զրույցում հրապարակում կատարող գործարկիչն անվավեր է"
+
+#. js-lingui-id: gsPsqO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be of type CRON or ONCE"
+msgstr "Զրույցում հրապարակում կատարող գործարկիչը պետք է լինի CRON կամ ONCE տիպի"
+
+#. js-lingui-id: 7WUH/d
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be private to a member"
+msgstr "Զրույցում հրապարակում կատարող գործարկիչը պետք է մասնավոր լինի անդամի համար"
+
+#. js-lingui-id: W7t5Hp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must follow a schedule"
+msgstr "Զրույցում հրապարակում կատարող գործարկիչը պետք է հետևի ժամանակացույցին"
+
+#. js-lingui-id: eNb5gh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must state the application it was created through, or null"
+msgstr "Զրույցում հրապարակում կատարող գործարկիչը պետք է նշի այն հավելվածը, որի միջոցով ստեղծվել է, կամ null"
+
+#. js-lingui-id: iFsrJg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
+msgstr "Զրույցում հրապարակում կատարող գործարկիչին անհրաժեշտ են առավելագույնը {maxLength} նիշից բաղկացած հրահանգներ"
+
+#. js-lingui-id: P8nKn1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a logic function takes no target settings"
+msgstr "Տրամաբանական ֆունկցիա սկսող տրիգերը թիրախի կարգավորումներ չի ընդունում"
+
+#. js-lingui-id: N3XATU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a workflow takes no target settings"
+msgstr "Աշխատանքային հոսք սկսող գործարկիչը չի ընդունում թիրախի կարգավորումներ"
+
+#. js-lingui-id: pLJDmp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent needs one object and one action"
+msgstr "Գործակալ գործարկող թրիգերին անհրաժեշտ են մեկ օբյեկտ և մեկ գործողություն"
+
+#. js-lingui-id: XB4DPv
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts an agent needs target settings"
+msgstr "Գործակալ գործարկող թրիգերին անհրաժեշտ են թիրախի կարգավորումներ"
+
+#. js-lingui-id: szti6l
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A trigger with a filter must listen to one object and one action."
+msgstr "Զտիչով գործարկիչը պետք է հետևի մեկ օբյեկտի և մեկ գործողության։"
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -961,6 +1124,11 @@ msgstr "visibleItemLimit-ը թույլատրվում է միայն SECTION տի�
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A visibleItemLimit must be an integer between {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} and {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX}"
 msgstr "visibleItemLimit-ը պետք է լինի {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN}-ի և {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX}-ի միջև գտնվող ամբողջ թիվ"
+
+#. js-lingui-id: +vjT8D
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A watched field is not on the object of its trigger"
+msgstr "Դիտարկվող դաշտը չկա իր թրիգերի օբյեկտում"
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -1502,30 +1670,6 @@ msgstr "Բոլոր արշավները"
 msgid "All recipients are suppressed for this email domain."
 msgstr "Այս էլփոստի դոմեյնի համար բոլոր ստացողներն արգելափակված են։"
 
-#. js-lingui-id: L+17mw
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow downloading files and attachments"
-msgstr "Թույլատրել ֆայլերի և կցորդների ներբեռնումը"
-
-#. js-lingui-id: 26phGf
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow exporting data to CSV files"
-msgstr "Թույլատրել տվյալների արտահանումը դեպի CSV ֆայլեր"
-
-#. js-lingui-id: Eo/bwH
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow importing data from CSV files"
-msgstr "Թույլատրել տվյալների ներմուծումը CSV ֆայլերից"
-
-#. js-lingui-id: XFMm43
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Allow uploading files and attachments"
-msgstr "Թույլատրել ֆայլերի և կցորդների վերբեռնումը"
-
 #. js-lingui-id: rvV1hH
 #: src/engine/core-modules/emailing-domain/services/emailing-domain.service.ts
 msgid "Already registered in this workspace."
@@ -1538,6 +1682,7 @@ msgid "Amount"
 msgstr "Գումար"
 
 #. js-lingui-id: /BH1B7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "An agent cannot have more than {maxTriggers} triggers"
 msgstr "Գործակալը չի կարող ունենալ {maxTriggers}-ից ավելի գործարկիչ"
@@ -1571,6 +1716,21 @@ msgstr "Այս անունով գործակալ արդեն գոյություն �
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "An agent with this name already exists."
 msgstr "Այս անունով գործակալ արդեն գոյություն ունի։"
+
+#. js-lingui-id: eVvdrh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger can only listen to the events of its own application"
+msgstr "Հավելվածի իրադարձության թրիգերը կարող է լսել միայն իր սեփական հավելվածի իրադարձությունները"
+
+#. js-lingui-id: CTDav5
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger names an invalid connected account"
+msgstr "Հավելվածի իրադարձության թրիգերը նշում է անվավեր միացված հաշիվ"
+
+#. js-lingui-id: F5IF6/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger references an event that does not exist"
+msgstr "Հավելվածի իրադարձության թրիգերը հղվում է չգոյություն ունեցող իրադարձության"
 
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
@@ -1856,6 +2016,21 @@ msgstr "API բանալու դերերի կազմաձևումը չի գտնվել
 msgctxt "fieldMetadata.label"
 msgid "Apostrophe and dot"
 msgstr "Ապոստրոֆ և կետ"
+
+#. js-lingui-id: UO/0Fr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger connectedAccountId must be a UUID"
+msgstr "Հավելվածի իրադարձության թրիգերի connectedAccountId-ը պետք է լինի UUID"
+
+#. js-lingui-id: m47YpU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
+msgstr "Հավելվածի իրադարձության թրիգերը հղվում է \"{eventUniversalIdentifier}\" իրադարձությանը, որը դրա հավելվածը չի հայտարարում"
+
+#. js-lingui-id: 1XRWxV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which was not found"
+msgstr "Հավելվածի իրադարձության թրիգերը հղվում է \"{eventUniversalIdentifier}\" իրադարձությանը, որը չի գտնվել"
 
 #. js-lingui-id: oABUXG
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -2442,8 +2617,14 @@ msgstr "Միջին"
 
 #. js-lingui-id: EaJzRw
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a database event trigger must be true or false"
 msgstr "Տվյալների բազայի իրադարձության գործարկիչի փաթեթային ռեժիմը պետք է լինի true կամ false"
+
+#. js-lingui-id: 7e+Ez0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Batch mode of a trigger must be true or false"
+msgstr "Թրիգերի փաթեթային ռեժիմը պետք է լինի true կամ false"
 
 #. js-lingui-id: Cei2D0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
@@ -4922,17 +5103,21 @@ msgid "Cron pattern \"{pattern}\" is invalid"
 msgstr "Cron նախշը \"{pattern}\" անվավեր է"
 
 #. js-lingui-id: sJbCNC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spread must be between 2 minutes and 24 hours."
 msgstr "Cron գործարկիչի տարածումը պետք է լինի 2 րոպեից մինչև 24 ժամ։"
 
 #. js-lingui-id: GbygrC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
 msgstr "Cron գործարկիչի spreadMs-ը պետք է լինի ամբողջ թիվ {CRON_TRIGGER_MIN_SPREAD_MS}-ից մինչև {CRON_TRIGGER_MAX_SPREAD_MS}"
 
 #. js-lingui-id: ViG9dm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
 msgstr "Cron գործարկիչներին անհրաժեշտ է վավեր cron ձևանմուշ, օրինակ՝ \"0 9 * * 1\""
 
@@ -5079,6 +5264,17 @@ msgstr "Տվյալների կառուցվածքը անվավեր է։"
 #: src/engine/core-modules/twenty-config/twenty-config.exception.ts
 msgid "Database configuration is disabled."
 msgstr "Տվյալների բազայի կազմաձևումը անջատված է։"
+
+#. js-lingui-id: SxC+wq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Database event trigger action must be one of: {supportedActions}"
+msgstr "Տվյալների բազայի իրադարձության թրիգերի գործողությունը պետք է լինի հետևյալներից մեկը՝ {supportedActions}"
+
+#. js-lingui-id: mB/5af
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Database event trigger references object \"{objectReference}\", which was not found"
+msgstr "Տվյալների բազայի իրադարձության թրիգերը հղվում է \"{objectReference}\" օբյեկտին, որը չի գտնվել"
 
 #. js-lingui-id: EMLSIx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -5708,6 +5904,12 @@ msgctxt "permissionFlag.label"
 msgid "Download Files"
 msgstr "Ներբեռնել ֆայլեր"
 
+#. js-lingui-id: gDHPZE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Download files and attachments"
+msgstr "Ներբեռնել ֆայլերը և կցորդները"
+
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6061,12 +6263,6 @@ msgstr "Էմոջին, որով անդամն արձագանքել է"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Empty field permissions are not allowed."
 msgstr "Դատարկ դաշտային թույլտվությունները թույլատրելի չեն։"
-
-#. js-lingui-id: p5vK6w
-#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
-msgctxt "permissionFlag.description"
-msgid "Enable bypass options"
-msgstr "Միացնել շրջանցման ընտրանքները"
 
 #. js-lingui-id: xFJpEE
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
@@ -6442,6 +6638,12 @@ msgctxt "permissionFlag.label"
 msgid "Export CSV"
 msgstr "Արտահանել CSV"
 
+#. js-lingui-id: EBp6rZ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Export data to CSV files"
+msgstr "Արտահանել տվյալները CSV ֆայլեր"
+
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "Export not found."
@@ -6611,6 +6813,16 @@ msgstr "Փետրվար"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Field \"{fieldName}\" cannot be compared to workspace member field \"{workspaceMemberFieldName}\", their types are not compatible"
 msgstr "«{fieldName}» դաշտը չի կարող համեմատվել աշխատատարածքի անդամի «{workspaceMemberFieldName}» դաշտի հետ, դրանց տեսակները համատեղելի չեն"
+
+#. js-lingui-id: TJLqTo
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Field \"{fieldName}\" cannot be watched by a trigger"
+msgstr "\"{fieldName}\" դաշտը չի կարող դիտարկվել թրիգերի կողմից"
+
+#. js-lingui-id: DwCdNh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Field \"{fieldName}\" cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update"
+msgstr "\"{fieldName}\" դաշտը չի կարող դիտարկվել. թարմացման դեպքում փոխվում է միայն մեկ գրառման կապը կամ մորֆային կապի մեկ թիրախը"
 
 #. js-lingui-id: V1MVzr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7282,6 +7494,7 @@ msgid "Formulas computed on save read this one, so it must stay computed on save
 msgstr "Պահպանելիս հաշվարկվող բանաձևերը կարդում են սա, ուստի այն պետք է մնա պահպանելիս հաշվարկվող՝ {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
 msgstr "Փոխանցվող հարցման վերնագրերը պետք է լինեն վերնագրերի անունների ցուցակ"
@@ -7846,6 +8059,12 @@ msgstr "Ներմուծել {objectLabelPlural}"
 msgctxt "permissionFlag.label"
 msgid "Import CSV"
 msgstr "Ներմուծել CSV"
+
+#. js-lingui-id: l/s0Pk
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Import data from CSV files"
+msgstr "Ներմուծել տվյալները CSV ֆայլերից"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -8764,6 +8983,11 @@ msgstr "Target URL-ը սխալ է։ Խնդրում ենք տրամադրել վ�
 msgid "Invalid timeline activity type input."
 msgstr "Ժամանակագծի գործողության տեսակի անվավեր մուտք։"
 
+#. js-lingui-id: eIyKQF
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Invalid trigger."
+msgstr "Անվավեր թրիգեր։"
+
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Invalid two-factor authentication configuration."
@@ -9096,10 +9320,10 @@ msgstr "Կազմակերպիչ է"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED-ը ձեր սերվերում false է։ Խնդրում ենք ձեռքով ավելացնել ENTERPRISE_KEY-ը ձեր .env ֆայլում։"
 
-#. js-lingui-id: DE2In0
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member or a role of this workspace."
-msgstr "Այն կարող է համօգտագործվել միայն այս աշխատանքային տարածքի մեկ այլ անդամի կամ դերի հետ։"
+#. js-lingui-id: FN7+Ri
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "It is already yours."
+msgstr "Այն արդեն ձերն է:"
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -9632,6 +9856,12 @@ msgstr "Վայր"
 msgctxt "fieldMetadata.label"
 msgid "Location"
 msgstr "Վայր"
+
+#. js-lingui-id: 5cprDT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Log in with another method when single sign-on is required"
+msgstr "Մուտք գործեք այլ եղանակով, երբ պահանջվում է միասնական մուտք"
 
 #. js-lingui-id: V5AXjr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
@@ -10834,6 +11064,11 @@ msgstr "Չգտնվեց նույնականացուցիչ՝ որոնման համ�
 msgid "No mailbox is connected for this action. Connect one in Settings."
 msgstr "Այս գործողության համար որևէ փոստարկղ միացված չէ։ Կարգավորումներում միացրեք մեկը։"
 
+#. js-lingui-id: ACbmVn
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "No member can have this role."
+msgstr "Ոչ մի անդամ չի կարող ունենալ այս դերը:"
+
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -10924,7 +11159,7 @@ msgid "Not found"
 msgstr "Չի գտնվել"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Not found."
 msgstr "Չի գտնվել։"
 
@@ -11431,6 +11666,11 @@ msgstr "Միայն ընտրության զտիչը կարող է ունենալ 
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Միայն սերվերի ադմինիստրատորը կարող է կառավարել այս անդամի վերականգնման կոդերը։"
 
+#. js-lingui-id: /XTwTq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
+msgstr "Միայն զրույցում հրապարակում կատարող գործարկիչը կարող է մեկ անգամ գործարկվել, ժամկետանց լինել կամ մասնավոր լինել"
+
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
@@ -11507,15 +11747,26 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Յուրաքանչյուր ներդիրում թույլատրվում է միայն մեկ ամբողջ բարձրությամբ վիջեթ"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Only private items can be shared."
 msgstr "Միայն մասնավոր տարրերը կարող են համօգտագործվել։"
+
+#. js-lingui-id: z5wmse
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only the application that owns the target can change its triggers."
+msgstr "Միայն թիրախին պատկանող հավելվածը կարող է փոխել դրա թրիգերները։"
 
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
 msgid "Only the application that owns this agent can change its triggers"
 msgstr "Միայն այս գործակալին պատկանող հավելվածը կարող է փոխել դրա գործարկիչները"
+
+#. js-lingui-id: f2mc1F
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
+msgid "Only the application that owns this trigger can change it"
+msgstr "Միայն այս թրիգերին պատկանող հավելվածը կարող է փոխել այն"
 
 #. js-lingui-id: xCGjjr
 #: src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util.ts
@@ -11548,7 +11799,7 @@ msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Միայն աշխատատարածքի հատուկ հավելվածը կարող է դերեր վերագրել հավելվածներին"
 
 #. js-lingui-id: MD1/gU
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Միայն այս աշխատանքային հոսքը ստեղծած աշխատանքային տարածքի անդամը կարող է ջնջել այն"
 
@@ -12947,7 +13198,7 @@ msgid "Record ID"
 msgstr "Գրառման ID"
 
 #. js-lingui-id: kC4rhG
-#: src/engine/permissions/record-share/services/record-sharing-write.service.ts
+#: src/engine/permissions/private-record/services/private-record-write.service.ts
 msgid "Record not found"
 msgstr "Գրառումը չի գտնվել"
 
@@ -13851,10 +14102,45 @@ msgstr "Ուղին չի գտնվել։"
 msgid "Route path already exists."
 msgstr "Ուղու ուղին արդեն գոյություն ունի։"
 
+#. js-lingui-id: 0+zYLu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders must be an array of strings"
+msgstr "Route trigger forwardedRequestHeaders-ը պետք է լինի տողերի զանգված"
+
+#. js-lingui-id: 27XgeR
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
+msgstr "Route trigger httpMethods-ը պետք է նշի հետևյալներից առնվազն մեկը՝ {supportedHttpMethods}"
+
+#. js-lingui-id: wq9KyC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger isAuthRequired must be true or false"
+msgstr "Route trigger isAuthRequired-ը պետք է լինի true կամ false"
+
+#. js-lingui-id: Ka+CKk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
+msgstr "Route trigger path-ը պետք է լինի \"/\"-ով սկսվող երթուղու ձևանմուշ, օրինակ՝ \"/orders/:id\""
+
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr "Երթուղու գործարկիչները չեն կարող փոխանցել հավատարմագրերի վերնագրերը"
+
+#. js-lingui-id: 6MzpgH
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers must say whether they require authentication"
+msgstr "Route trigger-ները պետք է նշեն՝ արդյոք նույնականացում են պահանջում"
+
+#. js-lingui-id: E6WBNx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
+msgstr "Route trigger-ներին անհրաժեշտ է \"/\"-ով սկսվող ուղի, օրինակ՝ \"/orders/:id\""
+
+#. js-lingui-id: mfCnfO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need at least one supported HTTP method"
+msgstr "Route trigger-ներին անհրաժեշտ է առնվազն մեկ աջակցվող HTTP մեթոդ"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -14562,12 +14848,12 @@ msgid "Shared record"
 msgstr "Համօգտագործված գրառում"
 
 #. js-lingui-id: 4FadYd
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a role that does not belong to this workspace"
 msgstr "shareWith-ը նշում է դեր, որը չի պատկանում այս workspace-ին"
 
 #. js-lingui-id: 4PQnEW
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a workspace member that does not belong to this workspace"
 msgstr "shareWith-ը նշում է workspace-ի անդամի, որը չի պատկանում այս workspace-ին"
 
@@ -15573,6 +15859,11 @@ msgstr "{reservedViewKey} տեսքի բանալին վերապահված է լռ
 msgid "The {reservedViewKey} view key is reserved for the engine-owned default view; remove the key from the view definition"
 msgstr "{reservedViewKey} տեսքի բանալին վերապահված է շարժիչի կողմից կառավարվող լռելյայն տեսքի համար, հեռացրեք բանալին տեսքի սահմանումից"
 
+#. js-lingui-id: AAHKSO
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The account of the trigger is not valid. Choose the account again."
+msgstr "Գործարկիչի հաշիվը վավեր չէ։ Կրկին ընտրեք հաշիվը։"
+
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "The agent this step should run was not found."
@@ -15626,6 +15917,11 @@ msgstr "Հավելվածի production կախվածությունները չափ�
 #: src/engine/core-modules/application/application-install/application-iframe-media-permission.service.ts
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Հավելվածի պահանջված թույլտվությունները փոխվել են։ Հաստատելուց առաջ կրկին ստուգեք դրանք։"
+
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr "Այս աշխատանքային տարածքում տեղադրված հավելվածները չեն համապատասխանում կոդում հայտարարվածներին։ Ներբեռնեք վերջին տարբերակը, տեղադրեք բացակայող հավելվածները կամ ջնջեք այն հավելվածների ֆայլերը, որոնք այլևս չեք օգտագործում։"
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -15688,15 +15984,31 @@ msgstr "Բաղադրիչի կախվածությունները չափազանց �
 msgid "The component dependencies could not be verified. Try creating the component again."
 msgstr "Չհաջողվեց ստուգել բաղադրիչի կախվածությունները։ Փորձեք կրկին ստեղծել բաղադրիչը։"
 
+#. js-lingui-id: gJqJMf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "The condition of a database event trigger is not a valid expression tree"
+msgstr "Տվյալների բազայի իրադարձության թրիգերի պայմանը վավեր արտահայտության ծառ չէ"
+
 #. js-lingui-id: Ebgiv3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "The condition of a database event trigger must be text"
 msgstr "Տվյալների բազայի իրադարձության գործարկիչի պայմանը պետք է լինի տեքստ"
 
+#. js-lingui-id: 5MyW6T
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "The condition of a trigger is invalid"
+msgstr "Թրիգերի պայմանն անվավեր է"
+
 #. js-lingui-id: kxzWhP
 #: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
 msgid "The condition of an agent trigger is invalid"
 msgstr "Գործակալի գործարկիչի պայմանն անվավեր է"
+
+#. js-lingui-id: Tq73Q8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "The condition of an app event trigger is not a valid expression tree"
+msgstr "Հավելվածի իրադարձության թրիգերի պայմանը վավեր արտահայտության ծառ չէ"
 
 #. js-lingui-id: 2l+SMV
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -15859,10 +16171,10 @@ msgstr "Արտահանման համար տվյալները բացակայում 
 msgid "The export query cannot use fragments or directives."
 msgstr "Արտահանման հարցումը չի կարող օգտագործել ֆրագմենտներ կամ դիրեկտիվներ։"
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "Արտահանման հարցումը պետք է լինի մեկ findMany հարցում, օրինակ՝ { companies { edges { node { name } } } }։"
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr "Արտահանման հարցումը պետք է լինի մեկ findMany հարցում, օրինակ՝ {EXAMPLE_EXPORT_QUERY}։"
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -15983,6 +16295,11 @@ msgstr "Չի գտնվել ֆրոնտենդ բաղադրիչը, որը ցուցա
 msgid "The front component used by this timeline activity type is not available"
 msgstr "Այս ժամանակագծի գործողության տեսակի կողմից օգտագործվող առջևի բաղադրիչը հասանելի չէ"
 
+#. js-lingui-id: ILvC0y
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The groups of the trigger filter are not valid. Rebuild the filter."
+msgstr "Գործարկիչի զտիչի խմբերը վավեր չեն։ Վերակառուցեք զտիչը։"
+
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The happensAt field used by this timeline activity type is not available"
@@ -16066,6 +16383,11 @@ msgstr "Անջատման պահին գործարկվող տրամաբանութ�
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function to run on disconnect was not found."
 msgstr "Անջատման պահին գործարկվող տրամաբանության ֆունկցիան չի գտնվել։"
+
+#. js-lingui-id: T+K6C4
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The logic function, agent or workflow of a trigger was not found"
+msgstr "Թրիգերի տրամաբանական ֆունկցիան, գործակալը կամ աշխատանքային հոսքը չի գտնվել"
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16341,6 +16663,11 @@ msgstr "Նույն սյունակը չի կարող ինդեքսում հայտ�
 msgid "The saved component differs from this draft."
 msgstr "Պահպանված բաղադրիչը տարբերվում է այս սևագրից։"
 
+#. js-lingui-id: XQg5eZ
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The schedule of the trigger is not valid."
+msgstr "Գործարկիչի ժամանակացույցը վավեր չէ։"
+
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16420,6 +16747,36 @@ msgstr "Ժամանակագծի գործողության տեսակի վերաս�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Այս ժամանակագծի գործողության տեսակի կողմից օգտագործվող գործարկման դաշտերը հասանելի չեն"
+
+#. js-lingui-id: kyKsHh
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot be read. Rebuild the filter."
+msgstr "Հնարավոր չէ կարդալ գործարկիչի զտիչը։ Վերակառուցեք զտիչը։"
+
+#. js-lingui-id: E5rie/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
+msgstr "Գործարկիչի զտիչը չի կարող կարդալ \"{fieldPath}\"-ը։ Ընտրեք այլ դաշտ կամ հեռացրեք պայմանը։"
+
+#. js-lingui-id: owdzPx
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
+msgstr "Գործարկիչի զտիչը համեմատում է \"{fieldPath}\"-ը այնպիսի եղանակով, որը դրա տեսակը չի աջակցում։ Փոխեք պայմանը կամ հեռացրեք այն։"
+
+#. js-lingui-id: Z9zoR5
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
+msgstr "Գործարկիչի զտիչը համեմատում է \"{fieldPath}\"-ը մի արժեքի հետ, որը չի կարող օգտագործել։ Փոխեք արժեքը կամ հեռացրեք պայմանը։"
+
+#. js-lingui-id: FIqKum
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
+msgstr "Գործարկիչի զտիչն օգտագործում է \"{fieldPath}\" դաշտը, որը գոյություն չունի կամ ապաակտիվացված է։ Ընտրեք այլ դաշտ կամ հեռացրեք պայմանը։"
+
+#. js-lingui-id: u5frNj
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
+msgstr "Գործարկիչը հղում է կատարում չգոյություն ունեցող օբյեկտի, դաշտի կամ իրադարձության։ Կրկին կարգավորեք գործարկիչը։"
 
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
@@ -16834,11 +17191,6 @@ msgstr "Այս զրույցը ալիքում չէ։"
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
 msgstr "Այս պահանջը պետք է ավարտվի այն օգտատիրոջ հաշվով մուտք գործած դիտարկիչում, ով այն սկսել է։ Խնդրում ենք սկսել այն կրկին։"
-
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "Այս կոդը պատկանում է հրապարակված աշխատանքային հոսքի տարբերակին։ Խմբագրեք այն սևագրից։"
 
 #. js-lingui-id: t/Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
@@ -17573,6 +17925,11 @@ msgstr "Աշխատահոսքի այս տարբերակն արդեն գոյութ
 msgid "This workflow version already exists."
 msgstr "Աշխատահոսքի այս տարբերակն արդեն գոյություն ունի։"
 
+#. js-lingui-id: bYSFw+
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "This workflow version belongs to another application than its workflow."
+msgstr "Աշխատանքային հոսքի այս տարբերակը պատկանում է իր աշխատանքային հոսքից տարբերվող հավելվածի։"
+
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts
 msgid "This workflow version cannot be saved. {reasons}"
@@ -18102,10 +18459,81 @@ msgstr "Արտագրություն"
 msgid "Transformation failed."
 msgstr "Տրանսֆորմացիան ձախողվեց։"
 
+#. js-lingui-id: nqyghY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger already exists"
+msgstr "Թրիգերն արդեն գոյություն ունի"
+
+#. js-lingui-id: rJe163
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Trigger already exists."
+msgstr "Թրիգերն արդեն գոյություն ունի։"
+
+#. js-lingui-id: MeOoFb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger conversation scope must be \"RUN\" or \"TRIGGER\""
+msgstr "Թրիգերի խոսակցության տիրույթը պետք է լինի \"RUN\" կամ \"TRIGGER\""
+
+#. js-lingui-id: twkbso
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions cannot exceed {maxLength} characters"
+msgstr "Թրիգերի հրահանգները չեն կարող գերազանցել {maxLength} նիշը"
+
+#. js-lingui-id: cxxnii
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions must be text"
+msgstr "Թրիգերի հրահանգները պետք է լինեն տեքստ"
+
+#. js-lingui-id: K/yZCI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions must be text or null"
+msgstr "Թրիգերի հրահանգները պետք է լինեն տեքստ կամ null"
+
+#. js-lingui-id: cdbFVr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger isActive must be true or false"
+msgstr "Թրիգերի isActive-ը պետք է լինի true կամ false"
+
+#. js-lingui-id: kIVKja
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
+msgstr "Գործարկիչը պետք է ունենա հետևյալներից ճիշտ մեկը՝ logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier կամ inboxThreadId"
+
+#. js-lingui-id: 0PDeMY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger not found"
+msgstr "Թրիգերը չի գտնվել"
+
 #. js-lingui-id: VD8J6l
 #: src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/exceptions/route-trigger.exception.ts
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Trigger not found."
 msgstr "Թրիգերը չի գտնվել։"
+
+#. js-lingui-id: bFlZK6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger settings must be an object"
+msgstr "Թրիգերի կարգավորումները պետք է լինեն օբյեկտ"
+
+#. js-lingui-id: Ibmr2j
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger target not found"
+msgstr "Թրիգերի թիրախը չի գտնվել"
+
+#. js-lingui-id: Zy+//w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger type must be one of: {supportedTypes}"
+msgstr "Թրիգերի տեսակը պետք է լինի հետևյալներից մեկը՝ {supportedTypes}"
+
+#. js-lingui-id: 8eUlo9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger with this universal identifier already exists"
+msgstr "Այս ունիվերսալ նույնացուցիչով թրիգերն արդեն գոյություն ունի"
 
 #. js-lingui-id: iZ+j0D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
@@ -18536,6 +18964,12 @@ msgctxt "permissionFlag.label"
 msgid "Upload Files"
 msgstr "Վերբեռնել ֆայլեր"
 
+#. js-lingui-id: /AO6wz
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Upload files and attachments"
+msgstr "Վերբեռնել ֆայլեր և կցորդներ"
+
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
@@ -18692,6 +19126,7 @@ msgstr "Օգտագործողի հավելվածներ"
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "User does not have access to this workspace"
 msgstr "Օգտատերը մուտքի իրավունք չունի այս աշխատավայրին"
 
@@ -19382,15 +19817,36 @@ msgctxt "timelineActivityType.label"
 msgid "was unlinked by"
 msgstr "կապն անջատվել է՝"
 
+#. js-lingui-id: s4VuYm
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched field \"{watchedField}\" is not on the trigger's object"
+msgstr "Դիտարկվող \"{watchedField}\" դաշտը չկա թրիգերի օբյեկտում"
+
+#. js-lingui-id: Q7orFb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields of a database event trigger must be a list of fields"
+msgstr "Տվյալների բազայի իրադարձության թրիգերի դիտարկվող դաշտերը պետք է լինեն դաշտերի ցանկ"
+
 #. js-lingui-id: aIwQPa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Watched fields of a database event trigger must be field names"
 msgstr "Տվյալների բազայի իրադարձության գործարկիչի դիտարկվող դաշտերը պետք է լինեն դաշտերի անուններ"
 
+#. js-lingui-id: gV5AWD
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields of a trigger must be a list of fields"
+msgstr "Թրիգերի դիտարկվող դաշտերը պետք է լինեն դաշտերի ցանկ"
+
 #. js-lingui-id: 0ngZ7S
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to \"updated\" and \"upserted\" database event triggers"
 msgstr "Դիտարկվող դաշտերը կիրառելի են միայն տվյալների բազայի \"updated\" և \"upserted\" իրադարձության գործարկիչների համար"
+
+#. js-lingui-id: 6XiiqY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields only apply to triggers on updated or upserted records"
+msgstr "Դիտարկվող դաշտերը կիրառվում են միայն թարմացված կամ upsert-ված գրառումների թրիգերների համար"
 
 #. js-lingui-id: xvV2NJ
 #: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
@@ -19834,9 +20290,9 @@ msgid "Workflow linked to the run."
 msgstr "Գործարկմանը կապակցված աշխատահոսք։"
 
 #. js-lingui-id: dNmZ33
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -20480,10 +20936,21 @@ msgstr "Դուք չեք կարող վերականգնման կոդ ստեղծե�
 msgid "You cannot change your own role. Please ask another administrator to update your role."
 msgstr "Դուք չեք կարող փոխել ձեր սեփական դերային կարգավիճակը։ Խնդրում ենք դիմել մեկ այլ ադմինիստրատորի, որպեսզի նա փոխի ձեր դերային կարգավիճակը։"
 
+#. js-lingui-id: 7ETzuC
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot create this workflow"
+msgstr "Դուք չեք կարող ստեղծել այս աշխատանքային հոսքը"
+
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot delete a role you are assigned to. Ask another administrator to delete it."
 msgstr "Դուք չեք կարող ջնջել այն դերը, որին նշանակված եք։ Խնդրեք մեկ այլ ադմինիստրատորի այն ջնջել։"
+
+#. js-lingui-id: oS1gzN
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot edit this workflow"
+msgstr "Դուք չեք կարող խմբագրել այս աշխատանքային հոսքը"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20506,6 +20973,11 @@ msgstr "Դուք չեք կարող հեռացնել ադմինիստրատորի
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "You cannot revoke admin panel access from the last server administrator."
 msgstr "Չեք կարող վերջին սերվերի ադմինիստրատորից վերացնել վարչական վահանակի մուտքի իրավունքը։"
+
+#. js-lingui-id: wwpjaW
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot run this workflow"
+msgstr "Դուք չեք կարող գործարկել այս աշխատանքային հոսքը"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts
@@ -20761,6 +21233,11 @@ msgstr "Ձեր գրառումները ներմուծված և կազմակերպ
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Ձեր դերը չի կարող ջնջել այս գրառումներից մի քանիսը, ուստի դրանք չեն կարող միավորվել։"
+
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Ձեր դերը {applicationName}-ին մուտք չի տրամադրում։ Խնդրեք ադմինիստրատորին թույլատրել այն։"
 
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name

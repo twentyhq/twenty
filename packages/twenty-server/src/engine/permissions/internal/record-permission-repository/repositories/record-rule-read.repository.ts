@@ -132,45 +132,6 @@ export class RecordRuleReadRepository {
     return rows.map(({ joinValue }) => joinValue);
   }
 
-  async findRecordIdsMatchingSQLCondition({
-    workspaceId,
-    flatObjectMetadata,
-    recordIds,
-    sqlCondition,
-    transactionScope,
-  }: {
-    workspaceId: string;
-    flatObjectMetadata: FlatObjectMetadata;
-    recordIds: string[];
-    sqlCondition: SQLCondition | true;
-    transactionScope?: RecordPermissionTransactionScope;
-  }): Promise<Set<string>> {
-    const tableExpression = buildWorkspaceTableExpression({
-      workspaceId,
-      tableName: computeObjectTargetTable(flatObjectMetadata),
-    });
-    const tableAlias = escapeIdentifier(flatObjectMetadata.nameSingular);
-    const sqlConditionClause = isObject(sqlCondition)
-      ? ` AND (${sqlCondition.sql})`
-      : '';
-
-    const rows = await this.recordPermissionQueryService.execute<{
-      id: string;
-    }>({
-      workspaceId,
-      transactionScope,
-      query: {
-        sql: `SELECT ${tableAlias}."id" FROM ${tableExpression} AS ${tableAlias} WHERE ${tableAlias}."id" = ANY(:candidateRecordIds)${sqlConditionClause}`,
-        parameters: {
-          ...(isObject(sqlCondition) ? sqlCondition.parameters : {}),
-          candidateRecordIds: recordIds,
-        },
-      },
-    });
-
-    return new Set(rows.map(({ id }) => id));
-  }
-
   async findRelationValuesByWorkspaceMemberId({
     workspaceId,
     lookups,

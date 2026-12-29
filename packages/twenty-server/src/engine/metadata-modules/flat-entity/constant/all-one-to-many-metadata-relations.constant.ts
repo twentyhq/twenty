@@ -371,6 +371,7 @@ export const ALL_ONE_TO_MANY_METADATA_RELATIONS = {
   connectionProvider: {},
   messagingProvider: {},
   eventMetadata: {},
+  trigger: {},
   searchFieldMetadata: {},
   timelineActivityType: {},
   settingsMenuItem: {},

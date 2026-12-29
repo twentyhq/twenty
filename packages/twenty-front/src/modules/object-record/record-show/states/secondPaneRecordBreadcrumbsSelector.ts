@@ -23,10 +23,10 @@ export const secondPaneRecordBreadcrumbsSelector = createAtomSelector({
       ({ recordId, href, historyOffsetFromCurrentEntry }) => ({
         href,
         historyOffsetFromCurrentEntry,
-        recordName: get(recordStoreIdentifierFamilySelector, {
+        recordIdentifier: get(recordStoreIdentifierFamilySelector, {
           recordId,
           allowRequestsToTwentyIcons,
-        })?.name,
+        }),
       }),
     );
   },

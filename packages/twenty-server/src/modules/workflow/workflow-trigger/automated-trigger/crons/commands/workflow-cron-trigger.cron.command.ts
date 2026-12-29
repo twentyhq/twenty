@@ -3,10 +3,8 @@ import { Command, CommandRunner } from 'nest-commander';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import {
-  WORKFLOW_CRON_TRIGGER_CRON_PATTERN,
-  WorkflowCronTriggerCronJob,
-} from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/jobs/workflow-cron-trigger-cron.job';
+import { WorkflowCronTriggerCronJob } from 'src/engine/core-modules/trigger/crons/workflow-cron-trigger.cron.job';
+import { TRIGGER_CRON_PATTERN } from 'src/engine/core-modules/trigger/crons/trigger-cron-pattern.constant';
 
 @Command({
   name: 'cron:workflow:automated-cron-trigger',
@@ -26,7 +24,7 @@ export class WorkflowCronTriggerCronCommand extends CommandRunner {
       data: undefined,
       options: {
         repeat: {
-          pattern: WORKFLOW_CRON_TRIGGER_CRON_PATTERN,
+          pattern: TRIGGER_CRON_PATTERN,
         },
       },
     });

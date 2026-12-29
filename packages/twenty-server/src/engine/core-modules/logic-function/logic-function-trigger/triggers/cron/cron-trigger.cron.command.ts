@@ -3,10 +3,8 @@ import { Command, CommandRunner } from 'nest-commander';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import {
-  CRON_TRIGGER_CRON_PATTERN,
-  CronTriggerCronJob,
-} from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/cron/cron-trigger.cron.job';
+import { CronTriggerCronJob } from 'src/engine/core-modules/trigger/crons/cron-trigger.cron.job';
+import { TRIGGER_CRON_PATTERN } from 'src/engine/core-modules/trigger/crons/trigger-cron-pattern.constant';
 
 @Command({
   name: 'cron:trigger:start-cron-trigger',
@@ -26,7 +24,7 @@ export class CronTriggerCronCommand extends CommandRunner {
       data: undefined,
       options: {
         repeat: {
-          pattern: CRON_TRIGGER_CRON_PATTERN,
+          pattern: TRIGGER_CRON_PATTERN,
         },
       },
     });

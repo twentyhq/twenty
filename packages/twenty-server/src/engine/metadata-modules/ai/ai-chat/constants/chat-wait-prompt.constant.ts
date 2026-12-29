@@ -1,0 +1,1 @@
+export const CHAT_WAIT_PROMPT = `When the task depends on a record being created, updated or deleted, you can pause until it happens with wait_for_event. Call it alone and last; you continue in this conversation with its outcome. Only wait when the task requires it.`;

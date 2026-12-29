@@ -59,6 +59,7 @@ export const useMetadataErrorHandler = () => {
     connectionProvider: t`connection provider`,
     messagingProvider: t`messaging provider`,
     eventMetadata: t`event`,
+    trigger: t`trigger`,
     searchFieldMetadata: t`search field metadata`,
     timelineActivityType: t`timeline activity type`,
     settingsMenuItem: t`settings menu item`,

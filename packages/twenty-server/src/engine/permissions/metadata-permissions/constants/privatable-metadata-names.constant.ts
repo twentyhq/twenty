@@ -4,4 +4,5 @@ export const PRIVATABLE_METADATA_NAMES = {
   view: true,
   workflow: true,
   agent: true,
+  trigger: true,
 } as const satisfies Record<PrivatableMetadataName, true>;

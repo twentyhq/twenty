@@ -1,4 +1,5 @@
 import { authenticator } from 'otplib';
+import { HashAlgorithms } from 'otplib/core';
 
 import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 import { OTPStatus } from 'src/engine/core-modules/two-factor-authentication/strategies/otp/otp.constants';
@@ -6,10 +7,7 @@ import { TwoFactorAuthenticationException } from 'src/engine/core-modules/two-fa
 
 import { TotpStrategy } from './totp.strategy';
 
-import {
-  TOTPHashAlgorithms,
-  type TotpContext,
-} from './constants/totp.strategy.constants';
+import { type TotpContext } from './constants/totp.strategy.constants';
 
 const FIXED_EPOCH_MS = 1_700_000_000_000;
 const STEP_DURATION_MS = 30 * 1000;
@@ -33,7 +31,7 @@ describe('TOTPStrategy Configuration', () => {
 
     it('should create a strategy with valid custom options', () => {
       const validOptions = {
-        algorithm: TOTPHashAlgorithms.SHA1,
+        algorithm: HashAlgorithms.SHA1,
         digits: 6,
         step: 30,
         window: 1,

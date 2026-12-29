@@ -3,6 +3,7 @@ import { Parser } from 'expr-eval-fork';
 
 import { FORMULA_AGGREGATE_FUNCTION_NAMES } from '@/constants/FormulaAggregateFunctionNames';
 import { EXPRESSION_FUNCTIONS } from '@/constants/ExpressionFunctions';
+import { EXPRESSION_INTERNAL_FUNCTIONS } from '@/constants/ExpressionInternalFunctions';
 import { isDateWithoutTime } from '@/utils/date/isDateWithoutTime';
 import { parseToPlainDateOrThrow } from '@/utils/date/parseToPlainDateOrThrow';
 import { parseExpressionDate } from '@/utils/expression-date/parseExpressionDate';
@@ -169,9 +170,9 @@ expressionParser.functions = {
     FORMULA_AGGREGATE_FUNCTION_NAMES.map((name) => [name, evaluateAggregate]),
   ),
   ...Object.fromEntries(
-    Object.entries(EXPRESSION_FUNCTIONS).map(([name, { evaluate }]) => [
-      name,
-      evaluate,
-    ]),
+    Object.entries({
+      ...EXPRESSION_FUNCTIONS,
+      ...EXPRESSION_INTERNAL_FUNCTIONS,
+    }).map(([name, { evaluate }]) => [name, evaluate]),
   ),
 };

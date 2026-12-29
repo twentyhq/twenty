@@ -1838,6 +1838,21 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: 'roleUniversalIdentifier',
     },
+    scope: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    workflowId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'workflowUniversalIdentifier',
+    },
+    inboxChannelId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'inboxChannelUniversalIdentifier',
+    },
     flag: {
       toCompare: false,
       toStringify: false,
@@ -2687,6 +2702,73 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
     schema: {
       toCompare: true,
       toStringify: true,
+      universalProperty: undefined,
+    },
+    createdAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    updatedAt: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+  },
+  trigger: {
+    type: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    settings: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: 'universalSettings',
+    },
+    isActive: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    logicFunctionId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'logicFunctionUniversalIdentifier',
+    },
+    agentId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'agentUniversalIdentifier',
+    },
+    workflowId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'workflowUniversalIdentifier',
+    },
+    inboxThreadId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    targetSettings: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
+    expiresAt: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isPrivate: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    createdByUserWorkspaceId: {
+      toCompare: false,
+      toStringify: false,
       universalProperty: undefined,
     },
     createdAt: {

@@ -1,0 +1,24 @@
+import { SentryCronMonitor } from 'src/engine/core-modules/cron/sentry-cron-monitor.decorator';
+import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
+import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { TRIGGER_CRON_PATTERN } from 'src/engine/core-modules/trigger/crons/trigger-cron-pattern.constant';
+import { TriggerDispatchWorkspaceService } from 'src/engine/core-modules/trigger/services/trigger-dispatch.workspace-service';
+
+// Scheduled under this name since before the single tick; TriggerCronJob replaces it
+@Processor(MessageQueue.cronQueue)
+export class CronTriggerCronJob {
+  constructor(
+    private readonly triggerDispatchWorkspaceService: TriggerDispatchWorkspaceService,
+  ) {}
+
+  @Process(CronTriggerCronJob.name)
+  @SentryCronMonitor(CronTriggerCronJob.name, TRIGGER_CRON_PATTERN)
+  async handle(): Promise<void> {
+    await this.triggerDispatchWorkspaceService.dispatchDueCronTriggersOfActiveWorkspaces(
+      {
+        targetTypes: ['LOGIC_FUNCTION'],
+      },
+    );
+  }
+}

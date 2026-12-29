@@ -1,15 +1,16 @@
 /* @license Enterprise */
 
 import {
-  ArgsType,
   Field,
   InputType,
   ObjectType,
+  PickType,
   registerEnumType,
 } from '@nestjs/graphql';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { RecordSharingGrantDTO } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
 
 registerEnumType(ShareableMetadataName, { name: 'ShareableMetadataName' });
 
@@ -22,32 +23,12 @@ export class ShareableMetadataInput {
   metadataId: string;
 }
 
-@ArgsType()
-export class MetadataShareInput {
-  @Field(() => ShareableMetadataInput)
-  metadata: ShareableMetadataInput;
-
-  @Field(() => UUIDScalarType, { nullable: true })
-  sharedWithUserWorkspaceId?: string | null;
-
-  @Field(() => UUIDScalarType, { nullable: true })
-  sharedWithRoleId?: string | null;
-}
-
 @ObjectType()
-export class MetadataShareDTO {
-  @Field(() => UUIDScalarType)
-  id: string;
-
-  @Field(() => UUIDScalarType, { nullable: true })
-  sharedWithUserWorkspaceId: string | null;
-
-  @Field(() => UUIDScalarType, { nullable: true })
-  sharedWithRoleId: string | null;
-
-  @Field(() => Date)
-  createdAt: Date;
-}
+export class MetadataShareDTO extends PickType(RecordSharingGrantDTO, [
+  'id',
+  'principalType',
+  'principalId',
+]) {}
 
 @ObjectType()
 export class MetadataSharingDTO {
