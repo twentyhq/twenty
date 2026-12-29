@@ -290,6 +290,16 @@ msgstr "Kondisi memerlukan pemicu peristiwa basis data pada satu objek yang dike
 msgid "A condition needs a trigger on one object"
 msgstr "Kondisi memerlukan pemicu pada satu objek"
 
+#. js-lingui-id: buyAt/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
+msgstr "Kondisi filter pemicu membandingkan teks \"{stepOutputKey}\" alih-alih bidang. Pilih bidang atau hapus kondisi."
+
+#. js-lingui-id: YYW/3I
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
+msgstr "Kondisi filter pemicu tidak memiliki bidang. Pilih bidang atau hapus kondisi."
+
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "A connection provider with this name already exists for this application"
@@ -304,6 +314,12 @@ msgstr "Penyedia koneksi dengan nama ini sudah ada untuk aplikasi ini."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
 msgstr "Penyedia koneksi tanpa URL sumber daya hanya dapat ditautkan saat server MCP dibuat"
+
+#. js-lingui-id: CzNWZt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A conversation cannot have more than {maxTriggers} triggers"
+msgstr "Satu percakapan tidak boleh memiliki lebih dari {maxTriggers} pemicu"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -327,10 +343,10 @@ msgstr "Sebuah dasbor"
 msgid "A database event trigger in this application is invalid."
 msgstr "Pemicu peristiwa basis data dalam aplikasi ini tidak valid."
 
-#. js-lingui-id: cj99Z3
+#. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A database event trigger that starts an agent needs one object and one action"
-msgstr "Pemicu peristiwa basis data yang memulai agen memerlukan satu objek dan satu tindakan"
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr ""
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -720,6 +736,12 @@ msgstr "Cakupan relasi hanya dapat ditetapkan pada bidang relasi satu-ke-banyak"
 msgid "A relation scope related record field can only be used on a many-to-one relation field"
 msgstr "Bidang rekaman terkait cakupan relasi hanya dapat digunakan pada bidang relasi banyak-ke-satu"
 
+#. js-lingui-id: k0k2o6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A repeating trigger that posts into a conversation must expire within 30 days"
+msgstr "Pemicu berulang yang memposting ke percakapan harus berakhir dalam 30 hari"
+
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "A required configuration is missing."
@@ -740,6 +762,24 @@ msgstr "Bidang yang diperlukan tidak ada. Harap berikan semua nilai yang diperlu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-label-uniqueness.util.ts
 msgid "A role with this label already exists."
 msgstr "Peran dengan label ini sudah ada."
+
+#. js-lingui-id: uhuI3S
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger cannot start an agent"
+msgstr "Pemicu rute tidak dapat memulai agen"
+
+#. js-lingui-id: h6OCXW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a logic function needs a path"
+msgstr "Pemicu rute yang memulai fungsi logika memerlukan jalur"
+
+#. js-lingui-id: CSI539
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a workflow takes no path"
+msgstr "Pemicu rute yang memulai workflow tidak memerlukan jalur"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -832,39 +872,110 @@ msgstr "Kartu alat aplikasi ini tidak dapat menjawab persetujuan, sehingga aplik
 #. js-lingui-id: SzdLg9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "A trigger is invalid"
-msgstr ""
+msgstr "Pemicu tidak valid"
 
 #. js-lingui-id: bqgxw/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
 msgid "A trigger must belong to the application that owns its target"
-msgstr ""
-
-#. js-lingui-id: CZQq8C
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "A trigger must start exactly one logic function, agent or workflow"
-msgstr ""
+msgstr "Pemicu harus dimiliki oleh aplikasi yang memiliki targetnya"
 
 #. js-lingui-id: rivIYT
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "A trigger must start exactly one logic function, agent or workflow."
-msgstr ""
+msgstr "Pemicu harus memulai tepat satu fungsi logika, agen, atau workflow."
+
+#. js-lingui-id: HqACSr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
+msgstr "Pemicu harus memulai tepat satu fungsi logika, agen, workflow, atau percakapan"
 
 #. js-lingui-id: RyFlTG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger references an object that does not exist"
+msgstr "Pemicu merujuk ke objek yang tidak ada"
+
+#. js-lingui-id: o4bvRY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs a date and time"
+msgstr "Pemicu yang aktif satu kali memerlukan tanggal dan waktu"
+
+#. js-lingui-id: bexOnE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs an ISO date and time"
+msgstr "Pemicu yang aktif satu kali memerlukan tanggal dan waktu ISO"
+
+#. js-lingui-id: fF9TCX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that fires once takes no expiry"
+msgstr "Pemicu yang aktif satu kali tidak memiliki masa kedaluwarsa"
+
+#. js-lingui-id: p0437w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation cannot fire more than once an hour"
+msgstr "Pemicu yang memposting ke percakapan tidak dapat aktif lebih dari satu kali dalam satu jam"
+
+#. js-lingui-id: sweQP2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation is invalid"
+msgstr "Pemicu yang memposting ke percakapan tidak valid"
+
+#. js-lingui-id: mZWuDn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
 msgstr ""
 
-#. js-lingui-id: pLJDmp
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
-msgid "A trigger that starts an agent needs one object and one action"
+#. js-lingui-id: 7WUH/d
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be private to a member"
+msgstr "Pemicu yang memposting ke percakapan harus bersifat privat untuk seorang anggota"
+
+#. js-lingui-id: MgewHL
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must follow a schedule or record changes"
 msgstr ""
+
+#. js-lingui-id: eNb5gh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must state the application it was created through, or null"
+msgstr "Pemicu yang memposting ke percakapan harus menyatakan aplikasi yang digunakan untuk membuatnya, atau null"
+
+#. js-lingui-id: iFsrJg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
+msgstr "Pemicu yang memposting ke percakapan memerlukan instruksi dengan maksimal {maxLength} karakter"
+
+#. js-lingui-id: P8nKn1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a logic function takes no target settings"
+msgstr "Pemicu yang memulai fungsi logika tidak memerlukan pengaturan target"
+
+#. js-lingui-id: N3XATU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a workflow takes no target settings"
+msgstr "Pemicu yang memulai workflow tidak memerlukan pengaturan target"
 
 #. js-lingui-id: XB4DPv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "A trigger that starts an agent needs target settings"
+msgstr "Pemicu yang memulai agen memerlukan pengaturan target"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
 msgstr ""
+
+#. js-lingui-id: szti6l
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A trigger with a filter must listen to one object and one action."
+msgstr "Pemicu dengan filter harus memantau satu objek dan satu tindakan."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -1017,7 +1128,7 @@ msgstr "Sebuah visibleItemLimit harus berupa bilangan bulat antara {NAVIGATION_M
 #. js-lingui-id: +vjT8D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A watched field is not on the object of its trigger"
-msgstr ""
+msgstr "Bidang yang dipantau tidak terdapat pada objek pemicunya"
 
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
@@ -1609,17 +1720,17 @@ msgstr "Agen dengan nama ini sudah ada."
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
-msgstr ""
+msgstr "Pemicu peristiwa aplikasi hanya dapat mendengarkan peristiwa dari aplikasinya sendiri"
 
 #. js-lingui-id: CTDav5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger names an invalid connected account"
-msgstr ""
+msgstr "Pemicu peristiwa aplikasi menyebutkan akun terhubung yang tidak valid"
 
 #. js-lingui-id: F5IF6/
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger references an event that does not exist"
-msgstr ""
+msgstr "Pemicu peristiwa aplikasi merujuk ke peristiwa yang tidak ada"
 
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
@@ -1909,17 +2020,17 @@ msgstr "Apostrof dan titik"
 #. js-lingui-id: UO/0Fr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger connectedAccountId must be a UUID"
-msgstr ""
+msgstr "connectedAccountId pemicu peristiwa aplikasi harus berupa UUID"
 
 #. js-lingui-id: m47YpU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
-msgstr ""
+msgstr "Pemicu peristiwa aplikasi merujuk ke peristiwa \"{eventUniversalIdentifier}\", yang tidak dideklarasikan oleh aplikasinya"
 
 #. js-lingui-id: 1XRWxV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "App event trigger references event \"{eventUniversalIdentifier}\", which was not found"
-msgstr ""
+msgstr "Pemicu peristiwa aplikasi merujuk ke peristiwa \"{eventUniversalIdentifier}\", yang tidak ditemukan"
 
 #. js-lingui-id: oABUXG
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -2513,7 +2624,7 @@ msgstr "Mode batch pemicu peristiwa database harus true atau false"
 #. js-lingui-id: 7e+Ez0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a trigger must be true or false"
-msgstr ""
+msgstr "Mode batch pemicu harus true atau false"
 
 #. js-lingui-id: Cei2D0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
@@ -3512,6 +3623,11 @@ msgstr "Tidak dapat mengubah predikat untuk mengubah perannya"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "Tidak dapat mengubah predikat untuk mengubah perannya dari {existingRoleIdentifier} menjadi {updatedRoleIdentifier}"
+
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr ""
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -5158,12 +5274,12 @@ msgstr "Konfigurasi basis data dinonaktifkan."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger action must be one of: {supportedActions}"
-msgstr ""
+msgstr "Tindakan pemicu peristiwa database harus salah satu dari: {supportedActions}"
 
 #. js-lingui-id: mB/5af
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger references object \"{objectReference}\", which was not found"
-msgstr ""
+msgstr "Pemicu peristiwa database merujuk ke objek \"{objectReference}\", yang tidak ditemukan"
 
 #. js-lingui-id: EMLSIx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -6706,12 +6822,12 @@ msgstr "Bidang \"{fieldName}\" tidak dapat dibandingkan dengan bidang anggota ru
 #. js-lingui-id: TJLqTo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched by a trigger"
-msgstr ""
+msgstr "Bidang \"{fieldName}\" tidak dapat dipantau oleh pemicu"
 
 #. js-lingui-id: DwCdNh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Field \"{fieldName}\" cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update"
-msgstr ""
+msgstr "Bidang \"{fieldName}\" tidak dapat dipantau: hanya relasi ke satu rekaman, atau satu target relasi morph, yang berubah saat pembaruan"
 
 #. js-lingui-id: V1MVzr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7383,6 +7499,7 @@ msgid "Formulas computed on save read this one, so it must stay computed on save
 msgstr "Formula yang dihitung saat penyimpanan membaca formula ini, sehingga formula ini harus tetap dihitung saat penyimpanan: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
 msgstr "Header permintaan yang diteruskan harus berupa daftar nama header"
@@ -8874,7 +8991,7 @@ msgstr "Input jenis aktivitas linimasa tidak valid."
 #. js-lingui-id: eIyKQF
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Invalid trigger."
-msgstr ""
+msgstr "Pemicu tidak valid."
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9211,7 +9328,7 @@ msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED bernilai false di server Anda. Harap t
 #. js-lingui-id: FN7+Ri
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "It is already yours."
-msgstr ""
+msgstr "Itu sudah menjadi milik Anda."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -10955,7 +11072,7 @@ msgstr "Tidak ada kotak email yang terhubung untuk tindakan ini. Hubungkan satu 
 #. js-lingui-id: ACbmVn
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "No member can have this role."
-msgstr ""
+msgstr "Tidak ada anggota yang dapat memiliki peran ini."
 
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -11554,11 +11671,10 @@ msgstr "Hanya filter pilihan yang dapat memiliki bidang sumber"
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Hanya administrator server yang dapat mengelola kode pemulihan untuk anggota ini."
 
-#. js-lingui-id: PXpqV+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
-msgid "Only a trigger that starts an agent takes target settings"
-msgstr ""
+#. js-lingui-id: /XTwTq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
+msgstr "Hanya pemicu yang memposting ke percakapan yang dapat dijalankan sekali, kedaluwarsa, atau bersifat privat"
 
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
@@ -11643,7 +11759,7 @@ msgstr "Hanya item pribadi yang dapat dibagikan."
 #. js-lingui-id: z5wmse
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only the application that owns the target can change its triggers."
-msgstr ""
+msgstr "Hanya aplikasi yang memiliki target yang dapat mengubah pemicunya."
 
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
@@ -11655,7 +11771,7 @@ msgstr "Hanya aplikasi yang memiliki agen ini yang dapat mengubah pemicunya"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 msgid "Only the application that owns this trigger can change it"
-msgstr ""
+msgstr "Hanya aplikasi yang memiliki pemicu ini yang dapat mengubahnya"
 
 #. js-lingui-id: xCGjjr
 #: src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util.ts
@@ -11688,7 +11804,7 @@ msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Hanya aplikasi kustom workspace yang dapat menetapkan peran ke aplikasi"
 
 #. js-lingui-id: MD1/gU
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Hanya anggota workspace yang membuat alur kerja ini yang dapat menghapusnya"
 
@@ -13991,10 +14107,45 @@ msgstr "Rute tidak ditemukan."
 msgid "Route path already exists."
 msgstr "Jalur rute sudah ada."
 
+#. js-lingui-id: 0+zYLu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders must be an array of strings"
+msgstr "Pemicu rute forwardedRequestHeaders harus berupa array string"
+
+#. js-lingui-id: 27XgeR
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
+msgstr "Pemicu rute httpMethods harus mencantumkan setidaknya satu dari: {supportedHttpMethods}"
+
+#. js-lingui-id: wq9KyC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger isAuthRequired must be true or false"
+msgstr "Pemicu rute isAuthRequired harus bernilai true atau false"
+
+#. js-lingui-id: Ka+CKk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
+msgstr "Pemicu rute path harus berupa pola rute yang dimulai dengan \"/\", seperti \"/orders/:id\""
+
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr "Pemicu rute tidak dapat meneruskan header kredensial"
+
+#. js-lingui-id: 6MzpgH
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers must say whether they require authentication"
+msgstr "Pemicu rute harus menyatakan apakah mereka memerlukan autentikasi"
+
+#. js-lingui-id: E6WBNx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
+msgstr "Pemicu rute memerlukan jalur yang dimulai dengan \"/\", seperti \"/orders/:id\""
+
+#. js-lingui-id: mfCnfO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need at least one supported HTTP method"
+msgstr "Pemicu rute memerlukan setidaknya satu metode HTTP yang didukung"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -15713,6 +15864,11 @@ msgstr "Kunci tampilan {reservedViewKey} dicadangkan untuk tampilan default"
 msgid "The {reservedViewKey} view key is reserved for the engine-owned default view; remove the key from the view definition"
 msgstr "Kunci tampilan {reservedViewKey} dicadangkan untuk tampilan default milik mesin; hapus kunci dari definisi tampilan"
 
+#. js-lingui-id: AAHKSO
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The account of the trigger is not valid. Choose the account again."
+msgstr "Akun pemicu tidak valid. Pilih akun lagi."
+
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "The agent this step should run was not found."
@@ -15728,6 +15884,12 @@ msgstr "Agen yang Anda cari tidak ditemukan. Agen tersebut mungkin telah dihapus
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "Nilai API opsi \"{optionLabel}\" disertakan bersama bidang dan tidak dapat diubah."
+
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr ""
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -15766,6 +15928,11 @@ msgstr "Dependensi produksi aplikasi terlalu besar untuk diinstal. Pindahkan pak
 #: src/engine/core-modules/application/application-install/application-iframe-media-permission.service.ts
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "Izin yang diminta aplikasi telah berubah. Tinjau kembali sebelum menyetujui."
+
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr "Aplikasi yang diinstal di ruang kerja ini tidak sesuai dengan aplikasi yang dideklarasikan dalam kode. Tarik versi terbaru, instal aplikasi yang hilang, atau hapus file aplikasi yang tidak lagi Anda gunakan."
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -15831,7 +15998,7 @@ msgstr "Dependensi komponen tidak dapat diverifikasi. Coba buat komponen lagi."
 #. js-lingui-id: gJqJMf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a database event trigger is not a valid expression tree"
-msgstr ""
+msgstr "Kondisi pemicu peristiwa database bukan pohon ekspresi yang valid"
 
 #. js-lingui-id: Ebgiv3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -15842,7 +16009,7 @@ msgstr "Kondisi pemicu peristiwa basis data harus berupa teks"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a trigger is invalid"
-msgstr ""
+msgstr "Kondisi pemicu tidak valid"
 
 #. js-lingui-id: kxzWhP
 #: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
@@ -15852,7 +16019,7 @@ msgstr "Kondisi pemicu agen tidak valid"
 #. js-lingui-id: Tq73Q8
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "The condition of an app event trigger is not a valid expression tree"
-msgstr ""
+msgstr "Kondisi pemicu peristiwa aplikasi bukan pohon ekspresi yang valid"
 
 #. js-lingui-id: 2l+SMV
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -15888,7 +16055,7 @@ msgstr "Penyedia koneksi yang digunakan penyedia pesan ini tidak ditemukan di ap
 #. js-lingui-id: j6q6l+
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The connection-provider manifest is missing required fields."
-msgstr "Manifes connection-provider tidak memiliki bidang yang diperlukan."
+msgstr "Manifes connection-provider kekurangan bidang yang wajib ada."
 
 #. js-lingui-id: qTOWOx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-short-link-standard-flat-field-metadata.util.ts
@@ -16018,7 +16185,7 @@ msgstr "Kueri ekspor tidak dapat menggunakan fragmen atau direktif."
 #. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
 msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
-msgstr ""
+msgstr "Kueri ekspor harus berupa satu kueri findMany, seperti {EXAMPLE_EXPORT_QUERY}."
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -16073,7 +16240,7 @@ msgstr "Bidang harus termasuk dalam objek tampilan"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
-msgstr "Bidang harus dimiliki oleh objek terkait"
+msgstr "Bidang harus termasuk dalam objek terkait"
 
 #. js-lingui-id: YcdJzW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -16138,6 +16305,11 @@ msgstr "Komponen front yang dirender oleh item menu pengaturan ini tidak ditemuk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The front component used by this timeline activity type is not available"
 msgstr "Komponen front yang digunakan oleh jenis aktivitas linimasa ini tidak tersedia"
+
+#. js-lingui-id: ILvC0y
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The groups of the trigger filter are not valid. Rebuild the filter."
+msgstr "Grup filter pemicu tidak valid. Buat ulang filter."
 
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -16226,7 +16398,7 @@ msgstr "Fungsi logika yang dijalankan saat terputus tidak ditemukan."
 #. js-lingui-id: T+K6C4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The logic function, agent or workflow of a trigger was not found"
-msgstr ""
+msgstr "Fungsi logika, agen, atau workflow dari pemicu tidak ditemukan"
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16423,7 +16595,7 @@ msgstr "Bidang rekaman terkait harus aktif"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
-msgstr "Bidang rekaman terkait harus dimiliki oleh objek target relasi"
+msgstr "Bidang rekaman terkait harus termasuk dalam objek target relasi"
 
 #. js-lingui-id: bb3jnG
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
@@ -16453,7 +16625,7 @@ msgstr "Bidang rekaman terkait cakupan relasi harus aktif"
 #. js-lingui-id: WY2/RN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "The relation scope related record field must belong to the relation target object"
-msgstr "Bidang rekaman terkait cakupan relasi harus dimiliki oleh objek target relasi"
+msgstr "Bidang rekaman terkait cakupan relasi harus menjadi bagian dari objek target relasi"
 
 #. js-lingui-id: pv+BoZ
 #: src/engine/core-modules/graphql/hooks/use-validate-graphql-query-complexity.hook.ts
@@ -16501,6 +16673,11 @@ msgstr "Kolom yang sama tidak dapat muncul dua kali dalam indeks."
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "The saved component differs from this draft."
 msgstr "Komponen yang disimpan berbeda dari draf ini."
+
+#. js-lingui-id: XQg5eZ
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The schedule of the trigger is not valid."
+msgstr "Jadwal pemicu tidak valid."
 
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -16559,7 +16736,7 @@ msgstr "Awal pesan terakhir dalam utas"
 #. js-lingui-id: Dvwk3g
 #: src/modules/connected-account/webhook-subscription-manager/drivers/exceptions/webhook-subscription-driver.exception.ts
 msgid "The subscription is no longer available on the provider."
-msgstr "Langganan tidak lagi tersedia pada penyedia."
+msgstr "Langganan tidak lagi tersedia di penyedia."
 
 #. js-lingui-id: Eq5YMK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -16575,12 +16752,42 @@ msgstr "Email uji tidak dapat dikirim dari {0}."
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The timeline activity type override is not compatible with this event"
-msgstr "Penimpaan jenis aktivitas linimasa tidak kompatibel dengan acara ini"
+msgstr "Penggantian jenis aktivitas linimasa tidak kompatibel dengan acara ini"
 
 #. js-lingui-id: IT44Du
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Bidang pemicu yang digunakan oleh jenis aktivitas linimasa ini tidak tersedia"
+
+#. js-lingui-id: kyKsHh
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot be read. Rebuild the filter."
+msgstr "Filter pemicu tidak dapat dibaca. Buat ulang filter."
+
+#. js-lingui-id: E5rie/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
+msgstr "Filter pemicu tidak dapat membaca \"{fieldPath}\". Pilih bidang lain atau hapus kondisi."
+
+#. js-lingui-id: owdzPx
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
+msgstr "Filter pemicu membandingkan \"{fieldPath}\" dengan cara yang tidak didukung tipenya. Ubah kondisi atau hapus."
+
+#. js-lingui-id: Z9zoR5
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
+msgstr "Filter pemicu membandingkan \"{fieldPath}\" dengan nilai yang tidak dapat digunakannya. Ubah nilai atau hapus kondisi."
+
+#. js-lingui-id: FIqKum
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
+msgstr "Filter pemicu menggunakan bidang \"{fieldPath}\", yang tidak ada atau dinonaktifkan. Pilih bidang lain atau hapus kondisi."
+
+#. js-lingui-id: u5frNj
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
+msgstr "Pemicu merujuk ke objek, bidang, atau peristiwa yang tidak ada. Atur pemicu lagi."
 
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
@@ -16665,7 +16872,7 @@ msgstr "Alur kerja menggunakan akun terhubung {handle}, yang tidak terhubung dan
 #. js-lingui-id: VyvnL/
 #: src/engine/metadata-modules/ai/ai-front-component/workspace-front-component-dependencies.service.ts
 msgid "The Workspace app dependencies changed during the build. Try creating the component again."
-msgstr "Dependensi aplikasi Workspace berubah selama pembangunan. Coba buat komponen lagi."
+msgstr "Dependensi aplikasi ruang kerja berubah selama proses build. Coba buat komponen lagi."
 
 #. js-lingui-id: AiP86c
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
@@ -16730,7 +16937,7 @@ msgstr "Tidak ada pesan gagal untuk dicoba lagi."
 #. js-lingui-id: jMDu2a
 #: src/engine/core-modules/onboarding/onboarding.exception.ts
 msgid "There is no previous onboarding step to go back to."
-msgstr "Tidak ada langkah orientasi sebelumnya untuk kembali."
+msgstr "Tidak ada langkah onboarding sebelumnya untuk kembali."
 
 #. js-lingui-id: Yi0Q/T
 #: src/engine/core-modules/workspace/services/workspace.service.ts
@@ -16771,7 +16978,7 @@ msgstr "Tindakan ini tidak tersedia untuk permintaan Anda."
 #. js-lingui-id: 4CW4iW
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "This address cannot be removed from the suppression list."
-msgstr "Alamat ini tidak dapat dihapus dari daftar penekanan."
+msgstr "Alamat ini tidak dapat dihapus dari daftar supresi."
 
 #. js-lingui-id: GAvcvY
 #: src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util.ts
@@ -16832,7 +17039,7 @@ msgstr "Aplikasi ini memerlukan versi server Twenty yang lebih baru. Harap tingk
 #. js-lingui-id: y2nks/
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This app requires a newer version than this workspace has finished upgrading to. Please try again once the workspace upgrade completes."
-msgstr "Aplikasi ini memerlukan versi yang lebih baru daripada versi yang telah selesai ditingkatkan pada ruang kerja ini. Silakan coba lagi setelah peningkatan ruang kerja selesai."
+msgstr "Aplikasi ini memerlukan versi yang lebih baru daripada versi peningkatan yang telah selesai di ruang kerja ini. Silakan coba lagi setelah peningkatan ruang kerja selesai."
 
 #. js-lingui-id: 4GLXWa
 #: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
@@ -16897,12 +17104,12 @@ msgstr "Cakupan variabel aplikasi ini tidak didukung."
 #. js-lingui-id: HhxejA
 #: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
 msgid "This application version was changed on its registry after it was first seen, so it was not installed."
-msgstr "Versi aplikasi ini diubah di registrinya setelah pertama kali terdeteksi, sehingga tidak diinstal."
+msgstr "Versi aplikasi ini diubah di registri setelah pertama kali terdeteksi, sehingga tidak diinstal."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This billing arrangement has invalid settings."
-msgstr "Pengaturan penagihan ini memiliki setelan yang tidak valid."
+msgstr "Pengaturan penagihan ini tidak valid."
 
 #. js-lingui-id: NsbtYx
 #: src/engine/core-modules/web-push/web-push.exception.ts
@@ -16922,7 +17129,7 @@ msgstr "Kalkulasi ini tidak tersedia pada rekaman terkait"
 #. js-lingui-id: c18X0M
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "This campaign cannot be sent while the workspace subscription is inactive."
-msgstr "Kampanye ini tidak dapat dikirim saat langganan workspace tidak aktif."
+msgstr "Kampanye ini tidak dapat dikirim saat langganan ruang kerja tidak aktif."
 
 #. js-lingui-id: SRnMG0
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
@@ -16937,7 +17144,7 @@ msgstr "Kampanye ini memiliki variabel yang ditulis dalam format yang salah: {ma
 #. js-lingui-id: +BWDNB
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "This campaign is stopped by an email usage limit set on this workspace. Raise the limit or send to a smaller list."
-msgstr "Kampanye ini dihentikan oleh batas penggunaan email yang ditetapkan pada workspace ini. Tingkatkan batas atau kirim ke daftar yang lebih kecil."
+msgstr "Kampanye ini dihentikan oleh batas penggunaan email yang ditetapkan pada ruang kerja ini. Tingkatkan batas atau kirim ke daftar yang lebih kecil."
 
 #. js-lingui-id: F0NM9B
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
@@ -16958,12 +17165,12 @@ msgstr "Konten email kampanye ini tidak valid."
 #. js-lingui-id: PZ3F8W
 #: src/modules/emailing/services/message-campaign.service.ts
 msgid "This campaign's list is in the trash. Restore it or pick another list in the To field."
-msgstr "Daftar kampanye ini ada di sampah. Pulihkan atau pilih daftar lain di bidang Kepada."
+msgstr "Daftar kampanye ini ada di sampah. Pulihkan atau pilih daftar lain di kolom To."
 
 #. js-lingui-id: wicYT+
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This change would bill more members than the hard seat cap allows."
-msgstr "Perubahan ini akan menagih lebih banyak anggota daripada yang diizinkan batas maksimum kursi."
+msgstr "Perubahan ini akan menagih lebih banyak anggota daripada yang diizinkan batas keras jumlah kursi."
 
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -16974,7 +17181,7 @@ msgstr "Akses saluran ini sudah tidak ada."
 #. js-lingui-id: +GxX/F
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
-msgstr "Saluran ini berasal dari aplikasi. Hapus dari aplikasi, atau hapus instalan aplikasi, untuk menghapusnya."
+msgstr "Saluran ini disediakan bersama aplikasi. Hapus saluran ini dari aplikasi, atau copot aplikasi, untuk menghapusnya."
 
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -17154,7 +17361,7 @@ msgstr "Bidang ini tidak menerima jenis file ini."
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "This field does not belong to the object reached by the relation"
-msgstr "Bidang ini bukan milik objek yang dicapai oleh relasi"
+msgstr "Bidang ini bukan milik objek yang dituju oleh relasi"
 
 #. js-lingui-id: NDBu6g
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -17210,7 +17417,7 @@ msgstr "File ini sudah diunggah."
 #. js-lingui-id: rjEWeV
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 msgid "This file must be completed with its dedicated mutation."
-msgstr "File ini harus diselesaikan dengan mutasi khususnya."
+msgstr "File ini harus diselesaikan dengan mutasi khusus untuk file tersebut."
 
 #. js-lingui-id: VGePIR
 #: src/engine/core-modules/file/file-upload/services/file-upload-target.service.ts
@@ -17296,7 +17503,7 @@ msgstr "Tabel log ini tidak valid."
 #. js-lingui-id: HG8thj
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
-msgstr "Kotak surat ini sudah terhubung oleh anggota ruang kerja lain."
+msgstr "Kotak surat ini sudah dihubungkan oleh anggota ruang kerja lain."
 
 #. js-lingui-id: zNa23j
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
@@ -17516,7 +17723,7 @@ msgstr "Permintaan ini tidak lagi menunggu jawaban."
 #. js-lingui-id: jd14wQ
 #: src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer.service.ts
 msgid "This request is still getting ready. Try again in a moment."
-msgstr "Permintaan ini masih sedang disiapkan. Coba lagi sebentar lagi."
+msgstr "Permintaan ini masih disiapkan. Coba lagi sebentar lagi."
 
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17612,7 +17819,7 @@ msgstr "Subdomain ini sudah digunakan."
 #. js-lingui-id: dZF5Gw
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "This suppressed address no longer exists."
-msgstr "Alamat yang ditekan ini tidak lagi ada."
+msgstr "Alamat tersupresi ini tidak lagi ada."
 
 #. js-lingui-id: qm7uMm
 #: src/engine/core-modules/file/file-upload/utils/build-svg-too-large-exception.util.ts
@@ -17652,7 +17859,7 @@ msgstr "Pengunggahan ini kedaluwarsa sebelum dikonfirmasi. Silakan unggah file l
 #. js-lingui-id: LKTt57
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This upload is already being completed. Please wait for it to finish."
-msgstr "Unggahan ini sedang diselesaikan. Harap tunggu hingga selesai."
+msgstr "Unggahan ini sedang dalam proses penyelesaian. Harap tunggu hingga selesai."
 
 #. js-lingui-id: GEN5Cv
 #: src/engine/core-modules/workspace-invitation/workspace-invitation.exception.ts
@@ -17692,7 +17899,7 @@ msgstr "Tampilan ini tidak ditemukan."
 #. js-lingui-id: 354vst
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "This widget can only be added to record pages of objects it applies to."
-msgstr "Widget ini hanya dapat ditambahkan ke halaman rekaman objek yang berlaku untuknya."
+msgstr "Widget ini hanya dapat ditambahkan ke halaman rekaman objek yang terkait dengannya."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -17717,7 +17924,7 @@ msgstr "Alur kerja ini dikelola oleh aplikasi dan bersifat hanya baca"
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
 msgid "This workflow step is not allowed with the permissions of the workflow."
-msgstr "Langkah alur kerja ini tidak diizinkan dengan izin alur kerja."
+msgstr "Langkah alur kerja ini tidak diizinkan berdasarkan izin alur kerja."
 
 #. js-lingui-id: cqZK9Z
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-version-validator.service.ts
@@ -17729,6 +17936,11 @@ msgstr "Versi workflow ini sudah ada"
 msgid "This workflow version already exists."
 msgstr "Versi workflow ini sudah ada."
 
+#. js-lingui-id: bYSFw+
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "This workflow version belongs to another application than its workflow."
+msgstr "Versi workflow ini milik aplikasi lain selain workflow-nya."
+
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts
 msgid "This workflow version cannot be saved. {reasons}"
@@ -17737,7 +17949,7 @@ msgstr "Versi workflow ini tidak dapat disimpan. {reasons}"
 #. js-lingui-id: 6sZZJ8
 #: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
 msgid "This workflow version is not attached to a workflow."
-msgstr "Versi workflow ini tidak terlampir pada workflow."
+msgstr "Versi workflow ini tidak terhubung ke workflow mana pun."
 
 #. js-lingui-id: bZ0qih
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts
@@ -17763,13 +17975,13 @@ msgstr "Ruang kerja ini tidak memiliki langganan aktif."
 #. js-lingui-id: CHG0Iz
 #: src/engine/core-modules/usage-limit/utils/get-stock-exhausted-user-friendly-message.util.ts
 msgid "This workspace has reached its record limit."
-msgstr "Workspace ini telah mencapai batas catatannya."
+msgstr "Ruang kerja ini telah mencapai batas rekamannya."
 
 #. js-lingui-id: ffJ+LQ
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 #: src/engine/core-modules/usage-limit/utils/get-stock-exhausted-user-friendly-message.util.ts
 msgid "This workspace has reached its storage limit."
-msgstr "Workspace ini telah mencapai batas penyimpanannya."
+msgstr "Ruang kerja ini telah mencapai batas penyimpanannya."
 
 #. js-lingui-id: fqOt5p
 #: src/engine/core-modules/billing/constants/billing-seat-limit-reached-message.constant.ts
@@ -17784,7 +17996,7 @@ msgstr "Ruang kerja ini ditangguhkan."
 #. js-lingui-id: ZSp7x/
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This workspace is suspended. Choose a plan to reactivate it."
-msgstr "Workspace ini ditangguhkan. Pilih paket untuk mengaktifkannya kembali."
+msgstr "Ruang kerja ini ditangguhkan. Pilih paket untuk mengaktifkannya kembali."
 
 #. js-lingui-id: L7DDtt
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -17836,7 +18048,7 @@ msgstr "ID Eksternal Utas"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Thread id from the messaging provider"
-msgstr "Id utas dari penyedia pesan"
+msgstr "ID utas dari penyedia pesan"
 
 #. js-lingui-id: rwVcrd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
@@ -17952,12 +18164,12 @@ msgstr "Jenis aktivitas linimasa berkonflik dengan {0} untuk tindakan, objek, da
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Timeline activity type describing this event"
-msgstr "Jenis aktivitas linimasa yang mendeskripsikan acara ini"
+msgstr "Jenis aktivitas linimasa yang menjelaskan peristiwa ini"
 
 #. js-lingui-id: yi1Kgg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Timeline activity type happensAt field must be a date field on the source object of a linked relation event"
-msgstr "Bidang happensAt jenis aktivitas linimasa harus merupakan bidang tanggal pada objek sumber dari acara relasi tertaut"
+msgstr "Bidang happensAt pada jenis aktivitas linimasa harus berupa bidang tanggal pada objek sumber peristiwa relasi tertaut"
 
 #. js-lingui-id: sqmSqj
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -17992,7 +18204,7 @@ msgstr "Jenis aktivitas linimasa tidak ditemukan."
 #. js-lingui-id: 0VIqW4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Timeline activity type override must reference a compatible type owned by the target object's application"
-msgstr "Penimpaan jenis aktivitas linimasa harus merujuk ke jenis yang kompatibel milik aplikasi objek target"
+msgstr "Override jenis aktivitas linimasa harus merujuk ke jenis yang kompatibel milik aplikasi objek target"
 
 #. js-lingui-id: kfv1kx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -18012,7 +18224,7 @@ msgstr "Relasi target jenis aktivitas linimasa harus merupakan relasi langsung a
 #. js-lingui-id: ShcC6H
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Timeline activity type trigger fields must be non-empty fields on the source object of an updated relation event"
-msgstr "Bidang pemicu jenis aktivitas linimasa harus merupakan bidang tidak kosong pada objek sumber dari acara relasi yang diperbarui"
+msgstr "Bidang pemicu jenis aktivitas linimasa harus berupa bidang yang tidak kosong pada objek sumber peristiwa relasi yang diperbarui"
 
 #. js-lingui-id: 8VTlb5
 #. placeholder {0}: timelineActivityType.name
@@ -18261,44 +18473,44 @@ msgstr "Transformasi gagal."
 #. js-lingui-id: nqyghY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger already exists"
-msgstr ""
+msgstr "Pemicu sudah ada"
 
 #. js-lingui-id: rJe163
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Trigger already exists."
-msgstr ""
+msgstr "Pemicu sudah ada."
 
 #. js-lingui-id: MeOoFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr ""
+msgstr "Cakupan percakapan pemicu harus berupa \"RUN\" atau \"TRIGGER\""
 
 #. js-lingui-id: twkbso
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions cannot exceed {maxLength} characters"
-msgstr ""
+msgstr "Instruksi pemicu tidak boleh melebihi {maxLength} karakter"
 
 #. js-lingui-id: cxxnii
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text"
-msgstr ""
+msgstr "Instruksi pemicu harus berupa teks"
 
 #. js-lingui-id: K/yZCI
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
 msgid "Trigger instructions must be text or null"
-msgstr ""
+msgstr "Instruksi pemicu harus berupa teks atau null"
 
 #. js-lingui-id: cdbFVr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger isActive must be true or false"
-msgstr ""
+msgstr "isActive pemicu harus berupa true atau false"
 
-#. js-lingui-id: XLfk9G
+#. js-lingui-id: kIVKja
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
-msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier"
-msgstr ""
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
+msgstr "Pemicu harus memiliki tepat satu dari: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, atau inboxThreadId"
 
 #. js-lingui-id: 0PDeMY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
@@ -18306,7 +18518,7 @@ msgstr ""
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger not found"
-msgstr ""
+msgstr "Pemicu tidak ditemukan"
 
 #. js-lingui-id: VD8J6l
 #: src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/exceptions/route-trigger.exception.ts
@@ -18317,22 +18529,22 @@ msgstr "Pemicu tidak ditemukan."
 #. js-lingui-id: bFlZK6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger settings must be an object"
-msgstr ""
+msgstr "Pengaturan pemicu harus berupa objek"
 
 #. js-lingui-id: Ibmr2j
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger target not found"
-msgstr ""
+msgstr "Target pemicu tidak ditemukan"
 
 #. js-lingui-id: Zy+//w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger type must be one of: {supportedTypes}"
-msgstr ""
+msgstr "Jenis pemicu harus salah satu dari: {supportedTypes}"
 
 #. js-lingui-id: 8eUlo9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "Trigger with this universal identifier already exists"
-msgstr ""
+msgstr "Pemicu dengan pengenal universal ini sudah ada"
 
 #. js-lingui-id: iZ+j0D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
@@ -18342,7 +18554,7 @@ msgstr "Metadata bidang TS_VECTOR harus bertipe TS_VECTOR"
 #. js-lingui-id: FCcwXv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
 msgid "TS_VECTOR field metadata must belong to the same object"
-msgstr "Metadata bidang TS_VECTOR harus dimiliki oleh objek yang sama"
+msgstr "Metadata bidang TS_VECTOR harus berada pada objek yang sama"
 
 #. js-lingui-id: U2jKdj
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
@@ -18574,7 +18786,7 @@ msgstr "Berhenti berlangganan"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unsubscribe topic id"
-msgstr "Id topik berhenti berlangganan"
+msgstr "ID topik berhenti berlangganan"
 
 #. js-lingui-id: 93kbO/
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
@@ -18658,7 +18870,7 @@ msgstr "Perbarui DateTime"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Update DateTime"
-msgstr "Perbarui TanggalWaktu"
+msgstr "Perbarui DateTime"
 
 #. js-lingui-id: lHCFXi
 #: src/engine/permissions/permissions.exception.ts
@@ -18850,7 +19062,7 @@ msgstr "Gunakan saat model data itu sendiri berubah: menambahkan atau mengedit o
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
 msgid "Use when the user asks for a dashboard, a chart, a metric tile or a report page, or wants to change one that exists"
-msgstr "Gunakan saat pengguna meminta dasbor, grafik, ubin metrik, atau halaman laporan, atau ingin mengubah yang sudah ada"
+msgstr "Gunakan saat pengguna meminta dasbor, grafik, petak metrik, atau halaman laporan, atau ingin mengubah yang sudah ada"
 
 #. js-lingui-id: 14JLXH
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -19029,7 +19241,7 @@ msgstr "Pengguna"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-validation-rule-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-validation-rule-validator.service.ts
 msgid "Validation rule error field must belong to the rule's object"
-msgstr "Bidang kesalahan aturan validasi harus milik objek aturan"
+msgstr "Bidang error aturan validasi harus menjadi milik objek aturan tersebut"
 
 #. js-lingui-id: s3MXA5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-validation-rule-validator.service.ts
@@ -19116,7 +19328,7 @@ msgstr "Nilai harus dalam UPPER_CASE dan mengikuti snake_case \"{sanitizedValue}
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Values of the member fields the grant reads, shared by every member of the group"
-msgstr "Nilai bidang anggota yang dibaca oleh pemberian, dibagikan oleh setiap anggota grup"
+msgstr "Nilai bidang anggota yang dibaca oleh izin tersebut, dibagikan oleh setiap anggota grup"
 
 #. js-lingui-id: NzhR7p
 #: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
@@ -19189,7 +19401,7 @@ msgstr "Grup bidang tampilan yang akan dihapus tidak ditemukan"
 #. js-lingui-id: Durlx6
 #: src/engine/metadata-modules/flat-view-field-group/utils/from-destroy-view-field-group-input-to-flat-view-field-group-or-throw.util.ts
 msgid "View field group to destroy not found"
-msgstr "Grup bidang tampilan yang akan dimusnahkan tidak ditemukan"
+msgstr "Grup bidang tampilan yang akan dihapus permanen tidak ditemukan"
 
 #. js-lingui-id: KpmBDs
 #: src/engine/metadata-modules/flat-view-field-group/utils/from-update-view-field-group-input-to-flat-view-field-group-to-update-or-throw.util.ts
@@ -19234,7 +19446,7 @@ msgstr "Bidang tampilan yang akan dihapus tidak ditemukan"
 #. js-lingui-id: DXyYuh
 #: src/engine/metadata-modules/flat-view-field/utils/from-destroy-view-field-input-to-flat-view-field-or-throw.util.ts
 msgid "View field to destroy not found"
-msgstr "Bidang tampilan yang akan dimusnahkan tidak ditemukan"
+msgstr "Bidang tampilan yang akan dihapus permanen tidak ditemukan"
 
 #. js-lingui-id: Fpy/K1
 #: src/engine/metadata-modules/flat-view-field/utils/from-update-view-field-input-to-flat-view-field-to-update-or-throw.util.ts
@@ -19330,7 +19542,7 @@ msgstr "Filter tampilan tidak ditemukan"
 #. js-lingui-id: 9gedIx
 #: src/engine/metadata-modules/flat-view-filter/utils/from-destroy-view-filter-input-to-flat-view-filter-or-throw.util.ts
 msgid "View filter to destroy not found"
-msgstr "Filter tampilan yang akan dimusnahkan tidak ditemukan"
+msgstr "Filter tampilan yang akan dihapus tidak ditemukan"
 
 #. js-lingui-id: GzthLy
 #: src/engine/metadata-modules/flat-view-filter/utils/from-update-view-filter-input-to-flat-view-filter-to-update-or-throw.util.ts
@@ -19372,7 +19584,7 @@ msgstr "Grup tampilan yang akan dihapus tidak ditemukan"
 #. js-lingui-id: 34hWb7
 #: src/engine/metadata-modules/flat-view-group/utils/from-destroy-view-group-input-to-flat-view-group-or-throw.util.ts
 msgid "View group to destroy not found"
-msgstr "Grup tampilan yang akan dimusnahkan tidak ditemukan"
+msgstr "Grup tampilan yang akan dihapus tidak ditemukan"
 
 #. js-lingui-id: UP/TXo
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
@@ -19438,7 +19650,7 @@ msgstr "Tampilan tidak ditemukan untuk widget"
 #. js-lingui-id: s4TNbU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-preset-filter.util.ts
 msgid "View preset filter must belong to the view object"
-msgstr "Filter prasetel tampilan harus dimiliki oleh objek tampilan"
+msgstr "Filter prasetel tampilan harus termasuk dalam objek tampilan"
 
 #. js-lingui-id: ipFNcM
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-sort-validator.service.ts
@@ -19493,7 +19705,7 @@ msgstr "Pengurutan tampilan dengan fieldMetadataId dan viewId yang sama sudah ad
 #. js-lingui-id: NnD3Ti
 #: src/engine/metadata-modules/flat-view/utils/from-destroy-view-input-to-flat-view-or-throw.util.ts
 msgid "View to destroy not found"
-msgstr "Tampilan yang akan dimusnahkan tidak ditemukan"
+msgstr "Tampilan yang akan dihapus tidak ditemukan"
 
 #. js-lingui-id: 3+GbNY
 #: src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util.ts
@@ -19568,7 +19780,7 @@ msgstr "Pembatasan visibilitas tidak didukung di sini"
 #. js-lingui-id: fJdSQd
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "Visibility restrictions are only supported on view fields of a fields widget"
-msgstr "Pembatasan visibilitas hanya didukung pada bidang tampilan widget bidang"
+msgstr "Pembatasan visibilitas hanya didukung pada bidang tampilan dalam widget bidang"
 
 #. js-lingui-id: EAMgLB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -19614,27 +19826,27 @@ msgstr "dipulihkan oleh"
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
 msgid "was unlinked by"
-msgstr "tautannya dibatalkan oleh"
+msgstr "dilepaskan tautannya oleh"
 
 #. js-lingui-id: s4VuYm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched field \"{watchedField}\" is not on the trigger's object"
-msgstr ""
+msgstr "Bidang yang dipantau \"{watchedField}\" tidak terdapat pada objek pemicu"
 
 #. js-lingui-id: Q7orFb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a database event trigger must be a list of fields"
-msgstr ""
+msgstr "Bidang yang dipantau dari pemicu peristiwa basis data harus berupa daftar bidang"
 
 #. js-lingui-id: aIwQPa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Watched fields of a database event trigger must be field names"
-msgstr "Bidang yang dipantau dari pemicu peristiwa database harus berupa nama bidang"
+msgstr "Bidang yang dipantau dari pemicu peristiwa basis data harus berupa nama bidang"
 
 #. js-lingui-id: gV5AWD
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a trigger must be a list of fields"
-msgstr ""
+msgstr "Bidang yang dipantau dari pemicu harus berupa daftar bidang"
 
 #. js-lingui-id: 0ngZ7S
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -19645,7 +19857,7 @@ msgstr "Bidang yang dipantau hanya berlaku untuk pemicu peristiwa basis data \"u
 #. js-lingui-id: 6XiiqY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to triggers on updated or upserted records"
-msgstr ""
+msgstr "Bidang yang dipantau hanya berlaku untuk pemicu pada rekaman yang diperbarui atau di-upsert"
 
 #. js-lingui-id: xvV2NJ
 #: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
@@ -19726,17 +19938,17 @@ msgstr "Kami tidak dapat menemukan kalender apa pun di server CalDAV Anda. Pasti
 #. js-lingui-id: N/EFgn
 #: src/engine/core-modules/application/application-manifest/utils/enrich-application-manifest-sync-error.util.ts
 msgid "We couldn't install \"{applicationDisplayName}\" because some of its metadata could not be applied to your workspace."
-msgstr "Kami tidak dapat menginstal \"{applicationDisplayName}\" karena beberapa metadatanya tidak dapat diterapkan ke ruang kerja Anda."
+msgstr "Kami tidak dapat menginstal \"{applicationDisplayName}\" karena beberapa metadatanya tidak dapat diterapkan ke workspace Anda."
 
 #. js-lingui-id: QJUYcw
 #: src/engine/core-modules/application/application-manifest/utils/enrich-application-manifest-sync-error.util.ts
 msgid "We couldn't install \"{applicationDisplayName}\". Its {humanEntity} could not be applied to your workspace."
-msgstr "Kami tidak dapat menginstal \"{applicationDisplayName}\". {humanEntity}-nya tidak dapat diterapkan ke ruang kerja Anda."
+msgstr "Kami tidak dapat menginstal \"{applicationDisplayName}\". {humanEntity}-nya tidak dapat diterapkan ke workspace Anda."
 
 #. js-lingui-id: WFQSL0
 #: src/engine/core-modules/application/application.exception.ts
 msgid "We couldn't install this application because some of its metadata could not be applied to your workspace."
-msgstr "Kami tidak dapat menginstal aplikasi ini karena beberapa metadatanya tidak dapat diterapkan ke ruang kerja Anda."
+msgstr "Kami tidak dapat menginstal aplikasi ini karena beberapa metadatanya tidak dapat diterapkan ke workspace Anda."
 
 #. js-lingui-id: v8UNEA
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -19973,7 +20185,7 @@ msgstr "Tindakan header widget harus unik"
 #. js-lingui-id: djzz9p
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
 msgid "Widget header actions must belong to the same application as the widget"
-msgstr "Tindakan header widget harus berada dalam aplikasi yang sama dengan widget"
+msgstr "Tindakan header widget harus termasuk dalam aplikasi yang sama dengan widget"
 
 #. js-lingui-id: pjpuGA
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -20024,7 +20236,7 @@ msgstr "Tampilan widget harus menggunakan tipe tampilan widget"
 #. js-lingui-id: TWXyY2
 #: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
 msgid "Widgets can only move to a tab of the same page layout."
-msgstr "Widget hanya dapat dipindahkan ke tab dari tata letak halaman yang sama."
+msgstr "Widget hanya dapat dipindahkan ke tab dalam tata letak halaman yang sama."
 
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -20058,7 +20270,7 @@ msgstr "Alur kerja"
 #. js-lingui-id: YlNDUu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 msgid "Workflow already exists"
-msgstr "Workflow sudah ada"
+msgstr "Alur kerja sudah ada"
 
 #. js-lingui-id: obUQdf
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
@@ -20070,12 +20282,12 @@ msgstr "Pembuatan Alur Kerja"
 #. js-lingui-id: iOv1Fk
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 msgid "Workflow duplication failed, please retry"
-msgstr "Duplikasi workflow gagal, harap coba lagi"
+msgstr "Duplikasi alur kerja gagal, silakan coba lagi"
 
 #. js-lingui-id: KSK8fH
 #: src/modules/workflow/common/exceptions/workflow-version-edge.exception.ts
 msgid "Workflow edge not found."
-msgstr "Tepi alur kerja tidak ditemukan."
+msgstr "Penghubung alur kerja tidak ditemukan."
 
 #. js-lingui-id: aJ2Uba
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
@@ -20089,15 +20301,15 @@ msgid "Workflow linked to the run."
 msgstr "Alur kerja yang terkait dengan eksekusi."
 
 #. js-lingui-id: dNmZ33
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 msgid "Workflow not found"
-msgstr "Workflow tidak ditemukan"
+msgstr "Alur kerja tidak ditemukan"
 
 #. js-lingui-id: R67jts
 #: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
@@ -20195,35 +20407,35 @@ msgstr "Langkah alur kerja tidak ditemukan."
 #. js-lingui-id: DGFeSW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-version-validator.service.ts
 msgid "Workflow version already exists"
-msgstr "Versi workflow sudah ada"
+msgstr "Versi alur kerja sudah ada"
 
 #. js-lingui-id: PFXHn0
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
-msgstr "Versi workflow berubah, harap muat ulang dan coba lagi"
+msgstr "Versi alur kerja berubah, silakan muat ulang dan coba lagi"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version is not a draft"
-msgstr "Versi workflow bukan draf"
+msgstr "Versi alur kerja bukan draf"
 
 #. js-lingui-id: Xh9+qo
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 msgid "Workflow version is not correctly linked to its workflow"
-msgstr "Versi workflow tidak tertaut dengan benar ke workflow-nya"
+msgstr "Versi alur kerja tidak tertaut dengan benar ke alur kerjanya"
 
 #. js-lingui-id: S+fmLx
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
-msgstr "Versi workflow tidak tertaut dengan benar, harap coba lagi nanti"
+msgstr "Versi alur kerja tidak tertaut dengan benar, silakan coba lagi nanti"
 
 #. js-lingui-id: bqFL4g
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 msgid "Workflow version is not in draft status"
-msgstr "Versi workflow tidak berstatus draf"
+msgstr "Versi alur kerja tidak berstatus draf"
 
 #. js-lingui-id: 4OOQwW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20250,17 +20462,17 @@ msgstr "Versi alur kerja tidak boleh ditetapkan untuk jenis item ini"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-version-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-version-validator.service.ts
 msgid "Workflow version not found"
-msgstr "Versi workflow tidak ditemukan"
+msgstr "Versi alur kerja tidak ditemukan"
 
 #. js-lingui-id: KxlvVE
 #: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
 msgid "Workflow version not found."
-msgstr "Versi workflow tidak ditemukan."
+msgstr "Versi alur kerja tidak ditemukan."
 
 #. js-lingui-id: 7dQ4Kg
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 msgid "Workflow version to copy not found"
-msgstr "Versi workflow yang akan disalin tidak ditemukan"
+msgstr "Versi alur kerja yang akan disalin tidak ditemukan"
 
 #. js-lingui-id: oxqc8m
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -20278,7 +20490,7 @@ msgstr "Alur Kerja"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Workflows"
-msgstr "Workflow"
+msgstr "Alur Kerja"
 
 #. js-lingui-id: duOLaz
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -20357,7 +20569,7 @@ msgstr "Ruang kerja tidak ada."
 #. js-lingui-id: fPWuXm
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Workspace fit to your process"
-msgstr "Ruang kerja sesuai proses Anda"
+msgstr "Ruang kerja yang sesuai dengan proses Anda"
 
 #. js-lingui-id: rklt6M
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
@@ -20373,7 +20585,7 @@ msgstr "Ruang kerja ditangguhkan."
 #. js-lingui-id: L48JPB
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
 msgid "Workspace limit reached. A valid Organization key is required to create more workspaces."
-msgstr "Batas workspace tercapai. Kunci Organisasi yang valid diperlukan untuk membuat lebih banyak workspace."
+msgstr "Batas ruang kerja tercapai. Kunci Organisasi yang valid diperlukan untuk membuat lebih banyak ruang kerja."
 
 #. js-lingui-id: foYipq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
@@ -20405,145 +20617,145 @@ msgstr "Anggota Ruang Kerja"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Workspace Member"
-msgstr "Anggota Ruang Kerja"
+msgstr "Anggota Workspace"
 
 #. js-lingui-id: j3uenD
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Workspace Member"
-msgstr "Anggota Ruang Kerja"
+msgstr "Anggota Workspace"
 
 #. js-lingui-id: EVUobL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member avatar"
-msgstr "Avatar anggota ruang kerja"
+msgstr "Avatar anggota Workspace"
 
 #. js-lingui-id: SWTQfb
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
 msgid "Workspace member cannot be updated."
-msgstr "Anggota ruang kerja tidak dapat diperbarui."
+msgstr "Anggota Workspace tidak dapat diperbarui."
 
 #. js-lingui-id: w/yUkA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Workspace member field \"{workspaceMemberFieldName}\" is not a many-to-one relation, its value cannot be resolved for the current user"
-msgstr "Bidang anggota workspace \"{workspaceMemberFieldName}\" bukan relasi banyak-ke-satu, nilainya tidak dapat diselesaikan untuk pengguna saat ini"
+msgstr "Bidang anggota Workspace \"{workspaceMemberFieldName}\" bukan relasi banyak-ke-satu, nilainya tidak dapat diselesaikan untuk pengguna saat ini"
 
 #. js-lingui-id: y0vEqt
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Workspace member field metadata not found"
-msgstr "Metadata bidang anggota workspace tidak ditemukan"
+msgstr "Metadata bidang anggota Workspace tidak ditemukan"
 
 #. js-lingui-id: YvE7G6
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member job title"
-msgstr "Jabatan anggota ruang kerja"
+msgstr "Jabatan anggota Workspace"
 
 #. js-lingui-id: xTE+26
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member name"
-msgstr "Nama anggota ruang kerja"
+msgstr "Nama anggota Workspace"
 
 #. js-lingui-id: rnnLQA
 #: src/engine/metadata-modules/ai/ai.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Workspace member not found."
-msgstr "Anggota ruang kerja tidak ditemukan."
+msgstr "Anggota Workspace tidak ditemukan."
 
 #. js-lingui-id: tw1ElT
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member position"
-msgstr "Posisi anggota ruang kerja"
+msgstr "Posisi anggota Workspace"
 
 #. js-lingui-id: wFbHLs
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-workspace-member-views.util.ts
 msgctxt "view.name"
 msgid "Workspace Member Record Page Fields"
-msgstr "Bidang Halaman Rekaman Anggota Ruang Kerja"
+msgstr "Bidang Halaman Rekaman Anggota Workspace"
 
 #. js-lingui-id: VWPelK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Workspace member relation field metadata not found"
-msgstr "Metadata bidang relasi anggota ruang kerja tidak ditemukan"
+msgstr "Metadata bidang relasi anggota Workspace tidak ditemukan"
 
 #. js-lingui-id: L8uUWk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Workspace member relation filter field metadata not found"
-msgstr "Metadata bidang filter relasi anggota ruang kerja tidak ditemukan"
+msgstr "Metadata bidang filter relasi anggota Workspace tidak ditemukan"
 
 #. js-lingui-id: 62xYnj
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member responsible for the thread"
-msgstr "Anggota ruang kerja yang bertanggung jawab atas utas"
+msgstr "Anggota Workspace yang bertanggung jawab atas utas"
 
 #. js-lingui-id: JZ3O3J
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member this state belongs to"
-msgstr "Anggota ruang kerja yang memiliki status ini"
+msgstr "Anggota Workspace yang memiliki status ini"
 
 #. js-lingui-id: 8GSlT/
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who owns the thread"
-msgstr "Anggota ruang kerja yang memiliki utas"
+msgstr "Anggota Workspace yang memiliki utas"
 
 #. js-lingui-id: yS8gnT
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who reacted, empty when an agent or the assistant did"
-msgstr "Anggota ruang kerja yang bereaksi, kosong saat agen atau asisten yang melakukannya"
+msgstr "Anggota Workspace yang bereaksi, kosong saat agen atau asisten yang melakukannya"
 
 #. js-lingui-id: Ws6spT
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who sent this message"
-msgstr "Anggota ruang kerja yang mengirim pesan ini"
+msgstr "Anggota Workspace yang mengirim pesan ini"
 
 #. js-lingui-id: SXhaY/
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member whose calendar this event was synced from"
-msgstr "Anggota ruang kerja yang kalendernya menjadi sumber sinkronisasi acara ini"
+msgstr "Anggota Workspace yang kalendernya menjadi sumber sinkronisasi acara ini"
 
 #. js-lingui-id: 6oRXeC
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member whose mailbox this message was synced from"
-msgstr "Anggota ruang kerja yang kotak suratnya menjadi sumber sinkronisasi pesan ini"
+msgstr "Anggota Workspace yang kotak suratnya menjadi sumber sinkronisasi pesan ini"
 
 #. js-lingui-id: scar7N
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Workspace Members"
-msgstr "Anggota Ruang Kerja"
+msgstr "Anggota Workspace"
 
 #. js-lingui-id: bcIybO
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
 msgid "Workspace name is required"
-msgstr "Nama ruang kerja wajib diisi"
+msgstr "Nama Workspace wajib diisi"
 
 #. js-lingui-id: JYc1v3
 #: src/engine/core-modules/user-workspace/guards/upload-profile-picture-permission.guard.ts
 msgid "Workspace not found"
-msgstr "Ruang kerja tidak ditemukan"
+msgstr "Workspace tidak ditemukan"
 
 #. js-lingui-id: eQwIyW
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Workspace not found for customer event."
-msgstr "Ruang kerja tidak ditemukan untuk peristiwa pelanggan."
+msgstr "Workspace tidak ditemukan untuk peristiwa pelanggan."
 
 #. js-lingui-id: 5Io9Sh
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Workspace not found for subscription event."
-msgstr "Ruang kerja tidak ditemukan untuk peristiwa langganan."
+msgstr "Workspace tidak ditemukan untuk peristiwa langganan."
 
 #. js-lingui-id: EhVOPs
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -20556,28 +20768,28 @@ msgstr "Ruang kerja tidak ditemukan untuk peristiwa langganan."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
 msgid "Workspace not found."
-msgstr "Ruang kerja tidak ditemukan."
+msgstr "Workspace tidak ditemukan."
 
 #. js-lingui-id: mMbNCo
 #: src/engine/core-modules/admin-panel/services/admin-panel-user-lookup.service.ts
 msgid "Workspace not found. Please check the ID."
-msgstr "Ruang kerja tidak ditemukan. Harap periksa ID."
+msgstr "Workspace tidak ditemukan. Harap periksa ID."
 
 #. js-lingui-id: osscRx
 #: src/engine/workspace-datasource/exceptions/workspace-datasource.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
 msgid "Workspace schema changes are temporarily locked."
-msgstr "Perubahan skema ruang kerja dikunci sementara."
+msgstr "Perubahan skema Workspace dikunci sementara."
 
 #. js-lingui-id: 7wxAZI
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "Workspace schema not found."
-msgstr "Skema ruang kerja tidak ditemukan."
+msgstr "Skema Workspace tidak ditemukan."
 
 #. js-lingui-id: 2gzz0t
 #: src/engine/metadata-modules/ai/ai-chat/services/workspace-setup-chat.service.ts
 msgid "Workspace setup"
-msgstr "Penyiapan ruang kerja"
+msgstr "Penyiapan Workspace"
 
 #. js-lingui-id: kjLpTn
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
@@ -20613,13 +20825,13 @@ msgstr "WorkspaceId diperlukan untuk membuat tampilan."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "WorkspaceMember"
-msgstr "Anggota Ruang Kerja"
+msgstr "Anggota Workspace"
 
 #. js-lingui-id: 1dgupQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "WorkspaceMember"
-msgstr "Anggota Ruang Kerja"
+msgstr "Anggota Workspace"
 
 #. js-lingui-id: 9RXJsb
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
@@ -20629,7 +20841,7 @@ msgstr "Tidak akan mencapai ini"
 #. js-lingui-id: +V7jiw
 #: src/modules/emailing/utils/build-campaign-not-sendable-exceptions.util.ts
 msgid "Write the email content first."
-msgstr "Tulis konten email terlebih dahulu."
+msgstr "Tulis konten Email terlebih dahulu."
 
 #. js-lingui-id: yxN9Xx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -20702,7 +20914,7 @@ msgstr "Anda dapat memiliki paling banyak {MAX_CUSTOM_INDEXES_PER_OBJECT} indeks
 #. js-lingui-id: EG8FCk
 #: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
 msgid "You can leave a workspace from your own settings, not through a tool."
-msgstr "Anda dapat meninggalkan ruang kerja dari pengaturan Anda sendiri, bukan melalui alat."
+msgstr "Anda dapat meninggalkan Workspace dari pengaturan Anda sendiri, bukan melalui alat."
 
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
@@ -20735,10 +20947,21 @@ msgstr "Anda tidak dapat membuat kode pemulihan untuk diri sendiri. Sebagai gant
 msgid "You cannot change your own role. Please ask another administrator to update your role."
 msgstr "Anda tidak dapat mengubah peran Anda sendiri. Harap minta administrator lain untuk memperbarui peran Anda."
 
+#. js-lingui-id: 7ETzuC
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot create this workflow"
+msgstr "Anda tidak dapat membuat workflow ini"
+
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot delete a role you are assigned to. Ask another administrator to delete it."
 msgstr "Anda tidak dapat menghapus peran yang ditetapkan kepada Anda. Minta administrator lain untuk menghapusnya."
+
+#. js-lingui-id: oS1gzN
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot edit this workflow"
+msgstr "Anda tidak dapat mengedit workflow ini"
 
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
@@ -20761,6 +20984,11 @@ msgstr "Anda tidak dapat menghapus peran admin dari administrator terakhir. Hara
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "You cannot revoke admin panel access from the last server administrator."
 msgstr "Anda tidak dapat mencabut akses panel admin dari administrator server terakhir."
+
+#. js-lingui-id: wwpjaW
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot run this workflow"
+msgstr "Anda tidak dapat menjalankan workflow ini"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts
@@ -20800,7 +21028,7 @@ msgstr "Anda tidak memiliki akses ke folder pesan ini."
 #. js-lingui-id: EFQeXU
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
-msgstr "Anda tidak memiliki izin untuk mengakses fitur ini. Harap hubungi administrator ruang kerja Anda untuk mendapatkan akses."
+msgstr "Anda tidak memiliki izin untuk mengakses fitur ini. Harap hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: nPwrik
 #: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
@@ -20815,22 +21043,22 @@ msgstr "Anda tidak memiliki izin untuk mengubah rekaman ini."
 #. js-lingui-id: Uyi+DQ
 #: src/engine/core-modules/application/connection-provider/app-connection-access.service.ts
 msgid "You do not have permission to connect accounts. Please contact your workspace administrator for access."
-msgstr "Anda tidak memiliki izin untuk menghubungkan akun. Silakan hubungi administrator ruang kerja Anda untuk mendapatkan akses."
+msgstr "Anda tidak memiliki izin untuk menghubungkan akun. Silakan hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: sjYS9x
 #: src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-access.service.ts
 msgid "You do not have permission to create workspace-level navigation menu items. Please contact your workspace administrator for access."
-msgstr "Anda tidak memiliki izin untuk membuat item menu navigasi tingkat ruang kerja. Silakan hubungi administrator ruang kerja Anda untuk mendapatkan akses."
+msgstr "Anda tidak memiliki izin untuk membuat item menu navigasi tingkat Workspace. Silakan hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: P69VwK
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
-msgstr "Anda tidak memiliki izin untuk menghapus pengguna ini dari ruang kerja. Harap hubungi administrator ruang kerja Anda untuk mendapatkan akses."
+msgstr "Anda tidak memiliki izin untuk menghapus pengguna ini dari Workspace. Harap hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: NuG0g3
 #: src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-access.service.ts
 msgid "You do not have permission to delete workspace-level navigation menu items. Please contact your workspace administrator for access."
-msgstr "Anda tidak memiliki izin untuk menghapus item menu navigasi tingkat ruang kerja. Silakan hubungi administrator ruang kerja Anda untuk mendapatkan akses."
+msgstr "Anda tidak memiliki izin untuk menghapus item menu navigasi tingkat Workspace. Silakan hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: TUrV+a
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -20838,27 +21066,27 @@ msgstr "Anda tidak memiliki izin untuk menghapus item menu navigasi tingkat ruan
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "You do not have permission to export records."
-msgstr "Anda tidak memiliki izin untuk mengekspor catatan."
+msgstr "Anda tidak memiliki izin untuk mengekspor rekaman."
 
 #. js-lingui-id: +wZ6RO
 #: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
 msgid "You do not have permission to impersonate users in this workspace."
-msgstr "Anda tidak memiliki izin untuk menyamar sebagai pengguna di ruang kerja ini."
+msgstr "Anda tidak memiliki izin untuk menyamar sebagai pengguna di Workspace ini."
 
 #. js-lingui-id: +2vVRB
 #: src/engine/guards/impersonate-permission.guard.ts
 msgid "You do not have permission to impersonate users. Please contact your workspace administrator for access."
-msgstr "Anda tidak memiliki izin untuk meniru pengguna. Harap hubungi administrator ruang kerja Anda untuk mendapatkan akses."
+msgstr "Anda tidak memiliki izin untuk menyamar sebagai pengguna. Harap hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: wFDl+C
 #: src/engine/core-modules/application/connection-provider/app-connection-access.service.ts
 msgid "You do not have permission to manage connections shared with the workspace. Please contact your workspace administrator for access."
-msgstr "Anda tidak memiliki izin untuk mengelola koneksi yang dibagikan dengan workspace. Hubungi administrator workspace untuk mendapatkan akses."
+msgstr "Anda tidak memiliki izin untuk mengelola koneksi yang dibagikan dengan Workspace. Hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: cpivo2
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-access.service.ts
 msgid "You do not have permission to manage the workspace blocklist."
-msgstr "Anda tidak memiliki izin untuk mengelola daftar blokir workspace."
+msgstr "Anda tidak memiliki izin untuk mengelola daftar blokir Workspace."
 
 #. js-lingui-id: q5OVn+
 #: src/engine/core-modules/application/application.exception.ts
@@ -20877,27 +21105,27 @@ msgstr "Anda tidak memiliki izin untuk melakukan tindakan alur kerja ini."
 #. js-lingui-id: 3qp2VE
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
 msgid "You do not have permission to update the assistant profile. Please contact your workspace administrator."
-msgstr "Anda tidak memiliki izin untuk memperbarui profil asisten. Silakan hubungi administrator ruang kerja Anda."
+msgstr "Anda tidak memiliki izin untuk memperbarui profil asisten. Silakan hubungi administrator Workspace Anda."
 
 #. js-lingui-id: 1dsy9v
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "You do not have permission to update these fields: {fieldsList}. Please contact your workspace administrator."
-msgstr "Anda tidak memiliki izin untuk memperbarui bidang ini: {fieldsList}. Harap hubungi administrator ruang kerja Anda."
+msgstr "Anda tidak memiliki izin untuk memperbarui bidang ini: {fieldsList}. Harap hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: ZCNAGE
 #: src/engine/core-modules/user/user.resolver.ts
 msgid "You do not have permission to update this workspace member."
-msgstr "Anda tidak memiliki izin untuk memperbarui anggota ruang kerja ini."
+msgstr "Anda tidak memiliki izin untuk memperbarui anggota Workspace ini."
 
 #. js-lingui-id: RZzKii
 #: src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-access.service.ts
 msgid "You do not have permission to update workspace-level navigation menu items. Please contact your workspace administrator for access."
-msgstr "Anda tidak memiliki izin untuk memperbarui item menu navigasi tingkat ruang kerja. Silakan hubungi administrator ruang kerja Anda untuk mendapatkan akses."
+msgstr "Anda tidak memiliki izin untuk memperbarui item menu navigasi tingkat Workspace. Silakan hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: ZPo5fR
 #: src/engine/core-modules/user-workspace/guards/upload-profile-picture-permission.guard.ts
 msgid "You do not have permission to upload profile pictures. Please contact your workspace administrator for access."
-msgstr "Anda tidak memiliki izin untuk mengunggah foto profil. Silakan hubungi administrator ruang kerja Anda untuk mendapatkan akses."
+msgstr "Anda tidak memiliki izin untuk mengunggah foto profil. Silakan hubungi administrator Workspace Anda untuk mendapatkan akses."
 
 #. js-lingui-id: PzaPrw
 #: src/modules/dashboard/chart-data/exceptions/chart-data.exception.ts
@@ -20907,7 +21135,7 @@ msgstr "Anda tidak memiliki izin untuk melihat data ini."
 #. js-lingui-id: M1he8p
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
 msgid "You don't have permission to create workspace-level views."
-msgstr "Anda tidak memiliki izin untuk membuat tampilan tingkat ruang kerja."
+msgstr "Anda tidak memiliki izin untuk membuat tampilan tingkat Workspace."
 
 #. js-lingui-id: QmL9y9
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
@@ -20942,10 +21170,15 @@ msgstr "Anda harus diautentikasi untuk mengelola daftar blokir."
 msgid "You must be authenticated to perform this action."
 msgstr "Anda harus diautentikasi untuk melakukan tindakan ini."
 
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr ""
+
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
-msgstr "Akun Anda termasuk dalam ruang kerja lain. Sebagai gantinya, tinggalkan ruang kerja ini, atau masuk dengan metode lain untuk menghapus akun Anda."
+msgstr "Akun Anda termasuk dalam Workspace lain. Sebagai gantinya, tinggalkan Workspace ini, atau masuk dengan metode lain."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts
@@ -20955,7 +21188,7 @@ msgstr "Kredit AI Anda untuk periode ini telah habis."
 #. js-lingui-id: 8pqpv/
 #: src/engine/core-modules/graphql/hooks/use-graphql-error-handler.hook.ts
 msgid "Your app version is out of date. Please refresh the page to continue."
-msgstr "Versi aplikasi Anda sudah usang. Harap segarkan halaman untuk melanjutkan."
+msgstr "Versi aplikasi Anda sudah tidak terbaru. Silakan muat ulang halaman untuk melanjutkan."
 
 #. js-lingui-id: Lmx0IG
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
@@ -20970,7 +21203,7 @@ msgstr "Akun AWS SES Anda masih berada di sandbox, sehingga domain ini tidak dap
 #. js-lingui-id: J5Vm4Q
 #: src/engine/core-modules/billing/utils/build-phase-update-params-or-throw.util.ts
 msgid "Your billing subscription is corrupted. Please contact support."
-msgstr "Langganan penagihan Anda rusak. Harap hubungi dukungan."
+msgstr "Langganan penagihan Anda bermasalah. Silakan hubungi dukungan."
 
 #. js-lingui-id: L8/bmN
 #: src/modules/emailing/utils/build-campaign-send-refusal-exception.util.ts
@@ -20980,7 +21213,7 @@ msgstr "Batas harian Anda adalah {limitValue, plural, other {# email}}, dan kamp
 #. js-lingui-id: tOV45d
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Your email server's security certificate is invalid (expired, self-signed or issued for another hostname). Ask your email provider to fix it, then try again."
-msgstr "Sertifikat keamanan server email Anda tidak valid (kedaluwarsa, ditandatangani sendiri, atau diterbitkan untuk nama host lain). Minta penyedia email Anda untuk memperbaikinya, lalu coba lagi."
+msgstr "Sertifikat keamanan server Email Anda tidak valid (kedaluwarsa, ditandatangani sendiri, atau diterbitkan untuk hostname lain). Minta penyedia Email Anda memperbaikinya, lalu coba lagi."
 
 #. js-lingui-id: K48BuZ
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -21017,6 +21250,11 @@ msgstr "Rekaman Anda sudah masuk, terorganisasi sesuai cara Anda bekerja."
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Peran Anda tidak dapat menghapus beberapa rekaman ini, sehingga rekaman tersebut tidak dapat digabungkan."
 
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "Peran Anda tidak memberikan akses ke {applicationName}. Minta admin untuk mengizinkannya."
+
 #. js-lingui-id: ZOpC54
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts
@@ -21031,18 +21269,18 @@ msgstr "Peran Anda tidak memberikan akses ke aplikasi ini."
 #. js-lingui-id: aDeodc
 #: src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service.ts
 msgid "Your role does not grant the permissions {logicFunctionName} requires: {permissionFlagLabels}"
-msgstr "Peran Anda tidak memberikan izin yang diperlukan {logicFunctionName}: {permissionFlagLabels}"
+msgstr "Peran Anda tidak memberikan izin yang dibutuhkan oleh {logicFunctionName}: {permissionFlagLabels}"
 
 #. js-lingui-id: Bb1AaM
 #: src/engine/permissions/permissions.exception.ts
 msgid "Your role does not grant the permissions this action requires."
-msgstr "Peran Anda tidak memberikan izin yang diperlukan tindakan ini."
+msgstr "Peran Anda tidak memberikan izin yang dibutuhkan untuk tindakan ini."
 
 #. js-lingui-id: XxkUFT
 #: src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util.ts
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "Your role in this workspace could not be found. Please contact your workspace administrator."
-msgstr "Peran Anda di ruang kerja ini tidak dapat ditemukan. Harap hubungi administrator ruang kerja Anda."
+msgstr "Peran Anda di Workspace ini tidak dapat ditemukan. Silakan hubungi administrator Workspace Anda."
 
 #. js-lingui-id: iug+lj
 #: src/engine/core-modules/web-push/web-push.exception.ts
@@ -21078,14 +21316,14 @@ msgstr "Autentikasi dua faktor Anda telah diatur ulang"
 #. js-lingui-id: 0thatt
 #: src/engine/workspace-manager/workspace-cleaner/services/cleaner.workspace-service.ts
 msgid "Your workspace has been deleted"
-msgstr "Ruang kerja Anda telah dihapus"
+msgstr "Workspace Anda telah dihapus"
 
 #. js-lingui-id: ej/tZF
 #: src/engine/core-modules/graphql/hooks/use-graphql-error-handler.hook.ts
 msgid "Your workspace has been updated with a new data model. Please refresh the page."
-msgstr "Ruang kerja Anda telah diperbarui dengan model data baru. Harap segarkan halaman."
+msgstr "Workspace Anda telah diperbarui dengan model data baru. Silakan muat ulang halaman."
 
 #. js-lingui-id: DmYwVp
 #: src/engine/workspace-manager/workspace-cleaner/services/cleaner.workspace-service.ts
 msgid "Your workspace is paused — reactivate to keep your data"
-msgstr "Ruang kerja Anda dijeda — aktifkan kembali untuk menyimpan data Anda"
+msgstr "Workspace Anda dijeda — aktifkan kembali untuk menyimpan data Anda"

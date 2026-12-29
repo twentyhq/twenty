@@ -13,12 +13,14 @@ export const validateFlatTriggerTargetsOnlyOneEntity = ({
     | 'logicFunctionUniversalIdentifier'
     | 'agentUniversalIdentifier'
     | 'workflowUniversalIdentifier'
+    | 'inboxThreadId'
   >;
 }): FlatEntityValidationError<TriggerExceptionCode>[] => {
   const definedIdentifiersCount = [
     isDefined(flatTrigger.logicFunctionUniversalIdentifier),
     isDefined(flatTrigger.agentUniversalIdentifier),
     isDefined(flatTrigger.workflowUniversalIdentifier),
+    isDefined(flatTrigger.inboxThreadId),
   ].filter(Boolean).length;
 
   if (definedIdentifiersCount === 1) {
@@ -28,8 +30,8 @@ export const validateFlatTriggerTargetsOnlyOneEntity = ({
   return [
     {
       code: TriggerExceptionCode.TRIGGER_MISSING_TARGET,
-      message: t`Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, or workflowUniversalIdentifier`,
-      userFriendlyMessage: msg`A trigger must start exactly one logic function, agent or workflow`,
+      message: t`Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId`,
+      userFriendlyMessage: msg`A trigger must start exactly one logic function, agent, workflow or conversation`,
     },
   ];
 };

@@ -22,7 +22,11 @@ import { findFlatTriggerTargetApplicationUniversalIdentifier } from 'src/engine/
 import { validateFlatTriggerAppEventSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util';
 import { validateFlatTriggerCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util';
 import { validateFlatTriggerCronSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util';
+import { validateFlatTriggerConversationTarget } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util';
+import { validateFlatTriggerOnceSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util';
 import { validateFlatTriggerDatabaseEventSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util';
+import { validateFlatTriggerRouteSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util';
+import { validateFlatTriggerRouteTarget } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util';
 import { validateFlatTriggerTargetApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util';
 import { validateFlatTriggerTargetSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util';
 import { validateFlatTriggerTargetsOnlyOneEntity } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util';
@@ -41,7 +45,11 @@ type ValidatedFlatTrigger = Pick<
   | 'logicFunctionUniversalIdentifier'
   | 'agentUniversalIdentifier'
   | 'workflowUniversalIdentifier'
+  | 'inboxThreadId'
   | 'targetSettings'
+  | 'expiresAt'
+  | 'isPrivate'
+  | 'createdByUserWorkspaceId'
 >;
 
 const buildInvalidTriggerError = (
@@ -65,6 +73,25 @@ const validateTriggerTarget = ({
 
   if (onlyOneEntityErrors.length > 0) {
     return onlyOneEntityErrors;
+  }
+
+  if (isDefined(flatTrigger.inboxThreadId)) {
+    return validateFlatTriggerConversationTarget({
+      flatTrigger,
+      flatTriggerMaps: maps.flatTriggerMaps,
+    });
+  }
+
+  if (
+    isFlatTriggerOfType(flatTrigger, 'ONCE') ||
+    isDefined(flatTrigger.expiresAt) ||
+    flatTrigger.isPrivate
+  ) {
+    return [
+      buildInvalidTriggerError(
+        t`Only a trigger that posts into a conversation can fire once, expire or be private`,
+      ),
+    ];
   }
 
   const targetApplicationUniversalIdentifier =
@@ -141,9 +168,9 @@ const validateTriggerSettings = ({
   if (isFlatTriggerOfType(flatTrigger, 'DATABASE_EVENT')) {
     return validateFlatTriggerDatabaseEventSettings({
       universalSettings: flatTrigger.universalSettings,
-      shouldListenToOneObjectAndAction: isDefined(
-        flatTrigger.agentUniversalIdentifier,
-      ),
+      shouldListenToOneObjectAndAction:
+        isDefined(flatTrigger.agentUniversalIdentifier) ||
+        isDefined(flatTrigger.inboxThreadId),
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     });
@@ -159,6 +186,21 @@ const validateTriggerSettings = ({
       ),
       flatEventMetadataMaps,
     });
+  }
+
+  if (isFlatTriggerOfType(flatTrigger, 'ONCE')) {
+    return validateFlatTriggerOnceSettings({
+      universalSettings: flatTrigger.universalSettings,
+    });
+  }
+
+  if (isFlatTriggerOfType(flatTrigger, 'ROUTE')) {
+    return [
+      ...validateFlatTriggerRouteTarget({ flatTrigger }),
+      ...validateFlatTriggerRouteSettings({
+        universalSettings: flatTrigger.universalSettings,
+      }),
+    ];
   }
 
   const supportedTypes = TRIGGER_TYPES.join(', ');

@@ -49,6 +49,12 @@ import { LogicFunctionTriggersOnDeleteSideEffectHandlerService } from 'src/engin
 import { AgentTriggersOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/agent/services/agent-triggers-on-create-side-effect-handler.service';
 import { AgentTriggersOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/agent/services/agent-triggers-on-update-side-effect-handler.service';
 import { AgentTriggersOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/agent/services/agent-triggers-on-delete-side-effect-handler.service';
+import { WorkflowTriggersOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-triggers-on-create-side-effect-handler.service';
+import { WorkflowTriggersOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-triggers-on-update-side-effect-handler.service';
+import { WorkflowTriggersOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-triggers-on-delete-side-effect-handler.service';
+import { WorkflowVersionTriggersOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow-version/services/workflow-version-triggers-on-create-side-effect-handler.service';
+import { WorkflowVersionTriggersOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow-version/services/workflow-version-triggers-on-update-side-effect-handler.service';
+import { WorkflowVersionTriggersOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow-version/services/workflow-version-triggers-on-delete-side-effect-handler.service';
 
 @Module({
   providers: [
@@ -63,6 +69,12 @@ import { AgentTriggersOnDeleteSideEffectHandlerService } from 'src/engine/metada
     WorkflowVersionOnCreateSideEffectHandlerService,
     WorkflowVersionOnDeleteSideEffectHandlerService,
     WorkflowVersionDependenciesOnDeleteSideEffectHandlerService,
+    WorkflowTriggersOnCreateSideEffectHandlerService,
+    WorkflowTriggersOnUpdateSideEffectHandlerService,
+    WorkflowTriggersOnDeleteSideEffectHandlerService,
+    WorkflowVersionTriggersOnCreateSideEffectHandlerService,
+    WorkflowVersionTriggersOnUpdateSideEffectHandlerService,
+    WorkflowVersionTriggersOnDeleteSideEffectHandlerService,
     FieldMorphRelationHeadOnCreateSideEffectHandlerService,
     FieldMorphRelationHeadOnDeleteSideEffectHandlerService,
     FieldUniqueBackingIndexOnCreateSideEffectHandlerService,

@@ -18,6 +18,7 @@ import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal
 import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/principal/utils/build-role-permissions-principals.util';
 import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { isGrantedToCaller } from 'src/engine/permissions/role/utils/is-granted-to-caller.util';
+import { isWithinCallerLimits } from 'src/engine/permissions/role/utils/is-within-caller-limits.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 
@@ -111,6 +112,29 @@ export class SettingPermissionsService {
     return (
       isDefined(authContext) &&
       isGrantedToCaller({
+        callerRoleAccesses:
+          await this.principalPermissionsReadService.resolveCallerRoleAccesses({
+            authContext,
+          }),
+        isGrantedByRoleAccess: (roleAccess) =>
+          isTwentyPermissionFlagGrantedByRoleAccess({
+            roleAccess,
+            permissionFlag,
+          }),
+      })
+    );
+  }
+
+  public async isPermissionFlagWithinLimits({
+    authContext,
+    permissionFlag,
+  }: {
+    authContext: WorkspaceAuthContext | undefined;
+    permissionFlag: TwentyPermissionFlag;
+  }): Promise<boolean> {
+    return (
+      isDefined(authContext) &&
+      isWithinCallerLimits({
         callerRoleAccesses:
           await this.principalPermissionsReadService.resolveCallerRoleAccesses({
             authContext,

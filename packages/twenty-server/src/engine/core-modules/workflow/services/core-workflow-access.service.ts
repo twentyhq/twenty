@@ -2,6 +2,7 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -9,7 +10,9 @@ import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/
 import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
+import { type CoreWorkflowPermissionFlag } from 'src/engine/core-modules/workflow/types/core-workflow-permission-flag.type';
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
+import { buildCoreWorkflowNotPermittedException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
@@ -17,7 +20,7 @@ import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/typ
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
+import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import {
   WorkflowQueryValidationException,
@@ -35,6 +38,7 @@ export class CoreWorkflowAccessService {
     @InjectWorkspaceScopedRepository(WorkflowVersionEntity)
     private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly itemAccessService: ItemAccessService,
     private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
@@ -47,15 +51,16 @@ export class CoreWorkflowAccessService {
     workspaceId: string;
     flatWorkflows: FlatWorkflow[];
   }): Promise<FlatWorkflow[]> {
-    const isVisibleToCaller =
-      await this.metadataVisibilityService.buildIsVisibleToCaller({
+    const isReadableByCaller =
+      await this.itemAccessService.buildIsPermittedToCaller({
         workspaceId,
         metadataName: 'workflow',
+        permissionFlag: ItemPermissionFlag.WORKFLOW_READ,
       });
 
     return flatWorkflows.filter(
       (flatWorkflow) =>
-        isVisibleToCaller(flatWorkflow) &&
+        isReadableByCaller(flatWorkflow) &&
         isApplicationInCallingApplicationScope({
           callingApplication: callerApplication,
           applicationId: flatWorkflow.applicationId,
@@ -117,26 +122,11 @@ export class CoreWorkflowAccessService {
       coreWorkflowIds,
     });
 
-    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
       workspaceId,
       coreWorkflows,
+      permissionFlag: ItemPermissionFlag.WORKFLOW_DELETE,
     });
-
-    const sharedCoreWorkflow = coreWorkflows.find(
-      (coreWorkflow) =>
-        coreWorkflow.isPrivate &&
-        !isPrivatableEntityOwnedByCaller({ privatableEntity: coreWorkflow }),
-    );
-
-    if (isDefined(sharedCoreWorkflow)) {
-      throw new WorkflowQueryValidationException(
-        `Core workflow '${sharedCoreWorkflow.id}' can only be deleted by its creator`,
-        WorkflowQueryValidationExceptionCode.FORBIDDEN,
-        {
-          userFriendlyMessage: msg`Only the workspace member who created this workflow can delete it`,
-        },
-      );
-    }
 
     await this.assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
       workspaceId,
@@ -296,23 +286,29 @@ export class CoreWorkflowAccessService {
     });
   }
 
-  async assertCoreWorkflowVersionsAreAccessibleOrThrow({
+  async assertCoreWorkflowVersionsArePermittedOrThrow({
     workspaceId,
     coreWorkflowVersionIds,
+    permissionFlag,
   }: {
     workspaceId: string;
     coreWorkflowVersionIds: string[];
+    permissionFlag: CoreWorkflowPermissionFlag;
   }): Promise<void> {
     if (coreWorkflowVersionIds.length === 0) {
       return;
     }
 
-    await this.assertCoreWorkflowsAreAccessibleOrThrow({
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
       workspaceId,
-      coreWorkflowIds: await this.findParentCoreWorkflowIds({
+      coreWorkflows: await this.findFlatWorkflows({
         workspaceId,
-        coreWorkflowVersionIds,
+        coreWorkflowIds: await this.findParentCoreWorkflowIds({
+          workspaceId,
+          coreWorkflowVersionIds,
+        }),
       }),
+      permissionFlag,
     });
   }
 
@@ -412,9 +408,10 @@ export class CoreWorkflowAccessService {
       | 'createdByUserWorkspaceId'
     >[];
   }): Promise<void> {
-    await this.assertLoadedCoreWorkflowsAreReadableOrThrow({
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
       workspaceId,
       coreWorkflows,
+      permissionFlag: ItemPermissionFlag.WORKFLOW_UPDATE,
     });
 
     await this.assertLoadedCoreWorkflowsAreNotManagedByApplicationOrThrow({
@@ -466,30 +463,48 @@ export class CoreWorkflowAccessService {
       'id' | 'universalIdentifier' | 'isPrivate' | 'createdByUserWorkspaceId'
     >[];
   }): Promise<void> {
-    const isVisibleToCaller =
-      await this.metadataVisibilityService.buildIsVisibleToCaller({
-        workspaceId,
-        metadataName: 'workflow',
-      });
-
-    const unreadableCoreWorkflow = coreWorkflows.find(
-      (coreWorkflow) => !isVisibleToCaller(coreWorkflow),
-    );
-
-    if (isDefined(unreadableCoreWorkflow)) {
-      throw this.buildPrivateCoreWorkflowException(unreadableCoreWorkflow.id);
-    }
+    await this.assertLoadedCoreWorkflowsArePermittedOrThrow({
+      workspaceId,
+      coreWorkflows,
+      permissionFlag: ItemPermissionFlag.WORKFLOW_READ,
+    });
   }
 
-  private buildPrivateCoreWorkflowException(coreWorkflowId: string) {
-    return new WorkflowQueryValidationException(
-      `Core workflow '${coreWorkflowId}' is private to another member`,
-      WorkflowQueryValidationExceptionCode.FORBIDDEN,
-      {
-        // Same message as a missing workflow, so a private one does not announce that it exists.
-        userFriendlyMessage: msg`Workflow not found`,
-      },
-    );
+  private async assertLoadedCoreWorkflowsArePermittedOrThrow({
+    workspaceId,
+    coreWorkflows,
+    permissionFlag,
+  }: {
+    workspaceId: string;
+    coreWorkflows: Pick<
+      WorkflowEntity,
+      'id' | 'universalIdentifier' | 'isPrivate' | 'createdByUserWorkspaceId'
+    >[];
+    permissionFlag: CoreWorkflowPermissionFlag;
+  }): Promise<void> {
+    // Read comes first, so a workflow the caller cannot see is always reported as missing.
+    for (const requiredPermissionFlag of new Set<CoreWorkflowPermissionFlag>([
+      ItemPermissionFlag.WORKFLOW_READ,
+      permissionFlag,
+    ])) {
+      const isPermittedToCaller =
+        await this.itemAccessService.buildIsPermittedToCaller({
+          workspaceId,
+          metadataName: 'workflow',
+          permissionFlag: requiredPermissionFlag,
+        });
+
+      const refusedCoreWorkflow = coreWorkflows.find(
+        (coreWorkflow) => !isPermittedToCaller(coreWorkflow),
+      );
+
+      if (isDefined(refusedCoreWorkflow)) {
+        throw buildCoreWorkflowNotPermittedException({
+          coreWorkflowId: refusedCoreWorkflow.id,
+          permissionFlag: requiredPermissionFlag,
+        });
+      }
+    }
   }
 
   private async findFlatWorkflows({

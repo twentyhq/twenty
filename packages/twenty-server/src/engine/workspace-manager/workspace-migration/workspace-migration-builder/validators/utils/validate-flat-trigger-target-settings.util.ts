@@ -70,11 +70,17 @@ const validateAgentTargetSettings = (
 };
 
 export const validateFlatTriggerTargetSettings = ({
-  flatTrigger: { agentUniversalIdentifier, targetSettings },
+  flatTrigger: {
+    agentUniversalIdentifier,
+    workflowUniversalIdentifier,
+    targetSettings,
+  },
 }: {
   flatTrigger: Pick<
     UniversalFlatTrigger,
-    'agentUniversalIdentifier' | 'targetSettings'
+    | 'agentUniversalIdentifier'
+    | 'workflowUniversalIdentifier'
+    | 'targetSettings'
   >;
 }): TriggerTargetSettingsValidationError[] => {
   if (isDefined(agentUniversalIdentifier)) {
@@ -85,11 +91,21 @@ export const validateFlatTriggerTargetSettings = ({
     return [];
   }
 
+  if (isDefined(workflowUniversalIdentifier)) {
+    return [
+      {
+        code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+        message: t`A trigger that starts a workflow takes no target settings`,
+        userFriendlyMessage: msg`A trigger that starts a workflow takes no target settings`,
+      },
+    ];
+  }
+
   return [
     {
       code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
-      message: t`Only a trigger that starts an agent takes target settings`,
-      userFriendlyMessage: msg`Only a trigger that starts an agent takes target settings`,
+      message: t`A trigger that starts a logic function takes no target settings`,
+      userFriendlyMessage: msg`A trigger that starts a logic function takes no target settings`,
     },
   ];
 };

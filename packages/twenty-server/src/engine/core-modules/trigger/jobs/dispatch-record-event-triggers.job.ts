@@ -13,7 +13,6 @@ export type DispatchRecordEventTriggersJobData = {
   targetTypes: TriggerTargetType[];
 };
 
-// Nothing enqueues it yet: workers must know the job one release before emitters send it
 @Processor(MessageQueue.triggerQueue)
 export class DispatchRecordEventTriggersJob {
   constructor(

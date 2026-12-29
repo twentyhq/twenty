@@ -16,6 +16,7 @@ const TRIGGER_AUTHORING_PROPERTIES = [
   'cronTriggerSettings',
   'databaseEventTriggerSettings',
   'appEventTriggerSettings',
+  'httpRouteTriggerSettings',
   'deletedAt',
 ] as const;
 
