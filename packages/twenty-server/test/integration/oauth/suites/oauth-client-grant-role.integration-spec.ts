@@ -23,6 +23,7 @@ import {
   registerOAuthClient,
 } from 'test/integration/oauth/utils/connect-oauth-client.util';
 import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
+import { upsertContainsRlsPredicate } from 'test/integration/graphql/utils/upsert-contains-rls-predicate.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
@@ -421,6 +422,17 @@ describe('Role of an OAuth client', () => {
         await readCompany('id linkedinLink { primaryLinkUrl }'),
       ).toBeDefined();
       expect((await create({ token: adminClientToken })).errors).toBeDefined();
+
+      await upsertContainsRlsPredicate({
+        roleId: requestedRoleId,
+        objectNameSingular: 'company',
+        fieldName: 'name',
+        value: randomUUID(),
+        ruleGrants: { canReadRecords: true },
+      });
+
+      expect(await canReadCompany(adminClientToken)).toBe(false);
+      expect(await canReadCompany(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toBe(true);
     } finally {
       await setRequestedRole(null);
       await deleteOneRole({ input: { idToDelete: requestedRoleId } });
