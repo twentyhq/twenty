@@ -3,9 +3,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
-import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { ApplicationRepeatedEventRecorderService } from 'src/engine/core-modules/event-logs/emit/application-repeated-event-recorder.service';
 import { LOGIC_FUNCTION_QUEUE_RETRY_BACKOFF } from 'src/engine/core-modules/logic-function/logic-function-trigger/constants/logic-function-queue-retry-backoff.constant';
 import {
@@ -25,7 +22,6 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { ThrottlerException } from 'src/engine/core-modules/throttler/throttler.exception';
 import { type TriggerTargetService } from 'src/engine/core-modules/trigger/types/trigger-target-service.type';
 import { type LogicFunctionTriggerTarget } from 'src/engine/core-modules/trigger/types/trigger-target.type';
-import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type LogicFunctionTriggerTargetServiceContract =
@@ -54,8 +50,6 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationJobEnqueueThrottlerService: ApplicationJobEnqueueThrottlerService,
     private readonly applicationRepeatedEventRecorderService: ApplicationRepeatedEventRecorderService,
-    @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
-    private readonly cacheStorage: CacheStorageService,
   ) {}
 
   // The enqueue throttle is keyed on the registration
@@ -139,38 +133,29 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
       );
     };
 
-  enqueueAppEventRuns: LogicFunctionTriggerTargetServiceContract['enqueueAppEventRuns'] =
+  enqueueAppEventRun: LogicFunctionTriggerTargetServiceContract['enqueueAppEventRun'] =
     async ({
       workspaceId,
-      emittingApplicationId,
-      eventUniversalIdentifier,
+      trigger: {
+        target: { logicFunctionId, retryLimit },
+      },
+      application,
       occurrence,
-      triggers,
+      runId,
     }) => {
-      const [{ application }] = triggers;
-
-      // The queue forgets completed job ids after a few hours, the claim keeps a retry from rerunning
-      await runOncePerAppEventOccurrence({
-        cacheStorage: this.cacheStorage,
-        claimKey: `logic-function-app-event-run:${workspaceId}:${emittingApplicationId}:${eventUniversalIdentifier}:appEvent.${occurrence.id}`,
-        enqueueRun: async () => {
-          await this.enqueueRunsOrRecordRefusal({
-            workspaceId,
-            application,
-            runs: triggers.map(({ trigger }) => ({
-              data: {
-                logicFunctionId: trigger.target.logicFunctionId,
-                workspaceId,
-                payload: occurrence,
-              },
-              jobId: `appEvent.${workspaceId}.${occurrence.id}.${trigger.universalIdentifier}`,
-              retryLimit: trigger.target.retryLimit ?? DEFAULT_RETRY_LIMIT,
-            })),
-          });
-
-          return true;
-        },
+      await this.enqueueRunsOrRecordRefusal({
+        workspaceId,
+        application,
+        runs: [
+          {
+            data: { logicFunctionId, workspaceId, payload: occurrence },
+            jobId: runId,
+            retryLimit: retryLimit ?? DEFAULT_RETRY_LIMIT,
+          },
+        ],
       });
+
+      return true;
     };
 
   private async ignoreRefusal(enqueue: Promise<void>): Promise<void> {

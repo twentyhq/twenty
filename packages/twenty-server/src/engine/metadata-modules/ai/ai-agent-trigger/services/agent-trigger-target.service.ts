@@ -2,9 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import chunk from 'lodash.chunk';
 
-import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
-import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
@@ -17,7 +14,6 @@ import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-
 import { type RunAgentTriggerJobData } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/run-agent-trigger-job-data.type';
 import { findDispatchableAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/find-dispatchable-agent-triggers.util';
 import { isDatabaseEventCausedByAgent } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/is-database-event-caused-by-agent.util';
-import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type AgentTriggerTargetServiceContract =
@@ -36,8 +32,6 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
     private readonly messageQueueService: MessageQueueService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly agentTriggerThrottlerService: AgentTriggerThrottlerService,
-    @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
-    private readonly cacheStorage: CacheStorageService,
   ) {}
 
   getActingAgentId: AgentTriggerTargetServiceContract['getActingAgentId'] = (
@@ -150,56 +144,45 @@ export class AgentTriggerTargetService implements AgentTriggerTargetServiceContr
     );
   };
 
-  enqueueAppEventRuns: AgentTriggerTargetServiceContract['enqueueAppEventRuns'] =
-    async ({ workspaceId, occurrence, triggers }) => {
-      for (const { trigger, application } of triggers) {
-        const { agentId } = trigger.target;
-        const runId = `appEvent.${occurrence.id}.${trigger.universalIdentifier}`;
+  enqueueAppEventRun: AgentTriggerTargetServiceContract['enqueueAppEventRun'] =
+    async ({ workspaceId, trigger, application, occurrence, runId }) => {
+      const { agentId } = trigger.target;
+      const grantedRunCount = await this.consumeAvailableRuns({
+        workspaceId,
+        trigger,
+        requestedRunCount: 1,
+      });
 
-        await runOncePerAppEventOccurrence({
-          cacheStorage: this.cacheStorage,
-          claimKey: `agent-app-event-run:${workspaceId}:${runId}`,
-          enqueueRun: async () => {
-            const grantedRunCount = await this.consumeAvailableRuns({
-              workspaceId,
-              trigger,
-              requestedRunCount: 1,
-            });
+      if (grantedRunCount === 0) {
+        return false;
+      }
 
-            if (grantedRunCount === 0) {
-              return false;
-            }
-
-            try {
-              await this.messageQueueService.add<RunAgentTriggerJobData>(
-                RunAgentTriggerJob.name,
-                {
-                  workspaceId,
-                  agentId,
-                  triggerId: trigger.universalIdentifier,
-                  payload: { type: 'APP_EVENT', occurrence },
-                },
-                {
-                  id: runId,
-                  doNotCheckDuplicatesBasedOnPrefix: true,
-                  workspaceId,
-                  applicationUniversalIdentifier:
-                    application.universalIdentifier,
-                },
-              );
-
-              return true;
-            } catch (error) {
-              await this.agentTriggerThrottlerService.refundRuns({
-                workspaceId,
-                agentId,
-                runCount: grantedRunCount,
-              });
-
-              throw error;
-            }
+      try {
+        await this.messageQueueService.add<RunAgentTriggerJobData>(
+          RunAgentTriggerJob.name,
+          {
+            workspaceId,
+            agentId,
+            triggerId: trigger.universalIdentifier,
+            payload: { type: 'APP_EVENT', occurrence },
           },
+          {
+            id: runId,
+            doNotCheckDuplicatesBasedOnPrefix: true,
+            workspaceId,
+            applicationUniversalIdentifier: application.universalIdentifier,
+          },
+        );
+
+        return true;
+      } catch (error) {
+        await this.agentTriggerThrottlerService.refundRuns({
+          workspaceId,
+          agentId,
+          runCount: grantedRunCount,
         });
+
+        throw error;
       }
     };
 

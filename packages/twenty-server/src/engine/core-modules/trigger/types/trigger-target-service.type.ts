@@ -81,12 +81,12 @@ export type TriggerTargetService<TTarget extends TriggerTarget> = {
 
   canListenToOtherApplications: boolean;
 
-  // Throws when the occurrence is refused, so the emitter can report it
-  enqueueAppEventRuns: (args: {
-    workspaceId: string;
-    emittingApplicationId: string;
-    eventUniversalIdentifier: string;
-    occurrence: EventOccurrence;
-    triggers: TriggerWithApplication<DispatchableAppEventTrigger<TTarget>>[];
-  }) => Promise<void>;
+  // False when skipped, for a retry to try again. Throws when refused, so the emitter can report it
+  enqueueAppEventRun: (
+    args: TriggerWithApplication<DispatchableAppEventTrigger<TTarget>> & {
+      workspaceId: string;
+      occurrence: EventOccurrence;
+      runId: string;
+    },
+  ) => Promise<boolean>;
 };
