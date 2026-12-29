@@ -7,7 +7,6 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { fromCreateRolePermissionFlagInputToFlatRolePermissionFlagToCreate } from 'src/engine/metadata-modules/flat-role-permission-flag/utils/from-create-role-permission-flag-input-to-flat-role-permission-flag-to-create.util';
-import { type UpsertPermissionFlagsInput } from 'src/engine/metadata-modules/role-permission-flag/dtos/upsert-permission-flags.input';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -24,12 +23,49 @@ export class RolePermissionFlagService {
     private readonly applicationService: ApplicationService,
   ) {}
 
+  public async findPermissionFlagUniversalIdentifiersByKeys({
+    workspaceId,
+    permissionFlagKeys,
+  }: {
+    workspaceId: string;
+    permissionFlagKeys: string[];
+  }): Promise<string[]> {
+    const { flatPermissionFlagMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatPermissionFlagMaps'] },
+      );
+    const permissionFlagUniversalIdentifierByKey = new Map(
+      Object.values(flatPermissionFlagMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .map((permissionFlag) => [
+          permissionFlag.key,
+          permissionFlag.universalIdentifier,
+        ]),
+    );
+
+    this.validatePermissionFlagsExistOrThrow(
+      permissionFlagKeys.filter(
+        (permissionFlagKey) =>
+          !permissionFlagUniversalIdentifierByKey.has(permissionFlagKey),
+      ),
+    );
+
+    return permissionFlagKeys
+      .map((permissionFlagKey) =>
+        permissionFlagUniversalIdentifierByKey.get(permissionFlagKey),
+      )
+      .filter(isDefined);
+  }
+
   public async upsertPermissionFlags({
     workspaceId,
     input,
   }: {
     workspaceId: string;
-    input: UpsertPermissionFlagsInput;
+    input: {
+      roleId: string;
+      permissionFlagUniversalIdentifiers: string[];
+    };
   }): Promise<FlatRolePermissionFlag[]> {
     const { flatPermissionFlagMaps, flatRolePermissionFlagMaps, flatRoleMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -59,28 +95,19 @@ export class RolePermissionFlagService {
     }
 
     const roleUniversalIdentifier = role.universalIdentifier;
-    const permissionFlagByKey = new Map(
-      Object.values(flatPermissionFlagMaps.byUniversalIdentifier)
-        .filter(isDefined)
-        .map((permissionFlag) => [permissionFlag.key, permissionFlag]),
+    const permissionFlags = input.permissionFlagUniversalIdentifiers.map(
+      (permissionFlagUniversalIdentifier) =>
+        flatPermissionFlagMaps.byUniversalIdentifier[
+          permissionFlagUniversalIdentifier
+        ],
     );
-    const permissionFlagsByInputKey = input.permissionFlagKeys.map((flag) => ({
-      flag,
-      permissionFlag: permissionFlagByKey.get(flag),
-    }));
-    const missingPermissionFlags = permissionFlagsByInputKey
-      .filter(({ permissionFlag }) => !isDefined(permissionFlag))
-      .map(({ flag }) => flag);
 
-    if (missingPermissionFlags.length > 0) {
-      throw new PermissionsException(
-        `${PermissionsExceptionMessage.INVALID_SETTING}: ${missingPermissionFlags.join(', ')}`,
-        PermissionsExceptionCode.INVALID_SETTING,
-        {
-          userFriendlyMessage: msg`Some of the permissions you selected are not valid. Please try again with valid permission settings.`,
-        },
-      );
-    }
+    this.validatePermissionFlagsExistOrThrow(
+      input.permissionFlagUniversalIdentifiers.filter(
+        (_permissionFlagUniversalIdentifier, index) =>
+          !isDefined(permissionFlags[index]),
+      ),
+    );
 
     const currentRolePermissionFlagsForRole = Object.values(
       flatRolePermissionFlagMaps.byUniversalIdentifier,
@@ -89,11 +116,7 @@ export class RolePermissionFlagService {
         isDefined(pf) && pf.roleUniversalIdentifier === roleUniversalIdentifier,
     );
 
-    const inputSet = new Set(
-      permissionFlagsByInputKey
-        .map(({ permissionFlag }) => permissionFlag?.universalIdentifier)
-        .filter(isDefined),
-    );
+    const inputSet = new Set(input.permissionFlagUniversalIdentifiers);
     const existingSet = new Set(
       currentRolePermissionFlagsForRole.map(
         (pf) => pf.permissionFlagUniversalIdentifier,
@@ -105,8 +128,7 @@ export class RolePermissionFlagService {
         { workspaceId },
       );
 
-    const flatEntityToCreate = permissionFlagsByInputKey
-      .map(({ permissionFlag }) => permissionFlag)
+    const flatEntityToCreate = permissionFlags
       .filter(isDefined)
       .filter(
         (permissionFlag) =>
@@ -174,5 +196,21 @@ export class RolePermissionFlagService {
     );
 
     return resultFlags;
+  }
+
+  private validatePermissionFlagsExistOrThrow(
+    missingPermissionFlags: string[],
+  ): void {
+    if (missingPermissionFlags.length === 0) {
+      return;
+    }
+
+    throw new PermissionsException(
+      `${PermissionsExceptionMessage.INVALID_SETTING}: ${missingPermissionFlags.join(', ')}`,
+      PermissionsExceptionCode.INVALID_SETTING,
+      {
+        userFriendlyMessage: msg`Some of the permissions you selected are not valid. Please try again with valid permission settings.`,
+      },
+    );
   }
 }

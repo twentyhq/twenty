@@ -17,6 +17,11 @@ const buildRolePermissionFlag = (): FlatRolePermissionFlag => ({
   workspaceId: 'workspace-id',
   applicationId: '00000000-0000-0000-0000-000000000aaa',
   applicationUniversalIdentifier: '00000000-0000-0000-0000-000000000aaa',
+  scope: 'ALL_ITEMS',
+  workflowId: null,
+  workflowUniversalIdentifier: null,
+  inboxChannelId: null,
+  inboxChannelUniversalIdentifier: null,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
 });

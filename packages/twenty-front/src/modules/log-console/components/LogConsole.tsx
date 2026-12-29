@@ -33,6 +33,7 @@ import { logConsoleDisplayModeState } from '@/log-console/states/logConsoleDispl
 import { logConsoleHeightState } from '@/log-console/states/logConsoleHeightState';
 import { logConsoleSelectedLogState } from '@/log-console/states/logConsoleSelectedLogState';
 import { type LogConsoleSource } from '@/log-console/types/LogConsoleSource';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
 import { SettingsEmptyPlaceholder } from '@/settings/components/SettingsEmptyPlaceholder';
 import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { SETTINGS_CONTENT_MAX_WIDTH } from '@/settings/constants/SettingsContentMaxWidth';
@@ -245,6 +246,9 @@ const StyledDetailPanelWrapper = styled.div<{
 
 export const LogConsole = () => {
   const { t } = useLingui();
+  const auditLogsPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.AUDIT_LOGS,
+  );
   const store = useStore();
   const theme = useTheme();
   const shouldReduceMotion = useReducedMotion();
@@ -526,7 +530,8 @@ export const LogConsole = () => {
       return (
         <StyledUpgradeCardContainer>
           <SettingsEnterpriseFeatureGateCard
-            description={t`Upgrade to Organization to see these logs.`}
+            entitlementKey={BillingEntitlementKey.AUDIT_LOGS}
+            description={t`Upgrade to ${auditLogsPlanLabel} to see these logs.`}
           />
         </StyledUpgradeCardContainer>
       );

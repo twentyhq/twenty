@@ -105,6 +105,12 @@ msgstr "物件 {0} 上的 {action} 已停用"
 msgid "{assignerName} assigned you"
 msgstr "{assignerName} 已指派給您"
 
+#. js-lingui-id: SXDn9j
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "{callingApplicationName} cannot use the {0} app."
+msgstr "{callingApplicationName} 無法使用 {0} 應用程式。"
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -274,6 +280,26 @@ msgctxt "objectMetadata.description"
 msgid "A company"
 msgstr "公司"
 
+#. js-lingui-id: Z+3ygN
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A condition needs a database event trigger on one known object"
+msgstr "條件需要一個已知物件上的資料庫事件觸發條件"
+
+#. js-lingui-id: Y9lllK
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A condition needs a trigger on one object"
+msgstr "條件需要一個物件上的觸發條件"
+
+#. js-lingui-id: buyAt/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter compares the text \"{stepOutputKey}\" instead of a field. Select a field or remove the condition."
+msgstr "觸發條件篩選器中的條件比較的是文字 \"{stepOutputKey}\"，而非欄位。請選取欄位或移除該條件。"
+
+#. js-lingui-id: YYW/3I
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A condition of the trigger filter has no field. Select a field or remove the condition."
+msgstr "觸發條件篩選器中的條件沒有欄位。請選取欄位或移除該條件。"
+
 #. js-lingui-id: JYntnV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "A connection provider with this name already exists for this application"
@@ -288,6 +314,18 @@ msgstr "此應用程式中已存在具有此名稱的連線提供者。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
 msgstr "沒有資源 URL 的連線提供者只能在建立 MCP 伺服器時連結"
+
+#. js-lingui-id: CzNWZt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A conversation cannot have more than {maxTriggers} triggers"
+msgstr "一個對話不得超過 {maxTriggers} 個觸發條件"
+
+#. js-lingui-id: U8M+WG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A conversation in the inbox"
+msgstr "收件匣中的對話"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -310,6 +348,11 @@ msgstr "儀表板"
 #: src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util.ts
 msgid "A database event trigger in this application is invalid."
 msgstr "此應用程式中的資料庫事件觸發條件無效。"
+
+#. js-lingui-id: Vb+FC0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr "啟動代理或發佈至對話的資料庫事件觸發條件需要一個物件和一個動作"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -444,6 +487,16 @@ msgctxt "objectMetadata.description"
 msgid "A link tracked in a campaign"
 msgstr "在行銷活動中追蹤的連結"
 
+#. js-lingui-id: AymxYa
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
+msgid "A logic function can only require system permission flags or flags of its own application ({permissionFlagUniversalIdentifier})"
+msgstr "邏輯函式只能要求系統權限旗標或其自身應用程式的旗標 ({permissionFlagUniversalIdentifier})"
+
+#. js-lingui-id: aQTng5
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
+msgid "A logic function requires a permission flag of another application."
+msgstr "邏輯函式要求另一個應用程式的權限旗標。"
+
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "A marketing email can only be sent to one recipient at a time, so each person gets their own unsubscribe link."
@@ -470,6 +523,12 @@ msgstr "Marketplace 應用程式角色只能指派給代理程式"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util.ts
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "Marketplace 應用程式角色只能指派給代理程式。"
+
+#. js-lingui-id: Ty4Tgr
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A message in an inbox thread"
+msgstr "收件匣對話串中的訊息"
 
 #. js-lingui-id: Spm4/x
 #: src/engine/metadata-modules/message-channel/services/application-message-send.service.ts
@@ -633,6 +692,12 @@ msgstr "先前的資料模型變更仍在背景套用中。請稍後再試。"
 msgid "A record event can only watch relations that point to a single record."
 msgstr "記錄事件只能監看指向單一記錄的關聯。"
 
+#. js-lingui-id: c+XzSa
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A record linked to an inbox thread"
+msgstr "連結至收件匣對話串的記錄"
+
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "A record with this relationship already exists."
@@ -674,6 +739,11 @@ msgstr "相關記錄的關聯不能用於篩選或排序"
 msgid "A relation filter requires an active target object"
 msgstr "關聯篩選器需要有效的目標對象"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "由另一個應用程式擁有的物件上的關聯無法在刪除時級聯刪除"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -683,6 +753,12 @@ msgstr "關聯範圍只能設定於一對多關聯欄位"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "A relation scope related record field can only be used on a many-to-one relation field"
 msgstr "關聯範圍的相關記錄欄位只能用於多對一關聯欄位"
+
+#. js-lingui-id: k0k2o6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A repeating trigger that posts into a conversation must expire within 30 days"
+msgstr "發布至對話的重複觸發條件必須在 30 天內到期"
 
 #. js-lingui-id: bx1He3
 #: src/engine/core-modules/auth/auth.exception.ts
@@ -704,6 +780,24 @@ msgstr "缺少必要欄位。請提供所有必填值後再試一次。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-label-uniqueness.util.ts
 msgid "A role with this label already exists."
 msgstr "此標籤的角色已存在。"
+
+#. js-lingui-id: uhuI3S
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger cannot start an agent"
+msgstr "路由觸發器無法啟動代理程式"
+
+#. js-lingui-id: h6OCXW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a logic function needs a path"
+msgstr "啟動邏輯函式的路由觸發器需要路徑"
+
+#. js-lingui-id: CSI539
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-target.util.ts
+msgid "A route trigger that starts a workflow takes no path"
+msgstr "啟動 Workflows 的路由觸發器不接受路徑"
 
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
@@ -792,6 +886,114 @@ msgstr "建立行事曆事件需要標題"
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
 msgstr "此應用程式的工具卡無法回覆核准要求，因此無法安裝此應用程式。"
+
+#. js-lingui-id: SzdLg9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A trigger is invalid"
+msgstr "觸發器無效"
+
+#. js-lingui-id: bqgxw/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-application.util.ts
+msgid "A trigger must belong to the application that owns its target"
+msgstr "觸發器必須屬於擁有其目標的應用程式"
+
+#. js-lingui-id: rivIYT
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "A trigger must start exactly one logic function, agent or workflow."
+msgstr "觸發器必須恰好啟動一個邏輯函式、代理程式或工作流程。"
+
+#. js-lingui-id: HqACSr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "A trigger must start exactly one logic function, agent, workflow or conversation"
+msgstr "一個觸發條件必須恰好啟動一個邏輯函數、代理、工作流程或對話"
+
+#. js-lingui-id: RyFlTG
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger references an object that does not exist"
+msgstr "觸發器參照不存在的物件"
+
+#. js-lingui-id: o4bvRY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs a date and time"
+msgstr "僅觸發一次的觸發器需要日期和時間"
+
+#. js-lingui-id: bexOnE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-once-settings.util.ts
+msgid "A trigger that fires once needs an ISO date and time"
+msgstr "僅觸發一次的觸發器需要 ISO 日期和時間"
+
+#. js-lingui-id: fF9TCX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that fires once takes no expiry"
+msgstr "僅觸發一次的觸發器不可設定到期時間"
+
+#. js-lingui-id: p0437w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation cannot fire more than once an hour"
+msgstr "發佈至對話的觸發器每小時不得觸發超過一次"
+
+#. js-lingui-id: sweQP2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation is invalid"
+msgstr "發佈至對話的觸發器無效"
+
+#. js-lingui-id: k9aB8X
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
+msgstr "發佈至對話的觸發條件必須是 CRON、ONCE、DATABASE_EVENT 或 APP_EVENT 類型"
+
+#. js-lingui-id: 7WUH/d
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must be private to a member"
+msgstr "發佈至對話的觸發器必須僅對一位成員私有"
+
+#. js-lingui-id: 2zFDXk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
+msgstr "發佈至對話的觸發條件必須遵循排程、記錄變更或應用程式事件"
+
+#. js-lingui-id: eNb5gh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation must state the application it was created through, or null"
+msgstr "發佈至對話的觸發器必須說明其建立所使用的應用程式，或為 null"
+
+#. js-lingui-id: iFsrJg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
+msgid "A trigger that posts into a conversation needs instructions of at most {maxLength} characters"
+msgstr "發佈至對話的觸發器需要最多 {maxLength} 個字元的指示"
+
+#. js-lingui-id: P8nKn1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a logic function takes no target settings"
+msgstr "啟動邏輯函式的觸發條件不接受目標設定"
+
+#. js-lingui-id: N3XATU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts a workflow takes no target settings"
+msgstr "啟動工作流程的觸發器不需要目標設定"
+
+#. js-lingui-id: XB4DPv
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "A trigger that starts an agent needs target settings"
+msgstr "啟動代理程式的觸發器需要目標設定"
+
+#. js-lingui-id: k1dxmY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
+msgstr "啟動代理程式或發佈至對話的觸發程序需要一個物件和一個動作"
+
+#. js-lingui-id: szti6l
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "A trigger with a filter must listen to one object and one action."
+msgstr "具有篩選條件的觸發器必須監聽一個物件和一個動作。"
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -941,6 +1143,11 @@ msgstr "visibleItemLimit 僅允許用於 SECTION 類型"
 msgid "A visibleItemLimit must be an integer between {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} and {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX}"
 msgstr "visibleItemLimit 必須是介於 {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN} 與 {NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX} 之間的整數"
 
+#. js-lingui-id: +vjT8D
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "A watched field is not on the object of its trigger"
+msgstr "受監看的欄位不在其觸發器的物件上"
+
 #. js-lingui-id: SMhyGZ
 #: src/engine/metadata-modules/webhook/webhook.exception.ts
 msgid "A webhook with this configuration already exists."
@@ -986,7 +1193,7 @@ msgstr "工作區範圍的封鎖清單項目不能以工作區成員為目標。
 #. js-lingui-id: 6ZrjuE
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Accept the invitation from the email link to join this workspace."
-msgstr ""
+msgstr "接受電子郵件連結中的邀請以加入此工作區。"
 
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
@@ -1134,6 +1341,12 @@ msgstr "請至少提供一個要更新的欄位。"
 msgid "Add at least one output field to the JSON response format"
 msgstr "請在 JSON 回應格式中至少新增一個輸出欄位"
 
+#. js-lingui-id: WpKde+
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Add or remove users"
+msgstr "添加或移除用戶"
+
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
 msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
@@ -1198,11 +1411,6 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Admin Panel"
 msgstr "管理面板"
 
-#. js-lingui-id: VmatbA
-#: src/engine/permissions/permissions.exception.ts
-msgid "Admin role not found."
-msgstr "找不到管理員角色。"
-
 #. js-lingui-id: /KrRC2
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "Agent \"{label}\" is archived or belongs to another workflow step, so a new step cannot run it."
@@ -1217,24 +1425,6 @@ msgstr "代理 \"{label}\" 已封存。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
 msgstr "代理程式應用程式事件觸發器 eventUniversalIdentifier 必須是 UUID"
-
-#. js-lingui-id: xPBilO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent chat thread"
-msgstr "代理程式聊天執行緒"
-
-#. js-lingui-id: leA1JY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent chat thread target"
-msgstr "代理聊天討論串目標"
-
-#. js-lingui-id: vQUuTU
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent chat thread targets"
-msgstr "代理聊天討論串目標"
 
 #. js-lingui-id: kmAKx+
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -1255,42 +1445,6 @@ msgstr "代理程式 ID"
 msgctxt "fieldMetadata.label"
 msgid "Agent ID"
 msgstr "代理程式 ID"
-
-#. js-lingui-id: iCdJYt
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message"
-msgstr "代理程式訊息"
-
-#. js-lingui-id: kqoj9j
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message"
-msgstr "代理程式訊息"
-
-#. js-lingui-id: EQKoWJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message part"
-msgstr "代理程式訊息部分"
-
-#. js-lingui-id: EFIY30
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message part"
-msgstr "代理程式訊息部分"
-
-#. js-lingui-id: CMkxK7
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent message parts"
-msgstr "代理程式訊息部分"
-
-#. js-lingui-id: JV9atg
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent messages"
-msgstr "代理程式訊息"
 
 #. js-lingui-id: mDXkHu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-validator.service.ts
@@ -1315,6 +1469,11 @@ msgstr "代理程式步驟執行失敗。"
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
 msgstr "做出反應的代理程式；若為成員和聊天助理則留空"
+
+#. js-lingui-id: +EJ5D1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
+msgstr "代理觸發條件的對話範圍必須為 \"RUN\" 或 \"TRIGGER\""
 
 #. js-lingui-id: FwHD8A
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -1429,6 +1588,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "AI"
 msgstr "AI"
 
+#. js-lingui-id: t9UG+D
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "AI"
+msgstr "AI"
+
 #. js-lingui-id: t/7WbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -1481,6 +1646,7 @@ msgid "Amount"
 msgstr "金額"
 
 #. js-lingui-id: /BH1B7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "An agent cannot have more than {maxTriggers} triggers"
 msgstr "一個代理不得有超過 {maxTriggers} 個觸發器"
@@ -1515,6 +1681,26 @@ msgstr "此名稱的代理程式已存在"
 msgid "An agent with this name already exists."
 msgstr "此名稱的代理程式已存在."
 
+#. js-lingui-id: 3fi2Kw
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "An app can't change its own access. Do it from the app's settings."
+msgstr "應用程式無法變更自己的存取權。請從應用程式的設定中進行變更。"
+
+#. js-lingui-id: eVvdrh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger can only listen to the events of its own application"
+msgstr "應用程式事件觸發器只能監聽其自身應用程式的事件"
+
+#. js-lingui-id: CTDav5
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger names an invalid connected account"
+msgstr "應用程式事件觸發器指定了無效的已連線帳戶"
+
+#. js-lingui-id: F5IF6/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "An app event trigger references an event that does not exist"
+msgstr "應用程式事件觸發器參照不存在的事件"
+
 #. js-lingui-id: 6KvzX5
 #: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
 msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
@@ -1540,6 +1726,17 @@ msgstr "應用程式時間軸活動發送器必須以其其中一個物件為目
 msgctxt "objectMetadata.description"
 msgid "An attachment"
 msgstr "附件"
+
+#. js-lingui-id: 5uFdX1
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "An avatar holds only one of an icon, an emoji or an image."
+msgstr "頭像只能包含圖示、表情符號或圖片其中之一。"
+
+#. js-lingui-id: t2Vt6T
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "An emoji reaction to an inbox message"
+msgstr "對收件匣訊息的表情符號 प्रतिक्रिया"
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -1643,6 +1840,11 @@ msgstr "此名稱的 MCP 伺服器已存在"
 msgid "An MCP server with this name already exists."
 msgstr "已存在具有此名稱的 MCP 伺服器。"
 
+#. js-lingui-id: +Q4e+b
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
+msgid "An object or an application is listed more than once."
+msgstr "某個物件或應用程式被列出超過一次。"
+
 #. js-lingui-id: CQ5DXU
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "An object with this name already exists."
@@ -1683,9 +1885,7 @@ msgstr "處理伺服器路由時發生未預期的錯誤。"
 #: src/database/clickhouse/clickhouse.exception.ts
 #: src/engine/core-modules/cache-storage/exceptions/cache-storage.exception.ts
 #: src/engine/core-modules/emailing-domain/exceptions/email-group-access.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/metadata-modules/view-field/filters/view-field-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter-group/filters/view-filter-group-rest-api-exception.filter.ts
 #: src/engine/metadata-modules/view-filter/filters/view-filter-rest-api-exception.filter.ts
@@ -1786,16 +1986,26 @@ msgstr "找不到 API 金鑰。"
 msgid "API key role configuration not found."
 msgstr "找不到 API 金鑰角色設定。"
 
-#. js-lingui-id: tGfHmi
-#: src/engine/permissions/permissions.exception.ts
-msgid "API key role not found."
-msgstr "找不到 API 金鑰角色。"
-
 #. js-lingui-id: zrOFFt
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Apostrophe and dot"
 msgstr "單引號與句點"
+
+#. js-lingui-id: UO/0Fr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger connectedAccountId must be a UUID"
+msgstr "應用程式事件觸發器 connectedAccountId 必須是 UUID"
+
+#. js-lingui-id: m47YpU
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which its application does not declare"
+msgstr "應用程式事件觸發器參照事件 \"{eventUniversalIdentifier}\"，但其應用程式未宣告此事件"
+
+#. js-lingui-id: 1XRWxV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "App event trigger references event \"{eventUniversalIdentifier}\", which was not found"
+msgstr "應用程式事件觸發器參照的事件 \"{eventUniversalIdentifier}\" 未找到"
 
 #. js-lingui-id: oABUXG
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -2046,6 +2256,12 @@ msgctxt "commandMenuItem.label"
 msgid "Ask AI"
 msgstr "詢問 AI"
 
+#. js-lingui-id: Prz1zA
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Ask AI"
+msgstr "詢問 AI"
+
 #. js-lingui-id: YWpd8A
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -2279,7 +2495,6 @@ msgstr "執行此動作需要驗證身分"
 
 #. js-lingui-id: cgNV3G
 #: src/engine/core-modules/file/file.exception.ts
-#: src/engine/permissions/permissions.exception.ts
 msgid "Authentication is required."
 msgstr "需要身分驗證。"
 
@@ -2293,6 +2508,11 @@ msgstr "需要身分驗證。"
 msgctxt "fieldMetadata.label"
 msgid "Authored template URL"
 msgstr "撰寫的範本 URL"
+
+#. js-lingui-id: 3manyP
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Authorized application not found"
+msgstr "找不到已授權的應用程式"
 
 #. js-lingui-id: wDnUny
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
@@ -2312,6 +2532,7 @@ msgid "availabilityNativePageKey and availabilityCoreObjectName must match. avai
 msgstr "availabilityNativePageKey 和 availabilityCoreObjectName 必須相符。availabilityCoreObjectName 已淘汰，請使用 availabilityNativePageKey。"
 
 #. js-lingui-id: bhFnpx
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Avatar"
@@ -2321,6 +2542,26 @@ msgstr "頭像"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "頭像顏色必須為下列其中之一：{allowedColors}"
+
+#. js-lingui-id: N3rkJS
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown emoji"
+msgstr "Avatar 預設值包含未知的表情符號"
+
+#. js-lingui-id: jcruap
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown icon"
+msgstr "Avatar 預設值包含未知的圖示"
+
+#. js-lingui-id: u/us2L
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unsupported color"
+msgstr "頭像預設值包含不支援的顏色"
+
+#. js-lingui-id: JWET1e
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value holds only one of an icon or an emoji"
+msgstr "頭像預設值只能包含圖示或表情符號其中之一"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -2351,8 +2592,14 @@ msgstr "平均"
 
 #. js-lingui-id: EaJzRw
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a database event trigger must be true or false"
 msgstr "資料庫事件觸發器的批次模式必須為 true 或 false"
+
+#. js-lingui-id: 7e+Ez0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Batch mode of a trigger must be true or false"
+msgstr "觸發器的批次模式必須為 true 或 false"
 
 #. js-lingui-id: Cei2D0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
@@ -2369,6 +2616,12 @@ msgstr "計費"
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
+msgid "Billing"
+msgstr "計費"
+
+#. js-lingui-id: mDXeTX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Billing"
 msgstr "計費"
 
@@ -2519,6 +2772,12 @@ msgstr "從任何 CRM 匯出檔匯入您的公司、聯絡人和商機。"
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Bring your team into Twenty."
 msgstr "將您的團隊帶入 Twenty。"
+
+#. js-lingui-id: crVaxa
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Browse and install marketplace apps"
+msgstr "瀏覽並安裝市集應用程式"
 
 #. js-lingui-id: pYD4lD
 #: src/engine/core-modules/web-push/web-push.exception.ts
@@ -3207,7 +3466,7 @@ msgid "Canceled"
 msgstr "已取消"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "無法激活非草稿或非上次發布的版本"
 
@@ -3300,16 +3559,6 @@ msgstr "無法修改屬於不同對象的條件。"
 msgid "Cannot modify predicate belonging to a different role."
 msgstr "無法修改屬於不同角色的條件。"
 
-#. js-lingui-id: eiujBX
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different object."
-msgstr "無法修改屬於不同物件的條件群組。"
-
-#. js-lingui-id: 3niIR5
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Cannot modify predicate group belonging to a different role."
-msgstr "無法修改屬於不同角色的條件群組。"
-
 #. js-lingui-id: Su850d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
 msgid "Cannot modify predicate group to change its object"
@@ -3349,6 +3598,11 @@ msgstr "無法修改條件以變更其角色"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} to {updatedRoleIdentifier}"
 msgstr "無法修改條件以將其角色從 {existingRoleIdentifier} 變更為 {updatedRoleIdentifier}"
+
+#. js-lingui-id: rZkW9f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
+msgid "Cannot remove a permission the application requests"
+msgstr "無法移除應用程式要求的權限"
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -3484,12 +3738,6 @@ msgstr "此欄位類型不支援圖表篩選運算元"
 msgid "Chart filter value is not valid for this operand"
 msgstr "此運算元的圖表篩選值無效"
 
-#. js-lingui-id: ApLkPY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat"
-msgstr "聊天"
-
 #. js-lingui-id: Resvje
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-page-layout-tabs.template.ts
@@ -3509,21 +3757,9 @@ msgstr "聊天"
 msgid "Chat message not found."
 msgstr "找不到聊天訊息。"
 
-#. js-lingui-id: LmrgKO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat message reaction"
-msgstr "聊天訊息回應"
-
 #. js-lingui-id: WJ6z/n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
-msgid "Chat message reactions"
-msgstr "聊天訊息回應"
-
-#. js-lingui-id: c5Sl+C
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chat message reactions"
 msgstr "聊天訊息回應"
 
@@ -3544,18 +3780,6 @@ msgstr "聊天訊息"
 msgid "Chat thread not found."
 msgstr "找不到聊天討論串。"
 
-#. js-lingui-id: dkKfLP
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat thread participant"
-msgstr "聊天討論串參與者"
-
-#. js-lingui-id: iCLf0Y
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Chat thread participants"
-msgstr "聊天討論串參與者"
-
 #. js-lingui-id: sTkIAU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -3568,6 +3792,12 @@ msgctxt "fieldMetadata.label"
 msgid "Chat threads"
 msgstr "聊天執行緒"
 
+#. js-lingui-id: 1XOjvD
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Chat with AI agents and use AI features"
+msgstr "與 AI 代理聊天並使用 AI 功能"
+
 #. js-lingui-id: 9P+QyJ
 #: src/engine/metadata-modules/object-metadata/constants/standard-relation-field-properties.constant.ts
 msgctxt "fieldMetadata.label"
@@ -3577,12 +3807,6 @@ msgstr "聊天"
 #. js-lingui-id: bK/UPN
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
 msgctxt "navigationMenuItem.name"
-msgid "Chats"
-msgstr "聊天"
-
-#. js-lingui-id: 68T2AN
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
 msgstr "聊天"
 
@@ -3715,14 +3939,10 @@ msgid "Choose records or Me"
 msgstr "選擇記錄或我"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
 msgstr "選擇其事件會啟動工作流程的帳戶"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "選擇啟動工作流程的應用程式事件"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3849,6 +4069,12 @@ msgstr "關閉日期"
 
 #. js-lingui-id: T9qjpu
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "Code Interpreter"
+msgstr "程式碼解譯器"
+
+#. js-lingui-id: D8Fvvn
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Code Interpreter"
 msgstr "程式碼解譯器"
 
@@ -4554,10 +4780,34 @@ msgstr "創建 {objectLabelSingular}"
 msgid "Create a kickoff task"
 msgstr "建立啟動任務"
 
+#. js-lingui-id: 0zdANg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create agents"
+msgstr "建立代理程式"
+
+#. js-lingui-id: hcd55G
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Create and configure AI agents"
+msgstr "創建和配置 AI 代理"
+
 #. js-lingui-id: fbe2ik
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "Create Calendar Event"
 msgstr "建立日曆事件"
+
+#. js-lingui-id: 5MsXIj
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create Calendar Event"
+msgstr "建立日曆事件"
+
+#. js-lingui-id: tFchAF
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Create calendar events via connected accounts"
+msgstr "透過已連結帳戶建立行事曆事件"
 
 #. js-lingui-id: jiBdgw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4569,6 +4819,24 @@ msgstr "建立行銷活動"
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "Create File Upload"
 msgstr "建立檔案上傳"
+
+#. js-lingui-id: 9mkKqT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create functions"
+msgstr "建立函式"
+
+#. js-lingui-id: XpC2Gp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private agents"
+msgstr "建立私人代理"
+
+#. js-lingui-id: b0Usph
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private workflows"
+msgstr "建立私人工作流程"
 
 #. js-lingui-id: oh0oix
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4582,11 +4850,29 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Create View"
 msgstr "創建視圖"
 
+#. js-lingui-id: TryATi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create views"
+msgstr "創建視圖"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Create Workflow"
 msgstr "建立工作流程"
+
+#. js-lingui-id: qSKac7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create workflows"
+msgstr "建立工作流程"
+
+#. js-lingui-id: xvnKst
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Create, edit, and delete workspace views"
+msgstr "創建、編輯和刪除工作空間視圖"
 
 #. js-lingui-id: 4lG6GV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
@@ -4797,17 +5083,21 @@ msgid "Cron pattern \"{pattern}\" is invalid"
 msgstr "Cron 模式 \"{pattern}\" 無效"
 
 #. js-lingui-id: sJbCNC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spread must be between 2 minutes and 24 hours."
 msgstr "Cron 觸發程序的分散時間必須介於 2 分鐘至 24 小時之間。"
 
 #. js-lingui-id: GbygrC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
 msgstr "Cron 觸發程序的 spreadMs 必須是介於 {CRON_TRIGGER_MIN_SPREAD_MS} 與 {CRON_TRIGGER_MAX_SPREAD_MS} 之間的整數"
 
 #. js-lingui-id: ViG9dm
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
 msgstr "Cron 觸發器需要有效的 cron 模式，例如 \"0 9 * * 1\""
 
@@ -4837,7 +5127,6 @@ msgid "Custom object is missing a label identifier field."
 msgstr "自訂物件缺少標籤識別欄位。"
 
 #. js-lingui-id: iHlVsm
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Custom roles are part of the Organization plan."
 msgstr "自訂角色屬於「組織方案」的一部分。"
@@ -4857,6 +5146,12 @@ msgstr "自訂時間軸活動類型無法重設為預設值。"
 msgctxt "fieldMetadata.label"
 msgid "Customer"
 msgstr "客戶"
+
+#. js-lingui-id: QjYFi4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Customize page layouts and UI structure"
+msgstr "自定義頁面佈局和 UI 結構"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -4933,6 +5228,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Data Model"
 msgstr "資料模型"
 
+#. js-lingui-id: WhM7U2
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Data Model"
+msgstr "資料模型"
+
 #. js-lingui-id: Bv/LBb
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -4943,6 +5244,17 @@ msgstr "資料結構無效。"
 #: src/engine/core-modules/twenty-config/twenty-config.exception.ts
 msgid "Database configuration is disabled."
 msgstr "資料庫設定已停用。"
+
+#. js-lingui-id: SxC+wq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Database event trigger action must be one of: {supportedActions}"
+msgstr "資料庫事件觸發器動作必須為以下其中之一：{supportedActions}"
+
+#. js-lingui-id: mB/5af
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Database event trigger references object \"{objectReference}\", which was not found"
+msgstr "找不到資料庫事件觸發器參照的物件 \"{objectReference}\""
 
 #. js-lingui-id: EMLSIx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
@@ -5260,6 +5572,12 @@ msgctxt "pageLayout.name"
 msgid "Default Workspace Member Layout"
 msgstr "預設工作區成員版面配置"
 
+#. js-lingui-id: a+ks0e
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Define user roles and access levels"
+msgstr "定義用戶角色和訪問等級"
+
 #. js-lingui-id: cnGeoo
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -5278,6 +5596,18 @@ msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "刪除 {objectLabel}"
 
+#. js-lingui-id: cZdkkw
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete agents"
+msgstr "刪除代理"
+
+#. js-lingui-id: GncdyH
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete functions"
+msgstr "刪除函式"
+
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
@@ -5287,6 +5617,18 @@ msgstr "在讀取時計算此公式之前，請先刪除其索引"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Delete the relation field together with its targets"
 msgstr "連同其目標一起刪除關聯欄位"
+
+#. js-lingui-id: gMdsx3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete views"
+msgstr "刪除視圖"
+
+#. js-lingui-id: 78JFFU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete workflows"
+msgstr "刪除工作流程"
 
 #. js-lingui-id: pYUji4
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5416,6 +5758,12 @@ msgstr "開發人員"
 #. js-lingui-id: oh1JzR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
+msgid "Developers"
+msgstr "開發人員"
+
+#. js-lingui-id: mykCP8
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Developers"
 msgstr "開發人員"
 
@@ -5554,6 +5902,18 @@ msgctxt "fieldMetadata.label"
 msgid "Dots and comma"
 msgstr "句點與逗號"
 
+#. js-lingui-id: CG6s/j
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Download Files"
+msgstr "下載文件"
+
+#. js-lingui-id: gDHPZE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Download files and attachments"
+msgstr "下載檔案和附件"
+
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -5648,11 +6008,29 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Edit"
 msgstr "編輯"
 
+#. js-lingui-id: PXVqu9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit agents"
+msgstr "編輯代理"
+
 #. js-lingui-id: AEhPtE
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Edit Dashboard"
 msgstr "編輯儀表板"
+
+#. js-lingui-id: NN0oS/
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Edit data structure and fields"
+msgstr "編輯數據結構和欄位"
+
+#. js-lingui-id: RiarkX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit functions"
+msgstr "編輯函式"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5665,6 +6043,30 @@ msgstr "編輯佈局"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Edit Layout"
 msgstr "編輯佈局"
+
+#. js-lingui-id: yOl9UI
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Edit own profile information"
+msgstr "編輯自己的個人資料資訊"
+
+#. js-lingui-id: YIPW8n
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit Profile"
+msgstr "編輯個人資料"
+
+#. js-lingui-id: jmAngv
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit views"
+msgstr "編輯檢視"
+
+#. js-lingui-id: SMfHYb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit workflows"
+msgstr "編輯工作流程"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -5860,12 +6262,6 @@ msgstr "電子郵件"
 msgctxt "fieldMetadata.label"
 msgid "Emoji"
 msgstr "表情符號"
-
-#. js-lingui-id: 042PtJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Emoji reaction of a workspace member to a chat message"
-msgstr "工作區成員對聊天訊息的表情符號回應"
 
 #. js-lingui-id: xVtEbE
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -6258,6 +6654,18 @@ msgctxt "commandMenuItem.label"
 msgid "Export {objectLabel}"
 msgstr "匯出 {objectLabel}"
 
+#. js-lingui-id: /baoDe
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Export CSV"
+msgstr "匯出 CSV"
+
+#. js-lingui-id: EBp6rZ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Export data to CSV files"
+msgstr "將資料匯出為 CSV 檔案"
+
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "Export not found."
@@ -6391,11 +6799,6 @@ msgstr "無法重新整理存取權杖。"
 msgid "Failed to retry jobs. Please try again later."
 msgstr "無法重試工作。請稍後再試。"
 
-#. js-lingui-id: Cr+NSQ
-#: src/engine/permissions/permissions.exception.ts
-msgid "Failed to update field permission."
-msgstr "更新欄位權限失敗。"
-
 #. js-lingui-id: nrcGtY
 #: src/engine/core-modules/record-crud/exceptions/record-crud.exception.ts
 msgid "Failed to update record."
@@ -6432,6 +6835,16 @@ msgstr "二月"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Field \"{fieldName}\" cannot be compared to workspace member field \"{workspaceMemberFieldName}\", their types are not compatible"
 msgstr "欄位 \"{fieldName}\" 無法與工作區成員欄位 \"{workspaceMemberFieldName}\" 進行比較，其類型不相容"
+
+#. js-lingui-id: TJLqTo
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Field \"{fieldName}\" cannot be watched by a trigger"
+msgstr "觸發器無法監看欄位 \"{fieldName}\""
+
+#. js-lingui-id: DwCdNh
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Field \"{fieldName}\" cannot be watched: only a relation to a single record, or one target of a morph relation, changes on update"
+msgstr "無法監看欄位 \"{fieldName}\"：更新時僅會變更與單一記錄的關聯，或多型關聯的一個目標"
 
 #. js-lingui-id: V1MVzr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7060,23 +7473,35 @@ msgstr "後續追蹤說明"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "關聯欄位元數據的更新屬性被禁止"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "表單操作字段必須有定義的標籤和類型"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "表單步驟 \"{stepLabel}\" 中的欄位必須定義標籤，但 \"{name}\" 未定義標籤"
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "表單操作字段的名稱必須唯一"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "表單步驟 \"{stepLabel}\" 中的欄位必須具有唯一名稱，但其中多個欄位名為 \"{name}\""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "表單操作必須至少有一個字段"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "表單步驟 \"{stepLabel}\" 必須至少有一個欄位"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "表單步驟「{stepLabel}」的記錄欄位必須有一個物件，但「{name}」沒有物件"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "表單步驟「{stepLabel}」的記錄欄位必須使用現有物件，但「{name}」使用了「{objectName}」"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "前成員"
 
@@ -7091,6 +7516,7 @@ msgid "Formulas computed on save read this one, so it must stay computed on save
 msgstr "儲存時運算的公式會讀取此欄位，因此它必須保持為儲存時運算：{readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Forwarded request headers must be a list of header names"
 msgstr "轉送的請求標頭必須是標頭名稱清單"
@@ -7485,6 +7911,12 @@ msgstr "首頁"
 msgid "HTTP Request"
 msgstr "HTTP請求"
 
+#. js-lingui-id: xwlYOU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "HTTP Request"
+msgstr "HTTP請求"
+
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -7496,6 +7928,12 @@ msgstr "iCal UID"
 msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "iCal UID"
+
+#. js-lingui-id: 59damQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Icon, emoji or image of the chat"
+msgstr "聊天的圖示、表情符號或圖片"
 
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
@@ -7614,6 +8052,18 @@ msgctxt "fieldMetadata.label"
 msgid "Image"
 msgstr "圖片"
 
+#. js-lingui-id: HcQP81
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Impersonate"
+msgstr "模擬"
+
+#. js-lingui-id: Ot5mvj
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Impersonate workspace users"
+msgstr "模擬工作區使用者"
+
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -7625,6 +8075,18 @@ msgstr "導入"
 msgctxt "commandMenuItem.label"
 msgid "Import {objectLabelPlural}"
 msgstr "匯入 {objectLabelPlural}"
+
+#. js-lingui-id: 1gxxXU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Import CSV"
+msgstr "匯入 CSV"
+
+#. js-lingui-id: l/s0Pk
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Import data from CSV files"
+msgstr "從 CSV 檔案匯入資料"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7655,6 +8117,78 @@ msgstr "呼入"
 msgid "Inbox is not enabled for this workspace."
 msgstr "此工作區未啟用收件匣。"
 
+#. js-lingui-id: jgu3vG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message"
+msgstr "收件匣訊息"
+
+#. js-lingui-id: WuG4bG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message part"
+msgstr "收件匣訊息部分"
+
+#. js-lingui-id: OpkasV
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message parts"
+msgstr "收件匣訊息部分"
+
+#. js-lingui-id: NxVafu
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message reaction"
+msgstr "收件匣訊息回應"
+
+#. js-lingui-id: DP+tL3
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message reactions"
+msgstr "收件匣訊息回應"
+
+#. js-lingui-id: 1H/jV5
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox messages"
+msgstr "收件匣訊息"
+
+#. js-lingui-id: CU8Jy9
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread"
+msgstr "收件匣對話串"
+
+#. js-lingui-id: rRd2kS
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread participant"
+msgstr "收件匣對話串參與者"
+
+#. js-lingui-id: xgF00F
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread participants"
+msgstr "收件匣對話串參與者"
+
+#. js-lingui-id: v6k2dI
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread target"
+msgstr "收件匣對話串目標"
+
+#. js-lingui-id: 3+se/Z
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread targets"
+msgstr "收件匣對話串目標"
+
+#. js-lingui-id: fgdf8I
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox threads"
+msgstr "收件匣對話串"
+
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
@@ -7665,6 +8199,11 @@ msgstr "inboxChannelId 和 agentChatChannelId 必須相符。"
 msgctxt "fieldMetadata.label"
 msgid "Incoming"
 msgstr "傳入"
+
+#. js-lingui-id: XNhinV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
+msgstr "無法建立索引 \"{indexName}\"：工作區方案不包含自訂索引"
 
 #. js-lingui-id: Kfy/ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -7770,6 +8309,12 @@ msgstr "插入"
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Install an app"
 msgstr "安裝應用程式"
+
+#. js-lingui-id: Wt5Ay9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Install and manage workspace apps"
+msgstr "安裝及管理工作區應用程式"
 
 #. js-lingui-id: VUEkq2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -7878,6 +8423,11 @@ msgstr "無效的 Avatar 臉部"
 msgid "Invalid avatar shape"
 msgstr "無效的頭像形狀"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "無效的帳單產品中繼資料。"
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -7912,6 +8462,11 @@ msgstr "欄位設定中的類別無效"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Invalid classification request."
 msgstr "無效的分類請求。"
+
+#. js-lingui-id: yxYj8A
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
+msgid "Invalid color for avatar."
+msgstr "頭像的顏色無效。"
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8014,11 +8569,6 @@ msgstr "點數金額無效。"
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "無效的資料格式。"
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "日值無效。應為大於1的整數"
 
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8225,17 +8775,6 @@ msgstr "無效的前端元件來源。"
 msgid "Invalid group by parameter."
 msgstr "無效的分組參數。"
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "小時值無效。應為0到23之間的整數"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "小時值無效。應為大於1的整數"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8318,20 +8857,9 @@ msgstr "無效的訊息資料夾輸入。"
 msgid "Invalid messaging provider input."
 msgstr "無效的訊息提供者輸入。"
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "分鐘值無效。應為0到59之間的整數"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "分鐘值無效。應為大於1的整數"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "不合法的形變關係欄位"
 
@@ -8359,6 +8887,11 @@ msgstr "欄位小工具「{widgetTitle}」的 newFieldDefaultVisibility 無效�
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "無效的物件輸入。"
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "無效的刪除時動作"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8410,16 +8943,6 @@ msgstr "無效的頁面版面配置小工具資料。"
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Invalid parameters provided."
 msgstr "提供的參數無效。"
-
-#. js-lingui-id: LI7Gn/
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag key."
-msgstr "無效的權限旗標鍵。"
-
-#. js-lingui-id: OqxwMi
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Invalid permission flag permission type."
-msgstr "無效的權限旗標權限類型。"
 
 #. js-lingui-id: Pt2vVA
 #: src/engine/permissions/permissions.exception.ts
@@ -8498,35 +9021,15 @@ msgstr "無效的請求。"
 msgid "Invalid response format type"
 msgstr "無效的回應格式類型"
 
-#. js-lingui-id: hVbdKt
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Invalid role target data."
-msgstr "無效的角色目標資料。"
-
 #. js-lingui-id: ppA1Aq
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Invalid row level permission predicate data."
 msgstr "無效的資料列層級權限條件資料。"
 
-#. js-lingui-id: nwC2sc
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Invalid row level permission predicate group data."
-msgstr "無效的資料列層級權限條件群組資料。"
-
-#. js-lingui-id: SSt1rf
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Invalid row level permission rule data."
-msgstr "無效的資料列層級權限規則資料。"
-
 #. js-lingui-id: xzNMzS
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
 msgid "Invalid seed project configuration."
 msgstr "種子專案配置無效。"
-
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "在排程觸發器提供的設定類型無效"
 
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
@@ -8574,10 +9077,10 @@ msgstr "目標 URL 無效。請提供有效的 HTTP 或 HTTPS URL。"
 msgid "Invalid timeline activity type input."
 msgstr "無效的時間軸活動類型輸入。"
 
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "無法啟用工作流觸發的觸發類型無效"
+#. js-lingui-id: eIyKQF
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Invalid trigger."
+msgstr "無效的觸發器。"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -8635,6 +9138,11 @@ msgstr "執行者的值無效。"
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-address-field-or-throw.util.ts
 msgid "Invalid value for address."
 msgstr "地址的值無效。"
+
+#. js-lingui-id: rYRFrP
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "Invalid value for avatar."
+msgstr "頭像的值無效。"
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -8906,10 +9414,10 @@ msgstr "是否組織者"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "您的伺服器上 IS_CONFIG_VARIABLES_IN_DB_ENABLED 為 false。請手動將 ENTERPRISE_KEY 新增到您的 .env 檔案中。"
 
-#. js-lingui-id: DE2In0
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member or a role of this workspace."
-msgstr "只能與此工作區的其他成員或角色共用。"
+#. js-lingui-id: FN7+Ri
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "It is already yours."
+msgstr "它已經是你的了。"
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -8922,11 +9430,6 @@ msgstr "一月"
 msgctxt "fieldMetadata.label"
 msgid "Job Title"
 msgstr "職稱"
-
-#. js-lingui-id: cCj4vg
-#: src/engine/permissions/permissions.exception.ts
-msgid "Join column name is required."
-msgstr "需要連接欄位名稱。"
 
 #. js-lingui-id: qKYG4b
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -9242,6 +9745,12 @@ msgstr ""
 msgid "Layout is required for bar chart widget \"{widgetTitle}\""
 msgstr ""
 
+#. js-lingui-id: wOrcV4
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Layouts"
+msgstr "佈局"
+
 #. js-lingui-id: cI7XDa
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Limits scoped below the workspace require the Organization plan."
@@ -9442,6 +9951,12 @@ msgctxt "fieldMetadata.label"
 msgid "Location"
 msgstr "地點"
 
+#. js-lingui-id: 5cprDT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Log in with another method when single sign-on is required"
+msgstr "需要單一登入時，使用其他方式登入"
+
 #. js-lingui-id: V5AXjr
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-logic-function-validator.service.ts
 msgid "Logic function already exists"
@@ -9491,10 +10006,22 @@ msgstr "具有相同通用識別碼的邏輯函式已存在"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "查看我匯入的資料，並建議我經營業務所需的物件、欄位和檢視。在建立任何內容之前，先詢問我想追蹤什麼。"
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "撥打或接聽電話"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
 msgstr "信箱已連線"
+
+#. js-lingui-id: d2pXZS
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Make HTTP requests to external APIs"
+msgstr "向外部 API 發出 HTTP 諮詢"
 
 #. js-lingui-id: 07Jk6f
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9507,6 +10034,42 @@ msgstr "設為私有"
 msgctxt "commandMenuItem.label"
 msgid "Make Workflow Private"
 msgstr "將工作流程設為私有"
+
+#. js-lingui-id: nr3hV3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage API keys, webhooks, and apps"
+msgstr "管理 API 金鑰、Webhooks 和應用程式"
+
+#. js-lingui-id: vmmejG
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage billing and subscriptions"
+msgstr "管理賬單和訂閱"
+
+#. js-lingui-id: jgyZBM
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage own app preferences and accounts"
+msgstr "管理自己的應用程式偏好設定和帳戶"
+
+#. js-lingui-id: rhwExb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage security policies"
+msgstr "管理安全策略"
+
+#. js-lingui-id: /peAEQ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Manage Views"
+msgstr "管理檢視"
+
+#. js-lingui-id: DZLN/R
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Manage workflows"
+msgstr "管理工作流程"
 
 #. js-lingui-id: 0NPa8y
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9581,6 +10144,12 @@ msgstr "在此應用程式中找不到將討論串標示為已讀取的邏輯函
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "在退訂網域通過驗證之前，行銷郵件寄送將暫停。"
+
+#. js-lingui-id: oMPywf
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Marketplace Apps"
+msgstr "市集應用程式"
 
 #. js-lingui-id: CK1KXz
 #: src/engine/utils/get-aggregate-operation-label.util.ts
@@ -10256,11 +10825,6 @@ msgstr "移轉執行失敗。"
 msgid "Min"
 msgstr "最小"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "分鐘的值不能超過 60。若間隔大於 60 分鐘，請使用 \"Hours\" 觸發器類型或自訂 cron 表達式"
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10516,6 +11080,7 @@ msgstr "已為您的帳戶產生新的備用代碼"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "新聊天"
 
@@ -10573,10 +11138,10 @@ msgstr "尚未設定分類模型。"
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "找不到 ID 為 \"{connectedAccountId}\" 的已連結帳戶"
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "數據庫事件觸發中未提供事件名稱"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "此工作區中沒有可供您使用且已啟用行事曆同步功能的 Google、Microsoft 或 CalDAV 帳戶"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -10588,15 +11153,15 @@ msgstr "此工作區未連結任何已啟用行事曆同步的 Google、Microsof
 msgid "No identifier to search by was found."
 msgstr "找不到可用於搜尋的識別碼。"
 
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "表單步驟中未提供輸入"
-
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "No mailbox is connected for this action. Connect one in Settings."
 msgstr "未連結任何可用於此操作的郵箱。請在「設定」中連結一個。"
+
+#. js-lingui-id: ACbmVn
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "No member can have this role."
+msgstr "沒有成員可以擁有此角色。"
 
 #. js-lingui-id: YnSJd+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -10616,7 +11181,7 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "未為 {handleDomain} 設定傳出網域。請在「傳出網域」下驗證，以便從 {0} 傳送。"
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
 msgstr "在自定義排程觸發中未提供樣式"
 
@@ -10624,11 +11189,6 @@ msgstr "在自定義排程觸發中未提供樣式"
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
 msgid "No permissions are set for this role on the selected object. Please set object permissions first."
 msgstr "選定對象上的此角色未設置權限。請先設置對象權限。"
-
-#. js-lingui-id: D2A/H0
-#: src/engine/permissions/permissions.exception.ts
-msgid "No permissions found in datasource."
-msgstr "在資料來源中找不到任何權限。"
 
 #. js-lingui-id: 9iQhTU
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -10645,11 +11205,6 @@ msgstr "未指定收件者"
 msgid "No records were affected."
 msgstr "沒有任何記錄受到影響。"
 
-#. js-lingui-id: iHQYLb
-#: src/engine/permissions/permissions.exception.ts
-msgid "No role assigned to the application."
-msgstr "未為此應用程式指派任何角色。"
-
 #. js-lingui-id: 5ZMHXg
 #: src/engine/permissions/permissions.exception.ts
 msgid "No role found for this user in the workspace."
@@ -10659,31 +11214,6 @@ msgstr "在該工作區中找不到此使用者的角色。"
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "找不到使用者角色。"
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "在排程觸發中未提供日程"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "在排程觸發中未提供設定類型"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "工作流版本中未提供步驟"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "未提供觸發類型"
-
-#. js-lingui-id: /BipSk
-#: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
-msgid "No valid authentication context found."
-msgstr "未找到有效的身份驗證上下文。"
 
 #. js-lingui-id: y+0jrr
 #: src/engine/core-modules/tool/tools/email-tool/email-composer.service.ts
@@ -10723,7 +11253,7 @@ msgid "Not found"
 msgstr "未找到"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Not found."
 msgstr "未找到。"
 
@@ -11019,9 +11549,7 @@ msgid "Object metadata not found"
 msgstr "找不到對象元資料"
 
 #. js-lingui-id: rHce90
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-action-execution.exception.ts
 #: src/modules/dashboard/chart-data/exceptions/chart-data.exception.ts
@@ -11232,6 +11760,11 @@ msgstr "只有選取篩選器可以有來源欄位"
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "只有伺服器管理員可以管理此成員的復原代碼。"
 
+#. js-lingui-id: /XTwTq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Only a trigger that posts into a conversation can fire once, expire or be private"
+msgstr "只有發佈至對話的觸發器可以僅觸發一次、到期或設為私有"
+
 #. js-lingui-id: IaMNjk
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "Only a validated custom domain can be primary."
@@ -11308,15 +11841,26 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "每個分頁只允許一個全高度小工具"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "Only private items can be shared."
 msgstr "只有私人項目可以共用。"
+
+#. js-lingui-id: z5wmse
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only the application that owns the target can change its triggers."
+msgstr "只有擁有目標的應用程式可以變更其觸發器。"
 
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
 msgid "Only the application that owns this agent can change its triggers"
 msgstr "只有擁有此代理的應用程式可以變更其觸發器"
+
+#. js-lingui-id: f2mc1F
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
+msgid "Only the application that owns this trigger can change it"
+msgstr "只有擁有此觸發器的應用程式可以變更它"
 
 #. js-lingui-id: xCGjjr
 #: src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util.ts
@@ -11349,7 +11893,7 @@ msgid "Only the workspace custom application can assign roles to applications"
 msgstr "只有工作區自訂應用程式可以將角色指派給應用程式"
 
 #. js-lingui-id: MD1/gU
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 msgid "Only the workspace member who created this workflow can delete it"
 msgstr "只有建立此工作流程的工作區成員可以將其刪除"
 
@@ -11908,6 +12452,12 @@ msgstr "找不到父視圖篩選組"
 msgid "parentId and folderId must match. folderId is deprecated, use parentId."
 msgstr "parentId 和 folderId 必須相符。folderId 已淘汰，請使用 parentId。"
 
+#. js-lingui-id: FWIULs
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Part of an inbox message"
+msgstr "收件匣訊息的一部分"
+
 #. js-lingui-id: EBFc2s
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -12065,11 +12615,6 @@ msgstr "此工作區中無法使用權限旗標 {permissionFlagName}"
 msgid "Permission flag {permissionFlagUniversalIdentifier} not found in this workspace"
 msgstr "在此工作區中找不到權限旗標 {permissionFlagUniversalIdentifier}"
 
-#. js-lingui-id: 3zRddX
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag already exists."
-msgstr "權限旗標已存在."
-
 #. js-lingui-id: vUfYBs
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-permission-flag-creation.util.ts
 msgid "Permission flag definition already exists"
@@ -12130,26 +12675,11 @@ msgstr "具有通用識別碼 {0} 的權限旗標定義已存在"
 msgid "Permission flag for this role and setting already exists"
 msgstr "此角色與設定的權限旗標已存在"
 
-#. js-lingui-id: 7A0rAw
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag is still assigned to a role."
-msgstr "權限旗標仍指派給某個角色。"
-
-#. js-lingui-id: 09NaoU
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag key cannot be changed."
-msgstr "權限旗標鍵不得變更。"
-
 #. js-lingui-id: 2mZr45
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 msgid "Permission flag not found"
 msgstr "找不到權限旗標"
-
-#. js-lingui-id: 3qYOk2
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Permission flag not found."
-msgstr "找不到權限旗標."
 
 #. js-lingui-id: dqLRwc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
@@ -12633,11 +13163,6 @@ msgstr "已超出速率限制。"
 msgid "Rate limit reached. Please try again later."
 msgstr "已達速率限制。請稍後再試。"
 
-#. js-lingui-id: 8G8dJM
-#: src/engine/permissions/permissions.exception.ts
-msgid "Raw SQL queries are not allowed."
-msgstr "不允許原生 SQL 查詢。"
-
 #. js-lingui-id: //S9OG
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "React with an emoji."
@@ -12654,12 +13179,6 @@ msgstr "回應"
 msgctxt "fieldMetadata.label"
 msgid "Read"
 msgstr "讀取"
-
-#. js-lingui-id: FiHtmb
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Read and inbox state of a member in a chat thread"
-msgstr "成員在聊天討論串中的已讀和收件匣狀態"
 
 #. js-lingui-id: XReG0G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -12683,6 +13202,24 @@ msgstr "讀取和寫入"
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "Read File"
 msgstr "讀取文件"
+
+#. js-lingui-id: GlP6EN
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Read Private Channel Info"
+msgstr "讀取私人頻道資訊"
+
+#. js-lingui-id: 1R3SEv
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Read status and inbox state for a member of a thread"
+msgstr "對話串成員的已讀狀態與收件匣狀態"
+
+#. js-lingui-id: GyDEXC
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Read the address, owner and account status of every member's channels, not their messages or events"
+msgstr "讀取每位成員頻道的地址、擁有者和帳戶狀態，但不能讀取其訊息或事件"
 
 #. js-lingui-id: xrwkkT
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
@@ -12743,12 +13280,6 @@ msgstr "收件人"
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "請在「設定」中重新連線 {handle}，以便透過它傳送郵件。"
 
-#. js-lingui-id: Ba9XCy
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Record an agent chat thread is attached to"
-msgstr "代理聊天討論串所附加的記錄"
-
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
 msgid "Record does not satisfy security constraints."
@@ -12761,7 +13292,7 @@ msgid "Record ID"
 msgstr "記錄 ID"
 
 #. js-lingui-id: kC4rhG
-#: src/engine/permissions/record-share/services/record-sharing-write.service.ts
+#: src/engine/permissions/private-record/services/private-record-write.service.ts
 msgid "Record not found"
 msgstr "找不到記錄"
 
@@ -13148,6 +13679,11 @@ msgstr "關聯範圍限制必須是介於 1 和 {QUERY_MAX_RECORDS_FROM_RELATION
 msgid "Relation scope sort has an invalid direction"
 msgstr "關聯範圍排序有無效的方向"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "關聯設定必須包含關聯類型"
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -13281,6 +13817,7 @@ msgstr "無法提供所要求的檔案範圍。"
 
 #. js-lingui-id: ke+MID
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 msgid "Required fields and morph relations cannot be restricted on a row level permission rule."
 msgstr "必填欄位和多型關聯無法在資料列層級權限規則中受到限制。"
 
@@ -13487,10 +14024,32 @@ msgstr "角色 \"{roleLabel}\" 必須由應用程式擁有，才能指派給其�
 msgid "Role \"{roleLabel}\" must be owned by the workspace custom application to be assigned to an application"
 msgstr "角色 \"{roleLabel}\" 必須由工作區自訂應用程式擁有，才能指派給應用程式"
 
-#. js-lingui-id: ViBevc
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role cannot be assigned to this entity."
-msgstr "無法將角色指派給此實體。"
+#. js-lingui-id: 1IZ9Xb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application already exists"
+msgstr "角色應用程式已存在"
+
+#. js-lingui-id: mzThTg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application not found"
+msgstr "找不到角色應用程式"
+
+#. js-lingui-id: XHxkmt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application to delete not found"
+msgstr "找不到要刪除的角色應用程式"
+
+#. js-lingui-id: JXJfmE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application to update not found"
+msgstr "找不到要更新的角色應用程式"
+
+#. js-lingui-id: y5vDza
+#. placeholder {0}: flatRoleApplicationToValidate.universalIdentifier
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application with universal identifier {0} already exists"
+msgstr "具有通用識別碼 {0} 的角色應用程式已存在"
 
 #. js-lingui-id: IJxetQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -13518,6 +14077,8 @@ msgstr "角色名稱無效"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
@@ -13545,10 +14106,7 @@ msgstr ""
 
 #. js-lingui-id: /BTyf+
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
 #: src/engine/permissions/permissions.exception.ts
 msgid "Role not found."
 msgstr "找不到角色。"
@@ -13569,16 +14127,11 @@ msgstr "具有通用識別碼 {0} 的角色權限旗標已存在"
 msgid "Role target already exists"
 msgstr "角色目標已存在"
 
-#. js-lingui-id: ctpIGF
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target is missing identifier."
-msgstr "角色目標缺少識別碼。"
-
-#. js-lingui-id: 3km96z
+#. js-lingui-id: UPze8w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
-msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, or targetApplicationUniversalIdentifier"
-msgstr "角色目標必須且只能包含下列其中一項：apiKeyId、userWorkspaceId、agentUniversalIdentifier、webhookUniversalIdentifier 或 targetApplicationUniversalIdentifier"
+msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier, or targetApplicationUniversalIdentifier"
+msgstr "角色目標必須恰好具有下列其中一項：apiKeyId、userWorkspaceId、agentUniversalIdentifier、webhookUniversalIdentifier、workflowUniversalIdentifier 或 targetApplicationUniversalIdentifier"
 
 #. js-lingui-id: oNYUjk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
@@ -13587,11 +14140,6 @@ msgstr "角色目標必須且只能包含下列其中一項：apiKeyId、userWor
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
 msgid "Role target not found"
 msgstr ""
-
-#. js-lingui-id: gz6uii
-#: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
-msgid "Role target not found."
-msgstr "找不到角色目標。"
 
 #. js-lingui-id: +fwgt2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
@@ -13613,6 +14161,12 @@ msgstr "角色"
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
+msgid "Roles"
+msgstr "角色"
+
+#. js-lingui-id: QT/2GN
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
 msgid "Roles"
 msgstr "角色"
 
@@ -13642,10 +14196,45 @@ msgstr "找不到路由."
 msgid "Route path already exists."
 msgstr "路由路徑已存在."
 
+#. js-lingui-id: 0+zYLu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders must be an array of strings"
+msgstr "路由觸發條件 forwardedRequestHeaders 必須是字串陣列"
+
+#. js-lingui-id: 27XgeR
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger httpMethods must list at least one of: {supportedHttpMethods}"
+msgstr "路由觸發條件 httpMethods 必須列出下列至少一項：{supportedHttpMethods}"
+
+#. js-lingui-id: wq9KyC
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger isAuthRequired must be true or false"
+msgstr "路由觸發條件 isAuthRequired 必須是 true 或 false"
+
+#. js-lingui-id: Ka+CKk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger path must be a route pattern starting with \"/\", such as \"/orders/:id\""
+msgstr "路由觸發條件 path 必須是以 \"/\" 開頭的路由模式，例如 \"/orders/:id\""
+
 #. js-lingui-id: k2dqAu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr "路由觸發器無法轉送認證標頭"
+
+#. js-lingui-id: 6MzpgH
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers must say whether they require authentication"
+msgstr "路由觸發條件必須說明是否需要驗證"
+
+#. js-lingui-id: E6WBNx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need a path starting with \"/\", such as \"/orders/:id\""
+msgstr "路由觸發條件需要以 \"/\" 開頭的路徑，例如 \"/orders/:id\""
+
+#. js-lingui-id: mfCnfO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route triggers need at least one supported HTTP method"
+msgstr "路由觸發條件至少需要一個支援的 HTTP 方法"
 
 #. js-lingui-id: dFzdKL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -13659,7 +14248,6 @@ msgid "Row level permission predicate already exists"
 msgstr "資料列層級權限條件已存在"
 
 #. js-lingui-id: RwBHMj
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
 #: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception.ts
 msgid "Row level permission predicate feature is disabled."
 msgstr "資料列層級權限條件功能已停用。"
@@ -13682,11 +14270,6 @@ msgstr "資料列層級權限條件群組 ID"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Row level permission predicate group not found"
 msgstr "找不到資料列層級權限條件群組"
-
-#. js-lingui-id: HBfLro
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate-group.exception.ts
-msgid "Row level permission predicate group not found."
-msgstr "找不到資料列層級權限條件群組。"
 
 #. js-lingui-id: vMP7nZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-group-validator.service.ts
@@ -13732,11 +14315,6 @@ msgstr "具有此通用識別碼的資料列層級權限條件已存在"
 msgid "Row level permission rule already exists"
 msgstr "資料列層級權限規則已存在"
 
-#. js-lingui-id: PrMheT
-#: src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-rule.exception.ts
-msgid "Row level permission rule not found."
-msgstr "找不到資料列層級權限規則。"
-
 #. js-lingui-id: WmZbv+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-rule-validator.service.ts
@@ -13764,6 +14342,30 @@ msgstr "隱藏或鎖定欄位的列層級記錄權限至少需要一個述詞群
 msgctxt "fieldMetadata.label"
 msgid "Rule"
 msgstr "規則"
+
+#. js-lingui-id: EYTIec
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run agents"
+msgstr "執行代理"
+
+#. js-lingui-id: BrGrSV
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Run code to analyze files and data"
+msgstr "執行程式碼以分析檔案和資料"
+
+#. js-lingui-id: bjJuUu
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run functions"
+msgstr "執行函式"
+
+#. js-lingui-id: 2xAyNL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run workflows"
+msgstr "執行工作流程"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -13980,11 +14582,29 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Security"
 msgstr "安全"
 
+#. js-lingui-id: MfaWa1
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Security"
+msgstr "安全"
+
+#. js-lingui-id: Tp+sqi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See agents"
+msgstr "查看代理"
+
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See deleted {objectLabelPlural}"
 msgstr "查看已刪除的 {objectLabelPlural}"
+
+#. js-lingui-id: 1Rmhna
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See functions"
+msgstr "查看函式"
 
 #. js-lingui-id: VGVS7x
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14020,6 +14640,12 @@ msgstr "查看工作流程"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Workflow"
+msgstr "查看工作流程"
+
+#. js-lingui-id: g/xrUE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See workflows"
 msgstr "查看工作流程"
 
 #. js-lingui-id: qWQwt8
@@ -14059,6 +14685,18 @@ msgstr "發送電子郵件"
 msgctxt "commandMenuItem.shortLabel"
 msgid "Send Email"
 msgstr "發送電子郵件"
+
+#. js-lingui-id: 567NIn
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Send Email"
+msgstr "發送電子郵件"
+
+#. js-lingui-id: NkxMQU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Send emails via connected accounts"
+msgstr "允許通過已連接的帳戶發送電子郵件"
 
 #. js-lingui-id: RPQott
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -14192,6 +14830,12 @@ msgstr "此使用者或工作區未啟用伺服器層級的模擬功能。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-server-route-application.util.ts
 msgid "serverRouteTriggerSettings can only be set by an installed application"
 msgstr "serverRouteTriggerSettings 只能由已安裝的應用程式設定"
+
+#. js-lingui-id: Hq09zg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Set global workspace preferences"
+msgstr "設定全域工作區偏好"
 
 #. js-lingui-id: aMFlAV
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.resolver.ts
@@ -14334,12 +14978,12 @@ msgid "Shared record"
 msgstr "已共享的記錄"
 
 #. js-lingui-id: 4FadYd
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a role that does not belong to this workspace"
 msgstr "shareWith 指定的角色不屬於此工作區"
 
 #. js-lingui-id: 4PQnEW
-#: src/engine/permissions/internal/record-share/utils/validate-share-with-principals-or-throw.util.ts
+#: src/engine/permissions/internal/record-share/utils/assert-record-share-principal-exists-or-throw.util.ts
 msgid "shareWith names a workspace member that does not belong to this workspace"
 msgstr "shareWith 指定的工作區成員不屬於此工作區"
 
@@ -14662,6 +15306,12 @@ msgctxt "fieldMetadata.label"
 msgid "Spreadsheet"
 msgstr "試算表"
 
+#. js-lingui-id: sP5+ZY
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "SSO Bypass"
+msgstr "SSO 繞過"
+
 #. js-lingui-id: IP+RN5
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "SSO configuration error."
@@ -14698,11 +15348,6 @@ msgstr "標準對象無法刪除"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-permission-flag-not-found-error.util.ts
 msgid "Standard permission flag {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier}) not found in this workspace. Run the workspace upgrade to create it."
 msgstr "在此工作區中找不到標準權限旗標 {standardPermissionFlagKey} ({permissionFlagUniversalIdentifier})。請執行工作區升級以建立它。"
-
-#. js-lingui-id: Xn/1qY
-#: src/engine/metadata-modules/permission-flag/permission-flag.exception.ts
-msgid "Standard permission flags cannot be modified."
-msgstr "無法修改標準權限旗標。"
 
 #. js-lingui-id: H8j7uw
 #: src/engine/metadata-modules/skill/skill.exception.ts
@@ -15344,6 +15989,11 @@ msgstr "{reservedViewKey} 檢視鍵是保留給預設檢視使用的"
 msgid "The {reservedViewKey} view key is reserved for the engine-owned default view; remove the key from the view definition"
 msgstr "{reservedViewKey} 檢視鍵是保留給引擎擁有的預設檢視使用；請從檢視定義中移除該鍵"
 
+#. js-lingui-id: AAHKSO
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The account of the trigger is not valid. Choose the account again."
+msgstr "觸發器的帳戶無效。請重新選擇帳戶。"
+
 #. js-lingui-id: xAbdAA
 #: src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service.ts
 msgid "The agent this step should run was not found."
@@ -15359,6 +16009,12 @@ msgstr "找不到您正在尋找的代理。它可能已被刪除，或者您可
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service.ts
 msgid "The API value of option \"{optionLabel}\" comes with the field and cannot be changed."
 msgstr "選項 \"{optionLabel}\" 的 API 值隨欄位一併提供，無法變更。"
+
+#. js-lingui-id: 1sqLDT
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
+msgid "The app asks for this permission, so it can't be turned off."
+msgstr "此應用程式要求此權限，因此無法將其關閉。"
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -15397,6 +16053,11 @@ msgstr "此應用程式的生產環境相依套件體積過大，無法安裝。
 #: src/engine/core-modules/application/application-install/application-iframe-media-permission.service.ts
 msgid "The application's requested permissions have changed. Review them again before approving."
 msgstr "應用程式請求的權限已變更。請在核准前再次檢閱。"
+
+#. js-lingui-id: aznqMs
+#: src/engine/core-modules/application/application.exception.ts
+msgid "The applications installed in this workspace do not match the ones declared in the code. Pull the latest version, install the missing applications, or delete the files of the ones you no longer use."
+msgstr "此工作區中安裝的應用程式與程式碼中宣告的應用程式不一致。請拉取最新版本、安裝缺少的應用程式，或刪除不再使用的應用程式檔案。"
 
 #. js-lingui-id: ptZop4
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -15459,15 +16120,31 @@ msgstr "元件相依性過大。請減少 Workspace 應用程式的相依性後�
 msgid "The component dependencies could not be verified. Try creating the component again."
 msgstr "無法驗證元件相依性。請嘗試再次建立元件。"
 
+#. js-lingui-id: gJqJMf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "The condition of a database event trigger is not a valid expression tree"
+msgstr "資料庫事件觸發器的條件不是有效的運算式樹"
+
 #. js-lingui-id: Ebgiv3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "The condition of a database event trigger must be text"
 msgstr "資料庫事件觸發條件的條件必須是文字"
 
+#. js-lingui-id: 5MyW6T
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "The condition of a trigger is invalid"
+msgstr "觸發器的條件無效"
+
 #. js-lingui-id: kxzWhP
 #: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
 msgid "The condition of an agent trigger is invalid"
 msgstr "代理觸發條件無效"
+
+#. js-lingui-id: Tq73Q8
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
+msgid "The condition of an app event trigger is not a valid expression tree"
+msgstr "應用程式事件觸發器的條件不是有效的運算式樹"
 
 #. js-lingui-id: 2l+SMV
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -15587,6 +16264,12 @@ msgstr "此組織金鑰的開發實例槽位已在另一台伺服器上使用。
 msgid "The domain does not match your email domain."
 msgstr "此網域與您的電子郵件網域不相符。"
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "下載的應用程式套件與其已發布的總和檢查碼不符，因此未安裝。"
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -15624,10 +16307,10 @@ msgstr "匯出缺少資料，無法完成。"
 msgid "The export query cannot use fragments or directives."
 msgstr "匯出查詢不能使用片段或指示詞。"
 
-#. js-lingui-id: /7mI9/
+#. js-lingui-id: /sNvaY
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
-msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
-msgstr "匯出查詢必須是單一的 findMany 查詢，例如 { companies { edges { node { name } } } }。"
+msgid "The export query must be a single findMany query, such as {EXAMPLE_EXPORT_QUERY}."
+msgstr "匯出查詢必須是單一的 findMany 查詢，例如 {EXAMPLE_EXPORT_QUERY}。"
 
 #. js-lingui-id: iyjId3
 #: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
@@ -15690,6 +16373,11 @@ msgstr "該欄位必須屬於相關物件"
 msgid "The field used as record label cannot be a formula"
 msgstr "用作記錄標籤的欄位不能是公式"
 
+#. js-lingui-id: aqUD29
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The field value of a view group owned by an application cannot be changed"
+msgstr "無法變更由應用程式擁有的檢視群組欄位值"
+
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
 msgid "The field you are trying to set permissions for could not be found. It may have been deleted."
@@ -15742,6 +16430,11 @@ msgstr "找不到此設定選單項目所呈現的前端元件。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The front component used by this timeline activity type is not available"
 msgstr "此時間軸活動類型使用的前端元件無法使用"
+
+#. js-lingui-id: ILvC0y
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The groups of the trigger filter are not valid. Rebuild the filter."
+msgstr "觸發器篩選條件的群組無效。請重新建立篩選條件。"
 
 #. js-lingui-id: 840b8q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -15826,6 +16519,11 @@ msgstr "在中斷連線時要執行的邏輯函式失敗。"
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function to run on disconnect was not found."
 msgstr "在中斷連線時要執行的邏輯函式未找到。"
+
+#. js-lingui-id: T+K6C4
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The logic function, agent or workflow of a trigger was not found"
+msgstr "找不到觸發器的邏輯函式、代理程式或工作流程"
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16069,6 +16767,16 @@ msgstr "此請求過於複雜，無法處理。請嘗試減少請求的根解析
 msgid "The response was interrupted before it could finish."
 msgstr "回應在完成前被中斷。"
 
+#. js-lingui-id: fFdtxd
+#: src/engine/core-modules/application/application-manifest/scalars/role-manifest.scalar.ts
+msgid "The role could not be saved because it is invalid."
+msgstr "由於角色無效，因此無法儲存。"
+
+#. js-lingui-id: V9fv7x
+#: src/engine/metadata-modules/role/tools/utils/apply-save-role-input-or-throw.util.ts
+msgid "The role was not saved because some of the requested changes are not valid."
+msgstr "由於部分要求的變更無效，因此未儲存角色。"
+
 #. js-lingui-id: Zi9X+u
 #: src/engine/metadata-modules/flat-role/utils/from-delete-role-input-to-flat-role-or-throw.util.ts
 #: src/engine/metadata-modules/flat-role/utils/from-update-role-input-to-flat-role-to-update-or-throw.util.ts
@@ -16090,6 +16798,11 @@ msgstr "同一個欄位在同一個索引中不能出現兩次。"
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "The saved component differs from this draft."
 msgstr "已儲存的元件與此草稿不同。"
+
+#. js-lingui-id: XQg5eZ
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The schedule of the trigger is not valid."
+msgstr "觸發器的排程無效。"
 
 #. js-lingui-id: i+FcdU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -16171,10 +16884,40 @@ msgstr "時間軸活動類型覆寫與此事件不相容"
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "此時間軸活動類型使用的觸發欄位無法使用"
 
-#. js-lingui-id: kgwfBL
-#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
-msgid "The two settings for access to all inbox channels must agree."
-msgstr "所有收件匣頻道的存取權限設定必須一致。"
+#. js-lingui-id: kyKsHh
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot be read. Rebuild the filter."
+msgstr "無法讀取觸發器篩選條件。請重新建立篩選條件。"
+
+#. js-lingui-id: E5rie/
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter cannot read \"{fieldPath}\". Select another field or remove the condition."
+msgstr "觸發器篩選條件無法讀取 \"{fieldPath}\"。請選擇其他欄位或移除條件。"
+
+#. js-lingui-id: owdzPx
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" in a way its type does not support. Change the condition or remove it."
+msgstr "觸發器篩選條件以該類型不支援的方式比較 \"{fieldPath}\"。請變更條件或將其移除。"
+
+#. js-lingui-id: Z9zoR5
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter compares \"{fieldPath}\" with a value it cannot use. Change the value or remove the condition."
+msgstr "觸發器篩選條件將 \"{fieldPath}\" 與無法使用的值進行比較。請變更該值或移除條件。"
+
+#. js-lingui-id: FIqKum
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger filter uses the field \"{fieldPath}\", which does not exist or is deactivated. Select another field or remove the condition."
+msgstr "觸發器篩選條件使用了欄位 \"{fieldPath}\"，該欄位不存在或已停用。請選擇其他欄位或移除條件。"
+
+#. js-lingui-id: u5frNj
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "The trigger refers to an object, a field or an event that does not exist. Set up the trigger again."
+msgstr "觸發器參照不存在的物件、欄位或事件。請重新設定觸發器。"
+
+#. js-lingui-id: 0ZOyaF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "The Twenty standard application cannot have a role application entry"
+msgstr "Twenty 標準應用程式不能有角色應用程式項目"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -16193,6 +16936,11 @@ msgstr "上傳的檔案與宣告的大小不符。請重試上傳。"
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 msgid "The uploaded file is larger than declared."
 msgstr "上傳的檔案大於宣告的大小。"
+
+#. js-lingui-id: 5F19Ra
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The value of a group that comes from an application cannot be changed"
+msgstr "無法變更來自應用程式的群組值"
 
 #. js-lingui-id: 9bYo5E
 #: src/modules/connected-account-sync-webhooks/connected-account-sync-webhook.exception.ts
@@ -16463,6 +17211,11 @@ msgstr "此應用程式正在升級中。請等待升級完成後再安裝。"
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "此應用程式正在升級中。請等待升級完成後再解除安裝。"
 
+#. js-lingui-id: gFm2kc
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "This application is not installed in the workspace"
+msgstr "此應用程式未安裝於工作區中"
+
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
@@ -16472,6 +17225,11 @@ msgstr "此工作區未安裝此應用程式。請要求管理員先安裝。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
 msgstr "不支援此應用程式變數範圍。"
+
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "此應用程式版本在首次發現後於其登錄庫中遭到變更，因此未安裝。"
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -16539,11 +17297,6 @@ msgstr "此行銷活動的清單位於垃圾桶中。請還原該清單，或在
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "這項變更將對超過硬性席位上限允許數量的成員計費。"
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "此變更會損毀工作流程，因此未儲存"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -16570,10 +17323,10 @@ msgstr "此聊天沒有擁有者，因此必須保留在通道中。"
 msgid "This chat is not in a channel."
 msgstr "此聊天不在通道中。"
 
-#. js-lingui-id: TjTe43
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "This code belongs to a published workflow version. Edit it from a draft."
-msgstr "此程式碼屬於已發布的工作流程版本。請從草稿進行編輯。"
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "此宣告必須在以啟動它的使用者身分登入的瀏覽器中完成。請重新啟動。"
 
 #. js-lingui-id: t/Gj4r
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target-not-overridden.util.ts
@@ -16725,6 +17478,11 @@ msgstr "此欄位無法與此工作區成員欄位進行比較"
 msgid "This field cannot be modified."
 msgstr "此欄位無法修改。"
 
+#. js-lingui-id: +tqWzT
+#: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
+msgid "This field does not accept this type of file."
+msgstr "此欄位不接受此類型的檔案。"
+
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "This field does not belong to the object reached by the relation"
@@ -16872,11 +17630,6 @@ msgstr "此日誌資料表無效。"
 msgid "This mailbox is already connected by another workspace member."
 msgstr "此信箱已由其他工作區成員連接。"
 
-#. js-lingui-id: KiQGlB
-#: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
-msgid "This MCP server belongs to another application, so this workflow cannot use it."
-msgstr "此 MCP 伺服器屬於另一個應用程式，因此此工作流程無法使用它。"
-
 #. js-lingui-id: zNa23j
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server is inactive. Activate it before testing its tools."
@@ -16916,11 +17669,6 @@ msgstr "此訊息頻道無法開始新的對話。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "This messaging provider's conversation style is not supported."
 msgstr "不支援此訊息提供者的對話樣式。"
-
-#. js-lingui-id: 6Z/zIt
-#: src/engine/permissions/permissions.exception.ts
-msgid "This method is not allowed."
-msgstr "不允許此方法。"
 
 #. js-lingui-id: qr2BW+
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -17263,6 +18011,11 @@ msgstr "此版本不高於目前已部署的版本。請在 package.json 中提�
 msgid "This version of the application is already installed in this workspace."
 msgstr "此應用程式的這個版本已安裝於此工作區。"
 
+#. js-lingui-id: ZadTwW
+#: src/engine/metadata-modules/flat-view-group/utils/assert-view-group-field-values-are-available-or-throw.util.ts
+msgid "This view already has a group for this value"
+msgstr "此檢視已有此值的群組"
+
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
@@ -17307,6 +18060,11 @@ msgstr "此工作流程版本已存在"
 #: src/engine/core-modules/workflow/exceptions/core-workflow-metadata.exception.ts
 msgid "This workflow version already exists."
 msgstr "此工作流程版本已存在。"
+
+#. js-lingui-id: bYSFw+
+#: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
+msgid "This workflow version belongs to another application than its workflow."
+msgstr "此工作流程版本屬於與其工作流程不同的應用程式。"
 
 #. js-lingui-id: xnwLD7
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception.ts
@@ -17636,11 +18394,6 @@ msgctxt "fieldMetadata.label"
 msgid "To do"
 msgstr "待辦事項"
 
-#. js-lingui-id: /ObxXq
-#: src/engine/permissions/permissions.exception.ts
-msgid "Too many admin candidates found."
-msgstr "找到過多的管理員候選人。"
-
 #. js-lingui-id: wA9Ol8
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "Too many attendees: {attendeeCount}. Maximum allowed is {MAX_EMAIL_RECIPIENTS}."
@@ -17842,10 +18595,81 @@ msgstr "逐字稿"
 msgid "Transformation failed."
 msgstr "轉換失敗。"
 
+#. js-lingui-id: nqyghY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger already exists"
+msgstr "觸發器已存在"
+
+#. js-lingui-id: rJe163
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Trigger already exists."
+msgstr "觸發器已存在。"
+
+#. js-lingui-id: MeOoFb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger conversation scope must be \"RUN\" or \"TRIGGER\""
+msgstr "觸發器對話範圍必須為 \"RUN\" 或 \"TRIGGER\""
+
+#. js-lingui-id: twkbso
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions cannot exceed {maxLength} characters"
+msgstr "觸發器指示不能超過 {maxLength} 個字元"
+
+#. js-lingui-id: cxxnii
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions must be text"
+msgstr "觸發器指示必須為文字"
+
+#. js-lingui-id: K/yZCI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-target-settings.util.ts
+msgid "Trigger instructions must be text or null"
+msgstr "觸發器指示必須為文字或 null"
+
+#. js-lingui-id: cdbFVr
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger isActive must be true or false"
+msgstr "觸發器 isActive 必須為 true 或 false"
+
+#. js-lingui-id: kIVKja
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-targets-only-one-entity.util.ts
+msgid "Trigger must have exactly one of: logicFunctionUniversalIdentifier, agentUniversalIdentifier, workflowUniversalIdentifier, or inboxThreadId"
+msgstr "觸發器必須恰好具有下列其中一項：logicFunctionUniversalIdentifier、agentUniversalIdentifier、workflowUniversalIdentifier 或 inboxThreadId"
+
+#. js-lingui-id: 0PDeMY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger not found"
+msgstr "找不到觸發器"
+
 #. js-lingui-id: VD8J6l
 #: src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/exceptions/route-trigger.exception.ts
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Trigger not found."
 msgstr "找不到觸發器。"
+
+#. js-lingui-id: bFlZK6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger settings must be an object"
+msgstr "觸發器設定必須為物件"
+
+#. js-lingui-id: Ibmr2j
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger target not found"
+msgstr "找不到觸發器目標"
+
+#. js-lingui-id: Zy+//w
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger type must be one of: {supportedTypes}"
+msgstr "觸發器類型必須為以下其中之一：{supportedTypes}"
+
+#. js-lingui-id: 8eUlo9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "Trigger with this universal identifier already exists"
+msgstr "具有此通用識別碼的觸發器已存在"
 
 #. js-lingui-id: iZ+j0D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-search-field-metadata-validator.service.ts
@@ -17896,6 +18720,11 @@ msgctxt "fieldMetadata.label"
 msgid "Turns"
 msgstr "回合"
 
+#. js-lingui-id: gtHXbo
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Twenty's own permissions are set on the role itself"
+msgstr "Twenty 自身的權限是在角色本身上設定"
+
 #. js-lingui-id: T+yZIr
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Two-factor authentication is already set up."
@@ -17933,16 +18762,16 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "类型"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "已更新的欄位不是多型關聯或一般關聯"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
 msgid "Unable to access AI history. Please try again."
 msgstr "無法存取 AI 歷程記錄。請再試一次。"
+
+#. js-lingui-id: vTTIK4
+#: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
+msgid "Unable to clean up OAuth applications."
+msgstr "無法清理 OAuth 應用程式。"
 
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
@@ -17953,7 +18782,7 @@ msgstr "無法取得應用程式套件。"
 #: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Unassigned"
-msgstr ""
+msgstr "未指派"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18004,10 +18833,20 @@ msgstr "未知的已停用欄位權限動作"
 msgid "Unknown disabled object permission action"
 msgstr "未知的已停用物件權限動作"
 
+#. js-lingui-id: ewr513
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
+msgid "Unknown emoji for avatar."
+msgstr "Avatar 的表情符號未知。"
+
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "未知的公式評估方式：請使用 QUERY_TIME、WRITE_TIME 或 STORED"
+
+#. js-lingui-id: BWoq5p
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
+msgid "Unknown icon for avatar."
+msgstr "頭像的圖示不明。"
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -18024,11 +18863,6 @@ msgstr "未知的導覽選單項目類型 {type}"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Unknown operation."
 msgstr "未知的操作。"
-
-#. js-lingui-id: BIxgma
-#: src/engine/permissions/permissions.exception.ts
-msgid "Unknown permission required."
-msgstr "需要未知的權限。"
 
 #. js-lingui-id: o/bbIF
 #. placeholder {0}: timelineActivityType.action
@@ -18255,10 +19089,27 @@ msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "更新者"
 
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "已更新的欄位不是多型關聯或一般關聯"
+
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Updated field name is not synced with label"
 msgstr "更新後的欄位名稱與標籤不同步"
+
+#. js-lingui-id: VwlfTQ
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Upload Files"
+msgstr "上傳文件"
+
+#. js-lingui-id: /AO6wz
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.description"
+msgid "Upload files and attachments"
+msgstr "上傳文件和附件"
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -18403,10 +19254,11 @@ msgstr "只要 Word 文件是輸入或輸出就使用，包括範本、樣式和
 msgid "User already exists"
 msgstr "使用者已存在"
 
-#. js-lingui-id: 9QHVZ2
-#: src/engine/permissions/permissions.exception.ts
-msgid "User already has a role assigned."
-msgstr "使用者已被指派角色。"
+#. js-lingui-id: euOYGX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "User Apps"
+msgstr "使用者應用程式"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -18415,6 +19267,7 @@ msgstr "使用者已被指派角色。"
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.spec.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
 #: src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "User does not have access to this workspace"
 msgstr "用戶沒有權限訪問此工作區"
 
@@ -18507,6 +19360,12 @@ msgstr "使用者偏好的每週起始日"
 msgctxt "fieldMetadata.description"
 msgid "User's preferred time format"
 msgstr "用戶首選的時間格式"
+
+#. js-lingui-id: +Qi0ce
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Users"
+msgstr "用戶"
 
 #. js-lingui-id: lgqX2U
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-validation-rule-validator.service.ts
@@ -18771,6 +19630,12 @@ msgstr "檢視篩選群組在目前檢視中含有篩選條件或子群組時，
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "視圖篩選組階層超過最大深度 {VIEW_FILTER_GROUP_MAX_DEPTH}"
 
+#. js-lingui-id: h6fyaS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group logical operator is required"
+msgstr "檢視篩選器群組邏輯運算子為必填"
+
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18813,6 +19678,12 @@ msgstr "找不到要銷毀的篩選器視圖"
 #: src/engine/metadata-modules/flat-view-filter/utils/from-update-view-filter-input-to-flat-view-filter-to-update-or-throw.util.ts
 msgid "View filter to update not found"
 msgstr "找不到要更新的篩選器視圖"
+
+#. js-lingui-id: vcqddI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter value is required"
+msgstr "檢視篩選器值為必填"
 
 #. js-lingui-id: bM1MKh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18857,6 +19728,12 @@ msgstr "找不到要更新的查看群組"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group to update parent view not found"
 msgstr "找不到要更新父視圖的查看群組"
+
+#. js-lingui-id: BsnrYT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
+msgid "View group visibility and position are required"
+msgstr "檢視群組可見性和位置為必填項目"
 
 #. js-lingui-id: M7KWZV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
@@ -19041,10 +19918,15 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "語音信箱"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "等待事件步驟必須有有效的事件"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "等待事件步驟 \"{stepLabel}\" 必須有有效的事件"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "等待事件步驟「{stepLabel}」必須使用現有物件，但「{objectName}」不存在"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -19076,15 +19958,36 @@ msgctxt "timelineActivityType.label"
 msgid "was unlinked by"
 msgstr "由以下人員取消連結"
 
+#. js-lingui-id: s4VuYm
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched field \"{watchedField}\" is not on the trigger's object"
+msgstr "受監看的欄位 \"{watchedField}\" 不在觸發器的物件上"
+
+#. js-lingui-id: Q7orFb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields of a database event trigger must be a list of fields"
+msgstr "資料庫事件觸發器的受監看欄位必須為欄位清單"
+
 #. js-lingui-id: aIwQPa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 msgid "Watched fields of a database event trigger must be field names"
 msgstr "資料庫事件觸發條件的監看欄位必須是欄位名稱"
 
+#. js-lingui-id: gV5AWD
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields of a trigger must be a list of fields"
+msgstr "觸發器的受監看欄位必須為欄位清單"
+
 #. js-lingui-id: 0ngZ7S
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to \"updated\" and \"upserted\" database event triggers"
 msgstr "監看欄位僅適用於「updated」和「upserted」資料庫事件觸發條件"
+
+#. js-lingui-id: 6XiiqY
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
+msgid "Watched fields only apply to triggers on updated or upserted records"
+msgstr "受監看欄位僅適用於已更新或已 upsert 的記錄上的觸發器"
 
 #. js-lingui-id: xvV2NJ
 #: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
@@ -19116,6 +20019,11 @@ msgstr "我們無法傳送您的訊息。請再試一次。"
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not start the connection. Please try again."
 msgstr "我們無法啟動連線。請再試一次。"
+
+#. js-lingui-id: PE12ct
+#: src/engine/core-modules/application/connection-provider/connection-provider-api-key-flow.service.ts
+msgid "We could not verify this key: {appErrorMessage}"
+msgstr "我們無法驗證此金鑰：{appErrorMessage}"
 
 #. js-lingui-id: 3Di+o2
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -19523,9 +20431,9 @@ msgid "Workflow linked to the run."
 msgstr "與運行相關的工作流程。"
 
 #. js-lingui-id: dNmZ33
-#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service.ts
 #: src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -19638,11 +20546,6 @@ msgstr "工作流程版本已存在"
 msgid "Workflow version changed, please reload and retry"
 msgstr "工作流程版本已變更，請重新載入後重試"
 
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "工作流版本未包含觸發器"
-
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version is not a draft"
@@ -19719,6 +20622,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Workflows"
 msgstr "工作流程"
 
+#. js-lingui-id: duOLaz
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Workflows"
+msgstr "工作流程"
+
 #. js-lingui-id: m34s12
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "workflowVersionId is required when engineComponentKey is TRIGGER_WORKFLOW_VERSION"
@@ -19747,12 +20656,24 @@ msgctxt "navigationMenuItem.name"
 msgid "Workspace"
 msgstr "工作区"
 
+#. js-lingui-id: oAWfBo
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Workspace"
+msgstr "工作區"
+
 #. js-lingui-id: bK8AyJ
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
 msgid "Workspace {workspaceId} is not found."
 msgstr "找不到工作區 {workspaceId}。"
+
+#. js-lingui-id: 2sonqy
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Workspace Apps"
+msgstr "工作區應用程式"
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -19779,11 +20700,6 @@ msgstr "工作區不存在。"
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Workspace fit to your process"
 msgstr "符合您流程的工作區"
-
-#. js-lingui-id: oLh4c+
-#: src/engine/permissions/permissions.exception.ts
-msgid "Workspace ID and role mismatch."
-msgstr "工作區 ID 與角色不相符。"
 
 #. js-lingui-id: rklt6M
 #: src/engine/core-modules/auth/services/sign-in-up.service.ts
@@ -20135,6 +21051,11 @@ msgstr "您可以透過自己的設定離開工作區，而非透過工具。"
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
 msgstr "一次最多可合併 {MUTATION_MAX_MERGE_RECORDS} 筆記錄。"
 
+#. js-lingui-id: WTQYBP
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
+msgstr "一次最多只能指派 {QUERY_MAX_RECORDS} 個聊天。"
+
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
@@ -20161,13 +21082,25 @@ msgstr "您無法為自己產生復原碼。請改為從您的個人檔案重設
 msgid "You cannot change your own role. Please ask another administrator to update your role."
 msgstr "您不能更改自己的角色。請要求其他管理員更新您的角色。"
 
+#. js-lingui-id: 7ETzuC
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot create this workflow"
+msgstr "您無法建立此工作流程"
+
 #. js-lingui-id: xqrB9X
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot delete a role you are assigned to. Ask another administrator to delete it."
 msgstr "無法刪除指派給你的角色。請聯絡另一位管理員來刪除它。"
 
+#. js-lingui-id: oS1gzN
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot edit this workflow"
+msgstr "您無法編輯此工作流程"
+
 #. js-lingui-id: y5haJ4
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
+#: src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-read-write-permissions-consistency.util.ts
 msgid "You cannot grant edit permissions without also granting read permissions. Please enable read access first."
 msgstr "您不能在未授予閱讀權限的情況下授予編輯權限。請先啟用閱讀訪問。"
@@ -20186,6 +21119,11 @@ msgstr "您不能從最後一位管理員中移除管理員角色。請先分配
 #: src/engine/core-modules/admin-panel/services/admin-panel-server-admin.service.ts
 msgid "You cannot revoke admin panel access from the last server administrator."
 msgstr "您無法撤銷最後一位伺服器管理員的管理面板存取權。"
+
+#. js-lingui-id: wwpjaW
+#: src/engine/core-modules/workflow/utils/build-core-workflow-not-permitted-exception.util.ts
+msgid "You cannot run this workflow"
+msgstr "您無法執行此工作流程"
 
 #. js-lingui-id: YAKRJR
 #: src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service.ts
@@ -20367,6 +21305,11 @@ msgstr "您必須經過身份驗證才能管理封鎖清單。"
 msgid "You must be authenticated to perform this action."
 msgstr "您必須經過身份驗證才能執行此操作。"
 
+#. js-lingui-id: 6FK6on
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "You need the Applications permission to change what an app can access."
+msgstr "您需要「應用程式」權限，才能變更應用程式可存取的內容。"
+
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
@@ -20422,6 +21365,11 @@ msgstr "您的密碼已成功更改"
 msgid "Your payment method was declined. Please update it and try again."
 msgstr "您的付款方式已遭拒絕。請更新後再試一次。"
 
+#. js-lingui-id: Cd7c9g
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Your plan does not include creating indexes."
+msgstr "您的方案不包含建立索引。"
+
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Your purchased credits could not be added. Please contact support."
@@ -20436,6 +21384,32 @@ msgstr "您的記錄已匯入，並依照您的工作方式整理。"
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "您的角色無法刪除其中一些記錄，因此無法合併。"
+
+#. js-lingui-id: wVLv07
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Your role does not give access to {applicationName}. Ask an admin to allow it."
+msgstr "您的角色無法存取 {applicationName}。請要求管理員允許存取。"
+
+#. js-lingui-id: ZOpC54
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "Your role does not give access to the {0} app."
+msgstr "您的角色未提供存取 {0} 應用程式的權限。"
+
+#. js-lingui-id: 8EKFaG
+#: src/engine/permissions/permissions.exception.ts
+msgid "Your role does not give access to this app."
+msgstr "您的角色未提供存取此應用程式的權限。"
+
+#. js-lingui-id: aDeodc
+#: src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service.ts
+msgid "Your role does not grant the permissions {logicFunctionName} requires: {permissionFlagLabels}"
+msgstr "您的角色未授予 {logicFunctionName} 所需的權限：{permissionFlagLabels}"
+
+#. js-lingui-id: Bb1AaM
+#: src/engine/permissions/permissions.exception.ts
+msgid "Your role does not grant the permissions this action requires."
+msgstr "您的角色未授予此動作所需的權限。"
 
 #. js-lingui-id: XxkUFT
 #: src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util.ts

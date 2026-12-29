@@ -122,14 +122,14 @@
 
 .title {
   color: var(--t-font-color-primary);
-  font-size: var(--t-font-size-lg);
-  font-weight: var(--t-font-weight-semi-bold);
+  font-size: var(--t-heading-page-size);
+  font-weight: var(--t-heading-page-weight);
   margin: 0;
 }
 
 .description {
   color: var(--t-font-color-secondary);
-  font-size: var(--t-font-size-md);
-  line-height: 1.5;
+  font-size: var(--t-text-body-size);
+  line-height: var(--t-text-body-line-height-paragraph);
   margin: 0;
 }

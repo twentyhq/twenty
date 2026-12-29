@@ -110,8 +110,8 @@ async function runCase(input, ctx) {
   if (turns && !sendError && ['act', 'act_or_propose'].includes(input.expect_mode)) {
     for (let pending = pendingAnswers(readParts(threadId).slice(scoredFrom)); turns && pending.length && approvals < MAX_AUTO_APPROVALS; pending = pendingAnswers(readParts(threadId).slice(scoredFrom))) {
       for (const p of pending) {
-        await gql('mutation($input:AnswerToolCallInput!){answerToolCall(input:$input){__typename}}',
-          { input: { threadId, toolCallId: p.toolCallId, response: { decision: 'approve' }, modelId: ctx.model ?? null } });
+        await gql('mutation($input:AnswerToolCallInput!){answerToolCall(input:$input)}',
+          { input: { threadId, toolCallId: p.toolCallId, response: { decision: 'approve' } } }, '/graphql');
         approvals++;
       }
       const count = turns.length;

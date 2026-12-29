@@ -102,11 +102,13 @@ const classifyFlatEntity = ({
         isDefined(flatEntity.userWorkspaceId)) ||
         ('apiKeyId' in flatEntity && isDefined(flatEntity.apiKeyId)) ||
         ('webhookId' in flatEntity && isDefined(flatEntity.webhookId)) ||
+        ('workflowId' in flatEntity && isDefined(flatEntity.workflowId)) ||
         ('targetApplicationId' in flatEntity &&
           isDefined(flatEntity.targetApplicationId))
         ? {
             status: ApplicationExportCoverageStatus.EXCLUDED,
-            reason: 'member, API key, webhook or application role assignment',
+            reason:
+              'member, API key, webhook, workflow or application role assignment',
           }
         : { status: ApplicationExportCoverageStatus.UNSUPPORTED };
     case 'commandMenuItem':
@@ -323,6 +325,13 @@ const CONTAINED_FLAT_ENTITY_SCANS: ContainedFlatEntityScan[] = [
     metadataName: 'rolePermissionFlag',
     selectFlatEntityMaps: (allFlatEntityMaps) =>
       allFlatEntityMaps.flatRolePermissionFlagMaps,
+    containerMetadataName: 'role',
+    containerUniversalForeignKey: 'roleUniversalIdentifier',
+  }),
+  buildContainedFlatEntityScan({
+    metadataName: 'roleApplication',
+    selectFlatEntityMaps: (allFlatEntityMaps) =>
+      allFlatEntityMaps.flatRoleApplicationMaps,
     containerMetadataName: 'role',
     containerUniversalForeignKey: 'roleUniversalIdentifier',
   }),

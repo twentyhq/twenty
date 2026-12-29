@@ -22,7 +22,7 @@ export const canCredentialAutoLoginIntoWorkspaces = ({
   now: Date;
 }): boolean => {
   if (isWorkspaceScopedCredential) {
-    return true;
+    return false;
   }
 
   // Legacy JWT pairs carry no authentication time, so they keep pre-session behavior

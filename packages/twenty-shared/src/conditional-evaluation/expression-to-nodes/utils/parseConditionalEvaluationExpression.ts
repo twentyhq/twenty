@@ -1,14 +1,18 @@
-// TODO(@neo773): remove once no rule is written as text anymore (stored widget rules are converted in 2.61; built-in rules and app manifests still send text)
 import { isNonEmptyString } from '@sniptt/guards';
 import { type Expression } from 'expr-eval-fork';
 
 import { type ConditionalEvaluationMetadataName } from '@/conditional-evaluation/common/types/ConditionalEvaluationMetadataName';
+import { CONDITIONAL_EVALUATION_CURRENT_RECORD_VARIABLE_NAME } from '@/conditional-evaluation/expression-to-nodes/constants/ConditionalEvaluationCurrentRecordVariableName';
 import { CONDITIONAL_EVALUATION_EXPRESSION_MAX_LENGTH } from '@/conditional-evaluation/expression-to-nodes/constants/ConditionalEvaluationExpressionMaxLength';
 import { type ConditionalEvaluationParseResult } from '@/conditional-evaluation/expression-to-nodes/types/ConditionalEvaluationParseResult';
+import { findConditionalEvaluationCurrentRecordPathError } from '@/conditional-evaluation/expression-to-nodes/utils/findConditionalEvaluationCurrentRecordPathError';
 import { conditionalEvaluationStrictParser } from '@/conditional-evaluation/expression-to-nodes/utils/conditionalEvaluationStrictParser';
 import { toConditionalEvaluationNode } from '@/conditional-evaluation/expression-to-nodes/utils/toConditionalEvaluationNode';
 import { validateConditionalEvaluationNode } from '@/conditional-evaluation/validate/utils/validateConditionalEvaluationNode';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { getExpressionSyntaxError } from '@/utils/expression/getExpressionSyntaxError';
+import { resolveExpressionFieldReferences } from '@/utils/expression/resolveExpressionFieldReferences';
+import { isDefined } from '@/utils/validation/isDefined';
 
 const safeParseExpression = ({
   expression,
@@ -27,9 +31,11 @@ const safeParseExpression = ({
 export const parseConditionalEvaluationExpression = ({
   expression,
   metadataName,
+  fields,
 }: {
   expression: string | null | undefined;
   metadataName: ConditionalEvaluationMetadataName;
+  fields?: ExpressionFieldDescriptor[];
 }): ConditionalEvaluationParseResult => {
   if (!isNonEmptyString(expression) || expression.trim() === '') {
     return { isValid: true, node: null };
@@ -68,8 +74,31 @@ export const parseConditionalEvaluationExpression = ({
     };
   }
 
-  return validateConditionalEvaluationNode({
+  const validationResult = validateConditionalEvaluationNode({
     node: nodeResult.node,
     metadataName,
   });
+
+  if (
+    !validationResult.isValid ||
+    !isDefined(validationResult.node) ||
+    !isDefined(fields)
+  ) {
+    return validationResult;
+  }
+
+  return (
+    findConditionalEvaluationCurrentRecordPathError({
+      node: validationResult.node,
+      fields,
+    }) ??
+    validateConditionalEvaluationNode({
+      node: resolveExpressionFieldReferences({
+        node: validationResult.node,
+        fields,
+        recordVariableName: CONDITIONAL_EVALUATION_CURRENT_RECORD_VARIABLE_NAME,
+      }),
+      metadataName,
+    })
+  );
 };

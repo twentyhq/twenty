@@ -1,9 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { Section } from 'twenty-ui/components/layout';
 
-import { CoreAgentDataAccessSection } from '@/object-core/agents/components/CoreAgentDataAccessSection';
 import { CoreAgentModelSection } from '@/object-core/agents/components/CoreAgentModelSection';
-import { CoreAgentToolsSection } from '@/object-core/agents/components/CoreAgentToolsSection';
+import { CoreAgentPermissionsSection } from '@/object-core/agents/components/CoreAgentPermissionsSection';
 import { CoreAgentTriggersSection } from '@/object-core/agents/components/CoreAgentTriggersSection';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { type CoreAgentFormValues } from '@/object-core/agents/validation-schemas/coreAgentFormSchema';
@@ -49,8 +48,7 @@ export const CoreAgentSettingsContent = ({
           disabled={isReadOnly}
         />
       </Section.Root>
-      <CoreAgentDataAccessSection agent={agent} isReadOnly={isReadOnly} />
-      <CoreAgentToolsSection agent={agent} isReadOnly={isReadOnly} />
+      <CoreAgentPermissionsSection agent={agent} isReadOnly={isReadOnly} />
       <CoreAgentModelSection
         formValues={formValues}
         onFieldChange={onFieldChange}

@@ -1,0 +1,8 @@
+export const AIRCALL_CONTACT_CREATION_POLICY_VARIABLE_KEY =
+  'AIRCALL_CONTACT_CREATION_POLICY';
+
+export const AIRCALL_CONTACT_CREATION_POLICY = {
+  outboundAndInbound: 'OUTBOUND_AND_INBOUND',
+  outbound: 'OUTBOUND',
+  none: 'NONE',
+} as const;

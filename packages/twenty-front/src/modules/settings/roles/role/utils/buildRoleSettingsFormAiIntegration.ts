@@ -1,121 +1,188 @@
 import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { type RoleManifest } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 
+import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
-import { getAllObjectsOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getAllObjectsOperations';
-import { getAllObjectsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getAllObjectsPermissions';
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
+import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
+import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
+import { getObjectRecordsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectRecordsPermissions';
+import { getRecordsGrantWithOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantWithOperations';
+import { getRoleWithPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRoleWithPermissionFlags';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
 import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/object-overrides/utils/hasObjectPermissionOverride';
-import { hasAllAccessSwitches } from '@/settings/roles/role-permissions/permission-flags/utils/hasAllAccessSwitches';
+import { shouldShowAllAccessSwitch } from '@/settings/roles/role-permissions/permission-flags/utils/shouldShowAllAccessSwitch';
 import { SETTINGS_ROLE_APPLICABILITY_OPTIONS } from '@/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import {
   type SettingsRoleForm,
   type SettingsRoleFormPermissionFlag,
 } from '@/settings/roles/role/types/SettingsRoleForm';
-import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type RoleTargets } from '@/settings/roles/types/RoleWithPartialMembers';
 import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
 
 export const buildRoleSettingsFormAiIntegration = ({
   role,
+  roleTargets,
   isNewRole,
-  layoutPermissionFlags,
-  logicPermissionFlags,
+  settingsPagePermissionFlags,
+  actionPermissionFlags,
+  applications,
   objectMetadataItems,
   isAiChatInboxEnabled,
   onUpdate,
 }: {
-  role: RoleWithPartialMembers;
+  role: RoleManifest;
+  roleTargets: RoleTargets;
   isNewRole: boolean;
-  layoutPermissionFlags: SettingsRoleFormPermissionFlag[];
-  logicPermissionFlags: SettingsRoleFormPermissionFlag[];
-  objectMetadataItems: Pick<EnrichedObjectMetadataItem, 'id' | 'labelPlural'>[];
+  settingsPagePermissionFlags: SettingsRoleFormPermissionFlag[];
+  actionPermissionFlags: SettingsRoleFormPermissionFlag[];
+  applications: PermissionApplication[];
+  objectMetadataItems: Pick<
+    EnrichedObjectMetadataItem,
+    'universalIdentifier' | 'labelPlural'
+  >[];
   isAiChatInboxEnabled: boolean;
-  onUpdate: (update: Partial<RoleWithPartialMembers>) => void;
+  onUpdate: (update: Partial<RoleManifest>) => void;
 }): SettingsFormAiIntegration => {
-  const currentPermissionFlags = role.permissionFlags ?? [];
-  const canSwitchAllAccess = hasAllAccessSwitches(role);
-
-  const getGrantedPermissionFlagKeys = ({
-    permissionFlags,
-    hasAllAccess,
-  }: {
-    permissionFlags: SettingsRoleFormPermissionFlag[];
-    hasAllAccess: boolean;
-  }) =>
+  const getGrantedPermissionFlagUniversalIdentifiers = (
+    permissionFlags: SettingsRoleFormPermissionFlag[],
+  ) =>
     permissionFlags
-      .map(({ key }) => key)
-      .filter(
-        (key) =>
-          (hasAllAccess && !canSwitchAllAccess) ||
-          currentPermissionFlags.some(({ flag }) => flag === key),
+      .map(({ universalIdentifier }) => universalIdentifier)
+      .filter((universalIdentifier) =>
+        role.permissionFlagUniversalIdentifiers?.includes(universalIdentifier),
       );
 
-  const getUpdatedPermissionFlags = (
+  const getPermissionFlagsUpdate = (
     sections: {
       permissionFlags: SettingsRoleFormPermissionFlag[];
-      selectedKeys: string[] | undefined;
+      selectedUniversalIdentifiers: string[] | undefined;
     }[],
-  ) => {
-    const updatedSections = sections.flatMap(
-      ({ permissionFlags, selectedKeys }) =>
-        isDefined(selectedKeys) ? [{ permissionFlags, selectedKeys }] : [],
+  ): Pick<RoleManifest, 'permissionFlagUniversalIdentifiers'> => {
+    const updatedSections = sections.filter(
+      ({ selectedUniversalIdentifiers }) =>
+        isDefined(selectedUniversalIdentifiers),
     );
 
     if (updatedSections.length === 0) {
-      return undefined;
+      return {};
     }
 
-    const updatedKeys = updatedSections.flatMap(({ permissionFlags }) =>
-      permissionFlags.map(({ key }) => key),
-    );
-    const selectedKeys = updatedSections.flatMap(
-      ({ selectedKeys }) => selectedKeys,
-    );
-
-    return [
-      ...currentPermissionFlags.filter(
-        ({ flag }) =>
-          !updatedKeys.includes(flag) || selectedKeys.includes(flag),
+    const { permissionFlagUniversalIdentifiers } = getRoleWithPermissionFlags({
+      role,
+      changeableUniversalIdentifiers: updatedSections.flatMap(
+        ({ permissionFlags }) =>
+          permissionFlags.map(({ universalIdentifier }) => universalIdentifier),
       ),
-      ...updatedKeys
-        .filter(
-          (key) =>
-            selectedKeys.includes(key) &&
-            !currentPermissionFlags.some(({ flag }) => flag === key),
-        )
-        .map((flag) => ({ id: v4(), flag, roleId: role.id })),
-    ];
+      grantedUniversalIdentifiers: updatedSections.flatMap(
+        ({ selectedUniversalIdentifiers = [] }) => selectedUniversalIdentifiers,
+      ),
+    });
+
+    return { permissionFlagUniversalIdentifiers };
+  };
+
+  const getApplicationsUpdate = ({
+    canAccessAllApplications,
+    usableApplicationIds,
+  }: Pick<
+    Partial<SettingsRoleForm['values']>,
+    'canAccessAllApplications' | 'usableApplicationIds'
+  >): Pick<
+    RoleManifest,
+    'canAccessAllApplications' | 'applicationPermissions'
+  > => {
+    if (
+      !isDefined(canAccessAllApplications) &&
+      !isDefined(usableApplicationIds)
+    ) {
+      return {};
+    }
+
+    const roleWithDefault = {
+      ...role,
+      canAccessAllApplications:
+        canAccessAllApplications ?? role.canAccessAllApplications,
+    };
+
+    const updatedRole = isDefined(usableApplicationIds)
+      ? applications.reduce<RoleManifest>((currentRole, application) => {
+          const canAccessApplication = usableApplicationIds.includes(
+            application.id,
+          );
+
+          if (
+            canAccessApplication ===
+            getRoleApplicationAccess({ role: currentRole, application })
+              .canAccessApplication
+          ) {
+            return currentRole;
+          }
+
+          return getRoleWithApplicationAccess({
+            role: currentRole,
+            application,
+            access: {
+              canAccessApplication,
+              ...(canAccessApplication && {
+                canAccessAllPermissionFlags: true,
+              }),
+            },
+          });
+        }, roleWithDefault)
+      : roleWithDefault;
+
+    return {
+      canAccessAllApplications: updatedRole.canAccessAllApplications,
+      applicationPermissions: updatedRole.applicationPermissions,
+    };
   };
 
   return buildSettingsFormAiIntegration<SettingsRoleForm>({
     definition: SETTINGS_ROLE_FORM_DEFINITION,
     form: {
       values: {
-        ...role,
+        label: role.label,
+        icon: role.icon,
+        description: role.description,
+        canAccessAllApplications: role.canAccessAllApplications ?? false,
+        canAccessAllInboxChannels: role.canAccessAllInboxChannels ?? false,
         assignableTo: SETTINGS_ROLE_APPLICABILITY_OPTIONS.map(
           ({ key }) => key,
         ).filter((key) => role[key]),
-        recordPermissions: getAllObjectsOperations(role),
-        hasAllLayoutPermissions: role.canUpdateAllSettings,
-        layoutPermissions: getGrantedPermissionFlagKeys({
-          permissionFlags: layoutPermissionFlags,
-          hasAllAccess: role.canUpdateAllSettings,
-        }),
-        hasAllLogicPermissions: role.canAccessAllTools,
-        logicPermissions: getGrantedPermissionFlagKeys({
-          permissionFlags: logicPermissionFlags,
-          hasAllAccess: role.canAccessAllTools,
-        }),
+        recordPermissions: getObjectOperations({ role }),
+        hasAllSettingsPages: role.canUpdateAllSettings ?? false,
+        settingsPages: getGrantedPermissionFlagUniversalIdentifiers(
+          settingsPagePermissionFlags,
+        ),
+        hasAllActions: role.canAccessAllTools ?? false,
+        actions: getGrantedPermissionFlagUniversalIdentifiers(
+          actionPermissionFlags,
+        ),
+        usableApplicationIds: applications
+          .filter(
+            (application) =>
+              getRoleApplicationAccess({ role, application })
+                .canAccessApplication,
+          )
+          .map(({ id }) => id),
       },
-      layoutPermissionFlags,
-      logicPermissionFlags,
-      canSwitchAllAccess,
+      settingsPagePermissionFlags,
+      actionPermissionFlags,
+      applications,
+      canSwitchAllSettingsPagesAccess: shouldShowAllAccessSwitch({
+        role,
+        hasAllAccess: role.canUpdateAllSettings ?? false,
+      }),
+      canSwitchAllActionsAccess: shouldShowAllAccessSwitch({
+        role,
+        hasAllAccess: role.canAccessAllTools ?? false,
+      }),
     },
     formType: SettingsFormAiFormType.ROLE,
     examplePrompt: isNewRole
@@ -127,21 +194,30 @@ export const buildRoleSettingsFormAiIntegration = ({
     context: {
       isNewRole,
       assignedTo: {
-        workspaceMembers: role.workspaceMembers.length,
-        agents: role.agents.length,
-        apiKeys: role.apiKeys.length,
+        workspaceMembers: roleTargets.workspaceMembers.length,
+        agents: roleTargets.agents.length,
+        apiKeys: roleTargets.apiKeys.length,
       },
       objectsWithOwnAccess: objectMetadataItems
-        .filter(({ id }) =>
-          hasObjectPermissionOverride({ role, objectMetadataId: id }),
+        .filter(({ universalIdentifier: objectUniversalIdentifier }) =>
+          hasObjectPermissionOverride({ role, objectUniversalIdentifier }),
         )
-        .map(({ id, labelPlural }) => ({
-          object: labelPlural,
-          allRecords: getObjectOperations({ role, objectMetadataId: id }),
-          someRecords: (role.rowLevelPermissionRules ?? [])
-            .filter(({ objectMetadataId }) => objectMetadataId === id)
-            .map((rule) => getRecordsGrantOperations({ recordsGrant: rule })),
-        })),
+        .map(
+          ({
+            universalIdentifier: objectUniversalIdentifier,
+            labelPlural,
+          }) => ({
+            object: labelPlural,
+            allRecords: getObjectOperations({
+              role,
+              objectUniversalIdentifier,
+            }),
+            someRecords: (
+              getObjectRecordsPermissions({ role, objectUniversalIdentifier })
+                ?.rowLevelRecordsPermissions ?? []
+            ).map((rule) => getRecordsGrantOperations({ recordsGrant: rule })),
+          }),
+        ),
       ...(isAiChatInboxEnabled &&
         role.canBeAssignedToUsers && {
           opensEveryInboxChannel: role.canAccessAllInboxChannels,
@@ -150,10 +226,12 @@ export const buildRoleSettingsFormAiIntegration = ({
     onUpdate: ({
       assignableTo,
       recordPermissions,
-      hasAllLayoutPermissions,
-      layoutPermissions,
-      hasAllLogicPermissions,
-      logicPermissions,
+      hasAllSettingsPages,
+      settingsPages,
+      hasAllActions,
+      actions,
+      canAccessAllApplications,
+      usableApplicationIds,
       ...roleUpdate
     }) => {
       const applicability = isDefined(assignableTo)
@@ -167,70 +245,38 @@ export const buildRoleSettingsFormAiIntegration = ({
             ),
           }
         : undefined;
-      const willHaveAllAccessSwitches = hasAllAccessSwitches({
-        ...role,
-        ...applicability,
-      });
-
-      const getSectionUpdate = ({
-        permissionFlags,
-        hasAllAccess,
-        updatedHasAllAccess,
-        selectedKeys,
-      }: {
-        permissionFlags: SettingsRoleFormPermissionFlag[];
-        hasAllAccess: boolean;
-        updatedHasAllAccess: boolean | undefined;
-        selectedKeys: string[] | undefined;
-      }) => {
-        const shouldListAllAccess =
-          !willHaveAllAccessSwitches &&
-          (updatedHasAllAccess ?? hasAllAccess) &&
-          (isDefined(applicability) || isDefined(selectedKeys));
-
-        return shouldListAllAccess
-          ? {
-              permissionFlags,
-              hasAllAccess: false,
-              selectedKeys:
-                selectedKeys ?? permissionFlags.map(({ key }) => key),
-            }
-          : {
-              permissionFlags,
-              hasAllAccess: updatedHasAllAccess,
-              selectedKeys,
-            };
-      };
-
-      const layoutUpdate = getSectionUpdate({
-        permissionFlags: layoutPermissionFlags,
-        hasAllAccess: role.canUpdateAllSettings,
-        updatedHasAllAccess: hasAllLayoutPermissions,
-        selectedKeys: layoutPermissions,
-      });
-      const logicUpdate = getSectionUpdate({
-        permissionFlags: logicPermissionFlags,
-        hasAllAccess: role.canAccessAllTools,
-        updatedHasAllAccess: hasAllLogicPermissions,
-        selectedKeys: logicPermissions,
-      });
-      const permissionFlags = getUpdatedPermissionFlags([
-        layoutUpdate,
-        logicUpdate,
+      const permissionFlagsUpdate = getPermissionFlagsUpdate([
+        {
+          permissionFlags: settingsPagePermissionFlags,
+          selectedUniversalIdentifiers: settingsPages,
+        },
+        {
+          permissionFlags: actionPermissionFlags,
+          selectedUniversalIdentifiers: actions,
+        },
       ]);
+      const applicationsUpdate = getApplicationsUpdate({
+        canAccessAllApplications,
+        usableApplicationIds,
+      });
 
       onUpdate({
         ...roleUpdate,
         ...applicability,
-        ...(isDefined(recordPermissions) &&
-          getAllObjectsPermissions(recordPermissions)),
-        ...(isDefined(layoutUpdate.hasAllAccess) && {
-          canUpdateAllSettings: layoutUpdate.hasAllAccess,
+        ...(isDefined(recordPermissions) && {
+          recordsPermissions: getRecordsGrantWithOperations({
+            recordsGrant: role.recordsPermissions,
+            operations: recordPermissions,
+          }),
         }),
-        ...(isDefined(logicUpdate.hasAllAccess) && {
-          canAccessAllTools: logicUpdate.hasAllAccess,
+        ...(isDefined(hasAllSettingsPages) && {
+          canUpdateAllSettings: hasAllSettingsPages,
         }),
-        ...(isDefined(permissionFlags) && { permissionFlags }),
+        ...(isDefined(hasAllActions) && {
+          canAccessAllTools: hasAllActions,
+        }),
+        ...permissionFlagsUpdate,
+        ...applicationsUpdate,
       });
     },
   });

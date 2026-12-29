@@ -7,9 +7,11 @@ import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules
 import { type FlatFieldMetadataTypeValidationArgs } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-type-validator.type';
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
 import { isMorphOrRelationUniversalFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
+import { validateCrossApplicationRelationOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util';
 import { validateJunctionTargetSettings } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-junction-target-settings.util';
-import { validateMorphOrRelationFlatFieldJoinColumName } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-join-column-name.util';
+import { validateMorphOrRelationFlatFieldJoinColumnName } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-join-column-name.util';
 import { validateMorphOrRelationFlatFieldOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util';
+import { validateMorphOrRelationFlatFieldSettingsUpdate } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util';
 import { type UniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-update.type';
 
 type ValidateMorphOrRelationFlatFieldMetadataUpdatesArgs = Omit<
@@ -49,8 +51,8 @@ export const validateMorphOrRelationFlatFieldMetadataUpdates = ({
     return [
       {
         code: FieldMetadataExceptionCode.FIELD_METADATA_NOT_FOUND,
-        message: 'Udpated field is not a morph relation or a relation',
-        userFriendlyMessage: msg`Udpated field is not a morph relation or a relation`,
+        message: 'Updated field is not a morph relation or a relation',
+        userFriendlyMessage: msg`Updated field is not a morph relation or a relation`,
       },
     ];
   }
@@ -60,7 +62,7 @@ export const validateMorphOrRelationFlatFieldMetadataUpdates = ({
 
   if (isNameUpdated) {
     errors.push(
-      ...validateMorphOrRelationFlatFieldJoinColumName({
+      ...validateMorphOrRelationFlatFieldJoinColumnName({
         buildOptions,
         universalFlatFieldMetadata,
         optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -72,8 +74,18 @@ export const validateMorphOrRelationFlatFieldMetadataUpdates = ({
   }
 
   errors.push(
+    ...validateMorphOrRelationFlatFieldSettingsUpdate({
+      universalSettings: universalFlatFieldMetadata.universalSettings,
+      isSettingsUpdated: update.universalSettings !== undefined,
+    }),
     ...validateMorphOrRelationFlatFieldOnDelete({
       universalFlatFieldMetadata,
+    }),
+    ...validateCrossApplicationRelationOnDelete({
+      universalFlatFieldMetadata,
+      existingUniversalFlatFieldMetadata: fromFlatFieldMetadata,
+      flatObjectMetadataMaps,
+      buildOptions,
     }),
   );
 
@@ -217,7 +229,7 @@ export const validateMorphOrRelationFlatFieldMetadata = ({
     );
   } else {
     errors.push(
-      ...validateMorphOrRelationFlatFieldJoinColumName({
+      ...validateMorphOrRelationFlatFieldJoinColumnName({
         buildOptions,
         universalFlatFieldMetadata: universalFlatFieldMetadataToValidate,
         optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -227,6 +239,11 @@ export const validateMorphOrRelationFlatFieldMetadata = ({
       }),
       ...validateMorphOrRelationFlatFieldOnDelete({
         universalFlatFieldMetadata: universalFlatFieldMetadataToValidate,
+      }),
+      ...validateCrossApplicationRelationOnDelete({
+        universalFlatFieldMetadata: universalFlatFieldMetadataToValidate,
+        flatObjectMetadataMaps,
+        buildOptions,
       }),
     );
   }

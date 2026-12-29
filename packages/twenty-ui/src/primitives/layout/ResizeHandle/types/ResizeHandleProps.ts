@@ -14,7 +14,10 @@ type ResizeHandlePositionProps =
       direction?: 'normal' | 'reverse';
     };
 
-export type ResizeHandleProps = useRender.ComponentProps<'div'> &
+export type ResizeHandleProps = Omit<
+  useRender.ComponentProps<'div'>,
+  'onReset'
+> &
   ResizeHandlePositionProps & {
     scale?: number | (() => number);
     dragThreshold?: number;
@@ -25,6 +28,8 @@ export type ResizeHandleProps = useRender.ComponentProps<'div'> &
     onResizeStart?: (value: number) => void;
     onResizeEnd?: (details: { cancelled: boolean; value: number }) => void;
     onActivate?: () => void;
+    onReset?: () => void;
+    hasGripOnHover?: boolean;
     min?: number;
     max?: number;
     step?: number;

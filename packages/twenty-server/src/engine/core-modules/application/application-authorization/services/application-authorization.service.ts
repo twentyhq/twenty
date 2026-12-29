@@ -7,7 +7,10 @@ import { IsNull, Repository } from 'typeorm';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { ApplicationAuthorizationEntity } from 'src/engine/core-modules/application/application-authorization/application-authorization.entity';
+import { type ApplicationTokenGrant } from 'src/engine/core-modules/application/application-authorization/types/application-token-grant.type';
 import { isApplicationAccessTokenAuthorized } from 'src/engine/core-modules/application/application-authorization/utils/is-application-access-token-authorized.util';
+import { OAUTH_SCOPES } from 'src/engine/core-modules/application/application-oauth/constants/oauth-scopes';
+import { resolveGrantedOAuthScopes } from 'src/engine/core-modules/application/application-oauth/utils/resolve-granted-oauth-scopes.util';
 import { type ApplicationAccessTokenJwtPayload } from 'src/engine/core-modules/auth/types/application-access-token-jwt-payload.type';
 
 @Injectable()
@@ -39,29 +42,24 @@ export class ApplicationAuthorizationService {
       { workspaceId, userWorkspaceId, scopes, lastUsedAt: now },
     );
 
-    if (isDefined(affected) && affected > 0) {
-      return await this.findIdByUserAndApplicationOrThrow({
-        userId,
-        applicationId,
-      });
+    if (!isDefined(affected) || affected === 0) {
+      await this.applicationAuthorizationRepository.upsert(
+        {
+          userId,
+          workspaceId,
+          userWorkspaceId,
+          applicationId,
+          scopes,
+          lastAuthorizedAt: now,
+          lastUsedAt: now,
+          revokedAt: null,
+        },
+        {
+          conflictPaths: ['userId', 'applicationId'],
+          skipUpdateIfNoValuesChanged: false,
+        },
+      );
     }
-
-    await this.applicationAuthorizationRepository.upsert(
-      {
-        userId,
-        workspaceId,
-        userWorkspaceId,
-        applicationId,
-        scopes,
-        lastAuthorizedAt: now,
-        lastUsedAt: now,
-        revokedAt: null,
-      },
-      {
-        conflictPaths: ['userId', 'applicationId'],
-        skipUpdateIfNoValuesChanged: false,
-      },
-    );
 
     const authorizationId = await this.findIdByUserAndApplicationOrThrow({
       userId,
@@ -125,18 +123,23 @@ export class ApplicationAuthorizationService {
     });
   }
 
-  async hasActiveAuthorization({
+  async hasActiveApiAuthorization({
     userId,
     applicationId,
   }: {
     userId: string;
     applicationId: string;
   }): Promise<boolean> {
-    return await this.applicationAuthorizationRepository.existsBy({
+    const authorization = await this.findByUserAndApplication({
       userId,
       applicationId,
-      revokedAt: IsNull(),
     });
+
+    return (
+      isDefined(authorization) &&
+      !isDefined(authorization.revokedAt) &&
+      resolveGrantedOAuthScopes(authorization.scopes).includes(OAUTH_SCOPES.API)
+    );
   }
 
   // Inner join drops authorizations of soft-deleted applications
@@ -218,23 +221,31 @@ export class ApplicationAuthorizationService {
     }));
   }
 
-  async isAccessTokenAuthorized(
+  async findAccessTokenGrant(
     accessToken: Pick<
       ApplicationAccessTokenJwtPayload,
       'applicationAuthorizationId' | 'iat'
     >,
-  ): Promise<boolean> {
+  ): Promise<ApplicationTokenGrant | null> {
     if (!isDefined(accessToken.applicationAuthorizationId)) {
-      return true;
+      return { scopes: undefined };
     }
 
+    const flatApplicationAuthorization = await this.coreEntityCacheService.get(
+      'applicationAuthorization',
+      accessToken.applicationAuthorizationId,
+    );
+
     return isApplicationAccessTokenAuthorized({
-      flatApplicationAuthorization: await this.coreEntityCacheService.get(
-        'applicationAuthorization',
-        accessToken.applicationAuthorizationId,
-      ),
+      flatApplicationAuthorization,
       token: accessToken,
-    });
+    })
+      ? {
+          scopes: resolveGrantedOAuthScopes(
+            flatApplicationAuthorization?.scopes,
+          ),
+        }
+      : null;
   }
 
   async touchLastUsedAt(authorizationId: string): Promise<void> {

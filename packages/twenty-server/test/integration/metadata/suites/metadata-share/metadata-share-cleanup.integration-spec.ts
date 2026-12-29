@@ -13,11 +13,12 @@ import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metada
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { FeatureFlagKey, RecordSharePrincipalType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 type MetadataShareRow = {
   metadataId: string;
@@ -60,7 +61,7 @@ describe('Metadata share cleanup', () => {
 
     await shareWorkflowWithMember({
       coreWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
 
     expect(await findMetadataShareRows()).toContainEqual({
@@ -86,11 +87,11 @@ describe('Metadata share cleanup', () => {
     try {
       const shareResponse = await shareWorkflow({
         coreWorkflowId,
-        sharedWithRoleId: roleId,
+        roleId,
       });
 
       expect(shareResponse.body.data.setMetadataShare.shares).toEqual([
-        { sharedWithUserWorkspaceId: null, sharedWithRoleId: roleId },
+        { principalType: RecordSharePrincipalType.ROLE, principalId: roleId },
       ]);
 
       await deleteOneRole({
@@ -140,11 +141,11 @@ describe('Metadata share cleanup', () => {
 
       await shareWorkflowWithMember({
         coreWorkflowId: janeWorkflowId,
-        userWorkspaceId: leavingUserWorkspaceId,
+        workspaceMemberId: data.currentUser.workspaceMember.id,
       });
       await shareWorkflowWithMember({
         coreWorkflowId: leavingMemberWorkflowId,
-        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
         token: leavingMemberAccessToken,
       });
 

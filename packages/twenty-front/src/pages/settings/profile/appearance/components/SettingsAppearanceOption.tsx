@@ -6,6 +6,9 @@ import { Radio } from 'twenty-ui/primitives/input';
 import { MOBILE_VIEWPORT, themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { SettingsAppearancePreview } from '~/pages/settings/profile/appearance/components/SettingsAppearancePreview';
 import { type ColorScheme } from '@/ui/theme/types/ColorScheme';
+// Christmas: remove with the theme
+import { ChristmasBadge } from '@/christmas/components/ChristmasBadge';
+import { CHRISTMAS_APPEARANCE_VALUE } from '@/christmas/constants/ChristmasAppearanceValue';
 // Salesfarce: remove with the theme
 import { SalesfarceBadge } from '@/salesfarce/components/SalesfarceBadge';
 import { SALESFARCE_APPEARANCE_VALUE } from '@/salesfarce/constants/SalesfarceAppearanceValue';
@@ -89,7 +92,11 @@ const StyledLabel = styled.span`
 
 type SettingsAppearanceOptionProps = {
   // Salesfarce: on removal, drop the Salesfarce union
-  colorScheme: ColorScheme | typeof SALESFARCE_APPEARANCE_VALUE;
+  // Christmas: on removal, drop the Christmas union
+  colorScheme:
+    | ColorScheme
+    | typeof SALESFARCE_APPEARANCE_VALUE
+    | typeof CHRISTMAS_APPEARANCE_VALUE;
   label: string;
 };
 
@@ -110,6 +117,8 @@ export const SettingsAppearanceOption = ({
         <SettingsAppearancePreview colorScheme={colorScheme} />
         {/* Salesfarce: remove with the theme */}
         {colorScheme === SALESFARCE_APPEARANCE_VALUE && <SalesfarceBadge />}
+        {/* Christmas: remove with the theme */}
+        {colorScheme === CHRISTMAS_APPEARANCE_VALUE && <ChristmasBadge />}
         <Radio.Indicator keepMounted aria-hidden render={<StyledCheckmark />}>
           <IconCheck size={theme.icon.size.sm} />
         </Radio.Indicator>

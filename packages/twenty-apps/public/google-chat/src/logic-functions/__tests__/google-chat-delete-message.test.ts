@@ -6,6 +6,7 @@ import { buildAddedToSpaceEvent } from 'src/__tests__/utils/google-chat-event-fi
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
 import { GOOGLE_CHAT_CONNECTED_DOMAINS_KV_KEY } from 'src/logic-functions/constants/google-chat-connected-domains-kv-key';
 import { googleChatEventHandler } from 'src/logic-functions/google-chat-event-handler';
+import { googleChatSendMessageHandler } from 'src/logic-functions/google-chat-send-message';
 import { googleChatDeleteMessageHandler } from 'src/logic-functions/google-chat-delete-message';
 import { disconnectGoogleChatDomain } from 'src/logic-functions/utils/disconnect-google-chat-domain';
 
@@ -25,7 +26,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
 
 const SPACE_NAME = 'spaces/AAQA7xHX9I8';
 const DOMAIN_ID = '10bst6t';
-const MESSAGE_NAME = `${SPACE_NAME}/messages/lmOxKRGgo3c.lmOxKRGgo3c`;
+const MESSAGE_NAME = `${SPACE_NAME}/messages/reply-1`;
 
 describe('deleting a Google Chat message from Twenty', () => {
   let kvFake: KvFake;
@@ -53,6 +54,23 @@ describe('deleting a Google Chat message from Twenty', () => {
       },
     ]);
     await googleChatEventHandler({ event: buildAddedToSpaceEvent('SPACE') });
+    await googleChatSendMessageHandler({
+      space: SPACE_NAME,
+      messageText: 'Deal won',
+    });
+    apiCalls.length = 0;
+  });
+
+  it('refuses a message in its space that it did not send', async () => {
+    await expect(
+      googleChatDeleteMessageHandler({
+        messageName: `${SPACE_NAME}/messages/lmOxKRGgo3c.lmOxKRGgo3c`,
+      }),
+    ).resolves.toMatchObject({
+      success: false,
+      error: expect.stringContaining('No message matches'),
+    });
+    expect(apiCalls).toEqual([]);
   });
 
   it('deletes a message in a reachable space', async () => {

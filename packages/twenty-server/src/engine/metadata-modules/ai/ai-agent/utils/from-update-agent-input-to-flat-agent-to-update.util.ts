@@ -12,9 +12,9 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type UpdateAgentInput } from 'src/engine/metadata-modules/ai/ai-agent/dtos/update-agent.input';
 import { FLAT_AGENT_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-agent/constants/flat-agent-editable-properties.constant';
+import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { type FlatAgentMaps } from 'src/engine/metadata-modules/flat-agent/types/flat-agent-maps.type';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
-import { type FlatRoleTargetByAgentIdMaps } from 'src/engine/metadata-modules/flat-agent/types/flat-role-target-by-agent-id-maps.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -32,11 +32,11 @@ type FlatRoleTargetToUpdateCreateDelete = {
 const computeAgentFlatRoleTargetToUpdate = ({
   roleId,
   flatAgent,
-  flatRoleTargetByAgentIdMaps,
+  flatRoleTargetMaps,
   flatRoleMaps,
 }: {
   roleId: string | null | undefined;
-  flatRoleTargetByAgentIdMaps: FlatRoleTargetByAgentIdMaps;
+  flatRoleTargetMaps: AllFlatEntityMaps['flatRoleTargetMaps'];
   flatAgent: FlatAgent;
   flatRoleMaps: AllFlatEntityMaps['flatRoleMaps'];
 }): FlatRoleTargetToUpdateCreateDelete => {
@@ -44,7 +44,11 @@ const computeAgentFlatRoleTargetToUpdate = ({
     return {};
   }
 
-  const existingRoleTarget = flatRoleTargetByAgentIdMaps[flatAgent.id];
+  const existingRoleTarget = findFlatRoleTargetFromForeignKey({
+    flatRoleTargetMaps,
+    targetMetadataForeignKey: 'agentId',
+    targetId: flatAgent.id,
+  });
   const updatedAt = new Date().toISOString();
 
   if (roleId === null) {
@@ -85,7 +89,9 @@ const computeAgentFlatRoleTargetToUpdate = ({
       agentUniversalIdentifier: flatAgent.universalIdentifier,
       apiKeyId: null,
       webhookId: null,
+      workflowId: null,
       webhookUniversalIdentifier: null,
+      workflowUniversalIdentifier: null,
       targetApplicationId: null,
       targetApplicationUniversalIdentifier: null,
       createdAt: updatedAt,
@@ -121,7 +127,7 @@ const computeUpdatedAgentName = ({
 export type FromUpdateAgentInputToFlatAgentToUpdateArgs = {
   updateAgentInput: UpdateAgentInput;
   flatAgentMaps: FlatAgentMaps;
-  flatRoleTargetByAgentIdMaps: FlatRoleTargetByAgentIdMaps;
+  flatRoleTargetMaps: AllFlatEntityMaps['flatRoleTargetMaps'];
   callerApplicationUniversalIdentifier: string;
   workspaceCustomApplicationUniversalIdentifier: string;
 } & Pick<AllFlatEntityMaps, 'flatRoleMaps'>;
@@ -129,7 +135,7 @@ export type FromUpdateAgentInputToFlatAgentToUpdateArgs = {
 export const fromUpdateAgentInputToFlatAgentToUpdate = ({
   updateAgentInput: rawUpdateAgentInput,
   flatAgentMaps,
-  flatRoleTargetByAgentIdMaps,
+  flatRoleTargetMaps,
   flatRoleMaps,
   callerApplicationUniversalIdentifier,
   workspaceCustomApplicationUniversalIdentifier,
@@ -221,7 +227,7 @@ export const fromUpdateAgentInputToFlatAgentToUpdate = ({
   } = computeAgentFlatRoleTargetToUpdate({
     roleId: rawUpdateAgentInput.roleId,
     flatAgent: existingFlatAgent,
-    flatRoleTargetByAgentIdMaps,
+    flatRoleTargetMaps,
     flatRoleMaps,
   });
 

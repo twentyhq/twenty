@@ -9,6 +9,7 @@ import IconReference from '/snippets/ui/generated/icon/icon.mdx';
 import IconsProviderReference from '/snippets/ui/generated/icon/icons-provider.mdx';
 import IllustrationIconWrapperReference from '/snippets/ui/generated/icon/illustration-icon-wrapper.mdx';
 import ThinkingOrbitLoaderIconReference from '/snippets/ui/generated/icon/thinking-orbit-loader-icon.mdx';
+import ExpansionChevronReference from '/snippets/ui/generated/icon/expansion-chevron.mdx';
 import IconCatalog from '/snippets/ui/generated/icon/catalog.mdx';
 
 ## Panoramica {#overview}
@@ -80,6 +81,32 @@ export const CalendarIllustration = () => (
 `ThinkingOrbitLoaderIcon` viene animata continuamente mentre è montata. È decorativa ed è sempre nascosta alla tecnologia assistiva. Mostra separatamente il testo di caricamento e monta o rimuovi l'icona in base allo stato dell'applicazione.
 
 <ThinkingOrbitLoaderIconReference />
+
+## Espandi chevron {#expand-chevron}
+
+`ExpansionChevron` è il chevron per tutto ciò che si apre e si chiude, ad esempio l'intestazione di una sezione, una cartella o un pulsante di espansione. Passa lo stato aperto come `isExpanded` e ruota con una temporizzazione condivisa, che viene disattivata in caso di movimento ridotto. Usa `variant="disclosure"` per gli alberi e le sezioni che puntano alla fine della riga quando sono chiusi, e il valore predefinito `toggle` per i pannelli che puntano verso il basso quando sono chiusi. È decorativo, quindi mantieni `aria-expanded` e il nome accessibile sul controllo circostante.
+
+```tsx
+import { useState } from 'react';
+import { LightIconButton } from 'twenty-ui/components/input';
+import { ExpansionChevron } from 'twenty-ui/icon';
+
+export const FolderToggle = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <LightIconButton
+      aria-label="Expand folder"
+      aria-expanded={isOpen}
+      onClick={() => setIsOpen(!isOpen)}
+    >
+      <ExpansionChevron isExpanded={isOpen} variant="disclosure" />
+    </LightIconButton>
+  );
+};
+```
+
+<ExpansionChevronReference />
 
 ## Catalogo delle icone denominate {#named-icon-catalog}
 

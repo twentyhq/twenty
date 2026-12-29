@@ -201,7 +201,7 @@ export class FieldMetadataResolver {
     });
   }
 
-  @ResolveField(() => String, { nullable: true })
+  @ResolveField(() => String)
   @UseGuards(NoPermissionGuard)
   async label(
     @Parent() fieldMetadata: FieldMetadataStandardOverrideParent,

@@ -1,6 +1,7 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
 import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
+import { isFieldAvatarValue } from '@/object-record/record-field/ui/types/guards/isFieldAvatarValue';
 import { isFieldMorphRelation } from '@/object-record/record-field/ui/types/guards/isFieldMorphRelation';
 import { type FieldFilesValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
@@ -112,6 +113,24 @@ export const sanitizeRecordInput = ({
             }),
           );
           return [fieldName, cleanedFiles];
+        }
+
+        if (
+          isDefined(fieldMetadataItem) &&
+          fieldMetadataItem.type === FieldMetadataType.AVATAR &&
+          isFieldAvatarValue(fieldValue)
+        ) {
+          return [
+            fieldName,
+            {
+              ...removeTypenames(fieldValue),
+              files:
+                fieldValue.files?.map(({ fileId, label }) => ({
+                  fileId,
+                  label,
+                })) ?? null,
+            },
+          ];
         }
 
         if (

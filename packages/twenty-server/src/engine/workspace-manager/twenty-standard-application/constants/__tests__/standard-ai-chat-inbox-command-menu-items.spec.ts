@@ -82,7 +82,57 @@ const getAvailableSubscriptionCommands = (
     },
   });
 
+const isNewChatPinned = (
+  context: Parameters<typeof evaluateConditionalEvaluationExpression>[1],
+) =>
+  evaluateConditionalEvaluationExpression(
+    STANDARD_COMMAND_MENU_ITEMS.newAiChat.conditionalPinnedExpression,
+    {
+      objectMetadataItem: { nameSingular: 'inboxThread' },
+      pageType: 'INDEX_PAGE',
+      isInSidePanel: false,
+      isInSplitView: false,
+      panePosition: null,
+      numberOfSelectedRecords: 0,
+      isSelectAll: false,
+      ...context,
+    },
+  );
+
 describe('AI chat inbox command menu items', () => {
+  it('keeps New chat pinned on the Inbox index in either pane and during selection', () => {
+    expect(isNewChatPinned({})).toBe(true);
+    expect(
+      isNewChatPinned({ isInSplitView: true, panePosition: 'first' }),
+    ).toBe(true);
+    expect(
+      isNewChatPinned({ isInSplitView: true, panePosition: 'second' }),
+    ).toBe(true);
+    expect(isNewChatPinned({ numberOfSelectedRecords: 2 })).toBe(true);
+    expect(isNewChatPinned({ isSelectAll: true })).toBe(true);
+    expect(isNewChatPinned({ isInSidePanel: true })).toBe(false);
+  });
+
+  it('pins New chat on a thread only on a full page or in the first pane', () => {
+    const thread = { pageType: 'RECORD_PAGE', numberOfSelectedRecords: 1 };
+    const splitThread = { ...thread, isInSplitView: true };
+
+    expect(isNewChatPinned(thread)).toBe(true);
+    expect(isNewChatPinned({ ...splitThread, panePosition: 'first' })).toBe(
+      true,
+    );
+    expect(isNewChatPinned({ ...splitThread, panePosition: 'second' })).toBe(
+      false,
+    );
+    expect(isNewChatPinned({ ...thread, isInSidePanel: true })).toBe(false);
+  });
+
+  it('keeps New chat off other objects', () => {
+    expect(
+      isNewChatPinned({ objectMetadataItem: { nameSingular: 'person' } }),
+    ).toBe(false);
+  });
+
   it('offers nothing while the inbox feature flag is off', () => {
     const availableCommandMenuItemNames = getAvailableCommandMenuItemNames({
       commandMenuItemNames: AI_CHAT_COMMAND_MENU_ITEM_NAMES,

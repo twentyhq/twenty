@@ -52,7 +52,7 @@ import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logi
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
 import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-response.type';
-import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.contant';
+import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.constant';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
@@ -107,6 +107,7 @@ export class LambdaDriver implements LogicFunctionDriver {
       new LambdaExecutorConfigurationService(
         this.awsClient,
         this.layerManager,
+        options.executorMemoryMb,
         options.lambdaNetworkService.getVpcConfig(),
       ),
       new LambdaExecutorCodeService(

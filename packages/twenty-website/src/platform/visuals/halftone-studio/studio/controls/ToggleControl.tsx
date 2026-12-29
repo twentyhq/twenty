@@ -3,7 +3,7 @@
 import { styled } from '@linaria/react';
 import type { ChangeEventHandler, ReactNode } from 'react';
 
-import { ToggleSwitch } from './ToggleSwitch';
+import { ToggleSwitch } from '@/ui/ToggleSwitch';
 
 const ToggleRow = styled.div`
   align-items: center;

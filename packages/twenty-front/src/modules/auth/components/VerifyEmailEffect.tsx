@@ -76,7 +76,18 @@ export const VerifyEmailEffect = ({ onError }: VerifyEmailEffectProps) => {
 
           enqueueToast(successToastOptions);
 
-          return navigate(AppPath.SignInUp);
+          if (!isDefined(verifyEmailRedirectPath)) {
+            return navigate(AppPath.SignInUp);
+          }
+
+          return navigate(
+            AppPath.SignInUp,
+            undefined,
+            Object.fromEntries(
+              new URL(verifyEmailRedirectPath, window.location.origin)
+                .searchParams,
+            ),
+          );
         }
 
         const { loginToken, workspaceUrls } = await verifyEmailAndGetLoginToken(

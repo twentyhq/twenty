@@ -42,20 +42,19 @@ export const calculateVisibleTabCount = ({
     (addButtonWidth > 0 ? addButtonWidth + TAB_LIST_GAP : 0);
 
   let totalWidth = 0;
+  let visibleTabCountWithMore = 0;
 
-  for (let i = 0; i < visibleTabs.length; i++) {
-    const tabWidth = tabWidthsById[visibleTabs[i].id] ?? unmeasuredTabWidth;
+  for (const [index, tab] of visibleTabs.entries()) {
+    const tabWidth = tabWidthsById[tab.id] ?? unmeasuredTabWidth;
 
-    totalWidth += i > 0 ? TAB_LIST_GAP + tabWidth : tabWidth;
+    totalWidth += index > 0 ? TAB_LIST_GAP + tabWidth : tabWidth;
 
-    const overflowButtonWidth =
-      i < visibleTabs.length - 1 ? TAB_LIST_GAP + moreButtonWidth : 0;
+    if (totalWidth > availableWidth) {
+      return visibleTabCountWithMore;
+    }
 
-    if (totalWidth + overflowButtonWidth > availableWidth) {
-      // Keeping a tab that does not fit next to the overflow button would clip
-      // it against the row and leave it out of the menu, so it goes to overflow
-      // together with everything after it, even when nothing is left on the row.
-      return i;
+    if (totalWidth + TAB_LIST_GAP + moreButtonWidth <= availableWidth) {
+      visibleTabCountWithMore = index + 1;
     }
   }
 

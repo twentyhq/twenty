@@ -28,6 +28,7 @@ import {
 
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const setMetadataSharingEnabled = (value: boolean) =>
   updateFeatureFlag({
@@ -158,7 +159,7 @@ describe('navigation menu item creation on a private target (integration)', () =
       shareWithMember: async () => {
         const memberShare = {
           coreWorkflowId: privateWorkflowId,
-          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
         };
 
         await shareWorkflowWithMember(memberShare);
@@ -175,7 +176,7 @@ describe('navigation menu item creation on a private target (integration)', () =
 
         await shareWorkflow({
           coreWorkflowId: privateWorkflowId,
-          sharedWithRoleId: roleId,
+          roleId,
         });
 
         return cleanup;

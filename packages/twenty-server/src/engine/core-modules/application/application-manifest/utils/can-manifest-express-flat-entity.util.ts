@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 const METADATA_NAMES_WITHOUT_MANIFEST_REPRESENTATION: AllMetadataName[] = [
   'pageLayoutFilterBinding',
+  'trigger',
   'webhook',
   'workflowVersion',
 ];
@@ -11,6 +12,7 @@ const WORKSPACE_BOUND_PROPERTIES = [
   'userWorkspaceId',
   'apiKeyId',
   'webhookId',
+  'workflowId',
   'targetApplicationId',
   'workflowVersionId',
   'coreWorkflowVersionId',
@@ -20,7 +22,6 @@ const WORKSPACE_BOUND_PROPERTIES = [
 type ProbedPropertyName =
   | (typeof WORKSPACE_BOUND_PROPERTIES)[number]
   | 'frontComponentUniversalIdentifier'
-  | 'workflowId'
   | 'agentId';
 
 type ProbedFlatEntity = {
@@ -57,10 +58,7 @@ export const canManifestExpressFlatEntity = ({
     return false;
   }
 
-  if (
-    metadataName === 'navigationMenuItem' &&
-    (isDefined(flatEntity.workflowId) || isDefined(flatEntity.agentId))
-  ) {
+  if (metadataName === 'navigationMenuItem' && isDefined(flatEntity.agentId)) {
     return false;
   }
 

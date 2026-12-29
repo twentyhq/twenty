@@ -27,7 +27,7 @@ const CURRENT_MEMBER_FILTER_VALUE = JSON.stringify({
 const EXPECTED_INBOX_THREAD_VIEW_FIELDS = [
   { fieldName: 'title', isVisible: true },
   { fieldName: 'channelId', isVisible: true },
-  { fieldName: 'lastMessageSenderWorkspaceMemberId', isVisible: true },
+  { fieldName: 'lastMessageSenderWorkspaceMemberId', isVisible: false },
   { fieldName: 'lastMessageText', isVisible: true },
   { fieldName: 'assignee', isVisible: false },
   { fieldName: 'createdAt', isVisible: false },
@@ -97,6 +97,9 @@ describe('buildInboxChannelViewsToCreateForChannels', () => {
       value: JSON.stringify([CHANNEL_WITH_OPEN_VIEW_ID]),
       viewFilterGroupId: null,
       relationTargetFieldMetadataId: null,
+      applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+      isActive: true,
+      overrides: null,
     };
     const assigneeFilter = {
       ...openViewFilter,

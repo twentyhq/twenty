@@ -234,7 +234,7 @@ describe('Call standard metadata build', () => {
   it('requires a direction and a status and leaves the outcome optional', () => {
     expect(
       getField(STANDARD_OBJECTS.call.fields.direction.universalIdentifier),
-    ).toMatchObject({ isNullable: false, defaultValue: "'INBOUND'" });
+    ).toMatchObject({ isNullable: false, defaultValue: null });
     expect(
       getField(STANDARD_OBJECTS.call.fields.status.universalIdentifier),
     ).toMatchObject({ isNullable: false, defaultValue: "'RINGING'" });

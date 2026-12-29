@@ -88,6 +88,7 @@
                     "pages": [
                       "user-guide/data-model/capabilities/objects",
                       "user-guide/data-model/capabilities/fields",
+                      "user-guide/data-model/capabilities/formula-fields",
                       "user-guide/data-model/capabilities/relation-fields",
                       "user-guide/data-model/capabilities/validation-rules"
                     ]
@@ -687,6 +688,7 @@
                           "ui/components/input/form-field-row",
                           "ui/components/input/image-input",
                           "ui/components/input/search-input",
+                          "ui/components/input/filter-chip",
                           "ui/components/input/select-input",
                           "ui/components/input/text-area",
                           "ui/components/input/text-input",
@@ -3491,6 +3493,7 @@
                     "pages": [
                       "it/user-guide/data-model/capabilities/objects",
                       "it/user-guide/data-model/capabilities/fields",
+                      "it/user-guide/data-model/capabilities/formula-fields",
                       "it/user-guide/data-model/capabilities/relation-fields",
                       "it/user-guide/data-model/capabilities/validation-rules"
                     ]
@@ -4089,6 +4092,7 @@
                           "it/ui/components/input/form-field-row",
                           "it/ui/components/input/image-input",
                           "it/ui/components/input/search-input",
+                          "it/ui/components/input/filter-chip",
                           "it/ui/components/input/select-input",
                           "it/ui/components/input/text-area",
                           "it/ui/components/input/text-input",
@@ -5561,6 +5565,7 @@
                     "pages": [
                       "ro/user-guide/data-model/capabilities/objects",
                       "ro/user-guide/data-model/capabilities/fields",
+                      "ro/user-guide/data-model/capabilities/formula-fields",
                       "ro/user-guide/data-model/capabilities/relation-fields",
                       "ro/user-guide/data-model/capabilities/validation-rules"
                     ]
@@ -6159,6 +6164,7 @@
                           "ro/ui/components/input/form-field-row",
                           "ro/ui/components/input/image-input",
                           "ro/ui/components/input/search-input",
+                          "ro/ui/components/input/filter-chip",
                           "ro/ui/components/input/select-input",
                           "ro/ui/components/input/text-area",
                           "ro/ui/components/input/text-input",

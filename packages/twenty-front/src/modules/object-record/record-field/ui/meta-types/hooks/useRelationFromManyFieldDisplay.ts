@@ -2,7 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { getRelationAggregateRecordKey } from '@/object-record/cache/utils/getRelationAggregateRecordKey';
 import { useContext } from 'react';
 
-import { PreComputedChipGeneratorsContext } from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
+import { recordChipGeneratorsSelector } from '@/object-metadata/states/recordChipGeneratorsSelector';
 import { generateDefaultRecordChipData } from '@/object-metadata/utils/generateDefaultRecordChipData';
 
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
@@ -14,6 +14,7 @@ import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecor
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { assertFieldMetadata } from '@/object-record/record-field/ui/types/guards/assertFieldMetadata';
 import { isFieldRelation } from '@/object-record/record-field/ui/types/guards/isFieldRelation';
 
@@ -21,15 +22,9 @@ export const useRelationFromManyFieldDisplay = () => {
   const { recordId, fieldDefinition, maxWidth, fieldValueKey } =
     useContext(FieldContext);
 
-  const { chipGeneratorPerObjectPerField } = useContext(
-    PreComputedChipGeneratorsContext,
+  const { chipGeneratorPerObjectPerField } = useAtomStateValue(
+    recordChipGeneratorsSelector,
   );
-
-  if (!isDefined(chipGeneratorPerObjectPerField)) {
-    throw new Error(
-      doNotTranslate('Chip generator per object per field is not defined'),
-    );
-  }
 
   assertFieldMetadata(
     FieldMetadataType.RELATION,

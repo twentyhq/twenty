@@ -1,8 +1,9 @@
+import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconChevronDown } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
@@ -52,15 +53,17 @@ const StyledHint = styled.span<{ isSettled: boolean }>`
   white-space: nowrap;
 `;
 
-const StyledChevron = styled.span<{ isOpen: boolean }>`
+// The chevron slides with the hint width animation, so it rotates on the same curve
+const chevronRotationClassName = css`
+  transition-timing-function: ${MOTION_EASING};
+`;
+
+const StyledChevron = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
   flex-shrink: 0;
   margin-left: ${themeCssVariables.spacing[2]};
-  transform: ${({ isOpen }) => (isOpen ? 'rotate(180deg)' : 'rotate(0deg)')};
-  transition:
-    transform ${MOTION_DURATION} ${MOTION_EASING},
-    color ${FAST_DURATION} ease;
+  transition: color ${FAST_DURATION} ease;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -226,8 +229,12 @@ export const SettingsAdvancedSections = ({
             {hiddenLabelCount > 0 ? `${hint} +${hiddenLabelCount}` : hint}
           </StyledHint>
         </StyledHintTrack>
-        <StyledChevron isOpen={isOpen}>
-          <IconChevronDown size={theme.icon.size.sm} />
+        <StyledChevron>
+          <ExpansionChevron
+            isExpanded={isOpen}
+            size={theme.icon.size.sm}
+            className={chevronRotationClassName}
+          />
         </StyledChevron>
         <StyledRule />
       </Collapsible.Trigger>

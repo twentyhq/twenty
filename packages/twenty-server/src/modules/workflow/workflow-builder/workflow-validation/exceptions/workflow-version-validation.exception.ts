@@ -57,6 +57,7 @@ export class WorkflowVersionValidationException extends CustomException<Workflow
 
     super(`${summary}: ${describeIssues(issues)}`, code, {
       userFriendlyMessage:
+        issues[0]?.userFriendlyMessage ??
         getWorkflowVersionValidationExceptionUserFriendlyMessage(code, issues),
     });
 

@@ -3,8 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import {
-  type EffectiveObjectPermissions,
-  type ObjectPermissionAction,
+  type RecordsPermissionAction,
+  type RecordsPermissions,
 } from 'twenty-shared/application';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { camelToSnakeCase, isDefined } from 'twenty-shared/utils';
@@ -13,6 +13,7 @@ import { type AggregateOperations } from 'twenty-shared/types';
 import { Repository } from 'typeorm';
 
 import { type ObjectRecordGroupBy } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { CreateManyRecordsService } from 'src/engine/core-modules/record-crud/services/create-many-records.service';
 import { CreateRecordService } from 'src/engine/core-modules/record-crud/services/create-record.service';
 import { DeleteManyRecordsService } from 'src/engine/core-modules/record-crud/services/delete-many-records.service';
@@ -110,13 +111,16 @@ export class DatabaseToolProvider implements ToolProvider {
       throw new Error(`Expected a database CRUD ref (tool: ${name})`);
     }
 
-    const authContext =
+    const callerAuthContext =
       context.authContext ??
       (await buildRequiredToolAuthContext({
         context,
         userRepository: this.userRepository,
         workspaceCacheService: this.workspaceCacheService,
       }));
+    const authContext = isUserAuthContext(callerAuthContext)
+      ? { ...callerAuthContext, actorSource: context.actorMetadata?.source }
+      : callerAuthContext;
 
     switch (executionRef.operation) {
       case 'find_many': {
@@ -357,7 +361,7 @@ export class DatabaseToolProvider implements ToolProvider {
           explicitObjectGrants,
           flatObjectMetadataMaps,
         })
-      : new Map<string, EffectiveObjectPermissions>();
+      : new Map<string, RecordsPermissions>();
 
     if (
       requireExplicitObjectGrants &&
@@ -389,7 +393,7 @@ export class DatabaseToolProvider implements ToolProvider {
       isReadExplicitlyGranted: (objectMetadataId) =>
         !requireExplicitObjectGrants ||
         (explicitPermissionByObjectId.get(objectMetadataId)
-          ?.canReadObjectRecords ??
+          ?.canReadAllRecords ??
           false),
     });
 
@@ -402,37 +406,36 @@ export class DatabaseToolProvider implements ToolProvider {
         continue;
       }
 
-      const isExplicitlyGranted = (objectPermission: ObjectPermissionAction) =>
-        !requireExplicitObjectGrants ||
-        (explicitPermission?.[objectPermission] ?? false);
+      const isExplicitlyGranted = (action: RecordsPermissionAction) =>
+        !requireExplicitObjectGrants || (explicitPermission?.[action] ?? false);
       const objectQuestion = { principals, objectMetadataId: flatObject.id };
 
       const canCreateRecords =
-        isExplicitlyGranted('canUpdateObjectRecords') &&
+        isExplicitlyGranted('canCreateAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'create',
         }));
       const canReadRecords =
-        isExplicitlyGranted('canReadObjectRecords') &&
+        isExplicitlyGranted('canReadAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'read',
         }));
       const canUpdateRecords =
-        isExplicitlyGranted('canUpdateObjectRecords') &&
+        isExplicitlyGranted('canUpdateAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'update',
         }));
       const canSoftDeleteRecords =
-        isExplicitlyGranted('canSoftDeleteObjectRecords') &&
+        isExplicitlyGranted('canSoftDeleteAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'softDelete',
         }));
       const canDestroyRecords =
-        isExplicitlyGranted('canDestroyObjectRecords') &&
+        isExplicitlyGranted('canDestroyAllRecords') &&
         (await this.recordPermissionsReadService.canAccessSomeRecords({
           ...objectQuestion,
           operationType: 'destroy',

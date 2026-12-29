@@ -113,11 +113,10 @@ Note: creating a new custom object via create_objects already auto-creates an OB
           "additionalProperties": false,
           "properties": {
             "builtInSectionKey": {
-              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatDirectMessages (Direct messages), aiChatRecents (Recent chats) or aiAgents (Agents).",
+              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatChannels (Channels), aiChatDirectMessages (Direct messages), aiChatRecents (Recent chats) or aiAgents (Agents).",
               "enum": [
                 "favorites",
                 "aiChatInbox",
-                "aiChatFavorites",
                 "aiChatChannels",
                 "aiChatDirectMessages",
                 "aiChatRecents",

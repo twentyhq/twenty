@@ -1,0 +1,2 @@
+export const ADD_INTEGRITY_TO_APPLICATION_REGISTRATION_VERSION_UPGRADE_COMMAND_NAME =
+  '2.75.0_AddIntegrityToApplicationRegistrationVersionFastInstanceCommand_1797932970008';

@@ -8,6 +8,7 @@ import { RECORD_CALENDAR_CLICK_OUTSIDE_LISTENER_ID } from '@/object-record/recor
 import { RecordCalendarGrid } from '@/object-record/record-calendar/grid/components/RecordCalendarGrid';
 import { RECORD_CALENDAR_CARD_CLICK_OUTSIDE_ID } from '@/object-record/record-calendar/record-calendar-card/constants/RecordCalendarCardClickOutsideId';
 import { RecordCalendarComponentInstanceContext } from '@/object-record/record-calendar/states/contexts/RecordCalendarComponentInstanceContext';
+import { RecordIndexScrollRestoration } from '@/object-record/record-index/components/RecordIndexScrollRestoration';
 import { recordIndexCalendarLayoutComponentState } from '@/object-record/record-index/states/recordIndexCalendarLayoutComponentState';
 import { RecordSelectionEscapeHotkeyEffect } from '@/object-record/record-selection/components/RecordSelectionEscapeHotkeyEffect';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
@@ -67,6 +68,7 @@ export const RecordCalendar = () => {
         componentInstanceId={`scroll-wrapper-record-calendar-${recordCalendarId}`}
       >
         <RecordCalendarGrid calendarLayout={recordIndexCalendarLayout} />
+        <RecordIndexScrollRestoration />
       </ScrollWrapper>
     </StyledContainerContainer>
   );

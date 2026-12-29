@@ -1,3 +1,4 @@
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { DashboardFilterPicker } from '@/side-panel/pages/page-layout/components/DashboardFilterPicker';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
@@ -17,14 +18,14 @@ const StyledControl = styled.div`
 
 type DashboardFilterPickerRowProps = {
   recordFilterId: string;
-  fieldMetadataId: string;
+  bindingField: DashboardFilterBindingField;
   hasLabelAboveControl?: boolean;
   children: ReactNode;
 };
 
 export const DashboardFilterPickerRow = ({
   recordFilterId,
-  fieldMetadataId,
+  bindingField,
   hasLabelAboveControl,
   children,
 }: DashboardFilterPickerRowProps) => {
@@ -33,7 +34,7 @@ export const DashboardFilterPickerRow = ({
       <StyledControl>{children}</StyledControl>
       <DashboardFilterPicker
         dropdownId={`dashboard-filter-rule-${recordFilterId}`}
-        fieldMetadataId={fieldMetadataId}
+        bindingField={bindingField}
         isAttachedToInput={false}
         recordFilterId={recordFilterId}
       />

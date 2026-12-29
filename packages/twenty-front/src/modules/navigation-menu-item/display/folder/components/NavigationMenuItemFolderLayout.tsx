@@ -1,7 +1,7 @@
 import { useDeferredValue, type ReactNode } from 'react';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 
-import { NavigationDrawerItemsCollapsableContainer } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItemsCollapsableContainer';
+import { NavigationDrawerItemsCollapsibleContainer } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItemsCollapsibleContainer';
 
 type NavigationMenuItemFolderLayoutProps = {
   header: ReactNode;
@@ -20,13 +20,13 @@ export const NavigationMenuItemFolderLayout = ({
   const isExpandedForAnimation = isOpen ? deferredIsOpen : false;
 
   return (
-    <NavigationDrawerItemsCollapsableContainer isGroup={isGroup}>
+    <NavigationDrawerItemsCollapsibleContainer isGroup={isGroup}>
       {header}
       <Collapsible.Root open={isExpandedForAnimation}>
         <Collapsible.Panel dimension="height" containAnimation>
           {children}
         </Collapsible.Panel>
       </Collapsible.Root>
-    </NavigationDrawerItemsCollapsableContainer>
+    </NavigationDrawerItemsCollapsibleContainer>
   );
 };

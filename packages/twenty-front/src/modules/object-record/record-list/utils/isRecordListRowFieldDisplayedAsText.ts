@@ -1,5 +1,8 @@
+import { type CoreRecordReferenceField } from '@/object-record/record-field/ui/types/CoreRecordReferenceField';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { getMatchingCoreRecordReferenceFields } from '@/object-record/record-field/ui/utils/getMatchingCoreRecordReferenceFields';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 const FIELD_TYPES_DISPLAYED_AS_TEXT = new Set<FieldMetadataType>([
@@ -14,6 +17,18 @@ const FIELD_TYPES_DISPLAYED_AS_TEXT = new Set<FieldMetadataType>([
   FieldMetadataType.UUID,
 ]);
 
-export const isRecordListRowFieldDisplayedAsText = (
-  fieldDefinition: Pick<FieldDefinition<FieldMetadata>, 'type'>,
-) => FIELD_TYPES_DISPLAYED_AS_TEXT.has(fieldDefinition.type);
+export const isRecordListRowFieldDisplayedAsText = ({
+  fieldDefinition,
+  coreRecordReferenceFields,
+}: {
+  fieldDefinition: Pick<FieldDefinition<FieldMetadata>, 'type' | 'metadata'>;
+  coreRecordReferenceFields: CoreRecordReferenceField[];
+}) =>
+  FIELD_TYPES_DISPLAYED_AS_TEXT.has(fieldDefinition.type) &&
+  !isNonEmptyArray(
+    getMatchingCoreRecordReferenceFields({
+      coreRecordReferenceFields,
+      objectNameSingular: fieldDefinition.metadata.objectMetadataNameSingular,
+      fieldNames: [fieldDefinition.metadata.fieldName],
+    }),
+  );

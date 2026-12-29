@@ -14,7 +14,7 @@ import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-m
 import {
   DEFAULT_BUILT_HANDLER_PATH,
   DEFAULT_SOURCE_HANDLER_PATH,
-} from 'src/engine/metadata-modules/logic-function/constants/handler.contant';
+} from 'src/engine/metadata-modules/logic-function/constants/handler.constant';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,

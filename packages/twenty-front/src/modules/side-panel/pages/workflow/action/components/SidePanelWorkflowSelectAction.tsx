@@ -5,6 +5,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { logicFunctionsSelector } from '@/logic-functions/states/logicFunctionsSelector';
 import { type LogicFunction } from '@/logic-functions/types/LogicFunction';
 import { useFindManyMcpServers } from '@/mcp-servers/hooks/useFindManyMcpServers';
+import { getMcpServerToolLabel } from '@/mcp-servers/utils/getMcpServerToolLabel';
 import { AgentMenuItem } from '@/side-panel/pages/workflow/action/components/AgentMenuItem';
 import { McpToolMenuItem } from '@/side-panel/pages/workflow/action/components/McpToolMenuItem';
 import { ToolMenuItem } from '@/side-panel/pages/workflow/action/components/ToolMenuItem';
@@ -240,7 +241,7 @@ export const SidePanelWorkflowSelectAction = ({
           {mcpServer.tools.map((tool) => (
             <McpToolMenuItem
               key={tool.name}
-              label={tool.annotations?.title ?? tool.name}
+              label={getMcpServerToolLabel(tool)}
               description={tool.description}
               onClick={() =>
                 handleMcpToolClick({

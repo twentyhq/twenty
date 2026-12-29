@@ -126,7 +126,6 @@ export const MainNavigationDrawerMoreTabsButton = ({
               label={label}
               isActive={isActive}
               isExpanded={isExpanded}
-              isDisabled={false}
               tooltip={label}
               shouldShowTooltip={shouldShowTooltip}
               isLabelHidden={isLabelHidden}

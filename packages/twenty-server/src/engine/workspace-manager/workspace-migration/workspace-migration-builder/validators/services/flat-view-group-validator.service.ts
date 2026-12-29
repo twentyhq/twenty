@@ -5,6 +5,7 @@ import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { ViewExceptionCode } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
@@ -56,6 +57,19 @@ export class FlatViewGroupValidatorService {
         code: ViewExceptionCode.INVALID_VIEW_DATA,
         message: t`Field value is required`,
         userFriendlyMessage: msg`Field value is required`,
+      });
+    }
+
+    const { isVisible, position } = resolveEffectiveFlatEntity({
+      metadataName: 'viewGroup',
+      flatEntity: updatedFlatViewGroup,
+    });
+
+    if (!isDefined(isVisible) || !isDefined(position)) {
+      validationResult.errors.push({
+        code: ViewExceptionCode.INVALID_VIEW_DATA,
+        message: t`View group visibility and position are required`,
+        userFriendlyMessage: msg`View group visibility and position are required`,
       });
     }
 

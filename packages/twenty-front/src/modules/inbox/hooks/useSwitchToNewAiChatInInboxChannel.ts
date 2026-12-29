@@ -1,7 +1,7 @@
 import { useStore } from 'jotai';
 
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
-import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
+import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
@@ -14,12 +14,15 @@ export const useSwitchToNewAiChatInInboxChannel = (
   );
   const { switchToNewAiChat } = useSwitchToNewAiChat(params);
 
-  const switchToNewChatInInboxChannel = () =>
-    switchToNewAiChat({
+  const switchToNewChatInInboxChannel = () => {
+    const inboxView = store.get(activeInboxViewSelector.atom);
+
+    return switchToNewAiChat({
       inboxChannelId: isAiChatInboxEnabled
-        ? (store.get(inboxSelectedChannelViewSelector.atom)?.channelId ?? null)
+        ? (inboxView?.channelId ?? null)
         : null,
     });
+  };
 
   return { switchToNewAiChat: switchToNewChatInInboxChannel };
 };

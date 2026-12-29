@@ -1,6 +1,7 @@
 import { i18n } from '@lingui/core';
 import { isString, isUndefined } from '@sniptt/guards';
 import { type SettingsFormAiForm } from 'twenty-shared/ai';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { toTextOrNull } from '@/settings-form-ai/utils/toTextOrNull';
@@ -79,14 +80,19 @@ export const buildSettingsFormAiIntegration = <
         (ai.toAiValue ?? toTextOrNull)(value),
       ]),
     ),
-    isValueAccepted: (fieldName, update) => {
+    onUpdate: (update) => {
       const formUpdate = toFormUpdate(update);
-
-      return (
-        fieldName in formUpdate &&
-        isValueAccepted(fieldName as keyof TForm['values'], formUpdate)
+      const acceptedEntries = Object.entries(formUpdate).filter(([name]) =>
+        isValueAccepted(name as keyof TForm['values'], formUpdate),
       );
+
+      if (isNonEmptyArray(acceptedEntries)) {
+        onUpdate(
+          Object.fromEntries(acceptedEntries) as Partial<TForm['values']>,
+        );
+      }
+
+      return { appliedFieldNames: acceptedEntries.map(([name]) => name) };
     },
-    onUpdate: (update) => onUpdate(toFormUpdate(update)),
   };
 };

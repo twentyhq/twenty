@@ -1,6 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import { PermissionFlagType } from 'twenty-shared/constants';
-import { type NavigationMenuItem } from '~/generated-metadata/graphql';
+
+import {
+  PermissionFlagType,
+  type NavigationMenuItem,
+} from '~/generated-metadata/graphql';
 
 import { useNavigationMenuItemAgentOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemAgentOptions';
 import { type NewNavigationMenuItemInput } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
@@ -23,9 +26,9 @@ export const useNavigationMenuItemAutomationOptions = ({
 }: UseNavigationMenuItemAutomationOptionsParams) => {
   const { t } = useLingui();
   const hasWorkflowsPermission = useHasPermissionFlag(
-    PermissionFlagType.WORKFLOWS,
+    PermissionFlagType.WORKFLOW_READ,
   );
-  const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
+  const canReadAgents = useHasPermissionFlag(PermissionFlagType.AGENT_READ);
 
   const { workflowOptions, workflowOptionsLoading } =
     useNavigationMenuItemWorkflowOptions({
@@ -36,13 +39,13 @@ export const useNavigationMenuItemAutomationOptions = ({
     });
   const { agentOptions, agentOptionsLoading } =
     useNavigationMenuItemAgentOptions({
-      skip: skip || !hasAiPermission,
+      skip: skip || !canReadAgents,
       currentItems,
       addItem,
     });
 
   return {
-    hasAutomationAccess: hasWorkflowsPermission || hasAiPermission,
+    hasAutomationAccess: hasWorkflowsPermission || canReadAgents,
     automationItemGroups: [
       {
         label: t`Agents`,

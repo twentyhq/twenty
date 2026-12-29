@@ -31,7 +31,7 @@ export const ThemeDefaults: Story = {
 
     await expect(icon).toHaveAttribute(
       'stroke',
-      themeCssVariables.color.blue10,
+      themeCssVariables.color.blue11,
     );
     await expect(icon).toHaveAttribute(
       'width',
@@ -52,7 +52,7 @@ export const MissingColor: Story = {
 
     await expect(icon).toHaveAttribute(
       'stroke',
-      themeCssVariables.color.gray10,
+      themeCssVariables.color.gray11,
     );
     await expect(icon).toHaveAttribute('width', '20');
     await expect(icon).toHaveAttribute('stroke-width', '1.6');

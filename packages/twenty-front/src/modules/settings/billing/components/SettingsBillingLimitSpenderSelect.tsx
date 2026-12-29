@@ -5,6 +5,7 @@ import { AVATAR_SPENDER_TYPES } from '@/settings/billing/constants/AvatarSpender
 import { USAGE_LIMIT_SPENDER_TYPE_ICONS } from '@/settings/billing/constants/UsageLimitSpenderTypeIcons';
 import { USAGE_LIMIT_SPENDER_TYPE_LABELS } from '@/settings/billing/constants/UsageLimitSpenderTypeLabels';
 import { USAGE_LIMIT_SPENDER_TYPE_POOL_LABELS } from '@/settings/billing/constants/UsageLimitSpenderTypePoolLabels';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
 import { useUsageLimitSpenderOptions } from '@/settings/billing/hooks/useUsageLimitSpenderOptions';
 import { type UsageLimitSpenderType } from '@/settings/billing/types/UsageLimitSpenderType';
 import { getUsageLimitSpenderGroups } from '@/settings/billing/utils/getUsageLimitSpenderGroups';
@@ -21,6 +22,7 @@ import { IconArrowUp } from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { ListItem } from 'twenty-ui/primitives/navigation';
 import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
+import { BillingEntitlementKey } from '~/generated-metadata/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const SPENDER_DROPDOWN_ID = 'usage-limit-spender';
@@ -46,6 +48,9 @@ export const SettingsBillingLimitSpenderSelect = ({
   onChange,
 }: SettingsBillingLimitSpenderSelectProps) => {
   const { t } = useLingui();
+  const usageLimitPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.USAGE_LIMIT,
+  );
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const groups = getUsageLimitSpenderGroups(allowedSpenderTypes);
@@ -181,7 +186,12 @@ export const SettingsBillingLimitSpenderSelect = ({
               <ListItem
                 key={group.id}
                 startIcon={<SelectOptionIcon Icon={group.Icon} />}
-                endIcon={<OrganizationAdornment iconOnly />}
+                endIcon={
+                  <OrganizationAdornment
+                    entitlementKey={BillingEntitlementKey.USAGE_LIMIT}
+                    iconOnly
+                  />
+                }
               >
                 {t(group.label)}
               </ListItem>
@@ -198,7 +208,7 @@ export const SettingsBillingLimitSpenderSelect = ({
                 }
                 startIcon={<IconArrowUp />}
               >
-                {t`Upgrade to Organization`}
+                {t`Upgrade to ${usageLimitPlanLabel}`}
               </Dropdown.ActionItem>
             </Dropdown.Section>
           </>

@@ -2,6 +2,9 @@ import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { useRecordIndexLabel } from '@/object-record/record-index/hooks/useRecordIndexLabel';
+import { RecordBreadcrumbAvatar } from '@/object-record/record-show/components/RecordBreadcrumbAvatar';
 import { useNavigateToParentRecordIndex } from '@/object-record/record-show/hooks/useNavigateToParentRecordIndex';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
@@ -9,15 +12,14 @@ import { useRecordIdentifierTitle } from '@/object-record/record-show/hooks/useR
 import { useRecordShowPageGroupByBreadcrumbInfo } from '@/object-record/record-show/hooks/useRecordShowPageGroupByBreadcrumbInfo';
 import { useRecordPositionInView } from '@/object-record/record-show/hooks/useRecordPositionInView';
 import { getRecordShowPageBreadcrumbPaginationLabel } from '@/object-record/record-show/utils/getRecordShowPageBreadcrumbPaginationLabel';
+import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
 import { RecordTitleCell } from '@/object-record/record-title-cell/components/RecordTitleCell';
 import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const StyledEditableTitleContainer = styled.div`
   align-items: center;
@@ -70,9 +72,11 @@ const StyledPaginationInformation = styled.span`
 export const ObjectRecordShowPageBreadcrumb = ({
   objectNameSingular,
   objectRecordId,
+  isRecordIdentifierBarHidden = false,
 }: {
   objectNameSingular: string;
   objectRecordId: string;
+  isRecordIdentifierBarHidden?: boolean;
 }) => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
 
@@ -81,6 +85,7 @@ export const ObjectRecordShowPageBreadcrumb = ({
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
+  const recordIndexLabel = useRecordIndexLabel(objectMetadataItem);
 
   const labelIdentifierFieldMetadataItem =
     getLabelIdentifierFieldMetadataItem(objectMetadataItem);
@@ -131,23 +136,30 @@ export const ObjectRecordShowPageBreadcrumb = ({
       {isMobile ? (
         isDefined(recordIdentifier) && (
           <StyledAvatarContainer>
-            <Avatar
-              src={getAbsoluteImageUrl(recordIdentifier.avatarUrl)}
-              name={recordIdentifier.name}
-              colorSeed={objectRecordId}
+            <RecordAvatar
+              recordChipData={getRecordAvatarDataFromObjectRecordIdentifier(
+                recordIdentifier,
+              )}
               size="md"
-              shape={recordIdentifier.avatarShape ?? undefined}
             />
           </StyledAvatarContainer>
         )
       ) : (
-        <StyledEditableTitlePrefix onClick={navigateToIndexView}>
-          <StyledBreadcrumbPrefixObjectIcon>
-            <ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />
-          </StyledBreadcrumbPrefixObjectIcon>
-          {objectMetadataItem.labelPlural}
-          <span>{' / '}</span>
-        </StyledEditableTitlePrefix>
+        <>
+          <StyledEditableTitlePrefix onClick={navigateToIndexView}>
+            <StyledBreadcrumbPrefixObjectIcon>
+              <ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />
+            </StyledBreadcrumbPrefixObjectIcon>
+            {recordIndexLabel}
+            <span>{' / '}</span>
+          </StyledEditableTitlePrefix>
+          {isRecordIdentifierBarHidden && (
+            <RecordBreadcrumbAvatar
+              objectNameSingular={objectNameSingular}
+              objectRecordId={objectRecordId}
+            />
+          )}
+        </>
       )}
       <StyledTitle isEmphasized={isMobile}>
         <FieldContext.Provider value={titleFieldContextValue}>

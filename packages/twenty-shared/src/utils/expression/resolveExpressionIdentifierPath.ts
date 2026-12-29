@@ -9,6 +9,8 @@ import { type ExpressionErrorParams } from '@/types/ExpressionErrorParams';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { isDefined } from '@/utils/validation/isDefined';
 
+const RELATION_TARGET_ID_FIELD_NAME = 'id';
+
 type ExpressionIdentifierPathError = {
   errorMessage: string;
   errorCode: ExpressionErrorCode;
@@ -71,10 +73,12 @@ const resolvePreviousValuePath = ({
   path,
   memberSegments,
   fields,
+  shouldAllowPreviousRelationId,
 }: {
   path: string;
   memberSegments: string[];
   fields: ExpressionFieldDescriptor[];
+  shouldAllowPreviousRelationId: boolean;
 }): ResolveExpressionIdentifierPathResult => {
   const [fieldSegment, ...subfieldSegments] = memberSegments;
 
@@ -99,11 +103,36 @@ const resolvePreviousValuePath = ({
     field.type === FieldMetadataType.RELATION ||
     field.type === FieldMetadataType.MORPH_RELATION
   ) {
+    const [targetFieldSegment, ...targetSubfieldSegments] = subfieldSegments;
+    const targetIdField = field.relationTargetFields?.find(
+      (targetField) => targetField.name === RELATION_TARGET_ID_FIELD_NAME,
+    );
+    const previousRelationPath = `${EXPRESSION_PREVIOUS_VARIABLE_NAME}.${fieldSegment}`;
+
+    // The previous record still holds the id it pointed to, but nothing of the record behind it
+    if (
+      !shouldAllowPreviousRelationId ||
+      field.type !== FieldMetadataType.RELATION ||
+      field.relationType !== RelationType.MANY_TO_ONE ||
+      !isDefined(targetIdField) ||
+      targetFieldSegment !== RELATION_TARGET_ID_FIELD_NAME ||
+      targetSubfieldSegments.length > 0
+    ) {
+      return {
+        isResolved: false,
+        errorMessage: `"${path}" reads a relation, but previous values only cover this record's own fields`,
+        errorCode: 'PREVIOUS_VALUE_OF_RELATION',
+        errorParams: { path },
+      };
+    }
+
     return {
-      isResolved: false,
-      errorMessage: `"${path}" reads a relation, but previous values only cover this record's own fields`,
-      errorCode: 'PREVIOUS_VALUE_OF_RELATION',
-      errorParams: { path },
+      isResolved: true,
+      bindings: {
+        [previousRelationPath]: field.universalIdentifier,
+        [`${previousRelationPath}.${RELATION_TARGET_ID_FIELD_NAME}`]:
+          targetIdField.universalIdentifier,
+      },
     };
   }
 
@@ -127,9 +156,14 @@ const resolvePreviousValuePath = ({
 export const resolveExpressionIdentifierPath = ({
   path,
   fields,
+  variableRootNames = [],
+  shouldAllowPreviousRelationId = false,
 }: {
   path: string;
   fields: ExpressionFieldDescriptor[];
+  variableRootNames?: string[];
+  // Only an evaluation that shapes the previous record's relations can read their id
+  shouldAllowPreviousRelationId?: boolean;
 }): ResolveExpressionIdentifierPathResult => {
   const [rootSegment, ...memberSegments] = path.split('.');
 
@@ -143,8 +177,17 @@ export const resolveExpressionIdentifierPath = ({
       : { isResolved: false, ...buildNotAValueError(path) };
   }
 
+  if (variableRootNames.includes(rootSegment)) {
+    return { isResolved: true, bindings: {} };
+  }
+
   if (rootSegment === EXPRESSION_PREVIOUS_VARIABLE_NAME) {
-    return resolvePreviousValuePath({ path, memberSegments, fields });
+    return resolvePreviousValuePath({
+      path,
+      memberSegments,
+      fields,
+      shouldAllowPreviousRelationId,
+    });
   }
 
   const rootField = fields.find((field) => field.name === rootSegment);

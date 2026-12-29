@@ -8,7 +8,7 @@ msgstr ""
 "Language: tr\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-14 12:20\n"
+"PO-Revision-Date: 2026-12-24 10:10\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -135,27 +135,18 @@ msgid "/ seat / month - billed yearly"
 msgstr "/ koltuk / ay - yıllık faturalandırılır"
 
 #. js-lingui-id: XUqxHW
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "/user/month"
 msgstr "/kullanıcı/ay"
-
-#. js-lingui-id: 0XQjhY
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "/year"
-msgstr "/yıl"
 
 #. js-lingui-id: UEDohT
 #: src/sections/footer/FooterBottom.tsx
@@ -297,6 +288,16 @@ msgstr "≈ 100"
 msgid "≈ 2× less"
 msgstr "≈ 2× daha az"
 
+#. js-lingui-id: VIKLFF
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "≈ 20,000 workflow steps"
+msgstr "≈ 20.000 iş akışı adımı"
+
+#. js-lingui-id: IJwvyS
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "≈ 200"
+msgstr "Yaklaşık 200"
+
 #. js-lingui-id: af5Bta
 #: src/sections/compare/compare-data.ts
 msgid "≈ 3× less"
@@ -328,7 +329,6 @@ msgid "≈ 7× less"
 msgstr "≈ 7× daha az"
 
 #. js-lingui-id: be30i9
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/compare/compare-data.ts
 #: src/sections/compare/compare-data.ts
 msgid "$0"
@@ -414,11 +414,6 @@ msgstr "ayda kullanıcı başına 175 $"
 msgid "$18,960"
 msgstr "18.960 $"
 
-#. js-lingui-id: EkIZkY
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$19"
-msgstr "19 $"
-
 #. js-lingui-id: buZDJK
 #: src/sections/compare/compare-data.ts
 msgid "$2/conversation"
@@ -453,11 +448,6 @@ msgstr "32.160 $/yıl"
 #: src/sections/compare/compare-data.ts
 msgid "$36,000/yr"
 msgstr "36.000 $/yıl"
-
-#. js-lingui-id: QBR8AB
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$39"
-msgstr "39 $"
 
 #. js-lingui-id: kNzyu3
 #: src/sections/compare/compare-data.ts
@@ -512,12 +502,6 @@ msgstr "ayda kullanıcı başına 49 $"
 msgid "$500/user/mo"
 msgstr "ayda kullanıcı başına 500 $"
 
-#. js-lingui-id: ThYX+l
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$50k"
-msgstr "50 bin $"
-
 #. js-lingui-id: rJXDlT
 #: src/sections/compare/compare-data.ts
 msgid "$54,600"
@@ -537,11 +521,6 @@ msgstr "SSO ile ayda kullanıcı başına 79 $"
 #: src/sections/compare/compare-data.ts
 msgid "$79/user/mo"
 msgstr "ayda kullanıcı başına 79 $"
-
-#. js-lingui-id: 8r6DgO
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "$9"
-msgstr "9 $"
 
 #. js-lingui-id: RbeSoe
 #: src/sections/compare/compare-data.ts
@@ -588,6 +567,11 @@ msgstr "1 tıklama"
 msgid "1‑800‑YES‑SOFTWARE"
 msgstr "1‑800‑YES‑SOFTWARE"
 
+#. js-lingui-id: gk85TS
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "10 free hours/user/month"
+msgstr "Kullanıcı başına aylık 10 ücretsiz saat"
+
 #. js-lingui-id: 6WQdu8
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "100 per minute"
@@ -623,7 +607,14 @@ msgstr "150"
 msgid "150 hrs"
 msgstr "150 saat"
 
+#. js-lingui-id: 7tgEva
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "2"
+msgstr "İki"
+
 #. js-lingui-id: Ur5nZV
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "2 hours"
 msgstr "2 saat"
@@ -671,6 +662,11 @@ msgstr "20 × Sales Enterprise (105 $)"
 #: src/sections/compare/compare-data.ts
 msgid "20 × Sales Hub Enterprise ($150)"
 msgstr "20 × Sales Hub Enterprise (150 $)"
+
+#. js-lingui-id: y43uX5
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "20 free hours per user per month"
+msgstr "Kullanıcı başına ayda 20 ücretsiz saat"
 
 #. js-lingui-id: ewzpPG
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -751,11 +747,6 @@ msgstr "5,000"
 msgid "50 per minute"
 msgstr "dakikada 50"
 
-#. js-lingui-id: bPBd1a
-#: src/sections/pricing-plans/plans-data.ts
-msgid "5x more personal AI usage"
-msgstr "5 kat daha fazla kişisel yapay zekâ kullanımı"
-
 #. js-lingui-id: tZvajW
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "6 workflows"
@@ -789,6 +780,11 @@ msgstr "Şablona sığmayan bir işletme"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "A command menu in sections"
 msgstr "Bölümlere ayrılmış bir komut menüsü"
+
+#. js-lingui-id: e1HWPy
+#: src/pricing-state/plans-data.ts
+msgid "A complete open-source CRM"
+msgstr "Eksiksiz açık kaynaklı CRM"
 
 #. js-lingui-id: SR9TmK
 #: src/sections/product-hero/ProductHero.tsx
@@ -827,11 +823,6 @@ msgstr ""
 #: src/case-studies/case-study-catalog.ts
 msgid "A CRM they actually own"
 msgstr "Gerçekten sahip oldukları bir CRM"
-
-#. js-lingui-id: Wy0ITC
-#: src/sections/pricing-plans/plans-data.ts
-msgid "A custom agentic CRM for one team."
-msgstr "Bir ekip için özel bir ajan tabanlı CRM."
 
 #. js-lingui-id: HSyZ9R
 #: src/sections/problem/Problem.tsx
@@ -991,15 +982,10 @@ msgstr "AC&T, kapatılan bir satıcı CRM'ini self-hosted Twenty ile değiştire
 msgid "Access"
 msgstr "Erişim"
 
-#. js-lingui-id: Ex+PbS
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Access follows your directory"
-msgstr "Erişim, dizininizi takip eder"
-
-#. js-lingui-id: SWc/zk
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Access to our implementation partner network"
-msgstr "Uygulama iş ortağı ağımıza erişim"
+#. js-lingui-id: 2kmFfP
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Access through linked records"
+msgstr "Bağlantılı kayıtlar aracılığıyla erişim"
 
 #. js-lingui-id: pd81Qb
 #: src/sections/product-stepper/LayoutVisual/LayoutVisual.tsx
@@ -1238,11 +1224,6 @@ msgstr "Agentforce 1 Sales sürümü"
 msgid "Agentforce list price"
 msgstr "Agentforce liste fiyatı"
 
-#. js-lingui-id: vFWpqb
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Agentic workflows"
-msgstr "Ajan tabanlı iş akışları"
-
 #. js-lingui-id: HrtCcp
 #: src/sections/compare/compare-data.ts
 msgid "Agents and Data Cloud bundled"
@@ -1268,6 +1249,16 @@ msgstr "Toplama, çubuk, çizgi ve pasta widget'ları"
 msgid "Aggregates"
 msgstr "Toplamalar"
 
+#. js-lingui-id: M0LyhQ
+#: src/pricing-state/plans-data.ts
+msgid "Agree on post-launch support terms with Twenty"
+msgstr "Twenty ile lansman sonrası destek koşulları üzerinde anlaşın"
+
+#. js-lingui-id: M3bz3W
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Agree with Twenty on how bugs and incidents are handled after launch."
+msgstr "Twenty ile lansman sonrasında hataların ve olayların nasıl ele alınacağı konusunda anlaşın."
+
 #. js-lingui-id: rp2omj
 #: src/case-studies/case-study-catalog.ts
 msgid "Agribusiness"
@@ -1290,6 +1281,7 @@ msgstr "Yapay Zeka Aracısı"
 
 #. js-lingui-id: HbXHSp
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "AI agents"
 msgstr "Yapay zeka ajanları"
 
@@ -1347,6 +1339,7 @@ msgstr "Yapay zeka ayarları artık her modelin sağlayıcısını, milyon token
 #. js-lingui-id: 7psHr1
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "AI tasks/week"
 msgstr "Yapay zekâ görevleri/hafta"
 
@@ -1354,12 +1347,6 @@ msgstr "Yapay zekâ görevleri/hafta"
 #: src/case-studies/case-study-catalog.ts
 msgid "AI-assisted"
 msgstr "Yapay zekâ destekli"
-
-#. js-lingui-id: Vqzy1F
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Air-gapped deployment"
-msgstr "Air-gapped dağıtım"
 
 #. js-lingui-id: 7xlBwk
 #: src/partner-application/data/partner-country-options.ts
@@ -1380,6 +1367,11 @@ msgstr "Tüm uygulamalar"
 #: src/sections/partners-directory/PartnerDetail.tsx
 msgid "All partners"
 msgstr "Tüm iş ortakları"
+
+#. js-lingui-id: jFReTf
+#: src/pricing-state/plans-data.ts
+msgid "All Pro features, plus"
+msgstr "Tüm Pro özelliklerine ek olarak"
 
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
@@ -1427,11 +1419,6 @@ msgstr "Müşterilerle yaptıkları çalışmaları gördükten sonra kendi pota
 msgid "An integrator we trust with our own leads."
 msgstr "Kendi potansiyel müşterilerimizi emanet ettiğimiz bir entegratör."
 
-#. js-lingui-id: t4V3jR
-#: src/sections/pricing-plans/plans-data.ts
-msgid "And more apps from our marketplace"
-msgstr "Pazar yerimizden daha fazla uygulama"
-
 #. js-lingui-id: Sbiivs
 #: src/partner-application/data/partner-country-options.ts
 msgid "Andorra 🇦🇩"
@@ -1441,11 +1428,6 @@ msgstr "Andorra 🇦🇩"
 #: src/partner-application/data/partner-country-options.ts
 msgid "Angola 🇦🇴"
 msgstr "Angola 🇦🇴"
-
-#. js-lingui-id: SOLXKf
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Answers from the team that builds it"
-msgstr "Onu geliştiren ekipten yanıtlar"
 
 #. js-lingui-id: qKANz3
 #: src/partner-application/data/partner-country-options.ts
@@ -1513,6 +1495,11 @@ msgstr "Twenty'yi genişletmek ve CRM verilerinizin üzerine uygulamalar dağıt
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "App logs"
 msgstr "Uygulama günlükleri"
+
+#. js-lingui-id: STLoN6
+#: src/pricing-state/plans-data.ts
+msgid "App marketplace"
+msgstr "Uygulama pazar yeri"
 
 #. js-lingui-id: L/34fX
 #: src/app/[locale]/(site)/apps/[slug]/page.tsx
@@ -1630,6 +1617,11 @@ msgstr "Sohbette yüklediğiniz dosyaları AI'dan doğrudan kayıtlara eklemesin
 msgid "Ask AI to build or reconfigure dashboards and views from your workspace data."
 msgstr "Yapay zekâdan çalışma alanı verilerinizle panolar ve görünümler oluşturmasını veya yeniden yapılandırmasını isteyin."
 
+#. js-lingui-id: Ds8ukc
+#: src/pricing-state/plans-data.ts
+msgid "Ask questions on Discord"
+msgstr "Discord'da soru sorun"
+
 #. js-lingui-id: S+Q+1d
 #: src/sections/product-hero/ProductHero.tsx
 msgid "Ask questions, automate tasks, and get insights with AI that understands your data and helps you move faster every day, end to end across teams."
@@ -1682,6 +1674,7 @@ msgstr "Kitle büyüklüğü veya müşteriler"
 
 #. js-lingui-id: y2W2Hg
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Audit logs"
 msgstr "Denetim günlükleri"
 
@@ -1699,11 +1692,6 @@ msgstr "Avusturya 🇦🇹"
 #: src/sections/compare/compare-data.ts
 msgid "Auto-renewing term contracts"
 msgstr "Otomatik yenilenen süreli sözleşmeler"
-
-#. js-lingui-id: fXf/nR
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Automate the busywork"
-msgstr "Angarya işleri otomatikleştirin"
 
 #. js-lingui-id: S+GNkS
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
@@ -1986,10 +1974,10 @@ msgstr "Brightline Studio"
 msgid "Bring *your clients*"
 msgstr "*Müşterilerinizi* getirin"
 
-#. js-lingui-id: ISQOxf
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Bring your own AI models"
-msgstr "Kendi yapay zekâ modellerinizi getirin"
+#. js-lingui-id: MbR/7W
+#: src/pricing-state/plans-data.ts
+msgid "Browse and install apps in your workspace"
+msgstr "Çalışma alanınızdaki uygulamalara göz atın ve yükleyin"
 
 #. js-lingui-id: HuzHnc
 #: src/apps-marketplace/AppsHero.tsx
@@ -2125,6 +2113,16 @@ msgstr "Takvim / rezervasyon bağlantısı"
 msgid "Calendar View for Objects"
 msgstr "Nesneler için Takvim Görünümü"
 
+#. js-lingui-id: ZChgvl
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Call Recorder"
+msgstr "Çağrı Kaydedici"
+
+#. js-lingui-id: wYLT8I
+#: src/pricing-state/plans-data.ts
+msgid "Call recording"
+msgstr "Çağrı kaydı"
+
 #. js-lingui-id: XF6oYz
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Call recordings on record pages"
@@ -2134,11 +2132,6 @@ msgstr "Kayıt sayfalarında arama kayıtları"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Call recordings that have no video now come with an audio player, so click-to-seek and transcript highlighting work there too."
 msgstr "Video içermeyen arama kayıtları artık bir ses oynatıcıyla birlikte geliyor; böylece tıklayarak konuma gitme ve transkript vurgulama burada da çalışıyor."
-
-#. js-lingui-id: zV3oiN
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Calls recorded, leads enriched"
-msgstr "Aramalar kaydedilir, müşteri adayları zenginleştirilir"
 
 #. js-lingui-id: 4yFkf9
 #: src/partner-application/data/partner-country-options.ts
@@ -2312,6 +2305,11 @@ msgstr "Özel etkinliklerin içe aktarılıp aktarılmayacağını seçin"
 msgid "Choose which part of a name or address field a view should sort by directly from the sort chip."
 msgstr "Bir görünümün ad veya adres alanının hangi bölümüne göre sıralama yapacağını doğrudan sıralama çipinden seçin."
 
+#. js-lingui-id: Rv+RQb
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Choose which relationships grant access to a record. For example, let users see an opportunity if they own the linked company."
+msgstr "Hangi ilişkilerin bir kayda erişim sağladığını seçin. Örneğin, kullanıcıların bağlantılı şirketin sahibi olmaları durumunda bir fırsatı görmelerine izin verin."
+
 #. js-lingui-id: lAAXeW
 #: src/partner-application/partner-application-copy.ts
 msgid "City *"
@@ -2408,10 +2406,10 @@ msgstr "Bulut mu yoksa kendi sunucunuzda mı?"
 msgid "Cloud Pro is $9/user/month and Organization is $39/user/month, billed yearly. Organization adds 5x more AI usage per member, custom roles with field and row-level permissions, and SSO. Self-hosting the open source core is free."
 msgstr "Cloud Pro, yıllık faturalandırmayla kullanıcı başına aylık 9 $; Organization ise kullanıcı başına aylık 39 $'dır. Organization, üye başına 5 kat daha fazla yapay zekâ kullanımı, alan ve satır düzeyinde izinlere sahip özel roller ve SSO ekler. Açık kaynak çekirdeği kendi sunucunuzda barındırmak ücretsizdir."
 
-#. js-lingui-id: WYgF8M
+#. js-lingui-id: NrkaW9
 #: src/platform/routing/static-website-routes.ts
-msgid "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or upgrade to Organization for SSO and row-level permissions."
-msgstr "Cloud Pro, sınırsız özel nesneyle kullanıcı başına ayda 9 $'dan başlar. Açık kaynak çekirdeği ücretsiz olarak self-host edin veya SSO ve satır düzeyinde izinler için Organization'a yükseltin."
+msgid "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or choose Organization for advanced permissions or Enterprise for SSO."
+msgstr "Cloud Pro, sınırsız özel nesneyle kullanıcı başına ayda 9 $'dan başlar. Açık kaynak çekirdeği ücretsiz olarak kendi sunucunuzda barındırın veya gelişmiş izinler için Organization'ı ya da SSO için Enterprise'ı seçin."
 
 #. js-lingui-id: 1YncLF
 #: src/sections/testimonials/testimonials.data.ts
@@ -2490,7 +2488,7 @@ msgid "Community"
 msgstr "Topluluk"
 
 #. js-lingui-id: 8CLnho
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Community support"
 msgstr "Topluluk desteği"
 
@@ -2585,6 +2583,11 @@ msgstr "Google veya Microsoft hesaplarını bağlayın ve CRM kayıtlarına bağ
 msgid "Connect your Gmail account to automatically associate emails with relevant 'People' and 'Companies'. Contacts you've emailed will be automatically added to 'People', excluding non-personal emails like ﻿support@ and ﻿team@. Control your privacy by selecting the information you share with your team."
 msgstr "Gmail hesabınızı bağlayarak e-postaları ilgili 'Kişiler' ve 'Şirketler' ile otomatik olarak ilişkilendirin. E-posta gönderdiğiniz kişiler, ﻿support@ ve ﻿team@ gibi kişisel olmayan adresler hariç olmak üzere otomatik olarak 'Kişiler'e eklenecektir. Ekibinizle paylaştığınız bilgileri seçerek gizliliğinizi kontrol edin."
 
+#. js-lingui-id: AZb6Kt
+#: src/pricing-state/plans-data.ts
+msgid "Connect your identity provider via SAML or OIDC"
+msgstr "Kimlik sağlayıcınızı SAML veya OIDC aracılığıyla bağlayın"
+
 #. js-lingui-id: MVrQxI
 #: src/case-studies/case-study-catalog.ts
 msgid "Connected via API"
@@ -2614,6 +2617,14 @@ msgstr "Danışmanlar ve ajanslar"
 #: src/case-studies/case-study-catalog.ts
 msgid "Consulting"
 msgstr "Danışmanlık"
+
+#. js-lingui-id: Bhgd0l
+#: src/sections/pricing-plans/PlanCard.tsx
+#: src/sections/pricing-plans/PlanCard.tsx
+#: src/sections/pricing-plan-table/PlanTableContent.tsx
+#: src/contact-cal/PaidAddOnBadge.tsx
+msgid "Contact us"
+msgstr "Bizimle iletişime geçin"
 
 #. js-lingui-id: Oii3vg
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -2665,15 +2676,15 @@ msgstr "Katkıda Bulunanlar sayfası"
 msgid "Control"
 msgstr "Kontrol"
 
-#. js-lingui-id: 4XqT0A
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Control who can see what"
-msgstr "Kimlerin neyi görebileceğini kontrol edin"
+#. js-lingui-id: 3ma0U4
+#: src/pricing-state/plans-data.ts
+msgid "Control access and keep data accurate."
+msgstr "Erişimi kontrol edin ve verileri doğru tutun."
 
-#. js-lingui-id: 85Qb5T
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Control who does what"
-msgstr "Kimin ne yaptığını kontrol edin"
+#. js-lingui-id: Jc16Sq
+#: src/pricing-state/plans-data.ts
+msgid "Control who can see and edit each record"
+msgstr "Her kaydı kimlerin görebileceğini ve düzenleyebileceğini kontrol edin"
 
 #. js-lingui-id: uiJ97K
 #: src/sections/compare/compare-data.ts
@@ -2845,6 +2856,11 @@ msgstr "Kaytlardan görevler oluşturun"
 msgid "Create tasks, assign owners, and attach rich notes directly from any record. No tab-switching, no lost context."
 msgstr "Görevler oluşturun, sahipler atayın ve herhangi bir kayıttan doğrudan zengin notlar ekleyin. Sekme değiştirme yok, kaybolan bağlam yok."
 
+#. js-lingui-id: DDnjDW
+#: src/pricing-state/plans-data.ts
+msgid "Create your own objects, fields and views"
+msgstr "Kendi nesnelerinizi, alanlarınızı ve görünümlerinizi oluşturun"
+
 #. js-lingui-id: egTba/
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Created By"
@@ -2883,6 +2899,7 @@ msgid "credit/user/month"
 msgstr "kredi/kullanıcı/ay"
 
 #. js-lingui-id: CVe7cK
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "credits/user/month"
 msgstr "kredi/kullanıcı/ay"
@@ -2959,16 +2976,7 @@ msgstr "Para birimi"
 msgid "Currency Field"
 msgstr "Para Birimi Alanı"
 
-#. js-lingui-id: 8Tg/JR
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Custom"
-msgstr "Özel"
-
 #. js-lingui-id: lh6aPn
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom AI models"
 msgstr "Özel yapay zeka modelleri"
@@ -2984,11 +2992,6 @@ msgstr "Özel uygulamalar"
 #: src/partner-application/data/partner-scope-options.ts
 msgid "Custom Apps · Scripts · AI/agent integrations"
 msgstr "Özel Uygulamalar · Komut dosyaları · Yapay zekâ/ajan entegrasyonları"
-
-#. js-lingui-id: DdD8/a
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Custom data model, apps and automations"
-msgstr "Özel veri modeli, uygulamalar ve otomasyonlar"
 
 #. js-lingui-id: onPW5H
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3010,11 +3013,6 @@ msgstr "Özel anlaşma aşamaları, sürükle-bırak panolar ve gerçek zamanlı
 #: src/partner-application/data/partner-scope-options.ts
 msgid "Custom Development"
 msgstr "Özel Geliştirme"
-
-#. js-lingui-id: Vz1Vq2
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Custom domain (crm.yourco.com)"
-msgstr "Özel alan adı (crm.yourco.com)"
 
 #. js-lingui-id: oPwQt4
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3049,27 +3047,42 @@ msgstr "Özel düzenler"
 msgid "Custom objects"
 msgstr "Özel nesneler"
 
+#. js-lingui-id: qHMLjz
+#: src/pricing-state/plans-data.ts
+msgid "Custom objects, pipelines, automations and apps"
+msgstr "Özel nesneler, işlem hatları, otomasyonlar ve uygulamalar"
+
 #. js-lingui-id: 14p823
 #: src/sections/partners-directory/PartnersServices.tsx
 msgid "Custom objects, workflows and apps built on the platform."
 msgstr "Platform üzerinde oluşturulmuş özel nesneler, iş akışları ve uygulamalar."
 
+#. js-lingui-id: 2M84k3
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Custom permissions"
+msgstr "Özel izinler"
+
 #. js-lingui-id: jspdE3
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom roles"
 msgstr "Özel roller"
 
-#. js-lingui-id: WN2bYG
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Custom roles, permissions and usage limits"
-msgstr "Özel roller, izinler ve kullanım sınırları"
+#. js-lingui-id: LKbT9u
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Custom roles, field and row-level rules"
+msgstr "Özel roller, alan ve satır düzeyinde kurallar"
 
 #. js-lingui-id: y5pLQH
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Custom sidebar"
 msgstr "Özel kenar çubuğu"
+
+#. js-lingui-id: X9dixY
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Custom SLA for bugs and incidents"
+msgstr "Hatalar ve olaylar için özel SLA"
 
 #. js-lingui-id: AbyZbl
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3077,6 +3090,7 @@ msgid "Custom views"
 msgstr "Özel görünümler"
 
 #. js-lingui-id: T8n/Qf
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom, up to 3 years"
 msgstr "Özel, 3 yıla kadar"
@@ -3281,43 +3295,37 @@ msgstr "Sevgili Ekip, değerlendirmelerinize sunmak üzere teklifimizi iletmekte
 msgid "Decide whether records open in the side panel or as a full page, set per object and as your own preference in Settings > Experience."
 msgstr "Kayıtların yan panelde mi yoksa tam sayfa olarak mı açılacağını belirleyin; bunu nesne bazında ve Ayarlar > Deneyim bölümünde kendi tercihiniz olarak ayarlayın."
 
-#. js-lingui-id: GOEUlt
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Dedicated compute and custom API rates"
-msgstr "Özel işlem gücü ve özel API ücretleri"
-
-#. js-lingui-id: 7f0JvT
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Dedicated scale for large companies."
-msgstr "Büyük şirketler için özel ölçek."
-
-#. js-lingui-id: 4UlR5Y
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
+#. js-lingui-id: 6eqGBr
 #: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Dedicated support & SLA"
-msgstr "Adanmış destek ve SLA"
+#: src/pricing-state/plans-data.ts
+msgid "Dedicated Cloud"
+msgstr "Ayrılmış Bulut"
 
-#. js-lingui-id: u9GtYn
+#. js-lingui-id: gN2yrA
+#: src/pricing-state/plans-data.ts
+msgid "Dedicated compute and single-tenant isolation"
+msgstr "Ayrılmış işlem kapasitesi ve tek kiracılı yalıtım"
+
+#. js-lingui-id: YYpsFs
 #: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Dedicated compute and single-tenant isolation cost extra and are not included in the Enterprise price."
+msgstr "Ayrılmış işlem kapasitesi ve tek kiracılı yalıtım ek ücrete tabidir ve Enterprise fiyatına dahil değildir."
+
+#. js-lingui-id: AjF1KC
 #: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Dedicated, with SLA"
-msgstr "Özel, SLA ile"
+msgid "Dedicated onboarding contact"
+msgstr "Özel onboarding iletişim kişisi"
+
+#. js-lingui-id: jn5f87
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Dedicated onboarding contact at Twenty"
+msgstr "Twenty'de özel onboarding iletişim kişisi"
 
 #. js-lingui-id: 46Erl4
 #: src/sections/product-stepper/LayoutVisual/LayoutVisual.tsx
 msgid "Default position/visibility for field…"
 msgstr "Alan için varsayılan konum/görünürlük…"
-
-#. js-lingui-id: s0LyBg
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Delegate 5x more to AI"
-msgstr "Yapay zekâya 5 kat daha fazla görev devredin"
-
-#. js-lingui-id: cL6BYo
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Delegate the CRM chores to AI"
-msgstr "CRM işlerini yapay zekâya devredin"
 
 #. js-lingui-id: IOhXZ5
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3494,17 +3502,6 @@ msgstr "Bitti"
 #: src/sections/product-feature/TasksVisual/TasksVisual.tsx
 msgid "DONE"
 msgstr "YAPILDI"
-
-#. js-lingui-id: SBTQRZ
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "down to fields"
-msgstr "alan düzeyine kadar"
-
-#. js-lingui-id: 6ujaBZ
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "down to fields and rows"
-msgstr "alan ve satır düzeyine kadar"
 
 #. js-lingui-id: HDR0en
 #: src/partner-application/data/partner-country-options.ts
@@ -3750,6 +3747,7 @@ msgstr "E‑posta ve takvim Engelleme Listesi"
 
 #. js-lingui-id: yX/pF3
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Email and chat"
 msgstr "E-posta ve sohbet"
 
@@ -3805,10 +3803,10 @@ msgstr "E-postalar ve Takvim"
 msgid "Emails and events linked to CRM records"
 msgstr "CRM kayıtlarına bağlı e-postalar ve etkinlikler"
 
-#. js-lingui-id: a9uuza
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Emails and meetings log themselves"
-msgstr "E-postalar ve toplantılar kendiliğinden kaydedilir"
+#. js-lingui-id: 5y7YKT
+#: src/pricing-state/plans-data.ts
+msgid "Emails and meetings"
+msgstr "E-postalar ve toplantılar"
 
 #. js-lingui-id: s4kwSO
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3908,11 +3906,11 @@ msgid "Enter a valid link, for example yourcompany.com."
 msgstr "Örneğin yourcompany.com gibi geçerli bir bağlantı girin."
 
 #. js-lingui-id: GpB8YV
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Enterprise"
 msgstr "Enterprise"
 
@@ -3926,11 +3924,6 @@ msgstr "Enterprise sürümü"
 #: src/sections/compare/compare-data.ts
 msgid "Enterprise only"
 msgstr "Yalnızca Enterprise"
-
-#. js-lingui-id: g3FvX+
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Enterprise procurement support"
-msgstr "Kurumsal satın alma desteği"
 
 #. js-lingui-id: /BbcE4
 #: src/sections/compare/compare-data.ts
@@ -3982,6 +3975,11 @@ msgstr "Avrupa"
 msgid "Even the training material is a feature worth celebrating."
 msgstr "Eğitim materyali bile kutlamaya değer bir özellik."
 
+#. js-lingui-id: xhOdDx
+#: src/pricing-state/plans-data.ts
+msgid "Even when a partner handles your integration"
+msgstr "Bir iş ortağı entegrasyonunuzu yürüttüğünde bile"
+
 #. js-lingui-id: Qd7zsX
 #: src/apps-marketplace/AppsHero.tsx
 msgid "Every app is reviewed by our team for security and quality. Install one in a click, it's live in your workspace."
@@ -4018,12 +4016,13 @@ msgid "Everything in Integrator, plus"
 msgstr "Integrator'daki her şeye ek olarak"
 
 #. js-lingui-id: Gy9kTe
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Everything in Organization, plus"
 msgstr "Organization'daki her şeye ek olarak"
 
 #. js-lingui-id: 4Tqp8y
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Everything in Pro, plus"
 msgstr "Pro'daki her şeye ek olarak"
 
@@ -4133,11 +4132,6 @@ msgstr "Farsça"
 msgid "Fast path to action"
 msgstr "Harekete giden hızlı yol"
 
-#. js-lingui-id: 9MAcr1
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Faster answers from our team"
-msgstr "Ekibimizden daha hızlı yanıtlar"
-
 #. js-lingui-id: /irOkZ
 #: src/sections/compare/compare-data.ts
 msgid "Faster answers when it matters"
@@ -4212,6 +4206,11 @@ msgstr "Alan düzeyinde izinler"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Field-Level Permissions"
 msgstr "Alan düzeyinde izinler"
+
+#. js-lingui-id: Q3VY0k
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Field-level rules"
+msgstr "Alan düzeyinde kurallar"
 
 #. js-lingui-id: RnX5oc
 #: src/sections/product-stepper/DataModelVisual/DataModelVisual.tsx
@@ -4303,11 +4302,6 @@ msgstr "Bir Twenty İş Ortağı Bulun — Sertifikalı Açık Kaynak CRM Uzmanl
 msgid "Find and install featured apps such as People Data Labs, Last Contact, and Call Recorder directly from the marketplace."
 msgstr "People Data Labs, Last Contact ve Call Recorder gibi öne çıkan uygulamaları doğrudan pazaryerinden bulun ve yükleyin."
 
-#. js-lingui-id: o/pt/x
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Find experts to roll it out"
-msgstr "Hayata geçirmek için uzmanlar bulun"
-
 #. js-lingui-id: wHyJkT
 #: src/sections/pricing-engagement-band/PricingEngagementBand.tsx
 msgid "Find the right partner to implement, customize, and tailor Twenty to your team."
@@ -4397,25 +4391,20 @@ msgstr "Alt bilgi"
 msgid "For a firm that once ran on sticky notes, this is more than an upgrade. It is a complete transformation."
 msgstr "Bir zamanlar yapışkan notlarla çalışan bir firma için bu, bir yükseltmeden fazlası. Tam bir dönüşüm."
 
+#. js-lingui-id: vnoDvs
+#: src/pricing-state/plans-data.ts
+msgid "For company-wide rollouts."
+msgstr "Şirket genelindeki kullanıma sunmalar için."
+
 #. js-lingui-id: ellUhE
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "For experienced Twenty integrators"
 msgstr "Deneyimli Twenty entegratörleri için"
 
-#. js-lingui-id: Suco2Z
-#: src/sections/pricing-plans/plans-data.ts
-msgid "For one team, on your servers."
-msgstr "Bir ekip için, sunucularınızda."
-
-#. js-lingui-id: jCGEo0
-#: src/sections/pricing-plans/plans-data.ts
-msgid "For several teams, in production."
-msgstr "Birden fazla ekip için, üretimde."
-
-#. js-lingui-id: 761I8E
-#: src/sections/pricing-plans/plans-data.ts
-msgid "For strict compliance, at scale."
-msgstr "Sıkı uyumluluk için, ölçekte."
+#. js-lingui-id: vr45mO
+#: src/pricing-state/plans-data.ts
+msgid "For one team, hosted by Twenty."
+msgstr "Twenty tarafından barındırılan tek bir ekip için."
 
 #. js-lingui-id: yAJC9c
 #: src/sections/why-twenty-editorial/editorials.data.ts
@@ -4450,10 +4439,20 @@ msgstr "Her gün Twenty üzerinde çalışan ekiplerin sunduğu dört tür hizme
 msgid "France 🇫🇷"
 msgstr "Fransa 🇫🇷"
 
+#. js-lingui-id: imjReF
+#: src/pricing-state/plans-data.ts
+msgid "Free and open source on your own servers."
+msgstr "Kendi sunucularınızda ücretsiz ve açık kaynaklı."
+
 #. js-lingui-id: tUgSXd
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "Free for you!"
 msgstr "Sizin için ücretsiz!"
+
+#. js-lingui-id: yvakHd
+#: src/pricing-state/plans-data.ts
+msgid "Free hours shared across your workspace"
+msgstr "Çalışma alanınızda paylaşılan ücretsiz saatler"
 
 #. js-lingui-id: nLC6tu
 #: src/partners-marketplace/spoken-language-labels.ts
@@ -4461,14 +4460,7 @@ msgstr "Sizin için ücretsiz!"
 msgid "French"
 msgstr "Fransızca"
 
-#. js-lingui-id: GtmO8/
-#: src/sections/pricing-plans/plans-data.ts
-msgid "from"
-msgstr "başlangıç fiyatı"
-
 #. js-lingui-id: ejVYRQ
-#: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
 msgid "From"
 msgstr "Başlangıç fiyatı"
@@ -4532,11 +4524,6 @@ msgstr "Front bileşenleri"
 msgid "Full communication history in one place"
 msgstr "Tek bir yerde tam iletişim geçmişi"
 
-#. js-lingui-id: 90Xsa/
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Full customization and custom apps"
-msgstr "Tam özelleştirme ve özel uygulamalar"
-
 #. js-lingui-id: bKjaLJ
 #: src/sections/compare/compare-data.ts
 msgid "Full customization included"
@@ -4552,6 +4539,11 @@ msgstr "Ad soyad"
 msgid "Full ownership"
 msgstr "Tam mülkiyet"
 
+#. js-lingui-id: z+v3P5
+#: src/pricing-state/plans-data.ts
+msgid "Full permissions"
+msgstr "Tam izinler"
+
 #. js-lingui-id: vS1Nnz
 #: src/sections/compare/compare-data.ts
 msgid "Full sandbox"
@@ -4561,6 +4553,11 @@ msgstr "Tam sandbox"
 #: src/sections/compare/compare-data.ts
 msgid "Full workflow automation"
 msgstr "Tam iş akışı otomasyonu"
+
+#. js-lingui-id: TQyEdC
+#: src/pricing-state/plans-data.ts
+msgid "Fully custom data model"
+msgstr "Tamamen özel veri modeli"
 
 #. js-lingui-id: hdxwWi
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -4605,6 +4602,11 @@ msgstr "Almanca"
 #: src/partner-application/data/partner-country-options.ts
 msgid "Germany 🇩🇪"
 msgstr "Almanya 🇩🇪"
+
+#. js-lingui-id: W85I60
+#: src/sections/pricing-plans/PlanCard.tsx
+msgid "Get a license"
+msgstr "Lisans alın"
 
 #. js-lingui-id: zn+MlF
 #: src/platform/routing/static-website-routes.ts
@@ -4685,7 +4687,7 @@ msgid "Good choice!"
 msgstr "İyi seçim!"
 
 #. js-lingui-id: 2Gfu3a
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Google and Microsoft email and calendar sync"
 msgstr "Google ve Microsoft e-posta ve takvim senkronizasyonu"
 
@@ -4809,11 +4811,6 @@ msgstr "Yardım merkezi"
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Help from our team and other partners"
 msgstr "Ekibimizden ve diğer iş ortaklarından yardım"
-
-#. js-lingui-id: WorXzH
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Help from the community"
-msgstr "Topluluktan yardım"
 
 #. js-lingui-id: xJnMnj
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
@@ -5124,11 +5121,6 @@ msgstr "Müşterileriniz için Twenty'yi uygulayın. Getirdiğiniz her müşteri
 msgid "Implementation"
 msgstr "Uygulama"
 
-#. js-lingui-id: yHueLx
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Implementation partners"
-msgstr "Uygulama iş ortakları"
-
 #. js-lingui-id: t0dRYo
 #: src/sections/compare/compare-data.ts
 msgid "Implementation project (year one, typical)"
@@ -5233,6 +5225,7 @@ msgid "Inbox"
 msgstr "Gelen kutusu"
 
 #. js-lingui-id: C4qYgu
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/compare/compare-data.ts
 #: src/sections/compare/compare-data.ts
 #: src/sections/compare/compare-data.ts
@@ -5259,10 +5252,17 @@ msgid "Included!"
 msgstr "Dahil!"
 
 #. js-lingui-id: 11h9eK
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/partner-programs/partner-levels.data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Includes"
 msgstr "İçerir"
+
+#. js-lingui-id: R8LmVW
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Index management"
+msgstr "Dizin yönetimi"
 
 #. js-lingui-id: /c4yUr
 #: src/partner-application/data/partner-country-options.ts
@@ -5726,11 +5726,6 @@ msgstr "Lihtenştayn 🇱🇮"
 msgid "Like any regular object, add some custom fields to your tasks and companies or create some custom views to better organize your content."
 msgstr "Herhangi bir normal nesnede olduğu gibi, görevlerinize ve şirketlerinize bazı özel alanlar ekleyin veya içeriğinizi daha iyi düzenlemek için özel görünümler oluşturun."
 
-#. js-lingui-id: qfiYod
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Limited personal AI usage"
-msgstr "Sınırlı kişisel yapay zekâ kullanımı"
-
 #. js-lingui-id: nlPPL5
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Link emails and meetings to a deal"
@@ -5752,6 +5747,12 @@ msgstr "LinkedIn"
 #: src/sections/case-study-detail/CaseStudyArticleNav.tsx
 msgid "LinkedIn (opens in new tab)"
 msgstr "LinkedIn (yeni sekmede açılır)"
+
+#. js-lingui-id: ZAl4Is
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "LinkedIn messaging"
+msgstr "LinkedIn mesajlaşması"
 
 #. js-lingui-id: Gg69LR
 #: src/partner-application/partner-application-copy.ts
@@ -5873,12 +5874,6 @@ msgstr "Göndermeden önce hukuk birimini dahil et."
 msgid "Lower CRM cost"
 msgstr "Daha düşük CRM maliyeti"
 
-#. js-lingui-id: kpIevo
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "LTS releases"
-msgstr "LTS sürümleri"
-
 #. js-lingui-id: J13skq
 #: src/partner-application/data/partner-country-options.ts
 msgid "Luxembourg 🇱🇺"
@@ -5934,6 +5929,11 @@ msgstr "Mali 🇲🇱"
 #: src/partner-application/data/partner-country-options.ts
 msgid "Malta 🇲🇹"
 msgstr "Malta 🇲🇹"
+
+#. js-lingui-id: uuJWlp
+#: src/pricing-state/plans-data.ts
+msgid "Manage access across teams."
+msgstr "Erişimi ekipler arasında yönetin."
 
 #. js-lingui-id: Si4WyF
 #: src/case-studies/case-study-catalog.ts
@@ -6135,10 +6135,10 @@ msgstr "Aylık veya yıllık, istediğiniz zaman iptal edin"
 msgid "Monthly, once your balance reaches $50. Each commission is released 30 days after the customer pays, to cover refunds. Once paid, it's yours."
 msgstr "Bakiyeniz 50 $'a ulaştığında aylık ödeme yapılır. İadeleri karşılamak için her komisyon, müşterinin ödeme yapmasından 30 gün sonra serbest bırakılır. Ödeme yapıldıktan sonra para sizindir."
 
-#. js-lingui-id: W87SCX
-#: src/sections/pricing-plans/plans-data.ts
-msgid "More AI and control for several teams."
-msgstr "Birden fazla ekip için daha fazla yapay zekâ ve kontrol."
+#. js-lingui-id: 3e74in
+#: src/pricing-state/plans-data.ts
+msgid "More control and priority support."
+msgstr "Daha fazla kontrol ve öncelikli destek."
 
 #. js-lingui-id: paxFAm
 #: src/platform/releases/ReleaseNotes.tsx
@@ -6418,7 +6418,6 @@ msgid "Nine Dots Ventures"
 msgstr "Nine Dots Ventures"
 
 #. js-lingui-id: 1UzENP
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/PlanTableContent.tsx
 msgid "No"
 msgstr "Hayır"
@@ -6432,6 +6431,11 @@ msgstr "Şu anda hiçbir uygulama mevcut değil"
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "No apps match your filters"
 msgstr "Hiçbir uygulama filtrelerinize uymuyor"
+
+#. js-lingui-id: 4PyD3b
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "No free hours"
+msgstr "Ücretsiz saat yok"
 
 #. js-lingui-id: 6tRXQ4
 #: src/partner-application/partner-application-copy.ts
@@ -6588,6 +6592,11 @@ msgstr "Tek bir CRM üzerinde"
 msgid "On an opportunity, the Emails and Calendar widgets have a Link action to add any of the company’s email threads and meetings, not only the ones with its point of contact."
 msgstr "Bir fırsatta, E-postalar ve Takvim pencere öğeleri yalnızca iletişim kişisiyle olanları değil, şirketin herhangi bir e-posta dizisini ve toplantısını eklemek için bir Bağla eylemine sahiptir."
 
+#. js-lingui-id: 2+Sas3
+#: src/sections/faq/faq.data.ts
+msgid "On Cloud, only Enterprise includes SSO. When you self-host, both Organization and Enterprise include SSO via SAML or OIDC. Both hosting options include SCIM provisioning on Enterprise only."
+msgstr "Bulut'ta yalnızca Enterprise SSO içerir. Kendi sunucunuzda barındırdığınızda hem Organization hem de Enterprise, SAML veya OIDC aracılığıyla SSO içerir. Her iki barındırma seçeneğinde de yalnızca Enterprise SCIM sağlama içerir."
+
 #. js-lingui-id: vSdM7d
 #: src/sections/compare/compare-data.ts
 msgid "On Dynamics 365"
@@ -6728,10 +6737,10 @@ msgid "Opportunity"
 msgstr "Fırsat"
 
 #. js-lingui-id: ucgZ0o
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Organization"
 msgstr "Organization"
 
@@ -6826,6 +6835,16 @@ msgstr "Paketlenmiş CRM'ler her şirketi aynı gösterir. Twenty, ekiplerin iş
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "Pagination builds character."
 msgstr "Sayfalama karakter kazandırır."
+
+#. js-lingui-id: qLP5Bl
+#: src/contact-cal/PaidAddOnBadge.tsx
+msgid "Paid add-on"
+msgstr "Ücretli eklenti"
+
+#. js-lingui-id: BU4ts+
+#: src/contact-cal/PaidAddOnBadge.tsx
+msgid "Paid add-on — Contact us"
+msgstr "Ücretli eklenti — Bizimle iletişime geçin"
 
 #. js-lingui-id: 8E8Xoy
 #: src/sections/partner-programs/IntegratorLedger.tsx
@@ -6942,6 +6961,7 @@ msgid "People that teams trust *to pick their tools*"
 msgstr "Ekiplerin araçlarını seçmeleri için *güvendiği* kişiler"
 
 #. js-lingui-id: nU1kSZ
+#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "per member"
@@ -7198,12 +7218,10 @@ msgstr "Kurucu ve Yönetici Ortak, Alternative Partners"
 
 #. js-lingui-id: 1hKEom
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Priority"
 msgstr "Öncelik"
 
 #. js-lingui-id: k62X/2
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Priority support"
 msgstr "Öncelikli destek"
@@ -7230,10 +7248,10 @@ msgid "Private calendar events are imported again by default. Turn on Exclude pr
 msgstr "Özel takvim etkinlikleri artık varsayılan olarak yeniden içe aktarılır. Bunları hariç tutmak için takvim ayarlarında Özel etkinlikleri hariç tut'u açın; bu ayarı değiştirmek takviminizi yeniden eşitler."
 
 #. js-lingui-id: 3fPjUY
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Pro"
 msgstr "Pro"
 
@@ -7391,12 +7409,6 @@ msgstr "Okuma/Düzenleme/Silme izinleri"
 #: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
 msgid "Reader pitches in Twenty"
 msgstr "Twenty'deki okuyucu önerileri"
-
-#. js-lingui-id: PvsAB9
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Ready for your security review"
-msgstr "Güvenlik incelemeniz için hazır"
 
 #. js-lingui-id: AMRZJT
 #: src/app/[locale]/(site)/partners/creators/page.tsx
@@ -7597,6 +7609,11 @@ msgstr "Raporlar"
 msgid "Reports & Dashboards"
 msgstr "Raporlar ve Panolar"
 
+#. js-lingui-id: C1eHzJ
+#: src/pricing-state/plans-data.ts
+msgid "Require a deal amount before marking it won"
+msgstr "Kazanıldı olarak işaretlemeden önce anlaşma tutarı girilmesini zorunlu kılın"
+
 #. js-lingui-id: 0NRPk+
 #: src/sections/compare/compare-data.ts
 msgid "Required onboarding on paid tiers"
@@ -7632,12 +7649,6 @@ msgstr "Gezinme çubuğunu ve yan paneli yeniden boyutlandır"
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Resources"
 msgstr "Kaynaklar"
-
-#. js-lingui-id: a5Mb5Q
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Response times you can count on"
-msgstr "Güvenebileceğiniz yanıt süreleri"
 
 #. js-lingui-id: oC2l7f
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -7740,18 +7751,7 @@ msgstr "Romanya 🇷🇴"
 msgid "Romanian"
 msgstr "Romence"
 
-#. js-lingui-id: muOXax
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Room for several teams"
-msgstr "Birden fazla ekip için alan"
-
-#. js-lingui-id: WRJqac
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Room to grow, at any scale"
-msgstr "Her ölçekte büyüme alanı"
-
 #. js-lingui-id: Wdh41P
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Row-level permissions"
 msgstr "Satır düzeyinde izinler"
@@ -7765,11 +7765,6 @@ msgstr "Karşılaştırmayı kendi verileriniz üzerinde çalıştırın"
 #: src/case-studies/case-study-stories.ts
 msgid "Running mock interview programs for hundreds of students sounds straightforward. In practice, universities and training institutes hit the same wall: registrations entered by hand, interview links sent one by one, faculty reviewing every session without scoring or classification. At real scale, it breaks."
 msgstr "Yüzlerce öğrenci için sahte mülakat programları yürütmek kulağa basit geliyor. Pratikte üniversiteler ve eğitim kurumları aynı duvara çarpıyor: kayıtlar elle giriliyor, mülakat bağlantıları teker teker gönderiliyor, öğretim görevlileri her oturumu puanlama veya sınıflandırma olmadan inceliyor. Gerçek ölçekte bu sistem çöküyor."
-
-#. js-lingui-id: /wDNXh
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Runs fully offline"
-msgstr "Tamamen çevrim dışı çalışır"
 
 #. js-lingui-id: T1ut28
 #: src/partner-application/data/partner-country-options.ts
@@ -7877,6 +7872,11 @@ msgstr "Aynı çıktı"
 msgid "Same results"
 msgstr "Aynı sonuçlar"
 
+#. js-lingui-id: iyFq3w
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "SAML or OIDC"
+msgstr "SAML veya OIDC"
+
 #. js-lingui-id: YEOVrT
 #: src/sections/compare/compare-data.ts
 msgid "SAML SSO"
@@ -7887,25 +7887,10 @@ msgstr "SAML SSO"
 msgid "SAML SSO & security rules"
 msgstr "SAML SSO ve güvenlik kuralları"
 
-#. js-lingui-id: pPyTOz
+#. js-lingui-id: o6/kiB
 #: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "SAML/OIDC"
-msgstr "SAML/OIDC"
-
-#. js-lingui-id: oL+5Cq
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "SAML/OIDC + SCIM"
-msgstr "SAML/OIDC + SCIM"
-
-#. js-lingui-id: w9QWxz
-#: src/sections/pricing-plans/plans-data.ts
-msgid "SAML/OIDC SSO"
-msgstr "SAML/OIDC SSO"
-
-#. js-lingui-id: 7RCVaA
-#: src/sections/pricing-plans/plans-data.ts
-msgid "SAML/OIDC SSO and audit logs"
-msgstr "SAML/OIDC SSO ve denetim günlükleri"
+msgid "SAML/OIDC · SCIM"
+msgstr "SAML/OIDC · SCIM"
 
 #. js-lingui-id: R38ZPo
 #: src/partner-application/data/partner-country-options.ts
@@ -7978,10 +7963,15 @@ msgid "Schedule security review"
 msgstr "Güvenlik incelemesini planla"
 
 #. js-lingui-id: NFixwq
-#: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "SCIM provisioning"
 msgstr "SCIM sağlaması"
+
+#. js-lingui-id: HHoTDi
+#: src/pricing-state/plans-data.ts
+msgid "Score leads and draft follow-up emails"
+msgstr "Potansiyel müşterileri puanlayın ve takip e-postaları taslakları oluşturun"
 
 #. js-lingui-id: cOh+MI
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
@@ -8023,16 +8013,6 @@ msgstr "Güvenlik"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Security reviews & custom contracts"
 msgstr "Güvenlik incelemeleri ve özel sözleşmeler"
-
-#. js-lingui-id: hONkro
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Security reviews and custom contracts"
-msgstr "Güvenlik incelemeleri ve özel sözleşmeler"
-
-#. js-lingui-id: yGMbZ5
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Security tailored to your IT"
-msgstr "BT'nize özel güvenlik"
 
 #. js-lingui-id: fi/gek
 #: src/platform/releases/ReleaseNotes.tsx
@@ -8125,6 +8105,11 @@ msgstr "Ülkenizi seçin"
 #: src/sections/pricing-plan-table/plan-table-visible-rows.test.ts
 msgid "self"
 msgstr "kendisi"
+
+#. js-lingui-id: WM4vmc
+#: src/sections/pricing-plans/PlanCard.tsx
+msgid "Self-host for free"
+msgstr "Ücretsiz olarak kendi sunucunuzda barındırın"
 
 #. js-lingui-id: 6JhL+3
 #: src/case-studies/case-study-catalog.ts
@@ -8254,6 +8239,16 @@ msgstr "Sırbistan 🇷🇸"
 msgid "Services"
 msgstr "Hizmetler"
 
+#. js-lingui-id: TDrfJE
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Set usage limits for individual team members, API keys and apps."
+msgstr "Bireysel ekip üyeleri, API anahtarları ve uygulamalar için kullanım sınırları belirleyin."
+
+#. js-lingui-id: h6jO/p
+#: src/pricing-state/plans-data.ts
+msgid "Set usage limits for team members and apps"
+msgstr "Ekip üyeleri ve uygulamalar için kullanım sınırları belirleyin"
+
 #. js-lingui-id: y/35JB
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Settings > Profile now lists every device with an active session, marks the one you are on, and lets you sign out any of the others."
@@ -8268,12 +8263,6 @@ msgstr "Seyşeller 🇸🇨"
 #: src/sections/compare/compare-data.ts
 msgid "Shape records to your business"
 msgstr "Kayıtları işinize göre şekillendirin"
-
-#. js-lingui-id: zqfRXL
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Shaped around how you sell"
-msgstr "Satış şeklinize göre şekillendirilmiş"
 
 #. js-lingui-id: hg+l8l
 #: src/sections/partner-programs/creator-stepper-steps.data.ts
@@ -8304,6 +8293,12 @@ msgstr "CRM proje özetinizi paylaşın, ekibimiz sizi sertifikalı bir Twenty i
 #: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Share your project in a few minutes. We pair you with a certified partner who fits."
 msgstr "Projenizi birkaç dakika içinde paylaşın. Size uygun, sertifikalı bir iş ortağıyla sizi eşleştiriyoruz."
+
+#. js-lingui-id: a63m8/
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Shared by the workspace"
+msgstr "Çalışma alanı tarafından paylaşılır"
 
 #. js-lingui-id: NTNL31
 #: src/sections/compare/compare-data.ts
@@ -8369,6 +8364,12 @@ msgstr ""
 msgid "Singapore 🇸🇬"
 msgstr "Singapur 🇸🇬"
 
+#. js-lingui-id: 5v3IHX
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Single sign-on (SSO)"
+msgstr "Tek oturum açma (SSO)"
+
 #. js-lingui-id: NezR4F
 #: src/sections/compare/compare-data.ts
 msgid "Single sign-on for your team"
@@ -8378,12 +8379,6 @@ msgstr "Ekibiniz için tek oturum açma"
 #: src/sections/compare/compare-data.ts
 msgid "Single sign-on, access policies"
 msgstr "Tek oturum açma, erişim ilkeleri"
-
-#. js-lingui-id: +L2uYJ
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
-msgid "Single-tenant isolation"
-msgstr "Tek kiracılı izolasyon"
 
 #. js-lingui-id: V9dFwD
 #: src/sections/footer/footer.data.ts
@@ -8532,6 +8527,17 @@ msgstr "İspanya 🇪🇸"
 msgid "Spanish"
 msgstr "İspanyolca"
 
+#. js-lingui-id: xbrT9J
+#: src/pricing-state/plans-data.ts
+msgid "Speed up queries with custom indexes"
+msgstr "Özel dizinlerle sorguları hızlandırın"
+
+#. js-lingui-id: qdjCHu
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Spending controls"
+msgstr "Harcama kontrolleri"
+
 #. js-lingui-id: UQ7amu
 #: src/sections/compare/CompareCostTable.tsx
 msgid "Spotted an inaccuracy? Tell us and we will fix it."
@@ -8544,7 +8550,6 @@ msgstr "Sri Lanka 🇱🇰"
 
 #. js-lingui-id: vnS6Rf
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
-#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "SSO"
 msgstr "SSO"
 
@@ -8553,10 +8558,20 @@ msgstr "SSO"
 msgid "SSO & row-level permissions"
 msgstr "SSO ve satır düzeyinde izinler"
 
+#. js-lingui-id: B/OagW
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "SSO & SCIM"
+msgstr "SSO ve SCIM"
+
 #. js-lingui-id: YdnFzT
 #: src/sections/compare/compare-data.ts
 msgid "SSO & security rules: move to Ultimate"
 msgstr "SSO ve güvenlik kuralları: Ultimate’a geçin"
+
+#. js-lingui-id: TJBHlP
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Standard"
+msgstr "Standart"
 
 #. js-lingui-id: bHl+Jk
 #: src/sections/partner-programs/IntegratorLevelCards.tsx
@@ -8569,10 +8584,7 @@ msgid "Start automating at huge scale!"
 msgstr "Büyük ölçekte otomatikleştirmeye başlayın!"
 
 #. js-lingui-id: XO628f
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
+#: src/sections/pricing-plans/PlanCard.tsx
 #: src/sections/compare/CompareReceipt.tsx
 #: src/sections/compare/ComparePage.tsx
 msgid "Start for free"
@@ -8762,6 +8774,16 @@ msgstr "Takviminizi keşfetmek için gün, hafta ve ay görünümleri arasında 
 msgid "Switzerland 🇨🇭"
 msgstr "İsviçre 🇨🇭"
 
+#. js-lingui-id: y97e8g
+#: src/pricing-state/plans-data.ts
+msgid "Sync users with your directory"
+msgstr "Kullanıcıları dizininizle senkronize edin"
+
+#. js-lingui-id: yV8HpF
+#: src/pricing-state/plans-data.ts
+msgid "Sync your LinkedIn conversations with Twenty"
+msgstr "LinkedIn konuşmalarınızı Twenty ile senkronize edin"
+
 #. js-lingui-id: sjuSub
 #: src/partner-application/data/partner-country-options.ts
 msgid "Syria 🇸🇾"
@@ -8797,12 +8819,6 @@ msgstr "Tacikistan 🇹🇯"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Take control of your running workflows with the new Stop Workflow button. When a workflow is in progress, you can now immediately halt its execution, giving you the flexibility to cancel operations that are no longer needed or troubleshoot issues in real-time."
 msgstr "Çalışan iş akışlarınızı yeni İş Akışını Durdur düğmesiyle kontrol altına alın. Bir iş akışı devam ederken artık yürütmesini anında durdurabilir, böylece artık gerekmeyen işlemleri iptal etme veya sorunları gerçek zamanlı olarak giderme esnekliğine sahip olursunuz."
-
-#. js-lingui-id: MT3V1w
-#: src/sections/pricing-plans/plans-data.ts
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Talk to sales"
-msgstr "Satışla konuşun"
 
 #. js-lingui-id: JAKtcG
 #: src/sections/product-signoff/ProductSignoff.tsx
@@ -9382,6 +9398,11 @@ msgstr "Toplam"
 msgid "total per month with fixed cost"
 msgstr "sabit maliyetle aylık toplam"
 
+#. js-lingui-id: fDSTCZ
+#: src/pricing-state/plans-data.ts
+msgid "Track activity across your workspace"
+msgstr "Çalışma alanınızdaki etkinlikleri takip edin"
+
 #. js-lingui-id: hmu++i
 #: src/sections/product-feature/data/feature-tiles.ts
 msgid "Track amount and close date"
@@ -9391,6 +9412,11 @@ msgstr "Tutarı ve kapanış tarihini takip edin"
 #: src/sections/menu/data/menu.ts
 msgid "Track every release with changelogs, highlights and demos of the newest features."
 msgstr "Her sürümü, en yeni özelliklerin değişiklik günlükleri, öne çıkanlar ve demolarıyla takip edin."
+
+#. js-lingui-id: J2Q/QL
+#: src/pricing-state/plans-data.ts
+msgid "Track pipeline value by stage and owner"
+msgstr "İşlem hattı değerini aşamaya ve sahibine göre takip edin"
 
 #. js-lingui-id: 6vHPh9
 #: src/sections/product-hero/ProductHero.tsx
@@ -9604,7 +9630,7 @@ msgid "Twenty Releases — What's New in the Open Source CRM"
 msgstr "Twenty Sürümleri — Açık Kaynak CRM'deki Yenilikler"
 
 #. js-lingui-id: V1lV7B
-#: src/sections/pricing-plans/plans-data.ts
+#: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Twenty team support"
 msgstr "Twenty ekip desteği"
 
@@ -9750,6 +9776,11 @@ msgstr "Birleştirilmiş zaman çizelgesi (e-postalar, etkinlikler, görevler, n
 msgid "Unlimited"
 msgstr "Sınırsız"
 
+#. js-lingui-id: CpG8/T
+#: src/pricing-state/plans-data.ts
+msgid "Unlimited dashboards"
+msgstr "Sınırsız panolar"
+
 #. js-lingui-id: Gq9ISP
 #: src/sections/compare/compare-data.ts
 msgid "Unlimited from Pro"
@@ -9760,10 +9791,22 @@ msgstr "Sınırsız, Pro’dan itibaren"
 msgid "Unlimited on top tiers only"
 msgstr "Yalnızca en üst kademelerde sınırsız"
 
+#. js-lingui-id: 1B5tzk
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Unlimited users"
+msgstr "Sınırsız kullanıcı"
+
 #. js-lingui-id: voJ+Nz
 #: src/sections/compare/compare-data.ts
 msgid "Unlimited workflows"
 msgstr "Sınırsız iş akışları"
+
+#. js-lingui-id: yCzSJ3
+#: src/pricing-state/plans-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Unlimited workspaces"
+msgstr "Sınırsız çalışma alanı"
 
 #. js-lingui-id: q7vKOJ
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9775,10 +9818,25 @@ msgstr "Liste Dışı Görünümler"
 msgid "Up to 36 months"
 msgstr "36 aya kadar"
 
+#. js-lingui-id: K1NF/G
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Up to 5"
+msgstr "En fazla 5"
+
 #. js-lingui-id: aGpTSC
-#: src/sections/pricing-plans/plans-data.ts
+#: src/pricing-state/plans-data.ts
 msgid "Up to 5 workspaces"
 msgstr "En fazla 5 çalışma alanı"
+
+#. js-lingui-id: l0vXdG
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Up to 50 seats"
+msgstr "En fazla 50 koltuk"
+
+#. js-lingui-id: kIHkwT
+#: src/pricing-state/plans-data.ts
+msgid "Up to 50 users"
+msgstr "En fazla 50 kullanıcı"
 
 #. js-lingui-id: SL88ZR
 #: src/sections/product-stepper/WorkflowVisual/data/workflow-data.ts
@@ -9795,11 +9853,6 @@ msgstr "Güncelleyen"
 #: src/partner-application/data/partner-scope-options.ts
 msgid "Upfront consulting, scoping, strategy."
 msgstr "Önden danışmanlık, kapsam belirleme, strateji."
-
-#. js-lingui-id: 5DSuOT
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Upgrade on your schedule"
-msgstr "Kendi takviminize göre yükseltin"
 
 #. js-lingui-id: WLb3m4
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9869,6 +9922,12 @@ msgstr "Kullanıcı tarafında yaygınlaştırma ve sürekli destek."
 msgid "Uzbekistan 🇺🇿"
 msgstr "Özbekistan 🇺🇿"
 
+#. js-lingui-id: 8Dcl1Z
+#: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/pricing-state/plans-data.ts
+msgid "Validation rules"
+msgstr "Doğrulama kuralları"
+
 #. js-lingui-id: CRXL2j
 #: src/partner-application/data/partner-country-options.ts
 msgid "Vanuatu 🇻🇺"
@@ -9929,11 +9988,6 @@ msgstr "W3villa Technologies'de Mühendislik Başkan Yardımcısı"
 #: src/case-studies/case-study-catalog.ts
 msgid "VP of Engineering, W3villa Technologies"
 msgstr "Mühendislik Başkan Yardımcısı, W3villa Technologies"
-
-#. js-lingui-id: cLpH4u
-#: src/sections/pricing-plans/plans-data.ts
-msgid "VPN, your own AI providers and more"
-msgstr "VPN, kendi yapay zekâ sağlayıcılarınız ve daha fazlası"
 
 #. js-lingui-id: s0tU5h
 #: src/case-studies/case-study-stories.ts
@@ -10294,6 +10348,11 @@ msgstr "Sınırların ve kapıların nerede olduğu"
 msgid "Which plans count?"
 msgstr "Hangi planlar geçerlidir?"
 
+#. js-lingui-id: wUFv1b
+#: src/sections/faq/faq.data.ts
+msgid "Which plans include single sign-on (SSO)?"
+msgstr "Hangi planlar tek oturum açmayı (SSO) içerir?"
+
 #. js-lingui-id: bGN8u+
 #: src/case-studies/case-study-stories.ts
 msgid "While NetZero still runs a second CRM in parallel for WhatsApp-heavy operations with farmers in Brazil, they expect to migrate all of it to Twenty as features and the ecosystem grow. Already, their structured, multinational pipeline is powered by Twenty."
@@ -10343,6 +10402,11 @@ msgstr "Kazanma oranı"
 #: src/app-preview/stage/TrafficLights.tsx
 msgid "Window controls"
 msgstr "Pencere kontrolleri"
+
+#. js-lingui-id: lRb2S4
+#: src/sections/faq/faq.data.ts
+msgid "With annual billing, Cloud costs $9 for Pro, $19 for Organization and $39 for Enterprise per user per month. Dedicated Cloud is a paid add-on for Cloud Enterprise. For self-hosting, Pro is free and Organization costs $19 per user per month with annual billing and supports up to 50 seats. Contact us for self-hosted Enterprise pricing and support options."
+msgstr "Yıllık faturalandırmada Cloud, Pro için kullanıcı başına ayda 9 $, Organization için 19 $ ve Enterprise için 39 $'dır. Ayrılmış Bulut, Cloud Enterprise için ücretli bir eklentidir. Kendi sunucunuzda barındırma için Pro ücretsizdir; Organization ise yıllık faturalandırmada kullanıcı başına ayda 19 $'dır ve en fazla 50 koltuğu destekler. Kendi sunucunuzda barındırılan Enterprise fiyatlandırması ve destek seçenekleri için bizimle iletişime geçin."
 
 #. js-lingui-id: V+BOYT
 #: src/platform/releases/ReleaseNotes.tsx
@@ -10460,6 +10524,11 @@ msgstr "Çalışma alanı"
 msgid "Workspace credits"
 msgstr "Çalışma alanı kredileri"
 
+#. js-lingui-id: pmt7u4
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "Workspaces"
+msgstr "Çalışma alanları"
+
 #. js-lingui-id: p3ZD6C
 #: src/sections/menu/data/menu.ts
 #: src/sections/footer/footer.data.ts
@@ -10478,7 +10547,6 @@ msgid "Yemen 🇾🇪"
 msgstr "Yemen 🇾🇪"
 
 #. js-lingui-id: l75CjT
-#: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -10672,6 +10740,11 @@ msgstr "Artık kayıtlarınızı aylık bir takvim görünümünde görselleşti
 msgid "You don't buy your deployment pipeline off the shelf. You don't rent your data warehouse from a vendor who decides the schema. You build it, you own it, you iterate on it every week. CRM is going the same way. The teams that treat it as infrastructure they own will compound an advantage every quarter."
 msgstr "Dağıtım hattınızı hazır almazsınız. Şemasına satıcının karar verdiği bir veri ambarını kiralamazsınız. Siz inşa edersiniz, siz sahiplenirsiniz ve her hafta üzerinde iterasyon yaparsınız. CRM de aynı yöne gidiyor. CRM'yi sahip oldukları bir altyapı olarak gören ekipler, her çeyrek bir avantajı bileşik olarak büyütecekler."
 
+#. js-lingui-id: ovf0OY
+#: src/sections/pricing-plan-table/plan-table-data.ts
+msgid "You have a direct contact at Twenty during onboarding, even when a partner handles your integration."
+msgstr "Bir iş ortağı entegrasyonunuzu yürüttüğünde bile onboarding sırasında Twenty'de doğrudan bir iletişim kişiniz olur."
+
 #. js-lingui-id: lcwHh9
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "You implement Twenty for clients you bring yourself."
@@ -10701,11 +10774,6 @@ msgstr "Ödeme işleminiz tamamlandı. Lisans anahtarınızı Twenty örneğiniz
 #: src/sections/partner-programs/IntegratorLedger.tsx
 msgid "Your commission"
 msgstr "Komisyonunuz"
-
-#. js-lingui-id: rcT2v7
-#: src/sections/pricing-plans/plans-data.ts
-msgid "Your data, fully isolated"
-msgstr "Verileriniz tamamen yalıtılmış"
 
 #. js-lingui-id: pEQiCY
 #: src/partner-application/partner-application-copy.ts

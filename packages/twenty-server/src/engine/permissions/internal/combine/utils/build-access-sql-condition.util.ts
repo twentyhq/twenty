@@ -9,9 +9,8 @@ import { buildPrivateRecordStateSQLCondition } from 'src/engine/permissions/inte
 import { combineSQLConditionOutcomesWithAnd } from 'src/engine/permissions/internal/record-permission-repository/utils/combine-sql-condition-outcomes-with-and.util';
 import { combineSQLConditionOutcomesWithOr } from 'src/engine/permissions/internal/record-permission-repository/utils/combine-sql-condition-outcomes-with-or.util';
 import { isRowAccessDeniedToPrincipals } from 'src/engine/permissions/internal/combine/utils/is-row-access-denied-to-principals.util';
-import { buildPrivateRecordAccessSQLCondition } from 'src/engine/permissions/internal/private-record/utils/build-private-record-access-sql-condition.util';
 import { buildRelatedRecordPathAccessGroupsSQLCondition } from 'src/engine/permissions/internal/related-record-path/utils/build-related-record-path-access-groups-sql-condition.util';
-import { buildRecordShareAccessSQLCondition } from 'src/engine/permissions/internal/record-share/utils/build-record-share-access-sql-condition.util';
+import { buildRecordShareOrPrivateRecordAccessSQLCondition } from 'src/engine/permissions/internal/combine/utils/build-record-share-or-private-record-access-sql-condition.util';
 
 export const buildAccessSQLCondition = ({
   tableAlias,
@@ -43,8 +42,7 @@ export const buildAccessSQLCondition = ({
           }),
         ])
       : allRecordsOrRlsSQLCondition,
-    buildRecordShareAccessSQLCondition(sqlRequest) ?? false,
-    buildPrivateRecordAccessSQLCondition(sqlRequest) ?? false,
+    buildRecordShareOrPrivateRecordAccessSQLCondition(sqlRequest),
     buildRelatedRecordPathAccessGroupsSQLCondition(sqlRequest) ?? false,
   ]);
 };

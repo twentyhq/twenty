@@ -11,20 +11,32 @@
  *   npx nx generate:ui twenty-docs
  */}
 
-<ParamField body="className" type="string">
-  CSS class applied to the tile root.
+<ParamField body="backgroundColor" type="string | null" default="gray">
+  Theme palette name used to derive the tile background shade. Invalid names use the default theme color.
 </ParamField>
 
-<ParamField body="color" type="string | null" default="gray">
-  Theme palette name used to derive the background and foreground shades. Invalid names use the default theme color.
+<ParamField body="className" type="string">
+  CSS class applied to the tile root.
 </ParamField>
 
 <ParamField body="icon" type="ReactNode" required>
   Decorative icon content. The caller controls its dimensions and stroke.
 </ParamField>
 
+<ParamField body="iconColor" type="string | null">
+  Theme palette name used to derive the icon shade. Defaults to backgroundColor.
+</ParamField>
+
 <ParamField body="render" type="ReactElement&lt;unknown, string | JSXElementConstructor&lt;any&gt;&gt; | ComponentRenderFn&lt;HTMLProps, {}&gt;">
   Replaces the div root while preserving icon content and native props.
+</ParamField>
+
+<ParamField body="shape" type="&quot;circle&quot; | &quot;rounded-square&quot;" default="rounded-square">
+  Tile shape: rounded-square (default) or circle.
+</ParamField>
+
+<ParamField body="size" type="&quot;lg&quot; | &quot;md&quot;" default="md">
+  Tile size: md (16px) or lg (24px). The icon keeps its own size.
 </ParamField>
 
 <ParamField body="style" type="CSSProperties">

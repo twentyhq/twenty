@@ -1,5 +1,9 @@
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
-import { type CommandMenuContextApi } from 'twenty-shared/types';
+import {
+  type CommandMenuContextApi,
+  type ExpressionFieldDescriptor,
+  FieldMetadataType,
+} from 'twenty-shared/types';
 
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { evaluateCommandMenuItemRule } from '@/command-menu-item/utils/evaluateCommandMenuItemRule';
@@ -64,6 +68,52 @@ describe('evaluateCommandMenuItemRule', () => {
           }),
           numberOfSelectedRecords: 3,
         },
+      }),
+    ).toBe(false);
+  });
+
+  it('reads a record field rule against the current record', () => {
+    const stageIsProposal: ConditionalEvaluationNode = {
+      type: 'COMPARISON',
+      operator: 'EQUAL',
+      left: {
+        type: 'FIELD',
+        record: 'currentRecord',
+        fieldUniversalIdentifier: 'stage-field-universal-identifier',
+      },
+      right: { type: 'LITERAL', value: 'PROPOSAL' },
+    };
+    const contextApi = buildContextApi({
+      isInSidePanel: false,
+      isCommandMenuItemConditionalAvailabilityEnabled: true,
+    });
+    const fields: ExpressionFieldDescriptor[] = [
+      {
+        name: 'stage',
+        type: FieldMetadataType.SELECT,
+        universalIdentifier: 'stage-field-universal-identifier',
+      },
+    ];
+
+    const isAvailableForStage = (stage: string) =>
+      evaluateCommandMenuItemRule({
+        conditionalRule: stageIsProposal,
+        conditionalExpression: null,
+        commandMenuContextApi: {
+          ...contextApi,
+          currentRecord: { id: 'opportunity-id', stage },
+        },
+        fields,
+      });
+
+    expect(isAvailableForStage('PROPOSAL')).toBe(true);
+    expect(isAvailableForStage('MEETING')).toBe(false);
+    expect(
+      evaluateCommandMenuItemRule({
+        conditionalRule: stageIsProposal,
+        conditionalExpression: null,
+        commandMenuContextApi: contextApi,
+        fields,
       }),
     ).toBe(false);
   });

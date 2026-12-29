@@ -132,6 +132,7 @@ const memberPrincipals: PermissionsPrincipalsWithRolesContext = {
   ...rolePrincipals,
   mainPrincipal: {
     type: 'workspaceMember',
+    userWorkspaceId: 'user-workspace-id',
     roleIds: [MEMBER_ROLE_ID],
     workspaceMemberId: MEMBER_ID,
   },
@@ -142,6 +143,7 @@ const deniedPrincipals: PermissionsPrincipalsWithRolesContext = {
   ...memberPrincipals,
   mainPrincipal: {
     type: 'workspaceMember',
+    userWorkspaceId: 'user-workspace-id',
     roleIds: ['missing-role'],
     workspaceMemberId: MEMBER_ID,
   },
@@ -245,7 +247,7 @@ describe('findAccessibleRecordIds', () => {
     ).toEqual(new Set(['active-shared', 'active-private', 'archived-shared']));
   });
 
-  it('grants no shared or created record when a limiting role lacks all records', async () => {
+  it('grants no shared or created record when a limiting role has no access', async () => {
     expect(
       await findGranted({
         principals: {

@@ -76,7 +76,7 @@ export class AgentInboxResolver {
     return this.agentInboxService.sendMessage({
       workspaceId: workspace.id,
       sender: { type: 'application', application },
-      assignerWorkspaceMemberId: isUserAuthContext(authContext)
+      actingWorkspaceMemberId: isUserAuthContext(authContext)
         ? authContext.workspaceMemberId
         : undefined,
       input,

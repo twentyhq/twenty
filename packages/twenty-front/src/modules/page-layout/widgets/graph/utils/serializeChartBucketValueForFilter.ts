@@ -1,3 +1,4 @@
+import { isFilterOnActorSourceSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorSourceSubField';
 import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
 
 type SerializeChartBucketValueForFilterParams = {
@@ -18,6 +19,10 @@ export const serializeChartBucketValueForFilter = ({
   const isCurrencyCodeSubField =
     fieldType === FieldMetadataType.CURRENCY && subFieldName === 'currencyCode';
 
+  const isActorSourceSubField =
+    fieldType === FieldMetadataType.ACTOR &&
+    isFilterOnActorSourceSubField(subFieldName);
+
   const isAddressCountrySubField =
     fieldType === FieldMetadataType.ADDRESS &&
     subFieldName === 'addressCountry';
@@ -29,7 +34,8 @@ export const serializeChartBucketValueForFilter = ({
       FieldMetadataType.UUID,
       FieldMetadataType.RELATION,
     ].includes(fieldType) ||
-      isCurrencyCodeSubField);
+      isCurrencyCodeSubField ||
+      isActorSourceSubField);
 
   const needsJsonArrayWithContainsOperand =
     operand === ViewFilterOperand.CONTAINS &&

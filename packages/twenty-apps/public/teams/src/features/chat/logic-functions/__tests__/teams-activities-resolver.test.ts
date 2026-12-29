@@ -8,11 +8,18 @@ import { teamsActivitiesResolverHandler } from 'src/features/chat/logic-function
 import { TeamsActivityTokenInvalidError } from 'src/features/chat/logic-functions/types/teams-activity-token-invalid-error';
 import { type TeamsInboundActivity } from 'src/features/chat/logic-functions/types/teams-inbound-activity.type';
 
-const { kvGetMock, verifyTokenMock, sendNoticeMock } = vi.hoisted(() => ({
-  kvGetMock: vi.fn(),
-  verifyTokenMock: vi.fn(),
-  sendNoticeMock: vi.fn(),
-}));
+const { kvGetMock, verifyTokenMock, sendNoticeMock, sendWelcomeMock } =
+  vi.hoisted(() => ({
+    kvGetMock: vi.fn(),
+    verifyTokenMock: vi.fn(),
+    sendNoticeMock: vi.fn(),
+    sendWelcomeMock: vi.fn(),
+  }));
+
+vi.mock(
+  'src/features/chat/logic-functions/utils/send-teams-assistant-welcome',
+  () => ({ sendTeamsAssistantWelcome: sendWelcomeMock }),
+);
 
 vi.mock(
   'src/features/chat/logic-functions/utils/send-teams-assistant-notice',
@@ -55,6 +62,7 @@ describe('teamsActivitiesResolverHandler', () => {
     verifyTokenMock.mockResolvedValue(SERVICE_URL);
     kvGetMock.mockResolvedValue('workspace-1');
     sendNoticeMock.mockResolvedValue(true);
+    sendWelcomeMock.mockResolvedValue(true);
   });
 
   it('routes a bot install so the workspace can post its welcome', async () => {
@@ -196,5 +204,28 @@ describe('teamsActivitiesResolverHandler', () => {
       text: TEAMS_ASSISTANT_NOT_CONNECTED_TEXT,
       ttlMs: TEAMS_ASSISTANT_NOTICE_TTL_MS,
     });
+  });
+
+  it('welcomes an install even when no workspace claims the tenant yet', async () => {
+    kvGetMock.mockResolvedValue(null);
+    const installActivity = {
+      ...MESSAGE_ACTIVITY,
+      type: 'installationUpdate',
+      action: 'add',
+      text: undefined,
+    };
+
+    expect(await resolve(installActivity)).toEqual(
+      new Response({
+        ok: true,
+        skipped: 'No workspace claims this Teams tenant',
+      }),
+    );
+    expect(sendWelcomeMock).toHaveBeenCalledExactlyOnceWith({
+      activity: installActivity,
+      serviceUrl: SERVICE_URL,
+      tenantId: 'tenant-1',
+    });
+    expect(sendNoticeMock).not.toHaveBeenCalled();
   });
 });
