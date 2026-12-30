@@ -1084,7 +1084,6 @@ const EXPORTED_KINDS: ExportedKind[] = [
     renamedProperties: {},
     workspaceLocalProperties: [...WORKSPACE_LOCAL_PROPERTIES, 'isPrivate'],
     knownGaps: {
-      triggers: 'written from the trigger rows of the agent',
       modelConfiguration:
         'no manifest slot; an agent with one is reported as unsupported',
       isSystem:
