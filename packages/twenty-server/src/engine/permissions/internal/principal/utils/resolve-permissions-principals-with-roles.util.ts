@@ -24,6 +24,8 @@ import {
 import { resolveMemberlessApplicationRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-memberless-application-role-id.util';
 import { resolveApplicationGrantRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-application-grant-role-id.util';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
+import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
+import { isApiKeyActive } from 'src/engine/core-modules/api-key/utils/is-api-key-active.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
 
@@ -40,6 +42,9 @@ export type PermissionsPrincipalsRoleMaps = {
   flatApplicationMaps: {
     byId: Partial<Record<string, PermissionsPrincipalsFlatApplication>>;
   };
+  apiKeyMap: Partial<
+    Record<string, Pick<FlatApiKey, 'revokedAt' | 'expiresAt'>>
+  >;
   workspaceCustomApplicationId: string;
 };
 
@@ -197,13 +202,19 @@ const findLimitRoleIds = ({
   limit: Exclude<AccessLimit, { type: 'scope' }>;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): (string | undefined)[] => {
-  const { roleIdsByTarget } = roleMaps;
+  const { roleIdsByTarget, apiKeyMap } = roleMaps;
 
   switch (limit.type) {
     case 'agent':
       return [roleIdsByTarget.agentId[limit.agentId]?.[0]];
-    case 'apiKey':
-      return [roleIdsByTarget.apiKeyId[limit.apiKeyId]?.[0]];
+    case 'apiKey': {
+      const apiKey = apiKeyMap[limit.apiKeyId];
+
+      // A revoked key keeps its role, and tokens issued before that still name it
+      return isDefined(apiKey) && isApiKeyActive(apiKey)
+        ? [roleIdsByTarget.apiKeyId[limit.apiKeyId]?.[0]]
+        : [undefined];
+    }
     case 'workflow':
       return [roleIdsByTarget.workflowId[limit.workflowId]?.[0]];
     case 'application': {

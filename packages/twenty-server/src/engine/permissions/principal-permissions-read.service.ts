@@ -105,10 +105,11 @@ export class PrincipalPermissionsReadService {
     }
 
     const workspaceId = authContext.workspace.id;
-    const { roleIdsByTarget, flatApplicationMaps } =
+    const { roleIdsByTarget, flatApplicationMaps, apiKeyMap } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'roleIdsByTarget',
         'flatApplicationMaps',
+        'apiKeyMap',
       ]);
     const workspaceCustomApplicationId =
       await this.applicationGrantRoleLookupService.findWorkspaceCustomApplicationIdOrThrow(
@@ -122,6 +123,7 @@ export class PrincipalPermissionsReadService {
         roleIdsByTarget,
         workspaceCustomApplicationId,
         flatApplicationMaps,
+        apiKeyMap,
         // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
         apiKeysBaseAccessRoleId: await this.findApiKeysBaseAccessRoleId({
           authContext,

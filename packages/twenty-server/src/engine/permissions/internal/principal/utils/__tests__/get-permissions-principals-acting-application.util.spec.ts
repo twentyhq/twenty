@@ -132,6 +132,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
             userWorkspaceId: { 'user-workspace-1': [ADMIN_ROLE_ID] },
             targetApplicationId,
           },
+          apiKeyMap: {},
           workspaceCustomApplicationId: 'workspace-custom-application-id',
           flatApplicationMaps: {
             byId: {
