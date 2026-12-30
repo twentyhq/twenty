@@ -86,6 +86,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -115,6 +116,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -147,6 +149,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -169,6 +172,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -188,6 +192,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -218,6 +223,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -244,6 +250,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -264,6 +271,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -294,6 +302,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -313,6 +322,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -339,6 +349,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -383,6 +394,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -427,6 +439,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
           targetRecord: { id: 'record-1', status: 'DRAFT' },
         }),
       });
@@ -444,6 +457,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
           targetRecord: { id: 'record-1', status: 'SENT' },
         }),
       });
@@ -462,6 +476,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -486,6 +501,7 @@ describe('getTabsWithVisibleWidgets', () => {
             EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
           isMobile: false,
           isInSidePanel: false,
+          isInNarrowPane: false,
         }),
       });
 
@@ -500,6 +516,7 @@ describe('getTabsWithVisibleWidgets', () => {
         currentUserContext: EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
         isMobile,
         isInSidePanel: false,
+        isInNarrowPane: false,
       });
 
     const tabs = [

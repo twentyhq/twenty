@@ -8,12 +8,9 @@ import { getIsFirstTabPinned } from '@/page-layout/utils/getIsFirstTabPinned';
 import { getTabsByDisplayMode } from '@/page-layout/utils/getTabsByDisplayMode';
 import { getTabsRenderableForTargetObject } from '@/page-layout/utils/getTabsRenderableForTargetObject';
 import { getTabsWithVisibleWidgets } from '@/page-layout/utils/getTabsWithVisibleWidgets';
-import { PaneContext } from '@/pane-page/contexts/PaneContext';
-import { isInNarrowSplitViewPaneFamilySelector } from '@/pane-page/states/selectors/isInNarrowSplitViewPaneFamilySelector';
+import { useIsInNarrowSplitViewPane } from '@/pane-page/hooks/useIsInNarrowSplitViewPane';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useIsMobile } from 'twenty-ui/utilities';
 
@@ -21,11 +18,7 @@ export const usePageLayoutRenderableTabs = () => {
   const isMobile = useIsMobile();
   const { targetRecordIdentifier } = useLayoutRenderingContext();
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
-  const pane = useContext(PaneContext);
-  const isInNarrowPane = useAtomFamilySelectorValue(
-    isInNarrowSplitViewPaneFamilySelector,
-    pane?.panePosition ?? null,
-  );
+  const isInNarrowPane = useIsInNarrowSplitViewPane();
   const { currentPageLayout } = useCurrentPageLayoutOrThrow();
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const { objectMetadataItems } = useObjectMetadataItems();

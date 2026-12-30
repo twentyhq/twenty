@@ -5,9 +5,11 @@ import { contextStoreCurrentPageTypeComponentState } from '@/context-store/state
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { type RecordShowPageDestination } from '@/object-record/record-index/types/RecordShowPageDestination';
+import { getRecordPageTabCarryInSecondPane } from '@/object-record/record-index/utils/getRecordPageTabCarryInSecondPane';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
+import { copyRecordPageActiveTabId } from '@/page-layout/utils/copyRecordPageActiveTabId';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { openRecordInPreferenceState } from '@/workspace-member/states/openRecordInPreferenceState';
@@ -49,6 +51,8 @@ export const useOpenRecordShowPage = () => {
         isMobile,
       });
 
+      const isInSplitView = store.get(isSplitViewOpenSelector.atom);
+
       if (
         isDefined(pane) &&
         shouldOpenRecordInSecondPane({
@@ -56,7 +60,7 @@ export const useOpenRecordShowPage = () => {
           isLayoutCustomizationModeEnabled: store.get(
             isLayoutCustomizationModeEnabledState.atom,
           ),
-          isInSplitView: store.get(isSplitViewOpenSelector.atom),
+          isInSplitView,
           pageType: store.get(
             contextStoreCurrentPageTypeComponentState.atomFamily({
               instanceId: contextStoreInstanceId,
@@ -67,6 +71,18 @@ export const useOpenRecordShowPage = () => {
         pane.openInSecondPane({ to: recordShowPagePath, options });
 
         return;
+      }
+
+      const tabCarry =
+        isDefined(pane) && isInSplitView
+          ? getRecordPageTabCarryInSecondPane({
+              secondPaneLocation: pane.getLocation('second'),
+              destinationPath: recordShowPagePath,
+            })
+          : null;
+
+      if (isDefined(tabCarry)) {
+        copyRecordPageActiveTabId({ ...tabCarry, store });
       }
 
       assertIsDefinedOrThrow(appNavigator);
