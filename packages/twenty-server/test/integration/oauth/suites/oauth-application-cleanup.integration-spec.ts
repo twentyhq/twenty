@@ -28,7 +28,7 @@ const CLAUDE_CODE_CLIENT_ID =
   'https://claude.ai/oauth/claude-code-client-metadata';
 const PER_URL_CLIENT_IDS = [CLAUDE_CLIENT_ID, CLAUDE_CODE_CLIENT_ID];
 const REDIRECT_URI = 'https://example.com/callback';
-const INSERTED_WORKFLOW_NAME = 'OAuth application cleanup';
+const WORKFLOW_NAME = 'OAuth application cleanup';
 const CLAUDE_CARD_IDENTIFIER =
   MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS.CLAUDE;
 const AUTHORIZATION_TABLE_COMMAND_NAME =
@@ -326,7 +326,7 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
       }
     };
 
-    const insertWorkflowNaming = ({
+    const insertWorkflow = ({
       applicationId,
       workspaceId,
       queryRunner,
@@ -341,7 +341,7 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
          FROM core."workspace" WHERE id = $1`,
         [
           workspaceId,
-          INSERTED_WORKFLOW_NAME,
+          WORKFLOW_NAME,
           JSON.stringify({
             authority: { type: 'application' },
             limits: [{ type: 'application', applicationId }],
@@ -349,7 +349,7 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         ],
       );
 
-    const insertConversationTriggerNaming = async ({
+    const insertConversationTrigger = async ({
       applicationId,
       workspaceId,
     }: {
@@ -387,7 +387,7 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
       );
       await global.testDataSource.query(
         `DELETE FROM core."workflow" WHERE name = $1`,
-        [INSERTED_WORKFLOW_NAME],
+        [WORKFLOW_NAME],
       );
       await global.testDataSource.query(
         `DELETE FROM core."application" application
@@ -489,14 +489,14 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         ({ applicationId }) => applicationId,
       );
       const { coreWorkflowId } = await createCoreWorkflow({
-        name: 'Created by an OAuth client',
+        name: WORKFLOW_NAME,
         token: await connectOAuthClient({
           clientId: author.clientId,
           token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
         }),
       });
 
-      await insertWorkflowNaming({
+      await insertWorkflow({
         applicationId: namedElsewhere.applicationId,
         workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
       });
@@ -523,11 +523,11 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
       const applicationIds = [subscribed, subscribedElsewhere].map(
         ({ applicationId }) => applicationId,
       );
-      const triggerId = await insertConversationTriggerNaming({
+      const triggerId = await insertConversationTrigger({
         applicationId: subscribed.applicationId,
         workspaceId: SEED_APPLE_WORKSPACE_ID,
       });
-      const otherWorkspaceTriggerId = await insertConversationTriggerNaming({
+      const otherWorkspaceTriggerId = await insertConversationTrigger({
         applicationId: subscribedElsewhere.applicationId,
         workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
       });
@@ -563,7 +563,7 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
           `SELECT id FROM core."applicationAuthorization" WHERE "applicationId" = $1 FOR UPDATE`,
           [applicationId],
         );
-        await insertWorkflowNaming({
+        await insertWorkflow({
           applicationId,
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           queryRunner,
