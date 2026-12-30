@@ -20,6 +20,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { YARN_ENGINE_DIRNAME } from 'src/engine/core-modules/application/application-package/constants/yarn-engine-dirname';
 import { type CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { ANY_PUBLIC_HOST } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/any-public-host.constant';
 import { COMMON_LAYER_DEPENDENCIES_DIRNAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies-dirname';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
@@ -340,8 +341,7 @@ export class LambdaToolFunctionsService {
           await this.options.lambdaNetworkService.getEgressProxyUrl({
             workspaceId: request.context.workspaceId,
             logicFunctionId: HTTP_EGRESS_FUNCTION_NAME_PREFIX,
-            allowedOutboundHosts: [],
-            allowsAnyPublicHost: true,
+            allowedOutboundHosts: ANY_PUBLIC_HOST,
             timeoutMs: invokeTimeoutMs,
           }),
       }),
