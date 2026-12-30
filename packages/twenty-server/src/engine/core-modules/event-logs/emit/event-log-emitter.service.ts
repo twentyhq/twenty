@@ -106,7 +106,7 @@ export class EventLogEmitterService {
         ),
       ),
       ...occurrences.map((occurrence) =>
-        this.enqueueTriggersOrLogError(event, occurrence),
+        this.enqueueTriggersOrLogError({ event, occurrence }),
       ),
     ]);
 
@@ -155,14 +155,17 @@ export class EventLogEmitterService {
 
   private async enqueueTriggersOrLogError<
     T extends StandardTriggerTrackEventName,
-  >(
-    event: T,
-    {
+  >({
+    event,
+    occurrence: {
       contextFields: { workspaceId, userId },
       properties,
       occurredAt,
-    }: WorkspaceEventOccurrence<T>,
-  ): Promise<void> {
+    },
+  }: {
+    event: T;
+    occurrence: WorkspaceEventOccurrence<T>;
+  }): Promise<void> {
     if (!isNonEmptyString(workspaceId)) {
       return;
     }
@@ -176,7 +179,10 @@ export class EventLogEmitterService {
         occurredAt,
       });
     } catch (error) {
-      this.logger.error(`Failed to enqueue the triggers of ${event}`, error);
+      this.logger.error(
+        `Failed to enqueue the triggers of ${event} in workspace ${workspaceId}`,
+        error,
+      );
     }
   }
 

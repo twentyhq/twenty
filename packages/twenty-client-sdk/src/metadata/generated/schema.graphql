@@ -2760,6 +2760,9 @@ type EventMetadata {
   label: String!
   name: String!
   schema: JSON!
+
+  """Whether triggers can listen to it at all"""
+  supportsTriggers: Boolean!
   universalIdentifier: UUID!
 }
 

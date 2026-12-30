@@ -21,6 +21,7 @@ import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { EventMetadataDTO } from 'src/engine/metadata-modules/event-metadata/dtos/event-metadata.dto';
 import { StandardEventAccessService } from 'src/engine/metadata-modules/event-metadata/services/standard-event-access.service';
+import { canEventStartTrigger } from 'src/engine/metadata-modules/event-metadata/utils/can-event-start-trigger.util';
 import { resolveEffectiveEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-entity-property.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -122,6 +123,7 @@ export class EventMetadataResolver {
         description: flatEventMetadata.description ?? null,
         icon: flatEventMetadata.icon ?? null,
         schema: flatEventMetadata.schema,
+        supportsTriggers: canEventStartTrigger(flatEventMetadata),
         canStartTrigger: canCallerFollowEvent(flatEventMetadata),
       }));
   }

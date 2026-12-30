@@ -452,7 +452,7 @@ export default {
         "EventLogQueryResult": "{\"pageInfo\":[305],\"records\":[308],\"totalCount\":[2],\"__typename\":[4]}",
         "EventLogRecord": "{\"event\":[4],\"isCustom\":[1],\"objectMetadataId\":[4],\"properties\":[386],\"recordId\":[4],\"timestamp\":[252],\"userId\":[4],\"__typename\":[4]}",
         "EventLogTable": "{}",
-        "EventMetadata": "{\"applicationId\":[638],\"canStartTrigger\":[1],\"description\":[4],\"icon\":[4],\"id\":[638],\"label\":[4],\"name\":[4],\"schema\":[386],\"universalIdentifier\":[638],\"__typename\":[4]}",
+        "EventMetadata": "{\"applicationId\":[638],\"canStartTrigger\":[1],\"description\":[4],\"icon\":[4],\"id\":[638],\"label\":[4],\"name\":[4],\"schema\":[386],\"supportsTriggers\":[1],\"universalIdentifier\":[638],\"__typename\":[4]}",
         "EventSubscription": "{\"eventStreamId\":[4],\"metadataEvents\":[435],\"objectRecordEventsWithQueryIds\":[467],\"queueJobEvents\":[389],\"__typename\":[4]}",
         "ExecuteOneLogicFunctionInput": "{}",
         "ExportQueryResultsInput": "{}",

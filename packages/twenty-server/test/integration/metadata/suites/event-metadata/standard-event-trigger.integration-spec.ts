@@ -10,6 +10,9 @@ import {
   updateCoreWorkflowVersionTrigger,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { signInWithCookieCapture } from 'test/integration/graphql/suites/auth/user-sessions/utils/sign-in-with-cookie-capture.util';
+import { currentUser } from 'test/integration/graphql/suites/user-session/utils/current-user.util';
+import { deleteUserFromWorkspace } from 'test/integration/graphql/suites/user-session/utils/delete-user-from-workspace.util';
+import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { updateOneAgent } from 'test/integration/metadata/suites/agent/utils/update-one-agent.util';
@@ -33,6 +36,8 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 
 const AUTH_SESSION_IDENTIFIER =
   STANDARD_EVENT_METADATA_DEFINITIONS.authSession.universalIdentifier;
+const USER_SIGNED_UP_IDENTIFIER =
+  STANDARD_EVENT_METADATA_DEFINITIONS.userSignedUp.universalIdentifier;
 const RECORD_CREATED_IDENTIFIER =
   STANDARD_EVENT_METADATA_DEFINITIONS.recordCreated.universalIdentifier;
 
@@ -59,13 +64,14 @@ const findEventListeners = async (token?: string) => {
   return response.body.data.eventListeners;
 };
 
-const findCanStartTriggerByName = async (token?: string) => {
+const findEventTypesByName = async (token?: string) => {
   const response = await makeMetadataApiRequest(
     {
       query: gql`
         query EventTypes {
           findManyEventMetadata {
             name
+            supportsTriggers
             canStartTrigger
           }
         }
@@ -73,11 +79,14 @@ const findCanStartTriggerByName = async (token?: string) => {
     },
     token,
   );
-  const eventTypes: { name: string; canStartTrigger: boolean }[] =
-    response.body.data.findManyEventMetadata;
+  const eventTypes: {
+    name: string;
+    supportsTriggers: boolean;
+    canStartTrigger: boolean;
+  }[] = response.body.data.findManyEventMetadata;
 
   return Object.fromEntries(
-    eventTypes.map(({ name, canStartTrigger }) => [name, canStartTrigger]),
+    eventTypes.map(({ name, ...eventType }) => [name, eventType]),
   );
 };
 
@@ -157,6 +166,51 @@ describe("triggers on Twenty's own events (e2e)", () => {
     });
   });
 
+  it('starts the trigger of the workspace someone signs up in', async () => {
+    const runSpy = spyOnAgentRun();
+    const { data: triggerData } = await createTrigger({
+      input: {
+        agentId,
+        type: 'APP_EVENT',
+        settings: { eventUniversalIdentifier: USER_SIGNED_UP_IDENTIFIER },
+      },
+    });
+
+    expect(triggerData.createTrigger).toBeDefined();
+
+    const token = await signUpInWorkspaceAndGetAccessToken(
+      `sign-up-trigger-${randomUUID()}@example.com`,
+    );
+    const { data } = await currentUser({
+      token,
+      gqlFields: 'id workspaceMember { id }',
+      expectToFail: false,
+    });
+
+    await waitForAllJobsToFinish();
+    await expectEventually(() => {
+      expect(runSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payload: {
+            type: 'APP_EVENT',
+            occurrence: expect.objectContaining({
+              type: 'userSignedUp',
+              properties: { actorUserId: data.currentUser.id },
+            }),
+          },
+        }),
+      );
+    });
+
+    await deleteUserFromWorkspace({
+      input: {
+        workspaceMemberIdToDelete: data.currentUser.workspaceMember.id,
+      },
+      expectToFail: false,
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+  });
+
   it('does not start the trigger from an event a client reports', async () => {
     const runSpy = spyOnAgentRun();
 
@@ -198,9 +252,9 @@ describe("triggers on Twenty's own events (e2e)", () => {
     expect(await findEventListeners()).toEqual([
       { name: agentLabel, isActive: true, agentId, workflowId: null },
     ]);
-    expect(await findCanStartTriggerByName()).toMatchObject({
-      authSession: true,
-      recordCreated: false,
+    expect(await findEventTypesByName()).toMatchObject({
+      authSession: { supportsTriggers: true, canStartTrigger: true },
+      recordCreated: { supportsTriggers: false, canStartTrigger: false },
     });
   });
 
@@ -306,8 +360,8 @@ describe("triggers on Twenty's own events (e2e)", () => {
     it('refuses the trigger although they may change the agent', async () => {
       const token = APPLE_JONY_MEMBER_ACCESS_TOKEN;
 
-      expect(await findCanStartTriggerByName(token)).toMatchObject({
-        authSession: false,
+      expect(await findEventTypesByName(token)).toMatchObject({
+        authSession: { supportsTriggers: true, canStartTrigger: false },
       });
 
       const { errors } = await createSignInTrigger({

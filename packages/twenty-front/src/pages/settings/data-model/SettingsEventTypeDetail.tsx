@@ -61,7 +61,7 @@ export const SettingsEventTypeDetail = () => {
     >
       <SettingsPageContainer>
         <SettingsEventTypePropertiesSection eventType={eventType} />
-        {eventType.canStartTrigger && (
+        {eventType.supportsTriggers && (
           <SettingsEventTypeListenersSection eventType={eventType} />
         )}
       </SettingsPageContainer>

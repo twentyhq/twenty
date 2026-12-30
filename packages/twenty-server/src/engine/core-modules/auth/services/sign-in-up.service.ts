@@ -306,6 +306,10 @@ export class SignInUpService {
         roleId: params.roleId,
       });
 
+      void this.eventLogEmitterService
+        .createContext({ workspaceId: params.workspace.id, userId: user.id })
+        .emitWorkspaceEvent(USER_SIGNUP_EVENT, {});
+
       return user;
     }
 
@@ -336,10 +340,14 @@ export class SignInUpService {
       userData: { type: 'newUserWithPicture', newUserWithPicture },
     });
 
-    return await this.createNewUserForWorkspace({
+    const user = await this.createNewUserForWorkspace({
       workspace,
       newUserWithPicture,
     });
+
+    this.logSignUpWithoutMembership(user);
+
+    return user;
   }
 
   private async createNewUserForWorkspace({
@@ -475,13 +483,6 @@ export class SignInUpService {
       ],
       undefined,
     );
-
-    void this.eventLogEmitterService
-      .createContext({
-        workspaceId: savedUser.currentWorkspace?.id,
-        userId: savedUser.id,
-      })
-      .emitWorkspaceEvent(USER_SIGNUP_EVENT, {});
 
     void this.metricsService.incrementCounterForEvent({
       key: MetricsKeys.SignUpSuccess,
@@ -850,6 +851,12 @@ export class SignInUpService {
         .createContext({ workspaceId: workspace.id })
         .insertWorkspaceEvent(WORKSPACE_CREATED_EVENT, {});
 
+      if (userData.type === 'newUserWithPicture') {
+        void this.eventLogEmitterService
+          .createContext({ workspaceId: workspace.id, userId: user.id })
+          .insertWorkspaceEvent(USER_SIGNUP_EVENT, {});
+      }
+
       if (this.billingService.isBillingEnabled()) {
         await this.billingService.ensureBillingCustomer({
           userEmail: email,
@@ -897,12 +904,23 @@ export class SignInUpService {
 
     const shouldGrantServerAdmin = !(await this.hasServerAdmin());
 
-    return this.saveNewUser(
+    const user = await this.saveNewUser(
       await this.computePartialUserFromUserPayload(newUserParams, authParams),
       {
         canImpersonate: shouldGrantServerAdmin,
         canAccessFullAdminPanel: shouldGrantServerAdmin,
       },
     );
+
+    this.logSignUpWithoutMembership(user);
+
+    return user;
+  }
+
+  // Not a member of any workspace yet, so there is none whose triggers could start
+  private logSignUpWithoutMembership(user: UserEntity): void {
+    void this.eventLogEmitterService
+      .createContext({ userId: user.id })
+      .insertWorkspaceEvent(USER_SIGNUP_EVENT, {});
   }
 }

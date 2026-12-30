@@ -2907,6 +2907,8 @@ export type EventMetadata = {
   label: Scalars['String']['output'];
   name: Scalars['String']['output'];
   schema: Scalars['JSON']['output'];
+  /** Whether triggers can listen to it at all */
+  supportsTriggers: Scalars['Boolean']['output'];
   universalIdentifier: Scalars['UUID']['output'];
 };
 

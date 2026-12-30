@@ -1844,6 +1844,8 @@ export interface EventMetadata {
     label: Scalars['String']
     name: Scalars['String']
     schema: Scalars['JSON']
+    /** Whether triggers can listen to it at all */
+    supportsTriggers: Scalars['Boolean']
     universalIdentifier: Scalars['UUID']
     __typename: 'EventMetadata'
 }
@@ -7254,6 +7256,8 @@ export interface EventMetadataGenqlSelection{
     label?: boolean | number
     name?: boolean | number
     schema?: boolean | number
+    /** Whether triggers can listen to it at all */
+    supportsTriggers?: boolean | number
     universalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number

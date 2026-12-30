@@ -83,6 +83,7 @@ const meta: Meta<typeof WorkflowEditTriggerAppEventForm> = {
                   label: 'Message received',
                   description: null,
                   icon: null,
+                  supportsTriggers: true,
                   canStartTrigger: true,
                   schema: {
                     type: 'object',
@@ -101,6 +102,7 @@ const meta: Meta<typeof WorkflowEditTriggerAppEventForm> = {
                   label: 'Account message received',
                   description: null,
                   icon: null,
+                  supportsTriggers: true,
                   canStartTrigger: true,
                   schema: {
                     type: 'object',
