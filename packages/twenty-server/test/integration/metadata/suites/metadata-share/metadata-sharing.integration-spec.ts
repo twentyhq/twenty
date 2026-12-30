@@ -36,31 +36,27 @@ const setMetadataSharingEnabled = (value: boolean) =>
     expectToFail: false,
   });
 
-const createWorkflow = async ({ isPrivate }: { isPrivate: boolean }) => {
+const createPrivateWorkflow = async () => {
   const { coreWorkflowId } = await createCoreWorkflow({
     name: `Metadata sharing ${randomUUID()}`,
   });
 
-  if (isPrivate) {
-    await updateCoreWorkflowIsPrivate({
-      input: { coreWorkflowId, isPrivate: true },
-      expectToFail: false,
-    });
-  }
+  await updateCoreWorkflowIsPrivate({
+    input: { coreWorkflowId, isPrivate: true },
+    expectToFail: false,
+  });
 
   return coreWorkflowId;
 };
 
 describe('Metadata sharing', () => {
   let privateWorkflowId: string;
-  let sharedWorkflowId: string;
   let memberRoleId: string;
   let agentRoleId: string;
 
   beforeAll(async () => {
     await setMetadataSharingEnabled(true);
-    privateWorkflowId = await createWorkflow({ isPrivate: true });
-    sharedWorkflowId = await createWorkflow({ isPrivate: false });
+    privateWorkflowId = await createPrivateWorkflow();
     memberRoleId = await createRoleWithPermissionFlags({
       permissionFlagKeys: [],
     });
@@ -92,7 +88,7 @@ describe('Metadata sharing', () => {
 
   afterAll(async () => {
     await deleteCoreWorkflows({
-      coreWorkflowIds: [privateWorkflowId, sharedWorkflowId],
+      coreWorkflowIds: [privateWorkflowId],
     });
     await deleteOneRole({
       input: { idToDelete: memberRoleId },
@@ -276,15 +272,6 @@ describe('Metadata sharing', () => {
     });
 
     expect(response.body.errors?.[0]?.extensions?.code).toBe('NOT_FOUND');
-  });
-
-  it('refuses to share a workflow that is not private', async () => {
-    const response = await shareWorkflowWithMember({
-      coreWorkflowId: sharedWorkflowId,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-    });
-
-    expect(response.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
   });
 
   it.each([

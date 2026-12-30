@@ -20,6 +20,10 @@ const authContext = buildUserAuthContext({
 });
 
 const PUBLIC_ITEM = { universalIdentifier: 'public', isPrivate: false };
+const SHARED_PUBLIC_ITEM = {
+  universalIdentifier: 'shared-public',
+  isPrivate: false,
+};
 const OWNED_ITEM = {
   universalIdentifier: 'owned',
   isPrivate: true,
@@ -66,7 +70,10 @@ const findPermittedItems = async (
 ) => {
   const isPermittedToCaller = await buildService({
     ...access,
-    sharedUniversalIdentifiers: [SHARED_ITEM.universalIdentifier],
+    sharedUniversalIdentifiers: [
+      SHARED_ITEM.universalIdentifier,
+      SHARED_PUBLIC_ITEM.universalIdentifier,
+    ],
   }).buildIsPermittedToCaller({
     workspaceId: WORKSPACE_ID,
     metadataName: 'workflow',
@@ -74,16 +81,20 @@ const findPermittedItems = async (
     authContext,
   });
 
-  return [PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM, NOT_SHARED_ITEM].filter(
-    isPermittedToCaller,
-  );
+  return [
+    PUBLIC_ITEM,
+    SHARED_PUBLIC_ITEM,
+    OWNED_ITEM,
+    SHARED_ITEM,
+    NOT_SHARED_ITEM,
+  ].filter(isPermittedToCaller);
 };
 
 describe('ItemAccessService', () => {
   it('should permit public, owned and shared items when the role grants the flag', async () => {
     expect(
       await findPermittedItems({ isGrantedByRole: true, isWithinLimits: true }),
-    ).toEqual([PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM]);
+    ).toEqual([PUBLIC_ITEM, SHARED_PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM]);
   });
 
   it('should permit owned and shared items without the role flag', async () => {
@@ -92,7 +103,7 @@ describe('ItemAccessService', () => {
         isGrantedByRole: false,
         isWithinLimits: true,
       }),
-    ).toEqual([OWNED_ITEM, SHARED_ITEM]);
+    ).toEqual([SHARED_PUBLIC_ITEM, OWNED_ITEM, SHARED_ITEM]);
   });
 
   it('should refuse every item outside the caller limits', async () => {

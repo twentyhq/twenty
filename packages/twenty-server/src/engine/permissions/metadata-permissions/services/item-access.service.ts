@@ -56,14 +56,14 @@ export class ItemAccessService {
     ]);
 
     return (item) =>
-      item.isPrivate
-        ? isWithinLimits &&
-          (isPrivatableEntityOwnedByCaller({
-            privatableEntity: item,
-            authContext,
-          }) ||
-            universalIdentifiersSharedWithCaller.has(item.universalIdentifier))
-        : isPermittedByRole;
+      isWithinLimits &&
+      (universalIdentifiersSharedWithCaller.has(item.universalIdentifier) ||
+        (item.isPrivate
+          ? isPrivatableEntityOwnedByCaller({
+              privatableEntity: item,
+              authContext,
+            })
+          : isPermittedByRole));
   }
 
   // Endpoints ask this before they know the item, which is then checked on its own

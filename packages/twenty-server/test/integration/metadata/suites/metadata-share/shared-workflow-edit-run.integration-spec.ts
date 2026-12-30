@@ -273,6 +273,23 @@ describe('Editing and running a private workflow shared with a member', () => {
       ).rejects.toThrow(PermissionsExceptionMessage.PERMISSION_DENIED);
     });
 
+    it('keeps the share when the workflow opens to the workspace', async () => {
+      await shareAs(MetadataShareAccessLevel.RUNNER);
+      await updateCoreWorkflowIsPrivate({
+        input: { coreWorkflowId: workflow.coreWorkflowId, isPrivate: false },
+        expectToFail: false,
+      });
+
+      try {
+        await expect(runAsGrantee()).resolves.toEqual(expect.any(String));
+      } finally {
+        await updateCoreWorkflowIsPrivate({
+          input: { coreWorkflowId: workflow.coreWorkflowId, isPrivate: true },
+          expectToFail: false,
+        });
+      }
+    });
+
     it('does not open other workflows to the grantee', async () => {
       const otherWorkflow = await createManualCoreWorkflowDraft({
         name: `Not shared ${randomUUID()}`,

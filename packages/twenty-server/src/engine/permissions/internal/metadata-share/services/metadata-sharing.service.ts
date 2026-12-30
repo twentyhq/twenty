@@ -82,14 +82,6 @@ export class MetadataSharingService {
       authContext,
     });
 
-    if (!flatMetadata.isPrivate) {
-      throw new RecordShareException(
-        `${metadata.metadataName} ${metadata.metadataId} is not private`,
-        RecordShareExceptionCode.INVALID_SHARE_WITH,
-        { userFriendlyMessage: msg`Only private items can be shared.` },
-      );
-    }
-
     const flatRole =
       (await this.findSharedFlatRole({ principal, authContext })) ??
       (await this.createSharedFlatRoleOrThrow({ principal, authContext }));
