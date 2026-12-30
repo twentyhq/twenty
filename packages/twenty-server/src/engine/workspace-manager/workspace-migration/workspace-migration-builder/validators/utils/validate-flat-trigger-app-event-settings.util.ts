@@ -1,6 +1,9 @@
 import { msg, t } from '@lingui/core/macro';
 import { isString } from '@sniptt/guards';
-import { type UniversalTriggerSettings } from 'twenty-shared/application';
+import {
+  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+  type UniversalTriggerSettings,
+} from 'twenty-shared/application';
 import { parseStoredExpressionTree } from 'twenty-shared/expression';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
@@ -43,6 +46,16 @@ export const validateFlatTriggerAppEventSettings = ({
       code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
       message: t`App event trigger references event "${eventUniversalIdentifier}", which was not found`,
       userFriendlyMessage: msg`An app event trigger references an event that does not exist`,
+      value: eventUniversalIdentifier,
+    });
+  } else if (
+    flatEventMetadata.applicationUniversalIdentifier ===
+    TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
+  ) {
+    errors.push({
+      code: TriggerExceptionCode.INVALID_TRIGGER_INPUT,
+      message: t`App event trigger references event "${eventUniversalIdentifier}", which cannot start a trigger`,
+      userFriendlyMessage: msg`This event cannot start a trigger`,
       value: eventUniversalIdentifier,
     });
   } else if (

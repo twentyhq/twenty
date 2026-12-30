@@ -25,4 +25,5 @@ export const TWENTY_STANDARD_ALL_METADATA_NAME = [
   'timelineActivityType',
   'agentChatChannel',
   'relatedRecordPath',
+  'eventMetadata',
 ] as const satisfies AllMetadataName[];
