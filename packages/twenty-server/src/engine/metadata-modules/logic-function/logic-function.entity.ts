@@ -8,7 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-77/reconcile-logic-function-and-agent-triggers-upgrade-command-name.constant';
+import { DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-79/drop-legacy-trigger-columns-upgrade-command-name.constant';
 import {
   AppEventTriggerSettings,
   CronTriggerSettings,
@@ -113,27 +113,20 @@ export class LogicFunctionEntity
   })
   executionMode: LogicFunctionExecutionMode;
 
-  // Triggers have their own table; upgrades from before 2.77 still read these columns, dropped in 2.79
   @WasRemovedInUpgrade({
-    upgradeCommandName:
-      RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_UPGRADE_COMMAND_NAME,
-    isDropDeferred: true,
+    upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
   @Column({ nullable: true, type: 'jsonb' })
   cronTriggerSettings: WasRemovedInUpgrade<JsonbProperty<CronTriggerSettings> | null>;
 
   @WasRemovedInUpgrade({
-    upgradeCommandName:
-      RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_UPGRADE_COMMAND_NAME,
-    isDropDeferred: true,
+    upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
   @Column({ nullable: true, type: 'jsonb' })
   databaseEventTriggerSettings: WasRemovedInUpgrade<JsonbProperty<DatabaseEventTriggerSettings> | null>;
 
   @WasRemovedInUpgrade({
-    upgradeCommandName:
-      RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_UPGRADE_COMMAND_NAME,
-    isDropDeferred: true,
+    upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
   @Column({ nullable: true, type: 'jsonb' })
   httpRouteTriggerSettings: WasRemovedInUpgrade<JsonbProperty<HttpRouteTriggerSettings> | null>;
@@ -152,9 +145,7 @@ export class LogicFunctionEntity
       ADD_APP_EVENT_TRIGGER_SETTINGS_TO_LOGIC_FUNCTION_UPGRADE_COMMAND_NAME,
   })
   @WasRemovedInUpgrade({
-    upgradeCommandName:
-      RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_UPGRADE_COMMAND_NAME,
-    isDropDeferred: true,
+    upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
   @Column({ nullable: true, type: 'jsonb' })
   appEventTriggerSettings: WasRemovedInUpgrade<JsonbProperty<AppEventTriggerSettings> | null>;

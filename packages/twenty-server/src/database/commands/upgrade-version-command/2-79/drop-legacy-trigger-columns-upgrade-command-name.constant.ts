@@ -1,0 +1,2 @@
+export const DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME =
+  '2.79.0_DropLegacyTriggerColumnsFastInstanceCommand_1798649425805';

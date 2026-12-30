@@ -12,7 +12,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-77/reconcile-logic-function-and-agent-triggers-upgrade-command-name.constant';
+import { DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-79/drop-legacy-trigger-columns-upgrade-command-name.constant';
 import { ADD_IS_SYSTEM_TO_AGENT_AND_WORKFLOW_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-46/add-is-system-to-agent-and-workflow-upgrade-command-name.constant';
 import { ADD_TRIGGERS_TO_AGENT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-46/add-triggers-to-agent-upgrade-command-name.constant';
 import { DROP_AGENT_EVALUATION_INPUTS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-47/drop-agent-evaluation-inputs-upgrade-command-name.constant';
@@ -159,11 +159,8 @@ export class AgentEntity
   @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_TRIGGERS_TO_AGENT_UPGRADE_COMMAND_NAME,
   })
-  // Triggers have their own table; upgrades from before 2.77 still read this column, dropped in 2.79
   @WasRemovedInUpgrade({
-    upgradeCommandName:
-      RECONCILE_LOGIC_FUNCTION_AND_AGENT_TRIGGERS_UPGRADE_COMMAND_NAME,
-    isDropDeferred: true,
+    upgradeCommandName: DROP_LEGACY_TRIGGER_COLUMNS_UPGRADE_COMMAND_NAME,
   })
   @Column({ nullable: false, type: 'jsonb', default: [] })
   triggers: JsonbProperty<AgentTrigger[]>;
