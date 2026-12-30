@@ -1,6 +1,7 @@
 import { isImpersonatingState } from '@/auth/states/isImpersonatingState';
 import { InboxAppBadgeEffect } from '@/inbox/components/InboxAppBadgeEffect';
 import { InboxChannelSyncEffect } from '@/inbox/components/InboxChannelSyncEffect';
+import { InboxThreadListReloadEffect } from '@/inbox/components/InboxThreadListReloadEffect';
 import { InboxThreadSyncEffect } from '@/inbox/components/InboxThreadSyncEffect';
 import { useIsInboxWebPushEnabled } from '@/inbox/hooks/useIsInboxWebPushEnabled';
 import { useHasNavigationMenuDirectMessagesSection } from '@/navigation-menu-item/display/hooks/useHasNavigationMenuDirectMessagesSection';
@@ -29,6 +30,7 @@ export const InboxEffects = () => {
   return (
     <>
       <InboxThreadSyncEffect />
+      <InboxThreadListReloadEffect />
       <InboxChannelSyncEffect />
       {isInboxAvailable && !isImpersonating && <TabPresenceEffect />}
       {isInboxAvailable && hasDirectMessagesSection && (
