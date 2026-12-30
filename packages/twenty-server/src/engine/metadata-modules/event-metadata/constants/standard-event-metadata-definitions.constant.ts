@@ -108,6 +108,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = {
     schema: {
       type: 'object',
       properties: {
+        actorUserId: { type: 'string', label: 'User ID' },
         action: {
           type: 'string',
           label: 'Action',
@@ -129,6 +130,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = {
     schema: {
       type: 'object',
       properties: {
+        actorUserId: { type: 'string', label: 'Impersonated by' },
         level: {
           type: 'string',
           label: 'Level',
@@ -169,6 +171,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = {
     schema: {
       type: 'object',
       properties: {
+        actorUserId: { type: 'string', label: 'Changed by' },
         targetUserId: { type: 'string', label: 'User ID' },
         canAccessFullAdminPanel: {
           type: 'boolean',
@@ -194,6 +197,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = {
     schema: {
       type: 'object',
       properties: {
+        actorUserId: { type: 'string', label: 'Changed by' },
         applicationRegistrationId: {
           type: 'string',
           label: 'App registration ID',
@@ -230,7 +234,12 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = {
       context: 'eventMetadata.description',
     }),
     icon: 'IconUserPlus',
-    schema: { type: 'object', properties: {} },
+    schema: {
+      type: 'object',
+      properties: {
+        actorUserId: { type: 'string', label: 'User ID' },
+      },
+    },
   },
   userEmailChanged: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-00000000000c',
@@ -243,6 +252,7 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = {
     schema: {
       type: 'object',
       properties: {
+        actorUserId: { type: 'string', label: 'User ID' },
         previousEmail: { type: 'string', label: 'Previous email' },
         newEmail: { type: 'string', label: 'New email' },
       },
