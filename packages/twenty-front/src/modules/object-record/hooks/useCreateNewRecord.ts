@@ -5,20 +5,14 @@ import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/get
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
+import { useOpenRecord } from '@/object-record/hooks/useOpenRecord';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
-import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
-import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { buildRecordShowParentViewFromContextStore } from '@/object-record/record-index/utils/buildRecordShowParentViewFromContextStore';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
-import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type OnRecordCreated } from '@/object-record/types/OnRecordCreated';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { OpenRecordIn } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -35,12 +29,7 @@ export const useCreateNewRecord = ({
 }: UseCreateNewRecordProps) => {
   const store = useStore();
 
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
-  const workspaceSurface = useWorkspaceSurface();
-
-  const openRecordIn = useResolveOpenRecordIn(objectMetadataItem.nameSingular);
-
-  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { openRecord } = useOpenRecord();
 
   const { createOneRecord } = useCreateOneRecord({
     objectNameSingular: objectMetadataItem.nameSingular,
@@ -51,7 +40,6 @@ export const useCreateNewRecord = ({
 
   const { requestRecordCreation } = useRecordCreationForm();
 
-  const { openRecordShowPage } = useOpenRecordShowPage();
   const contextStoreInstanceId = useContextStoreInstanceId();
 
   const { buildRecordInputFromRLSPredicates } =
@@ -127,43 +115,10 @@ export const useCreateNewRecord = ({
           ],
         );
 
-      if (workspaceSurface.type === 'side-panel') {
-        openRecordInSidePanel({
-          recordId,
-          objectNameSingular: objectMetadataItem.nameSingular,
-          isNewRecord: shouldOpenLabelIdentifierInEditMode,
-          resetNavigationStack: false,
-        });
-
-        return createdRecord;
-      }
-
-      if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-        openRecordInSidePanel({
-          recordId,
-          objectNameSingular: objectMetadataItem.nameSingular,
-          isNewRecord: shouldOpenLabelIdentifierInEditMode,
-        });
-
-        return createdRecord;
-      }
-
-      if (
-        shouldOpenLabelIdentifierInEditMode &&
-        isDefined(labelIdentifierFieldMetadataItem)
-      ) {
-        store.set(newRecordTitleCellToOpenState.atom, {
-          recordId,
-          fieldName: labelIdentifierFieldMetadataItem.name,
-        });
-      }
-
-      closeSidePanelMenu();
-
-      openRecordShowPage({
+      openRecord({
         objectNameSingular: objectMetadataItem.nameSingular,
         recordId,
-        openRecordIn,
+        isNewRecord: shouldOpenLabelIdentifierInEditMode,
         onDestinationPageInitialization:
           buildRecordShowParentViewInitialization({
             store,
@@ -182,13 +137,9 @@ export const useCreateNewRecord = ({
       buildRecordInput,
       createAndStoreRecord,
       store,
-      openRecordShowPage,
+      openRecord,
       contextStoreInstanceId,
       objectMetadataItem,
-      openRecordInSidePanel,
-      openRecordIn,
-      closeSidePanelMenu,
-      workspaceSurface.type,
       requestRecordCreation,
     ],
   );
