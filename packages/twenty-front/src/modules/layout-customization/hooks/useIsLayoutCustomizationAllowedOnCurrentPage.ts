@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom';
 
 import { isAiModePath } from '~/utils/isAiModePath';
-import { isCoreAgentPath } from '~/utils/isCoreAgentPath';
+import { isCoreMetadataItemPath } from '~/utils/isCoreMetadataItemPath';
 import { isSettingsPath } from '~/utils/isSettingsPath';
 
 export const useIsLayoutCustomizationAllowedOnCurrentPage = () => {
@@ -10,6 +10,6 @@ export const useIsLayoutCustomizationAllowedOnCurrentPage = () => {
   return (
     !isAiModePath(pathname) &&
     !isSettingsPath(pathname) &&
-    !isCoreAgentPath(pathname)
+    !isCoreMetadataItemPath(pathname)
   );
 };

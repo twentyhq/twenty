@@ -1,13 +1,13 @@
 import { ObjectOpenRecordIn, OpenRecordIn } from 'twenty-shared/types';
 
 type ResolveOpenRecordInArgs = {
-  objectOpenRecordIn: ObjectOpenRecordIn;
+  objectOpenRecordIn?: ObjectOpenRecordIn;
   openRecordInPreference: OpenRecordIn;
   isMobile: boolean;
 };
 
 const getRequestedOpenRecordIn = ({
-  objectOpenRecordIn,
+  objectOpenRecordIn = ObjectOpenRecordIn.USER_CHOICE,
   openRecordInPreference,
 }: Omit<ResolveOpenRecordInArgs, 'isMobile'>): OpenRecordIn => {
   switch (objectOpenRecordIn) {

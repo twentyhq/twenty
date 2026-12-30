@@ -4,7 +4,7 @@ import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-typ
 import { type FieldMultiSelectValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { Select } from '@/ui/input/components/Select';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
-import { WorkflowFieldsMultiSelect } from '@/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect';
+import { ObjectFieldsMultiSelect } from '@/object-metadata/components/ObjectFieldsMultiSelect';
 import { useObjectMetadataItemSelectOptions } from '@/object-metadata/hooks/useObjectMetadataItemSelectOptions';
 import { type WorkflowWaitForEventAction } from '@/workflow/types/Workflow';
 import { splitWorkflowTriggerEventName } from '@/workflow/utils/splitWorkflowTriggerEventName';
@@ -169,7 +169,7 @@ export const WorkflowEditActionWaitForEvent = ({
           />
         )}
         {isDefined(selectedObjectMetadataItem) && event === 'updated' && (
-          <WorkflowFieldsMultiSelect
+          <ObjectFieldsMultiSelect
             key={objectType}
             label={t`Fields (Optional)`}
             placeholder={t`Select specific fields to wait for`}

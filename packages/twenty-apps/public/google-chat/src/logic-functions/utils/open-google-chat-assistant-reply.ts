@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_ASSISTANT_STATUS_WRITE_TIMEOUT_MS } from 'src/logic-functions/constants/google-chat-assistant-status-write-timeout-ms';
@@ -19,18 +20,21 @@ export const openGoogleChatAssistantReply = async ({
   replyTarget: GoogleChatReplyTarget;
   messageName: string;
 }): Promise<GoogleChatReply> => {
-  // Google Chat does not stream everywhere, an unthreaded space for one, so a placeholder message stands in
-  const streamMessage = await startGoogleChatStreamMessage({
-    accessToken,
-    spaceName: replyTarget.spaceName,
-    referencedMessageName: messageName,
-    progressText: GOOGLE_CHAT_ASSISTANT_PROGRESS_TEXT,
-    deadlineAtMs: Date.now() + GOOGLE_CHAT_ASSISTANT_STATUS_WRITE_TIMEOUT_MS,
-  }).catch((error: unknown) => {
-    console.warn('[google-chat] could not start a stream', error);
+  // A stream lands in the thread of its message and is not available everywhere, so a placeholder message stands in
+  const streamMessage = isNonEmptyString(replyTarget.threadName)
+    ? await startGoogleChatStreamMessage({
+        accessToken,
+        spaceName: replyTarget.spaceName,
+        referencedMessageName: messageName,
+        progressText: GOOGLE_CHAT_ASSISTANT_PROGRESS_TEXT,
+        deadlineAtMs:
+          Date.now() + GOOGLE_CHAT_ASSISTANT_STATUS_WRITE_TIMEOUT_MS,
+      }).catch((error: unknown) => {
+        console.warn('[google-chat] could not start a stream', error);
 
-    return undefined;
-  });
+        return undefined;
+      })
+    : undefined;
 
   if (isDefined(streamMessage)) {
     return {

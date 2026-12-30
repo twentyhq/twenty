@@ -14,7 +14,7 @@ The same handler can also answer HTTP requests. We'll add two routes:
 - a **POST** endpoint the UI calls to generate a document, and
 - a public **GET** endpoint that renders a document as a printable web page.
 
-Both use `httpRouteTriggerSettings`. App routes are addressed with an `/s/` path; on local
+Both use a [`ROUTE` trigger](/developers/extend/apps/logic/triggers#run-on-an-http-request). App routes are addressed with an `/s/` path; on local
 and self-hosted instances, that path is served by your Twenty server
 (e.g. `http://localhost:2020/s/documents/generate`). On Twenty Cloud, `RestApiClient`
 resolves the path through the workspace's functions domain.
@@ -50,11 +50,17 @@ export default defineLogicFunction({
   name: 'generate-document-route',
   timeoutSeconds: 30,
   handler,
-  httpRouteTriggerSettings: {
-    path: '/documents/generate',
-    httpMethod: 'POST',
-    isAuthRequired: true,
-  },
+  triggers: [
+    {
+      universalIdentifier: '4d7e1a9c-8b35-4f62-a0d8-6c2f9e3b7a15',
+      type: 'ROUTE',
+      settings: {
+        path: '/documents/generate',
+        httpMethods: ['POST'],
+        isAuthRequired: true,
+      },
+    },
+  ],
 });
 ```
 
@@ -120,11 +126,17 @@ export default defineLogicFunction({
   name: 'view-document',
   timeoutSeconds: 15,
   handler,
-  httpRouteTriggerSettings: {
-    path: '/documents/view',
-    httpMethod: 'GET',
-    isAuthRequired: false,
-  },
+  triggers: [
+    {
+      universalIdentifier: '7f2c5b8e-1d94-4a37-b6e0-9a8d3c4f1e62',
+      type: 'ROUTE',
+      settings: {
+        path: '/documents/view',
+        httpMethods: ['GET'],
+        isAuthRequired: false,
+      },
+    },
+  ],
 });
 ```
 

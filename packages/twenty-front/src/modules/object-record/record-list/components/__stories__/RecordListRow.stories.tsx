@@ -251,8 +251,32 @@ export const SelectsWholeViewWithKeyboard: Story = {
     );
 
     const rows = canvas.getAllByRole('button', { name: 'Open record' });
+    const hasUserSelectedAllRecords =
+      hasUserSelectedAllRecordsComponentState.atomFamily({
+        instanceId: companyRecordIndexId,
+      });
+
+    const selectAndClearWholeView = async (shortcut: string) => {
+      await userEvent.keyboard(shortcut);
+
+      await waitFor(() => {
+        for (const row of rows) {
+          expect(row).toHaveAttribute('data-selected', 'true');
+        }
+      });
+      await expect(jotaiStore.get(hasUserSelectedAllRecords)).toBe(true);
+
+      await userEvent.keyboard('{Escape}');
+
+      await waitFor(() =>
+        expect(rows[0]).toHaveAttribute('data-selected', 'false'),
+      );
+      await expect(jotaiStore.get(hasUserSelectedAllRecords)).toBe(false);
+    };
 
     focusRecordIndexPage();
+
+    await selectAndClearWholeView('{Meta>}a{/Meta}');
 
     await userEvent.keyboard('{ArrowDown}');
 
@@ -260,33 +284,7 @@ export const SelectsWholeViewWithKeyboard: Story = {
       expect(rows[0]).toHaveAttribute('data-focused', 'true'),
     );
 
-    await userEvent.keyboard('{Meta>}a{/Meta}');
-
-    await waitFor(() => {
-      for (const row of rows) {
-        expect(row).toHaveAttribute('data-selected', 'true');
-      }
-    });
-    await expect(
-      jotaiStore.get(
-        hasUserSelectedAllRecordsComponentState.atomFamily({
-          instanceId: companyRecordIndexId,
-        }),
-      ),
-    ).toBe(true);
-
-    await userEvent.keyboard('{Escape}');
-
-    await waitFor(() =>
-      expect(rows[0]).toHaveAttribute('data-selected', 'false'),
-    );
-    await expect(
-      jotaiStore.get(
-        hasUserSelectedAllRecordsComponentState.atomFamily({
-          instanceId: companyRecordIndexId,
-        }),
-      ),
-    ).toBe(false);
+    await selectAndClearWholeView('{Control>}a{/Control}');
   },
 };
 

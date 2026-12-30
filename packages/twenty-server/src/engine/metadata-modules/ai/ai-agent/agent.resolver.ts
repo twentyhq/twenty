@@ -13,6 +13,7 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
+import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { WorkspaceAiDataPolicyService } from 'src/engine/metadata-modules/ai/ai-models/services/workspace-ai-data-policy.service';
 import { IS_CUSTOM_DEPRECATION_REASON } from 'src/engine/metadata-modules/utils/constants/is-custom-deprecation-reason.constant';
@@ -75,10 +76,7 @@ export class AgentResolver {
         operation: 'read',
       });
 
-    return this.agentService.toAgentDtos({
-      flatAgentsWithRoleId,
-      workspaceId,
-    });
+    return flatAgentsWithRoleId.map(fromFlatAgentWithRoleIdToAgentDto);
   }
 
   @Query(() => AgentDTO)
@@ -101,10 +99,7 @@ export class AgentResolver {
       id,
     });
 
-    return this.agentService.toAgentDto({
-      flatAgentWithRoleId: fatAgentWithRoleId,
-      workspaceId,
-    });
+    return fromFlatAgentWithRoleIdToAgentDto(fatAgentWithRoleId);
   }
 
   @Mutation(() => AgentDTO)
@@ -130,10 +125,7 @@ export class AgentResolver {
       authContext,
     });
 
-    return this.agentService.toAgentDto({
-      flatAgentWithRoleId: createdAgent,
-      workspaceId: workspace.id,
-    });
+    return fromFlatAgentWithRoleIdToAgentDto(createdAgent);
   }
 
   @Mutation(() => AgentDTO)
@@ -168,10 +160,7 @@ export class AgentResolver {
       authContext,
     });
 
-    return this.agentService.toAgentDto({
-      flatAgentWithRoleId: updatedAgent,
-      workspaceId: workspace.id,
-    });
+    return fromFlatAgentWithRoleIdToAgentDto(updatedAgent);
   }
 
   @Mutation(() => AgentDTO)
@@ -196,9 +185,6 @@ export class AgentResolver {
       authContext,
     });
 
-    return this.agentService.toAgentDto({
-      flatAgentWithRoleId: deletedFlatAgent,
-      workspaceId,
-    });
+    return fromFlatAgentWithRoleIdToAgentDto(deletedFlatAgent);
   }
 }

@@ -1,9 +1,10 @@
 import { MarkdownRenderer } from '@/ai-chat/message-content/components/MarkdownRenderer';
 import { StyledAiChatContentContainer } from '@/ai-chat/components/StyledAiChatContentContainer';
 import { styled } from '@linaria/react';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { AiChatDraftChannelIntro } from '@/ai-chat/composer/components/AiChatDraftChannelIntro';
 import { AiChatDraftIntro } from '@/ai-chat/composer/components/AiChatDraftIntro';
 import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
 import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
@@ -34,19 +35,19 @@ const StyledIntroColumn = styled.div`
 export const AiChatEmptyState = () => {
   const shouldShowAiChatEmptyState = useShouldShowAiChatEmptyState();
   const isWorkspaceSetupChat = useIsWorkspaceSetupChat();
-  const { isAssistantParticipant, hasChannel, workspaceMembers } =
+  const { channel, isAssistantParticipant, workspaceMembers } =
     useAiChatDraftParticipants();
 
   MarkdownRenderer.preload();
 
-  const hasWorkspaceMembers = isNonEmptyArray(workspaceMembers);
+  if (!shouldShowAiChatEmptyState || isWorkspaceSetupChat) {
+    return null;
+  }
 
-  if (
-    !shouldShowAiChatEmptyState ||
-    isWorkspaceSetupChat ||
-    hasChannel ||
-    (!isAssistantParticipant && !hasWorkspaceMembers)
-  ) {
+  const hasWorkspaceMembers = isNonEmptyArray(workspaceMembers);
+  const hasParticipants = isAssistantParticipant || hasWorkspaceMembers;
+
+  if (!hasParticipants && !isDefined(channel)) {
     return null;
   }
 
@@ -54,7 +55,10 @@ export const AiChatEmptyState = () => {
     <StyledEmptyState>
       <StyledAiChatContentContainer>
         <StyledIntroColumn>
-          <AiChatDraftIntro />
+          {hasParticipants && <AiChatDraftIntro />}
+          {!hasParticipants && isDefined(channel) && (
+            <AiChatDraftChannelIntro channel={channel} />
+          )}
           {isAssistantParticipant && !hasWorkspaceMembers && (
             <AiChatSuggestedPrompts />
           )}

@@ -105,9 +105,6 @@ export const ServerRouteOnConfiguredServerUrl: Story = {
                 executionMode: 'PREBUILT',
                 sourceHandlerPath: 'src/webhook-resolver.ts',
                 handlerName: 'handler',
-                cronTriggerSettings: null,
-                databaseEventTriggerSettings: null,
-                httpRouteTriggerSettings: null,
                 serverRouteTriggerSettings: {},
                 toolTriggerSettings: null,
                 workflowActionTriggerSettings: null,
@@ -119,6 +116,9 @@ export const ServerRouteOnConfiguredServerUrl: Story = {
               },
             },
           }),
+        ),
+        graphql.query('FindTriggersOfTarget', () =>
+          HttpResponse.json({ data: { triggers: [] } }),
         ),
         graphql.query('GetLogicFunctionSourceCode', () =>
           HttpResponse.json({ data: { getLogicFunctionSourceCode: '' } }),

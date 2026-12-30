@@ -36,7 +36,7 @@ export const SettingsDatabaseEventsForm = ({
   removeOperation,
   disabled = false,
 }: {
-  events: { object: string | null; action: string; updatedFields?: string[] }[];
+  events: { object: string | null; action: string }[];
   updateOperation?: (
     index: number,
     field: 'object' | 'action',
@@ -48,23 +48,12 @@ export const SettingsDatabaseEventsForm = ({
   const { t } = useLingui();
   const isMobile = useIsMobile();
 
-  const getActionOptions = (
-    updatedFields?: string[],
-  ): SelectOption<string>[] => {
-    const hasSpecificFields =
-      isDefined(updatedFields) && updatedFields.length > 0;
-
-    return [
-      { label: t`All`, value: '*', Icon: IconNorthStar },
-      { label: t`Created`, value: 'created', Icon: IconPlus },
-      {
-        label: hasSpecificFields ? t`Updated (on specific fields)` : t`Updated`,
-        value: 'updated',
-        Icon: IconBox,
-      },
-      { label: t`Deleted`, value: 'deleted', Icon: IconTrash },
-    ];
-  };
+  const actionOptions: SelectOption<string>[] = [
+    { label: t`All`, value: '*', Icon: IconNorthStar },
+    { label: t`Created`, value: 'created', Icon: IconPlus },
+    { label: t`Updated`, value: 'updated', Icon: IconBox },
+    { label: t`Deleted`, value: 'deleted', Icon: IconTrash },
+  ];
 
   const isRemovable = (operation: (typeof events)[number]) =>
     isDefined(operation.object) && !disabled;
@@ -90,7 +79,7 @@ export const SettingsDatabaseEventsForm = ({
           <Select
             dropdownId={`operation-webhook-type-select-${index}`}
             value={operation.action}
-            options={getActionOptions(operation.updatedFields)}
+            options={actionOptions}
             onChange={(newValue) =>
               updateOperation?.(index, 'action', newValue)
             }

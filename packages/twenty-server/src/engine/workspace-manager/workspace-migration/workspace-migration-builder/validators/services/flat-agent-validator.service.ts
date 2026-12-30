@@ -19,8 +19,6 @@ import { validateAgentAvatar } from 'src/engine/workspace-manager/workspace-migr
 import { validateAgentNameUniqueness } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-name-uniqueness.util';
 import { validateAgentRequiredProperties } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-required-properties.util';
 import { validateAgentResponseFormat } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util';
-import { validateAgentTriggersCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util';
-import { validateAgentTriggers } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util';
 
 @Injectable()
 export class FlatAgentValidatorService {
@@ -66,10 +64,7 @@ export class FlatAgentValidatorService {
       );
     }
 
-    validationResult.errors.push(
-      ...validateAgentTriggers({ triggers: flatAgent.triggers }),
-      ...validateAgentAvatar(flatAgent),
-    );
+    validationResult.errors.push(...validateAgentAvatar(flatAgent));
 
     return validationResult;
   }
@@ -230,18 +225,6 @@ export class FlatAgentValidatorService {
         ? validateAgentAvatar(effectiveOptimisticFlatAgent)
         : []),
     );
-
-    if (flatEntityUpdate.triggers !== undefined) {
-      validationResult.errors.push(
-        ...validateAgentTriggers({ triggers: flatEntityUpdate.triggers }),
-        ...validateAgentTriggersCallerApplication({
-          callerApplicationUniversalIdentifier:
-            buildOptions.applicationUniversalIdentifier,
-          agentApplicationUniversalIdentifier:
-            fromFlatAgent.applicationUniversalIdentifier,
-        }),
-      );
-    }
 
     return validationResult;
   }
