@@ -19,6 +19,9 @@ import {
 } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type I18nContext } from 'src/engine/core-modules/i18n/types/i18n-context.type';
@@ -56,10 +59,15 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 
 @MetadataResolver(() => ViewDTO)
-@UseFilters(ViewGraphqlApiExceptionFilter, AuthGraphqlApiExceptionFilter)
+@UseFilters(
+  ViewGraphqlApiExceptionFilter,
+  AuthGraphqlApiExceptionFilter,
+  ApplicationExceptionFilter,
+)
 export class ViewResolver {
   constructor(
     private readonly viewService: ViewService,
+    private readonly applicationService: ApplicationService,
     private readonly viewWidgetUpsertService: ViewWidgetUpsertService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
   ) {}
@@ -184,6 +192,8 @@ export class ViewResolver {
   )
   async createView(
     @Args('input') input: CreateViewInput,
+    @Args('applicationId', { type: () => UUIDScalarType, nullable: true })
+    applicationId: string | undefined,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewDTO> {
@@ -191,6 +201,11 @@ export class ViewResolver {
       createViewInput: input,
       workspaceId: workspace.id,
       authContext,
+      ownerFlatApplication:
+        await this.applicationService.resolveWorkspaceApplicationTargetOrThrow({
+          applicationId,
+          authContext,
+        }),
     });
   }
 

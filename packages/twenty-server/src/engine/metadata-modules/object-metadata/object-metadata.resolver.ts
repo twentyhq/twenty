@@ -10,6 +10,10 @@ import {
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
@@ -84,10 +88,12 @@ const OBJECT_RECORD_STATISTICS_ACCESS_POLICY: AccessPolicy = {
   PreventNestToAutoLogGraphqlErrorsFilter,
   PermissionsGraphqlApiExceptionFilter,
   AuthGraphqlApiExceptionFilter,
+  ApplicationExceptionFilter,
 )
 export class ObjectMetadataResolver {
   constructor(
     private readonly objectMetadataService: ObjectMetadataService,
+    private readonly applicationService: ApplicationService,
     private readonly objectRecordCountService: ObjectRecordCountService,
     private readonly mostlyEmptyFieldsService: MostlyEmptyFieldsService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
@@ -373,13 +379,23 @@ export class ObjectMetadataResolver {
   @Mutation(() => ObjectMetadataDTO)
   async createOneObject(
     @Args('input') input: CreateOneObjectInput,
+    @Args('applicationId', { type: () => UUIDScalarType, nullable: true })
+    applicationId: string | undefined,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ) {
     try {
       const flatobjectMetadata =
         await this.objectMetadataService.createOneObject({
           createObjectInput: input.object,
           workspaceId,
+          ownerFlatApplication:
+            await this.applicationService.resolveWorkspaceApplicationTargetOrThrow(
+              {
+                applicationId,
+                authContext,
+              },
+            ),
         });
 
       return fromFlatObjectMetadataToObjectMetadataDto(flatobjectMetadata);

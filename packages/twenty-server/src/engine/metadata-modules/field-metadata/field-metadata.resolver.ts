@@ -9,6 +9,10 @@ import {
 } from '@nestjs/graphql';
 import { isDefined } from 'twenty-shared/utils';
 
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
@@ -65,10 +69,12 @@ type FieldMetadataStandardOverrideParent = Pick<
   PermissionsGraphqlApiExceptionFilter,
   PreventNestToAutoLogGraphqlErrorsFilter,
   AuthGraphqlApiExceptionFilter,
+  ApplicationExceptionFilter,
 )
 export class FieldMetadataResolver {
   constructor(
     private readonly fieldMetadataService: FieldMetadataService,
+    private readonly applicationService: ApplicationService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
     @InjectWorkspaceScopedRepository(FieldMetadataEntity)
     private readonly fieldMetadataRepository: WorkspaceScopedRepository<FieldMetadataEntity>,
@@ -250,12 +256,22 @@ export class FieldMetadataResolver {
   @Mutation(() => FieldMetadataDTO)
   async createOneField(
     @Args('input') input: CreateOneFieldMetadataInput,
+    @Args('applicationId', { type: () => UUIDScalarType, nullable: true })
+    applicationId: string | undefined,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ) {
     try {
       const flatFieldMetadata = await this.fieldMetadataService.createOneField({
         createFieldInput: input.field,
         workspaceId,
+        ownerFlatApplication:
+          await this.applicationService.resolveWorkspaceApplicationTargetOrThrow(
+            {
+              applicationId,
+              authContext,
+            },
+          ),
       });
 
       return fromFlatFieldMetadataToFieldMetadataDto(flatFieldMetadata);

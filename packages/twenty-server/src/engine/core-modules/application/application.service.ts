@@ -59,6 +59,8 @@ import { type CallingApplicationScope } from 'src/engine/core-modules/applicatio
 import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
 import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { ApplicationRegistrationLookupService } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.service';
+import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 @Injectable()
@@ -94,6 +96,7 @@ export class ApplicationService {
     private readonly applicationLookupService: ApplicationLookupService,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly applicationRegistrationLookupService: ApplicationRegistrationLookupService,
   ) {}
 
   async findWorkspaceTwentyStandardAndCustomApplicationOrThrow({
@@ -204,6 +207,62 @@ export class ApplicationService {
         ApplicationExceptionCode.APPLICATION_NOT_FOUND,
       );
     }
+
+    return flatApplication;
+  }
+
+  async resolveWorkspaceApplicationTargetOrThrow({
+    applicationId,
+    authContext,
+  }: {
+    applicationId: string | undefined;
+    authContext: WorkspaceAuthContext;
+  }): Promise<FlatApplication | undefined> {
+    if (!isDefined(applicationId)) {
+      return undefined;
+    }
+
+    const callingApplication =
+      getCallingApplicationFromAuthContext(authContext);
+
+    if (
+      isDefined(callingApplication) &&
+      !isOAuthOnlyApplication(callingApplication) &&
+      callingApplication.id !== applicationId
+    ) {
+      throw new ApplicationException(
+        'An application token can only target its own application',
+        ApplicationExceptionCode.FORBIDDEN,
+      );
+    }
+
+    const { id: workspaceId, workspaceCustomApplicationId } =
+      authContext.workspace;
+    const flatApplication = await this.findInstalledFlatApplicationOrThrow({
+      applicationId,
+      workspaceId,
+    });
+
+    if (flatApplication.id === workspaceCustomApplicationId) {
+      return flatApplication;
+    }
+
+    if (
+      flatApplication.sourceType !== ApplicationRegistrationSourceType.LOCAL ||
+      !isDefined(flatApplication.applicationRegistrationId)
+    ) {
+      throw new ApplicationException(
+        'Only a workspace application can be edited',
+        ApplicationExceptionCode.FORBIDDEN,
+      );
+    }
+
+    await this.applicationRegistrationLookupService.findOneByIdOwnedByWorkspaceOrThrow(
+      {
+        applicationRegistrationId: flatApplication.applicationRegistrationId,
+        workspaceId,
+      },
+    );
 
     return flatApplication;
   }

@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -57,10 +58,12 @@ export class ViewService {
     createViewInput,
     workspaceId,
     authContext,
+    ownerFlatApplication,
   }: {
     createViewInput: CreateViewInput;
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
+    ownerFlatApplication?: FlatApplication;
   }): Promise<ViewDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -68,6 +71,9 @@ export class ViewService {
           workspaceId,
         },
       );
+
+    const resolvedOwnerFlatApplication =
+      ownerFlatApplication ?? workspaceCustomFlatApplication;
 
     const {
       flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
@@ -89,7 +95,7 @@ export class ViewService {
         createViewInput,
         createdByUserWorkspaceId:
           getUserWorkspaceIdFromAuthContext(authContext),
-        flatApplication: workspaceCustomFlatApplication,
+        flatApplication: resolvedOwnerFlatApplication,
         flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
         flatFieldMetadataOptionMaps: existingFlatFieldMetadataOptionMaps,
         flatObjectMetadataMaps: existingFlatObjectMetadataMaps,
@@ -115,7 +121,7 @@ export class ViewService {
           isSystemBuild: false,
           authContext,
           applicationUniversalIdentifier:
-            workspaceCustomFlatApplication.universalIdentifier,
+            resolvedOwnerFlatApplication.universalIdentifier,
         },
       );
 

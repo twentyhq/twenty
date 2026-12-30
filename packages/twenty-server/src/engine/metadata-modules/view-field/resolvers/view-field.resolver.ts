@@ -3,6 +3,9 @@ import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
@@ -20,10 +23,17 @@ import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @MetadataResolver(() => ViewFieldDTO)
-@UseFilters(ViewGraphqlApiExceptionFilter, AuthGraphqlApiExceptionFilter)
+@UseFilters(
+  ViewGraphqlApiExceptionFilter,
+  AuthGraphqlApiExceptionFilter,
+  ApplicationExceptionFilter,
+)
 @UseGuards(AccessPolicyGuard(VIEW_FIELD_ACCESS_POLICY))
 export class ViewFieldResolver {
-  constructor(private readonly viewFieldService: ViewFieldService) {}
+  constructor(
+    private readonly viewFieldService: ViewFieldService,
+    private readonly applicationService: ApplicationService,
+  ) {}
 
   @Query(() => [ViewFieldDTO])
   async getViewFields(
@@ -65,6 +75,8 @@ export class ViewFieldResolver {
   @UseGuards(CreateViewChildEntityPermissionGuard)
   async createViewField(
     @Args('input') createViewFieldInput: CreateViewFieldInput,
+    @Args('applicationId', { type: () => UUIDScalarType, nullable: true })
+    applicationId: string | undefined,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldDTO> {
@@ -72,6 +84,11 @@ export class ViewFieldResolver {
       createViewFieldInput,
       workspaceId,
       authContext,
+      ownerFlatApplication:
+        await this.applicationService.resolveWorkspaceApplicationTargetOrThrow({
+          applicationId,
+          authContext,
+        }),
     });
   }
 

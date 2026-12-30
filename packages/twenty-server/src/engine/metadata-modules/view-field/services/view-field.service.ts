@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isSameCanonicalViewField } from 'src/engine/metadata-modules/flat-view-field/utils/is-same-canonical-view-field.util';
 import { reuseRemovedFlatEntities } from 'src/engine/metadata-modules/overrides/utils/reuse-removed-flat-entities.util';
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
@@ -43,14 +44,17 @@ export class ViewFieldService {
     createViewFieldInput,
     workspaceId,
     authContext,
+    ownerFlatApplication,
   }: {
     createViewFieldInput: CreateViewFieldInput;
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
+    ownerFlatApplication?: FlatApplication;
   }): Promise<ViewFieldDTO> {
     const [createdViewField] = await this.createMany({
       authContext,
       workspaceId,
+      ownerFlatApplication,
       createViewFieldInputs: [createViewFieldInput],
     });
 
@@ -68,10 +72,12 @@ export class ViewFieldService {
     createViewFieldInputs,
     workspaceId,
     authContext,
+    ownerFlatApplication,
   }: {
     createViewFieldInputs: CreateViewFieldInput[];
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
+    ownerFlatApplication?: FlatApplication;
   }): Promise<ViewFieldDTO[]> {
     if (createViewFieldInputs.length === 0) {
       return [];
@@ -83,6 +89,9 @@ export class ViewFieldService {
           workspaceId,
         },
       );
+
+    const resolvedOwnerFlatApplication =
+      ownerFlatApplication ?? workspaceCustomFlatApplication;
 
     const {
       flatFieldMetadataMaps,
@@ -106,7 +115,7 @@ export class ViewFieldService {
       (createViewFieldInput) =>
         fromCreateViewFieldInputToFlatViewFieldToCreate({
           createViewFieldInput,
-          flatApplication: workspaceCustomFlatApplication,
+          flatApplication: resolvedOwnerFlatApplication,
           flatFieldMetadataMaps,
           flatViewMaps,
           flatViewFieldGroupMaps,
@@ -144,7 +153,7 @@ export class ViewFieldService {
           isSystemBuild: false,
           authContext,
           applicationUniversalIdentifier:
-            workspaceCustomFlatApplication.universalIdentifier,
+            resolvedOwnerFlatApplication.universalIdentifier,
         },
       );
 
