@@ -216,6 +216,14 @@ const SettingsObjectDetailPage = lazy(() =>
   ),
 );
 
+const SettingsEventTypeDetail = lazy(() =>
+  import('~/pages/settings/data-model/SettingsEventTypeDetail').then(
+    (module) => ({
+      default: module.SettingsEventTypeDetail,
+    }),
+  ),
+);
+
 const SettingsObjectOverview = lazy(() =>
   import('~/pages/settings/data-model/SettingsObjectOverview').then(
     (module) => ({
@@ -1089,6 +1097,20 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.WorkspaceMemberPage}
         element={<SettingsWorkspaceMember />}
+      />
+    </Route>
+    <Route
+      element={
+        <SettingsProtectedRouteWrapper
+          settingsPermission={PermissionFlagType.DATA_MODEL}
+          requiredFeatureFlag={FeatureFlagKey.IS_EVENT_TYPES_ENABLED}
+        />
+      }
+    >
+      <Route
+        path={SettingsPath.EventTypeDetail}
+        element={<SettingsEventTypeDetail />}
+        handle={EXPANDABLE_SETTINGS_ROUTE_HANDLE}
       />
     </Route>
     <Route
