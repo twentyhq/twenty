@@ -37,6 +37,7 @@ export const ActivateWorkflowSingleRecordCommand = () => {
     }
 
     return activateWorkflowVersion({
+      coreWorkflowId: recordId,
       workflowVersionId:
         savedDraftFlow?.workflowVersionId ??
         workflowWithCurrentVersion.currentVersion.id,

@@ -6,7 +6,7 @@ import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run
 import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
 import { toCallerAuthority } from 'src/engine/core-modules/run-identity/utils/to-caller-authority.util';
 
-export const buildWorkflowAuthorIdentity = (
+export const buildAuthorRunIdentity = (
   authContext: WorkspaceAuthContext | undefined,
 ): RunIdentity | null => {
   if (

@@ -20,6 +20,7 @@ import { CoreWorkflowRunInsightsDTO } from 'src/engine/core-modules/workflow/dto
 import { CoreWorkflowRunInsightsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflow-run-insights.input';
 import { CoreWorkflowWithCurrentVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-with-current-version.dto';
 import { CoreWorkflowsWithCurrentVersionsInput } from 'src/engine/core-modules/workflow/dtos/core-workflows-with-current-versions.input';
+import { RunCoreWorkflowAsMeInput } from 'src/engine/core-modules/workflow/dtos/run-core-workflow-as-me.input';
 import { CreateCoreWorkflowInput } from 'src/engine/core-modules/workflow/dtos/create-core-workflow.input';
 import { DeletedCoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/deleted-core-workflow.dto';
 import { DeleteCoreWorkflowsInput } from 'src/engine/core-modules/workflow/dtos/delete-core-workflows.input';
@@ -207,6 +208,24 @@ export class CoreWorkflowResolver {
       name,
       isPrivate,
     });
+  }
+
+  @Mutation(() => Boolean, {
+    description: 'Makes the automatic runs of this workflow act as the caller',
+  })
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_UPDATE_ACCESS_POLICY))
+  async runCoreWorkflowAsMe(
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
+    @Args('input') { coreWorkflowId }: RunCoreWorkflowAsMeInput,
+  ): Promise<boolean> {
+    await this.coreWorkflowMutationWorkspaceService.runWorkflowAsCaller({
+      workspaceId,
+      authContext,
+      coreWorkflowId,
+    });
+
+    return true;
   }
 
   @Mutation(() => [DeletedCoreWorkflowDTO])

@@ -21,6 +21,7 @@ export const handleWorkflowTriggerException = (
     case WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER:
     case WorkflowTriggerExceptionCode.INVALID_WORKFLOW_STATUS:
     case WorkflowTriggerExceptionCode.FORBIDDEN:
+    case WorkflowTriggerExceptionCode.RUN_IDENTITY_NOT_HELD:
       throw new UserInputError(exception);
     case WorkflowTriggerExceptionCode.NOT_FOUND:
       throw new NotFoundError(exception);
