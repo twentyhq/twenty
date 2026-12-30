@@ -5,7 +5,7 @@ import {
   deleteCoreWorkflows,
   updateCoreWorkflowVersionTrigger,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
-import { runCoreWorkflowsAsMe } from 'test/integration/graphql/suites/workflow/utils/run-core-workflows-as-me.util';
+import { runCoreWorkflowAsMe } from 'test/integration/graphql/suites/workflow/utils/run-core-workflow-as-me.util';
 import { findApplicationIdByUniversalIdentifier } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
@@ -110,10 +110,19 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
       "This workflow runs as Jony Ive. You can't publish as Jony Ive.",
     );
 
-    await runCoreWorkflowsAsMe({
-      coreWorkflowIds: [coreWorkflowId],
-      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    const { errors: memberErrors } = await runCoreWorkflowAsMe({
+      coreWorkflowId,
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
+
+    expect(memberErrors).toHaveLength(1);
+
+    expect(
+      await runCoreWorkflowAsMe({
+        coreWorkflowId,
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      }),
+    ).toEqual({ data: { runCoreWorkflowAsMe: true } });
 
     expect(await activate({ coreWorkflowVersionId })).toEqual({
       data: { activateCoreWorkflowVersion: true },
@@ -148,10 +157,12 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
 
+      const applicationId = (await findApplicationIdByUniversalIdentifier({
+        universalIdentifier: applicationUniversalIdentifier,
+      }))!;
+
       await saveOAuthClientRecordsPermissions({
-        applicationId: (await findApplicationIdByUniversalIdentifier({
-          universalIdentifier: applicationUniversalIdentifier,
-        }))!,
+        applicationId,
         recordsPermissions: buildRecordsPermissions(
           (action) => action === 'canReadAllRecords',
         ),
@@ -189,6 +200,15 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
       expect(await activate({ coreWorkflowVersionId })).toEqual({
         data: { activateCoreWorkflowVersion: true },
       });
+
+      await runCoreWorkflowAsMe({ coreWorkflowId, token: clientToken });
+
+      const [{ runAs }] = await global.testDataSource.query(
+        `SELECT "runAs" FROM core."workflow" WHERE id = $1`,
+        [coreWorkflowId],
+      );
+
+      expect(runAs.limits).toEqual([{ type: 'application', applicationId }]);
     } finally {
       await global.testDataSource.query(
         `DELETE FROM core."appToken" WHERE context->>'clientId' = $1`,

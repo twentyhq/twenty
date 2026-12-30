@@ -38,7 +38,6 @@ export class RunIdentityDescriptionService {
 
         return {
           type: RunIdentityType.WORKSPACE_MEMBER,
-          workspaceMemberId: authority.workspaceMemberId,
           name: isNonEmptyString(fullName)
             ? fullName
             : (member?.userEmail ?? null),
@@ -59,7 +58,6 @@ export class RunIdentityDescriptionService {
 
         return {
           type: RunIdentityType.API_KEY,
-          workspaceMemberId: null,
           name: apiKey?.name ?? null,
           isAvailable: isDefined(apiKey) && isApiKeyActive(apiKey),
         };
@@ -80,7 +78,6 @@ export class RunIdentityDescriptionService {
 
         return {
           type: RunIdentityType.ROLE,
-          workspaceMemberId: null,
           name: role?.label ?? null,
           isAvailable: isDefined(role),
         };
@@ -94,7 +91,6 @@ export class RunIdentityDescriptionService {
 
         return {
           type: RunIdentityType.APPLICATION,
-          workspaceMemberId: null,
           name: application?.name ?? null,
           isAvailable:
             isDefined(application) && !isDefined(application.deletedAt),

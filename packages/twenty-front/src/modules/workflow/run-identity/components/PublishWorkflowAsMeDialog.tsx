@@ -7,14 +7,14 @@ import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDi
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useActivateWorkflowVersion } from '@/workflow/hooks/useActivateWorkflowVersion';
 import { PUBLISH_WORKFLOW_AS_ME_DIALOG_ID } from '@/workflow/run-identity/constants/PublishWorkflowAsMeDialogId';
-import { useRunCoreWorkflowsAsMe } from '@/workflow/run-identity/hooks/useRunCoreWorkflowsAsMe';
+import { useRunCoreWorkflowAsMe } from '@/workflow/run-identity/hooks/useRunCoreWorkflowAsMe';
 import { workflowPublishRefusalState } from '@/workflow/run-identity/states/workflowPublishRefusalState';
 
 export const PublishWorkflowAsMeDialog = () => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
   const workflowPublishRefusal = useAtomStateValue(workflowPublishRefusalState);
-  const { runCoreWorkflowsAsMe } = useRunCoreWorkflowsAsMe();
+  const { runCoreWorkflowAsMe } = useRunCoreWorkflowAsMe();
   const { activateWorkflowVersion } = useActivateWorkflowVersion();
 
   if (!isDefined(workflowPublishRefusal)) {
@@ -25,7 +25,7 @@ export const PublishWorkflowAsMeDialog = () => {
 
   const handlePublishAsMe = async () => {
     try {
-      await runCoreWorkflowsAsMe([coreWorkflowId]);
+      await runCoreWorkflowAsMe(coreWorkflowId);
       await activateWorkflowVersion({ coreWorkflowId, workflowVersionId });
     } catch (error) {
       enqueueToast(getToastOptionsFromError({ error }));

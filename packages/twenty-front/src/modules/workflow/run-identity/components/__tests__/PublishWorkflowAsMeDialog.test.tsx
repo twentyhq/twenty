@@ -12,7 +12,7 @@ import { useActivateWorkflowVersion } from '@/workflow/hooks/useActivateWorkflow
 import { PublishWorkflowAsMeDialog } from '@/workflow/run-identity/components/PublishWorkflowAsMeDialog';
 import {
   ActivateCoreWorkflowVersionDocument,
-  RunCoreWorkflowsAsMeDocument,
+  RunCoreWorkflowAsMeDocument,
 } from '~/generated/graphql';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 
@@ -76,13 +76,13 @@ const renderWithRefusal = (subCode: string) => {
           },
           {
             request: {
-              query: RunCoreWorkflowsAsMeDocument,
-              variables: { input: { coreWorkflowIds: [WORKFLOW_ID] } },
+              query: RunCoreWorkflowAsMeDocument,
+              variables: { input: { coreWorkflowId: WORKFLOW_ID } },
             },
             result: () => {
               calls.push('run as me');
 
-              return { data: { runCoreWorkflowsAsMe: true } };
+              return { data: { runCoreWorkflowAsMe: true } };
             },
           },
           {

@@ -238,13 +238,6 @@ export type CoreWorkflowWithCurrentVersionDto = {
   workflow: CoreWorkflowDto;
 };
 
-export type CoreWorkflowsByRunIdentity = {
-  __typename?: 'CoreWorkflowsByRunIdentity';
-  /** How many more there are that the caller cannot see */
-  hiddenCount: Scalars['Int']['output'];
-  workflows: Array<CoreWorkflowDto>;
-};
-
 export type CoreWorkflowsWithCurrentVersionsInput = {
   coreWorkflowIds: Array<Scalars['UUID']['input']>;
 };
@@ -486,9 +479,9 @@ export type Mutation = {
   duplicateCoreWorkflowVersionStep: WorkflowVersionStepChanges;
   generateSignedDpa: GenerateSignedDpaResult;
   retryWorkflowRun: WorkflowRun;
+  /** Makes the automatic runs of this workflow act as the caller */
+  runCoreWorkflowAsMe: Scalars['Boolean']['output'];
   runCoreWorkflowVersion: RunWorkflowVersion;
-  /** Makes the automatic runs of these workflows act as the caller */
-  runCoreWorkflowsAsMe: Scalars['Boolean']['output'];
   stopWorkflowRun: WorkflowRun;
   submitFormStep: Scalars['Boolean']['output'];
   testHttpRequest: TestHttpRequest;
@@ -587,13 +580,13 @@ export type MutationRetryWorkflowRunArgs = {
 };
 
 
-export type MutationRunCoreWorkflowVersionArgs = {
-  input: RunCoreWorkflowVersionInput;
+export type MutationRunCoreWorkflowAsMeArgs = {
+  input: RunCoreWorkflowAsMeInput;
 };
 
 
-export type MutationRunCoreWorkflowsAsMeArgs = {
-  input: RunCoreWorkflowsAsMeInput;
+export type MutationRunCoreWorkflowVersionArgs = {
+  input: RunCoreWorkflowVersionInput;
 };
 
 
@@ -666,11 +659,7 @@ export type Query = {
   coreWorkflowVersions: Array<CoreWorkflowVersionDto>;
   coreWorkflowVersionsByCoreWorkflowId: Array<CoreWorkflowVersionDto>;
   coreWorkflows: CoreWorkflowConnection;
-  /** Active automatic workflows whose runs act as this member */
-  coreWorkflowsRunningAs: CoreWorkflowsByRunIdentity;
   coreWorkflowsWithCurrentVersions: Array<CoreWorkflowWithCurrentVersionDto>;
-  /** Active automatic workflows that cannot run, because nobody they could act as is left */
-  coreWorkflowsWithoutRunIdentity: CoreWorkflowsByRunIdentity;
   dpaAgreements: Array<DpaAgreement>;
   dpaPreview: DpaDocument;
   getMessageThreadChannel?: Maybe<TimelineThreadChannel>;
@@ -740,11 +729,6 @@ export type QueryCoreWorkflowsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   orderBy?: InputMaybe<CoreWorkflowOrderByField>;
   orderByDirection?: InputMaybe<CoreWorkflowOrderByDirection>;
-};
-
-
-export type QueryCoreWorkflowsRunningAsArgs = {
-  workspaceMemberId: Scalars['UUID']['input'];
 };
 
 
@@ -856,6 +840,10 @@ export type QueryWorkflowStepConnectedAccountHandleArgs = {
   connectedAccountId: Scalars['UUID']['input'];
 };
 
+export type RunCoreWorkflowAsMeInput = {
+  coreWorkflowId: Scalars['UUID']['input'];
+};
+
 export type RunCoreWorkflowVersionInput = {
   /** Core workflow version ID */
   coreWorkflowVersionId: Scalars['UUID']['input'];
@@ -865,10 +853,6 @@ export type RunCoreWorkflowVersionInput = {
   workflowRunId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
-export type RunCoreWorkflowsAsMeInput = {
-  coreWorkflowIds: Array<Scalars['UUID']['input']>;
-};
-
 export type RunIdentityDescription = {
   __typename?: 'RunIdentityDescription';
   /** False when nothing can run as it anymore, such as a member who left or a revoked API key */
@@ -876,8 +860,6 @@ export type RunIdentityDescription = {
   /** Null once it was deleted for good */
   name?: Maybe<Scalars['String']['output']>;
   type: RunIdentityType;
-  /** Set when it is a member */
-  workspaceMemberId?: Maybe<Scalars['UUID']['output']>;
 };
 
 export enum RunIdentityType {
