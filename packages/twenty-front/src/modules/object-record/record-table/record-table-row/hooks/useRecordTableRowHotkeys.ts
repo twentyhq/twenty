@@ -1,4 +1,4 @@
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
+import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
 import { useRecordTableContextOrThrow } from '@/object-record/record-table/contexts/RecordTableContext';
 import { useRecordTableRowContextOrThrow } from '@/object-record/record-table/contexts/RecordTableRowContext';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
@@ -18,13 +18,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { useGetRecordTableRowIndex } from '@/object-record/record-table/record-table-row/hooks/useGetRecordTableRowIndex';
 
 export const useRecordTableRowHotkeys = (focusId: string) => {
-  const { recordId, objectNameSingular } = useRecordTableRowContextOrThrow();
+  const { recordId } = useRecordTableRowContextOrThrow();
 
   const { getRecordTableRowIndex } = useGetRecordTableRowIndex();
 
   const { toggleRecordSelection } = useToggleRecordSelection();
 
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const { openRecordFromIndexView } = useOpenRecordFromIndexView();
 
   const { activateRecordTableRow } = useActiveRecordTableRow();
 
@@ -46,12 +46,8 @@ export const useRecordTableRowHotkeys = (focusId: string) => {
     toggleRecordSelection({ recordId, shouldSelectRange: true });
   };
 
-  const handleOpenRecordInSidePanel = () => {
-    openRecordInSidePanel({
-      recordId: recordId,
-      objectNameSingular: objectNameSingular,
-      isNewRecord: false,
-    });
+  const handleOpenRecordBesideCurrentPage = () => {
+    openRecordFromIndexView({ recordId, shouldOpenBesideCurrentPage: true });
 
     const rowIndex = getRecordTableRowIndex();
 
@@ -113,9 +109,9 @@ export const useRecordTableRowHotkeys = (focusId: string) => {
 
   useHotkeysOnFocusedElement({
     keys: [`${Key.Control}+${Key.Enter}`, `${Key.Meta}+${Key.Enter}`],
-    callback: handleOpenRecordInSidePanel,
+    callback: handleOpenRecordBesideCurrentPage,
     focusId,
-    dependencies: [handleOpenRecordInSidePanel],
+    dependencies: [handleOpenRecordBesideCurrentPage],
   });
 
   useHotkeysOnFocusedElement({
