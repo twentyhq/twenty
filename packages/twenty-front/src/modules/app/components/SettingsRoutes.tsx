@@ -21,7 +21,12 @@ import { SettingsProtectedRouteWrapper } from '@/settings/components/SettingsPro
 import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
 import { SettingPublicDomain } from '@/settings/domains/components/SettingPublicDomain';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
-import { getAppPath, getSettingsPath } from 'twenty-shared/utils';
+import {
+  getAppPath,
+  getSettingsPath,
+  isDefined,
+  isValidUuid,
+} from 'twenty-shared/utils';
 import {
   FeatureFlagKey,
   PermissionFlagType,
@@ -58,6 +63,8 @@ const LEGACY_LOGIC_FUNCTION_DETAIL_PATHS = [
   'functions/:logicFunctionId',
   'applications/:applicationId/logicFunctions/:logicFunctionId',
 ];
+
+const LEGACY_TOOL_DETAIL_PATH = 'ai/tools/:toolIdentifier';
 
 const LEGACY_MCP_SERVERS_SETTINGS_PATHS = [
   { path: 'ai/new-mcp-server', to: SettingsPath.NewMcpServer },
@@ -125,6 +132,23 @@ function LegacySettingsPathRedirect({ to }: LegacySettingsPathRedirectProps) {
 
   return (
     <Navigate to={`${pathname}${location.search}${location.hash}`} replace />
+  );
+}
+
+function LegacyToolPathRedirect() {
+  const { toolIdentifier } = useParams();
+
+  return (
+    <Navigate
+      to={
+        isDefined(toolIdentifier) && isValidUuid(toolIdentifier)
+          ? getAppPath(AppPath.LogicFunctionShowPage, {
+              logicFunctionId: toolIdentifier,
+            })
+          : getSettingsPath(SettingsPath.AI)
+      }
+      replace
+    />
   );
 }
 
@@ -311,12 +335,6 @@ const SettingsAI = lazy(() =>
 const SettingsAiUsageUserDetail = lazy(() =>
   import('~/pages/settings/ai/SettingsAiUsageUserDetail').then((module) => ({
     default: module.SettingsAiUsageUserDetail,
-  })),
-);
-
-const SettingsToolDetail = lazy(() =>
-  import('~/pages/settings/ai/SettingsToolDetail').then((module) => ({
-    default: module.SettingsToolDetail,
   })),
 );
 
@@ -876,6 +894,10 @@ const createSettingsRouteElements = ({
         element={<LegacyLogicFunctionPathRedirect />}
       />
     ))}
+    <Route
+      path={LEGACY_TOOL_DETAIL_PATH}
+      element={<LegacyToolPathRedirect />}
+    />
     <Route path={SettingsPath.ProfilePage} element={<SettingsProfile />} />
     <Route
       path={SettingsPath.TwoFactorAuthenticationStrategyConfig}
@@ -1041,10 +1063,6 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.AiUsageUserDetail}
         element={<SettingsAiUsageUserDetail />}
-      />
-      <Route
-        path={SettingsPath.AiToolDetail}
-        element={<SettingsToolDetail />}
       />
     </Route>
     <Route

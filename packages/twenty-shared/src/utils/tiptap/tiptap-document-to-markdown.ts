@@ -1,5 +1,6 @@
 import { formatRecordReference } from '@/ai/utils/format-record-reference.util';
 import { formatSkillReference } from '@/ai/utils/format-skill-reference.util';
+import { formatToolReference } from '@/ai/utils/format-tool-reference.util';
 import { isDefined } from '@/utils/validation';
 
 import { parseTipTapJsonDocument } from './parse-tiptap-json-document';
@@ -138,6 +139,17 @@ const renderSkillTag = (node: TipTapNode): string => {
   return typeof label === 'string' ? label : '';
 };
 
+const renderToolTag = (node: TipTapNode): string => {
+  const toolName = node.attrs?.toolName;
+  const label = node.attrs?.label;
+
+  if (typeof toolName === 'string' && typeof label === 'string') {
+    return formatToolReference({ toolName, label });
+  }
+
+  return typeof label === 'string' ? label : '';
+};
+
 const renderListItem = (
   item: TipTapNode,
   marker: string,
@@ -185,6 +197,8 @@ const renderTipTapNodeToMarkdown = (node: TipTapNode): string => {
       return renderMention(node);
     case TIPTAP_NODE_TYPES.SKILL_TAG:
       return renderSkillTag(node);
+    case TIPTAP_NODE_TYPES.TOOL_TAG:
+      return renderToolTag(node);
     case TIPTAP_NODE_TYPES.HEADING: {
       const level =
         typeof node.attrs?.level === 'number' ? node.attrs.level : 1;

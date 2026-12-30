@@ -3,9 +3,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { DEFAULT_SKILL_ICON } from '@/skill-suggestion/constants/DefaultSkillIcon';
-import { SKILL_SUGGESTION_PREVIEW_WIDTH } from '@/skill-suggestion/constants/SkillSuggestionPreviewWidth';
-import type { SkillSuggestionItem } from '@/skill-suggestion/types/SkillSuggestionItem';
+import { SUGGESTION_PREVIEW_WIDTH } from '@/ui/suggestion/constants/SuggestionPreviewWidth';
 
 const StyledCard = styled.div`
   background: ${themeCssVariables.background.primary};
@@ -14,7 +12,7 @@ const StyledCard = styled.div`
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  width: ${SKILL_SUGGESTION_PREVIEW_WIDTH}px;
+  width: ${SUGGESTION_PREVIEW_WIDTH}px;
 `;
 
 const StyledHeader = styled.div`
@@ -31,6 +29,8 @@ const StyledHeader = styled.div`
 `;
 
 const StyledTitleText = styled.div`
+  flex-shrink: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -38,8 +38,10 @@ const StyledTitleText = styled.div`
 
 const StyledName = styled.span`
   color: ${themeCssVariables.font.color.light};
-  flex-shrink: 0;
   font-weight: ${themeCssVariables.font.weight.regular};
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 const StyledDescription = styled.div`
@@ -52,26 +54,32 @@ const StyledDescription = styled.div`
   white-space: pre-wrap;
 `;
 
-type SkillSuggestionPreviewCardProps = {
-  skill: SkillSuggestionItem;
+type SuggestionPreviewCardProps = {
+  icon: string;
+  label: string;
+  name: string;
+  description: string | null;
 };
 
-export const SkillSuggestionPreviewCard = ({
-  skill,
-}: SkillSuggestionPreviewCardProps) => {
+export const SuggestionPreviewCard = ({
+  icon,
+  label,
+  name,
+  description,
+}: SuggestionPreviewCardProps) => {
   const theme = useTheme();
   const { getIcon } = useIcons();
-  const Icon = getIcon(skill.icon ?? DEFAULT_SKILL_ICON);
+  const Icon = getIcon(icon);
 
   return (
     <StyledCard>
       <StyledHeader>
         <Icon size={theme.icon.size.md} stroke={theme.icon.stroke.sm} />
-        <StyledTitleText>{skill.label}</StyledTitleText>
-        <StyledName>/{skill.name}</StyledName>
+        <StyledTitleText>{label}</StyledTitleText>
+        <StyledName>{name}</StyledName>
       </StyledHeader>
-      {isNonEmptyString(skill.description) && (
-        <StyledDescription>{skill.description}</StyledDescription>
+      {isNonEmptyString(description) && (
+        <StyledDescription>{description}</StyledDescription>
       )}
     </StyledCard>
   );

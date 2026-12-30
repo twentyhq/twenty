@@ -11,6 +11,7 @@ export { AI_CHAT_ASSISTANT_AVATAR_COLORS } from './constants/ai-chat-assistant-a
 export { AI_CHAT_ASSISTANT_AVATAR_FACES } from './constants/ai-chat-assistant-avatar-faces.const';
 export { AI_CHAT_ASSISTANT_AVATAR_SHAPES } from './constants/ai-chat-assistant-avatar-shapes.const';
 export { AI_CHAT_ASSISTANT_DISPLAY_NAME_MAX_LENGTH } from './constants/ai-chat-assistant-display-name-max-length.const';
+export { AI_CHAT_EXCLUDED_TOOL_NAMES } from './constants/ai-chat-excluded-tool-names.const';
 export type { AiEvaluationQuestionType } from './constants/ai-evaluation-question-type.const';
 export { AI_EVALUATION_QUESTION_TYPES } from './constants/ai-evaluation-question-type.const';
 export { AI_MODEL_EFFORT_LABELS } from './constants/ai-model-effort-labels.const';
@@ -32,6 +33,7 @@ export { CHAT_REFERENCE_IDENTITY_SHAPE_BY_KIND } from './constants/chat-referenc
 export { CHAT_REFERENCE_MALFORMED_REGEX } from './constants/chat-reference-malformed-regex.const';
 export { CHAT_REFERENCE_METADATA_NAME_REGEX } from './constants/chat-reference-metadata-name-regex.const';
 export { CHAT_REFERENCE_REGEX } from './constants/chat-reference-regex.const';
+export { CHAT_REFERENCE_TOOL_NAME_REGEX } from './constants/chat-reference-tool-name-regex.const';
 export { CHAT_REFERENCE_UUID_REGEX } from './constants/chat-reference-uuid-regex.const';
 export { CODE_INTERPRETER_MAX_INPUT_FILE_SIZE_BYTES } from './constants/code-interpreter-max-input-file-size-bytes.const';
 export { COMPLETE_WORKSPACE_SETUP_TOOL_NAME } from './constants/complete-workspace-setup-tool-name.const';
@@ -194,6 +196,7 @@ export { escapeMarkdownForChatReference } from './utils/escape-markdown-for-chat
 export { extractRecordReferenceIds } from './utils/extract-record-reference-ids.util';
 export { formatRecordReference } from './utils/format-record-reference.util';
 export { formatSkillReference } from './utils/format-skill-reference.util';
+export { formatToolReference } from './utils/format-tool-reference.util';
 export { fromLegacyAiRunScope } from './utils/from-legacy-ai-run-scope.util';
 export { getAiModelTierFromModelId } from './utils/get-ai-model-tier-from-model-id.util';
 export { getChatReferencePlainText } from './utils/get-chat-reference-plain-text.util';

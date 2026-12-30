@@ -52,7 +52,6 @@ export enum SettingsPath {
   AiPrompts = 'ai/prompts',
   AiNewSkill = 'ai/new-skill',
   AiSkillDetail = 'ai/skills/:skillId',
-  AiToolDetail = 'ai/tools/:toolIdentifier',
   Applications = 'applications',
   NewMcpServer = 'applications/mcp-servers/new',
   McpServerDetail = 'applications/mcp-servers/:mcpServerId',

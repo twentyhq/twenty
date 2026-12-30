@@ -14,16 +14,13 @@ import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconPlus, IconSparkle2 } from 'twenty-ui/icon';
-import { Button } from 'twenty-ui/primitives/input';
 import { SettingsAgentSkillsTab } from '~/pages/settings/ai/components/SettingsAgentSkillsTab';
-import { SettingsAgentToolsTab } from '~/pages/settings/ai/components/SettingsAgentToolsTab';
 import { SettingsAiModelsTab } from '~/pages/settings/ai/components/SettingsAiModelsTab';
 import { SettingsAiUsageTab } from '~/pages/settings/ai/components/SettingsAiUsageTab';
 import { SETTINGS_AI_TABS } from '@/settings/ai/constants/SettingsAiTabs';
 import McpCoverDark from '@/settings/mcp/assets/mcp-cover-dark.png';
 import McpCoverLight from '@/settings/mcp/assets/mcp-cover-light.png';
 import { SettingsMcpSetup } from '@/settings/mcp/components/SettingsMcpSetup';
-import { useCreateTool } from '~/pages/settings/ai/hooks/useCreateTool';
 import { SettingsAiOverview } from '~/pages/settings/ai/components/SettingsAiOverview';
 import { SettingsAiWorkspaceBehaviorSection } from '~/pages/settings/ai/components/SettingsAiWorkspaceBehaviorSection';
 import { SettingsAiMcpSection } from '~/pages/settings/ai/components/SettingsAiMcpSection';
@@ -43,7 +40,6 @@ const SETTINGS_AI_HERO_INSTANCE_ID_PREFIX = 'settings-ai-hero';
 export const SettingsAI = () => {
   const { t } = useLingui();
   const pageLabel = t(SETTINGS_AI_PAGE.label);
-  const { handleCreateTool, isCreatingTool } = useCreateTool();
   const canReadSystemPrompts = useHasPermissionFlag(PermissionFlagType.AI);
   const isInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -57,7 +53,6 @@ export const SettingsAI = () => {
   const isMcpTab = activeTabId === SETTINGS_AI_TABS.TABS_IDS.MCP;
   const isModelsTab = activeTabId === SETTINGS_AI_TABS.TABS_IDS.MODELS;
   const isSkillsTab = activeTabId === SETTINGS_AI_TABS.TABS_IDS.SKILLS;
-  const isToolsTab = activeTabId === SETTINGS_AI_TABS.TABS_IDS.TOOLS;
   const isUsageTab = activeTabId === SETTINGS_AI_TABS.TABS_IDS.USAGE;
 
   const secondaryBar = (
@@ -98,15 +93,6 @@ export const SettingsAI = () => {
             variant="solid"
             color="accent"
           >{t`New Skill`}</NavigationButton>
-        ) : isToolsTab ? (
-          <Button
-            startIcon={<IconPlus />}
-            size="sm"
-            onClick={handleCreateTool}
-            disabled={isCreatingTool}
-            variant="solid"
-            color="accent"
-          >{t`New Tool`}</Button>
         ) : undefined
       }
       links={[
@@ -131,7 +117,7 @@ export const SettingsAI = () => {
             <SettingsMcpSetup />
           </>
         )}
-        {(isSkillsTab || isToolsTab || isUsageTab) && (
+        {(isSkillsTab || isUsageTab) && (
           <Section.Root>
             <SettingsDiscoveryHeroCard
               lightSrc={AI_HERO_LIGHT}
@@ -152,7 +138,6 @@ export const SettingsAI = () => {
         )}
         {isModelsTab && <SettingsAiModelsTab />}
         {isSkillsTab && <SettingsAgentSkillsTab />}
-        {isToolsTab && <SettingsAgentToolsTab />}
         {isUsageTab && <SettingsAiUsageTab />}
       </SettingsPageContainer>
     </SettingsPageLayout>
