@@ -18,16 +18,14 @@ import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPe
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type OnFindManyRecordsCompleted } from '@/object-record/types/OnFindManyRecordsCompleted';
 import { getQueryIdentifier } from '@/object-record/utils/getQueryIdentifier';
+import { reloadLoadedFindManyRecords } from '@/object-record/utils/reloadLoadedFindManyRecords';
 import {
   type RecordGqlOperationFilter,
   type RecordGqlFields,
   type RecordGqlOperationVariables,
 } from 'twenty-shared/types';
 
-import {
-  QUERY_DEFAULT_LIMIT_RECORDS,
-  QUERY_MAX_RECORDS,
-} from 'twenty-shared/constants';
+import { QUERY_DEFAULT_LIMIT_RECORDS } from 'twenty-shared/constants';
 
 export type UseFindManyRecordsParams<T> = ObjectMetadataItemIdentifier &
   RecordGqlOperationVariables & {
@@ -144,44 +142,13 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
       objectMetadataItem,
     });
 
-  // TODO(@bosiraphael): remove with InboxThreadListReloadEffect, its only caller, unless live record lists reuse it
-  const reloadLoadedRecords = async (): Promise<void> => {
-    const readLoadedRecordCount = () =>
-      apolloCoreClient.readQuery<RecordGqlOperationFindManyResult>({
-        query: findManyRecordsQuery,
-        variables: findManyRecordsVariables,
-      })?.[objectMetadataItem.namePlural]?.edges.length ?? 0;
-
-    const loadedRecordCountBeforeReload = readLoadedRecordCount();
-
-    const { data: reloadedData } =
-      await apolloCoreClient.query<RecordGqlOperationFindManyResult>({
-        query: findManyRecordsQuery,
-        variables: {
-          ...findManyRecordsVariables,
-          limit: Math.min(
-            Math.max(loadedRecordCountBeforeReload, limit),
-            QUERY_MAX_RECORDS,
-          ),
-        },
-        fetchPolicy: 'no-cache',
-      });
-
-    const hasLoadedMoreRecordsDuringReload =
-      readLoadedRecordCount() > loadedRecordCountBeforeReload;
-
-    if (hasLoadedMoreRecordsDuringReload) {
-      return reloadLoadedRecords();
-    }
-
-    if (isDefined(reloadedData)) {
-      apolloCoreClient.writeQuery({
-        query: findManyRecordsQuery,
-        variables: findManyRecordsVariables,
-        data: reloadedData,
-      });
-    }
-  };
+  const reloadLoadedRecords = () =>
+    reloadLoadedFindManyRecords({
+      apolloClient: apolloCoreClient,
+      findManyRecordsQuery,
+      findManyRecordsVariables,
+      objectNamePlural: objectMetadataItem.namePlural,
+    });
 
   const pageInfo = data?.[objectMetadataItem.namePlural]?.pageInfo;
 
