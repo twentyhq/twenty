@@ -4,11 +4,11 @@ import { Injectable } from '@nestjs/common';
 
 import { type TwentyPermissionFlag } from 'twenty-shared/application';
 import { TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { findSharedItemsForUserWorkspace } from 'src/engine/permissions/metadata-share/utils/find-shared-items-for-user-workspace.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -81,24 +81,18 @@ export class UserWorkspacePermissionsReadService {
     workspaceId: string;
     userWorkspaceId: string;
   }): Promise<TwentyPermissionFlag[]> {
-    const {
-      featureFlagsMap,
-      roleIdsByTarget,
-      sharedItemUniversalIdentifiersByRoleId,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'featureFlagsMap',
-      'roleIdsByTarget',
-      'sharedItemUniversalIdentifiersByRoleId',
-    ]);
+    const metadataShareCacheDataMaps =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'featureFlagsMap',
+        'roleIdsByTarget',
+        'sharedItemUniversalIdentifiersByRoleId',
+      ]);
 
-    if (!featureFlagsMap[FeatureFlagKey.IS_METADATA_SHARING_ENABLED]) {
-      return [];
-    }
-
-    return (roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? [])
-      .flatMap((roleId) =>
-        Object.keys(sharedItemUniversalIdentifiersByRoleId[roleId] ?? {}),
-      )
+    return findSharedItemsForUserWorkspace({
+      userWorkspaceId,
+      metadataShareCacheDataMaps,
+    })
+      .flatMap((sharedItems) => Object.keys(sharedItems))
       .map((permissionFlagUniversalIdentifier) =>
         TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER.get(
           permissionFlagUniversalIdentifier,

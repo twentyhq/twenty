@@ -7,7 +7,7 @@ export const getSharingAccessLevelLabel = <TAccessLevel extends string>({
   accessLevels,
   value,
 }: {
-  accessLevels: SharingAccessLevels<TAccessLevel>;
+  accessLevels: Pick<SharingAccessLevels<TAccessLevel>, 'options'>;
   value: TAccessLevel;
 }) => {
   const option = accessLevels.options.find((option) => option.value === value);

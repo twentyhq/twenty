@@ -13,6 +13,7 @@ import { useCoreAgentsSelectionCommands } from '@/object-core/commands/hooks/use
 import { useCoreLogicFunctionsSelectionCommands } from '@/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands';
 import { useSelectedCoreObjectIds } from '@/object-core/hooks/useSelectedCoreObjectIds';
 import { useCoreLogicFunctionsCommands } from '@/object-core/commands/hooks/useCoreLogicFunctionsCommands';
+import { useCoreWebhooksCommands } from '@/object-core/commands/hooks/useCoreWebhooksCommands';
 import { CORE_WORKFLOWS_DELETE_COMMAND_ID } from '@/object-core/commands/constants/CoreWorkflowsDeleteCommandId';
 import { CORE_WORKFLOW_FILTERS_COMMAND_ID } from '@/object-core/commands/constants/CoreWorkflowFiltersCommandId';
 import { isMatchingSidePanelSearch } from '@/object-core/commands/utils/isMatchingSidePanelSearch';
@@ -50,6 +51,12 @@ export const useCoreObjectsCommands = () => {
     coreLogicFunctionsSelectionCommandIds,
     coreLogicFunctionsSelectionSectionContext,
   } = useCoreLogicFunctionsSelectionCommands();
+  const {
+    coreWebhooksIndexCommandIds,
+    coreWebhooksSelectionCommandIds,
+    coreWebhooksObjectSectionContext,
+    coreWebhooksSelectionSectionContext,
+  } = useCoreWebhooksCommands();
 
   const isOnCoreWorkflowsIndex =
     commandMenuContextApi.pageType === ContextStorePageType.Index &&
@@ -101,6 +108,7 @@ export const useCoreObjectsCommands = () => {
       : []),
     ...coreAgentsIndexCommandIds,
     ...coreLogicFunctionsIndexCommandIds,
+    ...coreWebhooksIndexCommandIds,
   ];
 
   const coreSelectionCommandIds = [
@@ -109,6 +117,7 @@ export const useCoreObjectsCommands = () => {
       : []),
     ...coreLogicFunctionPageCommandIds,
     ...coreLogicFunctionsSelectionCommandIds,
+    ...coreWebhooksSelectionCommandIds,
     ...coreAgentEditionCommandIds,
     ...coreAgentPageCommandIds,
     ...coreAgentsSelectionCommandIds,
@@ -127,12 +136,15 @@ export const useCoreObjectsCommands = () => {
         }
       : (coreAgentSelectionSectionContext ??
         coreLogicFunctionPageSectionContext ??
-        coreLogicFunctionsSelectionSectionContext);
+        coreLogicFunctionsSelectionSectionContext ??
+        coreWebhooksSelectionSectionContext);
 
   return {
     coreObjectCommandIds,
     coreObjectSectionContext:
-      coreAgentsObjectSectionContext ?? coreLogicFunctionsObjectSectionContext,
+      coreAgentsObjectSectionContext ??
+      coreLogicFunctionsObjectSectionContext ??
+      coreWebhooksObjectSectionContext,
     coreSelectionCommandIds,
     coreSelectionSectionContext,
     coreWorkflowFiltersCommandLabel,

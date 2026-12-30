@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { useOpenCreateActivityDrawer } from '@/activities/hooks/useOpenCreateActivityDrawer';
 import { activityTargetableEntityArrayState } from '@/activities/states/activityTargetableEntityArrayState';
 import { isUpsertingActivityInDBState } from '@/activities/states/isCreatingActivityInDBState';
+import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
@@ -20,11 +21,11 @@ jest.mock('@/object-record/hooks/useCreateManyRecords', () => ({
   }),
 }));
 
-const mockOpenRecordInSidePanel = jest.fn();
+const mockOpenRecordShowPage = jest.fn();
 
-jest.mock('@/side-panel/hooks/useOpenRecordInSidePanel', () => ({
-  useOpenRecordInSidePanel: () => ({
-    openRecordInSidePanel: mockOpenRecordInSidePanel,
+jest.mock('@/object-record/record-index/hooks/useOpenRecordShowPage', () => ({
+  useOpenRecordShowPage: () => ({
+    openRecordShowPage: mockOpenRecordShowPage,
   }),
 }));
 
@@ -41,7 +42,7 @@ describe('useOpenCreateActivityDrawer', () => {
     mockCreateManyNoteTargets.mockResolvedValue([]);
   });
 
-  it('should create a note without an empty junction record then open the side panel', async () => {
+  it('should create a note without an empty junction record then open it beside the current page with its title in edit mode', async () => {
     const { result } = renderHook(
       () =>
         useOpenCreateActivityDrawer({
@@ -62,12 +63,17 @@ describe('useOpenCreateActivityDrawer', () => {
 
     expect(mockCreateManyNoteTargets).not.toHaveBeenCalled();
 
-    expect(mockOpenRecordInSidePanel).toHaveBeenCalledWith({
+    expect(mockOpenRecordShowPage).toHaveBeenCalledTimes(1);
+    expect(mockOpenRecordShowPage).toHaveBeenCalledWith({
       recordId: fakeNoteId,
       objectNameSingular: StandardObjectNameSingular.Note,
-      isNewRecord: true,
+      shouldOpenBesideCurrentPage: true,
     });
 
+    expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toEqual({
+      recordId: fakeNoteId,
+      fieldName: 'title',
+    });
     expect(jotaiStore.get(activityTargetableEntityArrayState.atom)).toEqual([]);
     expect(jotaiStore.get(isUpsertingActivityInDBState.atom)).toBe(false);
   });
@@ -142,10 +148,11 @@ describe('useOpenCreateActivityDrawer', () => {
     });
 
     expect(mockCreateManyNoteTargets).not.toHaveBeenCalled();
-    expect(mockOpenRecordInSidePanel).toHaveBeenCalledWith({
+    expect(mockOpenRecordShowPage).toHaveBeenCalledTimes(1);
+    expect(mockOpenRecordShowPage).toHaveBeenCalledWith({
       recordId: fakeNoteId,
       objectNameSingular: StandardObjectNameSingular.Note,
-      isNewRecord: true,
+      shouldOpenBesideCurrentPage: true,
     });
     expect(jotaiStore.get(activityTargetableEntityArrayState.atom)).toEqual([]);
   });
