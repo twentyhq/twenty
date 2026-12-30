@@ -3,9 +3,10 @@ import { SkeletonLine } from '@/ui/feedback/skeleton/components/SkeletonLine';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useGetOneLogicFunction } from '@/logic-functions/hooks/useGetOneLogicFunction';
 import { usePersistLogicFunction } from '@/logic-functions/hooks/usePersistLogicFunction';
+import { getCoreLogicFunctionLink } from '@/object-core/logic-functions/utils/getCoreLogicFunctionLink';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
-import { SettingsLogicFunctionLabelContainer } from '@/settings/logic-functions/components/SettingsLogicFunctionLabelContainer';
+import { SettingsEditableTitle } from '@/settings/components/SettingsEditableTitle';
 import { TextArea } from '@/ui/input/components/TextArea';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -92,15 +93,8 @@ export const SettingsToolDetail = () => {
     ? logicFunction?.toolTriggerSettings?.inputSchema
     : schemaData?.getToolInputSchema;
 
-  const functionLink = isCustomTool
-    ? isDefined(logicFunction?.applicationId)
-      ? getSettingsPath(SettingsPath.ApplicationLogicFunctionDetail, {
-          applicationId: logicFunction.applicationId,
-          logicFunctionId: logicFunction?.id ?? '',
-        })
-      : getSettingsPath(SettingsPath.LogicFunctionDetail, {
-          logicFunctionId: logicFunction?.id ?? '',
-        })
+  const functionLink = isDefined(logicFunction)
+    ? getCoreLogicFunctionLink({ id: logicFunction.id })
     : undefined;
 
   const debouncedSaveName = useDebouncedCallback(async (value: string) => {
@@ -175,9 +169,11 @@ export const SettingsToolDetail = () => {
     <SettingsPageLayout
       title={
         isCustomTool ? (
-          <SettingsLogicFunctionLabelContainer
+          <SettingsEditableTitle
+            instanceId="logic-function-name-input"
             value={editedName ?? displayName ?? ''}
             onChange={handleNameChange}
+            placeholder={t`Function name`}
           />
         ) : (
           (displayName ?? '')

@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import { AppPath } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { usePersistLogicFunction } from '@/logic-functions/hooks/usePersistLogicFunction';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useLingui } from '@lingui/react/macro';
+import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useCreateTool = () => {
   const { t } = useLingui();
-  const navigate = useNavigate();
+  const navigate = useNavigateApp();
   const { enqueueToast } = useToast();
   const { createLogicFunction } = usePersistLogicFunction();
   const [isCreatingTool, setIsCreatingTool] = useState(false);
@@ -31,24 +31,11 @@ export const useCreateTool = () => {
         return;
       }
 
-      const newLogicFunction = result.response.data.createOneLogicFunction;
       enqueueToast({ status: 'success', children: t`Tool created` });
 
-      const applicationId = newLogicFunction.applicationId;
-      if (isDefined(applicationId)) {
-        navigate(
-          getSettingsPath(SettingsPath.ApplicationLogicFunctionDetail, {
-            applicationId,
-            logicFunctionId: newLogicFunction.id,
-          }),
-        );
-      } else {
-        navigate(
-          getSettingsPath(SettingsPath.LogicFunctionDetail, {
-            logicFunctionId: newLogicFunction.id,
-          }),
-        );
-      }
+      navigate(AppPath.LogicFunctionShowPage, {
+        logicFunctionId: result.response.data.createOneLogicFunction.id,
+      });
     } finally {
       setIsCreatingTool(false);
     }
