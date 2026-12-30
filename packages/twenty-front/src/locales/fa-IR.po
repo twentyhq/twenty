@@ -16100,16 +16100,6 @@ msgstr "توابع"
 msgid "Functions - Settings"
 msgstr "توابع - تنظیمات"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "توابع برای این فضای کاری فعال نیستند."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "صفحه توابع"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "نمایش فیلد"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "هنگامی که یک ابزار مؤلفه‌ای را نمایش می‌دهد، آن را درون کلاینت‌های هوش مصنوعی که از برنامه‌های MCP پشتیبانی می‌کنند، مانند Claude و ChatGPT، نشان دهید."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "توابع را در نوار کناری و منوی فرمان، همراه با یک فهرست و یک صفحه برای هر تابع، نمایش دهید."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''

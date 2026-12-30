@@ -16100,16 +16100,6 @@ msgstr "الوظائف"
 msgid "Functions - Settings"
 msgstr "وظائف - إعدادات"
 
-#. js-lingui-id: /0/Ryh
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
-msgid "Functions are not enabled for this workspace."
-msgstr "الدوال غير مفعّلة لمساحة العمل هذه."
-
-#. js-lingui-id: dOkga/
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Functions page"
-msgstr "صفحة الدوال"
-
 #. js-lingui-id: arkG3W
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
 msgid "GDPR"
@@ -30467,11 +30457,6 @@ msgstr "إظهار الحقل"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one."
 msgstr "اعرض المكونات الأمامية داخل عملاء الذكاء الاصطناعي الذين يدعمون تطبيقات MCP، مثل Claude وChatGPT، عندما تعرض أداة أحدها."
-
-#. js-lingui-id: Eo3BDq
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show Functions in the sidebar and the command menu, with a list and a page for each function."
-msgstr "إظهار الدوال في الشريط الجانبي وقائمة الأوامر، مع قائمة وصفحة لكل دالة."
 
 #. js-lingui-id: JObkI8
 #. placeholder {0}: groupValue ?? ''
