@@ -6,23 +6,29 @@ const FILE = {
 };
 
 describe('transformIconField', () => {
-  it('should clear what is left out, so the value is written whole', () => {
+  it('should leave out what is not sent, so an update keeps it', () => {
+    expect(transformIconField({ iconColor: 'blue' })).toEqual({
+      iconColor: 'blue',
+    });
+  });
+
+  it('should clear the two other kinds when one is written', () => {
     expect(
       transformIconField({ iconName: 'IconBug', iconColor: 'blue' }),
     ).toEqual({
       iconName: 'IconBug',
       iconColor: 'blue',
       emoji: null,
-      backgroundColor: null,
       files: [],
+    });
+    expect(transformIconField({ files: [FILE] })).toEqual({
+      iconName: null,
+      emoji: null,
+      files: [FILE],
     });
   });
 
-  it('should keep the image', () => {
-    expect(transformIconField({ files: [FILE] }).files).toEqual([FILE]);
-  });
-
-  it('should turn a null value into an empty image list so its file is removed', () => {
+  it('should turn a null value into a cleared one with an empty image list so its file is removed', () => {
     expect(transformIconField(null)).toEqual({
       iconName: null,
       iconColor: null,

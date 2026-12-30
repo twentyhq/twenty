@@ -1,12 +1,14 @@
-import { transformTextField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-text-field.util';
+import { transformAvatarField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-avatar-field.util';
 import { type AvatarFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/avatar-field-input.type';
+
+const CLEARED_ICON_FIELD_VALUE: AvatarFieldInput = {
+  iconName: null,
+  iconColor: null,
+  emoji: null,
+  backgroundColor: null,
+  files: [],
+};
 
 export const transformIconField = (
   value: AvatarFieldInput | null,
-): Required<AvatarFieldInput> => ({
-  iconName: transformTextField(value?.iconName ?? null),
-  iconColor: transformTextField(value?.iconColor ?? null),
-  emoji: transformTextField(value?.emoji ?? null),
-  backgroundColor: transformTextField(value?.backgroundColor ?? null),
-  files: value?.files ?? [],
-});
+): AvatarFieldInput => transformAvatarField(value) ?? CLEARED_ICON_FIELD_VALUE;
