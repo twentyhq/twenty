@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import gql from 'graphql-tag';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import { activateCoreWorkflowVersion } from 'test/integration/graphql/suites/workflow/utils/activate-core-workflow-version.util';
 import {
@@ -16,6 +15,9 @@ import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/uti
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { updateOneAgent } from 'test/integration/metadata/suites/agent/utils/update-one-agent.util';
+import { eventListenersQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/event-listeners-query-factory.util';
+import { findManyEventMetadataQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/find-many-event-metadata-query-factory.util';
+import { trackAnalyticsQueryFactory } from 'test/integration/metadata/suites/event-metadata/utils/track-analytics-query-factory.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
@@ -43,19 +45,9 @@ const RECORD_CREATED_IDENTIFIER =
 
 const findEventListeners = async (token?: string) => {
   const response = await makeMetadataApiRequest(
-    {
-      query: gql`
-        query EventListeners($eventUniversalIdentifier: UUID!) {
-          eventListeners(eventUniversalIdentifier: $eventUniversalIdentifier) {
-            name
-            isActive
-            agentId
-            workflowId
-          }
-        }
-      `,
-      variables: { eventUniversalIdentifier: AUTH_SESSION_IDENTIFIER },
-    },
+    eventListenersQueryFactory({
+      eventUniversalIdentifier: AUTH_SESSION_IDENTIFIER,
+    }),
     token,
   );
 
@@ -66,17 +58,9 @@ const findEventListeners = async (token?: string) => {
 
 const buildTriggerSupportByEventName = async (token?: string) => {
   const response = await makeMetadataApiRequest(
-    {
-      query: gql`
-        query EventTypes {
-          findManyEventMetadata {
-            name
-            supportsTriggers
-            canStartTrigger
-          }
-        }
-      `,
-    },
+    findManyEventMetadataQueryFactory({
+      gqlFields: 'name supportsTriggers canStartTrigger',
+    }),
     token,
   );
   const eventTypes: {
@@ -214,19 +198,12 @@ describe("triggers on Twenty's own events (e2e)", () => {
   it('does not start the trigger from an event a client reports', async () => {
     const runSpy = spyOnAgentRun();
 
-    const response = await makeMetadataApiRequest({
-      query: gql`
-        mutation TrackAnalytics($event: String, $properties: JSON) {
-          trackAnalytics(type: TRACK, event: $event, properties: $properties) {
-            success
-          }
-        }
-      `,
-      variables: {
+    const response = await makeMetadataApiRequest(
+      trackAnalyticsQueryFactory({
         event: AUTH_SESSION_EVENT,
         properties: { action: 'forged', message: 'forged' },
-      },
-    });
+      }),
+    );
 
     expect(response.body.errors).toBeUndefined();
     await waitForAllJobsToFinish();
