@@ -191,7 +191,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "type": "array",
                 },
                 "isAuthRequired": {
-                  "description": "Whether the caller must be authenticated. An agent cannot change it, and can only create a route that requires it.",
+                  "description": "Whether the caller must be authenticated. An agent cannot change it.",
                   "type": "boolean",
                 },
                 "path": {
@@ -393,7 +393,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "type": "array",
                 },
                 "isAuthRequired": {
-                  "description": "Whether the caller must be authenticated. An agent cannot change it, and can only create a route that requires it.",
+                  "description": "Whether the caller must be authenticated. An agent cannot change it.",
                   "type": "boolean",
                 },
                 "path": {
