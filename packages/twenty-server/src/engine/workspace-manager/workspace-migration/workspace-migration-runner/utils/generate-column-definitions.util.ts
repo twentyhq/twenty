@@ -18,7 +18,6 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { isCompositeFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-composite-flat-field-metadata.util';
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
-import { normalizeIconDefaultValueOrThrow } from 'src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type WorkspaceSchemaColumnDefinition } from 'src/engine/twenty-orm/workspace-schema-manager/types/workspace-schema-column-definition.type';
 import { computePostgresEnumName } from 'src/engine/workspace-manager/workspace-migration/utils/compute-postgres-enum-name.util';
@@ -158,15 +157,7 @@ const generateColumnDefinition = ({
     schemaName,
     tableName,
     columnType,
-    defaultValue: isFlatFieldMetadataOfType(
-      flatFieldMetadata,
-      FieldMetadataType.ICON,
-    )
-      ? normalizeIconDefaultValueOrThrow({
-          defaultValue: flatFieldMetadata.defaultValue,
-          fieldName: flatFieldMetadata.name,
-        })
-      : flatFieldMetadata.defaultValue,
+    defaultValue: flatFieldMetadata.defaultValue,
   });
 
   return {
