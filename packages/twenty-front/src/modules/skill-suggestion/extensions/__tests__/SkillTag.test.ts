@@ -74,4 +74,19 @@ describe('SkillTag', () => {
 
     expect(editor.getText()).toBe('[[skill:skill-123:Workflow building]] ');
   });
+
+  it('should keep the reference when a skill tag is copied and pasted', () => {
+    editor.commands.insertContent(
+      getSkillTagContent({
+        id: 'skill-123',
+        name: 'workflow-building',
+        label: 'Workflow building',
+        icon: 'IconSettingsAutomation',
+      }),
+    );
+
+    editor.commands.setContent(editor.getHTML());
+
+    expect(editor.getText()).toContain('[[skill:skill-123:Workflow building]]');
+  });
 });

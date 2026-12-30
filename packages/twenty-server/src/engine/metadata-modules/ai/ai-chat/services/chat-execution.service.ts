@@ -8,6 +8,7 @@ import {
   COMPLETE_WORKSPACE_SETUP_TOOL_NAME,
   type ExtendedUIMessage,
   REACT_TO_MESSAGE_TOOL_NAME,
+  RUN_AGENT_TOOL_NAME,
 } from 'twenty-shared/ai';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { AppPath, FeatureFlagKey } from 'twenty-shared/types';
@@ -22,7 +23,6 @@ import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/service
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { RUN_AGENT_TOOL_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/run-agent-tool-name.constant';
 import { CONVERSATION_SUBSCRIPTION_PROMPT } from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-prompt.constant';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ConversationSubscriptionToolService } from 'src/engine/metadata-modules/ai/ai-chat/services/conversation-subscription-tool.service';

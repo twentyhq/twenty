@@ -70,4 +70,18 @@ describe('ToolTag', () => {
 
     expect(editor.getText()).toBe('[[tool:send_email:Send email]] ');
   });
+
+  it('should keep the reference when a tool tag is copied and pasted', () => {
+    editor.commands.insertContent(
+      getToolTagContent({
+        name: 'send_email',
+        label: 'Send email',
+        icon: 'IconMail',
+      }),
+    );
+
+    editor.commands.setContent(editor.getHTML());
+
+    expect(editor.getText()).toContain('[[tool:send_email:Send email]]');
+  });
 });

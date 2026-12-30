@@ -78,6 +78,7 @@ export { PROPOSE_TOOL_CALL_TOOL_STATUSES } from './constants/propose-tool-call-t
 export { PUBLISH_FRONT_COMPONENT_TOOL_NAME } from './constants/publish-front-component-tool-name.const';
 export { REACT_TO_MESSAGE_TOOL_NAME } from './constants/react-to-message-tool-name.const';
 export { REQUEST_FORM_TOOL_NAME } from './constants/request-form-tool-name.const';
+export { RUN_AGENT_TOOL_NAME } from './constants/run-agent-tool-name.const';
 export { SEARCH_RECORDS_TOOL_NAME } from './constants/search-records-tool-name.const';
 export { SKILL_NAME_MAX_LENGTH } from './constants/skill-name-max-length.const';
 export { SKILL_NAME_REGEX } from './constants/skill-name-regex.const';

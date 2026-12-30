@@ -34,6 +34,8 @@ export const ToolTag = Node.create({
     },
   }),
 
+  parseHTML: () => [{ tag: 'span[data-type="toolTag"]' }],
+
   renderHTML: ({ node, HTMLAttributes }) => {
     return [
       'span',

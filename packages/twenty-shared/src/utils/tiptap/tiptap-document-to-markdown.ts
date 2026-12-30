@@ -128,27 +128,39 @@ const renderMention = (node: TipTapNode): string => {
   return '';
 };
 
-const renderSkillTag = (node: TipTapNode): string => {
-  const skillId = node.attrs?.skillId;
-  const label = node.attrs?.label;
-
-  if (typeof skillId === 'string' && typeof label === 'string') {
-    return formatSkillReference({ skillId, label });
+const renderReferenceTag = ({
+  identifier,
+  label,
+  formatReference,
+}: {
+  identifier: unknown;
+  label: unknown;
+  formatReference: (reference: { identifier: string; label: string }) => string;
+}): string => {
+  if (typeof label !== 'string') {
+    return '';
   }
 
-  return typeof label === 'string' ? label : '';
+  return typeof identifier === 'string'
+    ? formatReference({ identifier, label })
+    : label;
 };
 
-const renderToolTag = (node: TipTapNode): string => {
-  const toolName = node.attrs?.toolName;
-  const label = node.attrs?.label;
+const renderSkillTag = (node: TipTapNode): string =>
+  renderReferenceTag({
+    identifier: node.attrs?.skillId,
+    label: node.attrs?.label,
+    formatReference: ({ identifier, label }) =>
+      formatSkillReference({ skillId: identifier, label }),
+  });
 
-  if (typeof toolName === 'string' && typeof label === 'string') {
-    return formatToolReference({ toolName, label });
-  }
-
-  return typeof label === 'string' ? label : '';
-};
+const renderToolTag = (node: TipTapNode): string =>
+  renderReferenceTag({
+    identifier: node.attrs?.toolName,
+    label: node.attrs?.label,
+    formatReference: ({ identifier, label }) =>
+      formatToolReference({ toolName: identifier, label }),
+  });
 
 const renderListItem = (
   item: TipTapNode,
