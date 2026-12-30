@@ -134,7 +134,6 @@ describe('Suspended seat billing (integration)', () => {
   };
 
   beforeEach(async () => {
-    jest.useRealTimers();
     spies = [];
 
     workspaceId = await getSeededBillingWorkspaceId();
