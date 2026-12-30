@@ -9,7 +9,6 @@ import { createCoreWorkflowOwnedBy } from 'test/integration/graphql/suites/workf
 import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
 import { findWorkflowSharing } from 'test/integration/metadata/suites/metadata-share/utils/find-workflow-sharing.util';
 import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
-import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
@@ -64,7 +63,7 @@ describe('Metadata share cleanup', () => {
       USER_WORKSPACE_DATA_SEED_IDS.JANE,
     );
 
-    await shareWorkflowWithMember({
+    await shareWorkflow({
       coreWorkflowId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
@@ -148,11 +147,11 @@ describe('Metadata share cleanup', () => {
         leavingUserWorkspaceId,
       );
 
-      await shareWorkflowWithMember({
+      await shareWorkflow({
         coreWorkflowId: janeWorkflowId,
         workspaceMemberId: data.currentUser.workspaceMember.id,
       });
-      await shareWorkflowWithMember({
+      await shareWorkflow({
         coreWorkflowId: leavingMemberWorkflowId,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
         token: leavingMemberAccessToken,
