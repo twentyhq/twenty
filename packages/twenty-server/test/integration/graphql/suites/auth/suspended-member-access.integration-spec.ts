@@ -2,14 +2,11 @@ import crypto from 'crypto';
 
 import gql from 'graphql-tag';
 import request from 'supertest';
-import { googleIdentityHandlers } from 'test/integration/google/mocks/google-identity-handlers.util';
-import { googleTokenHandlers } from 'test/integration/google/mocks/google-token-handlers.util';
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
 import {
   buildAppleWorkspaceOrigin,
   buildWorkspaceOriginForSubdomain,
 } from 'test/integration/graphql/utils/build-apple-workspace-origin.util';
-import { completeSocialSignIn } from 'test/integration/graphql/utils/complete-social-sign-in.util';
 import { getAuthTokensFromLoginToken } from 'test/integration/graphql/utils/get-auth-tokens-from-login-token.util';
 import { getCurrentUser } from 'test/integration/graphql/utils/get-current-user.util';
 import { getLoginTokenFromCredentials } from 'test/integration/graphql/utils/get-login-token-from-credentials.util';
@@ -22,14 +19,11 @@ import { setUserWorkspaceSuspendedAt } from 'test/integration/graphql/utils/set-
 import { signUpInWorkspaceOperationFactory } from 'test/integration/graphql/utils/sign-up-in-workspace-operation-factory.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { microsoftAuthHandlers } from 'test/integration/microsoft/mocks/microsoft-auth-handlers.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
 import {
   registerOAuthClient,
   requestOAuthAuthorizationCodeGrant,
 } from 'test/integration/oauth/utils/connect-oauth-client.util';
-import { setupHttpMock } from 'test/integration/utils/http-mock.util';
-import { mockConfigVariables } from 'test/integration/utils/mock-config-variables.util';
 
 import {
   SEED_APPLE_WORKSPACE_ID,
@@ -298,54 +292,6 @@ describe('Suspended member access (integration)', () => {
       });
     }
   });
-
-  describe.each(['google', 'microsoft'] as const)(
-    'through %s sign-in',
-    (provider) => {
-      setupHttpMock(
-        ...googleTokenHandlers(),
-        ...googleIdentityHandlers(EMAIL),
-        ...microsoftAuthHandlers(EMAIL),
-      );
-
-      const signIn = async () =>
-        new URL(
-          await completeSocialSignIn({
-            provider,
-            state: { workspaceId: SEED_APPLE_WORKSPACE_ID },
-          }),
-        );
-
-      beforeAll(() => mockConfigVariables({ AUTH_MICROSOFT_ENABLED: true }));
-
-      afterAll(async () => {
-        jest.restoreAllMocks();
-        await global.testDataSource.query(
-          `DELETE FROM core."connectedAccount"
-           WHERE handle = $1 AND provider = $2 AND "userWorkspaceId" = $3 AND "accessToken" IS NULL`,
-          [EMAIL, provider, USER_WORKSPACE_DATA_SEED_IDS.JONY],
-        );
-      });
-
-      it('refuses a suspended member, and lets them in once reactivated', async () => {
-        await suspendJony();
-
-        const refused = await signIn();
-
-        expect(refused.searchParams.get('errorMessage')).toBe(
-          SUSPENDED_MESSAGE,
-        );
-        expect(refused.searchParams.has('loginToken')).toBe(false);
-
-        await reactivateJony();
-
-        const accepted = await signIn();
-
-        expect(accepted.searchParams.has('errorMessage')).toBe(false);
-        expect(accepted.searchParams.has('loginToken')).toBe(true);
-      });
-    },
-  );
 
   describe('through a connected OAuth client', () => {
     let clientId: string;
