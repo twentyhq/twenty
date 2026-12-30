@@ -296,52 +296,56 @@ describe('LambdaDriver', () => {
     ]);
   });
 
-  it('warms up a function whose runs go through the egress proxy with the same token', async () => {
-    state = 'Active';
-    const { privateKey, publicKey } = await crypto.subtle.generateKey(
-      'Ed25519',
-      true,
-      ['sign', 'verify'],
-    );
-    const proxiedDriver = new LambdaDriver({
-      ...driverOptions,
-      lambdaNetworkService: buildLambdaNetworkService({
-        LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://egress-proxy:3128',
-        LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: Buffer.from(
-          await crypto.subtle.exportKey('pkcs8', privateKey),
-        ).toString('base64'),
-      }),
-    });
+  it.each([[['api.example.com']], ['any-public-host' as const]])(
+    'warms up a function whose runs go through the egress proxy with the same token (%j)',
+    async (proxiedOutboundHosts) => {
+      state = 'Active';
+      const { privateKey, publicKey } = await crypto.subtle.generateKey(
+        'Ed25519',
+        true,
+        ['sign', 'verify'],
+      );
+      const proxiedDriver = new LambdaDriver({
+        ...driverOptions,
+        lambdaNetworkService: buildLambdaNetworkService({
+          LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://egress-proxy:3128',
+          LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: Buffer.from(
+            await crypto.subtle.exportKey('pkcs8', privateKey),
+          ).toString('base64'),
+        }),
+      });
 
-    await proxiedDriver.warmUp({
-      flatLogicFunction: {
-        id: 'logic-function-id',
+      await proxiedDriver.warmUp({
+        flatLogicFunction: {
+          id: 'logic-function-id',
+          workspaceId: 'workspace-id',
+        },
+        env: { MY_VARIABLE: 'value' },
+        secretValues: [],
+        proxiedOutboundHosts,
+      });
+
+      const [{ env }] = payloads as {
+        env: Record<string, string>;
+      }[];
+      const egressProxyUrl = new URL(env[EGRESS_PROXY_URL_ENV_VARIABLE_NAME]);
+
+      expect(env.MY_VARIABLE).toBe('value');
+      expect(egressProxyUrl.host).toBe('egress-proxy:3128');
+      expect(
+        await verifyEgressProxyToken({
+          token: decodeURIComponent(egressProxyUrl.password),
+          publicKeys: [publicKey],
+          nowInSeconds: Math.floor(Date.now() / 1_000),
+        }),
+      ).toEqual({
         workspaceId: 'workspace-id',
-      },
-      env: { MY_VARIABLE: 'value' },
-      secretValues: [],
-      proxiedOutboundHosts: ['api.example.com'],
-    });
-
-    const [{ env }] = payloads as {
-      env: Record<string, string>;
-    }[];
-    const egressProxyUrl = new URL(env[EGRESS_PROXY_URL_ENV_VARIABLE_NAME]);
-
-    expect(env.MY_VARIABLE).toBe('value');
-    expect(egressProxyUrl.host).toBe('egress-proxy:3128');
-    expect(
-      await verifyEgressProxyToken({
-        token: decodeURIComponent(egressProxyUrl.password),
-        publicKeys: [publicKey],
-        nowInSeconds: Math.floor(Date.now() / 1_000),
-      }),
-    ).toMatchObject({
-      workspaceId: 'workspace-id',
-      logicFunctionId: 'logic-function-id',
-      allowedOutboundHosts: ['api.example.com'],
-    });
-  });
+        logicFunctionId: 'logic-function-id',
+        allowedOutboundHosts: proxiedOutboundHosts,
+        exp: expect.any(Number),
+      });
+    },
+  );
 
   it('redacts secret values from a failed warm-up in the logs', async () => {
     state = 'Active';
