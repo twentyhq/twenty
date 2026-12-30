@@ -165,6 +165,24 @@ describe('buildFunctionsNavigationMenuItemOperations', () => {
     ]);
   });
 
+  it('should add Functions to the workspace section when Automations is a page', () => {
+    const operations = build([
+      section,
+      {
+        ...folder,
+        type: NavigationMenuItemType.NATIVE_PAGE,
+        nativePageKey: 'workflows',
+        name: null,
+      },
+    ]);
+
+    expect(operations.flatEntityToDelete).toEqual([]);
+    expect(operations.flatEntityToUpdate).toEqual([]);
+    expect(operations.flatEntityToCreate).toMatchObject([
+      { parentId: 'section', position: 7 },
+    ]);
+  });
+
   it('should change nothing when the workspace already has Functions', () => {
     expect(
       build([
