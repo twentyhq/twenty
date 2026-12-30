@@ -7,7 +7,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { messages } from '~/locales/generated/en';
 
-import { PermissionFlagType } from '~/generated-metadata/graphql';
+import {
+  LogicFunctionExecutionMode,
+  PermissionFlagType,
+} from '~/generated-metadata/graphql';
 import { type LogicFunction } from '@/logic-functions/types/LogicFunction';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID } from '@/object-core/commands/constants/CoreLogicFunctionDeleteCurrentCommandId';
@@ -50,18 +53,42 @@ jest.mock('@/object-metadata/hooks/useGetIsMetadataItemCustom', () => ({
       applicationId === 'custom-application',
 }));
 
+const buildLogicFunction = (
+  logicFunction: Pick<LogicFunction, 'id' | 'name' | 'applicationId'>,
+): LogicFunction => ({
+  __typename: 'LogicFunction',
+  description: null,
+  runtime: 'nodejs22.x',
+  timeoutSeconds: 300,
+  executionMode: LogicFunctionExecutionMode.LIVE,
+  sourceHandlerPath: 'src/index.ts',
+  handlerName: 'main',
+  triggerTypes: [],
+  serverRouteTriggerSettings: null,
+  toolTriggerSettings: null,
+  workflowActionTriggerSettings: null,
+  universalIdentifier: logicFunction.id,
+  createdAt: '2026-12-29T00:00:00.000Z',
+  updatedAt: '2026-12-29T00:00:00.000Z',
+  ...logicFunction,
+});
+
 const renderCommandsAt = (pathname: string) => {
   const store = createStore();
 
   store.set(metadataStoreState.atomFamily('logicFunctions'), {
     current: [
-      {
+      buildLogicFunction({
         id: CUSTOM_FUNCTION_ID,
         name: 'Score lead',
         applicationId: CUSTOM_APPLICATION_ID,
-      },
-      { id: APP_FUNCTION_ID, name: 'Sync', applicationId: 'installed-app' },
-    ] as LogicFunction[],
+      }),
+      buildLogicFunction({
+        id: APP_FUNCTION_ID,
+        name: 'Sync',
+        applicationId: 'installed-app',
+      }),
+    ],
     draft: [],
     status: 'up-to-date',
   });

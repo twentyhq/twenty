@@ -2,10 +2,10 @@ import { useQuery } from '@apollo/client/react';
 import { useCallback, useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getApplicationDisplayName } from '@/applications/utils/getApplicationDisplayName';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { CORE_LOGIC_FUNCTION_TABLE_COLUMNS } from '@/object-core/logic-functions/constants/CoreLogicFunctionTableColumns';
 import { type CoreLogicFunctionTableRow } from '@/object-core/logic-functions/types/CoreLogicFunctionTableRow';
+import { getCoreLogicFunctionTableRows } from '@/object-core/logic-functions/utils/getCoreLogicFunctionTableRows';
 import { useSortedArray } from '@/ui/layout/table/hooks/useSortedArray';
 import { type TableFieldMetadata } from '@/ui/layout/table/types/TableFieldMetadata';
 import { type TableSortValue } from '@/ui/layout/table/types/TableSortValue';
@@ -34,20 +34,14 @@ export const useCoreLogicFunctions = ({ tableId }: { tableId: string }) => {
   );
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
-  const rows = useMemo<CoreLogicFunctionTableRow[]>(() => {
-    const applicationNameById = new Map(
-      currentWorkspace?.installedApplications.map((application) => [
-        application.id,
-        getApplicationDisplayName({ application, currentWorkspace }),
-      ]),
-    );
-
-    return (data?.findManyLogicFunctions ?? []).map((logicFunction) => ({
-      ...logicFunction,
-      applicationName:
-        applicationNameById.get(logicFunction.applicationId ?? '') ?? '',
-    }));
-  }, [data?.findManyLogicFunctions, currentWorkspace]);
+  const rows = useMemo(
+    () =>
+      getCoreLogicFunctionTableRows({
+        logicFunctions: data?.findManyLogicFunctions ?? [],
+        currentWorkspace,
+      }),
+    [data?.findManyLogicFunctions, currentWorkspace],
+  );
 
   const tableMetadata = useMemo(
     () => ({
