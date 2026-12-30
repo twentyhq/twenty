@@ -1,5 +1,8 @@
 import { msg, t } from '@lingui/core/macro';
 import {
+  IconBuildingSkyscraper,
+  IconCreditCard,
+  IconDatabaseExport,
   IconKey,
   IconLogin2,
   IconMail,
@@ -58,6 +61,21 @@ export const LOG_CONSOLE_SECURITY_FILTER_FIELDS: LogConsoleFilterField[] = [
         label: t`App server variable updated`,
         values: [doNotTranslate('ApplicationRegistrationVariableUpdated')],
         startIcon: <IconKey />,
+      },
+      {
+        label: t`Data export requested`,
+        values: [doNotTranslate('WorkspaceDataExportRequested')],
+        startIcon: <IconDatabaseExport />,
+      },
+      {
+        label: t`Workspace created`,
+        values: [doNotTranslate('Workspace Created')],
+        startIcon: <IconBuildingSkyscraper />,
+      },
+      {
+        label: t`Payment received`,
+        values: [doNotTranslate('Payment Received')],
+        startIcon: <IconCreditCard />,
       },
     ],
   },
