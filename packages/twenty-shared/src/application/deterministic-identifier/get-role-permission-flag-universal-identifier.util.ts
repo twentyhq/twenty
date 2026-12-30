@@ -1,7 +1,6 @@
 import { computeDeterministicUuid } from '@/application/deterministic-identifier/compute-deterministic-uuid.util';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// A role permission flag is identified by its permission flag, and the item it is limited to, within its role.
 export const getRolePermissionFlagUniversalIdentifier = ({
   applicationUniversalIdentifier,
   roleUniversalIdentifier,

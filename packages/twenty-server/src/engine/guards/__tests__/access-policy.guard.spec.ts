@@ -6,6 +6,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { buildExecutionContextMock } from 'test/utils/build-execution-context-mock.util';
 
 import {
+  ItemPermissionFlag,
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
@@ -385,25 +386,28 @@ const buildAccessPolicyService = (
 ): AccessPolicyService =>
   new AccessPolicyService(itemAccessService, featureFlagService);
 
-const NOTHING_SHARED_PROVIDER = {
+const buildSharedItemsProvider = (universalIdentifiers: string[]) => ({
   provide: MetadataVisibilityService,
   useValue: {
-    findUniversalIdentifiersSharedWithCaller: async () => new Set(),
+    findUniversalIdentifiersSharedWithCaller: async () =>
+      new Set(universalIdentifiers),
   },
-};
+});
 
 const buildAccessPolicyServiceWithMocks = async ({
   settingPermissionsService,
   featureFlagService = {},
+  sharedUniversalIdentifiers = [],
 }: {
   settingPermissionsService: object;
   featureFlagService?: object;
+  sharedUniversalIdentifiers?: string[];
 }): Promise<AccessPolicyService> => {
   const module = await Test.createTestingModule({
     providers: [
       AccessPolicyService,
       ItemAccessService,
-      NOTHING_SHARED_PROVIDER,
+      buildSharedItemsProvider(sharedUniversalIdentifiers),
       {
         provide: SettingPermissionsService,
         useValue: {
@@ -1015,6 +1019,36 @@ describe('AccessPolicyGuard', () => {
 
       await expect(canActivateSession()).rejects.toThrow(PermissionsException);
     });
+
+    describe('when the caller only holds the flag on one shared item', () => {
+      const canActivateWithOneSharedItem = async (
+        policy: Pick<AccessPolicy, 'acceptsPermissionOnOneItem'>,
+      ) =>
+        canActivateOverHttp(
+          {
+            authPrincipals: ACCEPT_EVERY_PRINCIPAL,
+            requiredPermissionFlags: [ItemPermissionFlag.WORKFLOW_UPDATE],
+            ...policy,
+          },
+          sessionRequest,
+          await buildAccessPolicyServiceWithMocks({
+            settingPermissionsService: { hasPermissionFlag: async () => false },
+            sharedUniversalIdentifiers: ['shared-workflow'],
+          }),
+        );
+
+      it('should refuse by default', async () => {
+        await expect(canActivateWithOneSharedItem({})).rejects.toThrow(
+          PermissionsException,
+        );
+      });
+
+      it('should let the caller reach an endpoint that checks the item', async () => {
+        await expect(
+          canActivateWithOneSharedItem({ acceptsPermissionOnOneItem: true }),
+        ).resolves.toBe(true);
+      });
+    });
   });
 
   describe('feature flags', () => {
@@ -1190,7 +1224,7 @@ describe('AccessPolicyGuard', () => {
       const module = await Test.createTestingModule({
         providers: [
           ItemAccessService,
-          NOTHING_SHARED_PROVIDER,
+          buildSharedItemsProvider([]),
           SettingPermissionsService,
           PrincipalPermissionsReadService,
           ApplicationGrantRoleLookupService,

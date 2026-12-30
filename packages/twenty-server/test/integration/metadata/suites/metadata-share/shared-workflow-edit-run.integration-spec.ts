@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 
 import {
   activateCoreWorkflowVersion,
+  coreWorkflowGraphqlRequest,
   createCoreWorkflowVersionStep,
   createDraftFromCoreWorkflowVersion,
   deleteCoreWorkflows,
@@ -19,7 +20,10 @@ import { arrangeMemberWithPermissionFlags } from 'test/integration/graphql/utils
 import { findCommandMenuItems } from 'test/integration/metadata/suites/command-menu-item/utils/find-command-menu-items.util';
 import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
-import { PermissionFlagType } from 'twenty-shared/constants';
+import {
+  ItemPermissionFlag,
+  PermissionFlagType,
+} from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
@@ -27,6 +31,7 @@ import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const NOT_READABLE_REFUSAL = "'workflow.read' is not permitted";
+const NOT_RUNNABLE_REFUSAL = "'workflow.run' is not permitted";
 
 type SharedWorkflow = {
   coreWorkflowId: string;
@@ -329,5 +334,77 @@ describe('Editing and running a private workflow shared with a member', () => {
         });
       }
     });
+
+    it('does not open endpoints that act on no workflow to the grantee', async () => {
+      await shareAs(MetadataShareAccessLevel.EDITOR);
+
+      await expect(
+        coreWorkflowGraphqlRequest({
+          query: `
+            mutation TestHttpRequest($input: TestHttpRequestInput!) {
+              testHttpRequest(input: $input) { success }
+            }
+          `,
+          variables: { input: { url: 'https://example.com', method: 'GET' } },
+          token: granteeToken,
+        }),
+      ).rejects.toThrow(PermissionsExceptionMessage.PERMISSION_DENIED);
+      await expect(
+        coreWorkflowGraphqlRequest({
+          query: `
+            query WorkflowStepConnectedAccountHandle($id: UUID!) {
+              workflowStepConnectedAccountHandle(connectedAccountId: $id) { id }
+            }
+          `,
+          variables: { id: randomUUID() },
+          token: granteeToken,
+        }),
+      ).rejects.toThrow(PermissionsExceptionMessage.PERMISSION_DENIED);
+    });
+  });
+
+  describe('when the grantee can only read other workflows', () => {
+    it.each(['stopWorkflowRun', 'retryWorkflowRun'])(
+      'does not open %s on the runs of other workflows',
+      async (mutationName) => {
+        const { token, cleanup } = await arrangeMemberWithPermissionFlags({
+          permissionFlagKeys: [ItemPermissionFlag.WORKFLOW_READ],
+        });
+        const sharedWorkflow = await createActiveManualWorkflowSharedWithJony();
+        const otherWorkflow = await createManualCoreWorkflowDraft({
+          name: `Readable by everyone ${randomUUID()}`,
+        });
+
+        const actOnRunOf = async ({ coreWorkflowVersionId }: SharedWorkflow) =>
+          coreWorkflowGraphqlRequest({
+            query: `
+              mutation ActOnRun($workflowRunId: UUID!) {
+                ${mutationName}(workflowRunId: $workflowRunId) { id }
+              }
+            `,
+            variables: {
+              workflowRunId: await runCoreWorkflowVersion({
+                coreWorkflowVersionId,
+              }),
+            },
+            token,
+          });
+
+        try {
+          await expect(actOnRunOf(sharedWorkflow)).resolves.toBeDefined();
+          await expect(actOnRunOf(otherWorkflow)).rejects.toThrow(
+            NOT_RUNNABLE_REFUSAL,
+          );
+        } finally {
+          await deleteCoreWorkflows({
+            coreWorkflowIds: [
+              sharedWorkflow.coreWorkflowId,
+              otherWorkflow.coreWorkflowId,
+            ],
+          });
+          await cleanup();
+        }
+      },
+    );
   });
 });
