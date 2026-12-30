@@ -108,29 +108,37 @@ export class TriggerTargetAccessService {
         });
       }
       case 'agent': {
-        await this.assertHasPermissionFlagOrThrow({
-          caller,
-          permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND.agent[operation],
-        });
-
-        const [{ flatAgentMaps }, isVisibleToCaller] = await Promise.all([
-          this.workspaceCacheService.getOrRecompute(caller.workspaceId, [
-            'flatAgentMaps',
-          ]),
-          this.metadataVisibilityService.buildIsVisibleToCaller({
-            workspaceId: caller.workspaceId,
-            metadataName: 'agent',
-            authContext: caller.authContext,
-          }),
-        ]);
+        const [{ flatAgentMaps }, isVisibleToCaller, isPermittedToCaller] =
+          await Promise.all([
+            this.workspaceCacheService.getOrRecompute(caller.workspaceId, [
+              'flatAgentMaps',
+            ]),
+            this.metadataVisibilityService.buildIsVisibleToCaller({
+              workspaceId: caller.workspaceId,
+              metadataName: 'agent',
+              authContext: caller.authContext,
+            }),
+            this.itemAccessService.buildIsPermittedToCaller({
+              workspaceId: caller.workspaceId,
+              metadataName: 'agent',
+              permissionFlag: PERMISSION_FLAG_BY_TARGET_KIND.agent[operation],
+              authContext: caller.authContext,
+            }),
+          ]);
         const flatAgent = findFlatEntityByIdInFlatEntityMaps({
           flatEntityId: target.id,
           flatEntityMaps: flatAgentMaps,
         });
 
-        return isDefined(flatAgent) && isVisibleToCaller(flatAgent)
-          ? flatAgent
-          : undefined;
+        if (!isDefined(flatAgent) || !isVisibleToCaller(flatAgent)) {
+          return undefined;
+        }
+
+        if (!isPermittedToCaller(flatAgent)) {
+          throw buildPermissionFlagDeniedException();
+        }
+
+        return flatAgent;
       }
       case 'workflow': {
         if (operation === 'update') {
@@ -171,7 +179,7 @@ export class TriggerTargetAccessService {
     permissionFlag,
   }: {
     caller: TriggerCaller;
-    permissionFlag: (typeof PERMISSION_FLAG_BY_TARGET_KIND)[keyof typeof PERMISSION_FLAG_BY_TARGET_KIND][TriggerTargetOperation];
+    permissionFlag: (typeof PERMISSION_FLAG_BY_TARGET_KIND)['logicFunction'][TriggerTargetOperation];
   }): Promise<void> {
     if (
       !(await this.settingPermissionsService.hasPermissionFlag({

@@ -61,6 +61,7 @@ export enum SidePanelPages {
   LogicFunctionCoreTest = 'logic-function-core-test',
   ShareRecord = 'share-record',
   ShareWorkflow = 'share-workflow',
+  ShareAgent = 'share-agent',
   SnoozeAiChat = 'snooze-ai-chat',
   AssignAiChat = 'assign-ai-chat',
   AiChatParticipants = 'ai-chat-participants',

@@ -10,6 +10,7 @@ const buildFlatRolePermissionFlagMaps = (
     | 'permissionFlagUniversalIdentifier'
     | 'workflowUniversalIdentifier'
     | 'inboxChannelUniversalIdentifier'
+    | 'agentUniversalIdentifier'
   >[],
 ) =>
   ({
@@ -35,6 +36,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             permissionFlagUniversalIdentifier: 'workflow-read',
             workflowUniversalIdentifier: null,
             inboxChannelUniversalIdentifier: null,
+            agentUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-workflow-1',
@@ -42,6 +44,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             permissionFlagUniversalIdentifier: 'workflow-read',
             workflowUniversalIdentifier: 'workflow-1',
             inboxChannelUniversalIdentifier: null,
+            agentUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-workflow-2',
@@ -49,6 +52,7 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             permissionFlagUniversalIdentifier: 'workflow-read',
             workflowUniversalIdentifier: 'workflow-2',
             inboxChannelUniversalIdentifier: null,
+            agentUniversalIdentifier: null,
           },
           {
             universalIdentifier: 'on-workflow-1-for-role-2',
@@ -56,11 +60,23 @@ describe('WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService', () => {
             permissionFlagUniversalIdentifier: 'workflow-run',
             workflowUniversalIdentifier: 'workflow-1',
             inboxChannelUniversalIdentifier: null,
+            agentUniversalIdentifier: null,
+          },
+          {
+            universalIdentifier: 'on-agent-1',
+            roleId: 'role-1',
+            permissionFlagUniversalIdentifier: 'agent-read',
+            workflowUniversalIdentifier: null,
+            inboxChannelUniversalIdentifier: null,
+            agentUniversalIdentifier: 'agent-1',
           },
         ]),
       ),
     ).toEqual({
-      'role-1': { 'workflow-read': ['workflow-1', 'workflow-2'] },
+      'role-1': {
+        'workflow-read': ['workflow-1', 'workflow-2'],
+        'agent-read': ['agent-1'],
+      },
       'role-2': { 'workflow-run': ['workflow-1'] },
     });
   });

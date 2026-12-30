@@ -52,6 +52,7 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     scope: 'ALL_ITEMS' as const,
     workflowUniversalIdentifier: null,
     inboxChannelUniversalIdentifier: null,
+    agentUniversalIdentifier: null,
     applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
@@ -61,6 +62,7 @@ const buildCreationArgs = (permissionFlagUniversalIdentifier: string) => ({
     flatRolePermissionFlagMaps: { byUniversalIdentifier: {} },
     flatWorkflowMaps: { byUniversalIdentifier: {} },
     flatAgentChatChannelMaps: { byUniversalIdentifier: {} },
+    flatAgentMaps: { byUniversalIdentifier: {} },
     flatRoleTargetMaps: { byUniversalIdentifier: {} },
     flatRoleMaps: {
       byUniversalIdentifier: { [ROLE_UNIVERSAL_IDENTIFIER]: FLAT_ROLE },

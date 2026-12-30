@@ -297,6 +297,7 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
           scope: 'ALL_ITEMS' as const,
           workflowUniversalIdentifier: null,
           inboxChannelUniversalIdentifier: null,
+          agentUniversalIdentifier: null,
         }),
       ),
     ),
