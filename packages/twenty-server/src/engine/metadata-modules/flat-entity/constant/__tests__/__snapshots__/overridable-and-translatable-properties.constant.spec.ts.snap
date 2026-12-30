@@ -200,6 +200,10 @@ exports[`registry-derived override property maps derives the translatable proper
     "label",
     "shortLabel",
   ],
+  "eventMetadata": [
+    "label",
+    "description",
+  ],
   "fieldMetadata": [
     "label",
     "description",

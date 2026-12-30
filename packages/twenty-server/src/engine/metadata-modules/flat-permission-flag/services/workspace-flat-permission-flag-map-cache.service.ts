@@ -14,7 +14,7 @@ const FLAT_PERMISSION_FLAG_ROWS_REQUIREMENT = {
   permissionFlag: true,
   application: ['id', 'universalIdentifier'],
   rolePermissionFlag: {
-    columns: true,
+    columns: ['id', 'universalIdentifier', 'scope'],
     groupBy: ['permissionFlagId'],
   },
 } as const;

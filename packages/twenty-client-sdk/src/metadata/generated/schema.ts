@@ -2663,7 +2663,10 @@ export interface MetadataEvent {
 /** Metadata Event Action */
 export type MetadataEventAction = 'CREATED' | 'DELETED' | 'UPDATED'
 
+export type MetadataShareAccessLevel = 'EDITOR' | 'RUNNER' | 'VIEWER'
+
 export interface MetadataShareDTO {
+    accessLevel: MetadataShareAccessLevel
     id: Scalars['ID']
     principalId: Scalars['UUID']
     principalType: RecordSharePrincipalType
@@ -8121,6 +8124,7 @@ export interface MetadataEventGenqlSelection{
 }
 
 export interface MetadataShareDTOGenqlSelection{
+    accessLevel?: boolean | number
     id?: boolean | number
     principalId?: boolean | number
     principalType?: boolean | number
@@ -8422,7 +8426,7 @@ export interface MutationGenqlSelection{
     setBillingPartnerCode?: (BillingPartnerCodeGenqlSelection & { __args: {partnerCode: Scalars['String']} })
     setEnterpriseKey?: (EnterpriseLicenseInfoDTOGenqlSelection & { __args: {enterpriseKey: Scalars['String']} })
     setInboxAttentionPreferences?: (UserWorkspaceGenqlSelection & { __args: {input: SetInboxAttentionPreferencesInput} })
-    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, principal: RecordSharePrincipalInput} })
+    setMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {accessLevel: MetadataShareAccessLevel, metadata: ShareableMetadataInput, principal: RecordSharePrincipalInput} })
     setRecordPrivate?: (RecordSharingDTOGenqlSelection & { __args: {isPrivate: Scalars['Boolean'], target: RecordTargetInput} })
     setRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {accessLevel: RecordShareAccessLevel, principal: RecordSharePrincipalInput, target: RecordTargetInput} })
     setResourceCreditSubscriptionPrice?: (BillingUpdateGenqlSelection & { __args: {priceId: Scalars['String']} })
@@ -15095,6 +15099,12 @@ export const enumMetadataEventAction = {
    CREATED: 'CREATED' as const,
    DELETED: 'DELETED' as const,
    UPDATED: 'UPDATED' as const
+}
+
+export const enumMetadataShareAccessLevel = {
+   EDITOR: 'EDITOR' as const,
+   RUNNER: 'RUNNER' as const,
+   VIEWER: 'VIEWER' as const
 }
 
 export const enumMetadataTranslationProvenance = {
