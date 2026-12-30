@@ -46,7 +46,7 @@ export class AgentAccessService {
     return agents.filter(isPermittedToCaller);
   }
 
-  async findPermittedAgentOrThrow({
+  async findPermittedAgent({
     agentId,
     workspaceId,
     permissionFlag,
@@ -56,7 +56,7 @@ export class AgentAccessService {
     workspaceId: string;
     permissionFlag: AgentPermissionFlag;
     authContext: WorkspaceAuthContext | undefined;
-  }): Promise<FlatAgent> {
+  }): Promise<FlatAgent | undefined> {
     const [{ flatAgentMaps }, isVisibleToCaller, isPermittedToCaller] =
       await Promise.all([
         this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -80,11 +80,23 @@ export class AgentAccessService {
     });
 
     if (!isDefined(flatAgent) || !isVisibleToCaller(flatAgent)) {
-      throw new AiException('Agent not found', AiExceptionCode.AGENT_NOT_FOUND);
+      return undefined;
     }
 
     if (!isPermittedToCaller(flatAgent)) {
       throw buildPermissionFlagDeniedException();
+    }
+
+    return flatAgent;
+  }
+
+  async findPermittedAgentOrThrow(
+    args: Parameters<AgentAccessService['findPermittedAgent']>[0],
+  ): Promise<FlatAgent> {
+    const flatAgent = await this.findPermittedAgent(args);
+
+    if (!isDefined(flatAgent)) {
+      throw new AiException('Agent not found', AiExceptionCode.AGENT_NOT_FOUND);
     }
 
     return flatAgent;
