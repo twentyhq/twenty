@@ -918,9 +918,11 @@ export class SignInUpService {
   }
 
   // Not a member of any workspace yet, so there is none whose triggers could start
-  private logSignUpWithoutMembership(user: UserEntity): void {
+  private logSignUpWithoutMembership({
+    id: userId,
+  }: Pick<UserEntity, 'id'>): void {
     void this.eventLogEmitterService
-      .createContext({ userId: user.id })
+      .createContext({ userId })
       .insertWorkspaceEvent(USER_SIGNUP_EVENT, {});
   }
 }
