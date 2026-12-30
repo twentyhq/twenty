@@ -78,17 +78,27 @@ export const buildFunctionsNavigationMenuItemOperations = ({
     };
   }
 
-  const findByUniversalIdentifier = (searchedUniversalIdentifier: string) =>
+  const findContainer = (
+    searchedUniversalIdentifier: string,
+    searchedType: NavigationMenuItemType,
+  ) =>
     workspaceNavigationMenuItems.find(
-      ({ universalIdentifier }) =>
-        universalIdentifier === searchedUniversalIdentifier,
+      ({ universalIdentifier, type }) =>
+        universalIdentifier === searchedUniversalIdentifier &&
+        type === searchedType,
     );
 
-  const folder = findByUniversalIdentifier(
+  // In older workspaces this identifier is the Workflows page, which cannot hold items
+  const folder = findContainer(
     AUTOMATIONS_FOLDER.universalIdentifier,
+    NavigationMenuItemType.FOLDER,
   );
   const parent =
-    folder ?? findByUniversalIdentifier(workspaceSectionUniversalIdentifier);
+    folder ??
+    findContainer(
+      workspaceSectionUniversalIdentifier,
+      NavigationMenuItemType.SECTION,
+    );
   const siblings = workspaceNavigationMenuItems.filter(
     ({ parentId }) => parentId === (parent?.id ?? null),
   );
