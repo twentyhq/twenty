@@ -296,12 +296,9 @@ describe('LambdaDriver', () => {
     ]);
   });
 
-  it.each([
-    [false, undefined],
-    [true, true],
-  ])(
-    'warms up a function whose runs go through the egress proxy with the same token (any public host: %s)',
-    async (allowsAnyPublicHost, expectedClaim) => {
+  it.each([[['api.example.com']], ['any-public-host' as const]])(
+    'warms up a function whose runs go through the egress proxy with the same token (%j)',
+    async (proxiedOutboundHosts) => {
       state = 'Active';
       const { privateKey, publicKey } = await crypto.subtle.generateKey(
         'Ed25519',
@@ -325,8 +322,7 @@ describe('LambdaDriver', () => {
         },
         env: { MY_VARIABLE: 'value' },
         secretValues: [],
-        proxiedOutboundHosts: ['api.example.com'],
-        allowsAnyPublicHost,
+        proxiedOutboundHosts,
       });
 
       const [{ env }] = payloads as {
@@ -345,8 +341,7 @@ describe('LambdaDriver', () => {
       ).toEqual({
         workspaceId: 'workspace-id',
         logicFunctionId: 'logic-function-id',
-        allowedOutboundHosts: ['api.example.com'],
-        ...(expectedClaim && { allowsAnyPublicHost: expectedClaim }),
+        allowedOutboundHosts: proxiedOutboundHosts,
         exp: expect.any(Number),
       });
     },

@@ -12,6 +12,7 @@ import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http
 import { type LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { type LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
+import { type ProxiedOutboundHosts } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/proxied-outbound-hosts.type';
 
 export type LogicFunctionExecuteError = {
   errorType: string;
@@ -35,8 +36,7 @@ export type LogicFunctionExecuteParams = {
   context: LogicFunctionExecutionContext;
   env?: Record<string, string>;
   timeoutMs?: number;
-  proxiedOutboundHosts?: string[];
-  allowsAnyPublicHost?: boolean;
+  proxiedOutboundHosts?: ProxiedOutboundHosts;
 };
 
 export type LogicFunctionEnsureExecutorUpToDateParams = {
@@ -51,8 +51,7 @@ export type LogicFunctionWarmUpParams = {
   >;
   env?: Record<string, string>;
   secretValues: string[];
-  proxiedOutboundHosts?: string[];
-  allowsAnyPublicHost?: boolean;
+  proxiedOutboundHosts?: ProxiedOutboundHosts;
 };
 
 export type LogicFunctionTranspileParams = {

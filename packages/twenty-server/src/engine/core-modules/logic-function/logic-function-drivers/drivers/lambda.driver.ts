@@ -183,7 +183,6 @@ export class LambdaDriver implements LogicFunctionDriver {
     env,
     secretValues,
     proxiedOutboundHosts,
-    allowsAnyPublicHost,
   }: LogicFunctionWarmUpParams): Promise<void> {
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
     // The proxy token matches the runs': loading the bundle in the VPC can reach the internet only through it.
@@ -194,7 +193,6 @@ export class LambdaDriver implements LogicFunctionDriver {
         ...(await this.buildEgressProxyEnv({
           flatLogicFunction,
           proxiedOutboundHosts,
-          allowsAnyPublicHost,
           timeoutMs: WARM_UP_INVOKE_TIMEOUT_MS,
         })),
       },
@@ -240,7 +238,6 @@ export class LambdaDriver implements LogicFunctionDriver {
     env,
     timeoutMs = 900_000,
     proxiedOutboundHosts,
-    allowsAnyPublicHost,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
     const { executionMode } = flatLogicFunction;
 
@@ -307,7 +304,6 @@ export class LambdaDriver implements LogicFunctionDriver {
         ...(await this.buildEgressProxyEnv({
           flatLogicFunction,
           proxiedOutboundHosts,
-          allowsAnyPublicHost,
           timeoutMs,
         })),
       };
@@ -431,12 +427,8 @@ export class LambdaDriver implements LogicFunctionDriver {
   private async buildEgressProxyEnv({
     flatLogicFunction,
     proxiedOutboundHosts,
-    allowsAnyPublicHost,
     timeoutMs,
-  }: Pick<
-    LogicFunctionExecuteParams,
-    'proxiedOutboundHosts' | 'allowsAnyPublicHost'
-  > & {
+  }: Pick<LogicFunctionExecuteParams, 'proxiedOutboundHosts'> & {
     flatLogicFunction: Pick<ExecutableFlatLogicFunction, 'id' | 'workspaceId'>;
     timeoutMs: number;
   }): Promise<Record<string, string>> {
@@ -448,7 +440,6 @@ export class LambdaDriver implements LogicFunctionDriver {
       workspaceId: flatLogicFunction.workspaceId,
       logicFunctionId: flatLogicFunction.id,
       allowedOutboundHosts: proxiedOutboundHosts,
-      allowsAnyPublicHost,
       timeoutMs,
     });
 

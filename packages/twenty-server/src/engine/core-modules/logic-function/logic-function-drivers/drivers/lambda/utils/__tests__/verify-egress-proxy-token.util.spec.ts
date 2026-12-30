@@ -33,24 +33,43 @@ describe('verifyEgressProxyToken', () => {
     ).toEqual(CLAIMS);
   });
 
-  it('refuses a validly signed token without a host list', async () => {
+  it.each([null, 'any-host'])(
+    'refuses a validly signed token whose host list is %j',
+    async (allowedOutboundHosts) => {
+      const { privateKey, publicKey } = await generateKeys();
+      const signingInput = `${EGRESS_PROXY_TOKEN_HEADER}.${Buffer.from(
+        JSON.stringify({ ...CLAIMS, allowedOutboundHosts }),
+      ).toString('base64url')}`;
+      const signature = await crypto.subtle.sign(
+        'Ed25519',
+        privateKey,
+        Buffer.from(signingInput),
+      );
+
+      expect(
+        await verifyEgressProxyToken({
+          token: `${signingInput}.${Buffer.from(signature).toString('base64url')}`,
+          publicKeys: [publicKey],
+          nowInSeconds: NOW_IN_SECONDS,
+        }),
+      ).toBeNull();
+    },
+  );
+
+  it('returns the claims of a token that allows any public host', async () => {
     const { privateKey, publicKey } = await generateKeys();
-    const signingInput = `${EGRESS_PROXY_TOKEN_HEADER}.${Buffer.from(
-      JSON.stringify({ ...CLAIMS, allowedOutboundHosts: null }),
-    ).toString('base64url')}`;
-    const signature = await crypto.subtle.sign(
-      'Ed25519',
-      privateKey,
-      Buffer.from(signingInput),
-    );
+    const claims = {
+      ...CLAIMS,
+      allowedOutboundHosts: 'any-public-host' as const,
+    };
 
     expect(
       await verifyEgressProxyToken({
-        token: `${signingInput}.${Buffer.from(signature).toString('base64url')}`,
+        token: await signEgressProxyToken({ claims, privateKey }),
         publicKeys: [publicKey],
         nowInSeconds: NOW_IN_SECONDS,
       }),
-    ).toBeNull();
+    ).toEqual(claims);
   });
 
   it('accepts keys given as PEM or as their base64 body', async () => {

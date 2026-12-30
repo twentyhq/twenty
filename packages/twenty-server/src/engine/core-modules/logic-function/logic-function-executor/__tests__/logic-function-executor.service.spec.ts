@@ -365,7 +365,6 @@ describe('LogicFunctionExecutorService.warmUp', () => {
         APPLICATION_ID: FLAT_APPLICATION.id,
       }),
       secretValues: expect.arrayContaining(['application-access-token']),
-      allowsAnyPublicHost: false,
     });
   });
 
@@ -378,12 +377,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       logicFunctionId: 'logic-function-id',
     });
 
-    expect(driverWarmUp).toHaveBeenCalledWith(
-      expect.objectContaining({
-        proxiedOutboundHosts: undefined,
-        allowsAnyPublicHost: false,
-      }),
-    );
+    expect(driverWarmUp.mock.calls[0][0].proxiedOutboundHosts).toBeUndefined();
   });
 
   it('warms up a function whose app declares no outbound hosts through the egress proxy to any public host, once its workspace has the flag', async () => {
@@ -404,13 +398,9 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       expect.objectContaining({ isEgressProxyEnabled: true }),
     );
 
-    const [{ proxiedOutboundHosts, allowsAnyPublicHost, env }] =
-      driverWarmUp.mock.calls[0];
+    const [{ proxiedOutboundHosts, env }] = driverWarmUp.mock.calls[0];
 
-    expect(allowsAnyPublicHost).toBe(true);
-    expect(proxiedOutboundHosts).toEqual(
-      expect.arrayContaining(['twenty.test']),
-    );
+    expect(proxiedOutboundHosts).toBe('any-public-host');
     expect(env).not.toHaveProperty('TWENTY_ALLOWED_OUTBOUND_HOSTS');
   });
 
@@ -429,7 +419,6 @@ describe('LogicFunctionExecutorService.warmUp', () => {
     expect(driverWarmUp).toHaveBeenCalledWith(
       expect.objectContaining({
         proxiedOutboundHosts: expect.arrayContaining(['api.example.com']),
-        allowsAnyPublicHost: false,
       }),
     );
   });
