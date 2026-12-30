@@ -11181,6 +11181,11 @@ msgstr "Keine gültigen Empfänger angegeben"
 msgid "No verified sending domain matches this from address."
 msgstr "Keine verifizierte Versanddomain stimmt mit dieser Absenderadresse überein."
 
+#. js-lingui-id: t3bTBA
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "Nobody is set for this workflow to run as."
+msgstr ""
+
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "Non-canonical view fields are not supported in widget views"
@@ -11680,6 +11685,11 @@ msgstr "Nur ein Feld, das mit einem Datensatz verknüpft ist, kann nach einem Fe
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Nur ein Feld, das auf einen Datensatz verweist, kann ein Feld dieses Datensatzes verwenden"
+
+#. js-lingui-id: weGs8j
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only a person or an API key can change whether a route requires authentication."
+msgstr ""
 
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
@@ -14818,6 +14828,7 @@ msgstr "Einstellungen"
 
 #. js-lingui-id: vGWuPM
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Settings"
 msgstr "Einstellungen"
@@ -17813,6 +17824,11 @@ msgstr "Diese Anfrage wartet nicht mehr auf eine Antwort."
 msgid "This request is still getting ready. Try again in a moment."
 msgstr "Diese Anfrage wird noch vorbereitet. Versuchen Sie es gleich noch einmal."
 
+#. js-lingui-id: SUUWf5
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "This request was already handled."
+msgstr ""
+
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
@@ -17873,6 +17889,11 @@ msgstr "Diese gespeicherte Komponente wurde gelöscht. Erstellen Sie einen neuen
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "This server key is already claimed by another workspace."
 msgstr "Dieser Server-Schlüssel ist bereits von einem anderen Workspace beansprucht worden."
+
+#. js-lingui-id: 3FXaP8
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "This setting is not available until the upgrade has completed."
+msgstr ""
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -18008,6 +18029,11 @@ msgstr "Diese Workflow-Kennung stimmt mit mehr als einem Workflow überein."
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "This workflow is managed by an application and is read-only"
 msgstr "Dieser Workflow wird von einer Anwendung verwaltet und ist schreibgeschützt"
+
+#. js-lingui-id: Mzz8Eq
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "This workflow runs as {name}. You can't publish as {name}."
+msgstr ""
 
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -20485,6 +20511,12 @@ msgctxt "objectMetadata.labelPlural"
 msgid "Workflow Runs"
 msgstr "Workflow-Läufe"
 
+#. js-lingui-id: vPwRXk
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflow Settings"
+msgstr ""
+
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -21034,6 +21066,11 @@ msgstr "Sie können keinen Wiederherstellungscode für dieses Mitglied generiere
 msgid "You can't generate a recovery code for yourself. Reset two-factor authentication from your profile instead."
 msgstr "Sie können keinen Wiederherstellungscode für sich selbst generieren. Setzen Sie stattdessen die Zwei-Faktor-Authentifizierung über Ihr Profil zurück."
 
+#. js-lingui-id: aqEXEH
+#: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
+msgid "You can't publish a workflow that runs as someone else."
+msgstr ""
+
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
 msgid "You cannot change your own role. Please ask another administrator to update your role."
@@ -21248,6 +21285,11 @@ msgstr "Sie haben die maximale Anzahl der heute zulässigen Lizenzaktualisierung
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
 msgid "You have reached the maximum number of server transfers allowed in the last 30 days for this Organization key. Please try again later."
 msgstr "Sie haben die maximale Anzahl der in den letzten 30 Tagen zulässigen Serverübertragungen für diesen Organisationsschlüssel erreicht. Bitte versuchen Sie es später erneut."
+
+#. js-lingui-id: 1y2jzl
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "You have too many pending requests. Ask an admin to review them first."
+msgstr ""
 
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts

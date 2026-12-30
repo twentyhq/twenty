@@ -300,6 +300,12 @@ msgstr "{0, plural, one {# ostala osoba} few {# ostale osobe} other {# ostalih o
 msgid "{0, plural, one {# record-level permission} other {# record-level permissions}}"
 msgstr "{0, plural, one {# dozvola na nivou zapisa} few {# dozvole na nivou zapisa} other {# dozvola na nivou zapisa}}"
 
+#. js-lingui-id: Cwe7mf
+#. placeholder {0}: installRequests.length
+#: src/pages/settings/applications/SettingsApplications.tsx
+msgid "{0, plural, one {# request} other {# requests}}"
+msgstr ""
+
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
@@ -741,6 +747,11 @@ msgstr "{applicationsCount} plaćena aplikacija"
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{applicationsCount} paid apps"
 msgstr "{applicationsCount} aplikacija koje se plaćaju"
+
+#. js-lingui-id: PYLkQz
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "{appName} installed"
+msgstr ""
 
 #. js-lingui-id: ST9xGf
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
@@ -2343,6 +2354,11 @@ msgstr "Iznad ugovorenog broja"
 msgid "Accent color"
 msgstr "Boja akcenta"
 
+#. js-lingui-id: g3UF2V
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "Accept"
+msgstr ""
+
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
 msgid "Accepted and signed DPAs for this workspace, with their template version and date."
@@ -3759,7 +3775,7 @@ msgid "AI shapes your workspace around your data."
 msgstr "AI oblikuje vaš radni prostor prema vašim podacima."
 
 #. js-lingui-id: X5Mx4I
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionToolTriggerSection.tsx
 msgid "AI tool"
@@ -4354,6 +4370,11 @@ msgstr "Iznos"
 msgid "Amount Micros"
 msgstr "Iznos u mikrojedinicama"
 
+#. js-lingui-id: 8arc24
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "An admin declined your request to connect {appName}."
+msgstr ""
+
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "An aggregate is too costly to compute on every read"
@@ -4517,6 +4538,11 @@ msgstr "Bilo koji"
 msgid "Any {0} field"
 msgstr "Bilo koje polje {0}"
 
+#. js-lingui-id: mtxEEe
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+msgid "Any app"
+msgstr ""
+
 #. js-lingui-id: I8f+hC
 #: src/modules/views/components/AnyFieldSearchChip.tsx
 msgid "Any field"
@@ -4671,6 +4697,7 @@ msgstr "aplikacija"
 #: src/modules/log-console/constants/LogConsoleApplicationLogFilterFields.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
@@ -4696,7 +4723,7 @@ msgid "App deleted successfully"
 msgstr "Aplikacija uspešno obrisana"
 
 #. js-lingui-id: 1mPfpo
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
@@ -4950,6 +4977,7 @@ msgstr "aplikacije"
 #: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
 #: src/modules/triggers/components/TriggerTypeList.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
@@ -4963,6 +4991,11 @@ msgstr "Aplikacije"
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace or connected by its members"
 msgstr "Aplikacije instalirane u ovom radnom prostoru ili povezane od strane njegovih članova"
+
+#. js-lingui-id: TULpry
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+msgid "Apps members asked to connect. Accepting one installs it for the workspace."
+msgstr ""
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5210,6 +5243,11 @@ msgstr "Pitajte AI"
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form"
 msgstr "Zatražite od veštačke inteligencije da popuni ovaj obrazac"
+
+#. js-lingui-id: BvMYtP
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "Ask an admin"
+msgstr ""
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -6647,6 +6685,11 @@ msgstr "Ne može se videti"
 msgid "Can't be seen on any record"
 msgstr "Ne može se videti ni na jednom zapisu"
 
+#. js-lingui-id: bJoZ8f
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Can't run: nobody is set for it to run as"
+msgstr ""
+
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
 msgid "Can't scan? Copy the"
@@ -7685,6 +7728,7 @@ msgstr "Klipbord zahteva bezbednu vezu (HTTPS). Pristupite ovoj aplikaciji preko
 #. js-lingui-id: yz7wBu
 #: src/modules/ai-chat/components/AiChatCloseButton.tsx
 #: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+#: src/modules/applications/components/AuthorizeActionButtons.tsx
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
@@ -9094,6 +9138,11 @@ msgstr "Nije moguće povezati ovaj razgovor sa objektom {objectLabel}"
 msgid "Could not be proposed"
 msgstr "Nije moguće predložiti"
 
+#. js-lingui-id: 9aT57j
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
+msgid "Could not change who can see this workflow"
+msgstr ""
+
 #. js-lingui-id: T8ACay
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Could not claim this application"
@@ -9937,7 +9986,7 @@ msgid "Crimson"
 msgstr "Krimson"
 
 #. js-lingui-id: 6Oaeoc
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 msgid "Cron"
 msgstr "Kron"
 
@@ -10560,7 +10609,7 @@ msgid "Database configuration is currently disabled."
 msgstr "Konfiguracija baze podataka je trenutno onemogućena."
 
 #. js-lingui-id: lP42oc
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 msgid "Database event"
 msgstr "Baza podataka događaja"
@@ -10745,6 +10794,11 @@ msgstr "Otklanjanje grešaka"
 #: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
 msgid "Decide which Sub-address fields you want to display"
 msgstr "Odlučite koja polja pod-adrese želite da prikažete"
+
+#. js-lingui-id: jbq7j2
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "Decline"
+msgstr ""
 
 #. js-lingui-id: NdfaZV
 #: src/modules/settings/components/SettingsCounter.tsx
@@ -10963,6 +11017,11 @@ msgstr "Obriši polje {fieldLabel}?"
 msgid "Delete {numberOfCoreAgents} agents?"
 msgstr "Obriši {numberOfCoreAgents} agenata?"
 
+#. js-lingui-id: kt/xbb
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "Delete {numberOfCoreLogicFunctions} functions?"
+msgstr ""
+
 #. js-lingui-id: DKQlby
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
 msgid "Delete {numberOfCoreWorkflows} workflows?"
@@ -11118,19 +11177,30 @@ msgid "Delete Folder"
 msgstr "Obriši fasciklu"
 
 #. js-lingui-id: EK7v7W
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete function"
 msgstr "Obriši funkciju"
 
 #. js-lingui-id: FQsEIi
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 msgid "Delete Function"
 msgstr "Obriši funkciju"
 
 #. js-lingui-id: 2Y1RfP
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete function?"
 msgstr "Obrisati funkciju?"
+
+#. js-lingui-id: JSfPXz
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "Delete functions"
+msgstr ""
+
+#. js-lingui-id: 8Z2FZq
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
+msgid "Delete Functions"
+msgstr ""
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -14482,10 +14552,15 @@ msgstr "Nije uspelo kreiranje teme za odjavu sa slanja imejlova."
 msgid "Failed to create workflow"
 msgstr "Kreiranje toka rada nije uspelo"
 
-#. js-lingui-id: qzWRef
+#. js-lingui-id: TvR9zi
 #: src/modules/object-core/agents/hooks/useDeleteSelectedCoreAgents.ts
-msgid "Failed to delete {deletionErrorCount} of {selectedCoreAgentCount} agents"
-msgstr "Brisanje nije uspelo za {deletionErrorCount} od {selectedCoreAgentCount} agenata"
+msgid "Failed to delete {failedCount} of {selectedCount} agents"
+msgstr ""
+
+#. js-lingui-id: uKruYw
+#: src/modules/object-core/logic-functions/hooks/useDeleteSelectedCoreLogicFunctions.ts
+msgid "Failed to delete {failedCount} of {selectedCount} functions"
+msgstr ""
 
 #. js-lingui-id: AXveCw
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -15326,9 +15401,8 @@ msgstr "Popuni primerom unosa iz"
 #. js-lingui-id: o7J4JM
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
-#: src/modules/object-core/agents/hooks/useOpenCoreAgentFiltersSidePanel.ts
 #: src/modules/object-core/filters/components/CoreObjectFilterButton.tsx
-#: src/modules/object-core/workflows/hooks/useOpenCoreWorkflowFiltersSidePanel.ts
+#: src/modules/object-core/filters/hooks/useOpenCoreObjectFiltersSidePanel.ts
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableColumnHeadDropdownMenu.tsx
 #: src/modules/settings/components/SettingsSearchFilterTrigger.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
@@ -15373,6 +15447,11 @@ msgstr "Filtrirajte po ID-u zapisa"
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessagesFilter.tsx
 msgid "Filter conversations"
 msgstr "Filtriraj razgovore"
+
+#. js-lingui-id: lkhpm9
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+msgid "Filter functions"
+msgstr ""
 
 #. js-lingui-id: /VmB4B
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterGroupOptionsDropdown.tsx
@@ -15952,6 +16031,7 @@ msgstr "Potpuno prilagodljivo"
 #. js-lingui-id: YMZBxa
 #: src/modules/log-console/constants/LogConsoleApplicationLogColumns.tsx
 #: src/modules/log-console/constants/LogConsoleApplicationLogFilterFields.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleHelperDetails.tsx
@@ -16007,6 +16087,7 @@ msgstr "Korak funkcije"
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
 #: src/modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionBreadcrumbLinks.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
@@ -16987,7 +17068,7 @@ msgid "HTML email"
 msgstr "HTML imejl"
 
 #. js-lingui-id: LUTGt0
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 msgid "HTTP"
 msgstr "HTTP"
 
@@ -17178,6 +17259,11 @@ msgstr "Ako je ova e-pošta registrovana, veza za resetovanje lozinke je poslata
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 msgid "If this is unexpected, please verify your settings."
 msgstr "Ako je ovo neočekivano, molimo vas da proverite vaša podešavanja."
+
+#. js-lingui-id: 96UzjV
+#: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
+msgid "If you publish it as yourself, its automatic runs will use your access from now on. Steps that need access you don't have will fail."
+msgstr ""
 
 #. js-lingui-id: Yn4NZ1
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17842,6 +17928,11 @@ msgstr "Instalirane aplikacije"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Installed apps as code"
 msgstr "Instalirane aplikacije kao kôd"
+
+#. js-lingui-id: ZRGYoa
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+msgid "Installed apps stay allowed until an admin removes them"
+msgstr ""
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -20471,6 +20562,12 @@ msgstr "Članovi - Podešavanja"
 msgid "Members & invitees"
 msgstr "Članovi i pozvani"
 
+#. js-lingui-id: eSu5AN
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+#: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
+msgid "Members can connect"
+msgstr ""
+
 #. js-lingui-id: tajf6H
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMembersSection.tsx
 msgid "Members who let this app access the workspace on their behalf"
@@ -21255,6 +21352,7 @@ msgstr "Nije dostupno"
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/object-core/agents/constants/CoreAgentFilterFields.ts
 #: src/modules/object-core/agents/constants/CoreAgentTableColumns.tsx
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionFilterFields.ts
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRecentFailedRuns.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
@@ -22414,6 +22512,16 @@ msgstr "Nema besplatnih sati"
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 msgid "No function ran in this period"
 msgstr "U ovom periodu nije pokrenuta nijedna funkcija"
+
+#. js-lingui-id: lYy+US
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "No Functions found"
+msgstr ""
+
+#. js-lingui-id: jHDQ2X
+#: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
+msgid "No Functions match your filters. Try removing some of them."
+msgstr ""
 
 #. js-lingui-id: 9kCSLK
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
@@ -23805,6 +23913,16 @@ msgstr "Samo {applicationName} može da vidi"
 msgid "Only applications published to npm can be claimed this way."
 msgstr "Samo aplikacije objavljene na npm-u mogu se na ovaj način preuzeti u vlasništvo."
 
+#. js-lingui-id: taAJRl
+#: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
+msgid "Only apps installed by an admin"
+msgstr ""
+
+#. js-lingui-id: nAaAL8
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "Only apps installed by an admin can connect to this workspace. Ask an admin to install {appName}."
+msgstr ""
+
 #. js-lingui-id: Bo34mz
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
 msgid "Only continue if you started this connection from {appName}."
@@ -23886,6 +24004,11 @@ msgstr "Samo kreator ovog zapisa i osobe sa punim pristupom mogu da promene ko i
 #: src/modules/object-record/record-sharing/utils/getRecordSharingReadOnlyDescription.ts
 msgid "Only the creator of this record, people with full access to it and admins can change who has access."
 msgstr "Samo kreator ovog zapisa, osobe sa punim pristupom i administratori mogu da promene ko ima pristup."
+
+#. js-lingui-id: NsgZWG
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
+msgid "Only the person who created this workflow can change this"
+msgstr ""
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -25080,6 +25203,7 @@ msgstr "Zastavice dozvola"
 
 #. js-lingui-id: 9cDpsw
 #: src/modules/object-core/agents/components/CoreAgentPermissionsSection.tsx
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
@@ -25108,6 +25232,11 @@ msgstr "Lice je kreirano"
 #: src/modules/activities/emails/hooks/useCampaignVariables.ts
 msgid "Person ID"
 msgstr "ID lica"
+
+#. js-lingui-id: FohTzx
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+msgid "Person who starts it"
+msgstr ""
 
 #. js-lingui-id: 7MuXko
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -25937,6 +26066,16 @@ msgstr "Javne teme se pojavljuju na stranici sa preferencama primalaca."
 msgid "Publish"
 msgstr "Objavi"
 
+#. js-lingui-id: vV4ELM
+#: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
+msgid "Publish and run as me"
+msgstr ""
+
+#. js-lingui-id: pWnP/3
+#: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
+msgid "Publish and run as you?"
+msgstr ""
+
 #. js-lingui-id: 8iG+CN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish component"
@@ -26738,6 +26877,11 @@ msgstr "URL za preusmeravanje je kopiran u klipbord"
 msgid "Redirection URI"
 msgstr "URI za preusmeravanje"
 
+#. js-lingui-id: +eWtCT
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+msgid "Redirects to"
+msgstr ""
+
 #. js-lingui-id: lCF0wC
 #: src/modules/log-console/components/LogConsoleResults.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
@@ -26808,6 +26952,11 @@ msgstr "Registrovano kao razvojna instanca. Ova instanca neće biti naplaćena."
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
 msgid "Registered with Twenty as the official {appName}"
 msgstr "Registrovano u Twenty kao zvanična aplikacija {appName}"
+
+#. js-lingui-id: p3jjjW
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "Registered with Twenty as the official {name}"
+msgstr ""
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
@@ -27412,6 +27561,16 @@ msgstr "Zahtev nije uspeo"
 msgid "Request form"
 msgstr "Obrazac zahteva"
 
+#. js-lingui-id: AjOUps
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
+msgid "Request to connect {appName} declined"
+msgstr ""
+
+#. js-lingui-id: Wcv9QD
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
+msgid "Requested by"
+msgstr ""
+
 #. js-lingui-id: taXrne
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
@@ -27432,6 +27591,7 @@ msgstr "zahtevi"
 
 #. js-lingui-id: PWfg7v
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "Zahtevi"
@@ -28184,11 +28344,46 @@ msgstr "Pokretanja i neuspešna izvršavanja po verziji"
 msgid "Runs appear here once this workflow is triggered"
 msgstr "Izvršavanja se pojavljuju ovde kada se ovaj tok rada pokrene"
 
+#. js-lingui-id: +fCFAh
+#: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+msgid "Runs as"
+msgstr ""
+
+#. js-lingui-id: qJC3Gb
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as {name}"
+msgstr ""
+
+#. js-lingui-id: PE7+aY
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as {name}, no longer available"
+msgstr ""
+
+#. js-lingui-id: gYOc7e
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as someone who is no longer available"
+msgstr ""
+
+#. js-lingui-id: 1AfLG9
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as the API key {name}"
+msgstr ""
+
+#. js-lingui-id: +tFKmm
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs as the app {name}"
+msgstr ""
+
 #. js-lingui-id: NQVS6K
 #: src/modules/object-core/agents/components/CoreAgentOverviewTab.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Runs per day"
 msgstr "Izvršavanja po danu"
+
+#. js-lingui-id: +fFnC7
+#: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
+msgid "Runs with the role {name}"
+msgstr ""
 
 #. js-lingui-id: Y16LgE
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
@@ -29823,7 +30018,7 @@ msgid "Server administrator access updated."
 msgstr "Pristup administratora servera je ažuriran."
 
 #. js-lingui-id: WJSW19
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
@@ -32139,6 +32334,7 @@ msgstr "Testiraj funkciju"
 
 #. js-lingui-id: y92k37
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
+#: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionContent.tsx
 msgid "Test Function"
 msgstr "Testiraj funkciju"
@@ -32954,6 +33150,16 @@ msgstr "Ovaj agent deli svoju ulogu sa drugim članovima ili agentima. Promenite
 msgid "This app calls itself {appName}, but Twenty could not confirm it is. Only continue if you started this connection from {appName}."
 msgstr "Ova aplikacija se predstavlja kao {appName}, ali Twenty nije mogao da potvrdi da to jeste. Nastavite samo ako ste pokrenuli ovu vezu iz aplikacije {appName}."
 
+#. js-lingui-id: sWOU2b
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "This app calls itself {name}, but Twenty could not confirm it is."
+msgstr ""
+
+#. js-lingui-id: mUYBme
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "This app chose its own name and logo. Check where it redirects."
+msgstr ""
+
 #. js-lingui-id: 3jroCi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationMonitoring.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationMonitoring.tsx
@@ -33272,6 +33478,11 @@ msgstr "Ovim se trajno brišu sledeće stavke, kao i sve njihove sinhronizovane 
 msgid "This permanently deletes these {numberOfCoreAgents} agents. This action cannot be undone."
 msgstr "Ovim se trajno briše ovih {numberOfCoreAgents} agenata. Ova radnja se ne može opozvati."
 
+#. js-lingui-id: rrM6tz
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
+msgid "This permanently deletes these {numberOfCoreLogicFunctions} functions. Anything that calls them will stop working. This action cannot be undone."
+msgstr ""
+
 #. js-lingui-id: uFl6b9
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
 msgid "This permanently deletes these {numberOfCoreWorkflows} workflows and all their run history. This action cannot be undone."
@@ -33283,7 +33494,7 @@ msgid "This permanently deletes this agent. This action cannot be undone."
 msgstr "Ovim se trajno briše ovaj agent. Ova radnja se ne može opozvati."
 
 #. js-lingui-id: Be2GwZ
-#: src/modules/object-core/logic-functions/components/CoreLogicFunctionDeleteConfirmationDialog.tsx
+#: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "This permanently deletes this function. Anything that calls it will stop working. This action cannot be undone."
 msgstr "Ovim se trajno briše ova funkcija. Sve što je poziva prestaće da radi. Ova radnja se ne može opozvati."
 
@@ -34086,6 +34297,7 @@ msgid "Trigger Type"
 msgstr "Tip okdašajućeg događaja"
 
 #. js-lingui-id: 34nxyb
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionFilterFields.ts
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
 #: src/modules/settings/logic-functions/hooks/useLogicFunctionDetail.ts
 #: src/modules/triggers/components/TriggersSection.tsx
@@ -35011,6 +35223,11 @@ msgstr "Neiskorišćeni krediti iz vašeg paketa kredita se prenose, do 2× vred
 msgid "Unused credits roll over, up to 2× your plan's credits (max {rolloverCapDisplay})."
 msgstr "Neiskorišćeni krediti se prenose, do 2× vrednosti kredita vašeg plana (maksimalno {rolloverCapDisplay})."
 
+#. js-lingui-id: VBTGXl
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
+msgid "Unverified"
+msgstr ""
+
 #. js-lingui-id: j5CWO4
 #: src/modules/settings/admin-panel/utils/getUpgradeHealthStatusBadge.ts
 msgid "Up to date"
@@ -35928,6 +36145,7 @@ msgid "Variables"
 msgstr "Promenljive"
 
 #. js-lingui-id: QDEWii
+#: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
 msgid "Verified"
 msgstr "Verifikovano"
@@ -36210,6 +36428,8 @@ msgstr "Ljubičasta"
 
 #. js-lingui-id: 2q/Q7x
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
+#: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 #: src/modules/object-core/workflows/constants/WorkflowCoreTableColumns.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
@@ -36308,6 +36528,11 @@ msgstr "Čekanje dece"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormStatusRenderer.tsx
 msgid "Waiting for a form to be filled in"
 msgstr "Čeka se popunjavanje obrasca"
+
+#. js-lingui-id: /qW1bv
+#: src/modules/applications/components/AuthorizeInstallRequest.tsx
+msgid "Waiting for an admin to accept your request. Once they do, connect {appName} again."
+msgstr ""
 
 #. js-lingui-id: TdQd9Q
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
@@ -37072,7 +37297,7 @@ msgid "Workflow"
 msgstr "Tok rada"
 
 #. js-lingui-id: eQ/LA/
-#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
+#: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTriggerOptions.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionWorkflowActionTriggerSection.tsx
 msgid "Workflow action"
@@ -37107,6 +37332,11 @@ msgstr "Radni proces nije pronađen."
 #: src/modules/object-core/workflows/components/CoreWorkflowShowPageTabList.tsx
 msgid "Workflow sections"
 msgstr "Odeljci toka rada"
+
+#. js-lingui-id: B18yOy
+#: src/modules/object-core/workflows/hooks/useOpenCoreWorkflowSettingsSidePanel.ts
+msgid "Workflow settings"
+msgstr ""
 
 #. js-lingui-id: 1p/qH4
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
@@ -37665,6 +37895,11 @@ msgstr "Ne možete da promenite svoj imejl jer pripadate dva ili više radnih pr
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
 msgid "You cannot impersonate your own account"
 msgstr "Ne možete se predstavljati kao sopstveni nalog"
+
+#. js-lingui-id: E+JkV1
+#: src/modules/object-core/agents/components/CoreAgentsPermissionGate.tsx
+msgid "You do not have permission to access agents."
+msgstr ""
 
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx

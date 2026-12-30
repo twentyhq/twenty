@@ -26,6 +26,7 @@ import { type FollowableAppEvent } from 'src/engine/metadata-modules/trigger/typ
 import { type TriggerCaller } from 'src/engine/metadata-modules/trigger/types/trigger-caller.type';
 import { type TriggerTargetIds } from 'src/engine/metadata-modules/trigger/types/trigger-target-ids.type';
 import { type TriggerTarget } from 'src/engine/metadata-modules/trigger/types/trigger-target.type';
+import { assertRouteAuthenticationChangeAllowedOrThrow } from 'src/engine/metadata-modules/trigger/utils/assert-route-authentication-change-allowed-or-throw.util';
 import { computeTriggerSettingsOrThrow } from 'src/engine/metadata-modules/trigger/utils/compute-trigger-settings-or-throw.util';
 import { getTriggerTargetOrThrow } from 'src/engine/metadata-modules/trigger/utils/get-trigger-target-or-throw.util';
 import { parseAgentTriggerTargetSettingsOrThrow } from 'src/engine/metadata-modules/trigger/utils/parse-agent-trigger-target-settings-or-throw.util';
@@ -108,6 +109,7 @@ export class TriggerService {
       }),
       ...maps,
     });
+
     const createdAt = new Date().toISOString();
     const flatTrigger: FlatTrigger = {
       id: v7(),
@@ -193,6 +195,15 @@ export class TriggerService {
             ...maps,
           })
         : undefined;
+
+    if (isDefined(settings)) {
+      assertRouteAuthenticationChangeAllowedOrThrow({
+        settings,
+        storedSettings: flatTrigger.settings,
+        caller,
+      });
+    }
+
     const updatedFlatTrigger: FlatTrigger = {
       ...flatTrigger,
       isActive: update.isActive ?? flatTrigger.isActive,
