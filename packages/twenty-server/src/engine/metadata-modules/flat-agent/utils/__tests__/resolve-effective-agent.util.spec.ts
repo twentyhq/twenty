@@ -9,7 +9,6 @@ const agentRow = {
   label: 'Researcher',
   prompt: 'Research the company',
   isActive: true,
-  triggers: [],
 };
 
 describe('resolveEffectiveAgent', () => {

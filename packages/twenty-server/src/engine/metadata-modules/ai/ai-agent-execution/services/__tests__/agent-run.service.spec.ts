@@ -38,7 +38,6 @@ const buildService = (overrides: Record<string, unknown>) => {
     label: 'Researcher',
     responseFormat: { type: 'text' },
     isActive: true,
-    triggers: [],
     overrides: {
       [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: overrides,
     },
