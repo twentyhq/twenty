@@ -144,6 +144,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
       objectMetadataItem,
     });
 
+  // TODO: remove with InboxThreadListReloadEffect, its only caller, unless live record lists reuse it
   const reloadLoadedRecords = async () => {
     const { data: reloadedData } =
       await apolloCoreClient.query<RecordGqlOperationFindManyResult>({
