@@ -7,7 +7,10 @@ import {
 } from '@/app/pull/build-pull-entities';
 import { resolvePullFileNameCollisions } from '@/app/pull/resolve-pull-file-name-collisions';
 import { type ScannedSourceFile } from '@/app/source/scan-project-source-files';
-import { writePullEntityFile } from '@/app/pull/write-pull-entity-file';
+import {
+  type PullDerivedUniversalIdentifiers,
+  writePullEntityFile,
+} from '@/app/pull/write-pull-entity-file';
 import { dirname, posix } from 'node:path';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -130,6 +133,7 @@ export const planPullWrites = ({
   workspaceUniversalIdentifiers,
   unreconciledUniversalIdentifiers,
   localCodeStepFilesByWorkflowPath,
+  derivedUniversalIdentifiers,
 }: {
   entities: PullEntity[];
   baseEntities: PullEntity[];
@@ -137,6 +141,10 @@ export const planPullWrites = ({
   workspaceUniversalIdentifiers: ReadonlySet<string>;
   unreconciledUniversalIdentifiers?: ReadonlySet<string>;
   localCodeStepFilesByWorkflowPath?: ReadonlyMap<string, PullDeletion[]>;
+  derivedUniversalIdentifiers?: Omit<
+    PullDerivedUniversalIdentifiers,
+    'applicationRelativePath'
+  >;
 }): PullWritePlan => {
   const exportedUniversalIdentifiers = new Set(
     entities.map((entity) => entity.universalIdentifier.toLowerCase()),
@@ -180,6 +188,11 @@ export const planPullWrites = ({
   const findLocalCodeStepFiles = (workflowPath: string): PullDeletion[] =>
     localCodeStepFilesByWorkflowPath?.get(workflowPath) ?? [];
 
+  const applicationUniversalIdentifier = entities.find(
+    (entity) => entity.kind === 'application',
+  )?.universalIdentifier;
+  const plannedRelativePathByUniversalIdentifier = new Map<string, string>();
+
   for (const entity of entities) {
     const existingSourceFile = findExistingSourceFile({
       entity,
@@ -211,6 +224,17 @@ export const planPullWrites = ({
     usedRelativePaths.add(relativePath);
     takenRelativePaths.add(toReservationKey(relativePath));
     plannedReservationKeys.add(toReservationKey(relativePath));
+
+    plannedRelativePathByUniversalIdentifier.set(
+      entity.universalIdentifier,
+      relativePath,
+    );
+
+    const applicationRelativePath = isDefined(applicationUniversalIdentifier)
+      ? plannedRelativePathByUniversalIdentifier.get(
+          applicationUniversalIdentifier,
+        )
+      : undefined;
 
     const baseConfig = baseConfigByUniversalIdentifier.get(
       entity.universalIdentifier,
@@ -271,6 +295,11 @@ export const planPullWrites = ({
             ) === reservationKey)
         );
       },
+      derivedUniversalIdentifiers:
+        isDefined(derivedUniversalIdentifiers) &&
+        isDefined(applicationRelativePath)
+          ? { ...derivedUniversalIdentifiers, applicationRelativePath }
+          : undefined,
     });
 
     writes.push({
