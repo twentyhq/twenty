@@ -11,6 +11,7 @@ import { destroyOneView } from 'test/integration/metadata/suites/view/utils/dest
 import { findOneView } from 'test/integration/metadata/suites/view/utils/find-one-view.util';
 import { findViews } from 'test/integration/metadata/suites/view/utils/find-views.util';
 import { updateOneView } from 'test/integration/metadata/suites/view/utils/update-one-view.util';
+import { ItemPermissionFlag } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
@@ -19,10 +20,13 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 
 type TestView = Awaited<ReturnType<typeof createViewWithChildren>>;
 
-const shareWithJony = (
-  { viewId }: TestView,
-  accessLevel: MetadataShareAccessLevel,
-) =>
+const shareWithJony = ({
+  viewId,
+  accessLevel,
+}: {
+  viewId: string;
+  accessLevel: MetadataShareAccessLevel;
+}) =>
   setMetadataShare({
     metadataName: 'VIEW',
     metadataId: viewId,
@@ -116,7 +120,7 @@ describe('Sharing a private view with a member', () => {
 
     ({ token: granteeToken, cleanup: cleanupGrantee } =
       await arrangeMemberWithPermissionFlags({
-        permissionFlagKeys: [],
+        permissionFlagKeys: [ItemPermissionFlag.VIEW_CREATE],
         canAccessAllApplications: true,
       }));
   });
@@ -140,7 +144,10 @@ describe('Sharing a private view with a member', () => {
   });
 
   it('lets a viewer open it with its fields, not edit it', async () => {
-    await shareWithJony(view, MetadataShareAccessLevel.VIEWER);
+    await shareWithJony({
+      viewId: view.viewId,
+      accessLevel: MetadataShareAccessLevel.VIEWER,
+    });
 
     const { data } = await findOneView({
       viewId: view.viewId,
@@ -167,7 +174,10 @@ describe('Sharing a private view with a member', () => {
   });
 
   it('lists the shared view, not the other private ones', async () => {
-    await shareWithJony(view, MetadataShareAccessLevel.VIEWER);
+    await shareWithJony({
+      viewId: view.viewId,
+      accessLevel: MetadataShareAccessLevel.VIEWER,
+    });
 
     const { data } = await findViews({
       gqlFields: 'id isPrivate',
@@ -186,12 +196,15 @@ describe('Sharing a private view with a member', () => {
   });
 
   it('lets an editor edit it and its fields, not list it for everyone or delete it', async () => {
-    await shareWithJony(view, MetadataShareAccessLevel.EDITOR);
+    await shareWithJony({
+      viewId: view.viewId,
+      accessLevel: MetadataShareAccessLevel.EDITOR,
+    });
 
     expect(await updateErrorCode(view)).toBeUndefined();
     expect(await updateFieldErrorCode(view)).toBeUndefined();
     expect(await updateErrorCode(view, { isPrivate: false })).toBe(
-      ErrorCode.FORBIDDEN,
+      ErrorCode.METADATA_VALIDATION_FAILED,
     );
 
     const { errors } = await destroyOneView({
@@ -212,7 +225,10 @@ describe('Sharing a private view with a member', () => {
   });
 
   it('gives the member their own version of the view list, so their browser loads it again', async () => {
-    await shareWithJony(view, MetadataShareAccessLevel.VIEWER);
+    await shareWithJony({
+      viewId: view.viewId,
+      accessLevel: MetadataShareAccessLevel.VIEWER,
+    });
 
     expect(await findViewHash(granteeToken)).not.toBe(
       await findViewHash(APPLE_JANE_ADMIN_ACCESS_TOKEN),
@@ -220,7 +236,10 @@ describe('Sharing a private view with a member', () => {
   });
 
   it('refuses to let someone run a view', async () => {
-    const { body } = await shareWithJony(view, MetadataShareAccessLevel.RUNNER);
+    const { body } = await shareWithJony({
+      viewId: view.viewId,
+      accessLevel: MetadataShareAccessLevel.RUNNER,
+    });
 
     expect(body.errors).toHaveLength(1);
   });

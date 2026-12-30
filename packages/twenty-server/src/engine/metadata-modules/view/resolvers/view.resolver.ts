@@ -111,13 +111,12 @@ export class ViewResolver {
   @UseGuards(NoPermissionGuard)
   async callerPermissions(
     @Parent() view: ViewDTO,
+    @Context() context: { loaders: IDataloaders },
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewCallerPermissionsDTO> {
-    return this.viewAccessService.findCallerPermissions({
-      view,
+    return context.loaders.viewCallerPermissionsLoader.load({
       workspaceId,
-      authContext,
+      view,
     });
   }
 

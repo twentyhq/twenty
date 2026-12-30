@@ -20,6 +20,7 @@ import {
   type ObjectMetadataLoaderPayload,
   type RelationLoaderPayload,
   type RowLevelPermissionsByRoleIdLoaderPayload,
+  type ViewCallerPermissionsLoaderPayload,
   type ViewFieldGroupsByViewIdLoaderPayload,
   type ViewFieldsByViewFieldGroupIdLoaderPayload,
   type ViewFieldsByViewIdLoaderPayload,
@@ -36,6 +37,7 @@ import { type FlatApplicationVariable } from 'src/engine/metadata-modules/flat-a
 import { type FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
 import { type LogicFunctionDTO } from 'src/engine/metadata-modules/logic-function/dtos/logic-function.dto';
 import { type SettingsMenuItemDTO } from 'src/engine/metadata-modules/settings-menu-item/dtos/settings-menu-item.dto';
+import { type ViewCallerPermissionsDTO } from 'src/engine/metadata-modules/view/dtos/view-caller-permissions.dto';
 import { type AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
 import { type ApplicationAuthorIdentifiers } from 'src/engine/metadata-modules/application-translation-catalog/types/application-author-identifiers.type';
 import { type FieldMetadataDTO } from 'src/engine/metadata-modules/field-metadata/dtos/field-metadata.dto';
@@ -117,6 +119,11 @@ export interface IDataloaders {
   viewFiltersByViewIdLoader: DataLoader<
     ViewFiltersByViewIdLoaderPayload,
     ViewFilterDTO[]
+  >;
+
+  viewCallerPermissionsLoader: DataLoader<
+    ViewCallerPermissionsLoaderPayload,
+    ViewCallerPermissionsDTO
   >;
 
   viewSortsByViewIdLoader: DataLoader<

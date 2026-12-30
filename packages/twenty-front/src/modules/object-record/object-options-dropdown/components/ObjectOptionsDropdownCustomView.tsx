@@ -150,6 +150,18 @@ export const ObjectOptionsDropdownCustomView = ({
     return null;
   }
 
+  const visibilityMenuItem = canShareView
+    ? {
+        label: t`Share`,
+        description: customViewData.isPrivate ? t`Restricted` : t`Everyone`,
+        onClick: handleShare,
+      }
+    : {
+        label: t`Visibility`,
+        description: customViewData.isPrivate ? t`Unlisted` : t`Workspace`,
+        onClick: () => onContentChange('visibility'),
+      };
+
   return (
     <LegacyDropdownContent widthInPixels={GenericDropdownContentWidth.Large}>
       <ObjectOptionsDropdownMenuViewName currentView={customViewData} />
@@ -179,36 +191,21 @@ export const ObjectOptionsDropdownCustomView = ({
               hasSubmenu
             >{t`Layout`}</ListItemButton>
           </SelectableListItem>
-          {canShareView ? (
-            <SelectableListItem itemId="Visibility" onEnter={handleShare}>
-              <ListItemButton
-                focused={selectedItemId === 'Visibility'}
-                onClick={handleShare}
-                startIcon={<IconShare />}
-                description={
-                  customViewData.isPrivate ? t`Restricted` : t`Everyone`
-                }
-                descriptionPlacement="end"
-                hasSubmenu
-              >{t`Share`}</ListItemButton>
-            </SelectableListItem>
-          ) : (
-            <SelectableListItem
-              itemId="Visibility"
-              onEnter={() => onContentChange('visibility')}
+          <SelectableListItem
+            itemId="Visibility"
+            onEnter={visibilityMenuItem.onClick}
+          >
+            <ListItemButton
+              focused={selectedItemId === 'Visibility'}
+              onClick={visibilityMenuItem.onClick}
+              startIcon={<IconShare />}
+              description={visibilityMenuItem.description}
+              descriptionPlacement="end"
+              hasSubmenu
             >
-              <ListItemButton
-                focused={selectedItemId === 'Visibility'}
-                onClick={() => onContentChange('visibility')}
-                startIcon={<IconShare />}
-                description={
-                  customViewData?.isPrivate ? t`Unlisted` : t`Workspace`
-                }
-                descriptionPlacement="end"
-                hasSubmenu
-              >{t`Visibility`}</ListItemButton>
-            </SelectableListItem>
-          )}
+              {visibilityMenuItem.label}
+            </ListItemButton>
+          </SelectableListItem>
         </DropdownMenuItemsContainer>
         <DropdownMenuSeparator />
         <DropdownMenuItemsContainer scrollable={false}>
