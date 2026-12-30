@@ -12,6 +12,7 @@ import { SettingPermissionsService } from 'src/engine/permissions/setting-permis
 import { ViewEntityLookupService } from 'src/engine/metadata-modules/view/services/view-entity-lookup.service';
 import { type ViewPermissionFlag } from 'src/engine/metadata-modules/view/types/view-permission-flag.type';
 import { type ViewChildEntityKind } from 'src/engine/metadata-modules/view/types/view-permissions.type';
+import { type ViewCallerPermissionsDTO } from 'src/engine/metadata-modules/view/dtos/view-caller-permissions.dto';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import {
   ViewException,
@@ -24,6 +25,7 @@ import { ViewService } from 'src/engine/metadata-modules/view/services/view.serv
 import { ItemAccessService } from 'src/engine/permissions/metadata-permissions/services/item-access.service';
 import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 import { type VisibilityCandidate } from 'src/engine/permissions/metadata-permissions/types/visibility-candidate.type';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
 
 @Injectable()
 export class ViewAccessService {
@@ -34,6 +36,37 @@ export class ViewAccessService {
     private readonly itemAccessService: ItemAccessService,
     private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
+
+  async findCallerPermissions({
+    view,
+    workspaceId,
+    authContext,
+  }: {
+    view: VisibilityCandidate;
+    workspaceId: string;
+    authContext: WorkspaceAuthContext;
+  }): Promise<ViewCallerPermissionsDTO> {
+    const buildIsPermitted = (permissionFlag: ViewPermissionFlag) =>
+      this.itemAccessService.buildIsPermittedToCaller({
+        workspaceId,
+        metadataName: 'view',
+        permissionFlag,
+        authContext,
+      });
+    const [isUpdatable, isDeletable] = await Promise.all([
+      buildIsPermitted(ItemPermissionFlag.VIEW_UPDATE),
+      buildIsPermitted(ItemPermissionFlag.VIEW_DELETE),
+    ]);
+
+    return {
+      canUpdate: isUpdatable(view),
+      canDelete: isDeletable(view),
+      canShare: isPrivatableEntityOwnedByCaller({
+        privatableEntity: view,
+        authContext,
+      }),
+    };
+  }
 
   async canUserModifyView({
     viewId,

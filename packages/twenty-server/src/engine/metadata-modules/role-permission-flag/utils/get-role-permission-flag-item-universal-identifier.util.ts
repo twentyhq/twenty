@@ -5,12 +5,15 @@ export const getRolePermissionFlagItemUniversalIdentifier = ({
   workflowUniversalIdentifier,
   inboxChannelUniversalIdentifier,
   agentUniversalIdentifier,
+  viewUniversalIdentifier,
 }: Pick<
   UniversalFlatRolePermissionFlag,
   | 'workflowUniversalIdentifier'
   | 'inboxChannelUniversalIdentifier'
   | 'agentUniversalIdentifier'
+  | 'viewUniversalIdentifier'
 >): string | null =>
   workflowUniversalIdentifier ??
   inboxChannelUniversalIdentifier ??
-  agentUniversalIdentifier;
+  agentUniversalIdentifier ??
+  viewUniversalIdentifier;

@@ -6,6 +6,7 @@ import { SidePanelCoreAgentPermissionsPage } from '@/object-core/agents/componen
 import { SidePanelCoreLogicFunctionFiltersPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionFiltersPage';
 import { SidePanelCoreLogicFunctionTestPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionTestPage';
 import { SidePanelShareAgentPage } from '@/object-core/agents/components/SidePanelShareAgentPage';
+import { SidePanelShareViewPage } from '@/views/sharing/components/SidePanelShareViewPage';
 import { SidePanelShareWorkflowPage } from '@/object-core/workflows/components/SidePanelShareWorkflowPage';
 import { SidePanelCoreWorkflowSettingsPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage';
 import { SidePanelTriggerPage } from '@/triggers/components/SidePanelTriggerPage';
@@ -161,6 +162,7 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.ShareRecord, <SidePanelShareRecordPage />],
   [SidePanelPages.ShareWorkflow, <SidePanelShareWorkflowPage />],
   [SidePanelPages.ShareAgent, <SidePanelShareAgentPage />],
+  [SidePanelPages.ShareView, <SidePanelShareViewPage />],
   [SidePanelPages.SnoozeAiChat, <SidePanelSnoozeAiChatPage />],
   [SidePanelPages.AssignAiChat, <SidePanelAssignAiChatPage />],
   [SidePanelPages.AiChatParticipants, <SidePanelAiChatParticipantsPage />],
