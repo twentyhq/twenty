@@ -3,13 +3,17 @@
 import gql from 'graphql-tag';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 
+import { MetadataShareAccessLevel } from 'src/engine/permissions/metadata-share/enums/metadata-share-access-level.enum';
+
 export const shareWorkflow = ({
   coreWorkflowId,
   token,
+  accessLevel = MetadataShareAccessLevel.EDITOR,
   ...principal
 }: {
   coreWorkflowId: string;
   token?: string;
+  accessLevel?: MetadataShareAccessLevel;
   workspaceMemberId?: string;
   roleId?: string;
 }) =>
@@ -19,11 +23,17 @@ export const shareWorkflow = ({
         mutation SetMetadataShare(
           $metadata: ShareableMetadataInput!
           $principal: RecordSharePrincipalInput!
+          $accessLevel: MetadataShareAccessLevel!
         ) {
-          setMetadataShare(metadata: $metadata, principal: $principal) {
+          setMetadataShare(
+            metadata: $metadata
+            principal: $principal
+            accessLevel: $accessLevel
+          ) {
             shares {
               principalType
               principalId
+              accessLevel
             }
           }
         }
@@ -31,6 +41,7 @@ export const shareWorkflow = ({
       variables: {
         metadata: { metadataName: 'WORKFLOW', metadataId: coreWorkflowId },
         principal,
+        accessLevel,
       },
     },
     token,

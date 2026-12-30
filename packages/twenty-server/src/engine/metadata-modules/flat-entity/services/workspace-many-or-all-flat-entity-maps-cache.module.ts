@@ -18,6 +18,7 @@ import { WorkspaceFlatPageLayoutFilterBindingMapCacheService } from 'src/engine/
 import { WorkspaceFlatPageLayoutWidgetMapCacheService } from 'src/engine/metadata-modules/flat-page-layout-widget/services/workspace-flat-page-layout-widget-map-cache.service';
 import { WorkspaceFlatPageLayoutMapCacheService } from 'src/engine/metadata-modules/flat-page-layout/services/workspace-flat-page-layout-map-cache.service';
 import { WorkspaceFlatPermissionFlagMapCacheService } from 'src/engine/metadata-modules/flat-permission-flag/services/workspace-flat-permission-flag-map-cache.service';
+import { WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService } from 'src/engine/metadata-modules/flat-role-permission-flag/services/workspace-shared-item-universal-identifiers-by-role-id-cache.service';
 import { WorkspaceFlatRolePermissionFlagMapCacheService } from 'src/engine/metadata-modules/flat-role-permission-flag/services/workspace-flat-role-permission-flag-map-cache.service';
 import { WorkspaceFlatRoleApplicationMapCacheService } from 'src/engine/metadata-modules/flat-role-application/services/workspace-flat-role-application-map-cache.service';
 import { WorkspaceFlatRowLevelPermissionPredicateGroupMapCacheService } from 'src/engine/metadata-modules/flat-row-level-permission-predicate/services/workspace-flat-row-level-permission-predicate-group-map-cache.service';
@@ -59,6 +60,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     WorkspaceFlatObjectPermissionMapCacheService,
     WorkspaceFlatFieldPermissionMapCacheService,
     WorkspaceFlatRolePermissionFlagMapCacheService,
+    WorkspaceSharedItemUniversalIdentifiersByRoleIdCacheService,
     WorkspaceFlatRoleApplicationMapCacheService,
     WorkspaceFlatPermissionFlagMapCacheService,
     WorkspaceFlatViewSortMapCacheService,

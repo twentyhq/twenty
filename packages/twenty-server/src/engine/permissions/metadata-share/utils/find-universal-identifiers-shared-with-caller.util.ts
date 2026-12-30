@@ -1,13 +1,13 @@
 /* @license Enterprise */
 
+import { type TwentyPermissionFlag } from 'twenty-shared/application';
+import { TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { findFlatMetadataSharesForUserWorkspace } from 'src/engine/permissions/internal/metadata-share/utils/find-flat-metadata-shares-for-user-workspace.util';
-import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { type WorkspaceCacheOrDerivedCacheDataMap } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
 
 export type MetadataShareCacheDataMaps = Pick<
@@ -17,41 +17,40 @@ export type MetadataShareCacheDataMaps = Pick<
   Partial<
     Pick<
       WorkspaceCacheOrDerivedCacheDataMap,
-      'flatMetadataShareMaps' | 'roleIdsByTarget'
+      'sharedItemUniversalIdentifiersByRoleId' | 'roleIdsByTarget'
     >
   >;
 
 export const findUniversalIdentifiersSharedWithCaller = ({
-  metadataName,
+  permissionFlag,
   authContext,
   metadataShareCacheDataMaps: {
     featureFlagsMap,
-    flatMetadataShareMaps,
+    sharedItemUniversalIdentifiersByRoleId = {},
     roleIdsByTarget = createEmptyRoleIdsByTarget(),
   },
 }: {
-  metadataName: PrivatableMetadataName;
+  permissionFlag: TwentyPermissionFlag;
   authContext: WorkspaceAuthContext | undefined;
   metadataShareCacheDataMaps: MetadataShareCacheDataMaps;
 }): ReadonlySet<string> => {
   if (
     !isDefined(authContext) ||
     !isUserAuthContext(authContext) ||
-    !featureFlagsMap[FeatureFlagKey.IS_METADATA_SHARING_ENABLED] ||
-    !isDefined(flatMetadataShareMaps)
+    !featureFlagsMap[FeatureFlagKey.IS_METADATA_SHARING_ENABLED]
   ) {
     return new Set();
   }
 
+  const roleIds =
+    roleIdsByTarget.userWorkspaceId[authContext.userWorkspaceId] ?? [];
+
   return new Set(
-    findFlatMetadataSharesForUserWorkspace({
-      userWorkspaceId: authContext.userWorkspaceId,
-      flatMetadataShareMaps,
-      roleIdsByTarget,
-    })
-      .filter(
-        (flatMetadataShare) => flatMetadataShare.metadataName === metadataName,
-      )
-      .map(({ metadataUniversalIdentifier }) => metadataUniversalIdentifier),
+    roleIds.flatMap(
+      (roleId) =>
+        sharedItemUniversalIdentifiersByRoleId[roleId]?.[
+          TWENTY_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER[permissionFlag]
+        ] ?? [],
+    ),
   );
 };

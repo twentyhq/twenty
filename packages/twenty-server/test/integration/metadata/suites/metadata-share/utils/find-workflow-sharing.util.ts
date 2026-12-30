@@ -18,6 +18,7 @@ export const findWorkflowSharing = ({
             shares {
               principalType
               principalId
+              accessLevel
             }
           }
         }
