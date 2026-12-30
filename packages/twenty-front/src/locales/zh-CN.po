@@ -849,7 +849,7 @@ msgstr "{count, plural, other {{formattedCount} 次页面浏览}}"
 #. js-lingui-id: TR+MX+
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
-msgstr ""
+msgstr "{count, plural, other {{formattedCount} 次运行}}"
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -10547,7 +10547,7 @@ msgstr "数据导出"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Data export requested"
-msgstr ""
+msgstr "已请求导出数据"
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -13870,17 +13870,17 @@ msgstr "事件类型"
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 msgid "Event types"
-msgstr ""
+msgstr "事件类型"
 
 #. js-lingui-id: 2cfBYv
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Event types could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "无法加载事件类型。请检查您的连接，然后重试。"
 
 #. js-lingui-id: r9qmL+
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Event types tab in the data model settings"
-msgstr ""
+msgstr "数据模型设置中的事件类型选项卡"
 
 #. js-lingui-id: poC90w
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
@@ -14372,7 +14372,7 @@ msgstr "导出数据"
 #. js-lingui-id: tUuWJD
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Export ID"
-msgstr ""
+msgstr "导出 ID"
 
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -16110,7 +16110,7 @@ msgstr "函数文件"
 #. js-lingui-id: 5K/eZn
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Function ID"
-msgstr ""
+msgstr "函数 ID"
 
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
@@ -17278,7 +17278,7 @@ msgstr "身份提供商元数据 XML"
 #. js-lingui-id: QSzGDE
 #: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 msgid "Idle"
-msgstr ""
+msgstr "空闲"
 
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -18283,7 +18283,7 @@ msgstr "以...身份邀请"
 #. js-lingui-id: Yjl20Q
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitationAccessPicker.tsx
 msgid "Invite as {accessLevelLabel}"
-msgstr ""
+msgstr "以 {accessLevelLabel} 身份邀请"
 
 #. js-lingui-id: 0M8+El
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
@@ -22472,7 +22472,7 @@ msgstr "未找到事件日志"
 #. js-lingui-id: d8XawS
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "No event types found"
-msgstr ""
+msgstr "未找到事件类型"
 
 #. js-lingui-id: l7y8S8
 #: src/modules/activities/calendar/components/CalendarEventsEmptyState.tsx
@@ -24064,7 +24064,7 @@ msgstr "只有创建此工作流的人员可以更改此设置"
 #. js-lingui-id: G72c4c
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "Only the person who created this workflow can change who has access."
-msgstr ""
+msgstr "只有创建此工作流的人员可以更改谁有访问权限。"
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -25093,7 +25093,7 @@ msgstr "付款方式已添加。正在重试您的付款..."
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Payment received"
-msgstr ""
+msgstr "已收到付款"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -25143,12 +25143,12 @@ msgstr "我曾发送过电子邮件的人。"
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
 msgid "People you add get this record even if their role can't access {labelPlural}. Field permissions still apply."
-msgstr ""
+msgstr "即使其角色无法访问 {labelPlural}，您添加的人员也能获得此记录。字段权限仍然适用。"
 
 #. js-lingui-id: TFW3Ke
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "People you add get this workflow even if their role can't access Workflows."
-msgstr ""
+msgstr "即使其角色无法访问工作流，您添加的人员也能获得此工作流。"
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -28337,7 +28337,7 @@ msgstr "运行工具"
 #. js-lingui-id: cHgIaD
 #: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
 msgid "Runner"
-msgstr ""
+msgstr "运行者"
 
 #. js-lingui-id: RiQMUh
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
@@ -29025,7 +29025,7 @@ msgstr "搜索用户..."
 #. js-lingui-id: Lkymgo
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Search for an event type..."
-msgstr ""
+msgstr "搜索事件类型……"
 
 #. js-lingui-id: ofuw3g
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
@@ -32599,7 +32599,7 @@ msgstr "无法加载数据处理协议。请重试。"
 #. js-lingui-id: ZQ0vr6
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "The data sent with each event"
-msgstr ""
+msgstr "随每个事件发送的数据"
 
 #. js-lingui-id: 0H+RG6
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -33401,7 +33401,7 @@ msgstr "今晚"
 #. js-lingui-id: Ctfg+F
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "This event has no properties"
-msgstr ""
+msgstr "此事件没有属性"
 
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -37003,7 +37003,7 @@ msgstr "您的代理应使用哪种 AI 模型运行"
 #. js-lingui-id: ZR7+kT
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "What can happen in this workspace, from Twenty and from your apps"
-msgstr ""
+msgstr "此工作区中可能发生的情况，来自 Twenty 和您的应用"
 
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
@@ -37571,7 +37571,7 @@ msgstr "工作区通信"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Workspace created"
-msgstr ""
+msgstr "已创建工作区"
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts

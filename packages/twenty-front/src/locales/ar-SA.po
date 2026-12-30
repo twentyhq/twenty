@@ -849,7 +849,7 @@ msgstr "{count, plural, zero {لا مشاهدات للصفحة} one {{formattedC
 #. js-lingui-id: TR+MX+
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
-msgstr ""
+msgstr "{count, plural, zero {{formattedCount} عملية تشغيل} one {{formattedCount} عملية تشغيل} two {{formattedCount} عمليتا تشغيل} few {{formattedCount} عمليات تشغيل} many {{formattedCount} عملية تشغيل} other {{formattedCount} عملية تشغيل}}"
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -10547,7 +10547,7 @@ msgstr "تصدير البيانات"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Data export requested"
-msgstr ""
+msgstr "تم طلب تصدير البيانات"
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -13870,17 +13870,17 @@ msgstr "نوع الحدث"
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 msgid "Event types"
-msgstr ""
+msgstr "أنواع الأحداث"
 
 #. js-lingui-id: 2cfBYv
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Event types could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "تعذر تحميل أنواع الأحداث. تحقق من اتصالك وحاول مرة أخرى."
 
 #. js-lingui-id: r9qmL+
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Event types tab in the data model settings"
-msgstr ""
+msgstr "علامة تبويب أنواع الأحداث في إعدادات نموذج البيانات"
 
 #. js-lingui-id: poC90w
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
@@ -14372,7 +14372,7 @@ msgstr "تصدير البيانات"
 #. js-lingui-id: tUuWJD
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Export ID"
-msgstr ""
+msgstr "معرّف التصدير"
 
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -16110,7 +16110,7 @@ msgstr "ملفات الوظيفة"
 #. js-lingui-id: 5K/eZn
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Function ID"
-msgstr ""
+msgstr "معرّف الوظيفة"
 
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
@@ -17278,7 +17278,7 @@ msgstr "بيانات تعريف موفر الهوية XML"
 #. js-lingui-id: QSzGDE
 #: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 msgid "Idle"
-msgstr ""
+msgstr "خامل"
 
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -18283,7 +18283,7 @@ msgstr "دعوة بصفة"
 #. js-lingui-id: Yjl20Q
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitationAccessPicker.tsx
 msgid "Invite as {accessLevelLabel}"
-msgstr ""
+msgstr "دعوة بصفة {accessLevelLabel}"
 
 #. js-lingui-id: 0M8+El
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
@@ -22472,7 +22472,7 @@ msgstr "لم يتم العثور على سجلات الأحداث"
 #. js-lingui-id: d8XawS
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "No event types found"
-msgstr ""
+msgstr "لم يتم العثور على أنواع أحداث"
 
 #. js-lingui-id: l7y8S8
 #: src/modules/activities/calendar/components/CalendarEventsEmptyState.tsx
@@ -24064,7 +24064,7 @@ msgstr "لا يمكن تغيير هذا إلا للشخص الذي أنشأ سي
 #. js-lingui-id: G72c4c
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "Only the person who created this workflow can change who has access."
-msgstr ""
+msgstr "لا يمكن تغيير من لديه حق الوصول إلا للشخص الذي أنشأ سير العمل هذا."
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -25093,7 +25093,7 @@ msgstr "تمت إضافة طريقة الدفع. جارٍ إعادة محاول�
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Payment received"
-msgstr ""
+msgstr "تم استلام الدفعة"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -25143,12 +25143,12 @@ msgstr "الأشخاص الذين أرسلت إليهم رسائل."
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
 msgid "People you add get this record even if their role can't access {labelPlural}. Field permissions still apply."
-msgstr ""
+msgstr "سيحصل الأشخاص الذين تضيفهم على هذا السجل حتى إذا كان دورهم لا يستطيع الوصول إلى {labelPlural}. لا تزال أذونات الحقول سارية."
 
 #. js-lingui-id: TFW3Ke
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "People you add get this workflow even if their role can't access Workflows."
-msgstr ""
+msgstr "سيحصل الأشخاص الذين تضيفهم على سير العمل هذا حتى إذا كان دورهم لا يستطيع الوصول إلى عمليات سير العمل."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -28337,7 +28337,7 @@ msgstr "تشغيل الأداة"
 #. js-lingui-id: cHgIaD
 #: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
 msgid "Runner"
-msgstr ""
+msgstr "مشغّل"
 
 #. js-lingui-id: RiQMUh
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
@@ -29025,7 +29025,7 @@ msgstr "ابحث عن مستخدم..."
 #. js-lingui-id: Lkymgo
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Search for an event type..."
-msgstr ""
+msgstr "ابحث عن نوع حدث..."
 
 #. js-lingui-id: ofuw3g
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
@@ -32599,7 +32599,7 @@ msgstr "تعذّر تحميل اتفاقية معالجة البيانات. يُ
 #. js-lingui-id: ZQ0vr6
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "The data sent with each event"
-msgstr ""
+msgstr "البيانات المرسلة مع كل حدث"
 
 #. js-lingui-id: 0H+RG6
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -33401,7 +33401,7 @@ msgstr "هذا المساء"
 #. js-lingui-id: Ctfg+F
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "This event has no properties"
-msgstr ""
+msgstr "لا يحتوي هذا الحدث على خصائص"
 
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -37003,7 +37003,7 @@ msgstr "أي نموذج ذكاء اصطناعي يجب أن يعمل عليه و
 #. js-lingui-id: ZR7+kT
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "What can happen in this workspace, from Twenty and from your apps"
-msgstr ""
+msgstr "ما يمكن أن يحدث في مساحة العمل هذه، من Twenty ومن تطبيقاتك"
 
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
@@ -37571,7 +37571,7 @@ msgstr "اتصالات مساحة العمل"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Workspace created"
-msgstr ""
+msgstr "تم إنشاء مساحة العمل"
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts

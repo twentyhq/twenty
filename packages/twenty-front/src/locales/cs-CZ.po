@@ -849,7 +849,7 @@ msgstr "{count, plural, one {{formattedCount} zobrazení stránky} few {{formatt
 #. js-lingui-id: TR+MX+
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
-msgstr ""
+msgstr "{count, plural, one {{formattedCount} běh} few {{formattedCount} běhy} many {{formattedCount} běhu} other {{formattedCount} běhů}}"
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -10547,7 +10547,7 @@ msgstr "Export dat"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Data export requested"
-msgstr ""
+msgstr "Export dat vyžádán"
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -13870,17 +13870,17 @@ msgstr "Typ události"
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 msgid "Event types"
-msgstr ""
+msgstr "Typy událostí"
 
 #. js-lingui-id: 2cfBYv
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Event types could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "Typy událostí se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
 
 #. js-lingui-id: r9qmL+
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Event types tab in the data model settings"
-msgstr ""
+msgstr "Karta typů událostí v nastavení datového modelu"
 
 #. js-lingui-id: poC90w
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
@@ -14372,7 +14372,7 @@ msgstr "Exportovat data"
 #. js-lingui-id: tUuWJD
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Export ID"
-msgstr ""
+msgstr "ID exportu"
 
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -16110,7 +16110,7 @@ msgstr "Soubory funkce"
 #. js-lingui-id: 5K/eZn
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Function ID"
-msgstr ""
+msgstr "ID funkce"
 
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
@@ -17278,7 +17278,7 @@ msgstr "Metadata XML poskytovatele identity"
 #. js-lingui-id: QSzGDE
 #: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 msgid "Idle"
-msgstr ""
+msgstr "Nečinný"
 
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -18283,7 +18283,7 @@ msgstr "Pozvat jako"
 #. js-lingui-id: Yjl20Q
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitationAccessPicker.tsx
 msgid "Invite as {accessLevelLabel}"
-msgstr ""
+msgstr "Pozvat jako {accessLevelLabel}"
 
 #. js-lingui-id: 0M8+El
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
@@ -22472,7 +22472,7 @@ msgstr "Nebyly nalezeny žádné protokoly událostí"
 #. js-lingui-id: d8XawS
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "No event types found"
-msgstr ""
+msgstr "Nebyly nalezeny žádné typy událostí"
 
 #. js-lingui-id: l7y8S8
 #: src/modules/activities/calendar/components/CalendarEventsEmptyState.tsx
@@ -24064,7 +24064,7 @@ msgstr "Toto může změnit pouze osoba, která tento workflow vytvořila"
 #. js-lingui-id: G72c4c
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "Only the person who created this workflow can change who has access."
-msgstr ""
+msgstr "Pouze osoba, která tento workflow vytvořila, může změnit, kdo má přístup."
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -25093,7 +25093,7 @@ msgstr "Platební metoda přidána. Platbu zkoušíme znovu..."
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Payment received"
-msgstr ""
+msgstr "Platba přijata"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -25143,12 +25143,12 @@ msgstr "Lidé, kterým jsem poslal e-maily."
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
 msgid "People you add get this record even if their role can't access {labelPlural}. Field permissions still apply."
-msgstr ""
+msgstr "Lidé, které přidáte, získají tento záznam, i když jejich role nemá přístup k {labelPlural}. Oprávnění k polím stále platí."
 
 #. js-lingui-id: TFW3Ke
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "People you add get this workflow even if their role can't access Workflows."
-msgstr ""
+msgstr "Lidé, které přidáte, získají tento workflow, i když jejich role nemá přístup k Workflows."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -28337,7 +28337,7 @@ msgstr "Spustit nástroj"
 #. js-lingui-id: cHgIaD
 #: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
 msgid "Runner"
-msgstr ""
+msgstr "Spouštěč"
 
 #. js-lingui-id: RiQMUh
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
@@ -29025,7 +29025,7 @@ msgstr "Hledat uživatele..."
 #. js-lingui-id: Lkymgo
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Search for an event type..."
-msgstr ""
+msgstr "Hledat typ události..."
 
 #. js-lingui-id: ofuw3g
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
@@ -32599,7 +32599,7 @@ msgstr "Dohodu o zpracování údajů se nepodařilo načíst. Zkuste to prosím
 #. js-lingui-id: ZQ0vr6
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "The data sent with each event"
-msgstr ""
+msgstr "Data odesílaná s každou událostí"
 
 #. js-lingui-id: 0H+RG6
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -33401,7 +33401,7 @@ msgstr "Dnes večer"
 #. js-lingui-id: Ctfg+F
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "This event has no properties"
-msgstr ""
+msgstr "Tato událost nemá žádné vlastnosti"
 
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -37003,7 +37003,7 @@ msgstr "Jaký model AI má váš agent používat"
 #. js-lingui-id: ZR7+kT
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "What can happen in this workspace, from Twenty and from your apps"
-msgstr ""
+msgstr "Co se může dít v tomto pracovním prostoru, z Twenty a z vašich aplikací"
 
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
@@ -37571,7 +37571,7 @@ msgstr "Komunikace pracovního prostoru"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Workspace created"
-msgstr ""
+msgstr "Pracovní prostor vytvořen"
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts

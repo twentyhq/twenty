@@ -849,7 +849,7 @@ msgstr "{count, plural, one {{formattedCount} paginaweergave} other {{formattedC
 #. js-lingui-id: TR+MX+
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
-msgstr ""
+msgstr "{count, plural, one {{formattedCount} uitvoering} other {{formattedCount} uitvoeringen}}"
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -10547,7 +10547,7 @@ msgstr "Gegevensexport"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Data export requested"
-msgstr ""
+msgstr "Gegevensexport aangevraagd"
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -13870,17 +13870,17 @@ msgstr "Gebeurtenistype"
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 msgid "Event types"
-msgstr ""
+msgstr "Gebeurtenistypen"
 
 #. js-lingui-id: 2cfBYv
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Event types could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "Gebeurtenistypen konden niet worden geladen. Controleer je verbinding en probeer het opnieuw."
 
 #. js-lingui-id: r9qmL+
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Event types tab in the data model settings"
-msgstr ""
+msgstr "Tabblad gebeurtenistypen in de instellingen voor het gegevensmodel"
 
 #. js-lingui-id: poC90w
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
@@ -14372,7 +14372,7 @@ msgstr "Exporteer gegevens"
 #. js-lingui-id: tUuWJD
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Export ID"
-msgstr ""
+msgstr "Export-ID"
 
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -16110,7 +16110,7 @@ msgstr "Functiebestanden"
 #. js-lingui-id: 5K/eZn
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Function ID"
-msgstr ""
+msgstr "Functie-ID"
 
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
@@ -17278,7 +17278,7 @@ msgstr "Identiteitsprovider-metadata XML"
 #. js-lingui-id: QSzGDE
 #: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 msgid "Idle"
-msgstr ""
+msgstr "Inactief"
 
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -18283,7 +18283,7 @@ msgstr "Uitnodigen als"
 #. js-lingui-id: Yjl20Q
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitationAccessPicker.tsx
 msgid "Invite as {accessLevelLabel}"
-msgstr ""
+msgstr "Uitnodigen als {accessLevelLabel}"
 
 #. js-lingui-id: 0M8+El
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
@@ -22472,7 +22472,7 @@ msgstr "Geen gebeurtenislogs gevonden"
 #. js-lingui-id: d8XawS
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "No event types found"
-msgstr ""
+msgstr "Geen gebeurtenistypen gevonden"
 
 #. js-lingui-id: l7y8S8
 #: src/modules/activities/calendar/components/CalendarEventsEmptyState.tsx
@@ -24064,7 +24064,7 @@ msgstr "Alleen de persoon die deze workflow heeft gemaakt, kan dit wijzigen"
 #. js-lingui-id: G72c4c
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "Only the person who created this workflow can change who has access."
-msgstr ""
+msgstr "Alleen de persoon die deze workflow heeft gemaakt, kan wijzigen wie toegang heeft."
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -25093,7 +25093,7 @@ msgstr "Betaalmethode toegevoegd. Uw betaling wordt opnieuw geprobeerd..."
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Payment received"
-msgstr ""
+msgstr "Betaling ontvangen"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -25143,12 +25143,12 @@ msgstr "Mensen aan wie ik e-mails heb verzonden."
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
 msgid "People you add get this record even if their role can't access {labelPlural}. Field permissions still apply."
-msgstr ""
+msgstr "Mensen die je toevoegt, krijgen toegang tot deze record, ook als hun rol geen toegang heeft tot {labelPlural}. Veldmachtigingen blijven van toepassing."
 
 #. js-lingui-id: TFW3Ke
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "People you add get this workflow even if their role can't access Workflows."
-msgstr ""
+msgstr "Mensen die je toevoegt, krijgen toegang tot deze workflow, ook als hun rol geen toegang heeft tot Workflows."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -28337,7 +28337,7 @@ msgstr "Tool uitvoeren"
 #. js-lingui-id: cHgIaD
 #: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
 msgid "Runner"
-msgstr ""
+msgstr "Uitvoerder"
 
 #. js-lingui-id: RiQMUh
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
@@ -29025,7 +29025,7 @@ msgstr "Zoek naar een gebruiker..."
 #. js-lingui-id: Lkymgo
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Search for an event type..."
-msgstr ""
+msgstr "Zoek naar een gebeurtenistype..."
 
 #. js-lingui-id: ofuw3g
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
@@ -32599,7 +32599,7 @@ msgstr "De Data Processing Agreement kon niet worden geladen. Probeer het opnieu
 #. js-lingui-id: ZQ0vr6
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "The data sent with each event"
-msgstr ""
+msgstr "De gegevens die met elke gebeurtenis worden verzonden"
 
 #. js-lingui-id: 0H+RG6
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -33403,7 +33403,7 @@ msgstr "Vanavond"
 #. js-lingui-id: Ctfg+F
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "This event has no properties"
-msgstr ""
+msgstr "Deze gebeurtenis heeft geen eigenschappen"
 
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -37005,7 +37005,7 @@ msgstr "Op welk AI-model moet je agent worden uitgevoerd"
 #. js-lingui-id: ZR7+kT
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "What can happen in this workspace, from Twenty and from your apps"
-msgstr ""
+msgstr "Wat er kan gebeuren in deze werkruimte, vanuit Twenty en vanuit je apps"
 
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
@@ -37573,7 +37573,7 @@ msgstr "Werkruimtecommunicatie"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Workspace created"
-msgstr ""
+msgstr "Werkruimte aangemaakt"
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts

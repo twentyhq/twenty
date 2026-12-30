@@ -849,7 +849,7 @@ msgstr "{count, plural, one {{formattedCount} перегляд сторінки}
 #. js-lingui-id: TR+MX+
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
-msgstr ""
+msgstr "{count, plural, one {{formattedCount} запуск} few {{formattedCount} запуски} many {{formattedCount} запусків} other {{formattedCount} запуску}}"
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -10547,7 +10547,7 @@ msgstr "Експорт даних"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Data export requested"
-msgstr ""
+msgstr "Запитано експорт даних"
 
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
@@ -13870,17 +13870,17 @@ msgstr "Тип події"
 #: src/pages/settings/data-model/SettingsObjects.tsx
 #: src/pages/settings/data-model/SettingsObjects.tsx
 msgid "Event types"
-msgstr ""
+msgstr "Типи подій"
 
 #. js-lingui-id: 2cfBYv
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Event types could not be loaded. Check your connection and try again."
-msgstr ""
+msgstr "Не вдалося завантажити типи подій. Перевірте підключення та повторіть спробу."
 
 #. js-lingui-id: r9qmL+
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Event types tab in the data model settings"
-msgstr ""
+msgstr "Вкладка типів подій у налаштуваннях моделі даних"
 
 #. js-lingui-id: poC90w
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
@@ -14372,7 +14372,7 @@ msgstr "Експорт даних"
 #. js-lingui-id: tUuWJD
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Export ID"
-msgstr ""
+msgstr "ID експорту"
 
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -16110,7 +16110,7 @@ msgstr "Файли функції"
 #. js-lingui-id: 5K/eZn
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Function ID"
-msgstr ""
+msgstr "ID функції"
 
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
@@ -17278,7 +17278,7 @@ msgstr "XML метадані постачальника ідентифікаці
 #. js-lingui-id: QSzGDE
 #: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 msgid "Idle"
-msgstr ""
+msgstr "Бездіяльність"
 
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
@@ -18283,7 +18283,7 @@ msgstr "Запросити як"
 #. js-lingui-id: Yjl20Q
 #: src/modules/object-record/record-sharing/components/RecordSharingInvitationAccessPicker.tsx
 msgid "Invite as {accessLevelLabel}"
-msgstr ""
+msgstr "Запросити як {accessLevelLabel}"
 
 #. js-lingui-id: 0M8+El
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
@@ -22472,7 +22472,7 @@ msgstr "Журналів подій не знайдено"
 #. js-lingui-id: d8XawS
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "No event types found"
-msgstr ""
+msgstr "Типів подій не знайдено"
 
 #. js-lingui-id: l7y8S8
 #: src/modules/activities/calendar/components/CalendarEventsEmptyState.tsx
@@ -24064,7 +24064,7 @@ msgstr "Лише користувач, який створив цей робоч
 #. js-lingui-id: G72c4c
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "Only the person who created this workflow can change who has access."
-msgstr ""
+msgstr "Лише особа, яка створила цей робочий процес, може змінювати, хто має доступ."
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -25093,7 +25093,7 @@ msgstr "Спосіб оплати додано. Повторна спроба о
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Payment received"
-msgstr ""
+msgstr "Платіж отримано"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -25143,12 +25143,12 @@ msgstr "Люди, яким я відправляв листи."
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
 msgid "People you add get this record even if their role can't access {labelPlural}. Field permissions still apply."
-msgstr ""
+msgstr "Додані вами люди отримають доступ до цього запису, навіть якщо їхня роль не має доступу до {labelPlural}. Дозволи полів усе одно застосовуються."
 
 #. js-lingui-id: TFW3Ke
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "People you add get this workflow even if their role can't access Workflows."
-msgstr ""
+msgstr "Додані вами люди отримають доступ до цього робочого процесу, навіть якщо їхня роль не має доступу до робочих процесів."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -28337,7 +28337,7 @@ msgstr "Запустити інструмент"
 #. js-lingui-id: cHgIaD
 #: src/modules/metadata-sharing/constants/MetadataShareAccessLevels.ts
 msgid "Runner"
-msgstr ""
+msgstr "Виконавець"
 
 #. js-lingui-id: RiQMUh
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
@@ -29025,7 +29025,7 @@ msgstr "Пошук користувача..."
 #. js-lingui-id: Lkymgo
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "Search for an event type..."
-msgstr ""
+msgstr "Пошук типу події..."
 
 #. js-lingui-id: ofuw3g
 #: src/pages/settings/data-model/SettingsObjectTable.tsx
@@ -32599,7 +32599,7 @@ msgstr "Не вдалося завантажити Угоду про оброб�
 #. js-lingui-id: ZQ0vr6
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "The data sent with each event"
-msgstr ""
+msgstr "Дані, надіслані з кожною подією"
 
 #. js-lingui-id: 0H+RG6
 #: src/modules/validation-rules/constants/ValidationRuleKeywords.ts
@@ -33403,7 +33403,7 @@ msgstr "Сьогодні ввечері"
 #. js-lingui-id: Ctfg+F
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypePropertiesSection.tsx
 msgid "This event has no properties"
-msgstr ""
+msgstr "Ця подія не має властивостей"
 
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -37005,7 +37005,7 @@ msgstr "На якій моделі ШІ має працювати ваш аге�
 #. js-lingui-id: ZR7+kT
 #: src/modules/settings/data-model/event-types/components/SettingsEventTypesSection.tsx
 msgid "What can happen in this workspace, from Twenty and from your apps"
-msgstr ""
+msgstr "Те, що може відбуватися в цьому робочому просторі, у Twenty і ваших застосунках"
 
 #. js-lingui-id: ivJ1Xk
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
@@ -37573,7 +37573,7 @@ msgstr "Комунікації робочого простору"
 #: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
 #: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
 msgid "Workspace created"
-msgstr ""
+msgstr "Робочий простір створено"
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
