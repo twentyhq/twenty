@@ -126,7 +126,7 @@ conditionalAvailability: `includes(currentRole.updatableObjectUniversalIdentifie
 
 Le regole di visibilità nascondono solo le schede e i widget. Utilizza [ruoli](/it/developers/extend/apps/config/roles) per controllare l'accesso ai record stessi.
 
-Se un widget dichiara sia `conditionalAvailability` sia JSON Logic legacy in `conditionalDisplay`, utilizza la regola nativa. Quando la regola nativa coincide con quella derivata da `conditionalDisplay`, `twenty app pull` scrive solo `conditionalDisplay`. La modifica di tale regola e l'applicazione dell'app rigenerano la regola nativa.
+`conditionalDisplay`, che contiene JSON Logic, è deprecato: scrivi invece la regola in `conditionalAvailability`. Se un widget dichiara entrambi, usa la regola nativa. Quando la regola nativa coincide con quella derivata da `conditionalDisplay`, `twenty app pull` scrive solo `conditionalDisplay`. La modifica di tale regola e l'applicazione dell'app rigenerano la regola nativa.
 
 ### Widget dei campi {#field-widgets}
 

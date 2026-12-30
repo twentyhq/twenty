@@ -59,6 +59,8 @@ export const SETTINGS_GENERAL_PAGE = {
           keywords: [
             msg`Default Role`,
             msg`Editable Profile Fields`,
+            msg`Members can connect`,
+            msg`Apps`,
             msg`Trash`,
           ],
         },
