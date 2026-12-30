@@ -25,8 +25,19 @@ const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
   Record<AllMetadataName, AllMetadataName[]>
 > = {
   // Database cascades also invalidate bindings and filters when their parents or sources disappear.
-  fieldMetadata: ['pageLayoutFilterBinding', 'pageLayoutFilter', 'pageLayout'],
-  objectMetadata: ['pageLayoutFilterBinding', 'pageLayoutFilter', 'pageLayout'],
+  fieldMetadata: [
+    'pageLayoutFilterBinding',
+    'pageLayoutFilter',
+    'pageLayout',
+    'rolePermissionFlag',
+  ],
+  objectMetadata: [
+    'pageLayoutFilterBinding',
+    'pageLayoutFilter',
+    'pageLayout',
+    'rolePermissionFlag',
+  ],
+  view: ['rolePermissionFlag'],
   pageLayout: ['pageLayoutFilterBinding'],
   pageLayoutFilter: ['pageLayoutFilterBinding'],
   pageLayoutTab: ['pageLayoutFilterBinding'],

@@ -8,7 +8,7 @@ import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enu
 
 export const PERMISSION_FLAGS_BY_METADATA_SHARE_ACCESS_LEVEL: Record<
   ShareableMetadataName,
-  Record<MetadataShareAccessLevel, ItemPermissionFlagType[]>
+  Partial<Record<MetadataShareAccessLevel, ItemPermissionFlagType[]>>
 > = {
   [ShareableMetadataName.WORKFLOW]: {
     [MetadataShareAccessLevel.VIEWER]: [ItemPermissionFlag.WORKFLOW_READ],
@@ -32,6 +32,13 @@ export const PERMISSION_FLAGS_BY_METADATA_SHARE_ACCESS_LEVEL: Record<
       ItemPermissionFlag.AGENT_READ,
       ItemPermissionFlag.AGENT_RUN,
       ItemPermissionFlag.AGENT_UPDATE,
+    ],
+  },
+  [ShareableMetadataName.VIEW]: {
+    [MetadataShareAccessLevel.VIEWER]: [ItemPermissionFlag.VIEW_READ],
+    [MetadataShareAccessLevel.EDITOR]: [
+      ItemPermissionFlag.VIEW_READ,
+      ItemPermissionFlag.VIEW_UPDATE,
     ],
   },
 };

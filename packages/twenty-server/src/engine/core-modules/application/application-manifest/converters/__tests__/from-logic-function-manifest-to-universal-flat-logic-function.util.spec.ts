@@ -3,7 +3,6 @@ import { type LogicFunctionManifest } from 'twenty-shared/application';
 import { fromLogicFunctionManifestToUniversalFlatLogicFunction } from 'src/engine/core-modules/application/application-manifest/converters/from-logic-function-manifest-to-universal-flat-logic-function.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { CONNECTION_FLOW_LOGIC_FUNCTION_TIMEOUT_SECONDS } from 'src/engine/core-modules/application/connection-provider/constants/connection-flow-logic-function-timeout-seconds.constant';
-import { LEGACY_LOGIC_FUNCTION_TRIGGER_SETTINGS } from 'src/engine/metadata-modules/logic-function/constants/legacy-logic-function-trigger-settings.constant';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
@@ -145,7 +144,8 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
       applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
     });
 
-    expect(result).toMatchObject(LEGACY_LOGIC_FUNCTION_TRIGGER_SETTINGS);
+    expect(result).not.toHaveProperty('cronTriggerSettings');
+    expect(result).not.toHaveProperty('databaseEventTriggerSettings');
   });
 
   it('stores the declaration order of workflow action inputs, which jsonb does not keep', () => {

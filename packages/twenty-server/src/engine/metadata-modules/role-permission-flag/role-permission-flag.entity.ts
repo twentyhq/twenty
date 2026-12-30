@@ -14,6 +14,7 @@ import {
 } from 'typeorm';
 
 import { ADD_AGENT_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/add-agent-id-to-role-permission-flag-upgrade-command-name.constant';
+import { ADD_VIEW_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/add-view-id-to-role-permission-flag-upgrade-command-name.constant';
 import { ADD_SCOPE_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-scope-to-role-permission-flag-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
@@ -25,6 +26,7 @@ import { PermissionFlagEntity } from 'src/engine/metadata-modules/permission-fla
 import { ROLE_PERMISSION_FLAG_SCOPES } from 'src/engine/metadata-modules/role-permission-flag/constants/role-permission-flag-scopes.constant';
 import { type RolePermissionFlagScope } from 'src/engine/metadata-modules/role-permission-flag/types/role-permission-flag-scope.type';
 import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
+import { ViewEntity } from 'src/engine/metadata-modules/view/entities/view.entity';
 import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-entity.interface';
 
 @Entity('rolePermissionFlag')
@@ -55,12 +57,18 @@ import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-enti
   'roleId',
   'agentId',
 ])
+@Unique('IDX_ROLE_PERMISSION_FLAG_VIEW_UNIQUE', [
+  'permissionFlagId',
+  'roleId',
+  'viewId',
+])
 @Index('IDX_ROLE_PERMISSION_FLAG_WORKFLOW_ID', ['workflowId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_INBOX_CHANNEL_ID', ['inboxChannelId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_AGENT_ID', ['agentId'])
+@Index('IDX_ROLE_PERMISSION_FLAG_VIEW_ID', ['viewId'])
 @Check(
   'CHK_role_permission_flag_scope_item',
-  `(("workflowId" IS NOT NULL)::int + ("inboxChannelId" IS NOT NULL)::int + ("agentId" IS NOT NULL)::int) = (CASE WHEN "scope" = 'ALL_ITEMS' THEN 0 ELSE 1 END)`,
+  `(("workflowId" IS NOT NULL)::int + ("inboxChannelId" IS NOT NULL)::int + ("agentId" IS NOT NULL)::int + ("viewId" IS NOT NULL)::int) = (CASE WHEN "scope" = 'ALL_ITEMS' THEN 0 ELSE 1 END)`,
 )
 @Index('IDX_ROLE_PERMISSION_FLAG_ROLE_ID', ['roleId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_PERMISSION_FLAG_ID', ['permissionFlagId'])
@@ -151,6 +159,20 @@ export class RolePermissionFlagEntity extends SyncableEntity {
     foreignKeyConstraintName: 'FK_ROLE_PERMISSION_FLAG_AGENT_ID',
   })
   agent: Relation<AgentEntity> | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_VIEW_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'uuid' })
+  viewId: string | null;
+
+  @ManyToOne(() => ViewEntity, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({
+    name: 'viewId',
+    foreignKeyConstraintName: 'FK_ROLE_PERMISSION_FLAG_VIEW_ID',
+  })
+  view: Relation<ViewEntity> | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
