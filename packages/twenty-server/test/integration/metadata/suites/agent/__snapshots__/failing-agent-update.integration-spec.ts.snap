@@ -5,7 +5,7 @@ exports[`Agent update should fail should fail when updating a non-existent agent
   "extensions": {
     "code": "NOT_FOUND",
     "subCode": "AGENT_NOT_FOUND",
-    "userFriendlyMessage": "The agent you are looking for could not be found. It may have been deleted or you may not have access to it.",
+    "userFriendlyMessage": "Agent not found.",
   },
   "message": "Agent not found",
   "name": "NotFoundError",

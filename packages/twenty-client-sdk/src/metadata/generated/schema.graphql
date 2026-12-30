@@ -27,6 +27,7 @@ type Agent {
   avatarColor: String
   avatarFace: String
   avatarShape: String
+  callerPermissions: AgentCallerPermissions!
   createdAt: DateTime!
   description: String
   humanReview: JSON
@@ -45,6 +46,13 @@ type Agent {
   roleId: UUID
   universalIdentifier: UUID!
   updatedAt: DateTime!
+}
+
+type AgentCallerPermissions {
+  canDelete: Boolean!
+  canRun: Boolean!
+  canShare: Boolean!
+  canUpdate: Boolean!
 }
 
 type AgentChatChannel {
@@ -5750,6 +5758,7 @@ input ShareableMetadataInput {
 }
 
 enum ShareableMetadataName {
+  AGENT
   WORKFLOW
 }
 

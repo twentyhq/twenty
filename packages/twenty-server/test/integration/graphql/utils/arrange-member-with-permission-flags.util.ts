@@ -11,8 +11,10 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 // back onto the role he had when cleaned up.
 export const arrangeMemberWithPermissionFlags = async ({
   permissionFlagKeys,
+  canAccessAllApplications,
 }: {
   permissionFlagKeys: TwentyPermissionFlag[];
+  canAccessAllApplications?: boolean;
 }): Promise<{
   token: string;
   roleId: string;
@@ -22,7 +24,10 @@ export const arrangeMemberWithPermissionFlags = async ({
     userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
   });
 
-  const roleId = await createRoleWithPermissionFlags({ permissionFlagKeys });
+  const roleId = await createRoleWithPermissionFlags({
+    permissionFlagKeys,
+    canAccessAllApplications,
+  });
 
   const cleanup = async () => {
     await updateWorkspaceMemberRole({

@@ -13,11 +13,13 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ADD_AGENT_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-78/add-agent-id-to-role-permission-flag-upgrade-command-name.constant';
 import { ADD_SCOPE_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-scope-to-role-permission-flag-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
 import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-renamed-in-upgrade.decorator';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
+import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { InboxChannelEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel.entity';
 import { PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
 import { ROLE_PERMISSION_FLAG_SCOPES } from 'src/engine/metadata-modules/role-permission-flag/constants/role-permission-flag-scopes.constant';
@@ -48,11 +50,17 @@ import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-enti
   'roleId',
   'inboxChannelId',
 ])
+@Unique('IDX_ROLE_PERMISSION_FLAG_AGENT_UNIQUE', [
+  'permissionFlagId',
+  'roleId',
+  'agentId',
+])
 @Index('IDX_ROLE_PERMISSION_FLAG_WORKFLOW_ID', ['workflowId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_INBOX_CHANNEL_ID', ['inboxChannelId'])
+@Index('IDX_ROLE_PERMISSION_FLAG_AGENT_ID', ['agentId'])
 @Check(
   'CHK_role_permission_flag_scope_item',
-  `(("workflowId" IS NOT NULL)::int + ("inboxChannelId" IS NOT NULL)::int) = (CASE WHEN "scope" = 'ALL_ITEMS' THEN 0 ELSE 1 END)`,
+  `(("workflowId" IS NOT NULL)::int + ("inboxChannelId" IS NOT NULL)::int + ("agentId" IS NOT NULL)::int) = (CASE WHEN "scope" = 'ALL_ITEMS' THEN 0 ELSE 1 END)`,
 )
 @Index('IDX_ROLE_PERMISSION_FLAG_ROLE_ID', ['roleId'])
 @Index('IDX_ROLE_PERMISSION_FLAG_PERMISSION_FLAG_ID', ['permissionFlagId'])
@@ -129,6 +137,20 @@ export class RolePermissionFlagEntity extends SyncableEntity {
     foreignKeyConstraintName: 'FK_ROLE_PERMISSION_FLAG_INBOX_CHANNEL_ID',
   })
   inboxChannel: Relation<InboxChannelEntity> | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_AGENT_ID_TO_ROLE_PERMISSION_FLAG_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'uuid' })
+  agentId: string | null;
+
+  @ManyToOne(() => AgentEntity, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({
+    name: 'agentId',
+    foreignKeyConstraintName: 'FK_ROLE_PERMISSION_FLAG_AGENT_ID',
+  })
+  agent: Relation<AgentEntity> | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

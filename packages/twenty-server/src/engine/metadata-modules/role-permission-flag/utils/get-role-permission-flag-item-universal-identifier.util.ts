@@ -4,8 +4,13 @@ import { type UniversalFlatRolePermissionFlag } from 'src/engine/workspace-manag
 export const getRolePermissionFlagItemUniversalIdentifier = ({
   workflowUniversalIdentifier,
   inboxChannelUniversalIdentifier,
+  agentUniversalIdentifier,
 }: Pick<
   UniversalFlatRolePermissionFlag,
-  'workflowUniversalIdentifier' | 'inboxChannelUniversalIdentifier'
+  | 'workflowUniversalIdentifier'
+  | 'inboxChannelUniversalIdentifier'
+  | 'agentUniversalIdentifier'
 >): string | null =>
-  workflowUniversalIdentifier ?? inboxChannelUniversalIdentifier;
+  workflowUniversalIdentifier ??
+  inboxChannelUniversalIdentifier ??
+  agentUniversalIdentifier;

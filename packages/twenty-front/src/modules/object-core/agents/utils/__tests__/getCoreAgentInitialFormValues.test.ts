@@ -17,6 +17,14 @@ const agent = {
   roleId: 'role-id',
   isSystem: false,
   isActive: true,
+  isPrivate: false,
+  callerPermissions: {
+    __typename: 'AgentCallerPermissions' as const,
+    canUpdate: true,
+    canDelete: true,
+    canRun: true,
+    canShare: true,
+  },
   modelConfiguration: { webSearch: { enabled: true } },
   humanReview: {
     reviewer: { type: 'WORKSPACE_MEMBER', workspaceMemberId: 'member-id' },

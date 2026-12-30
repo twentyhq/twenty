@@ -47,6 +47,7 @@ export type Agent = {
   avatarColor?: Maybe<Scalars['String']['output']>;
   avatarFace?: Maybe<Scalars['String']['output']>;
   avatarShape?: Maybe<Scalars['String']['output']>;
+  callerPermissions: AgentCallerPermissions;
   createdAt: Scalars['DateTime']['output'];
   description?: Maybe<Scalars['String']['output']>;
   humanReview?: Maybe<Scalars['JSON']['output']>;
@@ -66,6 +67,14 @@ export type Agent = {
   roleId?: Maybe<Scalars['UUID']['output']>;
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
+};
+
+export type AgentCallerPermissions = {
+  __typename?: 'AgentCallerPermissions';
+  canDelete: Scalars['Boolean']['output'];
+  canRun: Scalars['Boolean']['output'];
+  canShare: Scalars['Boolean']['output'];
+  canUpdate: Scalars['Boolean']['output'];
 };
 
 export type AgentChatChannel = {
@@ -8341,6 +8350,7 @@ export type ShareableMetadataInput = {
 };
 
 export enum ShareableMetadataName {
+  AGENT = 'AGENT',
   WORKFLOW = 'WORKFLOW'
 }
 

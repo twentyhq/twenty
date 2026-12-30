@@ -5,6 +5,7 @@ import { IconFilter } from 'twenty-ui/icon';
 import { CoreObjectCommand } from '@/object-core/commands/components/CoreObjectCommand';
 import { CoreAgentEditionCommands } from '@/object-core/commands/components/CoreAgentEditionCommands';
 import { CoreAgentPageCommands } from '@/object-core/commands/components/CoreAgentPageCommands';
+import { CoreAgentShareCommand } from '@/object-core/commands/components/CoreAgentShareCommand';
 import { CoreAgentTestCommand } from '@/object-core/commands/components/CoreAgentTestCommand';
 import { CoreAgentsDeleteCommand } from '@/object-core/commands/components/CoreAgentsDeleteCommand';
 import { CoreAgentsIndexCommands } from '@/object-core/commands/components/CoreAgentsIndexCommands';
@@ -52,6 +53,8 @@ export const CoreObjectsCommands = ({ section }: CoreObjectsCommandsProps) => {
     selectedCoreAgentIds,
     testCommandLabel: coreAgentsTestCommandLabel,
     shouldDisplayTestCommand: shouldDisplayCoreAgentsTestCommand,
+    shareCommandLabel: coreAgentsShareCommandLabel,
+    shouldDisplayShareCommand: shouldDisplayCoreAgentsShareCommand,
     seeTurnsCommandLabel: coreAgentsSeeTurnsCommandLabel,
     shouldDisplaySeeTurnsCommand: shouldDisplayCoreAgentsSeeTurnsCommand,
     deleteCommandLabel: coreAgentsDeleteCommandLabel,
@@ -124,6 +127,12 @@ export const CoreObjectsCommands = ({ section }: CoreObjectsCommandsProps) => {
         <CoreAgentTestCommand
           agentId={selectedCoreAgentIds[0]}
           label={coreAgentsTestCommandLabel}
+        />
+      )}
+      {section === 'SELECTION' && shouldDisplayCoreAgentsShareCommand && (
+        <CoreAgentShareCommand
+          agentId={selectedCoreAgentIds[0]}
+          label={coreAgentsShareCommandLabel}
         />
       )}
       {section === 'SELECTION' && shouldDisplayCoreAgentsSeeTurnsCommand && (
