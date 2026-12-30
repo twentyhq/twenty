@@ -16,21 +16,17 @@
 
 ::view-transition-old(.split-pane),
 ::view-transition-new(.split-pane) {
+  animation-name: none;
   background-color: var(--t-background-primary);
   height: 100%;
+  mix-blend-mode: normal;
   object-fit: none;
   object-position: left top;
 }
 
-:root:active-view-transition-type(promote-second-pane) {
-  &::view-transition-group(second-pane) {
-    animation-name: none;
-    overflow: visible;
-  }
-
-  &::view-transition-old(second-pane) {
-    inset-inline: 0 auto;
-    width: auto;
+:root:active-view-transition-type(keep-old-pane) {
+  &::view-transition-old(.split-pane) {
+    z-index: 1;
   }
 }
 
@@ -51,12 +47,12 @@
   object-position: right top;
 }
 
-::view-transition-new(.split-pane):only-child {
+::view-transition-new(.split-pane):only-child,
+::view-transition-old(.split-pane):only-child {
   animation-name: slide-pane-in;
 }
 
 ::view-transition-old(.split-pane):only-child {
-  animation-name: slide-pane-in;
   animation-direction: reverse;
 }
 
