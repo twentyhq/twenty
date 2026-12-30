@@ -23,4 +23,14 @@ describe('getLogConsoleSecurityEvent', () => {
       }),
     ).toMatchObject({ severity: 'warning' });
   });
+
+  it('should flag a data export request as a warning', () => {
+    expect(
+      getLogConsoleSecurityEvent({
+        event: 'WorkspaceDataExportRequested',
+        timestamp: '2026-12-30T10:00:00.000Z',
+        properties: { exportId: 'export-id', actorUserId: 'user-id' },
+      }),
+    ).toMatchObject({ severity: 'warning' });
+  });
 });
