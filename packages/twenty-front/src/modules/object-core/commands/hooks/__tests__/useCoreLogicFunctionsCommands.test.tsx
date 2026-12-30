@@ -32,7 +32,6 @@ const APP_FUNCTION_ID = 'app-function';
 
 const mockHasPermission = jest.fn();
 const mockCanRunOnDemand = jest.fn();
-const mockIsFunctionsPageEnabled = jest.fn();
 
 jest.mock('@/logic-functions/hooks/useGetOneLogicFunction', () => ({
   useGetOneLogicFunction: ({ skip }: { skip?: boolean }) => ({
@@ -45,10 +44,6 @@ jest.mock('@/logic-functions/hooks/useGetOneLogicFunction', () => ({
 jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
   useHasPermissionFlag: (permissionFlag: PermissionFlagType) =>
     mockHasPermission(permissionFlag),
-}));
-
-jest.mock('@/workspace/hooks/useIsFeatureEnabled', () => ({
-  useIsFeatureEnabled: () => mockIsFunctionsPageEnabled(),
 }));
 
 jest.mock('@/object-metadata/hooks/useGetIsMetadataItemCustom', () => ({
@@ -130,7 +125,6 @@ describe('useCoreLogicFunctionsCommands', () => {
   beforeEach(() => {
     mockHasPermission.mockReturnValue(true);
     mockCanRunOnDemand.mockReturnValue(true);
-    mockIsFunctionsPageEnabled.mockReturnValue(true);
   });
 
   it('offers creation and filters on the functions list', () => {
@@ -181,7 +175,7 @@ describe('useCoreLogicFunctionsCommands', () => {
       CORE_LOGIC_FUNCTION_TEST_COMMAND_ID,
       CORE_LOGIC_FUNCTION_DELETE_CURRENT_COMMAND_ID,
     ]);
-    expect(commands.coreLogicFunctionSelectionSectionContext?.label).toBe(
+    expect(commands.coreLogicFunctionPageSectionContext?.label).toBe(
       'Score lead',
     );
   });
@@ -215,33 +209,24 @@ describe('useCoreLogicFunctionsCommands', () => {
     ).toEqual([CORE_LOGIC_FUNCTION_TEST_COMMAND_ID]);
   });
 
-  it.each([
-    { isFunctionsPageEnabled: false, canRead: true },
-    { isFunctionsPageEnabled: true, canRead: false },
-  ])(
-    'offers nothing when the page is unavailable (flag: $isFunctionsPageEnabled, read: $canRead)',
-    ({ isFunctionsPageEnabled, canRead }) => {
-      mockIsFunctionsPageEnabled.mockReturnValue(isFunctionsPageEnabled);
-      mockHasPermission.mockImplementation(
-        (permissionFlag: PermissionFlagType) =>
-          permissionFlag !== PermissionFlagType.LOGIC_FUNCTION_READ || canRead,
-      );
+  it('offers nothing on the pages to a member who cannot read functions', () => {
+    mockHasPermission.mockImplementation(
+      (permissionFlag: PermissionFlagType) =>
+        permissionFlag !== PermissionFlagType.LOGIC_FUNCTION_READ,
+    );
 
-      const indexCommands = renderCommandsAt({ pathname: '/functions' });
-      const pageCommands = renderCommandsAt({
-        pathname: `/function/${CUSTOM_FUNCTION_ID}`,
-      });
+    const indexCommands = renderCommandsAt({ pathname: '/functions' });
+    const pageCommands = renderCommandsAt({
+      pathname: `/function/${CUSTOM_FUNCTION_ID}`,
+    });
 
-      expect(indexCommands.coreLogicFunctionsIndexCommandIds).toEqual([]);
-      expect(
-        indexCommands.coreLogicFunctionsObjectSectionContext,
-      ).toBeUndefined();
-      expect(pageCommands.coreLogicFunctionPageCommandIds).toEqual([]);
-      expect(
-        pageCommands.coreLogicFunctionSelectionSectionContext,
-      ).toBeUndefined();
-    },
-  );
+    expect(indexCommands.coreLogicFunctionsIndexCommandIds).toEqual([]);
+    expect(
+      indexCommands.coreLogicFunctionsObjectSectionContext,
+    ).toBeUndefined();
+    expect(pageCommands.coreLogicFunctionPageCommandIds).toEqual([]);
+    expect(pageCommands.coreLogicFunctionPageSectionContext).toBeUndefined();
+  });
 
   it('offers nothing without permissions on functions', () => {
     mockHasPermission.mockReturnValue(false);

@@ -44,7 +44,7 @@ export const useCoreObjectsCommands = () => {
     coreLogicFunctionsIndexCommandIds,
     coreLogicFunctionPageCommandIds,
     coreLogicFunctionsObjectSectionContext,
-    coreLogicFunctionSelectionSectionContext,
+    coreLogicFunctionPageSectionContext,
   } = useCoreLogicFunctionsCommands();
   const {
     coreLogicFunctionsSelectionCommandIds,
@@ -126,7 +126,7 @@ export const useCoreObjectsCommands = () => {
           }),
         }
       : (coreAgentSelectionSectionContext ??
-        coreLogicFunctionSelectionSectionContext ??
+        coreLogicFunctionPageSectionContext ??
         coreLogicFunctionsSelectionSectionContext);
 
   return {
