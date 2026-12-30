@@ -10,7 +10,13 @@ type StandardEventMetadataDefinition = {
   schema: InputJsonSchema;
 };
 
-const RECORD_EVENT_SCHEMA: InputJsonSchema = {
+const defineStandardEventMetadata = <
+  const TDefinitions extends Record<string, StandardEventMetadataDefinition>,
+>(
+  definitions: TDefinitions,
+): TDefinitions => definitions;
+
+const RECORD_EVENT_SCHEMA = {
   type: 'object',
   properties: {
     objectMetadataId: { type: 'string', label: 'Object ID' },
@@ -20,11 +26,14 @@ const RECORD_EVENT_SCHEMA: InputJsonSchema = {
     diff: { label: 'Changes' },
     updatedFields: { label: 'Updated fields' },
   },
-  required: ['objectMetadataId', 'recordId'],
-  additionalProperties: true,
-};
+  required: ['objectMetadataId', 'recordId'] as (
+    | 'objectMetadataId'
+    | 'recordId'
+  )[],
+  additionalProperties: true as const,
+} satisfies InputJsonSchema;
 
-export const STANDARD_EVENT_METADATA_DEFINITIONS = {
+export const STANDARD_EVENT_METADATA_DEFINITIONS = defineStandardEventMetadata({
   recordCreated: {
     universalIdentifier: '20202020-e7e4-4a1c-9b3d-000000000001',
     label: msg({ message: `Record created`, context: 'eventMetadata.label' }),
@@ -342,4 +351,4 @@ export const STANDARD_EVENT_METADATA_DEFINITIONS = {
       required: ['success', 'url', 'webhookId', 'eventName'],
     },
   },
-} satisfies Record<string, StandardEventMetadataDefinition>;
+});
