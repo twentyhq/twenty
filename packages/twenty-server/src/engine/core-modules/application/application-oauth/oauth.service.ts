@@ -13,6 +13,7 @@ import {
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
+import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
 import { type ApplicationTokenGrant } from 'src/engine/core-modules/application/application-authorization/types/application-token-grant.type';
 import { isApplicationTokenCoveredByAuthorization } from 'src/engine/core-modules/application/application-authorization/utils/is-application-token-covered-by-authorization.util';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
@@ -54,6 +55,7 @@ export class OAuthService {
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
     private readonly applicationService: ApplicationService,
+    private readonly applicationGrantRoleService: ApplicationGrantRoleService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly oAuthClientAccessService: OAuthClientAccessService,
   ) {}
@@ -247,7 +249,7 @@ export class OAuthService {
       );
     }
 
-    const application = await this.findOrCreateOAuthApplication({
+    const application = await this.findOrCreateOAuthApplicationWithRole({
       applicationRegistration,
       workspaceId: authCodeToken.workspaceId,
     });
@@ -266,7 +268,7 @@ export class OAuthService {
       },
     });
 
-    if (!userWorkspace) {
+    if (!isDefined(userWorkspace) || isDefined(userWorkspace.suspendedAt)) {
       return this.errorResponse(
         'invalid_grant',
         'User no longer has access to this workspace',
@@ -768,7 +770,7 @@ export class OAuthService {
       where: { userId, workspaceId },
     });
 
-    if (!userWorkspace) {
+    if (!isDefined(userWorkspace) || isDefined(userWorkspace.suspendedAt)) {
       return {
         error: this.errorResponse(
           'invalid_grant',
@@ -884,19 +886,44 @@ export class OAuthService {
     >;
     application: ApplicationEntity;
   }): Promise<boolean> {
-    return (
-      !isDefined(userWorkspaceId) ||
-      (await this.oAuthClientAccessService.canMemberUseApplication({
-        workspaceId,
-        userWorkspaceId,
-        application,
-      }))
-    );
+    if (!isDefined(userWorkspaceId)) {
+      return true;
+    }
+
+    const userWorkspace = await this.userWorkspaceRepository.findOne({
+      where: { id: userWorkspaceId, workspaceId },
+    });
+
+    if (isDefined(userWorkspace?.suspendedAt)) {
+      return false;
+    }
+
+    return this.oAuthClientAccessService.canMemberUseApplication({
+      workspaceId,
+      userWorkspaceId,
+      application,
+    });
   }
 
   // RFC 6749 §3.3: an empty scope means no scopes, not one blank one
   private parseScopes(scope: string): string[] {
     return scope.split(' ').filter((entry) => entry.length > 0);
+  }
+
+  private async findOrCreateOAuthApplicationWithRole(args: {
+    applicationRegistration: ApplicationRegistrationEntity;
+    workspaceId: string;
+  }): Promise<ApplicationEntity | null> {
+    const application = await this.findOrCreateOAuthApplication(args);
+
+    if (isDefined(application) && isOAuthOnlyApplication(application)) {
+      // Also repairs a role a previous connection could not create
+      await this.applicationGrantRoleService.createOAuthClientGrantRoleIfMissing(
+        { workspaceId: args.workspaceId, applicationId: application.id },
+      );
+    }
+
+    return application;
   }
 
   private async findOrCreateOAuthApplication({

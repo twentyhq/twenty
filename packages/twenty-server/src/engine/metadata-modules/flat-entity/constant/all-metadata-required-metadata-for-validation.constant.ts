@@ -90,11 +90,13 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   rolePermissionFlag: {
     permissionFlag: true,
     role: true,
+    roleTarget: true,
     workflow: true,
     agentChatChannel: true,
   },
   roleApplication: {
     role: true,
+    roleTarget: true,
   },
   permissionFlag: {
     rolePermissionFlag: true,

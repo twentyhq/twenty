@@ -321,6 +321,12 @@ msgstr "Nhà cung cấp kết nối không có URL tài nguyên chỉ có thể 
 msgid "A conversation cannot have more than {maxTriggers} triggers"
 msgstr "Một cuộc trò chuyện không thể có nhiều hơn {maxTriggers} trình kích hoạt"
 
+#. js-lingui-id: U8M+WG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A conversation in the inbox"
+msgstr "Một cuộc trò chuyện trong hộp thư"
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -346,7 +352,7 @@ msgstr "Trình kích hoạt sự kiện cơ sở dữ liệu trong ứng dụng 
 #. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "Trình kích hoạt sự kiện cơ sở dữ liệu khởi động một tác tử hoặc đăng vào cuộc trò chuyện cần một đối tượng và một hành động"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -518,6 +524,12 @@ msgstr "Một vai trò ứng dụng trên marketplace chỉ có thể được g
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "Một vai trò ứng dụng trên marketplace chỉ có thể được gán cho agent."
 
+#. js-lingui-id: Ty4Tgr
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A message in an inbox thread"
+msgstr "Một tin nhắn trong luồng hội thoại của hộp thư"
+
 #. js-lingui-id: Spm4/x
 #: src/engine/metadata-modules/message-channel/services/application-message-send.service.ts
 msgid "A message needs text or at least one attachment."
@@ -679,6 +691,12 @@ msgstr "Một thay đổi mô hình dữ liệu trước đó vẫn đang đư�
 #: src/engine/core-modules/application/application-manifest/converters/from-workflow-trigger-manifest-to-trigger-or-throw.util.ts
 msgid "A record event can only watch relations that point to a single record."
 msgstr "Sự kiện bản ghi chỉ có thể theo dõi các quan hệ trỏ đến một bản ghi duy nhất."
+
+#. js-lingui-id: c+XzSa
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A record linked to an inbox thread"
+msgstr "Một bản ghi được liên kết với luồng hội thoại của hộp thư"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -922,10 +940,10 @@ msgstr "Trình kích hoạt đăng vào một cuộc hội thoại không thể 
 msgid "A trigger that posts into a conversation is invalid"
 msgstr "Trình kích hoạt đăng vào một cuộc hội thoại không hợp lệ"
 
-#. js-lingui-id: mZWuDn
+#. js-lingui-id: k9aB8X
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
-msgstr ""
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
+msgstr "Một trình kích hoạt đăng vào cuộc trò chuyện phải thuộc loại CRON, ONCE, DATABASE_EVENT hoặc APP_EVENT"
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -933,10 +951,10 @@ msgstr ""
 msgid "A trigger that posts into a conversation must be private to a member"
 msgstr "Trình kích hoạt đăng vào một cuộc hội thoại phải ở chế độ riêng tư cho một thành viên"
 
-#. js-lingui-id: MgewHL
+#. js-lingui-id: 2zFDXk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must follow a schedule or record changes"
-msgstr ""
+msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
+msgstr "Một trình kích hoạt đăng vào cuộc trò chuyện phải tuân theo lịch biểu, thay đổi bản ghi hoặc sự kiện ứng dụng"
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -970,7 +988,7 @@ msgstr "Trình kích hoạt khởi động một tác nhân cần cài đặt m�
 #. js-lingui-id: k1dxmY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "Một trình kích hoạt khởi động tác tử hoặc đăng vào một cuộc trò chuyện cần một đối tượng và một hành động"
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
@@ -1408,24 +1426,6 @@ msgstr "Tác tử \"{label}\" đã được lưu trữ."
 msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
 msgstr "eventUniversalIdentifier của trình kích hoạt sự kiện ứng dụng Agent phải là UUID"
 
-#. js-lingui-id: xPBilO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent chat thread"
-msgstr "Chuỗi trò chuyện của tác nhân"
-
-#. js-lingui-id: leA1JY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent chat thread target"
-msgstr "Mục tiêu luồng trò chuyện của tác nhân."
-
-#. js-lingui-id: vQUuTU
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent chat thread targets"
-msgstr "Các mục tiêu luồng trò chuyện của tác nhân."
-
 #. js-lingui-id: kmAKx+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Agent execution failed."
@@ -1445,42 +1445,6 @@ msgstr "ID tác nhân"
 msgctxt "fieldMetadata.label"
 msgid "Agent ID"
 msgstr "ID tác nhân"
-
-#. js-lingui-id: iCdJYt
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message"
-msgstr "Tin nhắn của tác nhân"
-
-#. js-lingui-id: kqoj9j
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message"
-msgstr "Tin nhắn của tác nhân"
-
-#. js-lingui-id: EQKoWJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message part"
-msgstr "Phần tin nhắn của tác nhân"
-
-#. js-lingui-id: EFIY30
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message part"
-msgstr "Phần tin nhắn của tác nhân"
-
-#. js-lingui-id: CMkxK7
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent message parts"
-msgstr "Các phần tin nhắn của tác nhân"
-
-#. js-lingui-id: JV9atg
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent messages"
-msgstr "Các tin nhắn của tác nhân"
 
 #. js-lingui-id: mDXkHu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-validator.service.ts
@@ -1717,6 +1681,11 @@ msgstr "Một tác nhân có tên này đã tồn tại"
 msgid "An agent with this name already exists."
 msgstr "Một tác nhân có tên này đã tồn tại."
 
+#. js-lingui-id: 3fi2Kw
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "An app can't change its own access. Do it from the app's settings."
+msgstr "Một ứng dụng không thể thay đổi quyền truy cập của chính nó. Hãy thực hiện việc đó trong phần cài đặt của ứng dụng."
+
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
@@ -1762,6 +1731,12 @@ msgstr "Một tập tin đính kèm"
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "An avatar holds only one of an icon, an emoji or an image."
 msgstr "Hình đại diện chỉ chứa một trong các thành phần: biểu tượng, emoji hoặc hình ảnh."
+
+#. js-lingui-id: t2Vt6T
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "An emoji reaction to an inbox message"
+msgstr "Một phản ứng bằng biểu tượng cảm xúc với tin nhắn trong hộp thư"
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -3625,9 +3600,9 @@ msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} 
 msgstr "Không thể sửa đổi điều kiện để thay đổi vai trò của nó từ {existingRoleIdentifier} sang {updatedRoleIdentifier}"
 
 #. js-lingui-id: rZkW9f
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "Cannot remove a permission the application requests"
-msgstr ""
+msgstr "Không thể xóa một quyền mà ứng dụng yêu cầu"
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -3763,12 +3738,6 @@ msgstr "Toán hạng bộ lọc biểu đồ không được hỗ trợ cho lo�
 msgid "Chart filter value is not valid for this operand"
 msgstr "Giá trị bộ lọc biểu đồ không hợp lệ cho toán hạng này"
 
-#. js-lingui-id: ApLkPY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat"
-msgstr "Trò chuyện"
-
 #. js-lingui-id: Resvje
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-page-layout-tabs.template.ts
@@ -3788,21 +3757,9 @@ msgstr "Trò chuyện"
 msgid "Chat message not found."
 msgstr "Không tìm thấy tin nhắn trò chuyện."
 
-#. js-lingui-id: LmrgKO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat message reaction"
-msgstr "Phản ứng với tin nhắn trò chuyện"
-
 #. js-lingui-id: WJ6z/n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
-msgid "Chat message reactions"
-msgstr "Phản ứng với tin nhắn trò chuyện"
-
-#. js-lingui-id: c5Sl+C
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chat message reactions"
 msgstr "Phản ứng với tin nhắn trò chuyện"
 
@@ -3822,18 +3779,6 @@ msgstr "Tin nhắn trò chuyện"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Chat thread not found."
 msgstr "Không tìm thấy chuỗi trò chuyện."
-
-#. js-lingui-id: dkKfLP
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat thread participant"
-msgstr "Người tham gia chuỗi trò chuyện"
-
-#. js-lingui-id: iCLf0Y
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Chat thread participants"
-msgstr "Những người tham gia chuỗi trò chuyện"
 
 #. js-lingui-id: sTkIAU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -3862,12 +3807,6 @@ msgstr "Cuộc trò chuyện"
 #. js-lingui-id: bK/UPN
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
 msgctxt "navigationMenuItem.name"
-msgid "Chats"
-msgstr "Cuộc trò chuyện"
-
-#. js-lingui-id: 68T2AN
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
 msgstr "Cuộc trò chuyện"
 
@@ -4841,6 +4780,12 @@ msgstr "Tạo {objectLabelSingular}"
 msgid "Create a kickoff task"
 msgstr "Tạo nhiệm vụ khởi động"
 
+#. js-lingui-id: 0zdANg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create agents"
+msgstr "Tạo tác nhân"
+
 #. js-lingui-id: hcd55G
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
@@ -4875,6 +4820,24 @@ msgstr "Tạo chiến dịch"
 msgid "Create File Upload"
 msgstr "Tạo lượt tải tệp lên"
 
+#. js-lingui-id: 9mkKqT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create functions"
+msgstr "Tạo hàm"
+
+#. js-lingui-id: XpC2Gp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private agents"
+msgstr "Tạo tác nhân riêng tư"
+
+#. js-lingui-id: b0Usph
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private workflows"
+msgstr "Tạo quy trình làm việc riêng tư"
+
 #. js-lingui-id: oh0oix
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -4887,10 +4850,22 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Create View"
 msgstr "Tạo chế độ xem"
 
+#. js-lingui-id: TryATi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create views"
+msgstr "Tạo chế độ xem"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Create Workflow"
+msgstr "Tạo quy trình làm việc"
+
+#. js-lingui-id: qSKac7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create workflows"
 msgstr "Tạo quy trình làm việc"
 
 #. js-lingui-id: xvnKst
@@ -5621,6 +5596,18 @@ msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "Xóa {objectLabel}"
 
+#. js-lingui-id: cZdkkw
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete agents"
+msgstr "Xóa tác nhân"
+
+#. js-lingui-id: GncdyH
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete functions"
+msgstr "Xóa hàm"
+
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
@@ -5630,6 +5617,18 @@ msgstr "Xóa các chỉ mục của công thức này trước khi tính công t
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Delete the relation field together with its targets"
 msgstr "Xóa trường quan hệ cùng với các đích của trường"
+
+#. js-lingui-id: gMdsx3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete views"
+msgstr "Xóa chế độ xem"
+
+#. js-lingui-id: 78JFFU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete workflows"
+msgstr "Xóa các quy trình công việc"
 
 #. js-lingui-id: pYUji4
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6009,6 +6008,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Edit"
 msgstr "Chỉnh sửa"
 
+#. js-lingui-id: PXVqu9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit agents"
+msgstr "Chỉnh sửa tác nhân"
+
 #. js-lingui-id: AEhPtE
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -6020,6 +6025,12 @@ msgstr "Chỉnh sửa bảng điều khiển"
 msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Chỉnh sửa cấu trúc dữ liệu và các trường"
+
+#. js-lingui-id: RiarkX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit functions"
+msgstr "Chỉnh sửa hàm"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6044,6 +6055,18 @@ msgstr "Chỉnh sửa thông tin hồ sơ của mình"
 msgctxt "permissionFlag.label"
 msgid "Edit Profile"
 msgstr "Chỉnh sửa hồ sơ"
+
+#. js-lingui-id: jmAngv
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit views"
+msgstr "Chỉnh sửa chế độ xem"
+
+#. js-lingui-id: SMfHYb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit workflows"
+msgstr "Chỉnh sửa quy trình làm việc"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6239,12 +6262,6 @@ msgstr "Emails"
 msgctxt "fieldMetadata.label"
 msgid "Emoji"
 msgstr "Biểu tượng cảm xúc"
-
-#. js-lingui-id: 042PtJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Emoji reaction of a workspace member to a chat message"
-msgstr "Phản ứng bằng biểu tượng cảm xúc của một thành viên không gian làm việc đối với tin nhắn trò chuyện"
 
 #. js-lingui-id: xVtEbE
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -7690,6 +7707,18 @@ msgstr "Không tìm thấy hàm."
 msgid "Function provider is busy. Try again in a few minutes."
 msgstr "Nhà cung cấp hàm đang bận. Hãy thử lại sau vài phút."
 
+#. js-lingui-id: aUbdsX
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Functions"
+msgstr "Chức năng"
+
+#. js-lingui-id: PvBfj2
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Functions"
+msgstr "Chức năng"
+
 #. js-lingui-id: xSrz+r
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
 msgid "Functions cannot run while the workspace is suspended."
@@ -8099,6 +8128,78 @@ msgstr "Cuộc gọi đến"
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Inbox is not enabled for this workspace."
 msgstr "Hộp thư đến chưa được bật cho không gian làm việc này."
+
+#. js-lingui-id: jgu3vG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message"
+msgstr "Tin nhắn trong hộp thư"
+
+#. js-lingui-id: WuG4bG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message part"
+msgstr "Phần tin nhắn trong hộp thư"
+
+#. js-lingui-id: OpkasV
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message parts"
+msgstr "Các phần tin nhắn trong hộp thư"
+
+#. js-lingui-id: NxVafu
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message reaction"
+msgstr "Phản ứng với tin nhắn trong hộp thư"
+
+#. js-lingui-id: DP+tL3
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message reactions"
+msgstr "Các phản ứng với tin nhắn trong hộp thư"
+
+#. js-lingui-id: 1H/jV5
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox messages"
+msgstr "Các tin nhắn trong hộp thư"
+
+#. js-lingui-id: CU8Jy9
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread"
+msgstr "Luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: rRd2kS
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread participant"
+msgstr "Người tham gia luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: xgF00F
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread participants"
+msgstr "Những người tham gia luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: v6k2dI
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread target"
+msgstr "Đích của luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: 3+se/Z
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread targets"
+msgstr "Các đích của luồng hội thoại trong hộp thư"
+
+#. js-lingui-id: fgdf8I
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox threads"
+msgstr "Các luồng hội thoại trong hộp thư"
 
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
@@ -12363,6 +12464,12 @@ msgstr "Không tìm thấy Nhóm Bộ Lọc Chế Độ Xem gốc"
 msgid "parentId and folderId must match. folderId is deprecated, use parentId."
 msgstr "parentId và folderId phải khớp. folderId đã bị phản đối, hãy sử dụng parentId."
 
+#. js-lingui-id: FWIULs
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Part of an inbox message"
+msgstr "Một phần của tin nhắn trong hộp thư"
+
 #. js-lingui-id: EBFc2s
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -13085,12 +13192,6 @@ msgctxt "fieldMetadata.label"
 msgid "Read"
 msgstr "Đọc"
 
-#. js-lingui-id: FiHtmb
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Read and inbox state of a member in a chat thread"
-msgstr "Trạng thái đã đọc và hộp thư đến của một thành viên trong chuỗi trò chuyện"
-
 #. js-lingui-id: XReG0G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -13119,6 +13220,12 @@ msgstr "Đọc tập tin"
 msgctxt "permissionFlag.label"
 msgid "Read Private Channel Info"
 msgstr "Đọc thông tin kênh riêng tư"
+
+#. js-lingui-id: 1R3SEv
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Read status and inbox state for a member of a thread"
+msgstr "Trạng thái đã đọc và trạng thái hộp thư của một thành viên trong luồng hội thoại"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -13184,12 +13291,6 @@ msgstr "Người nhận"
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "Kết nối lại {handle} trong Cài đặt để gửi email từ đó."
-
-#. js-lingui-id: Ba9XCy
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Record an agent chat thread is attached to"
-msgstr "Bản ghi mà luồng trò chuyện của tác nhân được đính kèm vào"
 
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
@@ -14254,11 +14355,29 @@ msgctxt "fieldMetadata.label"
 msgid "Rule"
 msgstr "Quy tắc"
 
+#. js-lingui-id: EYTIec
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run agents"
+msgstr "Chạy tác nhân"
+
 #. js-lingui-id: BrGrSV
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Run code to analyze files and data"
 msgstr "Chạy mã để phân tích tệp và dữ liệu"
+
+#. js-lingui-id: bjJuUu
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run functions"
+msgstr "Chạy hàm"
+
+#. js-lingui-id: 2xAyNL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run workflows"
+msgstr "Chạy quy trình làm việc"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14481,19 +14600,33 @@ msgctxt "permissionFlag.label"
 msgid "Security"
 msgstr "Bảo mật"
 
+#. js-lingui-id: Tp+sqi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See agents"
+msgstr "Xem tác nhân"
+
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See deleted {objectLabelPlural}"
 msgstr "Xem {objectLabelPlural} đã xóa"
 
+#. js-lingui-id: 1Rmhna
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See functions"
+msgstr "Xem hàm"
+
 #. js-lingui-id: VGVS7x
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See Runs"
 msgstr "Xem lượt chạy"
 
 #. js-lingui-id: iWhqvt
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Runs"
@@ -14522,6 +14655,12 @@ msgstr "Xem Quy trình làm việc"
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Workflow"
 msgstr "Xem Quy trình làm việc"
+
+#. js-lingui-id: g/xrUE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See workflows"
+msgstr "Xem các quy trình công việc"
 
 #. js-lingui-id: qWQwt8
 #: src/engine/metadata-modules/flat-webhook/utils/from-create-webhook-input-to-flat-webhook-to-create-or-throw.util.ts
@@ -15887,9 +16026,9 @@ msgstr "Giá trị API của tùy chọn \"{optionLabel}\" đi kèm với trư�
 
 #. js-lingui-id: 1sqLDT
 #: src/engine/permissions/permissions.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "The app asks for this permission, so it can't be turned off."
-msgstr ""
+msgstr "Ứng dụng yêu cầu quyền này nên không thể tắt quyền này."
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -18643,6 +18782,11 @@ msgstr "Loại"
 msgid "Unable to access AI history. Please try again."
 msgstr "Không thể truy cập lịch sử AI. Vui lòng thử lại."
 
+#. js-lingui-id: vTTIK4
+#: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
+msgid "Unable to clean up OAuth applications."
+msgstr "Không thể dọn dẹp các ứng dụng OAuth."
+
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
@@ -20921,6 +21065,11 @@ msgstr "Bạn có thể rời khỏi không gian làm việc từ phần cài đ
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
 msgstr "Bạn có thể hợp nhất tối đa {MUTATION_MAX_MERGE_RECORDS} bản ghi cùng lúc."
 
+#. js-lingui-id: WTQYBP
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
+msgstr "Bạn chỉ có thể chỉ định tối đa {QUERY_MAX_RECORDS} cuộc trò chuyện cùng lúc."
+
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
@@ -21173,7 +21322,7 @@ msgstr "'Bạn phải được xác thực để thực hiện hành động nà
 #. js-lingui-id: 6FK6on
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
 msgid "You need the Applications permission to change what an app can access."
-msgstr ""
+msgstr "Bạn cần quyền Ứng dụng để thay đổi những gì một ứng dụng có thể truy cập."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

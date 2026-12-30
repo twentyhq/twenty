@@ -321,6 +321,12 @@ msgstr "Постачальника підключення без URL ресур�
 msgid "A conversation cannot have more than {maxTriggers} triggers"
 msgstr "Розмова не може мати більше ніж {maxTriggers} тригерів"
 
+#. js-lingui-id: U8M+WG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A conversation in the inbox"
+msgstr "Розмова у вхідних"
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -346,7 +352,7 @@ msgstr "Тригер події бази даних у цій програмі �
 #. js-lingui-id: Vb+FC0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A database event trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "Тригер події бази даних, який запускає агента або надсилає повідомлення до розмови, потребує один об’єкт і одну дію"
 
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -518,6 +524,12 @@ msgstr "Роль застосунку маркетплейсу може бути
 msgid "A marketplace application role can only be assigned to agents."
 msgstr "Роль застосунку маркетплейсу може бути призначена лише агентам."
 
+#. js-lingui-id: Ty4Tgr
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A message in an inbox thread"
+msgstr "Повідомлення в гілці вхідних"
+
 #. js-lingui-id: Spm4/x
 #: src/engine/metadata-modules/message-channel/services/application-message-send.service.ts
 msgid "A message needs text or at least one attachment."
@@ -679,6 +691,12 @@ msgstr "Попередня зміна моделі даних досі заст�
 #: src/engine/core-modules/application/application-manifest/converters/from-workflow-trigger-manifest-to-trigger-or-throw.util.ts
 msgid "A record event can only watch relations that point to a single record."
 msgstr "Подія запису може відстежувати лише зв’язки, що вказують на один запис."
+
+#. js-lingui-id: c+XzSa
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A record linked to an inbox thread"
+msgstr "Запис, пов’язаний із гілкою вхідних"
 
 #. js-lingui-id: sieBE7
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
@@ -922,10 +940,10 @@ msgstr "Тригер, що публікує повідомлення в розм
 msgid "A trigger that posts into a conversation is invalid"
 msgstr "Тригер, що публікує повідомлення в розмові, недійсний"
 
-#. js-lingui-id: mZWuDn
+#. js-lingui-id: k9aB8X
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must be of type CRON, ONCE or DATABASE_EVENT"
-msgstr ""
+msgid "A trigger that posts into a conversation must be of type CRON, ONCE, DATABASE_EVENT or APP_EVENT"
+msgstr "Тригер, що надсилає повідомлення в розмову, має бути типу CRON, ONCE, DATABASE_EVENT або APP_EVENT"
 
 #. js-lingui-id: 7WUH/d
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -933,10 +951,10 @@ msgstr ""
 msgid "A trigger that posts into a conversation must be private to a member"
 msgstr "Тригер, що публікує повідомлення в розмові, має бути приватним для учасника"
 
-#. js-lingui-id: MgewHL
+#. js-lingui-id: 2zFDXk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
-msgid "A trigger that posts into a conversation must follow a schedule or record changes"
-msgstr ""
+msgid "A trigger that posts into a conversation must follow a schedule, record changes or app events"
+msgstr "Тригер, що надсилає повідомлення в розмову, має відповідати розкладу, змінам записів або подіям застосунку"
 
 #. js-lingui-id: eNb5gh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-conversation-target.util.ts
@@ -970,7 +988,7 @@ msgstr "Тригер, що запускає агента, потребує на�
 #. js-lingui-id: k1dxmY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "A trigger that starts an agent or posts into a conversation needs one object and one action"
-msgstr ""
+msgstr "Тригер, який запускає агента або публікує повідомлення в розмові, потребує одного об’єкта й однієї дії"
 
 #. js-lingui-id: szti6l
 #: src/engine/metadata-modules/flat-trigger/utils/describe-workflow-trigger-derivation-failure.util.ts
@@ -1408,24 +1426,6 @@ msgstr "Агента \"{label}\" заархівовано."
 msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
 msgstr "eventUniversalIdentifier тригера події застосунку агента має бути UUID"
 
-#. js-lingui-id: xPBilO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent chat thread"
-msgstr "Гілка чату агента"
-
-#. js-lingui-id: leA1JY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent chat thread target"
-msgstr "Ціль ланцюжка чату агента"
-
-#. js-lingui-id: vQUuTU
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent chat thread targets"
-msgstr "Цілі ланцюжків чатів агентів"
-
 #. js-lingui-id: kmAKx+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Agent execution failed."
@@ -1445,42 +1445,6 @@ msgstr "ID агента"
 msgctxt "fieldMetadata.label"
 msgid "Agent ID"
 msgstr "ID агента"
-
-#. js-lingui-id: iCdJYt
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message"
-msgstr "Повідомлення агента"
-
-#. js-lingui-id: kqoj9j
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message"
-msgstr "Повідомлення агента"
-
-#. js-lingui-id: EQKoWJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Agent message part"
-msgstr "Частина повідомлення агента"
-
-#. js-lingui-id: EFIY30
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Agent message part"
-msgstr "Частина повідомлення агента"
-
-#. js-lingui-id: CMkxK7
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent message parts"
-msgstr "Частини повідомлення агента"
-
-#. js-lingui-id: JV9atg
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Agent messages"
-msgstr "Повідомлення агента"
 
 #. js-lingui-id: mDXkHu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-validator.service.ts
@@ -1717,6 +1681,11 @@ msgstr "Агент з такою назвою вже існує"
 msgid "An agent with this name already exists."
 msgstr "Агент з такою назвою вже існує."
 
+#. js-lingui-id: 3fi2Kw
+#: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
+msgid "An app can't change its own access. Do it from the app's settings."
+msgstr "Застосунок не може змінити власний доступ. Зробіть це в налаштуваннях застосунку."
+
 #. js-lingui-id: eVvdrh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "An app event trigger can only listen to the events of its own application"
@@ -1762,6 +1731,12 @@ msgstr "Вкладення"
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "An avatar holds only one of an icon, an emoji or an image."
 msgstr "Аватар містить лише один із таких елементів: значок, емодзі або зображення."
+
+#. js-lingui-id: t2Vt6T
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "An emoji reaction to an inbox message"
+msgstr "Емодзі-реакція на повідомлення у вхідних"
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -3625,9 +3600,9 @@ msgid "Cannot modify predicate to change its role from {existingRoleIdentifier} 
 msgstr "Не можна змінювати предикат, щоб змінити його роль з {existingRoleIdentifier} на {updatedRoleIdentifier}"
 
 #. js-lingui-id: rZkW9f
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "Cannot remove a permission the application requests"
-msgstr ""
+msgstr "Неможливо видалити дозвіл, який запитує застосунок"
 
 #. js-lingui-id: Q0diyJ
 #: src/engine/permissions/permissions.exception.ts
@@ -3763,12 +3738,6 @@ msgstr "Операнд фільтра діаграми не підтримуєт
 msgid "Chart filter value is not valid for this operand"
 msgstr "Значення фільтра діаграми є недійсним для цього операнда"
 
-#. js-lingui-id: ApLkPY
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat"
-msgstr "Чат"
-
 #. js-lingui-id: Resvje
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-page-layout-tabs.template.ts
@@ -3788,21 +3757,9 @@ msgstr "Чат"
 msgid "Chat message not found."
 msgstr "Повідомлення чату не знайдено."
 
-#. js-lingui-id: LmrgKO
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat message reaction"
-msgstr "Реакція на повідомлення чату"
-
 #. js-lingui-id: WJ6z/n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
-msgid "Chat message reactions"
-msgstr "Реакції на повідомлення чату"
-
-#. js-lingui-id: c5Sl+C
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chat message reactions"
 msgstr "Реакції на повідомлення чату"
 
@@ -3822,18 +3779,6 @@ msgstr "Повідомлення чату"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Chat thread not found."
 msgstr "Гілку чату не знайдено."
-
-#. js-lingui-id: dkKfLP
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelSingular"
-msgid "Chat thread participant"
-msgstr "Учасник гілки чату"
-
-#. js-lingui-id: iCLf0Y
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
-msgid "Chat thread participants"
-msgstr "Учасники гілки чату"
 
 #. js-lingui-id: sTkIAU
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -3862,12 +3807,6 @@ msgstr "Чати"
 #. js-lingui-id: bK/UPN
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
 msgctxt "navigationMenuItem.name"
-msgid "Chats"
-msgstr "Чати"
-
-#. js-lingui-id: 68T2AN
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.labelPlural"
 msgid "Chats"
 msgstr "Чати"
 
@@ -4841,6 +4780,12 @@ msgstr "Створити {objectLabelSingular}"
 msgid "Create a kickoff task"
 msgstr "Створити завдання для стартової зустрічі"
 
+#. js-lingui-id: 0zdANg
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create agents"
+msgstr "Створити агентів"
+
 #. js-lingui-id: hcd55G
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
@@ -4875,6 +4820,24 @@ msgstr "Створити кампанію"
 msgid "Create File Upload"
 msgstr "Створити завантаження файлу"
 
+#. js-lingui-id: 9mkKqT
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create functions"
+msgstr "Створити функції"
+
+#. js-lingui-id: XpC2Gp
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private agents"
+msgstr "Створити приватних агентів"
+
+#. js-lingui-id: b0Usph
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create private workflows"
+msgstr "Створити приватні робочі процеси"
+
 #. js-lingui-id: oh0oix
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -4887,11 +4850,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Create View"
 msgstr "Створити перегляд"
 
+#. js-lingui-id: TryATi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create views"
+msgstr "Створити перегляди"
+
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Create Workflow"
 msgstr "Створити робочий процес"
+
+#. js-lingui-id: qSKac7
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Create workflows"
+msgstr "Створити робочі процеси"
 
 #. js-lingui-id: xvnKst
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -5621,6 +5596,18 @@ msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "Видалити {objectLabel}"
 
+#. js-lingui-id: cZdkkw
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete agents"
+msgstr "Видалити агентів"
+
+#. js-lingui-id: GncdyH
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete functions"
+msgstr "Видалити функції"
+
 #. js-lingui-id: mEiksW
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Delete the indexes on this formula before computing it on read"
@@ -5630,6 +5617,18 @@ msgstr "Видаліть індекси цієї формули, перш ніж
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Delete the relation field together with its targets"
 msgstr "Видалити поле зв’язку разом із його цілями"
+
+#. js-lingui-id: gMdsx3
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete views"
+msgstr "Видалити перегляди"
+
+#. js-lingui-id: 78JFFU
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Delete workflows"
+msgstr "Видалити workflows "
 
 #. js-lingui-id: pYUji4
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6009,6 +6008,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Edit"
 msgstr "Редагувати"
 
+#. js-lingui-id: PXVqu9
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit agents"
+msgstr "Редагувати агентів"
+
 #. js-lingui-id: AEhPtE
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -6020,6 +6025,12 @@ msgstr "Редагувати інформаційну панель"
 msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
 msgstr "Редагуйте структуру даних і поля"
+
+#. js-lingui-id: RiarkX
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit functions"
+msgstr "Редагувати функції"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6044,6 +6055,18 @@ msgstr "Редагувати власну інформацію профілю"
 msgctxt "permissionFlag.label"
 msgid "Edit Profile"
 msgstr "Редагувати профіль"
+
+#. js-lingui-id: jmAngv
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit views"
+msgstr "Редагувати перегляди"
+
+#. js-lingui-id: SMfHYb
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Edit workflows"
+msgstr "Редагувати робочі процеси"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6239,12 +6262,6 @@ msgstr "Електронні листи"
 msgctxt "fieldMetadata.label"
 msgid "Emoji"
 msgstr "Емодзі"
-
-#. js-lingui-id: 042PtJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Emoji reaction of a workspace member to a chat message"
-msgstr "Реакція учасника робочого простору емодзі на повідомлення чату"
 
 #. js-lingui-id: xVtEbE
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -7690,6 +7707,18 @@ msgstr "Функцію не знайдено."
 msgid "Function provider is busy. Try again in a few minutes."
 msgstr "Постачальник функцій зайнятий. Спробуйте знову за кілька хвилин."
 
+#. js-lingui-id: aUbdsX
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Functions"
+msgstr "Функції"
+
+#. js-lingui-id: PvBfj2
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Functions"
+msgstr "Функції"
+
 #. js-lingui-id: xSrz+r
 #: src/engine/metadata-modules/logic-function/logic-function.exception.ts
 msgid "Functions cannot run while the workspace is suspended."
@@ -8099,6 +8128,78 @@ msgstr "Вхідний"
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Inbox is not enabled for this workspace."
 msgstr "Вхідні не ввімкнено для цього робочого простору."
+
+#. js-lingui-id: jgu3vG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message"
+msgstr "Повідомлення у вхідних"
+
+#. js-lingui-id: WuG4bG
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message part"
+msgstr "Частина повідомлення у вхідних"
+
+#. js-lingui-id: OpkasV
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message parts"
+msgstr "Частини повідомлення у вхідних"
+
+#. js-lingui-id: NxVafu
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox message reaction"
+msgstr "Реакція на повідомлення у вхідних"
+
+#. js-lingui-id: DP+tL3
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox message reactions"
+msgstr "Реакції на повідомлення у вхідних"
+
+#. js-lingui-id: 1H/jV5
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox messages"
+msgstr "Повідомлення у вхідних"
+
+#. js-lingui-id: CU8Jy9
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread"
+msgstr "Гілка вхідних"
+
+#. js-lingui-id: rRd2kS
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread participant"
+msgstr "Учасник гілки вхідних"
+
+#. js-lingui-id: xgF00F
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread participants"
+msgstr "Учасники гілки вхідних"
+
+#. js-lingui-id: v6k2dI
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Inbox thread target"
+msgstr "Ціль гілки вхідних"
+
+#. js-lingui-id: 3+se/Z
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox thread targets"
+msgstr "Цілі гілки вхідних"
+
+#. js-lingui-id: fgdf8I
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Inbox threads"
+msgstr "Гілки вхідних"
 
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
@@ -12363,6 +12464,12 @@ msgstr "Батьківську групу фільтрів перегляду н
 msgid "parentId and folderId must match. folderId is deprecated, use parentId."
 msgstr "parentId і folderId мають збігатися. folderId застарілий, використовуйте parentId."
 
+#. js-lingui-id: FWIULs
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Part of an inbox message"
+msgstr "Частина повідомлення у вхідних"
+
 #. js-lingui-id: EBFc2s
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -13085,12 +13192,6 @@ msgctxt "fieldMetadata.label"
 msgid "Read"
 msgstr "Читання"
 
-#. js-lingui-id: FiHtmb
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Read and inbox state of a member in a chat thread"
-msgstr "Стан прочитання та вхідних повідомлень учасника в гілці чату"
-
 #. js-lingui-id: XReG0G
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -13119,6 +13220,12 @@ msgstr "Прочитати файл"
 msgctxt "permissionFlag.label"
 msgid "Read Private Channel Info"
 msgstr "Перегляд інформації про приватний канал"
+
+#. js-lingui-id: 1R3SEv
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Read status and inbox state for a member of a thread"
+msgstr "Статус прочитання та стан вхідних для учасника гілки"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -13184,12 +13291,6 @@ msgstr "Одержувачі"
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Reconnect {handle} in Settings to send from it."
 msgstr "Повторно підключіть {handle} у Налаштуваннях, щоб надсилати листи з неї."
-
-#. js-lingui-id: Ba9XCy
-#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
-msgctxt "objectMetadata.description"
-msgid "Record an agent chat thread is attached to"
-msgstr "Запис, до якого прикріплено ланцюжок чату агента"
 
 #. js-lingui-id: EESfI5
 #: src/engine/permissions/permissions.exception.ts
@@ -14254,11 +14355,29 @@ msgctxt "fieldMetadata.label"
 msgid "Rule"
 msgstr "Правило"
 
+#. js-lingui-id: EYTIec
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run agents"
+msgstr "Запустити агентів"
+
 #. js-lingui-id: BrGrSV
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Run code to analyze files and data"
 msgstr "Запускати код для аналізу файлів і даних"
+
+#. js-lingui-id: bjJuUu
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run functions"
+msgstr "Запустити функції"
+
+#. js-lingui-id: 2xAyNL
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Run workflows"
+msgstr "Запустити робочі процеси"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14481,19 +14600,33 @@ msgctxt "permissionFlag.label"
 msgid "Security"
 msgstr "Безпека"
 
+#. js-lingui-id: Tp+sqi
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See agents"
+msgstr "Переглянути агентів"
+
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See deleted {objectLabelPlural}"
 msgstr "Переглянути видалені {objectLabelPlural}"
 
+#. js-lingui-id: 1Rmhna
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See functions"
+msgstr "Переглянути функції"
+
 #. js-lingui-id: VGVS7x
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "See Runs"
 msgstr "Переглянути запуски"
 
 #. js-lingui-id: iWhqvt
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Runs"
@@ -14522,6 +14655,12 @@ msgstr "Переглянути робочий процес"
 msgctxt "commandMenuItem.shortLabel"
 msgid "See Workflow"
 msgstr "Переглянути робочий процес"
+
+#. js-lingui-id: g/xrUE
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See workflows"
+msgstr "Переглянути робочі процеси"
 
 #. js-lingui-id: qWQwt8
 #: src/engine/metadata-modules/flat-webhook/utils/from-create-webhook-input-to-flat-webhook-to-create-or-throw.util.ts
@@ -15887,9 +16026,9 @@ msgstr "Значення API варіанта \"{optionLabel}\" постачає
 
 #. js-lingui-id: 1sqLDT
 #: src/engine/permissions/permissions.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-requested-permission-removed-error.util.ts
 msgid "The app asks for this permission, so it can't be turned off."
-msgstr ""
+msgstr "Застосунок запитує цей дозвіл, тому його не можна вимкнути."
 
 #. js-lingui-id: Z4AMcp
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
@@ -18643,6 +18782,11 @@ msgstr "Тип"
 msgid "Unable to access AI history. Please try again."
 msgstr "Не вдалося отримати доступ до історії ШІ. Будь ласка, спробуйте ще раз."
 
+#. js-lingui-id: vTTIK4
+#: src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception.ts
+msgid "Unable to clean up OAuth applications."
+msgstr "Не вдалося очистити застосунки OAuth."
+
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
@@ -20921,6 +21065,11 @@ msgstr "Ви можете залишити робочий простір у вл
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
 msgstr "Ви можете об'єднати до {MUTATION_MAX_MERGE_RECORDS} записів одночасно."
 
+#. js-lingui-id: WTQYBP
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "You can only assign up to {QUERY_MAX_RECORDS} chats at once."
+msgstr "Ви можете призначити лише до {QUERY_MAX_RECORDS} чатів одночасно."
+
 #. js-lingui-id: 5r5YRW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "You can only update one record with files field at once."
@@ -21173,7 +21322,7 @@ msgstr "Щоб виконати цю дію, ви повинні бути авт
 #. js-lingui-id: 6FK6on
 #: src/engine/metadata-modules/role/services/application-grant-role-edit.service.ts
 msgid "You need the Applications permission to change what an app can access."
-msgstr ""
+msgstr "Щоб змінити, до чого має доступ застосунок, вам потрібен дозвіл «Застосунки»."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

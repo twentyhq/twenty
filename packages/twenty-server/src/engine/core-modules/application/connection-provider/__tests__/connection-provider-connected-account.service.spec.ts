@@ -3,9 +3,11 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { Not } from 'typeorm';
 
+import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { AppConnectionAccessService } from 'src/engine/core-modules/application/connection-provider/app-connection-access.service';
 import { ConnectionProviderConnectedAccountService } from 'src/engine/core-modules/application/connection-provider/connection-provider-connected-account.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
+import { AuthExceptionCode } from 'src/engine/core-modules/auth/auth.exception';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -16,6 +18,7 @@ describe('ConnectionProviderConnectedAccountService', () => {
   let service: ConnectionProviderConnectedAccountService;
   const exists = jest.fn();
   const findOne = jest.fn();
+  const getCachedEntity = jest.fn();
   const validateCallerCanManageConnection = jest.fn();
 
   const assertAccountNotConnectedByAnotherMember = (
@@ -47,6 +50,10 @@ describe('ConnectionProviderConnectedAccountService', () => {
         { provide: getRepositoryToken(UserEntity), useValue: {} },
         { provide: WorkspaceEventEmitter, useValue: {} },
         { provide: BillingSubscriptionUpdateService, useValue: {} },
+        {
+          provide: CoreEntityCacheService,
+          useValue: { get: getCachedEntity },
+        },
       ],
     }).compile();
 
@@ -90,6 +97,10 @@ describe('ConnectionProviderConnectedAccountService', () => {
   });
 
   describe('assertCallerCanConnectOrThrow', () => {
+    beforeEach(() => {
+      getCachedEntity.mockResolvedValue({ suspendedAt: null });
+    });
+
     const assertCallerCanConnect = (
       reconnectingConnectedAccountId: string | null,
     ) =>
@@ -118,6 +129,17 @@ describe('ConnectionProviderConnectedAccountService', () => {
     it('returns null when adding a connection', async () => {
       await expect(assertCallerCanConnect(null)).resolves.toBeNull();
       expect(findOne).not.toHaveBeenCalled();
+    });
+
+    it('refuses a suspended member', async () => {
+      getCachedEntity.mockResolvedValueOnce({
+        suspendedAt: '2026-01-01T00:00:00.000Z',
+      });
+
+      await expect(assertCallerCanConnect(null)).rejects.toMatchObject({
+        code: AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      });
+      expect(validateCallerCanManageConnection).not.toHaveBeenCalled();
     });
 
     it('refuses a connection the caller cannot reconnect', async () => {

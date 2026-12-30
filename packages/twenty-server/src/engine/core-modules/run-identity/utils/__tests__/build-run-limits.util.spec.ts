@@ -45,24 +45,18 @@ describe('buildRunLimits', () => {
 
   it.each([
     {
-      name: 'keeps an OAuth client limited to a role',
-      application: {
-        id: 'application-id',
-        sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
-        requestedRoleId: 'role-id',
-      },
+      name: 'keeps the OAuth client the run is started through',
+      sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
       expected: [{ type: 'application', applicationId: 'application-id' }],
     },
     {
-      name: 'adds nothing for an OAuth client with the reach of its user',
-      application: {
-        id: 'application-id',
-        sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
-        requestedRoleId: null,
-      },
+      name: 'adds nothing for an installed application',
+      sourceType: ApplicationRegistrationSourceType.NPM,
       expected: [],
     },
-  ])('$name', ({ application, expected }) => {
-    expect(buildRunLimits({ application })).toEqual(expected);
+  ])('$name', ({ sourceType, expected }) => {
+    expect(
+      buildRunLimits({ application: { id: 'application-id', sourceType } }),
+    ).toEqual(expected);
   });
 });

@@ -40,10 +40,10 @@ export const NavigationMenuAiAgentsSection = ({
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
-  const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
+  const canReadAgents = useHasPermissionFlag(PermissionFlagType.AGENT_READ);
   const { data, refetch } = useQuery(FindManyAgentsDocument, {
     fetchPolicy: 'cache-and-network',
-    skip: !hasAiPermission,
+    skip: !canReadAgents,
   });
   const { createCoreAgent, canCreateCoreAgent, isCreatingCoreAgent } =
     useCreateCoreAgent();
@@ -60,7 +60,7 @@ export const NavigationMenuAiAgentsSection = ({
 
   if (
     !isDefined(headerAction) &&
-    (!hasAiPermission || (agents.length === 0 && !canCreateCoreAgent))
+    (!canReadAgents || (agents.length === 0 && !canCreateCoreAgent))
   ) {
     return null;
   }

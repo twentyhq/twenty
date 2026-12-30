@@ -7,7 +7,6 @@ import { THEME_LIGHT } from 'twenty-ui/theme';
 
 import { Chip } from '@/app-preview/primitives/Chip';
 import { PersonAvatar } from '@/app-preview/primitives/PersonAvatar';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { type Task } from '../types/task';
 
@@ -70,7 +69,7 @@ const Checkbox = styled.span`
 
 const Title = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   overflow: hidden;
   padding: 0 ${THEME_LIGHT.spacing(2)};
@@ -84,7 +83,7 @@ const Title = styled.span`
 
 const Body = styled.span`
   color: ${THEME_LIGHT.font.color.tertiary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -104,7 +103,7 @@ const Due = styled.span`
   color: ${THEME_LIGHT.font.color.secondary};
   display: flex;
   flex-shrink: 0;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   gap: ${THEME_LIGHT.spacing(1)};
   white-space: nowrap;
 `;

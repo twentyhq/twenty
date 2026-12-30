@@ -7,7 +7,7 @@ import {
   isTwentyPermissionFlagGrantedByRoleAccess,
   resolveApplicationAccess,
 } from '@/application/utils/resolveRoleAccess';
-import { PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER } from '@/constants/PermissionFlagTypeByUniversalIdentifier';
+import { TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER } from '@/constants/TwentyPermissionFlagByUniversalIdentifier';
 import { isDefined } from '@/utils/validation/isDefined';
 
 const isPermissionFlagGranted = ({
@@ -19,9 +19,10 @@ const isPermissionFlagGranted = ({
   permissionFlagUniversalIdentifier: string;
   permissionFlags: PermissionFlagReference[];
 }): boolean => {
-  const twentyPermissionFlag = PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER.get(
-    permissionFlagUniversalIdentifier,
-  );
+  const twentyPermissionFlag =
+    TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER.get(
+      permissionFlagUniversalIdentifier,
+    );
 
   if (isDefined(twentyPermissionFlag)) {
     return isTwentyPermissionFlagGrantedByRoleAccess({

@@ -3,7 +3,6 @@ import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveO
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { openRecordInPreferenceState } from '@/workspace-member/states/openRecordInPreferenceState';
-import { ObjectOpenRecordIn } from 'twenty-shared/types';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 export const useResolveOpenRecordIn = (objectNameSingular: string) => {
@@ -21,8 +20,7 @@ export const useResolveOpenRecordIn = (objectNameSingular: string) => {
   const isMobile = useIsMobile();
 
   return resolveOpenRecordIn({
-    objectOpenRecordIn:
-      objectMetadataItem?.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
+    objectOpenRecordIn: objectMetadataItem?.openRecordIn,
     openRecordInPreference,
     isMobile,
   });
