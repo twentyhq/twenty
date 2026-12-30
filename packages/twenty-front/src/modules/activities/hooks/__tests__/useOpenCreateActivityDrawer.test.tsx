@@ -63,6 +63,7 @@ describe('useOpenCreateActivityDrawer', () => {
 
     expect(mockCreateManyNoteTargets).not.toHaveBeenCalled();
 
+    expect(mockOpenRecordShowPage).toHaveBeenCalledTimes(1);
     expect(mockOpenRecordShowPage).toHaveBeenCalledWith({
       recordId: fakeNoteId,
       objectNameSingular: StandardObjectNameSingular.Note,
@@ -147,6 +148,7 @@ describe('useOpenCreateActivityDrawer', () => {
     });
 
     expect(mockCreateManyNoteTargets).not.toHaveBeenCalled();
+    expect(mockOpenRecordShowPage).toHaveBeenCalledTimes(1);
     expect(mockOpenRecordShowPage).toHaveBeenCalledWith({
       recordId: fakeNoteId,
       objectNameSingular: StandardObjectNameSingular.Note,
