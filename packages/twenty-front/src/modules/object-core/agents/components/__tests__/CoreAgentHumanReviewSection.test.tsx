@@ -62,6 +62,7 @@ describe('CoreAgentHumanReviewSection', () => {
     await userEvent.click(screen.getByText('Jane Austen'));
     await userEvent.click(await screen.findByText('Sales'));
 
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith({
       reviewer: { type: 'INBOX_CHANNEL', inboxChannelId: 'channel-sales' },
       instructions: 'Before emailing',
@@ -76,6 +77,7 @@ describe('CoreAgentHumanReviewSection', () => {
       await screen.findByText('No one, the agent never asks'),
     );
 
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith(null);
   });
 

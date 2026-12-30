@@ -12,6 +12,7 @@ import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-e
 import { type RunnableAgentTrigger } from 'src/engine/metadata-modules/ai/ai-agent-trigger/types/runnable-agent-trigger.type';
 import { buildAgentTriggerThreadKey } from 'src/engine/metadata-modules/ai/ai-agent-trigger/utils/build-agent-trigger-thread-key.util';
 import { type AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
+import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import {
   AiException,
   AiExceptionCode,
@@ -32,6 +33,7 @@ export class AgentTriggerConversationService {
     private readonly agentCallerConversationService: AgentCallerConversationService,
     private readonly agentRunSuspensionService: AgentRunSuspensionService,
     private readonly featureFlagService: FeatureFlagService,
+    private readonly inboxSharingService: InboxSharingService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
@@ -80,14 +82,17 @@ export class AgentTriggerConversationService {
     reviewer: AgentHumanReview['reviewer'];
   }): Promise<AgentRunConversation | null> {
     const isChannelReviewer = reviewer.type === 'INBOX_CHANNEL';
+    const canReview = isChannelReviewer
+      ? await this.isExistingChannel({
+          workspaceId,
+          inboxChannelId: reviewer.inboxChannelId,
+        })
+      : await this.canMemberAnswer({
+          workspaceId,
+          workspaceMemberId: reviewer.workspaceMemberId,
+        });
 
-    if (
-      isChannelReviewer &&
-      !(await this.isExistingChannel({
-        workspaceId,
-        inboxChannelId: reviewer.inboxChannelId,
-      }))
-    ) {
+    if (!canReview) {
       return null;
     }
 
@@ -136,6 +141,23 @@ export class AgentTriggerConversationService {
 
       throw error;
     }
+  }
+
+  // Opening a conversation checks only members new to it, not one who has since lost access
+  private async canMemberAnswer({
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<boolean> {
+    const memberIdsWithAiAccess =
+      await this.inboxSharingService.findParticipantIdsWithAiAccess({
+        workspaceId,
+        memberIds: [workspaceMemberId],
+      });
+
+    return memberIdsWithAiAccess.has(workspaceMemberId);
   }
 
   private async isExistingChannel({

@@ -832,7 +832,6 @@ export class InboxThreadService {
     workspaceId: string;
     threadId: string;
     channelId: string;
-    // filed under done in the channel, until activity brings it back
     isArchived?: boolean;
   }): Promise<void> {
     const thread =

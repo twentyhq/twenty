@@ -15,6 +15,11 @@ import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type AgentReviewer = AgentHumanReview['reviewer'];
 
+const getReviewerId = (reviewer: AgentReviewer): string =>
+  reviewer.type === 'INBOX_CHANNEL'
+    ? reviewer.inboxChannelId
+    : reviewer.workspaceMemberId;
+
 type CoreAgentReviewerSelectProps = {
   reviewer: AgentReviewer | null;
   onChange: (reviewer: AgentReviewer | null) => void;
@@ -69,17 +74,11 @@ export const CoreAgentReviewerSelect = ({
     })),
   ];
 
-  const reviewerId = !isDefined(reviewer)
-    ? null
-    : reviewer.type === 'INBOX_CHANNEL'
-      ? reviewer.inboxChannelId
-      : reviewer.workspaceMemberId;
-
   return (
     <Select<string | null>
       dropdownId={dropdownId}
       label={t`Reviewer`}
-      value={reviewerId}
+      value={isDefined(reviewer) ? getReviewerId(reviewer) : null}
       pinnedOption={{ value: null, label: t`No one, the agent never asks` }}
       emptyOption={{ value: '', label: t`Reviewer not available` }}
       options={reviewerOptions}

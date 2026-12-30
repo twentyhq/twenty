@@ -30,6 +30,7 @@ const buildService = ({
   isInboxEnabled = true,
   isWaiting = false,
   channelIds = ['channel-id'],
+  memberIdsWithAiAccess = ['member-id'],
 } = {}) => {
   const openConversation = jest.fn().mockResolvedValue({
     status: 'OPENED',
@@ -43,6 +44,11 @@ const buildService = ({
       findConversationWait: jest.fn().mockResolvedValue({ isWaiting }),
     } as never,
     { isFeatureEnabled: jest.fn().mockResolvedValue(isInboxEnabled) } as never,
+    {
+      findParticipantIdsWithAiAccess: jest
+        .fn()
+        .mockResolvedValue(new Set(memberIdsWithAiAccess)),
+    } as never,
     {
       getOrRecompute: jest.fn().mockResolvedValue({
         flatAgentChatChannelMaps: {
@@ -112,6 +118,7 @@ describe('AgentTriggerConversationService', () => {
 
   it.each([
     ['the inbox is off', { isInboxEnabled: false }, MEMBER_REVIEW],
+    ['the member lost AI access', { memberIdsWithAiAccess: [] }, MEMBER_REVIEW],
     ['the channel was deleted', { channelIds: [] }, CHANNEL_REVIEW],
   ])('runs without a reviewer when %s', async (_, options, review) => {
     const { service, openConversation } = buildService(options);
