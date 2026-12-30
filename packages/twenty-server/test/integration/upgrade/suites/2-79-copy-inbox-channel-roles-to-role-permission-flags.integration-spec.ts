@@ -7,6 +7,7 @@ import {
 import { readInboxChannelRolePairs } from 'test/integration/graphql/suites/chat-channel/utils/read-inbox-channel-role-pairs.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { copyChannelPermissionsToInboxChannelRoles } from 'test/integration/upgrade/utils/copy-channel-permissions-to-inbox-channel-roles.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type CopyInboxChannelRolesToRolePermissionFlagsCommand } from 'src/database/commands/upgrade-version-command/2-79/2-79-workspace-command-1798648428255-copy-inbox-channel-roles-to-role-permission-flags.command';
@@ -50,6 +51,7 @@ describe('Copying inbox channel roles to role permission flags', () => {
 
     expect(response.body.errors).toBeUndefined();
     channelId = response.body.data.createAgentChatChannel.id;
+    await copyChannelPermissionsToInboxChannelRoles();
   });
 
   afterAll(async () => {

@@ -17,7 +17,7 @@ export class InboxChannelDependentsOnDeleteSideEffectHandlerService extends Meta
     metadataName: 'agentChatChannel',
     name: 'agentChatChannelDependentsOnDelete',
     description:
-      'When an inbox channel is deleted, delete its role access, sidebar items and views, whichever application owns them, so an application sync or uninstall leaves nothing pointing at the channel.',
+      'When an inbox channel is deleted, delete its sidebar items and views, whichever application owns them, so an application sync or uninstall leaves nothing pointing at the channel.',
   },
 ) {
   buildSideEffects({
@@ -30,18 +30,6 @@ export class InboxChannelDependentsOnDeleteSideEffectHandlerService extends Meta
       relatedFlatEntityMaps.flatAgentChatChannelMaps.byUniversalIdentifier[
         channelUniversalIdentifier
       ];
-
-    const channelRolesToDelete: MetadataUniversalFlatEntity<'agentChatChannelRole'>[] =
-      Object.values(
-        relatedFlatEntityMaps.flatAgentChatChannelRoleMaps
-          .byUniversalIdentifier,
-      )
-        .filter(isDefined)
-        .filter(
-          (channelRole) =>
-            channelRole.channelUniversalIdentifier ===
-            channelUniversalIdentifier,
-        );
 
     const navigationMenuItemsToDelete: MetadataUniversalFlatEntity<'navigationMenuItem'>[] =
       Object.values(
@@ -66,7 +54,6 @@ export class InboxChannelDependentsOnDeleteSideEffectHandlerService extends Meta
       : [];
 
     if (
-      channelRolesToDelete.length === 0 &&
       navigationMenuItemsToDelete.length === 0 &&
       viewsToDelete.length === 0
     ) {
@@ -76,12 +63,6 @@ export class InboxChannelDependentsOnDeleteSideEffectHandlerService extends Meta
     return {
       status: 'success',
       operations: {
-        agentChatChannelRole: {
-          flatEntityToDelete: fromArrayToUniqueKeyRecord({
-            array: channelRolesToDelete,
-            uniqueKey: 'universalIdentifier',
-          }),
-        },
         navigationMenuItem: {
           flatEntityToDelete: fromArrayToUniqueKeyRecord({
             array: navigationMenuItemsToDelete,

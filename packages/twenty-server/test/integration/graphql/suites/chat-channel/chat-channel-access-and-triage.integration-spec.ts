@@ -36,7 +36,6 @@ import {
   waitForChatAccessRuleSync,
   simulateNewMessageActivity,
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
-import { readInboxChannelRolePairs } from 'test/integration/graphql/suites/chat-channel/utils/read-inbox-channel-role-pairs.util';
 
 const { JANE, JONY } = WORKSPACE_MEMBER_DATA_SEED_IDS;
 
@@ -48,13 +47,6 @@ describe('Chat channel access and triage through the authenticated API', () => {
     createThreadInChannel,
     closeMemberAllChannelsAccess,
   } = setUpChatChannelTests();
-
-  afterEach(async () => {
-    const { inboxChannelRoles, rolePermissionFlags } =
-      await readInboxChannelRolePairs();
-
-    expect(rolePermissionFlags).toEqual(inboxChannelRoles);
-  });
 
   it('creates a channel under a trimmed name, after General', async () => {
     const channelId = await createChannel();
