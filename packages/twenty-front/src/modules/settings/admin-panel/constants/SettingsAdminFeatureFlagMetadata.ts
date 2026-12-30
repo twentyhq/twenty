@@ -81,8 +81,4 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`App access editing`,
     description: msg`Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab.`,
   },
-  [FeatureFlagKey.IS_FUNCTIONS_PAGE_ENABLED]: {
-    label: msg`Functions page`,
-    description: msg`Show Functions in the sidebar and the command menu, with a list and a page for each function.`,
-  },
 };
