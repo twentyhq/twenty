@@ -67,7 +67,7 @@ export class AgentTriggerConversationService {
     }
 
     return {
-      conversation: await this.findUnreviewedConversation(args),
+      conversation: await this.resolveConversationWithoutReviewer(args),
       humanReview: null,
     };
   }
@@ -177,9 +177,8 @@ export class AgentTriggerConversationService {
     );
   }
 
-  // As for a workflow step's keyed conversation: one holding a paused run has no room for
-  // another, so the firing starts its own
-  private async findUnreviewedConversation({
+  // A conversation holding a paused run has no room for another, so the firing starts its own
+  private async resolveConversationWithoutReviewer({
     workspaceId,
     agent,
     trigger,
