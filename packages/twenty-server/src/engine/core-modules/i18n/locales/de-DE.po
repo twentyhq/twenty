@@ -11181,6 +11181,11 @@ msgstr "Keine gültigen Empfänger angegeben"
 msgid "No verified sending domain matches this from address."
 msgstr "Keine verifizierte Versanddomain stimmt mit dieser Absenderadresse überein."
 
+#. js-lingui-id: t3bTBA
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "Nobody is set for this workflow to run as."
+msgstr ""
+
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "Non-canonical view fields are not supported in widget views"
@@ -18020,6 +18025,11 @@ msgstr "Diese Workflow-Kennung stimmt mit mehr als einem Workflow überein."
 msgid "This workflow is managed by an application and is read-only"
 msgstr "Dieser Workflow wird von einer Anwendung verwaltet und ist schreibgeschützt"
 
+#. js-lingui-id: Mzz8Eq
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "This workflow runs as {name}. You can't publish as {name}."
+msgstr ""
+
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
 msgid "This workflow step is not allowed with the permissions of the workflow."
@@ -21050,6 +21060,11 @@ msgstr "Sie können keinen Wiederherstellungscode für dieses Mitglied generiere
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "You can't generate a recovery code for yourself. Reset two-factor authentication from your profile instead."
 msgstr "Sie können keinen Wiederherstellungscode für sich selbst generieren. Setzen Sie stattdessen die Zwei-Faktor-Authentifizierung über Ihr Profil zurück."
+
+#. js-lingui-id: aqEXEH
+#: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
+msgid "You can't publish a workflow that runs as someone else."
+msgstr ""
 
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts

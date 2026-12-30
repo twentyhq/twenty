@@ -11181,6 +11181,11 @@ msgstr "Yaroqli qabul qiluvchilar ko‘rsatilmagan"
 msgid "No verified sending domain matches this from address."
 msgstr "Hech qanday tasdiqlangan yuboruvchi domeni ushbu \"from\" manzili bilan mos kelmaydi."
 
+#. js-lingui-id: t3bTBA
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "Nobody is set for this workflow to run as."
+msgstr ""
+
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
 msgid "Non-canonical view fields are not supported in widget views"
@@ -18020,6 +18025,11 @@ msgstr "Ushbu ish jarayoni identifikatori bir nechta ish jarayoniga mos keladi."
 msgid "This workflow is managed by an application and is read-only"
 msgstr "Bu ish jarayoni ilova tomonidan boshqariladi va faqat o‘qish uchun mo‘ljallangan"
 
+#. js-lingui-id: Mzz8Eq
+#: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
+msgid "This workflow runs as {name}. You can't publish as {name}."
+msgstr ""
+
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
 msgid "This workflow step is not allowed with the permissions of the workflow."
@@ -21050,6 +21060,11 @@ msgstr "Bu a’zo uchun tiklash kodini yarata olmaysiz."
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "You can't generate a recovery code for yourself. Reset two-factor authentication from your profile instead."
 msgstr "O‘zingiz uchun tiklash kodini yarata olmaysiz. Buning o‘rniga profilingizdan ikki faktorli autentifikatsiyani tiklang."
+
+#. js-lingui-id: aqEXEH
+#: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
+msgid "You can't publish a workflow that runs as someone else."
+msgstr ""
 
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
