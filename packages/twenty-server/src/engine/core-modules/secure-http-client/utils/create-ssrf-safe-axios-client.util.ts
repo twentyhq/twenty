@@ -11,6 +11,7 @@ import { OUTBOUND_HTTP_DEFAULT_MAX_PAYLOAD_SIZE_BYTES } from 'src/engine/core-mo
 import { OUTBOUND_HTTP_DEFAULT_TIMEOUT_MS } from 'src/engine/core-modules/secure-http-client/constants/outbound-http-default-timeout-ms.constant';
 import { OutboundRequestBlockedError } from 'src/engine/core-modules/secure-http-client/errors/outbound-request-blocked.error';
 import { type SecureHttpClientConfig } from 'src/engine/core-modules/secure-http-client/secure-http-client-config.type';
+import { buildAxiosEgressProxyConfig } from 'src/engine/core-modules/secure-http-client/utils/build-axios-egress-proxy-config.util';
 import { createSsrfSafeAgent } from 'src/engine/core-modules/secure-http-client/utils/create-ssrf-safe-agent.util';
 
 const MAX_REDIRECTS = 5;
@@ -37,9 +38,11 @@ const assertAllowedProtocol = (
 export const createSsrfSafeAxiosClient = ({
   config,
   allowedInternalHosts,
+  egressProxyUrl,
 }: {
   config?: SecureHttpClientConfig;
   allowedInternalHosts: string[];
+  egressProxyUrl?: string;
 }): AxiosInstance => {
   const { retries, shouldResetTimeout, ...axiosConfig } = config ?? {};
   const isSafeModeEnabled = !allowedInternalHosts.includes(
@@ -58,8 +61,13 @@ export const createSsrfSafeAxiosClient = ({
   const client = isSafeModeEnabled
     ? axios.create({
         ...boundedAxiosConfig,
-        httpAgent: createSsrfSafeAgent('http', allowedInternalHosts),
-        httpsAgent: createSsrfSafeAgent('https', allowedInternalHosts),
+        ...(egressProxyUrl === undefined
+          ? {
+              httpAgent: createSsrfSafeAgent('http', allowedInternalHosts),
+              httpsAgent: createSsrfSafeAgent('https', allowedInternalHosts),
+            }
+          : // The proxy resolves each target itself and refuses private and metadata addresses.
+            { proxy: buildAxiosEgressProxyConfig(egressProxyUrl) }),
         maxRedirects: Math.min(
           axiosConfig.maxRedirects ?? MAX_REDIRECTS,
           MAX_REDIRECTS,

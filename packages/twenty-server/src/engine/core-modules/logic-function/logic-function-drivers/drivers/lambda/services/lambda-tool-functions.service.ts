@@ -58,6 +58,7 @@ import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-funct
 import {
   type BuilderLambdaPayload,
   type BuilderLambdaResult,
+  type HttpEgressLambdaPayload,
   type LambdaDriverOptions,
   type LambdaVpcConfig,
   type YarnInstallLambdaPayload,
@@ -122,9 +123,7 @@ export class LambdaToolFunctionsService {
   private commonLayerName: string | undefined;
   private yarnInstallFunctionName: string | undefined;
   private builderFunctionName: string | undefined;
-  private httpEgressFunction:
-    | { functionName: string; handlerCode: string }
-    | undefined;
+  private httpEgressHandlerCode: string | undefined;
   private sdkClientGeneratorFunctionPromise:
     | Promise<{ functionName: string; handlerCode: string }>
     | undefined;
@@ -318,9 +317,15 @@ export class LambdaToolFunctionsService {
 
   async executeHttpRequest(
     request: HttpEgressRequest,
+    { isEgressProxied }: { isEgressProxied: boolean },
   ): Promise<HttpEgressResponse> {
     const startedAt = Date.now();
-    const lambdaRequest: HttpEgressRequest = {
+    const invokeTimeoutMs =
+      request.limits.timeoutMs + HTTP_EGRESS_LAMBDA_INVOKE_OVERHEAD_MS;
+    const vpcConfig = isEgressProxied
+      ? this.systemFunctionVpcConfig
+      : undefined;
+    const lambdaRequest: HttpEgressLambdaPayload = {
       ...request,
       limits: {
         ...request.limits,
@@ -329,6 +334,17 @@ export class LambdaToolFunctionsService {
           HTTP_EGRESS_LAMBDA_MAX_PAYLOAD_SIZE_BYTES,
         ),
       },
+      // Lists none of Twenty's private hosts, as the SSRF-safe client used outside the proxy allows none.
+      ...(isEgressProxied && {
+        egressProxyUrl:
+          await this.options.lambdaNetworkService.getEgressProxyUrl({
+            workspaceId: request.context.workspaceId,
+            logicFunctionId: HTTP_EGRESS_FUNCTION_NAME_PREFIX,
+            allowedOutboundHosts: [],
+            allowsAnyPublicHost: true,
+            timeoutMs: invokeTimeoutMs,
+          }),
+      }),
     };
 
     const payload = JSON.stringify(lambdaRequest);
@@ -343,13 +359,11 @@ export class LambdaToolFunctionsService {
     let result: InvokeCommandOutput;
 
     try {
-      functionName = await this.ensureHttpEgressLambdaIsActive();
+      functionName = await this.ensureHttpEgressLambdaIsActive(vpcConfig);
       result = await this.invokeHttpEgressLambda({
         functionName,
         payload,
-        abortSignal: AbortSignal.timeout(
-          request.limits.timeoutMs + HTTP_EGRESS_LAMBDA_INVOKE_OVERHEAD_MS,
-        ),
+        abortSignal: AbortSignal.timeout(invokeTimeoutMs),
       });
     } catch (error) {
       if (isDefined(functionName)) {
@@ -537,8 +551,11 @@ export class LambdaToolFunctionsService {
     return functionName;
   }
 
-  private async ensureHttpEgressLambdaIsActive(): Promise<string> {
-    const { functionName, handlerCode } = await this.getHttpEgressFunction();
+  private async ensureHttpEgressLambdaIsActive(
+    vpcConfig: LambdaVpcConfig | undefined,
+  ): Promise<string> {
+    const { functionName, handlerCode } =
+      await this.getHttpEgressFunction(vpcConfig);
 
     await this.ensureBuildToolLambdaIsActive({
       functionName,
@@ -548,6 +565,7 @@ export class LambdaToolFunctionsService {
         await fs.writeFile(join(directory, 'index.js'), handlerCode);
       },
       withCommonLayer: false,
+      vpcConfig,
     });
 
     return functionName;
@@ -842,31 +860,28 @@ export class LambdaToolFunctionsService {
     return this.yarnInstallFunctionName;
   }
 
-  private async getHttpEgressFunction(): Promise<{
+  private async getHttpEgressFunction(
+    vpcConfig: LambdaVpcConfig | undefined,
+  ): Promise<{
     functionName: string;
     handlerCode: string;
   }> {
-    if (isDefined(this.httpEgressFunction)) {
-      return this.httpEgressFunction;
-    }
+    this.httpEgressHandlerCode ??= await buildHttpEgressHandlerBundle();
 
-    const handlerCode = await buildHttpEgressHandlerBundle();
-
-    this.httpEgressFunction = {
-      handlerCode,
+    return {
+      handlerCode: this.httpEgressHandlerCode,
       functionName: computeHashedLambdaResourceName({
         resourceNamePrefix: HTTP_EGRESS_FUNCTION_NAME_PREFIX,
         namespace: this.options.resourceNamespace,
         contents: [
-          handlerCode,
+          this.httpEgressHandlerCode,
           LOGIC_FUNCTION_RUNTIME,
           String(HTTP_EGRESS_LAMBDA_MEMORY_MB),
           String(HTTP_EGRESS_LAMBDA_TIMEOUT_SECONDS),
+          ...getLambdaVpcNameContents(vpcConfig),
         ],
       }),
     };
-
-    return this.httpEgressFunction;
   }
 
   private getSdkClientGeneratorFunction(): Promise<{
