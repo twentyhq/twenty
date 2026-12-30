@@ -337,6 +337,18 @@ export class RoleResolver {
     upsertPermissionFlagsInput: UpsertPermissionFlagsInput,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<RolePermissionFlagDTO[]> {
+    const roleUniversalIdentifier =
+      await this.roleService.findRoleUniversalIdentifier({
+        workspaceId: workspace.id,
+        roleId: upsertPermissionFlagsInput.roleId,
+      });
+
+    await this.applicationGrantRoleEditService.assertCanEditRoleOrThrow({
+      workspace,
+      authContext,
+      roleUniversalIdentifier,
+    });
+
     const flatRolePermissionFlags =
       await this.rolePermissionFlagService.upsertPermissionFlags({
         workspaceId: workspace.id,
