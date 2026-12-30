@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { OUTBOUND_HOST_MATCH_CASES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/__tests__/outbound-host-match-cases.constant';
 
 import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { extractExecutorOutboundRefusals } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/extract-executor-outbound-refusals.util';
 
 // This spec lives outside executor/ because that folder is copied whole into the Lambda zip.
 const EXECUTOR_DIRECTORY_PATH = join(__dirname, '..', 'executor');
@@ -360,7 +361,7 @@ describe('outbound host guard', () => {
       { cwd: executorDirectory },
     );
 
-    expect(JSON.parse(stdout)).toEqual({
+    expect(JSON.parse(extractExecutorOutboundRefusals(stdout).logs)).toEqual({
       restricted: {
         liftOwnRestriction: 'Error: The outbound host guard is already claimed',
         allowedHost: 'allowed',
@@ -396,7 +397,9 @@ describe('outbound host guard', () => {
       { cwd: executorDirectory },
     );
 
-    expect(JSON.parse(stdout)).toEqual(OUTBOUND_HOST_MATCH_CASES);
+    expect(JSON.parse(extractExecutorOutboundRefusals(stdout).logs)).toEqual(
+      OUTBOUND_HOST_MATCH_CASES,
+    );
   });
 
   it('checks the addresses a custom lookup returns instead of the name it resolves', async () => {
@@ -411,7 +414,7 @@ describe('outbound host guard', () => {
       { cwd: executorDirectory },
     );
 
-    expect(JSON.parse(stdout)).toEqual({
+    expect(JSON.parse(extractExecutorOutboundRefusals(stdout).logs)).toEqual({
       declaredHostToAllowedAddress: 'allowed',
       declaredHostToUndeclaredAddress: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
       undeclaredHostToAllowedAddress: 'allowed',
@@ -432,7 +435,7 @@ describe('outbound host guard', () => {
       { cwd: executorDirectory },
     );
 
-    expect(JSON.parse(stdout)).toEqual({
+    expect(JSON.parse(extractExecutorOutboundRefusals(stdout).logs)).toEqual({
       outcomes: {
         fetchToDeclaredHost: 'allowed',
         defaultAgentToDeclaredHost: 'allowed',

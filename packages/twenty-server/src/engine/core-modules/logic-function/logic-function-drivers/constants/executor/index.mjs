@@ -19,6 +19,9 @@ Object.defineProperty(globalThis, 'JSON', {
 const outboundHostGuard = claimOutboundHostGuardOrThrow();
 
 const EGRESS_RELAY_HOST = '127.0.0.1';
+// Read by the server from the invocation's log tail; must match lambda-driver.constant.ts.
+const OUTBOUND_REFUSALS_LOG_PREFIX = 'TWENTY_EXECUTOR_OUTBOUND_REFUSALS ';
+const writeToStdout = process.stdout.write.bind(process.stdout);
 
 let egressRelay = null;
 
@@ -72,6 +75,16 @@ const routeEgress = async (env) => {
     : [EGRESS_RELAY_HOST];
 };
 
+const reportOutboundRefusals = () => {
+  const outboundRefusals = outboundHostGuard.takeOutboundRefusals();
+
+  if (outboundRefusals.count > 0) {
+    writeToStdout(
+      `${OUTBOUND_REFUSALS_LOG_PREFIX}${JSON.stringify(outboundRefusals)}\n`,
+    );
+  }
+};
+
 export const handler = async (event) => {
   const { code, params, context, env, handlerName, isWarmUp } = event;
 
@@ -100,6 +113,8 @@ export const handler = async (event) => {
       outboundHostGuard.lift();
     }
 
+    outboundHostGuard.takeOutboundRefusals();
+
     const mainFile = code
       ? await loadFromPayload(code)
       : await import('./prebuilt-logic-function.mjs');
@@ -116,6 +131,10 @@ export const handler = async (event) => {
   } catch (error) {
     throw appendCausesToErrorMessage(error);
   } finally {
+    if (!isWarmUp) {
+      reportOutboundRefusals();
+    }
+
     await egressRelay?.closeConnections();
 
     // oxlint-disable-next-line no-undef

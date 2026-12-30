@@ -5,11 +5,16 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { extractExecutorOutboundRefusals } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/extract-executor-outbound-refusals.util';
 
 // This spec lives outside executor/ because that folder is copied whole into the Lambda zip.
 const EXECUTOR_DIRECTORY_PATH = join(__dirname, '..', 'executor');
 
 const PREBUILT_BUNDLE = `
+import dgram from 'node:dgram';
+import dns from 'node:dns';
+import net from 'node:net';
+
 globalThis.bundleEvaluationCount = (globalThis.bundleEvaluationCount ?? 0) + 1;
 globalThis.handlerCallCount = 0;
 
@@ -27,6 +32,37 @@ export const fetchUndeclaredHost = async () => {
 
 export const fetchUndeclaredHostOverPlainHttp = async () =>
   (await fetch('http://undeclared.example.com/')).status;
+
+const ignoreFailure = async (attempt) => {
+  try {
+    await attempt();
+  } catch {
+    // Only the refusals matter here.
+  }
+};
+
+export const attemptUndeclaredConnections = async () => {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await ignoreFailure(() =>
+      net.connect({ host: '127.0.0.1', port: 9 }).on('error', () => {}).destroy(),
+    );
+  }
+
+  const udpSocket = dgram.createSocket('udp4');
+
+  await ignoreFailure(
+    () =>
+      new Promise((resolve, reject) =>
+        udpSocket.send('metric:1|c', 8125, '192.0.2.1', (error) =>
+          error ? reject(error) : resolve(),
+        ),
+      ),
+  );
+  udpSocket.close();
+  await ignoreFailure(() => new dns.promises.Resolver().resolve4('example.invalid'));
+
+  return null;
+};
 `;
 
 const SCENARIO = `
@@ -72,6 +108,17 @@ try {
 } catch (error) {
   console.log(JSON.stringify({ name: error.name, message: error.message }));
 }
+`;
+
+const REFUSED_CONNECTIONS_SCENARIO = `
+import { handler } from './index.mjs';
+
+await handler({
+  params: {},
+  context: {},
+  env: { TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['api.twenty.com']) },
+  handlerName: 'attemptUndeclaredConnections',
+});
 `;
 
 const WARM_RELAY_SCENARIO = `
@@ -145,6 +192,10 @@ describe('executor handler', () => {
       join(executorDirectory, 'warm-relay-scenario.mjs'),
       WARM_RELAY_SCENARIO,
     );
+    await fs.writeFile(
+      join(executorDirectory, 'refused-connections-scenario.mjs'),
+      REFUSED_CONNECTIONS_SCENARIO,
+    );
   });
 
   afterEach(async () => {
@@ -160,7 +211,7 @@ describe('executor handler', () => {
       { cwd: executorDirectory, env: envWithoutVariable },
     );
 
-    expect(JSON.parse(stdout)).toEqual({
+    expect(JSON.parse(extractExecutorOutboundRefusals(stdout).logs)).toEqual({
       warmUpResult: null,
       handlerCallCountAfterWarmUp: 0,
       isVariableSetAfterWarmUp: false,
@@ -181,7 +232,7 @@ describe('executor handler', () => {
       { cwd: executorDirectory },
     );
 
-    expect(JSON.parse(stdout)).toEqual({
+    expect(JSON.parse(extractExecutorOutboundRefusals(stdout).logs)).toEqual({
       name: 'TypeError',
       message:
         'fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed',
@@ -198,7 +249,7 @@ describe('executor handler', () => {
     const relayRefusalMessage =
       'fetch failed; caused by Error: Request was cancelled.; caused by AbortError [UND_ERR_ABORTED]: Proxy response (403) !== 200 when HTTP Tunneling';
 
-    expect(JSON.parse(stdout)).toEqual({
+    expect(JSON.parse(extractExecutorOutboundRefusals(stdout).logs)).toEqual({
       proxiedRunErrorMessage: relayRefusalMessage,
       directRunErrorMessage: relayRefusalMessage,
       directRunPlainHttpStatus: 403,
@@ -212,5 +263,21 @@ describe('executor handler', () => {
         ),
       ]),
     );
+  });
+
+  it('reports the connections the outbound host guard refused during a run', async () => {
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ['refused-connections-scenario.mjs'],
+      { cwd: executorDirectory },
+    );
+
+    expect(extractExecutorOutboundRefusals(stdout)).toEqual({
+      logs: '',
+      outboundRefusals: {
+        count: 4,
+        targets: ['127.0.0.1', 'a UDP destination', 'example.invalid'],
+      },
+    });
   });
 });

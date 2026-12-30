@@ -26,6 +26,17 @@ let allowedHostPatterns = null;
 let notAllowedHint = null;
 let isInstalled = false;
 
+const MAX_RECORDED_REFUSED_TARGETS = 10;
+const MAX_RECORDED_REFUSED_TARGET_LENGTH = 255;
+
+const createOutboundRefusals = () => ({
+  count: 0,
+  targets: objectCreate(null),
+  targetCount: 0,
+});
+
+let outboundRefusals = createOutboundRefusals();
+
 const normalizeHost = (host) => {
   let normalizedHost = apply(stringToLowerCase, host, []);
 
@@ -80,7 +91,26 @@ const isHostAllowed = (host) => {
   return false;
 };
 
+const recordRefusal = (target) => {
+  outboundRefusals.count += 1;
+
+  const recordedTarget =
+    typeof target === 'string'
+      ? apply(stringSlice, target, [0, MAX_RECORDED_REFUSED_TARGET_LENGTH])
+      : 'a non-string host';
+
+  if (
+    outboundRefusals.targets[recordedTarget] === undefined &&
+    outboundRefusals.targetCount < MAX_RECORDED_REFUSED_TARGETS
+  ) {
+    outboundRefusals.targets[recordedTarget] = true;
+    outboundRefusals.targetCount += 1;
+  }
+};
+
 const buildNotAllowedError = (target) => {
+  recordRefusal(target);
+
   const error = new ErrorConstructor(
     `Outbound connection to ${typeof target === 'string' ? target : 'a non-string host'} is not allowed${notAllowedHint === null ? '' : `: ${notAllowedHint}`}`,
   );
@@ -436,6 +466,23 @@ export const claimOutboundHostGuardOrThrow = () => {
     },
     lift: () => {
       allowedHostPatterns = null;
+    },
+    // Refused attempts never reach the egress proxy, so the run reports them for central logs.
+    takeOutboundRefusals: () => {
+      const { count, targets } = outboundRefusals;
+      const recordedTargets = [];
+
+      for (const target in targets) {
+        defineValue({
+          target: recordedTargets,
+          key: recordedTargets.length,
+          value: target,
+        });
+      }
+
+      outboundRefusals = createOutboundRefusals();
+
+      return { count, targets: recordedTargets };
     },
   };
 };
