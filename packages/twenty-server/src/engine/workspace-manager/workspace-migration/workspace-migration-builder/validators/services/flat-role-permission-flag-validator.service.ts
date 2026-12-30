@@ -148,6 +148,7 @@ export class FlatRolePermissionFlagValidatorService {
       flatPermissionFlagMaps,
       flatRolePermissionFlagMaps: optimisticFlatRolePermissionFlagMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
@@ -202,7 +203,11 @@ export class FlatRolePermissionFlagValidatorService {
       );
 
       validationResult.errors.push(
-        ...getRoleNotEditableErrors({ flatRole: referencedRole, buildOptions }),
+        ...getRoleNotEditableErrors({
+          flatRole: referencedRole,
+          flatRoleTargetMaps,
+          buildOptions,
+        }),
       );
     }
 

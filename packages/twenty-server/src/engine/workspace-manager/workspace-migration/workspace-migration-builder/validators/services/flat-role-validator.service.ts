@@ -107,6 +107,7 @@ export class FlatRoleValidatorService {
     flatEntityToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatRoleMaps: optimisticFlatRoleMaps,
+      flatRoleTargetMaps,
     },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
@@ -139,6 +140,7 @@ export class FlatRoleValidatorService {
     validationResult.errors.push(
       ...getRoleNotEditableErrors({
         flatRole: existingRole,
+        flatRoleTargetMaps,
         buildOptions,
       }),
     );

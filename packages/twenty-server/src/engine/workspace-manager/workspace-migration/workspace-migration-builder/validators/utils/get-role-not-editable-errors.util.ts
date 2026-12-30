@@ -1,7 +1,5 @@
 import { msg } from '@lingui/core/macro';
 
-import { isDefined } from 'twenty-shared/utils';
-
 import {
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
@@ -22,8 +20,7 @@ export const getRoleNotEditableErrors = ({
   isEditableGrantChange = false,
 }: {
   flatRole: UniversalFlatRole;
-  // Pass it wherever a grant can be edited; without it the own-grant guard is skipped.
-  flatRoleTargetMaps?: UniversalFlatEntityMaps<UniversalFlatRoleTarget>;
+  flatRoleTargetMaps: UniversalFlatEntityMaps<UniversalFlatRoleTarget>;
   buildOptions: Pick<
     WorkspaceMigrationValidationBuildOptions,
     | 'isSystemBuild'
@@ -40,17 +37,13 @@ export const getRoleNotEditableErrors = ({
   isRecordPermissionsChange?: boolean;
   isEditableGrantChange?: boolean;
 }): FlatEntityValidationError[] => {
-  const errors: FlatEntityValidationError[] = [];
-
-  if (isDefined(flatRoleTargetMaps)) {
-    errors.push(
-      ...getApplicationEditingOwnGrantErrors({
-        flatRole,
-        flatRoleTargetMaps,
-        buildOptions,
-      }),
-    );
-  }
+  const errors: FlatEntityValidationError[] = [
+    ...getApplicationEditingOwnGrantErrors({
+      flatRole,
+      flatRoleTargetMaps,
+      buildOptions,
+    }),
+  ];
 
   if (errors.length > 0) {
     return errors;
