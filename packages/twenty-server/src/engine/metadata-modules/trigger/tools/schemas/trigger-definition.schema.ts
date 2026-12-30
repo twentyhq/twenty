@@ -83,7 +83,7 @@ const routeDefinitionSchema = z.strictObject({
   isAuthRequired: z
     .boolean()
     .describe(
-      'Whether the caller must be authenticated. An agent cannot change it, and can only create a route that requires it.',
+      'Whether the caller must be authenticated. An agent cannot change it.',
     ),
   forwardedRequestHeaders: z
     .array(z.string())

@@ -2,11 +2,13 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { convertToModelMessages, hasToolCall, type ToolSet } from 'ai';
 import {
+  AI_CHAT_EXCLUDED_TOOL_NAMES,
   InboxThreadConversationType,
   ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
   COMPLETE_WORKSPACE_SETUP_TOOL_NAME,
   type ExtendedUIMessage,
   REACT_TO_MESSAGE_TOOL_NAME,
+  RUN_AGENT_TOOL_NAME,
 } from 'twenty-shared/ai';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { AppPath, FeatureFlagKey } from 'twenty-shared/types';
@@ -21,7 +23,6 @@ import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/service
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { RUN_AGENT_TOOL_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/run-agent-tool-name.constant';
 import { CONVERSATION_SUBSCRIPTION_PROMPT } from 'src/engine/metadata-modules/ai/ai-chat/constants/conversation-subscription-prompt.constant';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ConversationSubscriptionToolService } from 'src/engine/metadata-modules/ai/ai-chat/services/conversation-subscription-tool.service';
@@ -35,7 +36,6 @@ import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-a
 import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { INBOX_KEEPALIVE_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-keepalive-interval-ms.constant';
 import { AI_CHAT_INSTRUCTION_SECTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-instruction-sections.constant';
-import { AI_CHAT_EXCLUDED_TOOL_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-excluded-tool-names.constant';
 import { AI_CHAT_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-stream-function-id.constant';
 import { AI_CHAT_TOOL_NAMES_TO_PRELOAD } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-tool-names-to-preload.constant';
 import { AI_CHAT_WORKSPACE_SETUP_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-workspace-setup-stream-function-id.constant';

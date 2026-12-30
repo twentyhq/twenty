@@ -23,6 +23,8 @@ import { getLinkToShowPage } from '@/object-metadata/utils/getLinkToShowPage';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { DEFAULT_SKILL_ICON } from '@/skill-suggestion/constants/DefaultSkillIcon';
 import { useSkillIcon } from '@/skill-suggestion/hooks/useSkillIcon';
+import { DEFAULT_TOOL_ICON } from '@/tool-reference/constants/DefaultToolIcon';
+import { useToolIcon } from '@/tool-reference/hooks/useToolIcon';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useViewById } from '@/views/hooks/useViewById';
@@ -69,6 +71,10 @@ export const useChatReferenceTarget = (
   );
   const skillIcon = useSkillIcon(
     reference.kind === 'skill' ? reference.skillId : null,
+  );
+
+  const toolIcon = useToolIcon(
+    reference.kind === 'tool' ? reference.toolName : null,
   );
 
   const iconSize = theme.icon.size.sm;
@@ -199,6 +205,14 @@ export const useChatReferenceTarget = (
             skillId: reference.skillId,
           }),
           leftComponent: <SkillIcon size={iconSize} stroke={iconStroke} />,
+        };
+      }
+      case 'tool': {
+        const ToolIcon = getIcon(toolIcon ?? DEFAULT_TOOL_ICON);
+
+        return {
+          path: undefined,
+          leftComponent: <ToolIcon size={iconSize} stroke={iconStroke} />,
         };
       }
       default:

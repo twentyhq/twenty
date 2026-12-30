@@ -109,6 +109,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   },
   fieldPermission: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
     fieldMetadata: true,
     rowLevelPermissionPredicateGroup: true,
@@ -148,11 +149,13 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     fieldMetadata: true,
     objectMetadata: true,
     role: true,
+    roleTarget: true,
     rowLevelPermissionPredicateGroup: true,
     rowLevelPermissionRule: true,
   },
   rowLevelPermissionPredicateGroup: {
     role: true,
+    roleTarget: true,
     objectMetadata: true,
     rowLevelPermissionRule: true,
   },

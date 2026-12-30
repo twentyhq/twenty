@@ -138,7 +138,18 @@ const findSelectedFieldOrThrow = ({
   return selectedField;
 };
 
-const FILE_SUB_FIELD_NAMES = ['fileId', 'label', 'extension', 'url'];
+const SELECTABLE_PROPERTY_NAMES_BY_WHOLE_VALUE_FIELD_TYPE: Partial<
+  Record<FieldMetadataType, string[]>
+> = {
+  [FieldMetadataType.FILES]: ['fileId', 'label', 'extension', 'url'],
+  [FieldMetadataType.ICON]: [
+    'iconName',
+    'iconColor',
+    'emoji',
+    'backgroundColor',
+    'files',
+  ],
+};
 
 // Only composite fields split into sub-field columns; any other field is exported whole, as findMany returns it
 const buildScalarColumnsOrThrow = ({
@@ -163,9 +174,8 @@ const buildScalarColumnsOrThrow = ({
 
   const subFieldLabels = getRecordExportSubFieldLabels(selectedField.type);
   const knownSubFieldNames = new Set(
-    selectedField.type === FieldMetadataType.FILES
-      ? FILE_SUB_FIELD_NAMES
-      : Object.keys(subFieldLabels ?? {}),
+    SELECTABLE_PROPERTY_NAMES_BY_WHOLE_VALUE_FIELD_TYPE[selectedField.type] ??
+      Object.keys(subFieldLabels ?? {}),
   );
   const subFieldNames = [
     ...new Set(

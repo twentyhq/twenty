@@ -62,6 +62,7 @@ export class FlatRowLevelPermissionPredicateValidatorService {
       flatObjectMetadataMaps,
       flatRowLevelPermissionPredicateGroupMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     } = optimisticFlatEntityMapsAndRelatedFlatEntityMaps;
 
     const validationResult = getEmptyFlatEntityValidationError({
@@ -236,6 +237,7 @@ export class FlatRowLevelPermissionPredicateValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: role,
+          flatRoleTargetMaps,
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
@@ -292,6 +294,7 @@ export class FlatRowLevelPermissionPredicateValidatorService {
       flatObjectMetadataMaps,
       flatRowLevelPermissionPredicateGroupMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     } = optimisticFlatEntityMapsAndRelatedFlatEntityMaps;
 
     const existingPredicate = findFlatEntityByUniversalIdentifier({
@@ -513,6 +516,7 @@ export class FlatRowLevelPermissionPredicateValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: role,
+          flatRoleTargetMaps,
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,

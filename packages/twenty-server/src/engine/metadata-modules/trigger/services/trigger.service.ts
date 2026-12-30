@@ -110,8 +110,6 @@ export class TriggerService {
       ...maps,
     });
 
-    assertRouteAuthenticationChangeAllowedOrThrow({ settings, caller });
-
     const createdAt = new Date().toISOString();
     const flatTrigger: FlatTrigger = {
       id: v7(),

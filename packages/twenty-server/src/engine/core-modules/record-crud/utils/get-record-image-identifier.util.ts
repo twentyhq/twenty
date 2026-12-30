@@ -67,7 +67,8 @@ export const getRecordImageIdentifier = async ({
 
   switch (imageIdentifierField.type) {
     case FieldMetadataType.FILES:
-    case FieldMetadataType.AVATAR: {
+    case FieldMetadataType.AVATAR:
+    case FieldMetadataType.ICON: {
       const files = readFilesValue({ record, field: imageIdentifierField });
       const fileId = Array.isArray(files) ? files[0]?.fileId : undefined;
 
