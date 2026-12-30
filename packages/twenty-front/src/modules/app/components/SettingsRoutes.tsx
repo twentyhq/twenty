@@ -54,12 +54,18 @@ const LEGACY_DEVELOPERS_SETTINGS_PATHS = [
   { suffix: '/webhooks/:webhookId', to: SettingsPath.WebhookDetail },
 ] as const;
 
+const LEGACY_MCP_SERVERS_SETTINGS_PATHS = [
+  { path: 'ai/new-mcp-server', to: SettingsPath.NewMcpServer },
+  { path: 'ai/mcp-servers/:mcpServerId', to: SettingsPath.McpServerDetail },
+] as const;
+
 const LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH =
   'applications/registrations/:applicationRegistrationId';
 
 type LegacySettingsPathRedirectProps = {
   to:
     | (typeof LEGACY_DEVELOPERS_SETTINGS_PATHS)[number]['to']
+    | (typeof LEGACY_MCP_SERVERS_SETTINGS_PATHS)[number]['to']
     | SettingsPath.ApplicationRegistrationDetail
     | SettingsPath.ObjectNewFieldConfigure;
 };
@@ -77,6 +83,10 @@ const getLegacySettingsPathRedirectPathname = (
       return getSettingsPath(SettingsPath.WebhookDetail, {
         webhookId: params.webhookId ?? null,
       });
+    case SettingsPath.McpServerDetail:
+      return getSettingsPath(SettingsPath.McpServerDetail, {
+        mcpServerId: params.mcpServerId ?? null,
+      });
     case SettingsPath.ApplicationRegistrationDetail:
       return getSettingsPath(SettingsPath.ApplicationRegistrationDetail, {
         applicationRegistrationId: params.applicationRegistrationId ?? null,
@@ -88,6 +98,7 @@ const getLegacySettingsPathRedirectPathname = (
     case SettingsPath.Developers:
     case SettingsPath.NewApiKey:
     case SettingsPath.NewWebhook:
+    case SettingsPath.NewMcpServer:
       return getSettingsPath(to);
   }
 };
@@ -588,16 +599,20 @@ const SettingsDevelopersWebhookDetail = lazy(() =>
   ),
 );
 
-const SettingsAiMcpServerNew = lazy(() =>
-  import('~/pages/settings/ai/SettingsAiMcpServerNew').then((module) => ({
-    default: module.SettingsAiMcpServerNew,
-  })),
+const SettingsApplicationsMcpServerNew = lazy(() =>
+  import('~/pages/settings/applications/SettingsApplicationsMcpServerNew').then(
+    (module) => ({
+      default: module.SettingsApplicationsMcpServerNew,
+    }),
+  ),
 );
 
-const SettingsAiMcpServerDetail = lazy(() =>
-  import('~/pages/settings/ai/SettingsAiMcpServerDetail').then((module) => ({
-    default: module.SettingsAiMcpServerDetail,
-  })),
+const SettingsApplicationsMcpServerDetail = lazy(() =>
+  import('~/pages/settings/applications/SettingsApplicationsMcpServerDetail').then(
+    (module) => ({
+      default: module.SettingsApplicationsMcpServerDetail,
+    }),
+  ),
 );
 
 const SettingsObjectNewFieldConfigure = lazy(() =>
@@ -1233,7 +1248,7 @@ const createSettingsRouteElements = ({
     <Route
       element={
         <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.AI_SETTINGS}
+          settingsPermission={PermissionFlagType.APPLICATIONS}
           requiredFeatureFlag={FeatureFlagKey.IS_MCP_SERVERS_ENABLED}
         />
       }
@@ -1246,13 +1261,20 @@ const createSettingsRouteElements = ({
         }
       >
         <Route
-          path={SettingsPath.AiNewMcpServer}
-          element={<SettingsAiMcpServerNew />}
+          path={SettingsPath.NewMcpServer}
+          element={<SettingsApplicationsMcpServerNew />}
         />
         <Route
-          path={SettingsPath.AiMcpServerDetail}
-          element={<SettingsAiMcpServerDetail />}
+          path={SettingsPath.McpServerDetail}
+          element={<SettingsApplicationsMcpServerDetail />}
         />
+        {LEGACY_MCP_SERVERS_SETTINGS_PATHS.map(({ path, to }) => (
+          <Route
+            key={path}
+            path={path}
+            element={<LegacySettingsPathRedirect to={to} />}
+          />
+        ))}
       </Route>
     </Route>
 

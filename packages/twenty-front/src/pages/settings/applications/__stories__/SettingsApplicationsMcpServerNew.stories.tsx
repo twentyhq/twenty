@@ -1,7 +1,7 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
-import { SettingsAiMcpServerNew } from '~/pages/settings/ai/SettingsAiMcpServerNew';
+import { SettingsApplicationsMcpServerNew } from '~/pages/settings/applications/SettingsApplicationsMcpServerNew';
 import {
   PageDecorator,
   type PageDecoratorArgs,
@@ -9,11 +9,11 @@ import {
 import { graphqlMocks } from '~/testing/graphqlMocks';
 
 const meta: Meta<PageDecoratorArgs> = {
-  title: 'Pages/Settings/McpServers/SettingsAiMcpServerNew',
-  component: SettingsAiMcpServerNew,
+  title: 'Pages/Settings/McpServers/SettingsApplicationsMcpServerNew',
+  component: SettingsApplicationsMcpServerNew,
   decorators: [PageDecorator],
   args: {
-    routePath: '/settings/ai/new-mcp-server',
+    routePath: '/settings/applications/mcp-servers/new',
   },
   parameters: {
     msw: {
@@ -24,7 +24,7 @@ const meta: Meta<PageDecoratorArgs> = {
 
 export default meta;
 
-export type Story = StoryObj<typeof SettingsAiMcpServerNew>;
+export type Story = StoryObj<typeof SettingsApplicationsMcpServerNew>;
 
 export const Default: Story = {
   play: async ({ canvasElement }) => {

@@ -64,7 +64,7 @@ export const getApplicationContentItemSettingsPath = ({
         : undefined;
     case 'mcpServers':
       return isDefined(item.id)
-        ? getSettingsPath(SettingsPath.AiMcpServerDetail, {
+        ? getSettingsPath(SettingsPath.McpServerDetail, {
             mcpServerId: item.id,
           })
         : undefined;

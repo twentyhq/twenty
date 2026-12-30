@@ -1,5 +1,5 @@
 import { SettingsMcpServerNewForm } from '@/settings/mcp-servers/components/SettingsMcpServerNewForm';
 
-export const SettingsAiMcpServerNew = () => {
+export const SettingsApplicationsMcpServerNew = () => {
   return <SettingsMcpServerNewForm />;
 };
