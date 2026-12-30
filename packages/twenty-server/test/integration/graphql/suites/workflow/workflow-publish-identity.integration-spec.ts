@@ -40,7 +40,13 @@ const query = async ({
   return body;
 };
 
-const activate = (coreWorkflowVersionId: string, token?: string) =>
+const activate = ({
+  coreWorkflowVersionId,
+  token,
+}: {
+  coreWorkflowVersionId: string;
+  token?: string;
+}) =>
   query({
     document: `mutation ($id: UUID!) { activateCoreWorkflowVersion(coreWorkflowVersionId: $id) }`,
     variables: { id: coreWorkflowVersionId },
@@ -97,7 +103,7 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
         settings: { eventName: 'rocket.created', outputSchema: {} },
       });
 
-    const { errors } = await activate(coreWorkflowVersionId);
+    const { errors } = await activate({ coreWorkflowVersionId });
 
     expect(errors[0].extensions.subCode).toBe('RUN_IDENTITY_NOT_HELD');
     expect(errors[0].extensions.userFriendlyMessage).toBe(
@@ -109,7 +115,7 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
 
-    expect(await activate(coreWorkflowVersionId)).toEqual({
+    expect(await activate({ coreWorkflowVersionId })).toEqual({
       data: { activateCoreWorkflowVersion: true },
     });
   });
@@ -120,7 +126,7 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
       settings: { outputSchema: {} },
     });
 
-    expect(await activate(coreWorkflowVersionId)).toEqual({
+    expect(await activate({ coreWorkflowVersionId })).toEqual({
       data: { activateCoreWorkflowVersion: true },
     });
   });
@@ -173,11 +179,14 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
         token: clientToken,
       });
 
-      const { errors } = await activate(coreWorkflowVersionId, clientToken);
+      const { errors } = await activate({
+        coreWorkflowVersionId,
+        token: clientToken,
+      });
 
       expect(errors[0].extensions.subCode).toBe('RUN_IDENTITY_NOT_HELD');
 
-      expect(await activate(coreWorkflowVersionId)).toEqual({
+      expect(await activate({ coreWorkflowVersionId })).toEqual({
         data: { activateCoreWorkflowVersion: true },
       });
     } finally {
