@@ -19,6 +19,7 @@ import { useIsMobile } from 'twenty-ui/utilities';
 
 type OpenRecordShowPageOptions = {
   objectNameSingular: string;
+  shouldOpenBesideCurrentPage?: boolean;
   onDestinationPageInitialization?: OnDestinationPageInitialization;
 } & RecordShowPageDestination;
 
@@ -31,6 +32,7 @@ export const useOpenRecordShowPage = () => {
 
   const openRecordShowPage = useCallback(
     ({
+      shouldOpenBesideCurrentPage,
       onDestinationPageInitialization,
       ...destination
     }: OpenRecordShowPageOptions) => {
@@ -48,6 +50,7 @@ export const useOpenRecordShowPage = () => {
         objectOpenRecordIn: objectMetadataItem?.openRecordIn,
         openRecordInPreference: store.get(openRecordInPreferenceState.atom),
         isMobile,
+        shouldOpenBesideCurrentPage,
       });
 
       const isInSplitView = store.get(isSplitViewOpenSelector.atom);

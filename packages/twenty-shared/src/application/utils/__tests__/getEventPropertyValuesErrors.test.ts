@@ -161,4 +161,18 @@ describe('getEventPropertyValuesErrors', () => {
       }),
     ).toEqual(['Event "messageAdded" property "toString" is required']);
   });
+
+  it('should accept undeclared properties when the schema allows them', () => {
+    expect(
+      getEventPropertyValuesErrors({
+        eventName: 'recordUpdated',
+        schema: {
+          properties: { recordId: { type: 'string' } },
+          required: ['recordId'],
+          additionalProperties: true,
+        },
+        values: { recordId: 'record', source: 'import' },
+      }),
+    ).toEqual([]);
+  });
 });

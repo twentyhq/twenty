@@ -8,7 +8,7 @@ import {
 import request from 'supertest';
 
 import { CUSTOM_DOMAIN_ACTIVATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/custom-domain/custom-domain-activated';
-import { type GenericTrackEvent } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/track';
+import { type GenericTrackEvent } from 'src/engine/core-modules/event-logs/emit/types/generic-track-event.type';
 
 describe('ClickHouse Event Registration (integration)', () => {
   let clickHouseClient: ClickHouseClient;

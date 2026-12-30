@@ -19,7 +19,6 @@ type ExpressionNodeEvaluator = (params: {
   variables?: Record<string, unknown>;
 }) => ExpressionEvaluationResult;
 
-// Evaluates a tree as createExpressionEvaluator evaluates its printed text, without printing or parsing it
 export const createExpressionNodeEvaluator = ({
   node,
   fields,

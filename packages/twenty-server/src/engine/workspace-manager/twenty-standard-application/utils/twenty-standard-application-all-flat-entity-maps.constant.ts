@@ -5,6 +5,7 @@ import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-e
 import { TWENTY_STANDARD_ALL_METADATA_NAME } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-all-metadata-name.constant';
 import { type TwentyStandardAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/types/twenty-standard-all-flat-entity-maps.type';
 import { buildStandardFlatInboxChannelMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/inbox-channel/build-standard-flat-inbox-channel-maps.util';
+import { buildStandardFlatEventMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/event-metadata/build-standard-flat-event-metadata-maps.util';
 import { buildStandardFlatFieldMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-flat-field-metadata-maps.util';
 import { getStandardObjectMetadataRelatedEntityIds } from 'src/engine/workspace-manager/twenty-standard-application/utils/get-standard-object-metadata-related-entity-ids.util';
 import { WORKSPACE_CREATION_ONLY_WIDGET_TYPES } from 'src/engine/workspace-manager/twenty-standard-application/constants/workspace-creation-only-widget-types.constant';
@@ -303,6 +304,12 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
     twentyStandardApplicationId,
   });
 
+  const flatEventMetadataMaps = buildStandardFlatEventMetadataMaps({
+    now,
+    workspaceId,
+    twentyStandardApplicationId,
+  });
+
   const flatRelatedRecordPathMaps = buildStandardFlatRelatedRecordPathMaps({
     now,
     workspaceId,
@@ -338,6 +345,7 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
     flatTimelineActivityTypeMaps,
     flatAgentChatChannelMaps,
     flatRelatedRecordPathMaps,
+    flatEventMetadataMaps,
   };
 
   const idByUniversalIdentifierByMetadataName: IdByUniversalIdentifierByMetadataName =
