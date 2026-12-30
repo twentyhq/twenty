@@ -19,7 +19,7 @@ import {
   GENERATE_TRANSIENT_TOKEN_GRAPHQL_HANDLER,
   MOCKED_TRANSIENT_TOKEN,
 } from '~/pages/settings/accounts/__stories__/mockedLinearApplicationPreferences';
-import { SettingsAiMcpServerDetail } from '~/pages/settings/ai/SettingsAiMcpServerDetail';
+import { SettingsApplicationsMcpServerDetail } from '~/pages/settings/applications/SettingsApplicationsMcpServerDetail';
 import {
   PageDecorator,
   type PageDecoratorArgs,
@@ -78,11 +78,11 @@ const buildSignInHandlers = ({
 ];
 
 const meta: Meta<PageDecoratorArgs> = {
-  title: 'Pages/Settings/McpServers/SettingsAiMcpServerDetail',
-  component: SettingsAiMcpServerDetail,
+  title: 'Pages/Settings/McpServers/SettingsApplicationsMcpServerDetail',
+  component: SettingsApplicationsMcpServerDetail,
   decorators: [PageDecorator],
   args: {
-    routePath: '/settings/ai/mcp-servers/:mcpServerId',
+    routePath: '/settings/applications/mcp-servers/:mcpServerId',
     routeParams: { ':mcpServerId': mockedMcpServer.id },
   },
   parameters: {
@@ -118,7 +118,7 @@ const meta: Meta<PageDecoratorArgs> = {
 
 export default meta;
 
-export type Story = StoryObj<typeof SettingsAiMcpServerDetail>;
+export type Story = StoryObj<typeof SettingsApplicationsMcpServerDetail>;
 
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -173,7 +173,7 @@ export const MemberWithoutConnectionStartsTheSignIn: Story = {
       applicationId: mockedMcpServerWithSignIn.applicationId,
       providerName: mockedMcpServerSignInConnectionProvider.name,
       transientToken: MOCKED_TRANSIENT_TOKEN,
-      redirectLocation: `/settings/ai/mcp-servers/${mockedMcpServerWithSignIn.id}`,
+      redirectLocation: `/settings/applications/mcp-servers/${mockedMcpServerWithSignIn.id}`,
     });
   },
 };
