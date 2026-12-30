@@ -1,18 +1,9 @@
+import { EMPTY_CORE_OBJECTS_SELECTION } from '@/object-core/constants/EmptyCoreObjectsSelection';
+import { type CoreObjectsSelection } from '@/object-core/types/CoreObjectsSelection';
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
-import { type FilterSettings } from '@/workflow/workflow-steps/filters/types/FilterSettings';
-
-export type CoreWorkflowsSelection = {
-  filterSettings: FilterSettings;
-  rowIds: string[];
-};
-
-export const EMPTY_CORE_WORKFLOWS_SELECTION: CoreWorkflowsSelection = {
-  filterSettings: {},
-  rowIds: [],
-};
 
 export const coreWorkflowsSelectionState =
-  createAtomState<CoreWorkflowsSelection>({
+  createAtomState<CoreObjectsSelection>({
     key: 'coreWorkflowsSelectionState',
-    defaultValue: EMPTY_CORE_WORKFLOWS_SELECTION,
+    defaultValue: EMPTY_CORE_OBJECTS_SELECTION,
   });

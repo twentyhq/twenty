@@ -1,16 +1,13 @@
 import { useMutation } from '@apollo/client/react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
+import { EMPTY_CORE_OBJECTS_SELECTION } from '@/object-core/constants/EmptyCoreObjectsSelection';
+import { useSelectedCoreObjectIds } from '@/object-core/hooks/useSelectedCoreObjectIds';
 import { DELETE_CORE_WORKFLOWS } from '@/object-core/workflows/graphql/mutations/deleteCoreWorkflows';
 import { coreWorkflowsFilterSettingsState } from '@/object-core/workflows/states/coreWorkflowsFilterSettingsState';
-import {
-  EMPTY_CORE_WORKFLOWS_SELECTION,
-  coreWorkflowsSelectionState,
-} from '@/object-core/workflows/states/coreWorkflowsSelectionState';
-import { getSelectedCoreWorkflowRowIds } from '@/object-core/workflows/utils/getSelectedCoreWorkflowRowIds';
+import { coreWorkflowsSelectionState } from '@/object-core/workflows/states/coreWorkflowsSelectionState';
 import { invalidateCoreWorkflowQueries } from '@/object-core/workflows/utils/invalidateCoreWorkflowQueries';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useToast } from 'twenty-ui/components/feedback';
 import {
@@ -24,13 +21,8 @@ export const useDeleteSelectedCoreWorkflows = () => {
   const { t } = useLingui();
   const apolloCoreClient = useApolloCoreClient();
 
-  const coreWorkflowsSelection = useAtomStateValue(coreWorkflowsSelectionState);
   const setCoreWorkflowsSelection = useSetAtomState(
     coreWorkflowsSelectionState,
-  );
-
-  const coreWorkflowsFilterSettings = useAtomStateValue(
-    coreWorkflowsFilterSettingsState,
   );
 
   const { enqueueToast } = useToast();
@@ -40,9 +32,9 @@ export const useDeleteSelectedCoreWorkflows = () => {
     DeleteCoreWorkflowsMutationVariables
   >(DELETE_CORE_WORKFLOWS, { client: apolloCoreClient });
 
-  const selectedCoreWorkflowIds = getSelectedCoreWorkflowRowIds({
-    selection: coreWorkflowsSelection,
-    currentFilterSettings: coreWorkflowsFilterSettings,
+  const selectedCoreWorkflowIds = useSelectedCoreObjectIds({
+    selectionState: coreWorkflowsSelectionState,
+    filterSettingsState: coreWorkflowsFilterSettingsState,
   });
 
   const deleteSelectedCoreWorkflows = async (
@@ -81,7 +73,7 @@ export const useDeleteSelectedCoreWorkflows = () => {
       return false;
     }
 
-    setCoreWorkflowsSelection(EMPTY_CORE_WORKFLOWS_SELECTION);
+    setCoreWorkflowsSelection(EMPTY_CORE_OBJECTS_SELECTION);
 
     void invalidateCoreWorkflowQueries(apolloCoreClient).catch(logError);
 

@@ -1,21 +1,23 @@
 import { useLingui } from '@lingui/react/macro';
-import { SidePanelPages } from 'twenty-shared/types';
 import { IconFilter } from 'twenty-ui/icon';
 
+import { type CoreObjectFiltersSidePanelPage } from '@/object-core/filters/types/CoreObjectFiltersSidePanelPage';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 
-export const useOpenCoreWorkflowFiltersSidePanel = () => {
+export const useOpenCoreObjectFiltersSidePanel = (
+  page: CoreObjectFiltersSidePanelPage,
+) => {
   const { t } = useLingui();
   const { navigateSidePanel } = useNavigateSidePanel();
 
-  const openCoreWorkflowFiltersSidePanel = () => {
+  const openCoreObjectFiltersSidePanel = () => {
     navigateSidePanel({
-      page: SidePanelPages.WorkflowCoreFilters,
+      page,
       pageTitle: t`Filter`,
       pageIcon: IconFilter,
       resetNavigationStack: true,
     });
   };
 
-  return { openCoreWorkflowFiltersSidePanel };
+  return { openCoreObjectFiltersSidePanel };
 };
