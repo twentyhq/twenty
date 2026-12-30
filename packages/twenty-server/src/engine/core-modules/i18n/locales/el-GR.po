@@ -11897,6 +11897,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Open chat"
 msgstr "Άνοιγμα συνομιλίας"
 
+#. js-lingui-id: jRlwBx
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "Open inbox channels"
+msgstr ""
+
 #. js-lingui-id: +ee5JG
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -14618,6 +14624,12 @@ msgstr "Δείτε τις εκδόσεις"
 msgctxt "commandMenuItem.label"
 msgid "See Versions History"
 msgstr "Δείτε το ιστορικό των εκδόσεων"
+
+#. js-lingui-id: Mdf9Pq
+#: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
+msgctxt "permissionFlag.label"
+msgid "See views"
+msgstr ""
 
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
