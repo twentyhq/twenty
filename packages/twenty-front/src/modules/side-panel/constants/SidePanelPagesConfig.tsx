@@ -3,9 +3,9 @@ import { SidePanelCommandMenuItemEditPage } from '@/command-menu-item/edit/compo
 import { SidePanelCoreAgentFiltersPage } from '@/object-core/agents/components/SidePanelCoreAgentFiltersPage';
 import { SidePanelCoreAgentTestPage } from '@/object-core/agents/components/SidePanelCoreAgentTestPage';
 import { SidePanelCoreAgentPermissionsPage } from '@/object-core/agents/components/SidePanelCoreAgentPermissionsPage';
-import { SidePanelCoreAgentTriggerPage } from '@/object-core/agents/components/SidePanelCoreAgentTriggerPage';
 import { SidePanelCoreLogicFunctionTestPage } from '@/object-core/logic-functions/components/SidePanelCoreLogicFunctionTestPage';
-import { SidePanelCoreAgentTriggerTypePage } from '@/object-core/agents/components/SidePanelCoreAgentTriggerTypePage';
+import { SidePanelTriggerPage } from '@/triggers/components/SidePanelTriggerPage';
+import { SidePanelTriggerTypePage } from '@/triggers/components/SidePanelTriggerTypePage';
 import { SidePanelCoreWorkflowFiltersPage } from '@/object-core/workflows/components/SidePanelCoreWorkflowFiltersPage';
 import { SidePanelCoreWorkflowVersionPage } from '@/object-core/workflows/versions/components/SidePanelCoreWorkflowVersionPage';
 import { SidePanelCoreWorkflowVersionsPage } from '@/object-core/workflows/versions/components/SidePanelCoreWorkflowVersionsPage';
@@ -139,8 +139,8 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.RoutedPage, <SidePanelRoutedPage />],
   [SidePanelPages.WorkflowCoreFilters, <SidePanelCoreWorkflowFiltersPage />],
   [SidePanelPages.AgentCoreFilters, <SidePanelCoreAgentFiltersPage />],
-  [SidePanelPages.AgentCoreTriggerType, <SidePanelCoreAgentTriggerTypePage />],
-  [SidePanelPages.AgentCoreTrigger, <SidePanelCoreAgentTriggerPage />],
+  [SidePanelPages.TriggerType, <SidePanelTriggerTypePage />],
+  [SidePanelPages.Trigger, <SidePanelTriggerPage />],
   [SidePanelPages.AgentCoreDataAccess, <SidePanelCoreAgentPermissionsPage />],
   [SidePanelPages.AgentCoreTest, <SidePanelCoreAgentTestPage />],
   [
