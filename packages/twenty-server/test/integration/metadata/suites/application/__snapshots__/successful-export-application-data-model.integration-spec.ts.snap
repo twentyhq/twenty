@@ -1129,7 +1129,6 @@ exports[`Application export - data model exports the whole application as a stab
       "export.ticket.title": "Titre du ticket",
     },
   },
-  "triggers": [],
   "validationRules": [],
   "viewFields": [
     {
