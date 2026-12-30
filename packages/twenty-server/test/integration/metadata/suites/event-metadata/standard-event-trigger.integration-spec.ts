@@ -410,5 +410,20 @@ describe("triggers on Twenty's own events (e2e)", () => {
 
       await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId], token });
     });
+
+    it('leaves out an agent they may not read', async () => {
+      await upsertPermissionFlags({
+        expectToFail: false,
+        input: {
+          roleId: builderRoleId,
+          permissionFlagKeys: [ItemPermissionFlag.WORKFLOW_READ],
+        },
+      });
+
+      expect(await findEventListeners()).toHaveLength(1);
+      expect(await findEventListeners(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toEqual(
+        [],
+      );
+    });
   });
 });

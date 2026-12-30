@@ -62,6 +62,7 @@ export enum SidePanelPages {
   WebhookCoreFilters = 'webhook-core-filters',
   ShareRecord = 'share-record',
   ShareWorkflow = 'share-workflow',
+  ShareAgent = 'share-agent',
   SnoozeAiChat = 'snooze-ai-chat',
   AssignAiChat = 'assign-ai-chat',
   AiChatParticipants = 'ai-chat-participants',
