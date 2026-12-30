@@ -13,6 +13,10 @@ import { type ConnectionProviderEntity } from 'src/engine/core-modules/applicati
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { type TokenExchangeResponse } from 'src/engine/core-modules/application/connection-provider/types/token-exchange-response.type';
 import { extractEmailFromIdTokenClaims } from 'src/engine/core-modules/application/connection-provider/utils/extract-email-from-id-token-claims.util';
+import {
+  AuthException,
+  AuthExceptionCode,
+} from 'src/engine/core-modules/auth/auth.exception';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 import { assertUserWorkspaceIsNotSuspendedOrThrow } from 'src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util';
@@ -68,9 +72,14 @@ export class ConnectionProviderConnectedAccountService {
       userWorkspaceId,
     );
 
-    if (isDefined(userWorkspace)) {
-      assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
+    if (!isDefined(userWorkspace)) {
+      throw new AuthException(
+        'User workspace not found',
+        AuthExceptionCode.USER_WORKSPACE_NOT_FOUND,
+      );
     }
+
+    assertUserWorkspaceIsNotSuspendedOrThrow({ userWorkspace });
 
     const reconnectTarget = await this.findReconnectTargetUsableByCallerOrThrow(
       {

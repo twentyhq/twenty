@@ -48,7 +48,13 @@ const reactivateJony = () =>
     suspendedAt: null,
   });
 
-const signInToWorkspace = (origin: string, password = PASSWORD) =>
+const signInToWorkspace = ({
+  origin,
+  password = PASSWORD,
+}: {
+  origin: string;
+  password?: string;
+}) =>
   getLoginTokenFromCredentials({ input: { email: EMAIL, password, origin } });
 
 const findAvailableWorkspaceIds = async () => {
@@ -119,14 +125,16 @@ describe('Suspended member access (integration)', () => {
   it('refuses to sign in, and only says why when the password is right', async () => {
     await suspendJony();
 
-    const wrongPassword = await signInToWorkspace(
-      buildAppleWorkspaceOrigin(),
-      'wrong-password',
-    );
+    const wrongPassword = await signInToWorkspace({
+      origin: buildAppleWorkspaceOrigin(),
+      password: 'wrong-password',
+    });
 
     expect(wrongPassword.errors[0].message).toBe('Wrong password');
 
-    const rightPassword = await signInToWorkspace(buildAppleWorkspaceOrigin());
+    const rightPassword = await signInToWorkspace({
+      origin: buildAppleWorkspaceOrigin(),
+    });
 
     expect(rightPassword.errors[0].message).toBe(SUSPENDED_MESSAGE);
     expect(rightPassword.errors[0].extensions.code).toBe('FORBIDDEN');
@@ -136,7 +144,9 @@ describe('Suspended member access (integration)', () => {
   });
 
   it('refuses a login token issued before the suspension', async () => {
-    const { data } = await signInToWorkspace(buildAppleWorkspaceOrigin());
+    const { data } = await signInToWorkspace({
+      origin: buildAppleWorkspaceOrigin(),
+    });
 
     await suspendJony();
 
@@ -153,7 +163,7 @@ describe('Suspended member access (integration)', () => {
     await suspendJony();
 
     const origin = buildWorkspaceOriginForSubdomain('yc');
-    const { data } = await signInToWorkspace(origin);
+    const { data } = await signInToWorkspace({ origin });
     const { data: tokensData } = await getAuthTokensFromLoginToken({
       loginToken: data.getLoginTokenFromCredentials.loginToken.token,
       origin,
@@ -274,6 +284,7 @@ describe('Suspended member access (integration)', () => {
       expect(errors[0].message).toBe(
         'Suspended members cannot impersonate or be impersonated',
       );
+      expect(errors[0].extensions.code).toBe('UNAUTHENTICATED');
     } finally {
       await setUserWorkspaceSuspendedAt({
         userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,

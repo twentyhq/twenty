@@ -315,7 +315,14 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       const { message, exceptionCode, userFriendlyMessage } =
         IMPERSONATION_DENIAL_BY_REASON[authorizationResult.reason];
 
-      throw new AuthException(message, exceptionCode, { userFriendlyMessage });
+      // The front only leaves a session that is no longer valid on UNAUTHENTICATED
+      throw new AuthException(
+        message,
+        authorizationResult.reason === 'MEMBER_SUSPENDED'
+          ? AuthExceptionCode.UNAUTHENTICATED
+          : exceptionCode,
+        { userFriendlyMessage },
+      );
     }
 
     return {

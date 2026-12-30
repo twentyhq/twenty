@@ -97,6 +97,10 @@ describe('ConnectionProviderConnectedAccountService', () => {
   });
 
   describe('assertCallerCanConnectOrThrow', () => {
+    beforeEach(() => {
+      getCachedEntity.mockResolvedValue({ suspendedAt: null });
+    });
+
     const assertCallerCanConnect = (
       reconnectingConnectedAccountId: string | null,
     ) =>
