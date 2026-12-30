@@ -16,8 +16,7 @@ import { SETTINGS_DEVELOPERS_TABS } from '@/settings/developers/constants/Settin
 import { TableFooter } from '@/ui/layout/table/components/TableFooter';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { Navigate, useLocation } from 'react-router-dom';
-import { AppPath, SettingsPath } from 'twenty-shared/types';
+import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconPlus, IconSparkle2 } from 'twenty-ui/icon';
@@ -53,7 +52,6 @@ const StyledTableContainer = styled.div<{ isMobile?: boolean }>`
 export const SettingsDevelopers = () => {
   const isMobile = useIsMobile();
   const { t } = useLingui();
-  const location = useLocation();
 
   const pageLabel = t(SETTINGS_DEVELOPERS_PAGE.label);
 
@@ -69,10 +67,6 @@ export const SettingsDevelopers = () => {
 
   const isAppsTab = activeTab === SETTINGS_DEVELOPERS_TABS.TABS_IDS.APPS;
   const isCliTab = activeTab === SETTINGS_DEVELOPERS_TABS.TABS_IDS.CLI;
-
-  if (location.hash === '#webhooks') {
-    return <Navigate to={AppPath.WebhookIndexPage} replace />;
-  }
 
   return (
     <SettingsPageLayout

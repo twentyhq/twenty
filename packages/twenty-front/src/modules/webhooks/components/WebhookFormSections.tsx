@@ -14,6 +14,7 @@ import { type GetWebhookRolesQuery } from '~/generated-metadata/graphql';
 type WebhookFormSectionsProps = {
   instanceId: string;
   isNewWebhook: boolean;
+  isReadOnly: boolean;
   roles: GetWebhookRolesQuery['getRoles'];
   updateOperation: (params: {
     index: number;
@@ -26,6 +27,7 @@ type WebhookFormSectionsProps = {
 export const WebhookFormSections = ({
   instanceId,
   isNewWebhook,
+  isReadOnly,
   roles,
   updateOperation,
   removeOperation,
@@ -61,6 +63,7 @@ export const WebhookFormSections = ({
                 error={error?.message}
                 fullWidth
                 autoFocus={isNewWebhook}
+                disabled={isReadOnly}
               />
             );
           }}
@@ -80,6 +83,7 @@ export const WebhookFormSections = ({
               placeholder={t`Write a description`}
               minRows={4}
               maxRows={5}
+              disabled={isReadOnly}
               value={value || ''}
               onChange={onChange}
             />
@@ -99,6 +103,7 @@ export const WebhookFormSections = ({
               events={value}
               updateOperation={updateOperation}
               removeOperation={removeOperation}
+              disabled={isReadOnly}
             />
           )}
         />
@@ -116,6 +121,7 @@ export const WebhookFormSections = ({
               value={value}
               onChange={onChange}
               roles={roles}
+              disabled={isReadOnly}
             />
           )}
         />
@@ -132,6 +138,7 @@ export const WebhookFormSections = ({
             <SettingsTextInput
               instanceId={`${instanceId}-secret`}
               placeholder={t`Secret (optional)`}
+              disabled={isReadOnly}
               value={value || ''}
               onChange={onChange}
               fullWidth

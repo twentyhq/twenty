@@ -128,6 +128,7 @@ export const CoreWebhookContent = ({
             <WebhookFormSections
               instanceId={webhookId ?? 'new-webhook'}
               isNewWebhook={isCreationMode}
+              isReadOnly={!canEditForm}
               roles={roles}
               updateOperation={updateOperation}
               removeOperation={removeOperation}

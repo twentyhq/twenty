@@ -121,6 +121,35 @@ export const EditMode: Story = {
   },
 };
 
+export const ReadOnly: Story = {
+  args: {
+    mode: WebhookFormMode.Edit,
+    webhookId: '1234',
+  },
+  parameters: {
+    permissionFlags: [PermissionFlagType.WEBHOOK_READ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const endpointUrlInput = await canvas.findByDisplayValue(
+      'https://api.slackbot.io/webhooks/twenty',
+      undefined,
+      { timeout: 3000 },
+    );
+
+    expect(endpointUrlInput).toBeDisabled();
+    expect(
+      canvas.getByDisplayValue('Slack notifications for lead updates'),
+    ).toBeDisabled();
+    expect(canvas.getByDisplayValue('sample-secret')).toBeDisabled();
+    expect(canvas.getByText('Admin')).toBeVisible();
+
+    for (const name of ['Save', 'Delete', 'Remove filter']) {
+      expect(canvas.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+  },
+};
+
 export const EmptiedEndpointUrl: Story = {
   args: {
     mode: WebhookFormMode.Edit,

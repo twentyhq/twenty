@@ -133,6 +133,16 @@ function LegacySettingsPathRedirect({ to }: LegacySettingsPathRedirectProps) {
   );
 }
 
+function LegacyWebhooksTabRedirect() {
+  const { hash } = useLocation();
+
+  return hash === '#webhooks' ? (
+    <Navigate to={AppPath.WebhookIndexPage} replace />
+  ) : (
+    <Outlet />
+  );
+}
+
 function LegacyWebhookPathRedirect() {
   const { webhookId } = useParams();
 
@@ -1208,73 +1218,78 @@ const createSettingsRouteElements = ({
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
     </Route>
-    <Route
-      element={
-        <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.API_KEYS_AND_WEBHOOKS}
-        />
-      }
-    >
-      {LEGACY_DEVELOPERS_SETTINGS_PATHS.map(({ suffix, to }) => (
+    {LEGACY_WEBHOOKS_SETTINGS_PATHS.map((path) => (
+      <Fragment key={path}>
         <Route
-          key={suffix}
-          path={`${LEGACY_DEVELOPERS_SETTINGS_PATH_PREFIX}${suffix}`}
-          element={<LegacySettingsPathRedirect to={to} />}
+          path={`${path}/new`}
+          element={<Navigate to={AppPath.WebhookNewPage} replace />}
         />
-      ))}
-      {LEGACY_WEBHOOKS_SETTINGS_PATHS.map((path) => (
-        <Fragment key={path}>
-          <Route
-            path={`${path}/new`}
-            element={<Navigate to={AppPath.WebhookNewPage} replace />}
-          />
-          <Route
-            path={`${path}/:webhookId`}
-            element={<LegacyWebhookPathRedirect />}
-          />
-        </Fragment>
-      ))}
-      <Route path={SettingsPath.Developers} element={<SettingsDevelopers />} />
+        <Route
+          path={`${path}/:webhookId`}
+          element={<LegacyWebhookPathRedirect />}
+        />
+      </Fragment>
+    ))}
+    <Route element={<LegacyWebhooksTabRedirect />}>
       <Route
-        path={SettingsPath.ApplicationRegistrationDetail}
-        element={<SettingsApplicationRegistrationDetails />}
-      />
-      <Route
-        path={SettingsPath.ApplicationRegistrationMonitoring}
-        element={<SettingsApplicationRegistrationMonitoring />}
-      />
-      <Route
-        path={SettingsPath.ApplicationRegistrationNewPrice}
-        element={<SettingsApplicationRegistrationPrice />}
-      />
-      <Route
-        path={SettingsPath.ApplicationRegistrationPriceDetail}
-        element={<SettingsApplicationRegistrationPrice />}
-      />
-      <Route
-        path={LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH}
         element={
-          <LegacySettingsPathRedirect
-            to={SettingsPath.ApplicationRegistrationDetail}
+          <SettingsProtectedRouteWrapper
+            settingsPermission={PermissionFlagType.API_KEYS_AND_WEBHOOKS}
           />
         }
-      />
-      <Route
-        path={`${SettingsPath.GraphQLPlayground}`}
-        element={<SettingsGraphQLPlayground />}
-      />
-      <Route
-        path={`${SettingsPath.RestPlayground}/*`}
-        element={<SettingsRestPlayground />}
-      />
-      <Route
-        path={SettingsPath.NewApiKey}
-        element={<SettingsDevelopersApiKeysNew />}
-      />
-      <Route
-        path={SettingsPath.ApiKeyDetail}
-        element={<SettingsDevelopersApiKeyDetail />}
-      />
+      >
+        {LEGACY_DEVELOPERS_SETTINGS_PATHS.map(({ suffix, to }) => (
+          <Route
+            key={suffix}
+            path={`${LEGACY_DEVELOPERS_SETTINGS_PATH_PREFIX}${suffix}`}
+            element={<LegacySettingsPathRedirect to={to} />}
+          />
+        ))}
+        <Route
+          path={SettingsPath.Developers}
+          element={<SettingsDevelopers />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationDetail}
+          element={<SettingsApplicationRegistrationDetails />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationMonitoring}
+          element={<SettingsApplicationRegistrationMonitoring />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationNewPrice}
+          element={<SettingsApplicationRegistrationPrice />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationPriceDetail}
+          element={<SettingsApplicationRegistrationPrice />}
+        />
+        <Route
+          path={LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH}
+          element={
+            <LegacySettingsPathRedirect
+              to={SettingsPath.ApplicationRegistrationDetail}
+            />
+          }
+        />
+        <Route
+          path={`${SettingsPath.GraphQLPlayground}`}
+          element={<SettingsGraphQLPlayground />}
+        />
+        <Route
+          path={`${SettingsPath.RestPlayground}/*`}
+          element={<SettingsRestPlayground />}
+        />
+        <Route
+          path={SettingsPath.NewApiKey}
+          element={<SettingsDevelopersApiKeysNew />}
+        />
+        <Route
+          path={SettingsPath.ApiKeyDetail}
+          element={<SettingsDevelopersApiKeyDetail />}
+        />
+      </Route>
     </Route>
     <Route
       element={
