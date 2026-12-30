@@ -17814,6 +17814,11 @@ msgstr "이 요청은 더 이상 응답을 기다리지 않습니다."
 msgid "This request is still getting ready. Try again in a moment."
 msgstr "이 요청은 아직 준비 중입니다. 잠시 후 다시 시도하세요."
 
+#. js-lingui-id: SUUWf5
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "This request was already handled."
+msgstr ""
+
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
@@ -17874,6 +17879,11 @@ msgstr "이 저장된 구성 요소가 삭제되었습니다. 새 초안을 만�
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "This server key is already claimed by another workspace."
 msgstr "이 서버 키는 이미 다른 워크스페이스에 의해 클레임되었습니다."
+
+#. js-lingui-id: 3FXaP8
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "This setting is not available until the upgrade has completed."
+msgstr ""
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -21255,6 +21265,11 @@ msgstr "이 조직 키에 대해 오늘 허용된 라이선스 새로 고침 최
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
 msgid "You have reached the maximum number of server transfers allowed in the last 30 days for this Organization key. Please try again later."
 msgstr "이 조직 키에 대해 지난 30일 동안 허용된 서버 이전 최대 횟수에 도달했습니다. 나중에 다시 시도하세요."
+
+#. js-lingui-id: 1y2jzl
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "You have too many pending requests. Ask an admin to review them first."
+msgstr ""
 
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts

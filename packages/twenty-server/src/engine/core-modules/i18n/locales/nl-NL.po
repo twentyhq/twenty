@@ -17814,6 +17814,11 @@ msgstr "Dit verzoek wacht niet langer op een antwoord."
 msgid "This request is still getting ready. Try again in a moment."
 msgstr "Dit verzoek wordt nog voorbereid. Probeer het zo opnieuw."
 
+#. js-lingui-id: SUUWf5
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "This request was already handled."
+msgstr ""
+
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
@@ -17874,6 +17879,11 @@ msgstr "Dit opgeslagen onderdeel is verwijderd. Maak een nieuw concept."
 #: src/engine/core-modules/application/application-key-value/services/application-key-value.service.ts
 msgid "This server key is already claimed by another workspace."
 msgstr "Deze serversleutel is al geclaimd door een andere werkruimte."
+
+#. js-lingui-id: 3FXaP8
+#: src/engine/core-modules/workspace/services/workspace.service.ts
+msgid "This setting is not available until the upgrade has completed."
+msgstr ""
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -21255,6 +21265,11 @@ msgstr "Je hebt het maximale aantal licentievernieuwingen bereikt dat vandaag is
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
 msgid "You have reached the maximum number of server transfers allowed in the last 30 days for this Organization key. Please try again later."
 msgstr "Je hebt het maximale aantal serveroverdrachten bereikt dat in de afgelopen 30 dagen is toegestaan voor deze organisatiesleutel. Probeer het later opnieuw."
+
+#. js-lingui-id: 1y2jzl
+#: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
+msgid "You have too many pending requests. Ask an admin to review them first."
+msgstr ""
 
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts
