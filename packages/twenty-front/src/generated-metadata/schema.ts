@@ -275,6 +275,10 @@ export type AgentRun = {
   threadId?: Maybe<Scalars['UUID']['output']>;
   threadTitle?: Maybe<Scalars['String']['output']>;
   toolNames: Array<Scalars['String']['output']>;
+  /** Inbox channel whose members must answer before a waiting run continues */
+  waitingForInboxChannelId?: Maybe<Scalars['UUID']['output']>;
+  /** Member who must answer before a waiting run continues */
+  waitingForWorkspaceMemberId?: Maybe<Scalars['UUID']['output']>;
 };
 
 export type AgentRunInsights = {

@@ -43,8 +43,8 @@ export const CoreAgentRunConversation = ({
       role="button"
       tabIndex={0}
     >
-      <TableCell>
-        <CoreAgentRunStatus status={latestRun.status} />
+      <TableCell overflow="hidden">
+        <CoreAgentRunStatus run={latestRun} />
       </TableCell>
       <TableCell color={themeCssVariables.font.color.tertiary}>
         {beautifyPastDateRelativeToNow(
