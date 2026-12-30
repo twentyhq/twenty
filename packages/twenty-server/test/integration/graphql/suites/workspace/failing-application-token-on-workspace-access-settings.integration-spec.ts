@@ -32,6 +32,7 @@ type WorkspaceAccessSettings = {
   isMicrosoftAuthEnabled: boolean;
   isPasswordAuthEnabled: boolean;
   isTwoFactorAuthenticationEnforced: boolean;
+  isOAuthClientInstallRestricted: boolean;
   editableProfileFields: string[] | null;
   subdomain: string;
   customDomain: string | null;
@@ -146,6 +147,15 @@ const fieldTestCases: EachTestingContext<FieldTestContext>[] = [
     },
   },
   {
+    title: 'isOAuthClientInstallRestricted',
+    context: {
+      update: ({ settings }) => ({
+        isOAuthClientInstallRestricted:
+          !settings.isOAuthClientInstallRestricted,
+      }),
+    },
+  },
+  {
     title: 'editableProfileFields',
     context: {
       update: ({ settings }) => ({
@@ -192,6 +202,7 @@ const readWorkspaceAccessSettings =
               "workspaceDiscoverability", "allowImpersonation",
               "isGoogleAuthEnabled", "isMicrosoftAuthEnabled",
               "isPasswordAuthEnabled", "isTwoFactorAuthenticationEnforced",
+              "isOAuthClientInstallRestricted",
               "editableProfileFields", "subdomain", "customDomain",
               "eventLogRetentionDays"
        FROM core."workspace" WHERE id = $1`,

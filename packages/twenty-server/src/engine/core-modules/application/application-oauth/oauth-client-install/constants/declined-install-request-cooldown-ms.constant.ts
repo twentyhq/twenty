@@ -1,0 +1,1 @@
+export const DECLINED_INSTALL_REQUEST_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;

@@ -4,6 +4,7 @@ import gql from 'graphql-tag';
 import request from 'supertest';
 import { findCurrentWorkspaceInstalledApplication } from 'test/integration/graphql/utils/find-current-workspace-installed-application.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
+import { updateWorkspace } from 'test/integration/graphql/utils/update-workspace.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { base64UrlEncode } from 'twenty-shared/utils';
@@ -581,6 +582,61 @@ describe('OAuth client ID metadata documents (integration)', () => {
       });
 
       expect(response.body.errors?.[0]?.message).toContain('Client not found');
+    });
+  });
+
+  describe('Restricted to clients installed by an admin', () => {
+    beforeEach(async () => {
+      stubDocuments();
+      await updateWorkspace({ data: { isOAuthClientInstallRestricted: true } });
+    });
+
+    afterEach(async () => {
+      restoreDocuments();
+      await updateWorkspace({
+        data: { isOAuthClientInstallRestricted: false },
+      });
+    });
+
+    it('should register a requested client and show admins whether it is verified', async () => {
+      await dataSource.query(
+        `DELETE FROM core."application" WHERE "universalIdentifier" = $1`,
+        [MARKETPLACE_CONNECT_LISTING_UNIVERSAL_IDENTIFIERS.CLAUDE],
+      );
+
+      for (const { clientId } of [CLAUDE_DOCUMENT, NATIVE_CLIENT_DOCUMENT]) {
+        const response = await makeMetadataApiRequest(
+          {
+            query: gql`
+              mutation RequestOAuthClientInstall($clientId: String!) {
+                requestOAuthClientInstall(clientId: $clientId)
+              }
+            `,
+            variables: { clientId },
+          },
+          APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        );
+
+        expect(response.body.data.requestOAuthClientInstall).toBe('PENDING');
+      }
+
+      const response = await makeMetadataApiRequest({
+        query: gql`
+          query PendingOAuthClientInstallRequests {
+            pendingOAuthClientInstallRequests {
+              applicationRegistration {
+                name
+                isVerified
+              }
+            }
+          }
+        `,
+      });
+
+      expect(response.body.data.pendingOAuthClientInstallRequests).toEqual([
+        { applicationRegistration: { name: 'Claude', isVerified: true } },
+        { applicationRegistration: { name: 'Claude Code', isVerified: false } },
+      ]);
     });
   });
 
