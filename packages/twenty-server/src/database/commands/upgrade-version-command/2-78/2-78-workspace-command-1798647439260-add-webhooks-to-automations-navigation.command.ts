@@ -13,7 +13,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.78.0', 1798638389469)
+@RegisteredWorkspaceCommand('2.78.0', 1798647439260)
 @Command({
   name: 'upgrade:2-78:add-webhooks-to-automations-navigation',
   description:

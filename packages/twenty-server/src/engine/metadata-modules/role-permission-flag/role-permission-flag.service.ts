@@ -4,6 +4,7 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { fromCreateRolePermissionFlagInputToFlatRolePermissionFlagToCreate } from 'src/engine/metadata-modules/flat-role-permission-flag/utils/from-create-role-permission-flag-input-to-flat-role-permission-flag-to-create.util';
@@ -59,9 +60,11 @@ export class RolePermissionFlagService {
 
   public async upsertPermissionFlags({
     workspaceId,
+    authContext,
     input,
   }: {
     workspaceId: string;
+    authContext?: WorkspaceAuthContext;
     input: {
       roleId: string;
       permissionFlagUniversalIdentifiers: string[];
@@ -167,6 +170,7 @@ export class RolePermissionFlagService {
             },
           },
           workspaceId,
+          authContext,
           isSystemBuild: false,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,

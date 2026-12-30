@@ -50,9 +50,11 @@ const STANDARD_PERMISSION_FLAG_KEYS_BACKFILLED_IN_EXISTING_WORKSPACES = [
   'webhook.create',
   'webhook.update',
   'webhook.delete',
+  'view.read',
   'view.create',
   'view.update',
   'view.delete',
+  'inboxChannel.open',
 ];
 
 describe('STANDARD_PERMISSION_FLAG_DEFINITIONS', () => {
