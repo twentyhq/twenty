@@ -98,6 +98,22 @@ describe('useCoreWebhooksCommands', () => {
     ).toEqual([CORE_WEBHOOKS_FILTERS_COMMAND_ID]);
   });
 
+  it('only offers filters to a member who can only see webhooks', () => {
+    mockHasPermission.mockImplementation(
+      (permissionFlag: PermissionFlagType) =>
+        permissionFlag === PermissionFlagType.WEBHOOK_READ,
+    );
+
+    expect(
+      renderCommandsAt({ pathname: '/outgoing-webhooks' })
+        .coreWebhooksIndexCommandIds,
+    ).toEqual([CORE_WEBHOOKS_FILTERS_COMMAND_ID]);
+    expect(
+      renderCommandsAt({ pathname: '/outgoing-webhook/one' })
+        .coreWebhooksSelectionCommandIds,
+    ).toEqual([]);
+  });
+
   it('offers nothing without the permission on webhooks', () => {
     mockHasPermission.mockReturnValue(false);
 

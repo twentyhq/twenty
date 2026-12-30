@@ -15,7 +15,7 @@ export const CoreWebhooksPermissionGate = ({
 
   return (
     <CoreObjectPermissionGate
-      permissionFlag={PermissionFlagType.API_KEYS_AND_WEBHOOKS}
+      permissionFlag={PermissionFlagType.WEBHOOK_READ}
       deniedMessage={t`You do not have permission to access webhooks.`}
     >
       {children}

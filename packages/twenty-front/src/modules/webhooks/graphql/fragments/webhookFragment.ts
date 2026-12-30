@@ -10,6 +10,9 @@ export const WEBHOOK_FRAGMENT = gql`
     updatedAt
     role {
       id
+      label
+      icon
+      canBeAssignedToApiKeys
     }
   }
 `;

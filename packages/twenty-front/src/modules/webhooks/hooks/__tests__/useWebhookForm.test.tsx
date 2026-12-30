@@ -1,5 +1,5 @@
 import { MockedProvider } from '@apollo/client/testing/react';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { GraphQLError } from 'graphql';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -7,8 +7,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { WebhookFormMode } from '@/webhooks/constants/WebhookFormMode';
 import { CREATE_WEBHOOK } from '@/webhooks/graphql/mutations/createWebhook';
 import { UPDATE_WEBHOOK } from '@/webhooks/graphql/mutations/updateWebhook';
-import { GET_API_KEY_ROLES } from '@/settings/developers/graphql/queries/getApiKeyRoles';
 import { GET_WEBHOOK } from '@/webhooks/graphql/queries/getWebhook';
+import { GET_WEBHOOK_ROLES } from '@/webhooks/graphql/queries/getWebhookRoles';
 import { useWebhookForm } from '@/webhooks/hooks/useWebhookForm';
 import { WEBHOOK_EMPTY_OPERATION } from '@/webhooks/constants/WebhookEmptyOperation';
 
@@ -16,6 +16,12 @@ const mockNavigateApp = jest.fn();
 
 jest.mock('~/hooks/useNavigateApp', () => ({
   useNavigateApp: () => mockNavigateApp,
+}));
+
+const mockHasPermission = jest.fn();
+
+jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
+  useHasPermissionFlag: () => mockHasPermission(),
 }));
 
 const mockEnqueueToast = jest.fn();
@@ -106,10 +112,10 @@ const createGetWebhookMock = (webhookId: string, webhookData = {}) => ({
 });
 
 const rolesMock = {
-  request: { query: GET_API_KEY_ROLES },
+  request: { query: GET_WEBHOOK_ROLES },
   result: {
     data: {
-      getApiKeyRoles: [
+      getRoles: [
         {
           __typename: 'Role',
           id: 'role-id',
@@ -138,6 +144,7 @@ const Wrapper = ({
 describe('useWebhookForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockHasPermission.mockReturnValue(true);
   });
 
   describe('Create Mode', () => {
@@ -277,6 +284,41 @@ describe('useWebhookForm', () => {
 
   describe('Edit Mode', () => {
     const webhookId = 'test-webhook-id';
+
+    it('should load for a member without the Roles permission, with the role the webhook has', async () => {
+      mockHasPermission.mockReturnValue(false);
+
+      const role = {
+        __typename: 'Role',
+        id: 'webhook-role-id',
+        label: 'Webhook role',
+        icon: null,
+        canBeAssignedToApiKeys: true,
+      };
+
+      const { result } = renderHook(
+        () => useWebhookForm({ mode: WebhookFormMode.Edit, webhookId }),
+        {
+          wrapper: ({ children }) => (
+            <Wrapper
+              mocks={[
+                createGetWebhookMock(webhookId, {
+                  __typename: 'Webhook',
+                  role,
+                }),
+              ]}
+            >
+              {children}
+            </Wrapper>
+          ),
+        },
+      );
+
+      await waitFor(() => expect(result.current.loading).toBe(false));
+
+      expect(result.current.error).toBeUndefined();
+      expect(result.current.roles.map(({ id }) => id)).toEqual([role.id]);
+    });
 
     it('should initialize correctly in edit mode', () => {
       const mocks = [createGetWebhookMock(webhookId)];

@@ -9,12 +9,12 @@ import { TextArea } from '@/ui/input/components/TextArea';
 import { WebhookEventsForm } from '@/webhooks/components/WebhookEventsForm';
 import { WEBHOOK_FORM_DEFINITION } from '@/webhooks/constants/WebhookFormDefinition';
 import { type WebhookFormValues } from '@/webhooks/validation-schemas/webhookFormSchema';
-import { type GetApiKeyRolesQuery } from '~/generated-metadata/graphql';
+import { type GetWebhookRolesQuery } from '~/generated-metadata/graphql';
 
 type WebhookFormSectionsProps = {
   instanceId: string;
   isNewWebhook: boolean;
-  roles: GetApiKeyRolesQuery['getApiKeyRoles'];
+  roles: GetWebhookRolesQuery['getRoles'];
   updateOperation: (params: {
     index: number;
     field: 'object' | 'action';

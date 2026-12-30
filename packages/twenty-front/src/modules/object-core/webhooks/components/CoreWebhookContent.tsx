@@ -51,7 +51,7 @@ export const CoreWebhookContent = ({
   const { t } = useLingui();
   const navigate = useNavigateApp();
   const { openDialog } = useDialog();
-  const { canWrite, canDelete } = useCoreWebhookPermissions();
+  const { canCreate, canUpdate, canDelete } = useCoreWebhookPermissions();
   const {
     formConfig,
     loading,
@@ -64,6 +64,8 @@ export const CoreWebhookContent = ({
     roles,
     error,
   } = useWebhookForm({ webhookId, mode });
+
+  const canEditForm = isCreationMode ? canCreate : canUpdate;
 
   useNavigateToNotFoundOnLoadFailure({
     hasFailedToLoad: isNotFound,
@@ -99,7 +101,7 @@ export const CoreWebhookContent = ({
             links={getCoreWebhookBreadcrumbLinks([{ children: title }])}
             actionButton={
               <>
-                {canWrite && (
+                {canEditForm && (
                   <SaveAndCancelButtons
                     isSaveDisabled={!canSave}
                     isCancelDisabled={formConfig.formState.isSubmitting}
@@ -131,7 +133,7 @@ export const CoreWebhookContent = ({
               removeOperation={removeOperation}
             />
           </SettingsPageContainer>
-          {canWrite && (
+          {canEditForm && (
             <WebhookFormAi isNewWebhook={isCreationMode} roles={roles} />
           )}
         </StyledFloatingContentAnchor>

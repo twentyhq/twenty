@@ -1470,7 +1470,8 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
       msg({ message: `Webhooks`, context: 'commandMenuItem.shortLabel' }),
     ),
     availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
-    conditionalAvailabilityExpression: 'permissionFlags.API_KEYS_AND_WEBHOOKS',
+    conditionalAvailabilityExpression:
+      'permissionFlags.API_KEYS_AND_WEBHOOKS or permissionFlags.WEBHOOK_READ',
     availabilityObjectMetadataUniversalIdentifier: null,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.NAVIGATION,

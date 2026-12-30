@@ -46,7 +46,7 @@ export const CoreWebhooksIndexContent = () => {
   const hasError = isDefined(error);
 
   const { openNewCoreWebhookPage } = useOpenNewCoreWebhookPage();
-  const { canWrite, canDelete } = useCoreWebhookPermissions();
+  const { canCreate, canDelete } = useCoreWebhookPermissions();
 
   const { selectedRowIds, selectedRowCount, toggleRow, selectRows } =
     useCoreObjectsSelection({
@@ -72,7 +72,7 @@ export const CoreWebhooksIndexContent = () => {
       numberOfSelectedRecords={selectedRowCount}
       actionButton={
         <>
-          {canWrite && selectedRowCount === 0 && (
+          {canCreate && selectedRowCount === 0 && (
             <CommandMenuButton
               command={{
                 key: CORE_WEBHOOKS_CREATE_COMMAND_ID,
@@ -107,7 +107,7 @@ export const CoreWebhooksIndexContent = () => {
           ? t`No Webhooks match your filters. Try removing some of them.`
           : t`Send a request to your endpoint each time something changes in your workspace.`,
         buttonTitle: t`Add a Webhook`,
-        onButtonClick: canWrite ? openNewCoreWebhookPage : undefined,
+        onButtonClick: canCreate ? openNewCoreWebhookPage : undefined,
       }}
     >
       <CoreObjectTable
@@ -124,7 +124,7 @@ export const CoreWebhooksIndexContent = () => {
           isItemSelectable: () => canDelete,
         }}
       />
-      {canWrite && (
+      {canCreate && (
         <CoreObjectTableAddNewRow
           label={t`New Webhook`}
           onClick={openNewCoreWebhookPage}

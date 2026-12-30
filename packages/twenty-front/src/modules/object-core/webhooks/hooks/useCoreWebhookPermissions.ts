@@ -2,15 +2,21 @@ import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFla
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 export const useCoreWebhookPermissions = () => {
-  const hasWebhooksPermission = useHasPermissionFlag(
-    PermissionFlagType.API_KEYS_AND_WEBHOOKS,
+  const canRead = useHasPermissionFlag(PermissionFlagType.WEBHOOK_READ);
+  const hasCreatePermission = useHasPermissionFlag(
+    PermissionFlagType.WEBHOOK_CREATE,
   );
+  const hasUpdatePermission = useHasPermissionFlag(
+    PermissionFlagType.WEBHOOK_UPDATE,
+  );
+  const canDelete = useHasPermissionFlag(PermissionFlagType.WEBHOOK_DELETE);
   const hasRolesPermission = useHasPermissionFlag(PermissionFlagType.ROLES);
 
   return {
-    canRead: hasWebhooksPermission,
-    canDelete: hasWebhooksPermission,
+    canRead,
     // Saving a webhook assigns it a role
-    canWrite: hasWebhooksPermission && hasRolesPermission,
+    canCreate: hasCreatePermission && hasRolesPermission,
+    canUpdate: hasUpdatePermission && hasRolesPermission,
+    canDelete,
   };
 };

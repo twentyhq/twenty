@@ -22,7 +22,7 @@ export const useCoreWebhooksCommands = () => {
   const { t } = useLingui();
   const { isInPreviewMode } = useContext(CommandMenuContext);
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
-  const { canRead, canWrite, canDelete } = useCoreWebhookPermissions();
+  const { canRead, canCreate, canDelete } = useCoreWebhookPermissions();
   const isIndexPage = useIsCoreWebhooksIndexPage() && canRead;
   const isShowPage = isDefined(useCurrentCoreWebhookId()) && canRead;
   const selectedCoreWebhookIds = useSelectedCoreWebhookIds();
@@ -35,7 +35,7 @@ export const useCoreWebhooksCommands = () => {
   const shouldDisplayCreateCommand =
     isIndexPage &&
     !hasSelection &&
-    canWrite &&
+    canCreate &&
     isDisplayable(createCommandLabel);
 
   const filtersCommandLabel = t`Filter webhooks`;

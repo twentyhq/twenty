@@ -3,9 +3,11 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { WebhookFormMode } from '@/webhooks/constants/WebhookFormMode';
 import { addEmptyOperationIfNecessary } from '@/webhooks/utils/addEmptyOperationIfNecessary';
 import { createWebhookInput } from '@/webhooks/utils/createWebhookInput';
+import { getWebhookAssignableRoles } from '@/webhooks/utils/getWebhookAssignableRoles';
 import { parseOperationsFromStrings } from '@/webhooks/utils/parseOperationsFromStrings';
 import {
   getWebhookFormSchema,
@@ -17,8 +19,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import {
   CreateWebhookDocument,
-  GetApiKeyRolesDocument,
   GetWebhookDocument,
+  GetWebhookRolesDocument,
+  PermissionFlagType,
   UpdateWebhookDocument,
 } from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
@@ -64,12 +67,18 @@ export const useWebhookForm = ({ webhookId, mode }: UseWebhookFormProps) => {
     },
   });
 
+  // Without the Roles permission the form is read-only and only shows the role the webhook has
+  const canListRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
   const {
     data: rolesData,
     loading: rolesLoading,
     error: rolesError,
-  } = useQuery(GetApiKeyRolesDocument);
-  const roles = rolesData?.getApiKeyRoles ?? [];
+  } = useQuery(GetWebhookRolesDocument, { skip: !canListRoles });
+  const currentRole = webhookData?.webhook?.role;
+  const currentRoles = isDefined(currentRole) ? [currentRole] : [];
+  const roles = canListRoles
+    ? getWebhookAssignableRoles(rolesData?.getRoles ?? [])
+    : currentRoles;
 
   useEffect(() => {
     if (webhookData) {

@@ -701,6 +701,9 @@ export const graphqlMocks = {
               role: {
                 __typename: 'Role',
                 id: '20202020-1c25-4d02-bf25-6aeccf7ea419',
+                label: 'Admin',
+                icon: 'IconUserCog',
+                canBeAssignedToApiKeys: true,
               },
             },
           ],
@@ -711,6 +714,21 @@ export const graphqlMocks = {
       return HttpResponse.json({
         data: {
           getApiKeyRoles: [
+            {
+              __typename: 'Role',
+              id: '20202020-1c25-4d02-bf25-6aeccf7ea419',
+              label: 'Admin',
+              icon: 'IconUserCog',
+              canBeAssignedToApiKeys: true,
+            },
+          ],
+        },
+      });
+    }),
+    metadataGraphql.query('GetWebhookRoles', () => {
+      return HttpResponse.json({
+        data: {
+          getRoles: [
             {
               __typename: 'Role',
               id: '20202020-1c25-4d02-bf25-6aeccf7ea419',
@@ -738,6 +756,9 @@ export const graphqlMocks = {
             role: {
               __typename: 'Role',
               id: '20202020-1c25-4d02-bf25-6aeccf7ea419',
+              label: 'Admin',
+              icon: 'IconUserCog',
+              canBeAssignedToApiKeys: true,
             },
           },
         },

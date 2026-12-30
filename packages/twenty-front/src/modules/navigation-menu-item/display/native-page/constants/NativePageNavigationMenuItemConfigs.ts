@@ -58,6 +58,6 @@ export const NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS: Record<
       AppPath.WebhookNewPage,
       AppPath.WebhookShowPage,
     ],
-    requiredPermissionFlag: PermissionFlagType.API_KEYS_AND_WEBHOOKS,
+    requiredPermissionFlag: PermissionFlagType.WEBHOOK_READ,
   },
 };

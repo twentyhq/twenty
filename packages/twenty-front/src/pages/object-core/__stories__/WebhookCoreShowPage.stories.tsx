@@ -22,7 +22,9 @@ const meta: Meta<PageDecoratorArgs> = {
   parameters: {
     msw: graphqlMocks,
     permissionFlags: [
-      PermissionFlagType.API_KEYS_AND_WEBHOOKS,
+      PermissionFlagType.WEBHOOK_READ,
+      PermissionFlagType.WEBHOOK_UPDATE,
+      PermissionFlagType.WEBHOOK_DELETE,
       PermissionFlagType.ROLES,
     ],
   },
