@@ -65,7 +65,7 @@ const buildDatabaseEventTrigger = ({
   workflowId?: string;
   applicationId?: string;
 } = {}): DispatchableDatabaseEventTrigger<WorkflowTriggerTarget> => ({
-  universalIdentifier: workflowId,
+  universalIdentifier: `${workflowId}-trigger`,
   applicationId,
   target: buildTarget(workflowId),
   type: 'DATABASE_EVENT',
@@ -75,7 +75,7 @@ const buildDatabaseEventTrigger = ({
 const buildCronTrigger = (
   workflowId = 'workflow-id',
 ): DispatchableCronTrigger<WorkflowTriggerTarget> => ({
-  universalIdentifier: workflowId,
+  universalIdentifier: `${workflowId}-trigger`,
   applicationId: STANDARD_APPLICATION_ID,
   target: buildTarget(workflowId),
   type: 'CRON',
@@ -91,7 +91,7 @@ const buildAppEventTrigger = ({
   applicationId?: string;
   connectedAccountId?: string;
 } = {}): DispatchableAppEventTrigger<WorkflowTriggerTarget> => ({
-  universalIdentifier: workflowId,
+  universalIdentifier: `${workflowId}-trigger`,
   applicationId,
   target: buildTarget(workflowId),
   type: 'APP_EVENT',
@@ -135,7 +135,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
   let enqueueTriggerOrFailRun: jest.Mock;
   let enqueueTriggersOrFailRuns: jest.Mock;
   let enrich: jest.Mock;
-  let findCoreWorkflowByIdOrWorkspaceWorkflowId: jest.Mock;
   let findCoreWorkflowById: jest.Mock;
   let getWorkspace: jest.Mock;
   let service: WorkflowTriggerTargetWorkspaceService;
@@ -155,7 +154,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
         {
           provide: CoreWorkflowTriggerService,
           useValue: {
-            findCoreWorkflowByIdOrWorkspaceWorkflowId,
             findCoreWorkflowById,
           },
         },
@@ -185,9 +183,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
       ...WORKSPACE_EVENT_BATCH,
       events: ENRICHED_EVENTS,
     });
-    findCoreWorkflowByIdOrWorkspaceWorkflowId = jest
-      .fn()
-      .mockResolvedValue(null);
     findCoreWorkflowById = jest.fn();
     getWorkspace = jest.fn().mockResolvedValue({ id: WORKSPACE_ID });
 
@@ -377,12 +372,12 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
           {
             jobData: { ...standardJobData, payload: aliceEvent },
             jobScope: standardJobScope,
-            jobId: 'dispatch-id.workflow-id.alice-id.0',
+            jobId: 'dispatch-id.workflow-id-trigger.alice-id.0',
           },
           {
             jobData: { ...standardJobData, payload: bobEvent },
             jobScope: standardJobScope,
-            jobId: 'dispatch-id.workflow-id.bob-id.0',
+            jobId: 'dispatch-id.workflow-id-trigger.bob-id.0',
           },
           {
             jobData: {
@@ -396,7 +391,7 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
               applicationUniversalIdentifier:
                 INSTALLED_APPLICATION.universalIdentifier,
             },
-            jobId: 'dispatch-id.other-workflow-id.bob-id.0',
+            jobId: 'dispatch-id.other-workflow-id-trigger.bob-id.0',
           },
         ],
         jobSettings: { retryLimit: 3, doNotCheckDuplicatesBasedOnPrefix: true },
@@ -422,45 +417,6 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
         }),
       );
     });
-  });
-
-  describe('resolveCronDeduplicationKey', () => {
-    const resolveCronDeduplicationKey = () =>
-      service.resolveCronDeduplicationKey({
-        workspaceId: WORKSPACE_ID,
-        trigger: buildCronTrigger(),
-      });
-
-    it('should keep the lock key of a workflow that still has a workspace workflow id', async () => {
-      findCoreWorkflowByIdOrWorkspaceWorkflowId.mockResolvedValue({
-        id: 'workflow-id',
-        workspaceWorkflowId: 'legacy-workflow-id',
-      });
-
-      await expect(resolveCronDeduplicationKey()).resolves.toBe(
-        `workflow-cron:${WORKSPACE_ID}:legacy-workflow-id`,
-      );
-      expect(findCoreWorkflowByIdOrWorkspaceWorkflowId).toHaveBeenCalledWith({
-        workspaceId: WORKSPACE_ID,
-        workflowId: 'workflow-id',
-      });
-    });
-
-    it.each([
-      ['has no workspace workflow id', { id: 'workflow-id' }],
-      ['is not found', null],
-    ])(
-      'should key the lock on the core workflow id when the workflow %s',
-      async (_caseName, coreWorkflow) => {
-        findCoreWorkflowByIdOrWorkspaceWorkflowId.mockResolvedValue(
-          coreWorkflow,
-        );
-
-        await expect(resolveCronDeduplicationKey()).resolves.toBe(
-          `workflow-cron:${WORKSPACE_ID}:workflow-id`,
-        );
-      },
-    );
   });
 
   describe('enqueueCronRun', () => {
@@ -498,13 +454,12 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
         occurrence: OCCURRENCE,
         trigger,
         application: INSTALLED_APPLICATION,
-        runId: 'appEvent.occurrence-id.workflow-id',
+        runId: 'app-event-run-id',
       });
 
     it('should start the workflow under the id of the run', async () => {
       await expect(enqueueAppEventRun()).resolves.toBe(true);
 
-      expect(service.getAppEventRunKey(trigger)).toBe('workflow-id');
       expect(enqueueTriggerOrFailRun).toHaveBeenCalledTimes(1);
       expect(enqueueTriggerOrFailRun).toHaveBeenCalledWith({
         jobData: {
@@ -514,7 +469,7 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
           payload: OCCURRENCE,
         },
         jobOptions: {
-          id: 'appEvent.occurrence-id.workflow-id',
+          id: 'app-event-run-id',
           doNotCheckDuplicatesBasedOnPrefix: true,
           retryLimit: 3,
           workspaceId: WORKSPACE_ID,
@@ -635,8 +590,8 @@ describe('WorkflowTriggerTargetWorkspaceService', () => {
           jobs.map(({ jobId }: { jobId: string }) => jobId),
         ),
       ).toEqual([
-        ['dispatch-id.workflow-id.alice-id.0'],
-        ['dispatch-id.workflow-id.bob-id.0'],
+        ['dispatch-id.workflow-id-trigger.alice-id.0'],
+        ['dispatch-id.workflow-id-trigger.bob-id.0'],
       ]);
       expect(addJob).not.toHaveBeenCalled();
       expect(createFailedRun).not.toHaveBeenCalled();

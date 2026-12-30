@@ -59,13 +59,6 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
         .filter(isDefined);
     };
 
-  getCronSpreadIdentifier: ConversationTriggerTargetServiceContract['getCronSpreadIdentifier'] =
-    ({ universalIdentifier }) => universalIdentifier;
-
-  resolveCronDeduplicationKey: ConversationTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
-    async ({ workspaceId, trigger }) =>
-      `conversation-cron:${workspaceId}:${trigger.universalIdentifier}`;
-
   enqueueCronRun: ConversationTriggerTargetServiceContract['enqueueCronRun'] =
     async ({ trigger, workspaceId, firedAt }) =>
       this.enqueueRun({
@@ -146,9 +139,6 @@ export class ConversationTriggerTargetService implements ConversationTriggerTarg
         });
       }
     };
-
-  getAppEventRunKey: ConversationTriggerTargetServiceContract['getAppEventRunKey'] =
-    ({ universalIdentifier }) => universalIdentifier;
 
   enqueueAppEventRun: ConversationTriggerTargetServiceContract['enqueueAppEventRun'] =
     async ({ workspaceId, trigger, occurrence }) => {

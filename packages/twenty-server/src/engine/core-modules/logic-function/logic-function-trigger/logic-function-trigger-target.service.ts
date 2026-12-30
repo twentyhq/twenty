@@ -10,7 +10,6 @@ import {
   type LogicFunctionTriggerJobData,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/jobs/logic-function-trigger.job';
 import { buildLogicFunctionRecordEventJobData } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/database-event/utils/build-logic-function-record-event-job-data.util';
-import { buildLogicFunctionTriggerJobIds } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/database-event/utils/build-logic-function-trigger-job-ids';
 import { buildApplicationJobMemoryLimitLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-memory-limit-log-entry.util';
 import { buildApplicationJobThrottledLogEntry } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/build-application-job-throttled-log-entry.util';
 import { findDispatchableLogicFunctionTriggers } from 'src/engine/core-modules/logic-function/logic-function-trigger/utils/find-dispatchable-logic-function-triggers.util';
@@ -91,8 +90,11 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
             logicFunctionId: trigger.target.logicFunctionId,
             batchMode: trigger.settings.batchMode,
             events,
-          }).map((data) => ({
+          }).map((data, runIndex) => ({
             data,
+            jobId: isDefined(dispatchId)
+              ? `${dispatchId}.${trigger.universalIdentifier}.${runIndex}`
+              : undefined,
             retryLimit: trigger.target.retryLimit ?? DEFAULT_RETRY_LIMIT,
           })),
         );
@@ -100,30 +102,16 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
       }
 
       for (const { application, runs } of runsByApplicationId.values()) {
-        const jobIds = isDefined(dispatchId)
-          ? buildLogicFunctionTriggerJobIds({
-              triggerJobId: dispatchId,
-              logicFunctionPayloads: runs.map(({ data }) => data),
-            })
-          : [];
-
         // An application over its limits loses these runs; the next application still gets its own
         await this.ignoreRefusal(
           this.enqueueRunsOrRecordRefusal({
             workspaceId,
             application,
-            runs: runs.map((run, index) => ({ ...run, jobId: jobIds[index] })),
+            runs,
           }),
         );
       }
     };
-
-  getCronSpreadIdentifier: LogicFunctionTriggerTargetServiceContract['getCronSpreadIdentifier'] =
-    (trigger) => trigger.target.logicFunctionUniversalIdentifier;
-
-  resolveCronDeduplicationKey: LogicFunctionTriggerTargetServiceContract['resolveCronDeduplicationKey'] =
-    async ({ workspaceId, trigger }) =>
-      `logic-function-cron:${workspaceId}:${trigger.target.logicFunctionId}`;
 
   enqueueCronRun: LogicFunctionTriggerTargetServiceContract['enqueueCronRun'] =
     async ({ trigger, application, workspaceId }) => {
@@ -144,9 +132,6 @@ export class LogicFunctionTriggerTargetService implements LogicFunctionTriggerTa
         }),
       );
     };
-
-  getAppEventRunKey: LogicFunctionTriggerTargetServiceContract['getAppEventRunKey'] =
-    ({ target }) => target.logicFunctionId;
 
   enqueueAppEventRun: LogicFunctionTriggerTargetServiceContract['enqueueAppEventRun'] =
     async ({

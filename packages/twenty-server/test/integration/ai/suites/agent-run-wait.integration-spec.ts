@@ -4,6 +4,7 @@ import gql from 'graphql-tag';
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
 import { writeChatMemberMessage } from 'test/integration/ai/utils/write-chat-member-message.util';
+import { findTriggerRowsOfAgent } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
@@ -207,6 +208,7 @@ describe('agent runs that wait (integration)', () => {
   let agentId: string;
   let agentUniversalIdentifier: string;
   let agentApplicationId: string;
+  let triggerUniversalIdentifier: string;
 
   beforeAll(async () => {
     const { data } = await createOneAgent({
@@ -228,6 +230,8 @@ describe('agent runs that wait (integration)', () => {
 
     agentUniversalIdentifier = agent.universalIdentifier;
     agentApplicationId = agent.applicationId;
+    [{ universalIdentifier: triggerUniversalIdentifier }] =
+      await findTriggerRowsOfAgent(agentId);
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -247,7 +251,7 @@ describe('agent runs that wait (integration)', () => {
     ).run({
       workspaceId,
       agentId,
-      triggerId,
+      triggerId: triggerUniversalIdentifier,
       payload: { type: 'CRON', firedAt: new Date().toISOString() },
     });
 
@@ -409,7 +413,7 @@ describe('agent runs that wait (integration)', () => {
     const threadId = buildAgentRunThreadId({
       applicationId: agentApplicationId,
       agentId,
-      threadKey: `trigger:${triggerId}`,
+      threadKey: `trigger:${triggerUniversalIdentifier}`,
     });
 
     await updateOneAgent({
