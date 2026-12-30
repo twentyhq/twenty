@@ -2,21 +2,25 @@ import { isFunction, isNumber } from '@sniptt/guards';
 
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
 import { printExpressionNode } from '@/expression/utils/printExpressionNode';
+import { type ExpressionEvaluationResult } from '@/types/ExpressionEvaluationResult';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
+import { buildExpressionEvaluationContext } from '@/utils/expression/buildExpressionEvaluationContext';
 import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
 import { compileExpression } from '@/utils/expression/compileExpression';
 import { compileExpressionNode } from '@/utils/expression/compileExpressionNode';
-import { createExpressionEvaluator } from '@/utils/expression/createExpressionEvaluator';
 import { createExpressionNodeEvaluator } from '@/utils/expression/createExpressionNodeEvaluator';
+import { runWithExpressionNow } from '@/utils/expression/internal/runWithExpressionNow';
+import { toErroredExpressionEvaluation } from '@/utils/expression/internal/toErroredExpressionEvaluation';
+import { parseExpression } from '@/utils/expression/parseExpression';
 import { parseExpressionNode } from '@/utils/expression/parseExpressionNode';
 import { resolveExpressionFieldReferences } from '@/utils/expression/resolveExpressionFieldReferences';
 import { isDefined } from '@/utils/validation/isDefined';
 import { compileValidationRuleExpression } from '@/utils/validation-rule/compileValidationRuleExpression';
 import { compileValidationRuleExpressionNode } from '@/utils/validation-rule/compileValidationRuleExpressionNode';
-import { createValidationRuleEvaluator } from '@/utils/validation-rule/createValidationRuleEvaluator';
 import { createValidationRuleExpressionNodeEvaluator } from '@/utils/validation-rule/createValidationRuleExpressionNodeEvaluator';
+import { toValidationRuleEvaluationResult } from '@/utils/validation-rule/toValidationRuleEvaluationResult';
 
 const NOW = '2026-09-23T10:00:00.000Z';
 
@@ -589,6 +593,36 @@ const toComparable = (value: unknown): unknown => {
   return value;
 };
 
+const FIELD_BY_NAME = new Map(FIELDS.map((field) => [field.name, field]));
+
+// The parser library's own evaluation, the reference the tree evaluation has to match
+const evaluateWithParserLibrary = ({
+  expression,
+  record,
+  previousRecord,
+}: EvaluationContext & { expression: string }): ExpressionEvaluationResult => {
+  try {
+    const parsedExpression = parseExpression(expression);
+    const value: unknown = runWithExpressionNow({
+      now: NOW,
+      run: () =>
+        parsedExpression.evaluate(
+          buildExpressionEvaluationContext({
+            record,
+            previousRecord,
+            fieldByName: FIELD_BY_NAME,
+            identifierPaths: parsedExpression.variables({ withMembers: true }),
+            now: NOW,
+          }),
+        ),
+    });
+
+    return { status: 'evaluated', value };
+  } catch (error) {
+    return toErroredExpressionEvaluation(error);
+  }
+};
+
 const compareTreeWithItsPrintedText = ({
   node,
   shouldEvaluateRefusedTree = true,
@@ -628,14 +662,13 @@ const compareTreeWithItsPrintedText = ({
     return 0;
   }
 
-  const evaluateText = createExpressionEvaluator({
-    expression,
-    fields: FIELDS,
-  });
   const evaluateTree = createExpressionNodeEvaluator({ node, fields: FIELDS });
 
   for (const context of CONTEXTS) {
-    const textEvaluation = evaluateText({ ...context, now: NOW });
+    const textEvaluation = evaluateWithParserLibrary({
+      expression,
+      ...context,
+    });
     const treeEvaluation = evaluateTree({ ...context, now: NOW });
 
     expect({
@@ -763,10 +796,6 @@ describe('evaluating an expression tree directly', () => {
         isValid: textCompilation.isValid,
       });
 
-      const evaluateText = createValidationRuleEvaluator({
-        expression,
-        fields: FIELDS,
-      });
       const evaluateTree = createValidationRuleExpressionNodeEvaluator({
         node,
         fields: FIELDS,
@@ -780,7 +809,9 @@ describe('evaluating an expression tree directly', () => {
         }).toEqual({
           expression,
           context,
-          status: evaluateText({ ...context, now: NOW }).status,
+          status: toValidationRuleEvaluationResult(
+            evaluateWithParserLibrary({ expression, ...context }),
+          ).status,
         });
       }
     }
