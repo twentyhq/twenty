@@ -499,7 +499,7 @@ msgstr "Una funció lògica requereix un indicador de permís d'una altra aplica
 #. js-lingui-id: X5cJAL
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
-msgstr ""
+msgstr "Una funció de lògica, un agent o un workflow no pot tenir més de {MAX_TRIGGERS_PER_TARGET} activadors"
 
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -1663,7 +1663,7 @@ msgstr "Una aplicació pot sol·licitar accés als mitjans d'un iframe per a un 
 #. js-lingui-id: iEFNBT
 #: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
 msgid "An application event trigger in this application is invalid."
-msgstr ""
+msgstr "Un activador d'esdeveniment d'aplicació en aquesta aplicació no és vàlid."
 
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -1761,12 +1761,12 @@ msgstr "Una columna addicional no pot mostrar el nom del registre"
 #. js-lingui-id: 6Dfm2B
 #: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
 msgid "An icon field cannot take an image as its default value."
-msgstr ""
+msgstr "Un camp d'icona no pot tenir una imatge com a valor per defecte."
 
 #. js-lingui-id: FKrjLS
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
 msgid "An icon field holds only one of an icon, an emoji or an image."
-msgstr ""
+msgstr "Un camp d'icona només conté una icona, una emoticona o una imatge."
 
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
@@ -1887,7 +1887,7 @@ msgstr "S'acaba de generar un altre codi de recuperació per a aquest membre. Ac
 #. js-lingui-id: 2dAdgX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
 msgid "Another route trigger already answers this method and path"
-msgstr ""
+msgstr "Un altre activador de ruta ja respon a aquest mètode i camí"
 
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
@@ -1926,7 +1926,7 @@ msgstr "Un altre tipus d'activitat de la línia de temps ja gestiona aquesta acc
 #. js-lingui-id: qWS95f
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
 msgid "Another trigger already answers this method and path"
-msgstr ""
+msgstr "Un altre activador ja respon a aquest mètode i camí"
 
 #. js-lingui-id: SmSZhy
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -4828,7 +4828,7 @@ msgstr "Crea vistes"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create webhooks"
-msgstr ""
+msgstr "Crea webhooks"
 
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5594,7 +5594,7 @@ msgstr "Esborra vistes"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete webhooks"
-msgstr ""
+msgstr "Suprimeix webhooks"
 
 #. js-lingui-id: 78JFFU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6033,7 +6033,7 @@ msgstr "Edita les vistes"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit webhooks"
-msgstr ""
+msgstr "Edita webhooks"
 
 #. js-lingui-id: SMfHYb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -7917,7 +7917,7 @@ msgstr "UID d'iCal"
 #. js-lingui-id: CsfZaW
 #: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
 msgid "Icon fields are not available yet."
-msgstr ""
+msgstr "Els camps d'icona encara no estan disponibles."
 
 #. js-lingui-id: 59damQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -9219,7 +9219,7 @@ msgstr "Valor no vàlid per al text enriquit."
 #. js-lingui-id: v7a9G/
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
 msgid "Invalid value for the icon field."
-msgstr ""
+msgstr "Valor no vàlid per al camp d'icona."
 
 #. js-lingui-id: ZjemzY
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-uuid-field-or-throw.util.ts
@@ -11223,7 +11223,7 @@ msgstr "No hi ha cap domini d’enviament verificat que coincideixi amb aquesta 
 #. js-lingui-id: t3bTBA
 #: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
 msgid "Nobody is set for this workflow to run as."
-msgstr ""
+msgstr "No s'ha establert ningú perquè aquest flux de treball s'executi com a aquesta persona."
 
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
@@ -11728,7 +11728,7 @@ msgstr "Només un camp que enllaça amb un registre pot utilitzar un camp d'aque
 #. js-lingui-id: weGs8j
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only a person or an API key can change whether a route requires authentication."
-msgstr ""
+msgstr "Només una persona o una clau d'API pot canviar si una ruta requereix autenticació."
 
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
@@ -11919,7 +11919,7 @@ msgstr "Obre el xat"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Open inbox channels"
-msgstr ""
+msgstr "Obre els canals de la safata d'entrada"
 
 #. js-lingui-id: +ee5JG
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -14204,7 +14204,7 @@ msgstr "El camí de la ruta ja existeix."
 #. js-lingui-id: eNYNcl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
-msgstr ""
+msgstr "L'activador de ruta forwardedRequestHeaders no pot incloure capçaleres de credencials: {headerNames}"
 
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
@@ -14647,13 +14647,13 @@ msgstr "Veure l'historial de versions"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See views"
-msgstr ""
+msgstr "Mostra les vistes"
 
 #. js-lingui-id: BAwZN3
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See webhooks"
-msgstr ""
+msgstr "Consulta webhooks"
 
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -16273,7 +16273,7 @@ msgstr "No es pot trobar el rol predeterminat d'aquest espai de treball. Si us p
 #. js-lingui-id: iERw4Z
 #: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
 msgid "The default value of an icon field must set an icon or an emoji."
-msgstr ""
+msgstr "El valor per defecte d'un camp d'icona ha d'establir una icona o una emoticona."
 
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
@@ -16549,7 +16549,7 @@ msgstr "No s'ha trobat la funció de lògica, l'agent o el flux de treball d'un 
 #. js-lingui-id: NdbDwi
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "The logic function, agent or workflow of the trigger was not found."
-msgstr ""
+msgstr "No s'ha trobat la funció de lògica, l'agent o el workflow de l'activador."
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16948,7 +16948,7 @@ msgstr "L'aplicació estàndard de Twenty no pot tenir una entrada d'aplicació 
 #. js-lingui-id: Yg4wFA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The type and target of a trigger cannot change"
-msgstr ""
+msgstr "El tipus i l'objectiu d'un activador no poden canviar"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17889,7 +17889,7 @@ msgstr "Aquesta sol·licitud encara s'està preparant. Torna-ho a provar d'aquí
 #. js-lingui-id: SUUWf5
 #: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
 msgid "This request was already handled."
-msgstr ""
+msgstr "Aquesta sol·licitud ja s'ha gestionat."
 
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17955,7 +17955,7 @@ msgstr "Aquesta clau de servidor ja està assignada a un altre espai de treball.
 #. js-lingui-id: 3FXaP8
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "This setting is not available until the upgrade has completed."
-msgstr ""
+msgstr "Aquesta configuració no està disponible fins que l'actualització s'hagi completat."
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -18095,7 +18095,7 @@ msgstr "Aquest flux de treball està gestionat per una aplicació i és de nomé
 #. js-lingui-id: Mzz8Eq
 #: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
 msgid "This workflow runs as {name}. You can't publish as {name}."
-msgstr ""
+msgstr "Aquest flux de treball s'executa com a {name}. No pots publicar com a {name}."
 
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -20162,13 +20162,13 @@ msgstr "Webhook no trobat."
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Webhooks"
-msgstr ""
+msgstr "Webhooks"
 
 #. js-lingui-id: HejG7E
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Webhooks"
-msgstr ""
+msgstr "Webhooks"
 
 #. js-lingui-id: VAcXNz
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -20589,7 +20589,7 @@ msgstr "Execucions de Flux de Treball"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Workflow Settings"
-msgstr ""
+msgstr "Configuració del flux de treball"
 
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
@@ -21143,7 +21143,7 @@ msgstr "No pots generar un codi de recuperació per a tu mateix. En lloc d'això
 #. js-lingui-id: aqEXEH
 #: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
 msgid "You can't publish a workflow that runs as someone else."
-msgstr ""
+msgstr "No pots publicar un flux de treball que s'executa com una altra persona."
 
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
@@ -21363,7 +21363,7 @@ msgstr "Heu arribat al nombre màxim de transferències de servidor permeses en 
 #. js-lingui-id: 1y2jzl
 #: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
 msgid "You have too many pending requests. Ask an admin to review them first."
-msgstr ""
+msgstr "Teniu massa sol·licituds pendents. Demaneu primer a un administrador que les revisi."
 
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts
