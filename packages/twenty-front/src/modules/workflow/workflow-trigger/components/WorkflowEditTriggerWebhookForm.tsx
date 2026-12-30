@@ -1,8 +1,8 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { FormRawJsonFieldInput } from '@/object-record/record-field/ui/form-types/components/FormRawJsonFieldInput';
+import { TriggerHttpMethodSelect } from '@/triggers/components/TriggerHttpMethodSelect';
+import { TriggerLiveUrlField } from '@/triggers/components/TriggerLiveUrlField';
 import { Select } from '@/ui/input/components/Select';
-import { TextInput } from '@/ui/input/components/TextInput';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { workflowVisualizerWorkflowIdComponentState } from '@/workflow/states/workflowVisualizerWorkflowIdComponentState';
 import { type WorkflowWebhookTrigger } from '@/workflow/types/Workflow';
@@ -10,7 +10,7 @@ import { parseAndValidateVariableFriendlyStringifiedJson } from '~/utils/parseAn
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
 import { WEBHOOK_TRIGGER_AUTHENTICATION_OPTIONS } from '@/workflow/workflow-trigger/constants/WebhookTriggerAuthenticationOptions';
-import { WEBHOOK_TRIGGER_HTTP_METHOD_OPTIONS } from '@/workflow/workflow-trigger/constants/WebhookTriggerHttpMethodOptions';
+import { WEBHOOK_TRIGGER_HTTP_METHODS } from '@/workflow/workflow-trigger/constants/WebhookTriggerHttpMethods';
 import { getWebhookTriggerDefaultSettings } from '@/workflow/workflow-trigger/utils/getWebhookTriggerDefaultSettings';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -19,12 +19,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { getOutputSchemaFromValue } from 'twenty-shared/logic-function';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 import { useLingui } from '@lingui/react/macro';
-import { IconCopy } from 'twenty-ui/icon';
 
-import { useDebouncedCallback } from 'use-debounce';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
-import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
-import { useTheme } from 'twenty-ui/theme';
 
 type WorkflowEditTriggerWebhookFormProps = {
   trigger: WorkflowWebhookTrigger;
@@ -51,8 +47,6 @@ export const WorkflowEditTriggerWebhookForm = ({
   triggerOptions,
 }: WorkflowEditTriggerWebhookFormProps) => {
   const { t } = useLingui();
-  const theme = useTheme();
-  const { copyToClipboard } = useCopyToClipboard();
   const [errorMessages, setErrorMessages] = useState<FormErrorMessages>({});
   const [errorMessagesVisible, setErrorMessagesVisible] = useState(false);
   const workflowVisualizerWorkflowId = useAtomComponentStateValue(
@@ -65,12 +59,6 @@ export const WorkflowEditTriggerWebhookForm = ({
   };
 
   const webhookUrl = `${REACT_APP_SERVER_BASE_URL}/webhooks/workflows/${currentWorkspace?.id}/${workflowVisualizerWorkflowId}`;
-  const displayWebhookUrl = webhookUrl.replace(/^(https?:\/\/)?(www\.)?/, '');
-
-  const copyToClipboardDebounced = useDebouncedCallback(
-    () => copyToClipboard(webhookUrl),
-    200,
-  );
 
   if (!isDefined(currentWorkspace)) {
     return <></>;
@@ -79,40 +67,21 @@ export const WorkflowEditTriggerWebhookForm = ({
   return (
     <>
       <WorkflowStepBody>
-        <TextInput
-          label={t`Live URL`}
-          value={displayWebhookUrl}
-          RightIcon={() => (
-            <IconCopy
-              size={theme.icon.size.md}
-              color={theme.font.color.secondary}
-            />
-          )}
-          onRightIconClick={copyToClipboardDebounced}
-          readOnly
-        />
-        <Select
+        <TriggerLiveUrlField url={webhookUrl} />
+        <TriggerHttpMethodSelect
           dropdownId="workflow-edit-webhook-trigger-http-method"
-          label={t`HTTP method`}
-          fullWidth
-          disabled={triggerOptions.readonly}
-          value={trigger.settings.httpMethod}
-          options={WEBHOOK_TRIGGER_HTTP_METHOD_OPTIONS}
-          onChange={(newTriggerType) => {
-            if (triggerOptions.readonly) {
-              return;
-            }
-
-            triggerOptions.onTriggerUpdate(
+          availableMethods={WEBHOOK_TRIGGER_HTTP_METHODS}
+          httpMethods={[trigger.settings.httpMethod]}
+          onHttpMethodChange={(httpMethod) =>
+            triggerOptions.onTriggerUpdate?.(
               {
                 ...trigger,
-                settings: getWebhookTriggerDefaultSettings(newTriggerType),
+                settings: getWebhookTriggerDefaultSettings(httpMethod),
               },
               { computeOutputSchema: false },
-            );
-          }}
-          dropdownSideOffset={4}
-          dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
+            )
+          }
+          isReadOnly={triggerOptions.readonly ?? false}
         />
         {trigger.settings.httpMethod === 'POST' && (
           <FormRawJsonFieldInput

@@ -18,6 +18,9 @@ type TriggerAppEventFieldsProps = {
   dropdownId: string;
   eventUniversalIdentifier: string;
   savedEventLabel?: string;
+  // Agents and functions only receive the events of their own application
+  emittingApplicationId?: string;
+  noAccountLabel?: string;
   connectedAccountId?: string;
   isReadOnly: boolean;
   onAppEventChange?: (appEvent: AppEvent) => void;
@@ -28,6 +31,8 @@ export const TriggerAppEventFields = ({
   dropdownId,
   eventUniversalIdentifier,
   savedEventLabel,
+  emittingApplicationId,
+  noAccountLabel,
   connectedAccountId,
   isReadOnly,
   onAppEventChange,
@@ -60,7 +65,11 @@ export const TriggerAppEventFields = ({
       : [];
 
   const eventOptions = getAppEventSelectOptions({
-    appEvents,
+    appEvents: isDefined(emittingApplicationId)
+      ? appEvents.filter(
+          ({ applicationId }) => applicationId === emittingApplicationId,
+        )
+      : appEvents,
     currentWorkspace,
   }).map(({ applicationId, ...option }) => ({
     ...option,
@@ -110,7 +119,10 @@ export const TriggerAppEventFields = ({
           fullWidth
           disabled={isReadOnly}
           value={connectedAccountId ?? ''}
-          emptyOption={{ label: t`Select an account`, value: '' }}
+          emptyOption={{
+            label: noAccountLabel ?? t`Select an account`,
+            value: '',
+          }}
           options={[
             ...connectedAccountOptions,
             ...selectedConnectedAccountOptions,

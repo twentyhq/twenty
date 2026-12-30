@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getCoreAgentTriggerTypeLabelAndIcon } from '@/object-core/agents/utils/getCoreAgentTriggerTypeLabelAndIcon';
+import { getTriggerTypeLabelAndIcon } from '@/triggers/utils/getTriggerTypeLabelAndIcon';
 import { type Trigger } from '@/triggers/types/Trigger';
 
 type HintTrigger = Pick<Trigger, 'isActive' | 'settings'>;
@@ -58,7 +58,7 @@ export const getCoreAgentTestHint = ({
     return undefined;
   }
 
-  const { label } = getCoreAgentTriggerTypeLabelAndIcon(trigger);
+  const { label } = getTriggerTypeLabelAndIcon(trigger);
 
   return {
     placeholder: t`Describe a ${objectLabel} and what changed on it`,

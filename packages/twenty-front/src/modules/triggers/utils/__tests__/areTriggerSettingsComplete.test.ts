@@ -1,5 +1,6 @@
 import { type TriggerSettings } from '@/triggers/types/TriggerSettings';
 import { areTriggerSettingsComplete } from '@/triggers/utils/areTriggerSettingsComplete';
+import { buildDefaultAppEventTriggerSettings } from '@/triggers/utils/buildDefaultAppEventTriggerSettings';
 import { buildDefaultCronTriggerSettings } from '@/triggers/utils/buildDefaultCronTriggerSettings';
 import { buildDefaultRecordEventTriggerSettings } from '@/triggers/utils/buildDefaultRecordEventTriggerSettings';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -62,4 +63,20 @@ describe('areTriggerSettingsComplete', () => {
       isComplete({ ...savedSettings, action: 'created' }, savedSettings),
     ).toBe(true);
   });
+
+  it.each([
+    [null, true],
+    ['event.properties.amount > 100', true],
+    ['event.properties.amount >', false],
+    ['jobTitle == "CEO"', false],
+  ])(
+    'reports whether the app event condition %s can be saved',
+    (condition, expected) => {
+      const savedSettings = buildDefaultAppEventTriggerSettings('event-1');
+
+      expect(isComplete({ ...savedSettings, condition }, savedSettings)).toBe(
+        expected,
+      );
+    },
+  );
 });
