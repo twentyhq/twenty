@@ -813,21 +813,6 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: undefined,
     },
-    cronTriggerSettings: {
-      toCompare: true,
-      toStringify: true,
-      universalProperty: undefined,
-    },
-    databaseEventTriggerSettings: {
-      toCompare: true,
-      toStringify: true,
-      universalProperty: undefined,
-    },
-    httpRouteTriggerSettings: {
-      toCompare: true,
-      toStringify: true,
-      universalProperty: undefined,
-    },
     serverRouteTriggerSettings: {
       toCompare: true,
       toStringify: true,
@@ -839,11 +824,6 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
     },
     workflowActionTriggerSettings: {
-      toCompare: true,
-      toStringify: true,
-      universalProperty: undefined,
-    },
-    appEventTriggerSettings: {
       toCompare: true,
       toStringify: true,
       universalProperty: undefined,
@@ -1150,11 +1130,6 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: true,
       universalProperty: undefined,
       isOverridable: true,
-    },
-    triggers: {
-      toCompare: true,
-      toStringify: true,
-      universalProperty: undefined,
     },
     isActive: {
       isOverridable: true,
@@ -1857,6 +1832,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toCompare: true,
       toStringify: false,
       universalProperty: 'agentUniversalIdentifier',
+    },
+    viewId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'viewUniversalIdentifier',
     },
     flag: {
       toCompare: false,

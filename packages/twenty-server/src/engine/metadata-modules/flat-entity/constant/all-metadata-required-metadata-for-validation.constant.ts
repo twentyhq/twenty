@@ -94,6 +94,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     workflow: true,
     agentChatChannel: true,
     agent: true,
+    view: true,
   },
   roleApplication: {
     role: true,

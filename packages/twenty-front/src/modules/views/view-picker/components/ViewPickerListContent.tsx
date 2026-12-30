@@ -105,7 +105,10 @@ export const ViewPickerListContent = () => {
 
       Promise.all(
         viewsReordered.map(async (view, index) => {
-          if (view.position !== index) {
+          if (
+            view.position !== index &&
+            view.callerPermissions?.canUpdate !== false
+          ) {
             await performViewApiUpdate({
               id: view.id,
               input: { position: index },
@@ -162,7 +165,7 @@ export const ViewPickerListContent = () => {
         <>
           {shouldShowSectionLabels && <DropdownMenuSeparator />}
           {shouldShowSectionLabels && (
-            <DropdownMenuSectionLabel label={t`My unlisted views`} />
+            <DropdownMenuSectionLabel label={t`Unlisted views`} />
           )}
           <DropdownMenuItemsContainer hasMaxHeight>
             <DraggableList

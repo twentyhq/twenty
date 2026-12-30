@@ -8,4 +8,5 @@ export const READ_PERMISSION_FLAG_BY_PRIVATABLE_METADATA_NAME: Partial<
 > = {
   workflow: ItemPermissionFlag.WORKFLOW_READ,
   agent: ItemPermissionFlag.AGENT_READ,
+  view: ItemPermissionFlag.VIEW_READ,
 };
