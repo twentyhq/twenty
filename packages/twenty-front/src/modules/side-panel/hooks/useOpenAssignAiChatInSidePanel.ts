@@ -14,6 +14,18 @@ export const useOpenAssignAiChatInSidePanel = () => {
   const store = useStore();
   const { navigateSidePanelMenu } = useSidePanelMenu();
 
+  const openAssignPage = useCallback(
+    (pageId: string) => {
+      navigateSidePanelMenu({
+        page: SidePanelPages.AssignAiChat,
+        pageTitle: t`Assign`,
+        pageIcon: IconUsers,
+        pageId,
+      });
+    },
+    [navigateSidePanelMenu, t],
+  );
+
   const openAssignAiChatInSidePanel = useCallback(
     ({
       threadIds,
@@ -35,15 +47,20 @@ export const useOpenAssignAiChatInSidePanel = () => {
         shouldGoBackAfterAssign,
       );
 
-      navigateSidePanelMenu({
-        page: SidePanelPages.AssignAiChat,
-        pageTitle: t`Assign`,
-        pageIcon: IconUsers,
-        pageId,
-      });
+      openAssignPage(pageId);
     },
-    [navigateSidePanelMenu, store, t],
+    [openAssignPage, store],
   );
 
-  return { openAssignAiChatInSidePanel };
+  const openAssignInboxThreadsTargetedInContextStoreInSidePanel = useCallback(
+    ({ contextStoreInstanceId }: { contextStoreInstanceId: string }) => {
+      openAssignPage(contextStoreInstanceId);
+    },
+    [openAssignPage],
+  );
+
+  return {
+    openAssignAiChatInSidePanel,
+    openAssignInboxThreadsTargetedInContextStoreInSidePanel,
+  };
 };

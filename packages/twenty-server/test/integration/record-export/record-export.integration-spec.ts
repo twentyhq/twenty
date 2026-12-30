@@ -1,4 +1,5 @@
 import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { findApplicationGrantRole } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-grant-role.util';
 import { loginAsTwentyCli } from 'test/integration/metadata/suites/application/utils/login-as-twenty-cli.util';
 import { findOneApplication } from 'test/integration/metadata/suites/application/utils/find-one-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
@@ -102,13 +103,19 @@ describe('record export lifecycle (integration)', () => {
   let cliApplicationId: string;
   const applicationCache = () =>
     getAppProviderByClassName<WorkspaceCacheService>('WorkspaceCacheService');
-  const setApplicationRole = async (applicationRoleId: string | null) => {
+  let cliGrantRoleId: string;
+  const setApplicationRole = async (applicationRoleId: string) => {
     await globalThis.testDataSource.query(
-      'UPDATE core.application SET "requestedRoleId" = $1, "deletedAt" = NULL WHERE id = $2',
+      'UPDATE core."roleTarget" SET "roleId" = $1 WHERE "targetApplicationId" = $2',
       [applicationRoleId, cliApplicationId],
+    );
+    await globalThis.testDataSource.query(
+      'UPDATE core.application SET "deletedAt" = NULL WHERE id = $1',
+      [cliApplicationId],
     );
     await applicationCache().invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
       'flatApplicationMaps',
+      'flatRoleTargetMaps',
     ]);
   };
   let companyObjectMetadataId: string;
@@ -319,6 +326,10 @@ describe('record export lifecycle (integration)', () => {
       gqlFields: 'id',
     });
     cliApplicationId = applicationResult.data.findOneApplication.id;
+    cliGrantRoleId = (await findApplicationGrantRole({
+      applicationId: cliApplicationId,
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+    }))!.role.id;
     await updateWorkspaceMemberRole({
       input: { roleId, workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY },
     });
@@ -348,8 +359,8 @@ describe('record export lifecycle (integration)', () => {
       await apiKeys().revoke(id, SEED_APPLE_WORKSPACE_ID);
     }
     apiKeyIds.clear();
-    if (isDefined(cliApplicationId)) {
-      await setApplicationRole(null);
+    if (isDefined(cliGrantRoleId)) {
+      await setApplicationRole(cliGrantRoleId);
     }
     if (isDefined(roleId)) {
       await upsertRowLevelPermissionRules({

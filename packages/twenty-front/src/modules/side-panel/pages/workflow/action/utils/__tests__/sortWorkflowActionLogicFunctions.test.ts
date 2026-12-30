@@ -26,6 +26,7 @@ const buildLogicFunction = ({
   description: null,
   serverRouteTriggerSettings: undefined,
   toolTriggerSettings: undefined,
+  triggerTypes: [],
   universalIdentifier: null,
 });
 

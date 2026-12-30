@@ -535,8 +535,8 @@ export { resolveRecordsPermissions } from './utils/resolveRecordsPermissions';
 export {
   resolveApplicationAccess,
   isApplicationAuthorizedByRoleAccess,
-  isPermissionFlagGrantedByRoleAccess,
   isTwentyPermissionFlagGrantedByRoleAccess,
+  isPermissionFlagGrantedByRoleAccess,
 } from './utils/resolveRoleAccess';
 export { restrictGrants } from './utils/restrictGrants';
 export { withDeprecatedConnectionProviderReferences } from './utils/withDeprecatedConnectionProviderReferences';

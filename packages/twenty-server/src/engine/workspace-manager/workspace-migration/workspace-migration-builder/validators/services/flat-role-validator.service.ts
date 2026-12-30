@@ -15,7 +15,9 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { getMarketplaceApplicationRoleAssignabilityErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-assignability-errors.util';
-import { findRequestedFlatRoleOfEditableGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-requested-flat-role-of-editable-grant.util';
+import { findEditableApplicationGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-application-grant.util';
+import { ROLE_WIDE_ACCESS_KEYS } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/constants/role-wide-access-keys.constant';
+import { getGrantRoleRequestedAccessSwitchErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-access-switch-errors.util';
 import { getGrantRoleRequestedMinimumErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util';
 import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
 import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-belongs-to-caller-application.util';
@@ -202,7 +204,13 @@ export class FlatRoleValidatorService {
       flatEntityUpdate,
     ).every((key) => ROLE_WIDE_RECORD_PERMISSION_KEYS.includes(key));
 
-    const requestedFlatRole = findRequestedFlatRoleOfEditableGrant({
+    const isRoleWideAccessUpdate = Object.keys(flatEntityUpdate).every(
+      (key) =>
+        ROLE_WIDE_RECORD_PERMISSION_KEYS.includes(key) ||
+        ROLE_WIDE_ACCESS_KEYS.some((accessKey) => accessKey === key),
+    );
+
+    const editableGrant = findEditableApplicationGrant({
       flatRole: fromFlatRole,
       flatRoleMaps: optimisticFlatRoleMaps,
       flatRoleTargetMaps,
@@ -215,17 +223,22 @@ export class FlatRoleValidatorService {
         flatRole: fromFlatRole,
         buildOptions,
         isRecordPermissionsChange: isRoleWideRecordPermissionsUpdate,
-        isGrantRecordPermissionsChange:
-          isDefined(requestedFlatRole) && isRoleWideRecordPermissionsUpdate,
+        isEditableGrantChange:
+          isDefined(editableGrant) && isRoleWideAccessUpdate,
       }),
     );
 
-    if (isDefined(requestedFlatRole)) {
+    if (isDefined(editableGrant)) {
       validationResult.errors.push(
         ...getGrantRoleRequestedMinimumErrors({
-          requestedFlatRole,
+          requestedFlatRole: editableGrant.requestedFlatRole,
           fromRoleRecordsSwitches: fromFlatRole,
           toRoleRecordsSwitches: { ...fromFlatRole, ...flatEntityUpdate },
+        }),
+        ...getGrantRoleRequestedAccessSwitchErrors({
+          requestedFlatRole: editableGrant.requestedFlatRole,
+          fromRoleAccessSwitches: fromFlatRole,
+          toRoleAccessSwitches: { ...fromFlatRole, ...flatEntityUpdate },
         }),
       );
     }

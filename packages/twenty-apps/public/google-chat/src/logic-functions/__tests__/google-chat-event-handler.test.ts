@@ -196,10 +196,10 @@ describe('Google Chat event handler', () => {
   });
 
   describe('with a message', () => {
-    it('answers a direct message as the member with the same email, streaming the reply', async () => {
-      expect(
-        await handle(buildDirectMessageEvent({ text: 'How many open deals?' })),
-      ).toBe('ANSWERED');
+    it('answers a mention in a space as the member with the same email, streaming the reply', async () => {
+      expect(await handle(buildMentionEvent('How many open deals?'))).toBe(
+        'ANSWERED',
+      );
       expect(runAgent).toHaveBeenCalledWith(
         expect.objectContaining({
           runAsWorkspaceMemberId: 'member-1',
@@ -209,17 +209,17 @@ describe('Google Chat event handler', () => {
       expect(apiCalls).toMatchObject([
         {
           httpMethod: 'POST',
-          path: 'spaces/5-V3-aAAAAE/streamMessages',
+          path: 'spaces/AAQA7xHX9I8/streamMessages',
           body: {
             referencedMessage: expect.stringContaining(
-              'spaces/5-V3-aAAAAE/messages/',
+              'spaces/AAQA7xHX9I8/messages/',
             ),
             progressText: GOOGLE_CHAT_ASSISTANT_PROGRESS_TEXT,
           },
         },
         {
           httpMethod: 'POST',
-          path: 'spaces/5-V3-aAAAAE/streamMessages/reply-1:commit',
+          path: 'spaces/AAQA7xHX9I8/streamMessages/reply-1:commit',
           body: {
             chunkToken: 'token-1',
             streamContentChunks: [{ text: 'You have 3 open deals.' }],
@@ -267,19 +267,17 @@ describe('Google Chat event handler', () => {
       });
 
       try {
-        expect(
-          await handle(
-            buildDirectMessageEvent({ text: 'How many open deals?' }),
-          ),
-        ).toBe('ANSWERED');
+        expect(await handle(buildMentionEvent('How many open deals?'))).toBe(
+          'ANSWERED',
+        );
       } finally {
         vi.useRealTimers();
       }
 
       expect(apiCalls.map(({ path }) => path)).toEqual([
-        'spaces/5-V3-aAAAAE/streamMessages',
-        'spaces/5-V3-aAAAAE/streamMessages/reply-1',
-        'spaces/5-V3-aAAAAE/streamMessages/reply-1:commit',
+        'spaces/AAQA7xHX9I8/streamMessages',
+        'spaces/AAQA7xHX9I8/streamMessages/reply-1',
+        'spaces/AAQA7xHX9I8/streamMessages/reply-1:commit',
       ]);
       expect(sentTexts()).toEqual([
         GOOGLE_CHAT_ASSISTANT_PROGRESS_TEXT,
@@ -293,7 +291,7 @@ describe('Google Chat event handler', () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       runAgent.mockImplementation(async () => {
         await handle(
-          buildStreamStoppedEvent('spaces/5-V3-aAAAAE/streamMessages/reply-1'),
+          buildStreamStoppedEvent('spaces/AAQA7xHX9I8/streamMessages/reply-1'),
         );
         await vi.advanceTimersByTimeAsync(10_000);
 
@@ -304,11 +302,9 @@ describe('Google Chat event handler', () => {
       });
 
       try {
-        expect(
-          await handle(
-            buildDirectMessageEvent({ text: 'How many open deals?' }),
-          ),
-        ).toBe('FAILED');
+        expect(await handle(buildMentionEvent('How many open deals?'))).toBe(
+          'FAILED',
+        );
       } finally {
         vi.useRealTimers();
       }
@@ -320,6 +316,21 @@ describe('Google Chat event handler', () => {
       expect(coreClientFake.state.requests).toMatchObject([
         { status: 'FAILED' },
       ]);
+    });
+
+    it('answers a direct message in the main chat, without a stream that would fold it into a thread', async () => {
+      expect(
+        await handle(buildDirectMessageEvent({ text: 'How many open deals?' })),
+      ).toBe('ANSWERED');
+      expect(apiCalls).toMatchObject([
+        {
+          httpMethod: 'POST',
+          path: 'spaces/5-V3-aAAAAE/messages',
+          body: { text: GOOGLE_CHAT_ASSISTANT_THINKING_TEXT },
+        },
+        { httpMethod: 'PATCH', body: { text: 'You have 3 open deals.' } },
+      ]);
+      expect(apiCalls[0].body.thread).toBeUndefined();
     });
 
     it('notes a Stop for a reply that is no longer streaming and answers nothing', async () => {
@@ -385,9 +396,7 @@ describe('Google Chat event handler', () => {
         nextFailureStatuses: [400, 500],
       });
 
-      expect(
-        await handle(buildDirectMessageEvent({ text: 'hello there' })),
-      ).toBe('ANSWERED');
+      expect(await handle(buildMentionEvent('hello there'))).toBe('ANSWERED');
       expect(apiCalls[apiCalls.length - 1]).toMatchObject({
         httpMethod: 'POST',
         body: { text: 'You have 3 open deals.' },
@@ -397,11 +406,9 @@ describe('Google Chat event handler', () => {
     it('reports a failed agent run in the reply it started', async () => {
       runAgent.mockResolvedValue({ success: false, error: 'model down' });
 
-      expect(
-        await handle(buildDirectMessageEvent({ text: 'hello there' })),
-      ).toBe('FAILED');
+      expect(await handle(buildMentionEvent('hello there'))).toBe('FAILED');
       expect(apiCalls[apiCalls.length - 1].path).toBe(
-        'spaces/5-V3-aAAAAE/streamMessages/reply-1:commit',
+        'spaces/AAQA7xHX9I8/streamMessages/reply-1:commit',
       );
       expect(coreClientFake.state.requests).toMatchObject([
         { status: 'FAILED' },
@@ -475,8 +482,8 @@ describe('Google Chat event handler', () => {
       ).toEqual([
         'GET media/ClxzcGFjZXMvNS1WMy1hQUFBQUU',
         'PUT /upload',
-        'POST spaces/5-V3-aAAAAE/streamMessages',
-        'POST spaces/5-V3-aAAAAE/streamMessages/reply-3:commit',
+        'POST spaces/5-V3-aAAAAE/messages',
+        'PATCH spaces/5-V3-aAAAAE/messages/reply-3',
       ]);
     });
 
@@ -501,7 +508,7 @@ describe('Google Chat event handler', () => {
           '- `Forecast`: Google Drive files cannot be read. Upload the file to the chat instead.',
           '- `data.csv`: only PDF, PNG, JPEG, GIF and WebP files can be read.',
         ].join('\n'),
-        GOOGLE_CHAT_ASSISTANT_PROGRESS_TEXT,
+        GOOGLE_CHAT_ASSISTANT_THINKING_TEXT,
         'You have 3 open deals.',
       ]);
       expect(runAgent).toHaveBeenCalledWith(
@@ -530,7 +537,7 @@ describe('Google Chat event handler', () => {
       ).toBe('ANSWERED');
       expect(sentTexts()).toEqual([
         expect.stringContaining('I could not read a file you sent:'),
-        GOOGLE_CHAT_ASSISTANT_PROGRESS_TEXT,
+        GOOGLE_CHAT_ASSISTANT_THINKING_TEXT,
         'You have 3 open deals.',
       ]);
     });

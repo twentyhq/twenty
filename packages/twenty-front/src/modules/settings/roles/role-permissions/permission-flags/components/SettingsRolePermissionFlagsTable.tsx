@@ -9,6 +9,8 @@ type SettingsRolePermissionFlagsTableProps = {
   permissions: SettingsRolePermissionsSettingPermission[];
   isEditable: boolean;
   hasAllAccess: boolean;
+  requiredUniversalIdentifiers?: string[];
+  requestingApplicationName?: string;
 };
 
 export const SettingsRolePermissionFlagsTable = ({
@@ -16,6 +18,8 @@ export const SettingsRolePermissionFlagsTable = ({
   permissions,
   isEditable,
   hasAllAccess,
+  requiredUniversalIdentifiers = [],
+  requestingApplicationName,
 }: SettingsRolePermissionFlagsTableProps) => (
   <Table>
     <SettingsRolePermissionsSettingsTableHeader
@@ -23,6 +27,7 @@ export const SettingsRolePermissionFlagsTable = ({
       settingsPermissionsConfig={permissions}
       isEditable={isEditable}
       hasAllAccess={hasAllAccess}
+      requiredUniversalIdentifiers={requiredUniversalIdentifiers}
     />
     <TableBody>
       {permissions.map((permission) => (
@@ -32,6 +37,10 @@ export const SettingsRolePermissionFlagsTable = ({
           permission={permission}
           isEditable={isEditable}
           hasAllAccess={hasAllAccess}
+          isRequired={requiredUniversalIdentifiers.includes(
+            permission.universalIdentifier,
+          )}
+          requestingApplicationName={requestingApplicationName}
         />
       ))}
     </TableBody>

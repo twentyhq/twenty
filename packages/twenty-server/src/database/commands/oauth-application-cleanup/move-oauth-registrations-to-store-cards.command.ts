@@ -10,6 +10,8 @@ import {
 } from 'src/database/commands/command-runners/migration.command-runner';
 import { OAuthApplicationCleanupException } from 'src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception';
 import { type PerUrlApplication } from 'src/database/commands/oauth-application-cleanup/types/per-url-application.type';
+import { findApplicationsOwnRoles } from 'src/database/commands/oauth-application-cleanup/utils/find-applications-own-roles.util';
+import { findWorkspaceIdsWithConflictingOwnRoles } from 'src/database/commands/oauth-application-cleanup/utils/find-workspace-ids-with-conflicting-own-roles.util';
 import { findWorkspaceIdsWithConflictingRoleAccess } from 'src/database/commands/oauth-application-cleanup/utils/find-workspace-ids-with-conflicting-role-access.util';
 import { pickApplicationsTakingStoreCardIdentity } from 'src/database/commands/oauth-application-cleanup/utils/pick-applications-taking-store-card-identity.util';
 import { type MarketplaceConnectListing } from 'src/engine/core-modules/application/application-marketplace/types/marketplace-connect-listing.type';
@@ -218,12 +220,24 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
       },
       relations: { role: true },
     });
+    const ownRoles = await findApplicationsOwnRoles({
+      entityManager,
+      applicationIds: mergingApplications.map(({ id }) => id),
+    });
 
     return {
-      conflictingWorkspaceIds: findWorkspaceIdsWithConflictingRoleAccess({
-        applications: mergingApplications,
-        roleApplications,
-      }),
+      conflictingWorkspaceIds: [
+        ...new Set([
+          ...findWorkspaceIdsWithConflictingRoleAccess({
+            applications: mergingApplications,
+            roleApplications,
+          }),
+          ...findWorkspaceIdsWithConflictingOwnRoles({
+            applications: mergingApplications,
+            ownRoles,
+          }),
+        ]),
+      ],
       perUrlApplications,
       applicationsTakingIdentity: pickApplicationsTakingStoreCardIdentity({
         perUrlApplications,
@@ -247,7 +261,7 @@ export class MoveOAuthRegistrationsToStoreCardsCommand extends MigrationCommandR
     }
 
     this.logger.error(
-      `${storeCard.name} cannot be moved: give its applications the same access in every role of workspace(s) ${conflictingWorkspaceIds.join(', ')} first`,
+      `${storeCard.name} cannot be moved: give its applications the same access in every role, and full access in their own, on workspace(s) ${conflictingWorkspaceIds.join(', ')} first`,
     );
   }
 

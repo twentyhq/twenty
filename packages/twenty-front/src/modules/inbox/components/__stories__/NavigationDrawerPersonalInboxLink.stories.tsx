@@ -8,7 +8,8 @@ import { NavigationDrawerPersonalInboxLink } from '@/inbox/components/Navigation
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { NAVIGATION_DRAWER_CONSTRAINTS } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerConstraints';
+import { NavigationDrawer } from '@/ui/navigation/navigation-drawer/components/NavigationDrawer';
+import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
   FeatureFlagKey,
@@ -24,11 +25,9 @@ import {
   mockedUserData,
 } from '~/testing/mock-data/users';
 
-const StyledNavigation = styled.div`
+const StyledNavigation = styled.nav`
   background: ${themeCssVariables.background.secondary};
-  box-sizing: border-box;
-  padding: ${themeCssVariables.spacing[2]};
-  width: ${NAVIGATION_DRAWER_CONSTRAINTS.default}px;
+  width: fit-content;
 `;
 
 const meta: Meta = {
@@ -73,7 +72,9 @@ const meta: Meta = {
         ]}
       >
         <StyledNavigation>
-          <Story />
+          <NavigationDrawer>
+            <Story />
+          </NavigationDrawer>
         </StyledNavigation>
       </MockedProvider>
     ),
@@ -83,6 +84,7 @@ const meta: Meta = {
   ],
   args: { routePath: '/inbox' },
   beforeEach: () => {
+    jotaiStore.set(isNavigationDrawerExpandedState.atom, true);
     jotaiStore.set(currentWorkspaceState.atom, {
       ...mockCurrentWorkspace,
       featureFlags: [
@@ -108,9 +110,13 @@ export const NeedsAttention: Story = {
       'data-badge-color',
       'red',
     );
+    const inbox = canvas.getByRole('button', { name: /^Inbox/ });
+    const drawer = canvas.getByRole('navigation');
+
+    await expect(inbox).not.toHaveAttribute('aria-expanded');
     await expect(
-      canvas.getByRole('button', { name: /^Inbox/ }),
-    ).not.toHaveAttribute('aria-expanded');
+      inbox.closest('.navigation-drawer-item')?.getBoundingClientRect().right,
+    ).toBeLessThan(drawer.getBoundingClientRect().right);
     await expect(
       canvas.queryByRole('button', { name: 'Snoozed' }),
     ).not.toBeInTheDocument();

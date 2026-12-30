@@ -33,7 +33,10 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
     PermissionFlagsDecorator,
   ],
   parameters: {
-    permissionFlags: [PermissionFlagType.WORKFLOWS, PermissionFlagType.AI],
+    permissionFlags: [
+      PermissionFlagType.WORKFLOW_READ,
+      PermissionFlagType.AGENT_READ,
+    ],
     msw: {
       handlers: [
         graphql.query<FindManyAgentsQuery>('FindManyAgents', () =>

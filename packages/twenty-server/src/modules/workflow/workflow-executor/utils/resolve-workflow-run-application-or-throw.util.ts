@@ -1,7 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
-import { resolveApplicationGrantRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-application-grant-role-id.util';
+import { resolveMemberlessApplicationRoleId } from 'src/engine/core-modules/application/application-grant-role/utils/resolve-memberless-application-role-id.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import {
   WorkflowStepExecutorException,
@@ -33,7 +33,7 @@ export const resolveWorkflowRunApplicationOrThrow = <
     );
   }
 
-  const grantRoleId = resolveApplicationGrantRoleId({
+  const grantRoleId = resolveMemberlessApplicationRoleId({
     flatApplication: application,
     workspaceCustomApplicationId,
     roleIdsByTarget,

@@ -6,6 +6,7 @@ import { recordGroupIdsComponentState } from '@/object-record/record-group/state
 import { RecordGroupDefinitionType } from '@/object-record/record-group/types/RecordGroupDefinition';
 import { recordIndexShouldHideEmptyRecordGroupsComponentState } from '@/object-record/record-index/states/recordIndexShouldHideEmptyRecordGroupsComponentState';
 import { RecordListRecordGroupsBody } from '@/object-record/record-list/components/RecordListRecordGroupsBody';
+import { RecordSelectionComponentInstanceContext } from '@/object-record/record-selection/states/contexts/RecordSelectionComponentInstanceContext';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import {
   jotaiStore,
@@ -75,7 +76,9 @@ jest.mock(
 const getGroupsBody = () => (
   <JotaiProvider store={jotaiStore}>
     <ViewComponentInstanceContext.Provider value={{ instanceId }}>
-      <RecordListRecordGroupsBody />
+      <RecordSelectionComponentInstanceContext.Provider value={{ instanceId }}>
+        <RecordListRecordGroupsBody />
+      </RecordSelectionComponentInstanceContext.Provider>
     </ViewComponentInstanceContext.Provider>
   </JotaiProvider>
 );

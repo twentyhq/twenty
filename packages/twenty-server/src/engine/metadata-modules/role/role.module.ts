@@ -51,6 +51,10 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     WorkspaceRolesAccessCacheService,
     WorkspaceActivationRoleService,
   ],
-  exports: [RoleService, WorkspaceActivationRoleService],
+  exports: [
+    ApplicationGrantRoleEditService,
+    RoleService,
+    WorkspaceActivationRoleService,
+  ],
 })
 export class RoleModule {}

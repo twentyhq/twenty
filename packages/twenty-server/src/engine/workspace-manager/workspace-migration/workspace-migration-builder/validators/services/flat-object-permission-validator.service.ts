@@ -12,7 +12,7 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { validateObjectPermissionGrantsNoDisabledAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util';
-import { findRequestedFlatRoleOfEditableGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-requested-flat-role-of-editable-grant.util';
+import { findEditableApplicationGrant } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/find-editable-application-grant.util';
 import { getGrantRoleRequestedMinimumErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-grant-role-requested-minimum-errors.util';
 import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
 import { validateRoleBelongsToCallerApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-belongs-to-caller-application.util';
@@ -70,7 +70,7 @@ export class FlatObjectPermissionValidatorService {
         userFriendlyMessage: msg`Role not found`,
       });
     } else {
-      const requestedFlatRole = findRequestedFlatRoleOfEditableGrant({
+      const editableGrant = findEditableApplicationGrant({
         flatRole: referencedRole,
         flatRoleMaps,
         flatRoleTargetMaps,
@@ -91,14 +91,14 @@ export class FlatObjectPermissionValidatorService {
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
-          isGrantRecordPermissionsChange: isDefined(requestedFlatRole),
+          isEditableGrantChange: isDefined(editableGrant),
         }),
       );
 
-      if (isDefined(requestedFlatRole)) {
+      if (isDefined(editableGrant)) {
         validationResult.errors.push(
           ...getGrantRoleRequestedMinimumErrors({
-            requestedFlatRole,
+            requestedFlatRole: editableGrant.requestedFlatRole,
             fromRoleRecordsSwitches: referencedRole,
             toRoleRecordsSwitches: referencedRole,
             flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
@@ -218,7 +218,7 @@ export class FlatObjectPermissionValidatorService {
         userFriendlyMessage: msg`Role not found`,
       });
     } else {
-      const requestedFlatRole = findRequestedFlatRoleOfEditableGrant({
+      const editableGrant = findEditableApplicationGrant({
         flatRole: referencedRole,
         flatRoleMaps,
         flatRoleTargetMaps,
@@ -239,14 +239,14 @@ export class FlatObjectPermissionValidatorService {
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
-          isGrantRecordPermissionsChange: isDefined(requestedFlatRole),
+          isEditableGrantChange: isDefined(editableGrant),
         }),
       );
 
-      if (isDefined(requestedFlatRole)) {
+      if (isDefined(editableGrant)) {
         validationResult.errors.push(
           ...getGrantRoleRequestedMinimumErrors({
-            requestedFlatRole,
+            requestedFlatRole: editableGrant.requestedFlatRole,
             fromRoleRecordsSwitches: referencedRole,
             toRoleRecordsSwitches: referencedRole,
             flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,
@@ -361,7 +361,7 @@ export class FlatObjectPermissionValidatorService {
       });
 
       if (isDefined(referencedRole)) {
-        const requestedFlatRole = findRequestedFlatRoleOfEditableGrant({
+        const editableGrant = findEditableApplicationGrant({
           flatRole: referencedRole,
           flatRoleMaps,
           flatRoleTargetMaps,
@@ -375,14 +375,14 @@ export class FlatObjectPermissionValidatorService {
             buildOptions,
             // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
             isRecordPermissionsChange: true,
-            isGrantRecordPermissionsChange: isDefined(requestedFlatRole),
+            isEditableGrantChange: isDefined(editableGrant),
           }),
         );
 
-        if (isDefined(requestedFlatRole)) {
+        if (isDefined(editableGrant)) {
           validationResult.errors.push(
             ...getGrantRoleRequestedMinimumErrors({
-              requestedFlatRole,
+              requestedFlatRole: editableGrant.requestedFlatRole,
               fromRoleRecordsSwitches: referencedRole,
               toRoleRecordsSwitches: referencedRole,
               flatObjectPermissionMaps: optimisticFlatObjectPermissionMaps,

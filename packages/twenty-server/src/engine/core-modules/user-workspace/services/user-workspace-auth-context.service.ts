@@ -206,7 +206,6 @@ export class UserWorkspaceAuthContextService {
       'id' | 'universalIdentifier' | 'requestedRoleId' | 'sourceType'
     >;
   }): Promise<boolean> {
-    // OAuth-only applications have no role and act with the member's role
     if (isOAuthOnlyApplication(application)) {
       return (
         (await this.oAuthClientAccessService.canMemberUseApplication({

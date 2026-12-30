@@ -38,6 +38,7 @@ import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
 const COMPANY = mockedCompanyRecords[0];
 const SPLIT_VIEW_HEIGHT = 320;
+const OBJECT_NAME_SINGULAR_WITH_HIDDEN_RECORD_IDENTIFIER_BAR = 'opportunity';
 
 const RELATED_RECORD_BY_SOURCE_OBJECT_NAME: Record<string, ObjectRecord> = {
   company: {
@@ -66,6 +67,10 @@ const RecordPageWithRelatedRecordLink = () => {
           <RecordShowPageHeader
             objectNameSingular={objectNameSingular}
             objectRecordId={objectRecordId}
+            isRecordIdentifierBarHidden={
+              objectNameSingular ===
+              OBJECT_NAME_SINGULAR_WITH_HIDDEN_RECORD_IDENTIFIER_BAR
+            }
           />
         }
       >
@@ -257,6 +262,7 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
     );
     await userEvent.click(await canvas.findByRole('link', { name: 'Deal' }));
     await expectBreadcrumb('Deal');
+    await expect(within(getBreadcrumb()).getByText('D')).toBeVisible();
     await expect(
       within(getBreadcrumb()).queryByRole('button', {
         name: 'Navigation history',
@@ -266,6 +272,9 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
       await canvas.findByRole('link', { name: 'Follow up' }),
     );
     await expectBreadcrumb('Follow up');
+    await expect(
+      within(getBreadcrumb()).queryByText('F'),
+    ).not.toBeInTheDocument();
     await userEvent.click(
       await canvas.findByRole('link', { name: 'Meeting notes' }),
     );
