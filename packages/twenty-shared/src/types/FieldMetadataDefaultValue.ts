@@ -102,6 +102,7 @@ export type FieldMetadataDefaultValueMapping = {
   [FieldMetadataType.ACTOR]: FieldMetadataDefaultActor | null;
   [FieldMetadataType.ARRAY]: string[] | null;
   [FieldMetadataType.AVATAR]: FieldMetadataDefaultValueAvatar | null;
+  [FieldMetadataType.ICON]: Partial<FieldMetadataDefaultValueAvatar> | null;
 };
 
 export type FieldMetadataFunctionDefaultValue =
@@ -125,7 +126,6 @@ export const FIELD_METADATA_TYPES_WITHOUT_DEFAULT_VALUE = [
   FieldMetadataType.RELATION,
   FieldMetadataType.MORPH_RELATION,
   FieldMetadataType.FILES,
-  FieldMetadataType.ICON,
   FieldMetadataType.TS_VECTOR,
 ] as const satisfies FieldMetadataType[];
 

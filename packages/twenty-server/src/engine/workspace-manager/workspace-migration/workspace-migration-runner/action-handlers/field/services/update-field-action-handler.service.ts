@@ -25,6 +25,7 @@ import { isCompositeFlatFieldMetadata } from 'src/engine/metadata-modules/flat-f
 import { isEnumFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-enum-flat-field-metadata.util';
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
+import { normalizeIconDefaultValueOrThrow } from 'src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { resolveSearchVectorAsExpressionForTsVectorField } from 'src/engine/metadata-modules/flat-search-field-metadata/utils/resolve-search-vector-as-expression-for-ts-vector-field.util';
 import { isFieldMetadataOptionEntityAvailable } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/is-field-metadata-option-entity-available.util';
@@ -654,7 +655,15 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       schemaName,
       tableName,
       columnType,
-      defaultValue: toDefaultValue,
+      defaultValue: isFlatFieldMetadataOfType(
+        flatFieldMetadata,
+        FieldMetadataType.ICON,
+      )
+        ? normalizeIconDefaultValueOrThrow({
+            defaultValue: toDefaultValue,
+            fieldName: flatFieldMetadata.name,
+          })
+        : toDefaultValue,
     });
 
     return await this.workspaceSchemaManagerService.columnManager.alterColumnDefault(

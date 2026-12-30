@@ -92,8 +92,46 @@ describe('Failing create field metadata tests suite', () => {
     },
   );
 
-  it('should refuse a default value on an ICON field', async () => {
-    const { data, errors } = await createOneFieldMetadata({
+  it.each([
+    {
+      title: 'two kinds set together',
+      defaultValue: { iconName: 'IconBug', emoji: '🚀' },
+      expectedMessage: 'holds only one of an icon, an emoji or an image',
+    },
+    {
+      title: 'an unknown property',
+      defaultValue: { emoji: '🚀', size: 'large' },
+      expectedMessage: 'Invalid subfield size',
+    },
+    {
+      title: 'colors without an icon or an emoji',
+      defaultValue: { iconColor: 'blue' },
+      expectedMessage: 'must set an icon or an emoji',
+    },
+  ])(
+    'should refuse an ICON default value with $title',
+    async ({ defaultValue, expectedMessage }) => {
+      const { errors } = await createOneFieldMetadata({
+        expectToFail: true,
+        input: {
+          objectMetadataId: createdObjectMetadataId,
+          type: FieldMetadataType.ICON,
+          name: 'iconFieldWithDefaultValue',
+          label: 'iconFieldWithDefaultValue',
+          isLabelSyncedWithName: false,
+          defaultValue,
+        },
+        gqlFields: 'id',
+      });
+
+      expect(JSON.stringify(errors[0].extensions.errors)).toContain(
+        expectedMessage,
+      );
+    },
+  );
+
+  it('should accept a valid ICON default value', async () => {
+    const { errors } = await createOneFieldMetadata({
       expectToFail: true,
       input: {
         objectMetadataId: createdObjectMetadataId,
@@ -101,20 +139,15 @@ describe('Failing create field metadata tests suite', () => {
         name: 'iconFieldWithDefaultValue',
         label: 'iconFieldWithDefaultValue',
         isLabelSyncedWithName: false,
-        defaultValue: { emoji: '🚀' },
+        defaultValue: { emoji: '🚀', backgroundColor: 'blue' },
       },
-      gqlFields: `
-        id
-        type
-        name
-        label
-      `,
+      gqlFields: 'id',
     });
 
-    expect(data).toBeNull();
-    expect(errors).toMatchSnapshot(extractRecordIdsAndDatesAsExpectAny(errors));
-    expect(JSON.stringify(errors[0].extensions.errors)).toContain(
-      'Icon field does not support a default value',
-    );
+    expect(
+      errors[0].extensions.errors.fieldMetadata[0].errors.map(
+        ({ message }: { message: string }) => message,
+      ),
+    ).toEqual(['Field type ICON is not available yet.']);
   });
 });
