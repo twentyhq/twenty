@@ -15598,7 +15598,7 @@ msgstr "Niedziela"
 #. js-lingui-id: 1ext81
 #: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
 msgid "Suspended members cannot impersonate or be impersonated."
-msgstr ""
+msgstr "Zawieszeni członkowie nie mogą podszywać się pod innych ani nie można się pod nich podszywać."
 
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -17677,7 +17677,7 @@ msgstr "Ten członek nie skonfigurował uwierzytelniania dwuskładnikowego, wię
 #. js-lingui-id: dk//KJ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "This member is suspended. Reactivate them instead of sending an invitation."
-msgstr ""
+msgstr "Ten członek jest zawieszony. Aktywuj go ponownie zamiast wysyłać zaproszenie."
 
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
@@ -21337,7 +21337,7 @@ msgstr "Aby zmienić to, do czego aplikacja ma dostęp, potrzebujesz uprawnienia
 #. js-lingui-id: 3LlswU
 #: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
-msgstr ""
+msgstr "Twój dostęp do tego obszaru roboczego jest zawieszony. Skontaktuj się z administratorem obszaru roboczego."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

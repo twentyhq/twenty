@@ -15604,7 +15604,7 @@ msgstr ""
 #. js-lingui-id: 1ext81
 #: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
 msgid "Suspended members cannot impersonate or be impersonated."
-msgstr ""
+msgstr "Avstängda medlemmar kan inte utge sig för att vara någon annan eller bli imiterade."
 
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -17683,7 +17683,7 @@ msgstr "Denna medlem har inte konfigurerat tvåfaktorsautentisering, så det fin
 #. js-lingui-id: dk//KJ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "This member is suspended. Reactivate them instead of sending an invitation."
-msgstr ""
+msgstr "Den här medlemmen är avstängd. Återaktivera medlemmen i stället för att skicka en inbjudan."
 
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
@@ -21343,7 +21343,7 @@ msgstr "Du behöver behörigheten Applikationer för att ändra vad en app kan k
 #. js-lingui-id: 3LlswU
 #: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
-msgstr ""
+msgstr "Din åtkomst till den här arbetsytan är avstängd. Kontakta en administratör för arbetsytan."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

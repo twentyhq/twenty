@@ -13920,7 +13920,7 @@ msgstr "{workspaceName}의 모든 사용자"
 #. js-lingui-id: oWqLzP
 #: src/modules/ai-chat/composer/constants/AiChatChannelAccessDescription.ts
 msgid "Everyone with access can read and reply"
-msgstr ""
+msgstr "액세스 권한이 있는 모든 사용자가 읽고 답장할 수 있습니다"
 
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts

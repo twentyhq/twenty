@@ -15598,7 +15598,7 @@ msgstr "Vasárnap"
 #. js-lingui-id: 1ext81
 #: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
 msgid "Suspended members cannot impersonate or be impersonated."
-msgstr ""
+msgstr "A felfüggesztett tagok nem adhatják ki magukat másnak, és mások sem adhatják ki magukat helyettük."
 
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -17677,7 +17677,7 @@ msgstr "Ez a tag nem állította be a kétfaktoros hitelesítést, ezért nincs 
 #. js-lingui-id: dk//KJ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "This member is suspended. Reactivate them instead of sending an invitation."
-msgstr ""
+msgstr "Ez a tag fel van függesztve. Meghívó küldése helyett aktiválja újra."
 
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
@@ -21337,7 +21337,7 @@ msgstr "Az Alkalmazások engedélyre van szüksége annak módosításához, hog
 #. js-lingui-id: 3LlswU
 #: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
-msgstr ""
+msgstr "Az ehhez a munkaterülethez való hozzáférése fel van függesztve. Vegye fel a kapcsolatot a munkaterület egyik rendszergazdájával."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

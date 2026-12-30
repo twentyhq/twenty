@@ -13920,7 +13920,7 @@ msgstr "Όλοι στο {workspaceName}"
 #. js-lingui-id: oWqLzP
 #: src/modules/ai-chat/composer/constants/AiChatChannelAccessDescription.ts
 msgid "Everyone with access can read and reply"
-msgstr ""
+msgstr "Όλοι όσοι έχουν πρόσβαση μπορούν να διαβάζουν και να απαντούν"
 
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts

@@ -15598,7 +15598,7 @@ msgstr "الأحد"
 #. js-lingui-id: 1ext81
 #: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
 msgid "Suspended members cannot impersonate or be impersonated."
-msgstr ""
+msgstr "لا يمكن للأعضاء الموقوفين انتحال شخصية الآخرين أو انتحال شخصياتهم."
 
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -17677,7 +17677,7 @@ msgstr "لم يُعد هذا العضو المصادقة الثنائية، لذ
 #. js-lingui-id: dk//KJ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "This member is suspended. Reactivate them instead of sending an invitation."
-msgstr ""
+msgstr "هذا العضو موقوف. أعد تفعيله بدلاً من إرسال دعوة."
 
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
@@ -21337,7 +21337,7 @@ msgstr "تحتاج إلى إذن التطبيقات لتغيير ما يمكن �
 #. js-lingui-id: 3LlswU
 #: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
-msgstr ""
+msgstr "تم تعليق وصولك إلى مساحة العمل هذه. تواصل مع مسؤول مساحة العمل."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

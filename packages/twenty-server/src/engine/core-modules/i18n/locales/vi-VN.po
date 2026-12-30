@@ -15598,7 +15598,7 @@ msgstr "Chủ Nhật"
 #. js-lingui-id: 1ext81
 #: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
 msgid "Suspended members cannot impersonate or be impersonated."
-msgstr ""
+msgstr "Thành viên bị đình chỉ không thể mạo danh hoặc bị mạo danh."
 
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -17677,7 +17677,7 @@ msgstr "Thành viên này chưa thiết lập xác thực hai yếu tố, vì v�
 #. js-lingui-id: dk//KJ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "This member is suspended. Reactivate them instead of sending an invitation."
-msgstr ""
+msgstr "Thành viên này đang bị đình chỉ. Hãy kích hoạt lại họ thay vì gửi lời mời."
 
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
@@ -21337,7 +21337,7 @@ msgstr "Bạn cần quyền Ứng dụng để thay đổi những gì một ứ
 #. js-lingui-id: 3LlswU
 #: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
-msgstr ""
+msgstr "Quyền truy cập của bạn vào không gian làm việc này đã bị đình chỉ. Hãy liên hệ với quản trị viên không gian làm việc."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts

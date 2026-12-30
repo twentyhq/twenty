@@ -15598,7 +15598,7 @@ msgstr "Yakshanba"
 #. js-lingui-id: 1ext81
 #: src/engine/core-modules/impersonation/constants/impersonation-denial-by-reason.constant.ts
 msgid "Suspended members cannot impersonate or be impersonated."
-msgstr ""
+msgstr "To‘xtatilgan a’zolar o‘zini boshqa shaxs sifatida ko‘rsata olmaydi va ular nomidan boshqa shaxs sifatida ko‘rinish ham mumkin emas."
 
 #. js-lingui-id: uHrdjd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -17677,7 +17677,7 @@ msgstr "Bu a’zo ikki faktorli autentifikatsiyani sozlamagan, shuning uchun tik
 #. js-lingui-id: dk//KJ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "This member is suspended. Reactivate them instead of sending an invitation."
-msgstr ""
+msgstr "Bu a’zo to‘xtatilgan. Taklifnoma yuborish o‘rniga uni qayta faollashtiring."
 
 #. js-lingui-id: NW6Nmf
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
@@ -21337,7 +21337,7 @@ msgstr "Ilova nimaga kira olishini o‘zgartirish uchun sizga Ilovalar ruxsati k
 #. js-lingui-id: 3LlswU
 #: src/engine/core-modules/user-workspace/utils/assert-user-workspace-is-not-suspended-or-throw.util.ts
 msgid "Your access to this workspace is suspended. Contact a workspace admin."
-msgstr ""
+msgstr "Bu ish maydoniga kirish huquqingiz to‘xtatilgan. Ish maydoni administratoriga murojaat qiling."
 
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
