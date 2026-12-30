@@ -1757,6 +1757,16 @@ msgstr "Một dịch vụ bên ngoài mất quá nhiều thời gian để phả
 msgid "An extra column cannot show the record name"
 msgstr "Cột bổ sung không thể hiển thị tên bản ghi"
 
+#. js-lingui-id: 6Dfm2B
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "An icon field cannot take an image as its default value."
+msgstr ""
+
+#. js-lingui-id: FKrjLS
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "An icon field holds only one of an icon, an emoji or an image."
+msgstr ""
+
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
 msgid "An index metadata error occurred."
@@ -7885,6 +7895,11 @@ msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "UID iCal"
 
+#. js-lingui-id: CsfZaW
+#: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
+msgid "Icon fields are not available yet."
+msgstr ""
+
 #. js-lingui-id: 59damQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -9181,6 +9196,11 @@ msgstr "Giá trị không hợp lệ cho vị trí: \"{inspectedValue}\""
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util.ts
 msgid "Invalid value for rich text."
 msgstr "Giá trị không hợp lệ cho văn bản có định dạng."
+
+#. js-lingui-id: v7a9G/
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "Invalid value for the icon field."
+msgstr ""
 
 #. js-lingui-id: ZjemzY
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-uuid-field-or-throw.util.ts
@@ -16212,6 +16232,11 @@ msgstr "Không thể xóa vai trò mặc định."
 #: src/engine/metadata-modules/role/role.service.ts
 msgid "The default role for this workspace could not be found. Please contact support for assistance."
 msgstr "Không thể tìm thấy vai trò mặc định cho không gian làm việc này. Vui lòng liên hệ bộ phận hỗ trợ để được trợ giúp."
+
+#. js-lingui-id: iERw4Z
+#: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
+msgid "The default value of an icon field must set an icon or an emoji."
+msgstr ""
 
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
