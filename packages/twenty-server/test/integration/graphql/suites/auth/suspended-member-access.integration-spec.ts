@@ -2,7 +2,6 @@ import crypto from 'crypto';
 
 import gql from 'graphql-tag';
 import request from 'supertest';
-import { authorizeApp } from 'test/integration/graphql/suites/user-session/utils/authorize-app.util';
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
 import {
   buildAppleWorkspaceOrigin,
@@ -21,8 +20,10 @@ import { signUpInWorkspaceOperationFactory } from 'test/integration/graphql/util
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
-import { registerOAuthClient } from 'test/integration/oauth/utils/connect-oauth-client.util';
-import { base64UrlEncode } from 'twenty-shared/utils';
+import {
+  registerOAuthClient,
+  requestOAuthAuthorizationCodeGrant,
+} from 'test/integration/oauth/utils/connect-oauth-client.util';
 
 import {
   SEED_APPLE_WORKSPACE_ID,
@@ -33,7 +34,6 @@ import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core
 
 const EMAIL = 'jony.ive@apple.dev';
 const PASSWORD = 'tim@apple.dev';
-const REDIRECT_URI = 'https://example.com/callback';
 const SUSPENDED_MESSAGE = 'User is suspended in this workspace';
 
 const suspendJony = () =>
@@ -291,26 +291,11 @@ describe('Suspended member access (integration)', () => {
         .post('/oauth/token')
         .send({ client_id: clientId, ...body });
 
-    const requestCode = async () => {
-      const codeVerifier = crypto.randomBytes(32).toString('hex');
-      const { data } = await authorizeApp({
-        input: {
-          clientId,
-          redirectUrl: REDIRECT_URI,
-          codeChallenge: base64UrlEncode(
-            crypto.createHash('sha256').update(codeVerifier).digest(),
-          ),
-        },
+    const requestCode = () =>
+      requestOAuthAuthorizationCodeGrant({
+        clientId,
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
       });
-
-      return {
-        grant_type: 'authorization_code',
-        code: new URL(data.authorizeApp.redirectUrl).searchParams.get('code'),
-        code_verifier: codeVerifier,
-        redirect_uri: REDIRECT_URI,
-      };
-    };
 
     const isActive = async (token: string) => {
       const { body } = await request(`http://localhost:${APP_PORT}`)
