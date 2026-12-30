@@ -41,7 +41,7 @@ export const useCreateMcpServer = () => {
         children: t`MCP server ${label} created successfully`,
       });
 
-      navigateSettings(SettingsPath.AiMcpServerDetail, { mcpServerId: id });
+      navigateSettings(SettingsPath.McpServerDetail, { mcpServerId: id });
     } catch (error) {
       enqueueToast(getToastOptionsFromError({ error }));
     }

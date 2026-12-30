@@ -17,6 +17,7 @@ import coverLight from '~/pages/settings/applications/assets/cover-light.png';
 import { SettingsApplicationsAvailableTab } from '~/pages/settings/applications/tabs/SettingsApplicationsAvailableTab';
 import { SettingsApplicationInstallRequestsSection } from '@/settings/applications/components/SettingsApplicationInstallRequestsSection';
 import { SettingsApplicationsInstalledAppsSection } from '@/settings/applications/components/SettingsApplicationsInstalledAppsSection';
+import { SettingsMcpServersSection } from '@/settings/mcp-servers/components/SettingsMcpServersSection';
 import { usePendingApplicationInstallRequests } from '@/settings/applications/hooks/usePendingApplicationInstallRequests';
 import { SETTINGS_APPLICATIONS_PAGE } from '@/settings/applications/constants/SettingsApplicationsPage';
 import { SETTINGS_APPLICATIONS_TABS } from '@/settings/applications/constants/SettingsApplicationsTabs';
@@ -73,6 +74,7 @@ export const SettingsApplications = () => {
           <>
             <SettingsApplicationInstallRequestsSection />
             <SettingsApplicationsInstalledAppsSection />
+            <SettingsMcpServersSection />
           </>
         );
       default:
