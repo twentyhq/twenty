@@ -304,7 +304,7 @@ msgstr "{0, plural, one {# tietuetason käyttöoikeus} other {# tietuetason käy
 #. placeholder {0}: installRequests.length
 #: src/pages/settings/applications/SettingsApplications.tsx
 msgid "{0, plural, one {# request} other {# requests}}"
-msgstr ""
+msgstr "{0, plural, one {# pyyntö} other {# pyyntöä}}"
 
 #. js-lingui-id: zHa4lw
 #. placeholder {0}: parts.length
@@ -751,7 +751,7 @@ msgstr "{applicationsCount} maksullista sovellusta"
 #. js-lingui-id: PYLkQz
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "{appName} installed"
-msgstr ""
+msgstr "{appName} asennettu"
 
 #. js-lingui-id: ST9xGf
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
@@ -845,6 +845,11 @@ msgstr "{count, plural, one {{formattedCount} muutos} other {{formattedCount} mu
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "{count, plural, one {{formattedCount} page view} other {{formattedCount} page views}}"
 msgstr "{count, plural, one {{formattedCount} sivulataus} other {{formattedCount} sivulatausta}}"
+
+#. js-lingui-id: TR+MX+
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "{count, plural, one {{formattedCount} run} other {{formattedCount} runs}}"
+msgstr ""
 
 #. js-lingui-id: JBM5me
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -2357,7 +2362,7 @@ msgstr "Korostusväri"
 #. js-lingui-id: g3UF2V
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "Accept"
-msgstr ""
+msgstr "Hyväksy"
 
 #. js-lingui-id: nJJAYH
 #: src/pages/settings/legal/SettingsLegalDpa.tsx
@@ -2735,7 +2740,7 @@ msgstr "Lisää videokokouslinkki"
 #. js-lingui-id: nL9iOu
 #: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "Add a Webhook"
-msgstr ""
+msgstr "Lisää Webhook"
 
 #. js-lingui-id: 9ZokcY
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -2929,7 +2934,7 @@ msgstr "Lisää tiedosto"
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 #: src/modules/ai-chat/composer/components/AiChatAddMenu.tsx
 msgid "Add files, records, skills or tools"
-msgstr ""
+msgstr "Lisää tiedostoja, tietueita, taitoja tai työkaluja"
 
 #. js-lingui-id: vCSBPD
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
@@ -3352,7 +3357,7 @@ msgstr "Lisää ensimmäinen funktiosi"
 #. js-lingui-id: 6K22l4
 #: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "Add your first Webhook"
-msgstr ""
+msgstr "Lisää ensimmäinen Webhook"
 
 #. js-lingui-id: fcbR/4
 #: src/pages/object-core/WorkflowCoreIndexPage.tsx
@@ -3664,12 +3669,12 @@ msgstr "Agentit"
 #. js-lingui-id: pF5hLP
 #: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "Agents can't answer HTTP requests"
-msgstr ""
+msgstr "Agentit eivät voi vastata HTTP-pyyntöihin"
 
 #. js-lingui-id: SzpZO6
 #: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "Agents need a specific object and event"
-msgstr ""
+msgstr "Agentit tarvitsevat tietyn objektin ja tapahtuman"
 
 #. js-lingui-id: 3y9hVY
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdown.tsx
@@ -3934,7 +3939,7 @@ msgstr "Kaikki {objectLabelPlural}"
 #. js-lingui-id: Mxjwaz
 #: src/modules/triggers/components/TriggerAppEventForm.tsx
 msgid "All accounts"
-msgstr ""
+msgstr "Kaikki käyttäjätilit"
 
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
@@ -4097,7 +4102,7 @@ msgstr "Kaikki syyt"
 #. js-lingui-id: I5xeZa
 #: src/modules/object-core/webhooks/utils/getCoreWebhookEventsText.ts
 msgid "All record events"
-msgstr ""
+msgstr "Kaikki tietuetapahtumat"
 
 #. js-lingui-id: RQWvR0
 #: src/modules/ai/permissions/components/AiPermissionsRecordAccessSection.tsx
@@ -4388,7 +4393,7 @@ msgstr "Summa mikroina"
 #. js-lingui-id: 8arc24
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "An admin declined your request to connect {appName}."
-msgstr ""
+msgstr "Ylläpitäjä hylkäsi pyyntösi yhdistää {appName}."
 
 #. js-lingui-id: cWvO4Z
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -4463,7 +4468,7 @@ msgstr "Tapahtui virhe."
 #. js-lingui-id: 0oRqzh
 #: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "An event emitted by its app"
-msgstr ""
+msgstr "Sen sovelluksen lähettämä tapahtuma"
 
 #. js-lingui-id: RGEGJZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
@@ -4488,7 +4493,7 @@ msgstr "Laskut-objekti, joka on yhdistetty Tilauksiin ja Yrityksiin."
 #. js-lingui-id: LDuFmO
 #: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "An object that no longer exists"
-msgstr ""
+msgstr "Objektia ei enää ole olemassa"
 
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -4556,7 +4561,7 @@ msgstr "Mikä tahansa {0}-kenttä"
 #. js-lingui-id: mtxEEe
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 msgid "Any app"
-msgstr ""
+msgstr "Mikä tahansa sovellus"
 
 #. js-lingui-id: I8f+hC
 #: src/modules/views/components/AnyFieldSearchChip.tsx
@@ -5003,7 +5008,7 @@ msgstr "Tähän työtilaan asennetut tai sen jäsenten yhdistämät sovellukset"
 #. js-lingui-id: TULpry
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 msgid "Apps members asked to connect. Accepting one installs it for the workspace."
-msgstr ""
+msgstr "Sovellukset, joiden yhdistämistä jäsenet pyysivät. Yhden hyväksyminen asentaa sen työtilaan."
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -5250,7 +5255,7 @@ msgstr "Pyydä tekoälyä täyttämään tämä lomake"
 #. js-lingui-id: BvMYtP
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "Ask an admin"
-msgstr ""
+msgstr "Pyydä ylläpitäjää"
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -6691,7 +6696,7 @@ msgstr "Ei näy missään tietueessa"
 #. js-lingui-id: bJoZ8f
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Can't run: nobody is set for it to run as"
-msgstr ""
+msgstr "Ei voi suorittaa: ketään ei ole määritetty suorittajaksi"
 
 #. js-lingui-id: YXzPl1
 #: src/pages/settings/profile/SettingsTwoFactorAuthenticationMethod.tsx
@@ -9144,7 +9149,7 @@ msgstr "Ei voitu ehdottaa"
 #. js-lingui-id: 9aT57j
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 msgid "Could not change who can see this workflow"
-msgstr ""
+msgstr "Tämän työnkulun näkyvyyttä ei voitu muuttaa"
 
 #. js-lingui-id: T8ACay
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -9719,7 +9724,7 @@ msgstr "Luo näkymä"
 #: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
 #: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "Create Webhook"
-msgstr ""
+msgstr "Luo Webhook"
 
 #. js-lingui-id: FdtSNC
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
@@ -10536,6 +10541,12 @@ msgstr "Data ja näyttäminen"
 msgid "Data export"
 msgstr "Tietojen vienti"
 
+#. js-lingui-id: it5WsF
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Data export requested"
+msgstr ""
+
 #. js-lingui-id: xpZXLn
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Data labels"
@@ -10800,7 +10811,7 @@ msgstr "Päätä, mitkä alikentät haluat näyttää"
 #. js-lingui-id: jbq7j2
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "Decline"
-msgstr ""
+msgstr "Hylkää"
 
 #. js-lingui-id: NdfaZV
 #: src/modules/settings/components/SettingsCounter.tsx
@@ -10929,7 +10940,7 @@ msgstr "Viivästetty"
 #. js-lingui-id: 5IJNjO
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "Delays the runs by a fixed time within this window, so that every workspace does not start at once"
-msgstr ""
+msgstr "Viivästyttää suorituksia kiinteällä ajalla tämän ikkunan sisällä, jotta kaikki työtilat eivät käynnisty yhtä aikaa"
 
 #. js-lingui-id: HNlEFZ
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -11014,12 +11025,12 @@ msgstr "Poistetaanko {numberOfCoreAgents} agenttia?"
 #. js-lingui-id: kt/xbb
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete {numberOfCoreLogicFunctions} functions?"
-msgstr ""
+msgstr "Poistetaanko {numberOfCoreLogicFunctions} funktiota?"
 
 #. js-lingui-id: Rhw/IF
 #: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
 msgid "Delete {numberOfCoreWebhooks} webhooks?"
-msgstr ""
+msgstr "Poistetaanko {numberOfCoreWebhooks} Webhookia?"
 
 #. js-lingui-id: DKQlby
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -11194,12 +11205,12 @@ msgstr "Poistetaanko funktio?"
 #. js-lingui-id: JSfPXz
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "Delete functions"
-msgstr ""
+msgstr "Poista funktiot"
 
 #. js-lingui-id: 8Z2FZq
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 msgid "Delete Functions"
-msgstr ""
+msgstr "Poista funktiot"
 
 #. js-lingui-id: k/RLDM
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -11372,22 +11383,22 @@ msgstr "Poista Webhooks"
 #: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
 #: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
 msgid "Delete Webhook"
-msgstr ""
+msgstr "Poista Webhook"
 
 #. js-lingui-id: P2lres
 #: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
 msgid "Delete webhook?"
-msgstr ""
+msgstr "Poistetaanko Webhook?"
 
 #. js-lingui-id: aXeKxk
 #: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
 msgid "Delete webhooks"
-msgstr ""
+msgstr "Poista Webhookit"
 
 #. js-lingui-id: rkE8Pi
 #: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
 msgid "Delete Webhooks"
-msgstr ""
+msgstr "Poista Webhookit"
 
 #. js-lingui-id: tWD0z0
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsFooter.tsx
@@ -12262,6 +12273,8 @@ msgid "Duplicate widget"
 msgstr ""
 
 #. js-lingui-id: lkz6PL
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRunsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsAiAgentDetail.tsx
@@ -12439,7 +12452,7 @@ msgstr "Muokkaa {objectLabel}"
 #. js-lingui-id: yD6PSA
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "Edit {triggerLabel}"
-msgstr ""
+msgstr "Muokkaa {triggerLabel}"
 
 #. js-lingui-id: 9B436y
 #: src/pages/settings/accounts/SettingsAccountsEditImapSmtpCaldavConnection.tsx
@@ -12646,7 +12659,7 @@ msgstr "Ponnistus"
 #. js-lingui-id: cb8OFP
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Egress proxy for all logic functions"
-msgstr ""
+msgstr "Lähtevä välityspalvelin kaikille logiikkafunktioille"
 
 #. js-lingui-id: hpAStM
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -13236,7 +13249,7 @@ msgstr "Anna luku väliltä 1–{QUERY_MAX_RECORDS_FROM_RELATION}"
 #. js-lingui-id: TzfKt6
 #: src/modules/triggers/components/TriggerRouteForm.tsx
 msgid "Enter a path"
-msgstr ""
+msgstr "Syötä polku"
 
 #. js-lingui-id: 93ebCf
 #: src/modules/object-record/record-field/ui/form-types/components/FormUuidFieldInput.tsx
@@ -13313,7 +13326,7 @@ msgstr "Syötä piilokopion sähköpostiosoitteet, pilkuilla eroteltuina"
 #. js-lingui-id: 7YXnW/
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "Enter between {minimum} and {maximum} minutes"
-msgstr ""
+msgstr "Syötä {minimum}–{maximum} minuuttia"
 
 #. js-lingui-id: lcPZCR
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -13593,7 +13606,10 @@ msgid "Erasure of soft-deleted records"
 msgstr "Pehmeästi poistettujen tietueiden poistaminen"
 
 #. js-lingui-id: SlfejT
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 #: src/modules/log-console/constants/LogConsoleLevels.ts
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookColumns.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/object-core/workflows/components/CoreWorkflowRecentFailedRuns.tsx
@@ -14329,6 +14345,11 @@ msgstr "Tutki tietojasi"
 msgid "Export data"
 msgstr "Vie tiedot"
 
+#. js-lingui-id: tUuWJD
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Export ID"
+msgstr ""
+
 #. js-lingui-id: ciTEKZ
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/utils/getWrongExportedFunctionMarkers.ts
 msgid "Exported arrow function should be named \"main\""
@@ -14563,17 +14584,17 @@ msgstr "Työnkulun luominen epäonnistui"
 #. js-lingui-id: TvR9zi
 #: src/modules/object-core/agents/hooks/useDeleteSelectedCoreAgents.ts
 msgid "Failed to delete {failedCount} of {selectedCount} agents"
-msgstr ""
+msgstr "{failedCount} agentin poistaminen {selectedCount} agentista epäonnistui"
 
 #. js-lingui-id: uKruYw
 #: src/modules/object-core/logic-functions/hooks/useDeleteSelectedCoreLogicFunctions.ts
 msgid "Failed to delete {failedCount} of {selectedCount} functions"
-msgstr ""
+msgstr "{failedCount} funktion poistaminen {selectedCount} funktiosta epäonnistui"
 
 #. js-lingui-id: pxIyEj
 #: src/modules/object-core/webhooks/hooks/useDeleteSelectedCoreWebhooks.ts
 msgid "Failed to delete {failedCount} of {selectedCount} webhooks"
-msgstr ""
+msgstr "{failedCount} Webhookin poistaminen {selectedCount}:sta epäonnistui"
 
 #. js-lingui-id: AXveCw
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -15459,7 +15480,7 @@ msgstr "Suodata keskusteluja"
 #. js-lingui-id: lkhpm9
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsCommands.tsx
 msgid "Filter functions"
-msgstr ""
+msgstr "Suodata funktioita"
 
 #. js-lingui-id: /VmB4B
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterGroupOptionsDropdown.tsx
@@ -15499,7 +15520,7 @@ msgstr "Suodata aikajanaa"
 #. js-lingui-id: WZqzf4
 #: src/modules/object-core/commands/hooks/useCoreWebhooksCommands.tsx
 msgid "Filter webhooks"
-msgstr ""
+msgstr "Suodata Webhookeja"
 
 #. js-lingui-id: iTs6Ck
 #: src/modules/object-core/commands/hooks/useCoreObjectsCommands.ts
@@ -16044,6 +16065,7 @@ msgstr "Täysin mukautettavissa"
 #. js-lingui-id: YMZBxa
 #: src/modules/log-console/constants/LogConsoleApplicationLogColumns.tsx
 #: src/modules/log-console/constants/LogConsoleApplicationLogFilterFields.tsx
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
 #: src/modules/object-core/commands/hooks/useCoreLogicFunctionsSelectionCommands.ts
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
@@ -16061,6 +16083,11 @@ msgstr "Funktio / tapahtuma"
 msgid "Function files"
 msgstr "Funktion tiedostot"
 
+#. js-lingui-id: 5K/eZn
+#: src/modules/log-console/constants/LogConsoleSources.tsx
+msgid "Function ID"
+msgstr ""
+
 #. js-lingui-id: p7n73I
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionShowContent.tsx
 msgid "Function not found"
@@ -16072,6 +16099,7 @@ msgid "Function run"
 msgstr "Funktion ajo"
 
 #. js-lingui-id: CpTy3p
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Function runs"
 msgstr "Funktion ajot"
@@ -16536,7 +16564,7 @@ msgstr "Ryhmän nimi"
 #. js-lingui-id: OD7PbV
 #: src/modules/triggers/components/TriggerRecordEventForm.tsx
 msgid "Group records"
-msgstr ""
+msgstr "Ryhmittele tietueet"
 
 #. js-lingui-id: 6JlTu+
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
@@ -17223,6 +17251,11 @@ msgstr "Identiteetintarjoaja"
 msgid "Identity Provider Metadata XML"
 msgstr "Identiteetintarjoajan Metadata XML"
 
+#. js-lingui-id: QSzGDE
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
+msgid "Idle"
+msgstr ""
+
 #. js-lingui-id: 5Iw/up
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
 msgid "IDPSSODescriptor element is missing"
@@ -17251,7 +17284,7 @@ msgstr "Jos tämä on odottamatonta, tarkista asetuksesi."
 #. js-lingui-id: 96UzjV
 #: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
 msgid "If you publish it as yourself, its automatic runs will use your access from now on. Steps that need access you don't have will fail."
-msgstr ""
+msgstr "Jos julkaiset sen itsenäsi, sen automaattiset suoritukset käyttävät tästä lähtien käyttöoikeuksiasi. Vaiheet, jotka tarvitsevat käyttöoikeuksia, joita sinulla ei ole, epäonnistuvat."
 
 #. js-lingui-id: Yn4NZ1
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17910,7 +17943,7 @@ msgstr "Asennetut sovellukset koodina"
 #. js-lingui-id: ZRGYoa
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 msgid "Installed apps stay allowed until an admin removes them"
-msgstr ""
+msgstr "Asennetut sovellukset pysyvät sallittuina, kunnes ylläpitäjä poistaa ne"
 
 #. js-lingui-id: yLPa3F
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
@@ -19869,7 +19902,7 @@ msgstr "Ladataan ketjua"
 #. js-lingui-id: Paij1F
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "Loading tools"
-msgstr ""
+msgstr "Ladataan työkaluja"
 
 #. js-lingui-id: KOolcu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
@@ -20538,7 +20571,7 @@ msgstr "Jäsenet ja kutsutut"
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Members can connect"
-msgstr ""
+msgstr "Jäsenet voivat yhdistää"
 
 #. js-lingui-id: tajf6H
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMembersSection.tsx
@@ -21880,7 +21913,7 @@ msgstr "Uusi tehtävä"
 #. js-lingui-id: nj9wkk
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "New tool"
-msgstr ""
+msgstr "Uusi työkalu"
 
 #. js-lingui-id: DZ+rCl
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -22487,12 +22520,12 @@ msgstr "Tällä ajanjaksolla ei suoritettu funktioita"
 #. js-lingui-id: lYy+US
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "No Functions found"
-msgstr ""
+msgstr "Funktioita ei löytynyt"
 
 #. js-lingui-id: jHDQ2X
 #: src/pages/object-core/LogicFunctionCoreIndexPage.tsx
 msgid "No Functions match your filters. Try removing some of them."
-msgstr ""
+msgstr "Yksikään funktio ei vastaa suodattimiasi. Yritä poistaa joitakin niistä."
 
 #. js-lingui-id: 9kCSLK
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
@@ -22921,7 +22954,7 @@ msgstr "Puhetta ei havaittu, joten tiivistettävää ei ole."
 #. js-lingui-id: Wu+tiS
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "No spread"
-msgstr ""
+msgstr "Ei hajautusta"
 
 #. js-lingui-id: eeoVfm
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
@@ -22951,7 +22984,7 @@ msgstr "Ei työkaluja"
 #. js-lingui-id: CPxEQr
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "No tools found"
-msgstr ""
+msgstr "Työkaluja ei löytynyt"
 
 #. js-lingui-id: SCvh4h
 #: src/modules/ai/permissions/components/AiPermissionsApplicationAccess.tsx
@@ -23081,12 +23114,12 @@ msgstr "Näkymää ei löytynyt"
 #. js-lingui-id: 5a1RJu
 #: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "No Webhooks found"
-msgstr ""
+msgstr "Webhookeja ei löytynyt"
 
 #. js-lingui-id: Qs8Krg
 #: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "No Webhooks match your filters. Try removing some of them."
-msgstr ""
+msgstr "Yksikään Webhook ei vastaa suodattimiasi. Yritä poistaa joitakin niistä."
 
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
@@ -23902,12 +23935,12 @@ msgstr "Vain npm:ään julkaistuja sovelluksia voidaan ottaa omistukseen tällä
 #. js-lingui-id: taAJRl
 #: src/modules/settings/security/components/SettingsSecurityApplicationInstallPolicy.tsx
 msgid "Only apps installed by an admin"
-msgstr ""
+msgstr "Vain ylläpitäjän asentamat sovellukset"
 
 #. js-lingui-id: nAaAL8
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "Only apps installed by an admin can connect to this workspace. Ask an admin to install {appName}."
-msgstr ""
+msgstr "Vain ylläpitäjän asentamat sovellukset voivat muodostaa yhteyden tähän työtilaan. Pyydä ylläpitäjää asentamaan {appName}."
 
 #. js-lingui-id: Bo34mz
 #: src/modules/applications/components/AuthorizeClientIdentityNotice.tsx
@@ -23994,7 +24027,7 @@ msgstr "Vain tämän tietueen luoja, henkilöt, joilla on siihen täydet käytt�
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 msgid "Only the person who created this workflow can change this"
-msgstr ""
+msgstr "Vain tämän työnkulun luonut henkilö voi muuttaa tätä"
 
 #. js-lingui-id: saaSLd
 #: src/modules/activities/emails/components/EmailThreadNotShared.tsx
@@ -24230,7 +24263,7 @@ msgstr "Avaa Twentyn virallinen ChatGPT-integraatio työtilaasi varten."
 #. js-lingui-id: ooWvds
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Open webhook"
-msgstr ""
+msgstr "Avaa Webhook"
 
 #. js-lingui-id: oL8AXI
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
@@ -24981,7 +25014,7 @@ msgstr "Keskeytä"
 #. js-lingui-id: mVQyvm
 #: src/modules/triggers/components/TriggerPauseButton.tsx
 msgid "Pause {triggerLabel}"
-msgstr ""
+msgstr "Keskeytä {triggerLabel}"
 
 #. js-lingui-id: 03eLh4
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -25018,6 +25051,12 @@ msgstr "Maksutapa lisätty."
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 msgid "Payment method added. Retrying your payment..."
 msgstr "Maksutapa lisätty. Maksuasi yritetään uudelleen..."
+
+#. js-lingui-id: 8Lx2X7
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Payment received"
+msgstr ""
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -25217,7 +25256,7 @@ msgstr "Henkilön tunniste"
 #. js-lingui-id: FohTzx
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 msgid "Person who starts it"
-msgstr ""
+msgstr "Henkilö, joka käynnistää sen"
 
 #. js-lingui-id: 7MuXko
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -26045,12 +26084,12 @@ msgstr "Julkaise"
 #. js-lingui-id: vV4ELM
 #: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
 msgid "Publish and run as me"
-msgstr ""
+msgstr "Julkaise ja suorita itsenäni"
 
 #. js-lingui-id: pWnP/3
 #: src/modules/workflow/run-identity/components/PublishWorkflowAsMeDialog.tsx
 msgid "Publish and run as you?"
-msgstr ""
+msgstr "Julkaistaanko ja suoritetaanko se sinuna?"
 
 #. js-lingui-id: 8iG+CN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
@@ -26856,7 +26895,7 @@ msgstr "Uudelleenohjaus-URI"
 #. js-lingui-id: +eWtCT
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 msgid "Redirects to"
-msgstr ""
+msgstr "Uudelleenohjaa kohteeseen"
 
 #. js-lingui-id: lCF0wC
 #: src/modules/log-console/components/LogConsoleResults.tsx
@@ -26932,7 +26971,7 @@ msgstr "Rekisteröity Twentyyn virallisena sovelluksena {appName}"
 #. js-lingui-id: p3jjjW
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "Registered with Twenty as the official {name}"
-msgstr ""
+msgstr "Rekisteröity Twentyyn virallisena nimellä {name}"
 
 #. js-lingui-id: 1t/NnN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
@@ -27137,7 +27176,7 @@ msgstr "Poista {origin}"
 #. js-lingui-id: 76QaZG
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "Remove {triggerLabel}"
-msgstr ""
+msgstr "Poista {triggerLabel}"
 
 #. js-lingui-id: kL4wuJ
 #: src/modules/object-record/record-sharing/components/RecordSharingAccessLevelOptions.tsx
@@ -27540,12 +27579,12 @@ msgstr "Pyyntölomake"
 #. js-lingui-id: AjOUps
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestActionsCell.tsx
 msgid "Request to connect {appName} declined"
-msgstr ""
+msgstr "Pyyntö yhdistää {appName} hylätty"
 
 #. js-lingui-id: Wcv9QD
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestsSection.tsx
 msgid "Requested by"
-msgstr ""
+msgstr "Pyytäjä"
 
 #. js-lingui-id: taXrne
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
@@ -27857,7 +27896,7 @@ msgstr "Jatka"
 #. js-lingui-id: 0JPPbl
 #: src/modules/triggers/components/TriggerPauseButton.tsx
 msgid "Resume {triggerLabel}"
-msgstr ""
+msgstr "Jatka {triggerLabel}"
 
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
@@ -28231,7 +28270,7 @@ msgstr "Suorita koodia"
 #. js-lingui-id: Lafl5A
 #: src/modules/triggers/components/TriggerRecordEventForm.tsx
 msgid "Run once per batch of changes"
-msgstr ""
+msgstr "Suorita kerran jokaista muutoserää kohden"
 
 #. js-lingui-id: gdJPPW
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
@@ -28318,32 +28357,32 @@ msgstr "Suoritukset näkyvät täällä, kun tämä työnkulku käynnistetään"
 #. js-lingui-id: +fCFAh
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 msgid "Runs as"
-msgstr ""
+msgstr "Suoritetaan käyttäjänä"
 
 #. js-lingui-id: qJC3Gb
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as {name}"
-msgstr ""
+msgstr "Suoritetaan käyttäjänä {name}"
 
 #. js-lingui-id: PE7+aY
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as {name}, no longer available"
-msgstr ""
+msgstr "Suoritetaan käyttäjänä {name}, ei enää saatavilla"
 
 #. js-lingui-id: gYOc7e
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as someone who is no longer available"
-msgstr ""
+msgstr "Suoritetaan henkilönä, joka ei ole enää saatavilla"
 
 #. js-lingui-id: 1AfLG9
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as the API key {name}"
-msgstr ""
+msgstr "Suoritetaan API-avaimella {name}"
 
 #. js-lingui-id: +tFKmm
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs as the app {name}"
-msgstr ""
+msgstr "Suoritetaan sovelluksena {name}"
 
 #. js-lingui-id: NQVS6K
 #: src/modules/object-core/agents/components/CoreAgentOverviewTab.tsx
@@ -28354,7 +28393,7 @@ msgstr "Suorituksia päivässä"
 #. js-lingui-id: +fFnC7
 #: src/modules/workflow/run-identity/hooks/useRunIdentityLabel.ts
 msgid "Runs with the role {name}"
-msgstr ""
+msgstr "Suoritetaan roolilla {name}"
 
 #. js-lingui-id: Y16LgE
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
@@ -28564,7 +28603,7 @@ msgstr "Suunniteltu huolto: {startFormatted} — {endFormatted}"
 #. js-lingui-id: cvrcqJ
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Schedules pass no payload, so your handler receives an empty object."
-msgstr ""
+msgstr "Aikataulut eivät välitä tietosisältöä, joten käsittelijäsi vastaanottaa tyhjän objektin."
 
 #. js-lingui-id: QJ8HBJ
 #: src/modules/settings/developers/components/PlaygroundSetupForm.tsx
@@ -29030,7 +29069,7 @@ msgstr "Hae vaiheita ja kenttiä"
 #. js-lingui-id: mW8qA2
 #: src/modules/ai-chat/composer/components/AiChatAddMenuToolsPage.tsx
 msgid "Search tools"
-msgstr ""
+msgstr "Etsi työkaluja"
 
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
@@ -29784,7 +29823,7 @@ msgstr "Lähetä"
 #. js-lingui-id: BhPaw3
 #: src/modules/object-core/webhooks/components/CoreWebhooksIndexContent.tsx
 msgid "Send a request to your endpoint each time something changes in your workspace."
-msgstr ""
+msgstr "Lähetä pyyntö päätepisteeseesi aina, kun jokin muuttuu työtilassasi."
 
 #. js-lingui-id: mjK8F3
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -29884,7 +29923,7 @@ msgstr "Lähetä testisähköposti"
 #. js-lingui-id: w2gEyq
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare no outbound hosts, and workflow code steps, through the egress proxy too. Their runs can then reach public hosts only."
-msgstr ""
+msgstr "Lähetä myös lähtevä välityspalvelin kautta sovellusten logiikkafunktiot, jotka eivät määritä lähteviä isäntiä, sekä työnkulkujen koodivaiheet. Niiden suoritukset voivat tällöin tavoittaa vain julkisia isäntiä."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -31146,7 +31185,7 @@ msgstr "Jaettu näkymä"
 #. js-lingui-id: GjA3Vt
 #: src/modules/triggers/components/TriggerCronSpreadField.tsx
 msgid "Spread over minutes (Optional)"
-msgstr ""
+msgstr "Hajautus minuuteille (valinnainen)"
 
 #. js-lingui-id: vnS6Rf
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -31353,6 +31392,8 @@ msgid "Statistics"
 msgstr "Tilastot"
 
 #. js-lingui-id: uAQUqI
+#: src/modules/log-console/constants/LogConsoleFunctionRunColumns.tsx
+#: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleWebhookStatusColumn.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
@@ -31733,6 +31774,7 @@ msgid "subtitle"
 msgstr ""
 
 #. js-lingui-id: zzDlyQ
+#: src/modules/log-console/constants/LogConsoleFunctionRunStatuses.ts
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowRunStepLogsCodeDetail.tsx
@@ -33115,12 +33157,12 @@ msgstr "Tämä sovellus kutsuu itseään nimellä {appName}, mutta Twenty ei voi
 #. js-lingui-id: sWOU2b
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "This app calls itself {name}, but Twenty could not confirm it is."
-msgstr ""
+msgstr "Tämä sovellus kutsuu itseään nimellä {name}, mutta Twenty ei voinut vahvistaa sitä."
 
 #. js-lingui-id: mUYBme
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "This app chose its own name and logo. Check where it redirects."
-msgstr ""
+msgstr "Tämä sovellus valitsi oman nimensä ja logonsa. Tarkista, mihin se uudelleenohjaa."
 
 #. js-lingui-id: 3jroCi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationMonitoring.tsx
@@ -33316,12 +33358,12 @@ msgstr "Tätä tiedostotyyppiä ei voi esikatsella. Lataa tiedosto, jotta voit t
 #. js-lingui-id: pO9siE
 #: src/modules/logic-functions/components/tabs/LogicFunctionTriggersTab.tsx
 msgid "This function has no trigger configured, so it can only be run with the Test button or called by other functions."
-msgstr ""
+msgstr "Tälle funktiolle ei ole määritetty laukaisinta, joten se voidaan suorittaa vain Testi-painikkeella tai kutsua muista funktioista."
 
 #. js-lingui-id: Qmwsag
 #: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
 msgid "This function only runs when a workflow, an agent, an app or a test calls it."
-msgstr ""
+msgstr "Tämä funktio suoritetaan vain, kun työnkulku, agentti, sovellus tai testi kutsuu sitä."
 
 #. js-lingui-id: uH29XK
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
@@ -33443,12 +33485,12 @@ msgstr "Tämä poistaa nämä {numberOfCoreAgents} agenttia pysyvästi. Tätä t
 #. js-lingui-id: rrM6tz
 #: src/modules/object-core/logic-functions/utils/getDeleteCoreLogicFunctionsConfirmationContent.ts
 msgid "This permanently deletes these {numberOfCoreLogicFunctions} functions. Anything that calls them will stop working. This action cannot be undone."
-msgstr ""
+msgstr "Tämä poistaa pysyvästi nämä {numberOfCoreLogicFunctions} funktiota. Kaikki niitä kutsuvat lakkaavat toimimasta. Tätä toimintoa ei voi kumota."
 
 #. js-lingui-id: R75LDK
 #: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
 msgid "This permanently deletes these {numberOfCoreWebhooks} webhooks. Their endpoints will stop receiving events. This action cannot be undone."
-msgstr ""
+msgstr "Tämä poistaa pysyvästi nämä {numberOfCoreWebhooks} Webhookia. Niiden päätepisteet eivät enää vastaanota tapahtumia. Tätä toimintoa ei voi kumota."
 
 #. js-lingui-id: uFl6b9
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -33468,7 +33510,7 @@ msgstr "Tämä poistaa funktion pysyvästi. Kaikki sitä kutsuvat lakkaavat toim
 #. js-lingui-id: 3lxGad
 #: src/modules/object-core/webhooks/utils/getDeleteCoreWebhooksConfirmationContent.ts
 msgid "This permanently deletes this webhook. Its endpoint will stop receiving events. This action cannot be undone."
-msgstr ""
+msgstr "Tämä poistaa pysyvästi tämän Webhookin. Sen päätepiste ei enää vastaanota tapahtumia. Tätä toimintoa ei voi kumota."
 
 #. js-lingui-id: riRzbk
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -33580,7 +33622,7 @@ msgstr "Tätä työkalua ei enää tarjota sen MCP-palvelimella. Synkronoi palve
 #. js-lingui-id: 9tNxNO
 #: src/modules/triggers/components/TriggerSettingsLoader.tsx
 msgid "This trigger no longer exists."
-msgstr ""
+msgstr "Tätä laukaisinta ei ole enää olemassa."
 
 #. js-lingui-id: MMGDfe
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableHelpText.tsx
@@ -35189,7 +35231,7 @@ msgstr "Käyttämättömät krediitit siirtyvät eteenpäin, enintään 2× suun
 #. js-lingui-id: VBTGXl
 #: src/modules/settings/applications/components/SettingsApplicationInstallRequestAppCell.tsx
 msgid "Unverified"
-msgstr ""
+msgstr "Vahvistamaton"
 
 #. js-lingui-id: j5CWO4
 #: src/modules/settings/admin-panel/utils/getUpgradeHealthStatusBadge.ts
@@ -36229,7 +36271,7 @@ msgstr "Näkymä"
 #. js-lingui-id: rswoI3
 #: src/modules/triggers/components/TriggersSection.tsx
 msgid "View {triggerLabel}"
-msgstr ""
+msgstr "Näytä {triggerLabel}"
 
 #. js-lingui-id: noHthC
 #: src/modules/settings/usage/components/SettingsUsageAnalyticsSection.tsx
@@ -36491,7 +36533,7 @@ msgstr "Odotetaan lomakkeen täyttämistä"
 #. js-lingui-id: /qW1bv
 #: src/modules/applications/components/AuthorizeInstallRequest.tsx
 msgid "Waiting for an admin to accept your request. Once they do, connect {appName} again."
-msgstr ""
+msgstr "Odotetaan, että ylläpitäjä hyväksyy pyyntösi. Kun näin tapahtuu, yhdistä {appName} uudelleen."
 
 #. js-lingui-id: TdQd9Q
 #: src/modules/ai-chat/message-content/components/TerminalOutput.tsx
@@ -36776,7 +36818,7 @@ msgstr "Webhook-ID tarvitaan päivityksiä varten"
 #. js-lingui-id: mnANRQ
 #: src/modules/object-core/webhooks/components/CoreWebhookContent.tsx
 msgid "Webhook not found"
-msgstr ""
+msgstr "Webhookia ei löytynyt"
 
 #. js-lingui-id: v1kQyJ
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -37043,7 +37085,7 @@ msgstr "Milloin tämän agentin pitäisi toimia itsenäisesti"
 #. js-lingui-id: VFkYrD
 #: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
 msgid "When should this function run on its own"
-msgstr ""
+msgstr "Milloin tämän funktion pitäisi suorittaa itsensä"
 
 #. js-lingui-id: 7pDj1C
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
@@ -37302,7 +37344,7 @@ msgstr "Työnkulun osiot"
 #. js-lingui-id: B18yOy
 #: src/modules/object-core/workflows/hooks/useOpenCoreWorkflowSettingsSidePanel.ts
 msgid "Workflow settings"
-msgstr ""
+msgstr "Työnkulun asetukset"
 
 #. js-lingui-id: 1p/qH4
 #: src/modules/side-panel/pages/workflow/step/view-run/components/SidePanelWorkflowRunViewStepContent.tsx
@@ -37346,7 +37388,7 @@ msgstr "Työnkulut"
 #. js-lingui-id: xglCi1
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Workflows, agents, functions, webhooks, views, settings pages and actions"
-msgstr ""
+msgstr "Workflows, agentit, funktiot, Webhookit, näkymät, asetussivut ja toiminnot"
 
 #. js-lingui-id: H2Xc6F
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -37448,6 +37490,12 @@ msgstr "Työtilan käyttöoikeutta hallinnoi myös sovellus."
 #: src/pages/settings/communications/SettingsWorkspaceCommunications.tsx
 msgid "Workspace communications"
 msgstr "Työtilan viestintä"
+
+#. js-lingui-id: tPe+ak
+#: src/modules/log-console/constants/LogConsoleSecurityFilterFields.tsx
+#: src/modules/log-console/utils/getLogConsoleSecurityEvent.ts
+msgid "Workspace created"
+msgstr ""
 
 #. js-lingui-id: fQ8teq
 #: src/modules/auth/sign-in-up/hooks/useSignUpInNewWorkspace.ts
@@ -37859,7 +37907,7 @@ msgstr "Et voi esiintyä omana käyttäjätilinäsi"
 #. js-lingui-id: E+JkV1
 #: src/modules/object-core/agents/components/CoreAgentsPermissionGate.tsx
 msgid "You do not have permission to access agents."
-msgstr ""
+msgstr "Sinulla ei ole lupaa käyttää agentteja."
 
 #. js-lingui-id: 5jrJWQ
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionsPermissionGate.tsx
@@ -37874,7 +37922,7 @@ msgstr "Sinulla ei ole lupaa käyttää objektia {objectName}"
 #. js-lingui-id: tHfzLX
 #: src/modules/object-core/webhooks/components/CoreWebhooksPermissionGate.tsx
 msgid "You do not have permission to access webhooks."
-msgstr ""
+msgstr "Sinulla ei ole lupaa käyttää Webhookeja."
 
 #. js-lingui-id: wOO/5N
 #: src/modules/object-core/workflows/components/CoreWorkflowsPermissionGate.tsx
@@ -38063,7 +38111,7 @@ msgstr "GitHub-tilisi ei omista organisaatiota, joka julkaisee tämän paketin. 
 #. js-lingui-id: bTE2M6
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives one entry in \"events\" per record changed. \"after\" holds the new state, \"before\" the previous one, and \"updatedFields\" the names of the fields that changed."
-msgstr ""
+msgstr "Käsittelijäsi vastaanottaa yhden merkinnän kohteessa \"events\" jokaista muuttunutta tietuetta kohden. \"after\" sisältää uuden tilan, \"before\" edellisen tilan ja \"updatedFields\" muuttuneiden kenttien nimet."
 
 #. js-lingui-id: leFkCA
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
@@ -38073,7 +38121,7 @@ msgstr "Käsittelijäsi saa tämän tapahtumaobjektin. \"after\" sisältää uud
 #. js-lingui-id: ChCjRD
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this event object. \"properties\" holds what the app sent with the event."
-msgstr ""
+msgstr "Käsittelijäsi vastaanottaa tämän tapahtumaobjektin. \"properties\" sisältää sen, mitä sovellus lähetti tapahtuman mukana."
 
 #. js-lingui-id: aNI1bz
 #: src/modules/triggers/utils/getTriggerSampleInputHint.ts

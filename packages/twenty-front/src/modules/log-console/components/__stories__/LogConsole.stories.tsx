@@ -296,6 +296,27 @@ export const SecurityOpen: Story = {
     );
 
     expect(await canvas.findAllByText('Support team')).toHaveLength(3);
+    expect(await canvas.findByText('Data export requested')).toBeVisible();
+  },
+};
+
+export const FunctionRunsOpen: Story = {
+  beforeEach: () => {
+    jotaiStore.set(logConsoleDisplayModeState.atom, 'open');
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole(
+        'tab',
+        { name: 'Function runs' },
+        { timeout: 5000 },
+      ),
+    );
+
+    await canvas.findByText('sync-stripe-invoices');
+    await canvas.findByText('TypeError');
   },
 };
 

@@ -47,6 +47,7 @@ export type Agent = {
   avatarColor?: Maybe<Scalars['String']['output']>;
   avatarFace?: Maybe<Scalars['String']['output']>;
   avatarShape?: Maybe<Scalars['String']['output']>;
+  callerPermissions: AgentCallerPermissions;
   createdAt: Scalars['DateTime']['output'];
   description?: Maybe<Scalars['String']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
@@ -65,6 +66,14 @@ export type Agent = {
   roleId?: Maybe<Scalars['UUID']['output']>;
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
+};
+
+export type AgentCallerPermissions = {
+  __typename?: 'AgentCallerPermissions';
+  canDelete: Scalars['Boolean']['output'];
+  canRun: Scalars['Boolean']['output'];
+  canShare: Scalars['Boolean']['output'];
+  canUpdate: Scalars['Boolean']['output'];
 };
 
 export type AgentChatChannel = {
@@ -2741,6 +2750,7 @@ export enum EngineComponentKey {
   SEND_MESSAGE_CAMPAIGN = 'SEND_MESSAGE_CAMPAIGN',
   SEND_MESSAGE_CAMPAIGN_TEST = 'SEND_MESSAGE_CAMPAIGN_TEST',
   SHARE_RECORD = 'SHARE_RECORD',
+  SHARE_WORKFLOW = 'SHARE_WORKFLOW',
   SNOOZE_AI_CHAT = 'SNOOZE_AI_CHAT',
   STOP_WORKFLOW_RUN = 'STOP_WORKFLOW_RUN',
   SUBSCRIBE_TO_AI_CHAT = 'SUBSCRIBE_TO_AI_CHAT',
@@ -2933,6 +2943,7 @@ export enum FeatureFlagKey {
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED = 'IS_EGRESS_PROXY_FOR_ALL_LOGIC_FUNCTIONS_ENABLED',
+  IS_EVENT_TYPES_ENABLED = 'IS_EVENT_TYPES_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED = 'IS_INSTALLED_APPLICATIONS_AS_CODE_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
@@ -4049,7 +4060,14 @@ export type MetadataShareDto = {
 
 export type MetadataSharingDto = {
   __typename?: 'MetadataSharingDTO';
+  roles: Array<MetadataSharingRoleDto>;
   shares: Array<MetadataShareDto>;
+};
+
+export type MetadataSharingRoleDto = {
+  __typename?: 'MetadataSharingRoleDTO';
+  id: Scalars['UUID']['output'];
+  label: Scalars['String']['output'];
 };
 
 export type MetadataTranslation = {
@@ -8326,6 +8344,7 @@ export type ShareableMetadataInput = {
 };
 
 export enum ShareableMetadataName {
+  AGENT = 'AGENT',
   WORKFLOW = 'WORKFLOW'
 }
 

@@ -25,6 +25,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
+import { AgentAccessService } from 'src/engine/metadata-modules/ai/ai-agent/services/agent-access.service';
 import {
   AiException,
   AiExceptionCode,
@@ -35,6 +36,7 @@ import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permi
 @Injectable()
 export class AgentService {
   constructor(
+    private readonly agentAccessService: AgentAccessService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -213,6 +215,13 @@ export class AgentService {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
+    await this.agentAccessService.findPermittedAgentOrThrow({
+      agentId: input.id,
+      workspaceId,
+      permissionFlag: ItemPermissionFlag.AGENT_UPDATE,
+      authContext,
+    });
+
     await this.assertCanAssignRoleOrThrow({
       roleId: input.roleId,
       authContext,
@@ -322,6 +331,13 @@ export class AgentService {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
+    await this.agentAccessService.findPermittedAgentOrThrow({
+      agentId: id,
+      workspaceId,
+      permissionFlag: ItemPermissionFlag.AGENT_DELETE,
+      authContext,
+    });
+
     const deletedAgents = await this.deleteManyAgents({
       ids: [id],
       workspaceId,

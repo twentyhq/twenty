@@ -1,0 +1,99 @@
+import { useMutation, useQuery } from '@apollo/client/react';
+import { isDefined } from 'twenty-shared/utils';
+import { useToast } from 'twenty-ui/components/feedback';
+
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { buildMetadataSharing } from '@/metadata-sharing/utils/buildMetadataSharing';
+import { buildReadOnlySharing } from '@/metadata-sharing/utils/buildReadOnlySharing';
+import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import {
+  GetMetadataSharingDocument,
+  type MetadataShareAccessLevel,
+  type MetadataSharingFieldsFragment,
+  RemoveMetadataShareDocument,
+  SetMetadataShareDocument,
+  type ShareableMetadataInput,
+} from '~/generated-metadata/graphql';
+
+export const useMetadataSharing = ({
+  metadata,
+  isPrivate,
+  canManageSharing,
+}: {
+  metadata: ShareableMetadataInput;
+  isPrivate: boolean;
+  canManageSharing: boolean;
+}): Omit<SharingState<MetadataShareAccessLevel>, 'setPrivate'> => {
+  const { enqueueToast } = useToast();
+  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const { data, loading, error, refetch, updateQuery } = useQuery(
+    GetMetadataSharingDocument,
+    {
+      variables: { metadata },
+      fetchPolicy: 'network-only',
+      skip: !canManageSharing,
+    },
+  );
+  const [setShareMutation, { loading: savingShare }] = useMutation(
+    SetMetadataShareDocument,
+  );
+  const [removeShareMutation, { loading: removingShare }] = useMutation(
+    RemoveMetadataShareDocument,
+  );
+
+  const buildSharing = (
+    metadataSharing: MetadataSharingFieldsFragment | undefined,
+  ) =>
+    isDefined(metadataSharing) && isDefined(currentWorkspaceMember)
+      ? buildMetadataSharing({
+          metadataSharing,
+          isPrivate,
+          ownerWorkspaceMemberId: currentWorkspaceMember.id,
+        })
+      : undefined;
+
+  const changeSharing = async (
+    mutate: () => Promise<MetadataSharingFieldsFragment | undefined>,
+  ) => {
+    try {
+      const metadataSharing = await mutate();
+
+      if (isDefined(metadataSharing)) {
+        updateQuery(() => ({ metadataSharing }));
+      }
+
+      return buildSharing(metadataSharing);
+    } catch (mutationError) {
+      enqueueToast(getToastOptionsFromError({ error: mutationError }));
+
+      return undefined;
+    }
+  };
+
+  return {
+    sharing: canManageSharing
+      ? buildSharing(data?.metadataSharing)
+      : buildReadOnlySharing(isPrivate),
+    loading,
+    error,
+    saving: savingShare || removingShare,
+    setShare: ({ principal, accessLevel }) =>
+      changeSharing(
+        async () =>
+          (
+            await setShareMutation({
+              variables: { metadata, principal, accessLevel },
+            })
+          ).data?.setMetadataShare,
+      ),
+    removeShare: ({ principal }) =>
+      changeSharing(
+        async () =>
+          (await removeShareMutation({ variables: { metadata, principal } }))
+            .data?.removeMetadataShare,
+      ),
+    refetch,
+  };
+};
