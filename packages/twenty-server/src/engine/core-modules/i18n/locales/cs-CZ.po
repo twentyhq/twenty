@@ -17323,7 +17323,7 @@ msgstr "Tato dvě relační pole neodkazují na stejný objekt"
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "Tato úroveň přístupu není k dispozici."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts

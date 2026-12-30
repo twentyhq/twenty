@@ -24056,12 +24056,12 @@ msgstr "이 레코드의 생성자, 전체 액세스 권한이 있는 사람 및
 #. js-lingui-id: TNCKsh
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "Only the person who created this agent can change who has access."
-msgstr ""
+msgstr "이 에이전트를 만든 사람만 액세스 권한이 있는 사용자를 변경할 수 있습니다."
 
 #. js-lingui-id: 6eceoO
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "Only the person who created this view can change who has access."
-msgstr ""
+msgstr "이 보기를 만든 사람만 액세스 권한이 있는 사용자를 변경할 수 있습니다."
 
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
@@ -25150,7 +25150,7 @@ msgstr "내가 이메일을 보낸 사람."
 #. js-lingui-id: MCcFDr
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "People you add get this agent even if their role can't access Agents."
-msgstr ""
+msgstr "추가한 사람은 해당 역할에서 에이전트에 액세스할 수 없더라도 이 에이전트를 받게 됩니다."
 
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
@@ -25165,7 +25165,7 @@ msgstr "추가한 사람은 해당 역할이 Workflows에 액세스할 수 없�
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "People you add see this view, with only the records their role gives them."
-msgstr ""
+msgstr "추가한 사람은 자신의 역할에 따라 허용된 레코드만 이 보기에서 볼 수 있습니다."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -30367,7 +30367,7 @@ msgstr "공유"
 #: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
 #: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
 msgid "Share Agent"
-msgstr ""
+msgstr "에이전트 공유"
 
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -35112,7 +35112,7 @@ msgstr "비공개"
 #. js-lingui-id: /qdA5N
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "Unlisted views"
-msgstr ""
+msgstr "비공개 보기"
 
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

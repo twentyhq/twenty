@@ -17323,7 +17323,7 @@ msgstr "Aceste două câmpuri de relație nu indică spre același obiect"
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "Acest nivel de acces nu este disponibil."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts

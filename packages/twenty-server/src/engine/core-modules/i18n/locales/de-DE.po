@@ -17323,7 +17323,7 @@ msgstr "Diese beiden Relationsfelder verweisen nicht auf dasselbe Objekt"
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "Diese Zugriffsebene ist nicht verfügbar."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts

@@ -24056,12 +24056,12 @@ msgstr "Slegs die skepper van hierdie rekord, mense met volle toegang daartoe en
 #. js-lingui-id: TNCKsh
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "Only the person who created this agent can change who has access."
-msgstr ""
+msgstr "Slegs die persoon wat hierdie agent geskep het, kan verander wie toegang het."
 
 #. js-lingui-id: 6eceoO
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "Only the person who created this view can change who has access."
-msgstr ""
+msgstr "Slegs die persoon wat hierdie aansig geskep het, kan verander wie toegang het."
 
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
@@ -25150,7 +25150,7 @@ msgstr "Mense aan wie ek e-posse gestuur het."
 #. js-lingui-id: MCcFDr
 #: src/modules/object-core/agents/components/SidePanelShareAgentPage.tsx
 msgid "People you add get this agent even if their role can't access Agents."
-msgstr ""
+msgstr "Mense wat jy byvoeg, kry hierdie agent selfs al kan hul rol nie toegang tot Agente kry nie."
 
 #. js-lingui-id: WNsVMJ
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordPage.tsx
@@ -25165,7 +25165,7 @@ msgstr "Mense wat jy byvoeg, kry hierdie werkvloei selfs al het hul rol nie toeg
 #. js-lingui-id: j1MFtm
 #: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 msgid "People you add see this view, with only the records their role gives them."
-msgstr ""
+msgstr "Mense wat jy byvoeg, sien hierdie aansig, met slegs die rekords wat hul rol aan hulle gee."
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -30367,7 +30367,7 @@ msgstr "Deel"
 #: src/modules/object-core/commands/hooks/useCoreAgentPageCommands.ts
 #: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
 msgid "Share Agent"
-msgstr ""
+msgstr "Deel agent"
 
 #. js-lingui-id: ErsUGa
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -35112,7 +35112,7 @@ msgstr "Ongepubliseer"
 #. js-lingui-id: /qdA5N
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "Unlisted views"
-msgstr ""
+msgstr "Ongelysde aansigte"
 
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

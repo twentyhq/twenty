@@ -17323,7 +17323,7 @@ msgstr "이 두 관계 필드는 동일한 객체를 가리키지 않습니다"
 #. js-lingui-id: Qy7+Ia
 #: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
 msgid "This access level is not available."
-msgstr ""
+msgstr "이 액세스 수준은 사용할 수 없습니다."
 
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
