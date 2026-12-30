@@ -813,17 +813,8 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: undefined,
     },
-    cronTriggerSettings: {
-      toCompare: true,
-      toStringify: true,
-      universalProperty: undefined,
-    },
+    // Only the 2.65 upgrade still writes it
     databaseEventTriggerSettings: {
-      toCompare: true,
-      toStringify: true,
-      universalProperty: undefined,
-    },
-    httpRouteTriggerSettings: {
       toCompare: true,
       toStringify: true,
       universalProperty: undefined,
@@ -839,11 +830,6 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
     },
     workflowActionTriggerSettings: {
-      toCompare: true,
-      toStringify: true,
-      universalProperty: undefined,
-    },
-    appEventTriggerSettings: {
       toCompare: true,
       toStringify: true,
       universalProperty: undefined,
@@ -1151,6 +1137,7 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
       isOverridable: true,
     },
+    // Only the 2.65 upgrade still writes it
     triggers: {
       toCompare: true,
       toStringify: true,

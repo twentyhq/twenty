@@ -4,6 +4,8 @@ import { defineUpgradeMetadataOnClassOrProperty } from 'src/engine/core-modules/
 
 export type WasRemovedInUpgradeOptions = {
   upgradeCommandName: string;
+  // The step only stops reads and writes: the table keeps the column until a later release drops it
+  isDropDeferred?: boolean;
 };
 
 declare const wasRemovedInUpgradeBrand: unique symbol;

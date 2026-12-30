@@ -218,6 +218,36 @@ describe('resolveEntityShapeAtUpgradeCursor', () => {
     });
   });
 
+  describe('property-level @WasRemovedInUpgrade with a deferred drop', () => {
+    class EntityWithDeferredDrop {
+      @WasRemovedInUpgrade({
+        upgradeCommandName: PROP_REMOVE_CMD,
+        isDropDeferred: true,
+      })
+      unreadColumn!: string;
+    }
+
+    it.each([
+      { applied: [], expected: [] },
+      { applied: [PROP_REMOVE_CMD], expected: ['unreadColumn'] },
+    ])(
+      'should report $expected as hidden but kept in the table once $applied applied',
+      ({ applied, expected }) => {
+        const result = resolveEntityShapeAtUpgradeCursor({
+          entityClass: EntityWithDeferredDrop,
+          currentTableName: 'entityWithDeferredDrop',
+          currentColumns: [
+            { propertyName: 'unreadColumn', databaseName: 'unreadColumn' },
+          ],
+          isStepApplied: buildPredicate(applied),
+        });
+
+        expect(result.hiddenPropertyNames).toEqual(new Set(expected));
+        expect(result.dropDeferredPropertyNames).toEqual(new Set(expected));
+      },
+    );
+  });
+
   describe('property-level intro + remove combined', () => {
     class EntityWithIntroAndRemove {
       @WasIntroducedInUpgrade({ upgradeCommandName: PROP_INTRODUCE_CMD })

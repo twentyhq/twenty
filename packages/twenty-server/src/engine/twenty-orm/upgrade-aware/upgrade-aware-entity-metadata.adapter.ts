@@ -285,8 +285,11 @@ export class UpgradeAwareEntityMetadataAdapter implements OnModuleInit {
       this.applyColumnShape({ column, snapshot, resolved });
     }
 
+    // The migration generator drops every column missing from here
     metadata.columns = metadata.columns.filter(
-      (column) => !resolved.hiddenPropertyNames.has(column.propertyName),
+      (column) =>
+        !resolved.hiddenPropertyNames.has(column.propertyName) ||
+        resolved.dropDeferredPropertyNames.has(column.propertyName),
     );
   }
 

@@ -255,4 +255,6 @@ CI rejects changes to next version directories by default, so add the `ci:allow-
 
 **Caveat:** `@WasRemovedInUpgrade` / `@WasIntroducedInUpgrade` are validated against the active sequence, so a decorator pointing at a still-dormant next-version command fails boot with `unknown-step-name`. For a deferred drop, keep the entity's `WasRemovedInUpgrade<T>` type wrapper now and add the decorator only once the version is current.
 
+**Previous-release servers select the column while the drop runs**, so the release before the drop has to stop selecting it. If no older command reads the column through its entity, set `select`, `insert` and `update` to `false` on it. If one does, hiding it outright breaks upgrades that still have to run that command: point `@WasRemovedInUpgrade` at the last command that needs the column, with `isDropDeferred: true`. The column is then readable up to that step and hidden after it, and stays in the table definition so that no drop is generated. Once the drop's version is current, point the decorator at the drop command and remove the option.
+
 See the CI workflows for how upgrade commands are exercised in continuous integration.
