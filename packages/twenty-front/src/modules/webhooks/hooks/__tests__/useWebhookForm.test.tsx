@@ -399,7 +399,11 @@ describe('useWebhookForm', () => {
       );
 
       act(() => {
-        result.current.updateOperation(0, 'object', 'person');
+        result.current.updateOperation({
+          index: 0,
+          field: 'object',
+          value: 'person',
+        });
       });
 
       const operations = result.current.formConfig.getValues('operations');

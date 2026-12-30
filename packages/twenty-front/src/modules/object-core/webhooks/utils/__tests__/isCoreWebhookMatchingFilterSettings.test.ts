@@ -59,4 +59,15 @@ describe('isCoreWebhookMatchingFilterSettings', () => {
       ).toBe(expected);
     },
   );
+
+  it('matches the label shown for a webhook that receives every event', () => {
+    expect(
+      isCoreWebhookMatchingFilterSettings({
+        webhook: { ...webhook, operations: ['*.*'] },
+        filterSettings: {
+          stepFilters: [buildRule({ field: 'EVENTS', value: 'all record' })],
+        },
+      }),
+    ).toBe(true);
+  });
 });

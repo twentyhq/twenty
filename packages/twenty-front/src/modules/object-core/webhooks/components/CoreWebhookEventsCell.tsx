@@ -1,6 +1,5 @@
-import { useLingui } from '@lingui/react/macro';
-
 import { CoreWebhookTextCell } from '@/object-core/webhooks/components/CoreWebhookTextCell';
+import { getCoreWebhookEventsText } from '@/object-core/webhooks/utils/getCoreWebhookEventsText';
 
 type CoreWebhookEventsCellProps = {
   operations: string[];
@@ -8,16 +7,6 @@ type CoreWebhookEventsCellProps = {
 
 export const CoreWebhookEventsCell = ({
   operations,
-}: CoreWebhookEventsCellProps) => {
-  const { t } = useLingui();
-
-  return (
-    <CoreWebhookTextCell
-      text={
-        operations.includes('*.*')
-          ? t`All record events`
-          : operations.join(', ')
-      }
-    />
-  );
-};
+}: CoreWebhookEventsCellProps) => (
+  <CoreWebhookTextCell text={getCoreWebhookEventsText(operations)} />
+);

@@ -37,11 +37,11 @@ export const WebhookEventsForm = ({
   disabled = false,
 }: {
   events: { object: string | null; action: string }[];
-  updateOperation?: (
-    index: number,
-    field: 'object' | 'action',
-    value: string | null,
-  ) => void;
+  updateOperation?: (params: {
+    index: number;
+    field: 'object' | 'action';
+    value: string | null;
+  }) => void;
   removeOperation?: (index: number) => void;
   disabled?: boolean;
 }) => {
@@ -72,7 +72,7 @@ export const WebhookEventsForm = ({
             dropdownId={`object-webhook-type-select-${index}`}
             value={operation.object}
             onChange={(newValue) =>
-              updateOperation?.(index, 'object', newValue)
+              updateOperation?.({ index, field: 'object', value: newValue })
             }
             disabled={disabled}
           />
@@ -81,7 +81,7 @@ export const WebhookEventsForm = ({
             value={operation.action}
             options={actionOptions}
             onChange={(newValue) =>
-              updateOperation?.(index, 'action', newValue)
+              updateOperation?.({ index, field: 'action', value: newValue })
             }
             fullWidth
             disabled={disabled}

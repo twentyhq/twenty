@@ -70,7 +70,6 @@ export const SettingsDevelopers = () => {
   const isAppsTab = activeTab === SETTINGS_DEVELOPERS_TABS.TABS_IDS.APPS;
   const isCliTab = activeTab === SETTINGS_DEVELOPERS_TABS.TABS_IDS.CLI;
 
-  // The Webhooks tab moved to its own page
   if (location.hash === '#webhooks') {
     return <Navigate to={AppPath.WebhookIndexPage} replace />;
   }

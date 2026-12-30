@@ -157,11 +157,15 @@ export const useWebhookForm = ({ webhookId, mode }: UseWebhookFormProps) => {
 
   const handleSave = isCreationMode ? handleCreate : handleUpdate;
 
-  const updateOperation = (
-    index: number,
-    field: 'object' | 'action',
-    value: string | null,
-  ) => {
+  const updateOperation = ({
+    index,
+    field,
+    value,
+  }: {
+    index: number;
+    field: 'object' | 'action';
+    value: string | null;
+  }) => {
     const currentOperations = formConfig.getValues('operations');
     const newOperations = [...currentOperations];
 

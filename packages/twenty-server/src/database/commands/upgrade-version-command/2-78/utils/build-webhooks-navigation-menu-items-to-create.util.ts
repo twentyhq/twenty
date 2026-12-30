@@ -39,27 +39,30 @@ export const buildWebhooksNavigationMenuItemsToCreate = ({
     return [];
   }
 
-  const findContainer = (
-    searchedUniversalIdentifier: string,
-    searchedType: NavigationMenuItemType,
-  ) =>
+  const findContainer = ({
+    containerUniversalIdentifier,
+    containerType,
+  }: {
+    containerUniversalIdentifier: string;
+    containerType: NavigationMenuItemType;
+  }) =>
     workspaceNavigationMenuItems.find(
       ({ universalIdentifier, type }) =>
-        universalIdentifier === searchedUniversalIdentifier &&
-        type === searchedType,
+        universalIdentifier === containerUniversalIdentifier &&
+        type === containerType,
     );
 
   // In older workspaces this identifier is the Workflows page, which cannot hold items
-  const automationsFolder = findContainer(
-    AUTOMATIONS_FOLDER.universalIdentifier,
-    NavigationMenuItemType.FOLDER,
-  );
+  const automationsFolder = findContainer({
+    containerUniversalIdentifier: AUTOMATIONS_FOLDER.universalIdentifier,
+    containerType: NavigationMenuItemType.FOLDER,
+  });
   const parent =
     automationsFolder ??
-    findContainer(
-      workspaceSectionUniversalIdentifier,
-      NavigationMenuItemType.SECTION,
-    );
+    findContainer({
+      containerUniversalIdentifier: workspaceSectionUniversalIdentifier,
+      containerType: NavigationMenuItemType.SECTION,
+    });
   const siblings = workspaceNavigationMenuItems.filter(
     ({ parentId }) => parentId === (parent?.id ?? null),
   );

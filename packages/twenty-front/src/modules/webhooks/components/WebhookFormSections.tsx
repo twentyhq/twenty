@@ -15,11 +15,11 @@ type WebhookFormSectionsProps = {
   instanceId: string;
   isNewWebhook: boolean;
   roles: GetApiKeyRolesQuery['getApiKeyRoles'];
-  updateOperation: (
-    index: number,
-    field: 'object' | 'action',
-    value: string | null,
-  ) => void;
+  updateOperation: (params: {
+    index: number;
+    field: 'object' | 'action';
+    value: string | null;
+  }) => void;
   removeOperation: (index: number) => void;
 };
 

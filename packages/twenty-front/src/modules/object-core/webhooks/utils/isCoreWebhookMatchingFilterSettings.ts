@@ -2,6 +2,7 @@ import { isMatchingCoreObjectFilterSettings } from '@/object-core/filters/utils/
 import { isMatchingCoreObjectTextFilterRule } from '@/object-core/filters/utils/isMatchingCoreObjectTextFilterRule';
 import { CORE_WEBHOOK_FILTER_FIELDS } from '@/object-core/webhooks/constants/CoreWebhookFilterFields';
 import { type CoreWebhookTableRow } from '@/object-core/webhooks/types/CoreWebhookTableRow';
+import { getCoreWebhookEventsText } from '@/object-core/webhooks/utils/getCoreWebhookEventsText';
 import { type FilterSettings } from '@/workflow/workflow-steps/filters/types/FilterSettings';
 
 export const isCoreWebhookMatchingFilterSettings = ({
@@ -17,7 +18,7 @@ export const isCoreWebhookMatchingFilterSettings = ({
   const getFilteredText = (filterFieldKey: string) => {
     switch (filterFieldKey) {
       case 'EVENTS':
-        return webhook.operations.join(', ');
+        return getCoreWebhookEventsText(webhook.operations);
       case 'DESCRIPTION':
         return webhook.description ?? '';
       default:
