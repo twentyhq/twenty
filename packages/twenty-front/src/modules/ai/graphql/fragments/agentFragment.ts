@@ -18,6 +18,7 @@ export const AGENT_FRAGMENT = gql`
     isSystem
     isActive
     modelConfiguration
+    humanReview
     applicationId
     createdAt
     updatedAt

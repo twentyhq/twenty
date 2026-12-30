@@ -1081,7 +1081,11 @@ const EXPORTED_KINDS: ExportedKind[] = [
     metadataName: 'agent',
     emittedProperties: Object.keys(EXPORTED_AGENT_MANIFEST),
     renamedProperties: {},
-    workspaceLocalProperties: [...WORKSPACE_LOCAL_PROPERTIES, 'isPrivate'],
+    workspaceLocalProperties: [
+      ...WORKSPACE_LOCAL_PROPERTIES,
+      'isPrivate',
+      'humanReview',
+    ],
     knownGaps: {
       triggers: 'written from the trigger rows of the agent',
       modelConfiguration:

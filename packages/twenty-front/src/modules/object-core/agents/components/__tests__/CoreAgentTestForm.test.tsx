@@ -39,6 +39,7 @@ const agent: CoreAgent = {
   responseFormat: null,
   roleId: null,
   modelConfiguration: null,
+  humanReview: null,
   applicationId: null,
   isSystem: false,
   isActive: true,

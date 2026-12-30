@@ -17,6 +17,7 @@ const DEFAULT_AGENT_GQL_FIELDS = `
   roleId
   applicationId
   modelConfiguration
+  humanReview
   createdAt
   updatedAt
 `;

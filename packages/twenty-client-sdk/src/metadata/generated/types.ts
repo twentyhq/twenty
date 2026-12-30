@@ -149,7 +149,7 @@ export default {
         "String": "{}",
         "AddAgentChatThreadParticipantsInput": "{}",
         "AddQuerySubscriptionInput": "{}",
-        "Agent": "{\"applicationId\":[637],\"avatarColor\":[4],\"avatarFace\":[4],\"avatarShape\":[4],\"createdAt\":[252],\"description\":[4],\"icon\":[4],\"id\":[637],\"isActive\":[1],\"isCustom\":[1],\"isPrivate\":[1],\"isSystem\":[1],\"label\":[4],\"modelConfiguration\":[385],\"modelId\":[4],\"name\":[4],\"prompt\":[4],\"responseFormat\":[385],\"roleId\":[637],\"universalIdentifier\":[637],\"updatedAt\":[252],\"__typename\":[4]}",
+        "Agent": "{\"applicationId\":[637],\"avatarColor\":[4],\"avatarFace\":[4],\"avatarShape\":[4],\"createdAt\":[252],\"description\":[4],\"humanReview\":[385],\"icon\":[4],\"id\":[637],\"isActive\":[1],\"isCustom\":[1],\"isPrivate\":[1],\"isSystem\":[1],\"label\":[4],\"modelConfiguration\":[385],\"modelId\":[4],\"name\":[4],\"prompt\":[4],\"responseFormat\":[385],\"roleId\":[637],\"universalIdentifier\":[637],\"updatedAt\":[252],\"__typename\":[4]}",
         "AgentChatChannel": "{\"applicationId\":[637],\"color\":[4],\"icon\":[4],\"id\":[637],\"isAccessible\":[1],\"isCustom\":[1],\"name\":[4],\"position\":[9],\"roleIds\":[637],\"__typename\":[4]}",
         "Float": "{}",
         "AgentChatChannelAssignmentFilter": "{}",

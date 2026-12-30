@@ -827,10 +827,13 @@ export class InboxThreadService {
     workspaceId,
     threadId,
     channelId,
+    isArchived = false,
   }: {
     workspaceId: string;
     threadId: string;
     channelId: string;
+    // filed under done in the channel, until activity brings it back
+    isArchived?: boolean;
   }): Promise<void> {
     const thread =
       (await this.threadRepository.findOne(workspaceId, {
@@ -841,17 +844,24 @@ export class InboxThreadService {
       return;
     }
 
-    await this.writeThreadChannel({ workspaceId, thread, channelId });
+    await this.writeThreadChannel({
+      workspaceId,
+      thread,
+      channelId,
+      isArchived,
+    });
   }
 
   private async writeThreadChannel({
     workspaceId,
     thread,
     channelId,
+    isArchived = false,
   }: {
     workspaceId: string;
     thread: InboxThreadWorkspaceEntity;
     channelId: string | null;
+    isArchived?: boolean;
   }): Promise<void> {
     const threadId = thread.id;
     // Owner re-checked in the UPDATE: removing a member clears it on their channel chats
@@ -899,7 +909,7 @@ export class InboxThreadService {
             },
             {
               channelId,
-              channelArchivedAt: null,
+              channelArchivedAt: isArchived ? new Date().toISOString() : null,
               channelSnoozedUntil: null,
             },
           );

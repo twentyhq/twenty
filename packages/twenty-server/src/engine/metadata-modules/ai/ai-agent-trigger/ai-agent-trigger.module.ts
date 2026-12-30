@@ -2,12 +2,14 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CronModule } from 'src/engine/core-modules/cron/cron.module';
+import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RunIdentityModule } from 'src/engine/core-modules/run-identity/run-identity.module';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AiAgentExecutionModule } from 'src/engine/metadata-modules/ai/ai-agent-execution/ai-agent-execution.module';
 import { RunAgentTriggerJob } from 'src/engine/metadata-modules/ai/ai-agent-trigger/jobs/run-agent-trigger.job';
+import { AgentTriggerConversationService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-conversation.service';
 import { AgentTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-runner.service';
 import { AgentTriggerTargetService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-target.service';
 import { AgentTriggerThrottlerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-throttler.service';
@@ -21,6 +23,7 @@ import { DatabaseEventTriggerConditionModule } from 'src/engine/workspace-event-
     TypeOrmModule.forFeature([AgentEntity, WorkspaceEntity]),
     AiAgentExecutionModule,
     CronModule,
+    FeatureFlagModule,
     PermissionsModule,
     RunIdentityModule,
     ThrottlerModule,
@@ -29,6 +32,7 @@ import { DatabaseEventTriggerConditionModule } from 'src/engine/workspace-event-
   ],
   providers: [
     provideWorkspaceScopedRepository(AgentEntity),
+    AgentTriggerConversationService,
     AgentTriggerRunnerService,
     AgentTriggerTargetService,
     AgentTriggerThrottlerService,

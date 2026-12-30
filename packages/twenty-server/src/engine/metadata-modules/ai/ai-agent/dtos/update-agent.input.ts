@@ -15,6 +15,7 @@ import {
   AI_CHAT_ASSISTANT_AVATAR_COLORS,
   AI_CHAT_ASSISTANT_AVATAR_SHAPES,
   AI_CHAT_ASSISTANT_AVATAR_FACES,
+  type AgentHumanReview,
   type AiChatAssistantAvatarColor,
   type AiChatAssistantAvatarShape,
   type AiChatAssistantAvatarFace,
@@ -104,6 +105,11 @@ export class UpdateAgentInput {
   @IsOptional()
   @Field(() => GraphQLJSON, { nullable: true })
   modelConfiguration?: ModelConfiguration;
+
+  @IsObject()
+  @IsOptional()
+  @Field(() => GraphQLJSON, { nullable: true })
+  humanReview?: AgentHumanReview | null;
 
   @IsBoolean()
   @IsOptional()

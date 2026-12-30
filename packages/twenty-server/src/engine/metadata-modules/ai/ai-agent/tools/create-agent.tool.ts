@@ -1,4 +1,5 @@
 import {
+  agentHumanReviewSchema,
   AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
   ToolCategory,
 } from 'twenty-shared/ai';
@@ -40,6 +41,12 @@ const createAgentInputSchema = z.strictObject({
     .optional()
     .describe(
       'Role the agent acts with. Without a role the agent can neither read nor write any record.',
+    ),
+  humanReview: agentHumanReviewSchema
+    .nullable()
+    .optional()
+    .describe(
+      'Who the agent asks in the inbox when a trigger started it and it needs an answer or an approval, with optional instructions on when to ask. Defaults to the user creating the agent; null means it never asks.',
     ),
 });
 

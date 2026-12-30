@@ -7,6 +7,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -145,6 +146,10 @@ export class AgentService {
         createAgentInput: input,
         workspaceId,
         userWorkspaceId: getUserWorkspaceIdFromAuthContext(authContext),
+        creatorWorkspaceMemberId:
+          isDefined(authContext) && isUserAuthContext(authContext)
+            ? authContext.workspaceMemberId
+            : undefined,
         flatApplication: resolvedFlatApplication,
         flatRoleMaps,
       });

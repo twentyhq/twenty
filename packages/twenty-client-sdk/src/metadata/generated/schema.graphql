@@ -29,6 +29,7 @@ type Agent {
   avatarShape: String
   createdAt: DateTime!
   description: String
+  humanReview: JSON
   icon: String
   id: UUID!
   isActive: Boolean!
@@ -1823,6 +1824,7 @@ input CreateAgentInput {
   avatarFace: String
   avatarShape: String
   description: String
+  humanReview: JSON
   icon: String
   isPrivate: Boolean
   label: String!
@@ -6077,6 +6079,7 @@ input UpdateAgentInput {
   avatarFace: String
   avatarShape: String
   description: String
+  humanReview: JSON
   icon: String
   id: UUID!
   isActive: Boolean

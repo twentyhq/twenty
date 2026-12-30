@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { type AgentHumanReview } from 'twenty-shared/ai';
 import { computeMetadataNameFromLabel } from 'twenty-shared/metadata';
 import {
   isDefined,
@@ -17,14 +18,28 @@ export type FromCreateAgentInputToFlatAgentArgs = {
   createAgentInput: CreateAgentInput;
   workspaceId: string;
   userWorkspaceId: string | undefined;
+  creatorWorkspaceMemberId: string | undefined;
   flatApplication: FlatApplication;
   flatRoleMaps: AllFlatEntityMaps['flatRoleMaps'];
 };
+
+const buildCreatorHumanReview = (
+  creatorWorkspaceMemberId: string | undefined,
+): AgentHumanReview | null =>
+  isDefined(creatorWorkspaceMemberId)
+    ? {
+        reviewer: {
+          type: 'WORKSPACE_MEMBER',
+          workspaceMemberId: creatorWorkspaceMemberId,
+        },
+      }
+    : null;
 
 export const fromCreateAgentInputToFlatAgent = ({
   createAgentInput: rawCreateAgentInput,
   workspaceId,
   userWorkspaceId,
+  creatorWorkspaceMemberId,
   flatApplication,
   flatRoleMaps,
 }: FromCreateAgentInputToFlatAgentArgs): {
@@ -64,6 +79,10 @@ export const fromCreateAgentInputToFlatAgent = ({
     applicationId: flatApplication.id,
     applicationUniversalIdentifier: flatApplication.universalIdentifier,
     modelConfiguration: createAgentInput.modelConfiguration ?? null,
+    humanReview:
+      createAgentInput.humanReview === undefined
+        ? buildCreatorHumanReview(creatorWorkspaceMemberId)
+        : createAgentInput.humanReview,
     triggers: [],
     isPrivate,
     createdByUserWorkspaceId: userWorkspaceId ?? null,
