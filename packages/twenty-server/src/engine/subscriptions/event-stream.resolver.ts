@@ -35,6 +35,7 @@ import {
 } from 'src/engine/subscriptions/event-stream.exception';
 import { EventStreamService } from 'src/engine/subscriptions/event-stream.service';
 import { MetadataEventResolutionService } from 'src/engine/subscriptions/metadata-event/services/metadata-event-resolution.service';
+import { SubscriberMembershipService } from 'src/engine/subscriptions/subscriber-membership.service';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { type EventStreamPayload } from 'src/engine/subscriptions/types/event-stream-payload.type';
 import { eventStreamIdToChannelId } from 'src/engine/subscriptions/utils/get-channel-id-from-event-stream-id';
@@ -69,6 +70,7 @@ export class EventStreamResolver {
   constructor(
     private readonly subscriptionService: SubscriptionService,
     private readonly eventStreamService: EventStreamService,
+    private readonly subscriberMembershipService: SubscriberMembershipService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly metadataEventResolutionService: MetadataEventResolutionService,
   ) {}
@@ -178,6 +180,8 @@ export class EventStreamResolver {
         objectRecordEventsWithQueryIds: [],
         metadataEvents: [],
       },
+      shouldClose: () =>
+        this.subscriberMembershipService.hasEnded(userWorkspaceId),
       onHeartbeat: async () => {
         const now = Date.now();
 

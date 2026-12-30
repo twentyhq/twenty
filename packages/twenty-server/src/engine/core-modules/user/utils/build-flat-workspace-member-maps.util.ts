@@ -10,13 +10,16 @@ export const buildFlatWorkspaceMemberMaps = ({
   userWorkspaces,
 }: {
   workspaceMembers: FlatWorkspaceMember[];
-  userWorkspaces: Pick<UserWorkspaceEntity, 'id' | 'userId'>[];
+  userWorkspaces: Pick<UserWorkspaceEntity, 'id' | 'userId' | 'suspendedAt'>[];
 }): FlatWorkspaceMemberMaps => {
   const flatWorkspaceMemberMaps: FlatWorkspaceMemberMaps = {
     byId: {},
     idByUserId: {},
     idByUserWorkspaceId: {},
     userWorkspaceIdByUserId: {},
+    suspendedUserWorkspaceIds: userWorkspaces
+      .filter(({ suspendedAt }) => isDefined(suspendedAt))
+      .map(({ id }) => id),
   };
 
   for (const workspaceMember of workspaceMembers) {

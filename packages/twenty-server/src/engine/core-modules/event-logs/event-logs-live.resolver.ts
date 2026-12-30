@@ -16,10 +16,12 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { APPLICATION_KEEPALIVE_INTERVAL_MS } from 'src/engine/subscriptions/constants/application-keepalive-interval-ms.constant';
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
+import { SubscriberMembershipService } from 'src/engine/subscriptions/subscriber-membership.service';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { wrapAsyncIteratorWithLifecycle } from 'src/engine/subscriptions/utils/wrap-async-iterator-with-lifecycle';
 import { EventLogLiveService } from 'src/engine/core-modules/event-logs/live/event-log-live.service';
@@ -86,6 +88,7 @@ export class EventLogsLiveResolver {
     private readonly eventLogsService: EventLogsService,
     private readonly subscriptionService: SubscriptionService,
     private readonly workspaceEventLiveService: EventLogLiveService,
+    private readonly subscriberMembershipService: SubscriberMembershipService,
   ) {}
 
   @Subscription(() => [EventLogRecord], {
@@ -117,6 +120,8 @@ export class EventLogsLiveResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
   ) {
     await this.eventLogsService.validateAccess(workspace.id, table);
 
@@ -160,6 +165,8 @@ export class EventLogsLiveResolver {
       });
 
     return wrapAsyncIteratorWithLifecycle(() => iterator, {
+      shouldClose: () =>
+        this.subscriberMembershipService.hasEnded(userWorkspaceId),
       onHeartbeat: async () => {
         await this.workspaceEventLiveService.markWatched(
           workspace.id,

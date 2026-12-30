@@ -15,7 +15,7 @@ import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/sta
 
 const USER_WORKSPACE_ROWS_REQUIREMENT = {
   userWorkspace: {
-    columns: ['id', 'userId'],
+    columns: ['id', 'userId', 'suspendedAt'],
     where: { deletedAt: IsNull() },
   },
 } as const satisfies WorkspaceCacheRowsRequirement;

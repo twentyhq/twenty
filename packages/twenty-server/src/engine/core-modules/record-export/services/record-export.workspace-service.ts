@@ -727,6 +727,7 @@ export class RecordExportWorkspaceService {
 
     if (
       !isDefined(userWorkspace) ||
+      isDefined(userWorkspace.suspendedAt) ||
       userWorkspace.id !== recordExport.userWorkspaceId
     ) {
       throw new RecordExportException(

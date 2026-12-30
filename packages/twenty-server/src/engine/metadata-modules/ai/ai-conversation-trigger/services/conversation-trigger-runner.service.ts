@@ -6,6 +6,7 @@ import { v5 } from 'uuid';
 
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
+import { MemberSuspendedException } from 'src/engine/core-modules/user-workspace/member-suspended.exception';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
 import { InboxMemberMessageSenderService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-member-message-sender.service';
@@ -54,6 +55,10 @@ export class ConversationTriggerRunnerService {
       ? null
       : await this.findWritableConversation(flatTrigger);
 
+    if (conversation === 'MEMBER_SUSPENDED') {
+      return;
+    }
+
     if (!isDefined(conversation)) {
       await this.deleteTrigger(flatTrigger);
 
@@ -77,7 +82,9 @@ export class ConversationTriggerRunnerService {
     inboxThreadId,
     createdByUserWorkspaceId,
     targetSettings,
-  }: FlatTrigger): Promise<InboxAuthorizedConversation | null> {
+  }: FlatTrigger): Promise<
+    InboxAuthorizedConversation | 'MEMBER_SUSPENDED' | null
+  > {
     if (!isDefined(inboxThreadId) || !isDefined(createdByUserWorkspaceId)) {
       return null;
     }
@@ -92,6 +99,10 @@ export class ConversationTriggerRunnerService {
         sender: { userWorkspaceId: createdByUserWorkspaceId, applicationId },
       });
     } catch (error) {
+      if (error instanceof MemberSuspendedException) {
+        return 'MEMBER_SUSPENDED';
+      }
+
       if (!isConversationAccessLostError(error)) {
         throw error;
       }

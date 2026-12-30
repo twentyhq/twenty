@@ -39,6 +39,7 @@ import request from 'supertest';
 import { createManyOperation } from 'test/integration/graphql/utils/create-many-operation.util';
 import { destroyManyOperationFactory } from 'test/integration/graphql/utils/destroy-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { setUserWorkspaceSuspendedAt } from 'test/integration/graphql/utils/set-user-workspace-suspended-at.util';
 import { upsertContainsRlsPredicate } from 'test/integration/graphql/utils/upsert-contains-rls-predicate.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { revokeObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/revoke-object-records-permissions.util';
@@ -1382,6 +1383,27 @@ describe('record export lifecycle (integration)', () => {
     );
     await changeRole({ canAccessAllTools: false });
     await download(recordExport).expect(403);
+  });
+
+  it('no longer resolves a requester who was suspended after starting the export', async () => {
+    const payload = await authorization(
+      await exportToCompletion(input, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    );
+    await expect(exports.resolveRequester(payload)).resolves.toBeDefined();
+    await setUserWorkspaceSuspendedAt({
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      suspendedAt: new Date(),
+    });
+    try {
+      await expect(exports.resolveRequester(payload)).rejects.toThrow(
+        /no longer a workspace member/i,
+      );
+    } finally {
+      await setUserWorkspaceSuspendedAt({
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+        suspendedAt: null,
+      });
+    }
   });
 
   it('rechecks object read permission before serving a completed file', async () => {
