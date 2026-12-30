@@ -1,8 +1,4 @@
-import {
-  type TriggerManifest,
-  type TriggerManifestDefinition,
-  type TriggerManifestTarget,
-} from 'twenty-shared/application';
+import { type TriggerManifestDefinition } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -11,13 +7,23 @@ import { isFlatTriggerOfType } from 'src/engine/metadata-modules/flat-trigger/ut
 import { isTriggerDatabaseEventSettingsResolved } from 'src/engine/metadata-modules/flat-trigger/utils/is-trigger-database-event-settings-resolved.util';
 import { printTriggerCondition } from 'src/engine/metadata-modules/trigger/utils/print-trigger-condition.util';
 
-const toTriggerManifestDefinition = ({
+// Undefined for a trigger no definition can declare
+export const fromFlatTriggerToTriggerManifestDefinition = ({
   flatTrigger,
-  condition,
+  flatObjectMetadataMaps,
+  flatFieldMetadataMaps,
 }: {
   flatTrigger: FlatTrigger;
-  condition: string | undefined;
-}): TriggerManifestDefinition | undefined => {
+} & Pick<
+  AllFlatEntityMaps,
+  'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
+>): TriggerManifestDefinition | undefined => {
+  const condition = printTriggerCondition({
+    settings: flatTrigger.settings,
+    flatObjectMetadataMaps,
+    flatFieldMetadataMaps,
+  });
+
   if (isFlatTriggerOfType(flatTrigger, 'CRON')) {
     return { type: 'CRON', settings: flatTrigger.universalSettings };
   }
@@ -73,72 +79,4 @@ const toTriggerManifestDefinition = ({
       ...(isDefined(batchMode) && { batchMode }),
     },
   };
-};
-
-const toTriggerManifestTarget = ({
-  logicFunctionUniversalIdentifier,
-  agentUniversalIdentifier,
-  targetSettings,
-}: Pick<
-  FlatTrigger,
-  | 'logicFunctionUniversalIdentifier'
-  | 'agentUniversalIdentifier'
-  | 'targetSettings'
->): TriggerManifestTarget | undefined => {
-  if (isDefined(logicFunctionUniversalIdentifier)) {
-    return { logicFunctionUniversalIdentifier };
-  }
-
-  if (!isDefined(agentUniversalIdentifier)) {
-    return undefined;
-  }
-
-  const manifestTargetSettings = {
-    ...(isDefined(targetSettings?.instructions) && {
-      instructions: targetSettings.instructions,
-    }),
-    ...(isDefined(targetSettings) &&
-      'conversation' in targetSettings &&
-      isDefined(targetSettings.conversation) && {
-        conversation: targetSettings.conversation,
-      }),
-  };
-
-  return {
-    agentUniversalIdentifier,
-    ...(Object.keys(manifestTargetSettings).length > 0 && {
-      targetSettings: manifestTargetSettings,
-    }),
-  };
-};
-
-// Undefined for a trigger no definition can declare
-export const fromFlatTriggerToTriggerManifest = ({
-  flatTrigger,
-  flatObjectMetadataMaps,
-  flatFieldMetadataMaps,
-}: {
-  flatTrigger: FlatTrigger;
-} & Pick<
-  AllFlatEntityMaps,
-  'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
->): TriggerManifest | undefined => {
-  const target = toTriggerManifestTarget(flatTrigger);
-  const definition = toTriggerManifestDefinition({
-    flatTrigger,
-    condition: printTriggerCondition({
-      settings: flatTrigger.settings,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    }),
-  });
-
-  return isDefined(target) && isDefined(definition)
-    ? {
-        universalIdentifier: flatTrigger.universalIdentifier,
-        ...(!flatTrigger.isActive && { isActive: false }),
-        ...target,
-        ...definition,
-      }
-    : undefined;
 };

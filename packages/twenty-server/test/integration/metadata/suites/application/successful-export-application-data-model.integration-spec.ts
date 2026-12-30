@@ -68,7 +68,10 @@ import {
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
-import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
+import {
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+  STANDARD_OBJECTS,
+} from 'twenty-shared/metadata';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -2418,22 +2421,29 @@ describe('Application export - agents, skills and AI workflow steps', () => {
         (entry) => entry.universalIdentifier === universalIdentifier,
       )?.status;
 
-    expect(exportedManifest.agents).toEqual(
-      EXPORTED_AGENTS.map(({ triggers: _triggers, ...agent }) => agent),
-    );
-    // Declared inline or not, a trigger is exported on its own
-    expect(exportedManifest.triggers).toMatchObject([
+    const [triageAgent, digestAgent] = EXPORTED_AGENTS;
+
+    // The legacy DATABASE_EVENT form is exported as the EVENT replacing it
+    expect(exportedManifest.agents).toEqual([
+      triageAgent,
       {
-        agentUniversalIdentifier: DIGEST_AGENT_ID,
-        type: 'CRON',
-        settings: { pattern: '0 9 * * 1' },
-        isActive: false,
-        targetSettings: { instructions: 'Send the weekly digest' },
-      },
-      {
-        agentUniversalIdentifier: DIGEST_AGENT_ID,
-        type: 'EVENT',
-        settings: { on: 'recordEvent', action: 'updated' },
+        ...digestAgent,
+        triggers: [
+          digestAgent.triggers?.[0],
+          {
+            universalIdentifier: DIGEST_EVENT_TRIGGER_ID,
+            type: 'EVENT',
+            settings: {
+              on: 'recordEvent',
+              objectUniversalIdentifier:
+                STANDARD_OBJECTS.company.universalIdentifier,
+              action: 'updated',
+              watchedFieldUniversalIdentifiers: [
+                STANDARD_OBJECTS.company.fields.name.universalIdentifier,
+              ],
+            },
+          },
+        ],
       },
     ]);
     expect(exportedManifest.skills).toEqual(EXPORTED_SKILLS);

@@ -1052,37 +1052,6 @@ describe('buildPullEntities', () => {
     expect(pathOf('skill')).toBe('src/skills/grooming-tips.skill.ts');
   });
 
-  it('should write triggers into src/triggers verbatim, named after what they run', () => {
-    const trigger = {
-      universalIdentifier: WORKFLOW_TRIGGER_UID,
-      agentUniversalIdentifier: AGENT_UID,
-      type: 'CRON' as const,
-      settings: { pattern: '0 9 * * 1' },
-    };
-    const { entities } = buildPullEntities({
-      manifest: buildManifest({
-        agents: [
-          {
-            universalIdentifier: AGENT_UID,
-            name: 'pet-groomer',
-            label: 'Pet Groomer',
-            prompt: 'Plan the grooming.',
-          },
-        ],
-        triggers: [trigger],
-      }),
-    });
-
-    expect(entities.find((entity) => entity.kind === 'trigger')).toMatchObject({
-      universalIdentifier: WORKFLOW_TRIGGER_UID,
-      definer: 'defineTrigger',
-      config: trigger,
-      defaultFolder: 'src/triggers',
-      fileBaseName: 'pet-groomer-cron',
-      fileSuffix: '.trigger.ts',
-    });
-  });
-
   it('should write related record paths into src/related-record-paths verbatim, named after their universal identifier', () => {
     const relatedRecordPath = {
       universalIdentifier: '81818181-8181-4181-8181-818181818181',

@@ -1,10 +1,14 @@
 import {
+  type AgentManifest,
+  type AgentTriggerManifest,
   type LogicFunctionManifest,
-  type TriggerManifest,
+  type LogicFunctionTriggerManifest,
+  type Manifest,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { fromFlatTriggerToTriggerManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-trigger-manifest.util';
+import { fromFlatTriggerToAgentTriggerManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-agent-trigger-manifest.util';
+import { fromFlatTriggerToLogicFunctionTriggerManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-trigger-to-logic-function-trigger-manifest.util';
 import { fromResolvableTriggerManifestToUniversalFlatTrigger } from 'src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { buildDatabaseEventTriggerManifestLookup } from 'src/engine/core-modules/application/application-manifest/utils/build-database-event-trigger-manifest-lookup.util';
@@ -12,7 +16,7 @@ import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/
 import { canManifestExpressFlatEntity } from 'src/engine/core-modules/application/application-manifest/utils/can-manifest-express-flat-entity.util';
 import { getUnreproducedPropertiesReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unreproduced-properties-reason.util';
 import { getUnresolvableReferenceReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unresolvable-reference-reason.util';
-import { isInlineLogicFunctionTrigger } from 'src/engine/core-modules/application/application-manifest/utils/is-inline-logic-function-trigger.util';
+import { isLogicFunctionSingleSettingTrigger } from 'src/engine/core-modules/application/application-manifest/utils/is-logic-function-single-setting-trigger.util';
 import { listResolvableTriggerManifests } from 'src/engine/core-modules/application/application-manifest/utils/list-resolvable-trigger-manifests.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
 import { ApplicationException } from 'src/engine/core-modules/application/application.exception';
@@ -23,30 +27,42 @@ import { type FlatTrigger } from 'src/engine/metadata-modules/flat-trigger/types
 const INEXPRESSIBLE_TRIGGER_REASON =
   'The trigger listens to an object or a field that no longer exists in this workspace.';
 
+// Writes each trigger in the logic function or agent it runs
 export const reconstructTriggersManifest = ({
   applicationAllFlatEntityMaps,
   allFlatEntityMaps,
   exportedLogicFunctions,
+  exportedAgents,
   exportedObjectUniversalIdentifiers,
-  exportedAgentUniversalIdentifiers,
   exportedEventUniversalIdentifiers,
 }: {
   applicationAllFlatEntityMaps: AllFlatEntityMaps;
   allFlatEntityMaps: AllFlatEntityMaps;
   exportedLogicFunctions: LogicFunctionManifest[];
+  exportedAgents: AgentManifest[];
   exportedObjectUniversalIdentifiers: ReadonlySet<string>;
-  exportedAgentUniversalIdentifiers: ReadonlySet<string>;
   exportedEventUniversalIdentifiers: ReadonlySet<string>;
 }): {
-  triggers: TriggerManifest[];
+  logicFunctions: LogicFunctionManifest[];
+  agents: AgentManifest[];
   coverage: ApplicationExportCoverageEntry[];
 } => {
-  const triggers: TriggerManifest[] = [];
+  const triggersByLogicFunctionUniversalIdentifier = new Map<
+    string,
+    LogicFunctionTriggerManifest[]
+  >();
+  const triggersByAgentUniversalIdentifier = new Map<
+    string,
+    AgentTriggerManifest[]
+  >();
   const coverage: ApplicationExportCoverageEntry[] = [];
   const exportedLogicFunctionUniversalIdentifiers = new Set(
     exportedLogicFunctions.map(
       ({ universalIdentifier }) => universalIdentifier,
     ),
+  );
+  const exportedAgentUniversalIdentifiers = new Set(
+    exportedAgents.map(({ universalIdentifier }) => universalIdentifier),
   );
   const lookup = buildDatabaseEventTriggerManifestLookup({
     manifestFlatEntityMaps: applicationAllFlatEntityMaps,
@@ -92,19 +108,16 @@ export const reconstructTriggersManifest = ({
   // The sync resolves each definition again, so the reproduction does too
   const getUnreproducedReason = ({
     flatTrigger,
-    triggerManifest,
+    manifest,
   }: {
     flatTrigger: FlatTrigger;
-    triggerManifest: TriggerManifest | undefined;
+    manifest: Partial<Pick<Manifest, 'logicFunctions' | 'agents'>>;
   }): string | undefined => {
     const resolvableTriggerManifest = listResolvableTriggerManifests({
-      manifest: {
-        logicFunctions: exportedLogicFunctions,
-        agents: [],
-        triggers: isDefined(triggerManifest) ? [triggerManifest] : [],
-      },
+      manifest,
       applicationUniversalIdentifier:
         flatTrigger.applicationUniversalIdentifier,
+      existingFlatTriggerMaps: applicationAllFlatEntityMaps.flatTriggerMaps,
     }).find(
       ({ universalIdentifier }) =>
         universalIdentifier === flatTrigger.universalIdentifier,
@@ -153,12 +166,49 @@ export const reconstructTriggersManifest = ({
       continue;
     }
 
-    const triggerManifest = isInlineLogicFunctionTrigger(flatTrigger)
-      ? undefined
-      : fromFlatTriggerToTriggerManifest({ flatTrigger, ...allFlatEntityMaps });
+    const { logicFunctionUniversalIdentifier, agentUniversalIdentifier } =
+      flatTrigger;
+    const logicFunctionTrigger =
+      isDefined(logicFunctionUniversalIdentifier) &&
+      !isLogicFunctionSingleSettingTrigger(flatTrigger)
+        ? fromFlatTriggerToLogicFunctionTriggerManifest({
+            flatTrigger,
+            ...allFlatEntityMaps,
+          })
+        : undefined;
+    const agentTrigger = isDefined(agentUniversalIdentifier)
+      ? fromFlatTriggerToAgentTriggerManifest({
+          flatTrigger,
+          ...allFlatEntityMaps,
+        })
+      : undefined;
     const reason =
       getUnresolvableTriggerReferenceReason(flatTrigger) ??
-      getUnreproducedReason({ flatTrigger, triggerManifest });
+      getUnreproducedReason({
+        flatTrigger,
+        manifest: {
+          logicFunctions: exportedLogicFunctions
+            .filter(
+              ({ universalIdentifier }) =>
+                universalIdentifier === logicFunctionUniversalIdentifier,
+            )
+            .map((logicFunction) => ({
+              ...logicFunction,
+              triggers: isDefined(logicFunctionTrigger)
+                ? [logicFunctionTrigger]
+                : [],
+            })),
+          agents: exportedAgents
+            .filter(
+              ({ universalIdentifier }) =>
+                universalIdentifier === agentUniversalIdentifier,
+            )
+            .map((agent) => ({
+              ...agent,
+              triggers: isDefined(agentTrigger) ? [agentTrigger] : [],
+            })),
+        },
+      });
 
     if (isDefined(reason)) {
       coverage.push({
@@ -177,10 +227,47 @@ export const reconstructTriggersManifest = ({
       }),
     );
 
-    if (isDefined(triggerManifest)) {
-      triggers.push(triggerManifest);
+    if (
+      isDefined(logicFunctionUniversalIdentifier) &&
+      isDefined(logicFunctionTrigger)
+    ) {
+      triggersByLogicFunctionUniversalIdentifier.set(
+        logicFunctionUniversalIdentifier,
+        [
+          ...(triggersByLogicFunctionUniversalIdentifier.get(
+            logicFunctionUniversalIdentifier,
+          ) ?? []),
+          logicFunctionTrigger,
+        ],
+      );
+    }
+
+    if (isDefined(agentUniversalIdentifier) && isDefined(agentTrigger)) {
+      triggersByAgentUniversalIdentifier.set(agentUniversalIdentifier, [
+        ...(triggersByAgentUniversalIdentifier.get(agentUniversalIdentifier) ??
+          []),
+        agentTrigger,
+      ]);
     }
   }
 
-  return { triggers, coverage };
+  return {
+    logicFunctions: exportedLogicFunctions.map((logicFunction) => {
+      const triggers = triggersByLogicFunctionUniversalIdentifier.get(
+        logicFunction.universalIdentifier,
+      );
+
+      return isDefined(triggers)
+        ? { ...logicFunction, triggers }
+        : logicFunction;
+    }),
+    agents: exportedAgents.map((agent) => {
+      const triggers = triggersByAgentUniversalIdentifier.get(
+        agent.universalIdentifier,
+      );
+
+      return isDefined(triggers) ? { ...agent, triggers } : agent;
+    }),
+    coverage,
+  };
 };

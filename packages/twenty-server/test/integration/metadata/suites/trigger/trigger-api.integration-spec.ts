@@ -22,7 +22,6 @@ import { updateTrigger } from 'test/integration/metadata/suites/trigger/utils/up
 import {
   MAX_TRIGGERS_PER_TARGET,
   type AgentManifest,
-  type TriggerManifest,
 } from 'twenty-shared/application';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -350,12 +349,12 @@ describe('trigger API', () => {
       label: 'Installed agent',
       prompt: 'Qualify companies',
     };
-    const syncTriggers = (triggers: TriggerManifest[]) =>
+    const syncTriggers = (triggers: AgentManifest['triggers']) =>
       syncApplication({
         manifest: buildBaseManifest({
           appId: applicationUniversalIdentifier,
           roleId: randomUUID(),
-          overrides: { agents: [agentManifest], triggers },
+          overrides: { agents: [{ ...agentManifest, triggers }] },
         }),
         expectToFail: false,
       });
@@ -363,7 +362,6 @@ describe('trigger API', () => {
       syncTriggers([
         {
           universalIdentifier: triggerUniversalIdentifier,
-          agentUniversalIdentifier: agentManifest.universalIdentifier,
           type: 'CRON',
           settings: { pattern },
           isActive,

@@ -430,10 +430,8 @@ export type { ToolFrontComponentWithoutApprovalCard } from './toolFrontComponent
 export type { ToolTriggerSettings } from './toolTriggerSettingsType';
 export type {
   RouteTriggerManifestSettings,
-  AgentTriggerManifestTargetSettings,
-  TriggerManifestTarget,
   TriggerManifestDefinition,
-  TriggerManifest,
+  LogicFunctionTriggerManifest,
 } from './triggerManifestType';
 export type {
   TriggerType,

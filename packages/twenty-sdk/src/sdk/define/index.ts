@@ -239,8 +239,7 @@ export { SystemPermissionFlag } from '@/sdk/define/roles/system-permission-flag.
 export { defineRelatedRecordPath } from '@/sdk/define/related-record-paths/define-related-record-path';
 export { defineSkill } from '@/sdk/define/skills/define-skill';
 
-export { defineTrigger } from '@/sdk/define/triggers/define-trigger';
-export type { TriggerManifest } from '@/sdk/define/common/types/loose-shared-types.type';
+export type { LogicFunctionTriggerManifest } from '@/sdk/define/common/types/loose-shared-types.type';
 
 export { defineView } from '@/sdk/define/views/define-view';
 export { defineViewField } from '@/sdk/define/view-fields/define-view-field';

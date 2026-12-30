@@ -201,15 +201,6 @@ export const setupApplicationWithResources = async ({
             isHeadless: false,
           },
         ],
-        triggers: [
-          {
-            universalIdentifier: agentTriggerUniversalIdentifier,
-            agentUniversalIdentifier,
-            type: 'CRON',
-            settings: { pattern: '0 9 * * 1' },
-            isActive: false,
-          },
-        ],
         agents: [
           {
             universalIdentifier: agentUniversalIdentifier,
@@ -218,6 +209,14 @@ export const setupApplicationWithResources = async ({
             description: 'An agent owned by the application',
             icon: 'IconRobot',
             prompt: `You are the ${name} agent.`,
+            triggers: [
+              {
+                universalIdentifier: agentTriggerUniversalIdentifier,
+                type: 'CRON',
+                settings: { pattern: '0 9 * * 1' },
+                isActive: false,
+              },
+            ],
             ...(shouldAssignDefaultRoleToAgent
               ? { roleUniversalIdentifier }
               : {}),

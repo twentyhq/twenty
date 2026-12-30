@@ -30,7 +30,6 @@ import { getPageLayoutDeprecationWarnings } from '@/app/manifest/utils/get-page-
 import { getUnresolvedLabelIdentifierWarnings } from '@/app/manifest/utils/get-unresolved-label-identifier-warnings';
 import { validateSettingsMenuItemSlugs } from '@/app/manifest/utils/validate-settings-menu-item-slugs';
 import { validateTimelineActivityTypes } from '@/app/manifest/utils/validate-timeline-activity-types';
-import { validateTriggers } from '@/app/manifest/utils/validate-triggers';
 import { validateValidationRules } from '@/app/manifest/utils/validate-validation-rules';
 
 const VALID_RELATION_TYPES: string[] = [
@@ -345,7 +344,6 @@ export const manifestValidate = (manifest: Manifest) => {
 
   errors.push(...validateTimelineActivityTypes(manifest));
 
-  errors.push(...validateTriggers(manifest));
   errors.push(...validateValidationRules(manifest));
   errors.push(...validateSettingsMenuItemSlugs(manifest));
 
