@@ -10,7 +10,6 @@ export class SubscriberMembershipService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
   ) {}
 
-  // A subscription is only authenticated when it opens, and can outlive the membership
   async hasEnded(userWorkspaceId: string | undefined): Promise<boolean> {
     if (!isDefined(userWorkspaceId)) {
       return false;

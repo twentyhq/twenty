@@ -179,7 +179,6 @@ describe('background work of a suspended member', () => {
     await runTrigger();
     expect(await findTriggers()).toHaveLength(1);
 
-    // The conversation does not exist, so the trigger goes as soon as its member is back
     await reactivateJony();
     await runTrigger();
     expect(await findTriggers()).toHaveLength(0);
