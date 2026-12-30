@@ -68,11 +68,13 @@ import {
   type SdkClientGenerationLambdaFailureCode,
   type SdkClientGenerationLambdaResult,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/sdk-client-generation-lambda.type';
+import { type TenantIsolatedToolFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/tenant-isolated-tool-function.type';
 import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildHttpEgressHandlerBundle } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-handler-bundle.util';
 import { buildHttpEgressRequestTooLargeResponse } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-request-too-large-response.util';
 import { buildHttpEgressUnavailableResponse } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-unavailable-response.util';
 import { buildSdkClientGenerationHandlerBundle } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-sdk-client-generation-handler-bundle.util';
+import { getLambdaFunctionErrorCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-function-error-code.util';
 import { getSdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-sdk-client-generation-lambda-failure-code.util';
 import { buildYarnInstallFailureException } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-yarn-install-failure-exception.util';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
@@ -150,6 +152,10 @@ export class LambdaToolFunctionsService {
     )
       ? options.lambdaNetworkService.getVpcConfig()
       : undefined;
+  }
+
+  isSystemFunctionVpcConfigured(): boolean {
+    return isDefined(this.systemFunctionVpcConfig);
   }
 
   async transpile(
@@ -548,6 +554,97 @@ export class LambdaToolFunctionsService {
         await fs.writeFile(join(directory, 'index.js'), handlerCode);
       },
       withCommonLayer: false,
+    });
+
+    return functionName;
+  }
+
+  async invokeTenantIsolatedToolFunction({
+    toolFunction,
+    tenantId,
+    payload,
+  }: {
+    toolFunction: TenantIsolatedToolFunction;
+    tenantId: string;
+    payload: unknown;
+  }): Promise<string> {
+    const functionName =
+      await this.ensureTenantIsolatedToolLambdaIsActive(toolFunction);
+    const lambdaClient = await this.awsClient.getLambdaClient();
+    const abortSignal = AbortSignal.timeout(toolFunction.invokeTimeoutMs);
+
+    const result = await lambdaClient
+      .send(
+        new InvokeCommand({
+          FunctionName: functionName,
+          Payload: JSON.stringify(payload),
+          TenantId: tenantId,
+        }),
+        { abortSignal },
+      )
+      .catch(async (error) => {
+        this.logger.error(
+          `Tool Lambda ${functionName} could not be invoked: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        await this.awsClient.clearFunctionCache(functionName);
+
+        throw new LogicFunctionException(
+          `Tool Lambda ${toolFunction.functionNamePrefix} could not be invoked`,
+          isLambdaRequestTimeout(error, abortSignal)
+            ? LogicFunctionExceptionCode.LOGIC_FUNCTION_EXECUTION_TIMEOUT
+            : LogicFunctionExceptionCode.LOGIC_FUNCTION_PLATFORM_EXECUTION_ERROR,
+        );
+      });
+
+    if (isDefined(result.FunctionError) || !isDefined(result.Payload)) {
+      const errorCode = getLambdaFunctionErrorCode({
+        functionError: result.FunctionError,
+        payload: result.Payload?.transformToString(),
+      });
+
+      throw new LogicFunctionException(
+        `Tool Lambda ${toolFunction.functionNamePrefix} failed: ${errorCode}`,
+        errorCode === 'TIMED_OUT'
+          ? LogicFunctionExceptionCode.LOGIC_FUNCTION_EXECUTION_TIMEOUT
+          : LogicFunctionExceptionCode.LOGIC_FUNCTION_PLATFORM_EXECUTION_ERROR,
+      );
+    }
+
+    return result.Payload.transformToString();
+  }
+
+  private async ensureTenantIsolatedToolLambdaIsActive(
+    toolFunction: TenantIsolatedToolFunction,
+  ): Promise<string> {
+    const functionName = computeHashedLambdaResourceName({
+      resourceNamePrefix: toolFunction.functionNamePrefix,
+      namespace: this.options.resourceNamespace,
+      contents: [
+        JSON.stringify([
+          toolFunction.handlerCode,
+          LOGIC_FUNCTION_RUNTIME,
+          toolFunction.memoryMb,
+          toolFunction.timeoutSeconds,
+          LAMBDA_EPHEMERAL_STORAGE_MB,
+          TenantIsolationMode.PER_TENANT,
+          getLambdaVpcNameContents(this.systemFunctionVpcConfig),
+        ]),
+      ],
+    });
+
+    await this.ensureBuildToolLambdaIsActive({
+      functionName,
+      memoryMb: toolFunction.memoryMb,
+      timeoutSeconds: toolFunction.timeoutSeconds,
+      copyFiles: async (directory) => {
+        await fs.writeFile(
+          join(directory, 'index.js'),
+          toolFunction.handlerCode,
+        );
+      },
+      withCommonLayer: false,
+      isTenantIsolated: true,
+      vpcConfig: this.systemFunctionVpcConfig,
     });
 
     return functionName;

@@ -38,6 +38,8 @@
         "**/*.spec.ts",
         "**/*.integration-spec.ts",
         "test/integration/graphql/codegen/index.ts",
+        "test/integration/lambda-sandbox/fixtures/network-probe.handler.ts",
+        "test/integration/lambda-sandbox/fixtures/process-isolation-probe.handler.ts",
         "src/database/typeorm/core/legacy-typeorm-migrations-do-not-add/**/*.ts"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
