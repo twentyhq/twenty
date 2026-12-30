@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 
@@ -13,7 +13,7 @@ import { useEventTypes } from '@/event-types/hooks/useEventTypes';
 export const SettingsEventTypeDetail = () => {
   const { t } = useLingui();
   const { eventUniversalIdentifier } = useParams();
-  const { eventTypes } = useEventTypes();
+  const { eventTypes, error } = useEventTypes();
 
   const eventType = eventTypes.find(
     ({ universalIdentifier }) =>
@@ -21,7 +21,17 @@ export const SettingsEventTypeDetail = () => {
   );
 
   if (!isDefined(eventType)) {
-    return null;
+    return isDefined(error) ? (
+      <Navigate
+        to={getSettingsPath(
+          SettingsPath.Objects,
+          undefined,
+          undefined,
+          SETTINGS_DATA_MODEL_TAB_IDS.EVENT_TYPES,
+        )}
+        replace
+      />
+    ) : null;
   }
 
   return (

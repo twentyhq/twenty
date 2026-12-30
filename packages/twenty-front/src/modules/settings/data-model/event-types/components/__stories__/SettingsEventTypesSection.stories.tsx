@@ -7,7 +7,15 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 
-const buildEventType = (id: string, name: string, label: string) => ({
+const buildEventType = ({
+  id,
+  name,
+  label,
+}: {
+  id: string;
+  name: string;
+  label: string;
+}) => ({
   __typename: 'EventMetadata',
   id,
   universalIdentifier: id,
@@ -30,16 +38,16 @@ const meta: Meta<typeof SettingsEventTypesSection> = {
           HttpResponse.json({
             data: {
               findManyEventMetadata: [
-                buildEventType(
-                  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-                  'webhookDelivered',
-                  'Webhook delivered',
-                ),
-                buildEventType(
-                  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-                  'impersonation',
-                  'Impersonation',
-                ),
+                buildEventType({
+                  id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                  name: 'webhookDelivered',
+                  label: 'Webhook delivered',
+                }),
+                buildEventType({
+                  id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+                  name: 'impersonation',
+                  label: 'Impersonation',
+                }),
               ],
             },
           }),
@@ -78,5 +86,24 @@ export const FilteredBySearch: Story = {
 
     await userEvent.type(searchInput, ' missing');
     expect(canvas.getByText('No event types found')).toBeVisible();
+  },
+};
+
+export const LoadError: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.query('FindManyEventMetadata', () =>
+          HttpResponse.json({ errors: [{ message: 'Failed to load' }] }),
+        ),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText(/could not be loaded/)).toBeVisible();
+    expect(canvas.getByRole('button', { name: 'Retry' })).toBeVisible();
   },
 };

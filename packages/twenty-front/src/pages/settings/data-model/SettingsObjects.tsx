@@ -104,13 +104,13 @@ export const SettingsObjects = () => {
         { children: isEventTypesTabActive ? t`Event types` : t`Objects` },
       ]}
       secondaryBar={
-        isEventTypesEnabled && (
+        isEventTypesEnabled ? (
           <SettingsTabBar
             aria-label={t(SETTINGS_DATA_MODEL_PAGE.label)}
             tabs={tabs}
             componentInstanceId={SETTINGS_DATA_MODEL_TAB_LIST_COMPONENT_ID}
           />
-        )
+        ) : undefined
       }
     >
       {isEventTypesTabActive ? (
