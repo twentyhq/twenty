@@ -332,10 +332,12 @@ export class RoleResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args('upsertPermissionFlagsInput')
     upsertPermissionFlagsInput: UpsertPermissionFlagsInput,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<RolePermissionFlagDTO[]> {
     const flatRolePermissionFlags =
       await this.rolePermissionFlagService.upsertPermissionFlags({
         workspaceId: workspace.id,
+        authContext,
         input: {
           roleId: upsertPermissionFlagsInput.roleId,
           permissionFlagUniversalIdentifiers:
