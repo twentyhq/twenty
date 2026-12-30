@@ -188,7 +188,6 @@ export class MetadataSharingService {
     });
   }
 
-  // A share with a member sits on the role only they hold
   private async findSharedFlatRole({
     principal: principalInput,
     authContext,
