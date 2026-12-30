@@ -1,11 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { In, Repository } from 'typeorm';
+import { In, IsNull, Repository } from 'typeorm';
 
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
+import { OAuthClientInstallRequestEntity } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install-request.entity';
 import { STALE_REGISTRATION_CLEANUP_BATCH_SIZE } from 'src/engine/core-modules/application/application-oauth/stale-registration-cleanup/constants/stale-registration-cleanup-batch-size.constant';
 import { STALE_REGISTRATION_GRACE_PERIOD_DAYS } from 'src/engine/core-modules/application/application-oauth/stale-registration-cleanup/constants/stale-registration-grace-period-days.constant';
 
@@ -21,6 +22,10 @@ export class StaleRegistrationCleanupService {
     // eslint-disable-next-line twenty/prefer-workspace-scoped-repository
     @InjectRepository(ApplicationEntity)
     private readonly applicationRepository: Repository<ApplicationEntity>,
+    // Same, for members of any workspace waiting for an admin
+    // eslint-disable-next-line twenty/prefer-workspace-scoped-repository
+    @InjectRepository(OAuthClientInstallRequestEntity)
+    private readonly installRequestRepository: Repository<OAuthClientInstallRequestEntity>,
   ) {}
 
   async cleanupStaleRegistrations(): Promise<number> {
@@ -63,8 +68,24 @@ export class StaleRegistrationCleanupService {
         ),
       );
 
+      const pendingInstallRequests = await this.installRequestRepository.find({
+        select: { applicationRegistrationId: true },
+        where: {
+          applicationRegistrationId: In(staleIds),
+          declinedAt: IsNull(),
+        },
+      });
+
+      const registrationIdsWithPendingRequests = new Set(
+        pendingInstallRequests.map(
+          ({ applicationRegistrationId }) => applicationRegistrationId,
+        ),
+      );
+
       const idsToDelete = staleIds.filter(
-        (id) => !registrationIdsWithInstallations.has(id),
+        (id) =>
+          !registrationIdsWithInstallations.has(id) &&
+          !registrationIdsWithPendingRequests.has(id),
       );
 
       if (idsToDelete.length > 0) {

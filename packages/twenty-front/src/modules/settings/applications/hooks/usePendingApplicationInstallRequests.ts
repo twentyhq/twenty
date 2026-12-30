@@ -1,6 +1,6 @@
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { type SettingsApplicationInstallRequest } from '@/settings/applications/types/SettingsApplicationInstallRequest';
+import { addWorkspaceMemberToInstallRequests } from '@/settings/applications/utils/addWorkspaceMemberToInstallRequests';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useQuery } from '@apollo/client/react';
 import { PendingOAuthClientInstallRequestsDocument } from '~/generated-metadata/graphql';
@@ -16,14 +16,10 @@ export const usePendingApplicationInstallRequests = () => {
     fetchPolicy: 'cache-and-network',
   });
 
-  const installRequests: SettingsApplicationInstallRequest[] = (
-    data?.pendingOAuthClientInstallRequests ?? []
-  ).map((installRequest) => ({
-    ...installRequest,
-    workspaceMember: currentWorkspaceMembers.find(
-      ({ userId }) => userId === installRequest.userId,
-    ),
-  }));
+  const installRequests = addWorkspaceMemberToInstallRequests({
+    installRequests: data?.pendingOAuthClientInstallRequests ?? [],
+    workspaceMembers: currentWorkspaceMembers,
+  });
 
   return { installRequests, error };
 };

@@ -140,7 +140,7 @@ export class OAuthClientInstallService {
       .getMany();
   }
 
-  async acceptRequest({
+  async acceptRequestOrThrow({
     requestId,
     workspaceId,
   }: {
@@ -161,7 +161,7 @@ export class OAuthClientInstallService {
     });
   }
 
-  async declineRequest({
+  async declineRequestOrThrow({
     requestId,
     workspaceId,
   }: {
@@ -406,7 +406,7 @@ export class OAuthClientInstallService {
     );
   }
 
-  // Inner joins drop requests of removed members and of cleaned up registrations
+  // Inner joins drop requests of removed members and of deleted registrations
   private buildPendingRequestsQuery(
     workspaceId: string,
   ): SelectQueryBuilder<OAuthClientInstallRequestEntity> {

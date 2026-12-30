@@ -124,7 +124,7 @@ export class OAuthClientInstallResolver {
     @Args('id', { type: () => UUIDScalarType }) requestId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<boolean> {
-    await this.oAuthClientInstallService.acceptRequest({
+    await this.oAuthClientInstallService.acceptRequestOrThrow({
       requestId,
       workspaceId,
     });
@@ -138,7 +138,7 @@ export class OAuthClientInstallResolver {
     @Args('id', { type: () => UUIDScalarType }) requestId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<boolean> {
-    await this.oAuthClientInstallService.declineRequest({
+    await this.oAuthClientInstallService.declineRequestOrThrow({
       requestId,
       workspaceId,
     });

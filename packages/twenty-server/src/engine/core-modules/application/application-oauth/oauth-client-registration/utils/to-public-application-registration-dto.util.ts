@@ -1,4 +1,5 @@
 import { resolveGrantedOAuthScopes } from 'src/engine/core-modules/application/application-oauth/utils/resolve-granted-oauth-scopes.util';
+import { type VerifiableOAuthClientRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/types/verifiable-oauth-client-registration.type';
 import { findMarketplaceConnectListingForRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/find-marketplace-connect-listing-for-registration.util';
 import { isVerifiedOAuthClientName } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/is-verified-oauth-client-name.util';
 import { isVerifiedOAuthClientRegistration } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/is-verified-oauth-client-registration.util';
@@ -9,7 +10,11 @@ export const toPublicApplicationRegistrationDto = ({
   registration,
   logoUrl,
 }: {
-  registration: ApplicationRegistrationEntity;
+  registration: VerifiableOAuthClientRegistration &
+    Pick<
+      ApplicationRegistrationEntity,
+      'id' | 'name' | 'websiteUrl' | 'oAuthScopes'
+    >;
   logoUrl: string | null;
 }): PublicApplicationRegistrationDTO => {
   const isVerified = isVerifiedOAuthClientRegistration(registration);

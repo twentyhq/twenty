@@ -121,4 +121,23 @@ describe('Authorize', () => {
       await screen.findByRole('button', { name: 'Authorize' }),
     ).toBeInTheDocument();
   });
+
+  it('shows an error instead of the consent when the request status cannot be loaded', async () => {
+    renderAuthorize([
+      {
+        request: {
+          query: OAuthClientInstallRequestStatusDocument,
+          variables: { clientId: CLIENT_ID },
+        },
+        error: new Error('Network error'),
+      },
+    ]);
+
+    expect(
+      await screen.findByText(/Unable to load application details/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Authorize' }),
+    ).not.toBeInTheDocument();
+  });
 });

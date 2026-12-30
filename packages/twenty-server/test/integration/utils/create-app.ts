@@ -11,6 +11,7 @@ import graphqlUploadExpress from 'graphql-upload/graphqlUploadExpress.mjs';
 
 import { AppModule } from 'src/app.module';
 import { OAuthApplicationCleanupModule } from 'src/database/commands/oauth-application-cleanup/oauth-application-cleanup.module';
+import { StaleRegistrationCleanupModule } from 'src/engine/core-modules/application/application-oauth/stale-registration-cleanup/stale-registration-cleanup.module';
 import { settings } from 'src/engine/constants/settings';
 import { resolveSessionCookieSecretsOrThrow } from 'src/engine/core-modules/secret-encryption/utils/resolve-session-cookie-secrets.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -45,6 +46,7 @@ export const createApp = async (
       JobsModule,
       MessageQueueModule.registerExplorer(),
       OAuthApplicationCleanupModule,
+      StaleRegistrationCleanupModule,
     ],
   })
     .overrideProvider(StripeSDKService)

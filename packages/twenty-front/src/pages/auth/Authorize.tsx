@@ -196,18 +196,21 @@ export const Authorize = () => {
   });
 
   const isLogged = useIsLogged();
-  const { data: installRequestData, loading: isInstallRequestLoading } =
-    useQuery(OAuthClientInstallRequestStatusDocument, {
-      variables: { clientId: clientId ?? '' },
-      skip: !isDefined(clientId) || !isLogged,
-      fetchPolicy: 'network-only',
-    });
-  // The server refuses the consent anyway, so a failed lookup falls back to it
+  const {
+    data: installRequestData,
+    loading: isInstallRequestLoading,
+    error: installRequestError,
+  } = useQuery(OAuthClientInstallRequestStatusDocument, {
+    variables: { clientId: clientId ?? '' },
+    skip: !isDefined(clientId) || !isLogged,
+    fetchPolicy: 'network-only',
+  });
   const installRequestStatus =
     installRequestData?.oAuthClientInstallRequestStatus ??
     OAuthClientInstallRequestStatus.NOT_NEEDED;
   const canAuthorize =
     !isInstallRequestLoading &&
+    !isDefined(installRequestError) &&
     installRequestStatus === OAuthClientInstallRequestStatus.NOT_NEEDED;
 
   const applicationRegistration = data?.findApplicationRegistrationByClientId;
@@ -303,7 +306,7 @@ export const Authorize = () => {
     },
   });
 
-  if (isDefined(queryError)) {
+  if (isDefined(queryError) || isDefined(installRequestError)) {
     return (
       <StyledAuthContent>
         <StyledCardWrapper>
@@ -409,13 +412,15 @@ export const Authorize = () => {
             <StyledErrorText>{authorizeError}</StyledErrorText>
           )}
           {installRequestStatus ===
-          OAuthClientInstallRequestStatus.NOT_NEEDED ? (
+            OAuthClientInstallRequestStatus.NOT_NEEDED && (
             <AuthorizeActionButtons
               onCancel={() => navigate(AppPath.Index)}
               onAuthorize={handleAuthorize}
               isLoading={isAuthorizing}
             />
-          ) : (
+          )}
+          {installRequestStatus !==
+            OAuthClientInstallRequestStatus.NOT_NEEDED && (
             <AuthorizeInstallRequest
               appName={appName}
               clientId={clientId}

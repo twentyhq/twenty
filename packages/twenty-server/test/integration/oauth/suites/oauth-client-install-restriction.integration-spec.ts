@@ -8,10 +8,12 @@ import { findApplicationGrantRole } from 'test/integration/metadata/suites/appli
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { clearOAuthRateLimits } from 'test/integration/oauth/utils/clear-oauth-rate-limits.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { base64UrlEncode } from 'twenty-shared/utils';
 
 import { DECLINED_INSTALL_REQUEST_COOLDOWN_MS } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/constants/declined-install-request-cooldown-ms.constant';
 import { MAX_PENDING_INSTALL_REQUESTS_PER_MEMBER } from 'src/engine/core-modules/application/application-oauth/oauth-client-install/constants/max-pending-install-requests-per-member.constant';
+import { type StaleRegistrationCleanupService } from 'src/engine/core-modules/application/application-oauth/stale-registration-cleanup/services/stale-registration-cleanup.service';
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
@@ -309,7 +311,6 @@ describe('Restricting OAuth clients to the ones installed by an admin', () => {
     expect(
       (await findPendingRequests()).data.pendingOAuthClientInstallRequests,
     ).toEqual([]);
-    // Admins can limit the client before any member connects it
     expect(await findInstalledClientRole()).toBeDefined();
     await connect(APPLE_JONY_MEMBER_ACCESS_TOKEN);
   });
@@ -344,6 +345,41 @@ describe('Restricting OAuth clients to the ones installed by an admin', () => {
     expect(
       (await findPendingRequests()).data.pendingOAuthClientInstallRequests,
     ).toHaveLength(1);
+  });
+
+  it('keeps a client registered while a member waits for an admin', async () => {
+    const isRegistered = async () => {
+      const rows = await global.testDataSource.query(
+        `SELECT id FROM core."applicationRegistration" WHERE "oAuthClientId" = $1 AND "deletedAt" IS NULL`,
+        [client.clientId],
+      );
+
+      return rows.length === 1;
+    };
+    const cleanupStaleRegistrations = () =>
+      getAppProviderByClassName<StaleRegistrationCleanupService>(
+        'StaleRegistrationCleanupService',
+      ).cleanupStaleRegistrations();
+
+    await global.testDataSource.query(
+      `UPDATE core."applicationRegistration" SET "createdAt" = now() - interval '1 year' WHERE "oAuthClientId" = $1`,
+      [client.clientId],
+    );
+    await requestInstall();
+    await cleanupStaleRegistrations();
+
+    const { data } = await findPendingRequests();
+
+    expect(data.pendingOAuthClientInstallRequests).toHaveLength(1);
+    expect(await isRegistered()).toBe(true);
+
+    await reviewRequest({
+      decision: 'decline',
+      id: data.pendingOAuthClientInstallRequests[0].id,
+    });
+    await cleanupStaleRegistrations();
+
+    expect(await isRegistered()).toBe(false);
   });
 
   it('limits the pending requests of a member', async () => {
