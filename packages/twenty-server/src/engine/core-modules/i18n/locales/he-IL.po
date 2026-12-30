@@ -499,7 +499,7 @@ msgstr "פונקציית לוגיקה דורשת דגל הרשאה של יישו
 #. js-lingui-id: X5cJAL
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
-msgstr ""
+msgstr "לפונקציית לוגיקה, סוכן או תהליך עבודה לא יכולים להיות יותר מ-{MAX_TRIGGERS_PER_TARGET} טריגרים"
 
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -1663,7 +1663,7 @@ msgstr "יישום יכול לבקש גישת מדיה של iframe עבור עד
 #. js-lingui-id: iEFNBT
 #: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
 msgid "An application event trigger in this application is invalid."
-msgstr ""
+msgstr "טריגר אירוע יישום ביישום זה אינו תקין."
 
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -1761,12 +1761,12 @@ msgstr "עמודה נוספת אינה יכולה להציג את שם הרשו�
 #. js-lingui-id: 6Dfm2B
 #: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
 msgid "An icon field cannot take an image as its default value."
-msgstr ""
+msgstr "שדה סמל אינו יכול לקבל תמונה כערך ברירת המחדל שלו."
 
 #. js-lingui-id: FKrjLS
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
 msgid "An icon field holds only one of an icon, an emoji or an image."
-msgstr ""
+msgstr "שדה סמל מכיל רק אחד מהבאים: סמל, אמוג'י או תמונה."
 
 #. js-lingui-id: P/8dT5
 #: src/engine/metadata-modules/index-metadata/index-field-metadata.exception.ts
@@ -1887,7 +1887,7 @@ msgstr "זה עתה נוצר קוד שחזור נוסף עבור חבר זה. ר
 #. js-lingui-id: 2dAdgX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
 msgid "Another route trigger already answers this method and path"
-msgstr ""
+msgstr "טריגר נתיב אחר כבר מטפל בשיטה ובנתיב אלה"
 
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
@@ -1926,7 +1926,7 @@ msgstr "סוג פעילות ציר זמן אחר כבר מטפל בפעולה, �
 #. js-lingui-id: qWS95f
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
 msgid "Another trigger already answers this method and path"
-msgstr ""
+msgstr "טריגר אחר כבר מטפל בשיטה ובנתיב אלה"
 
 #. js-lingui-id: SmSZhy
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -4828,7 +4828,7 @@ msgstr "צור תצוגות"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create webhooks"
-msgstr ""
+msgstr "צור Webhooks"
 
 #. js-lingui-id: f+tB/R
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5594,7 +5594,7 @@ msgstr "מחק תצוגות"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Delete webhooks"
-msgstr ""
+msgstr "מחק Webhooks"
 
 #. js-lingui-id: 78JFFU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -6033,7 +6033,7 @@ msgstr "ערוך תצוגות"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit webhooks"
-msgstr ""
+msgstr "ערוך Webhooks"
 
 #. js-lingui-id: SMfHYb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
@@ -7917,7 +7917,7 @@ msgstr "מזהה iCal"
 #. js-lingui-id: CsfZaW
 #: src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service.ts
 msgid "Icon fields are not available yet."
-msgstr ""
+msgstr "שדות סמל אינם זמינים עדיין."
 
 #. js-lingui-id: 59damQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -9219,7 +9219,7 @@ msgstr "ערך לא תקין עבור טקסט עשיר."
 #. js-lingui-id: v7a9G/
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
 msgid "Invalid value for the icon field."
-msgstr ""
+msgstr "ערך לא חוקי עבור שדה הסמל."
 
 #. js-lingui-id: ZjemzY
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-uuid-field-or-throw.util.ts
@@ -11223,7 +11223,7 @@ msgstr "אין דומיין שליחה מאומת התואם לכתובת השו
 #. js-lingui-id: t3bTBA
 #: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
 msgid "Nobody is set for this workflow to run as."
-msgstr ""
+msgstr "אף אחד לא מוגדר להרצת תהליך עבודה זה."
 
 #. js-lingui-id: HoTzOf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
@@ -11728,7 +11728,7 @@ msgstr "רק שדה המקשר לרשומה אחת יכול להשתמש בשד�
 #. js-lingui-id: weGs8j
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "Only a person or an API key can change whether a route requires authentication."
-msgstr ""
+msgstr "רק אדם או מפתח API יכולים לשנות אם נתיב דורש אימות."
 
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
@@ -11919,7 +11919,7 @@ msgstr "פתח צ'אט"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Open inbox channels"
-msgstr ""
+msgstr "פתיחת ערוצי תיבת דואר נכנס"
 
 #. js-lingui-id: +ee5JG
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -14204,7 +14204,7 @@ msgstr "נתיב המקטע כבר קיים."
 #. js-lingui-id: eNYNcl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
-msgstr ""
+msgstr "הערך forwardedRequestHeaders של טריגר נתיב אינו יכול לכלול כותרות פרטי גישה: {headerNames}"
 
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
@@ -14647,13 +14647,13 @@ msgstr "צפה בהיסטוריית גרסאות"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See views"
-msgstr ""
+msgstr "הצגת תצוגות"
 
 #. js-lingui-id: BAwZN3
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "See webhooks"
-msgstr ""
+msgstr "הצג Webhooks"
 
 #. js-lingui-id: gIacCF
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -16273,7 +16273,7 @@ msgstr "לא נמצא התפקיד המוגדר כברירת מחדל עבור �
 #. js-lingui-id: iERw4Z
 #: src/engine/metadata-modules/flat-field-metadata/utils/normalize-icon-default-value-or-throw.util.ts
 msgid "The default value of an icon field must set an icon or an emoji."
-msgstr ""
+msgstr "ערך ברירת המחדל של שדה סמל חייב להגדיר סמל או אמוג'י."
 
 #. js-lingui-id: mkzyoh
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
@@ -16549,7 +16549,7 @@ msgstr "פונקציית הלוגיקה, הסוכן או תהליך העבודה
 #. js-lingui-id: NdbDwi
 #: src/engine/metadata-modules/trigger/trigger.exception.ts
 msgid "The logic function, agent or workflow of the trigger was not found."
-msgstr ""
+msgstr "פונקציית הלוגיקה, הסוכן או תהליך העבודה של הטריגר לא נמצאו."
 
 #. js-lingui-id: CzflYl
 #: src/engine/api/mcp/exceptions/mcp.exception.ts
@@ -16948,7 +16948,7 @@ msgstr "ליישום הסטנדרטי של Twenty לא יכולה להיות ר�
 #. js-lingui-id: Yg4wFA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The type and target of a trigger cannot change"
-msgstr ""
+msgstr "לא ניתן לשנות את הסוג והיעד של טריגר"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17889,7 +17889,7 @@ msgstr "בקשה זו עדיין בהכנה. נסה שוב בעוד רגע."
 #. js-lingui-id: SUUWf5
 #: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
 msgid "This request was already handled."
-msgstr ""
+msgstr "בקשה זו כבר טופלה."
 
 #. js-lingui-id: T6c4z3
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17955,7 +17955,7 @@ msgstr "מפתח שרת זה כבר שויך לסביבת עבודה אחרת."
 #. js-lingui-id: 3FXaP8
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "This setting is not available until the upgrade has completed."
-msgstr ""
+msgstr "הגדרה זו אינה זמינה עד להשלמת השדרוג."
 
 #. js-lingui-id: Dd6gl+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -18095,7 +18095,7 @@ msgstr "תהליך עבודה זה מנוהל על ידי יישום והוא ל
 #. js-lingui-id: Mzz8Eq
 #: src/engine/core-modules/workflow/services/core-workflow-run-identity.service.ts
 msgid "This workflow runs as {name}. You can't publish as {name}."
-msgstr ""
+msgstr "תהליך עבודה זה פועל בתור {name}. אין לך אפשרות לפרסם בתור {name}."
 
 #. js-lingui-id: ZyyOUp
 #: src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception.ts
@@ -20162,13 +20162,13 @@ msgstr "וובהוק לא נמצא."
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Webhooks"
-msgstr ""
+msgstr "וובהוקים"
 
 #. js-lingui-id: HejG7E
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Webhooks"
-msgstr ""
+msgstr "וובהוקים"
 
 #. js-lingui-id: VAcXNz
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -20589,7 +20589,7 @@ msgstr "הרצות זרימת עבודה"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Workflow Settings"
-msgstr ""
+msgstr "הגדרות זרימת עבודה"
 
 #. js-lingui-id: dD9Vpa
 #: src/modules/workflow/common/exceptions/workflow-version-step.exception.ts
@@ -21143,7 +21143,7 @@ msgstr "אין באפשרותך ליצור קוד שחזור עבור עצמך. 
 #. js-lingui-id: aqEXEH
 #: src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception.ts
 msgid "You can't publish a workflow that runs as someone else."
-msgstr ""
+msgstr "אין לך אפשרות לפרסם תהליך עבודה שפועל בתור מישהו אחר."
 
 #. js-lingui-id: 1SQnFB
 #: src/engine/permissions/role-assignment/role-assignment-write.service.ts
@@ -21363,7 +21363,7 @@ msgstr "הגעת למספר המרבי של העברות שרת המותרות �
 #. js-lingui-id: 1y2jzl
 #: src/engine/core-modules/application/application-oauth/oauth-client-install/oauth-client-install.service.ts
 msgid "You have too many pending requests. Ask an admin to review them first."
-msgstr ""
+msgstr "יש לך יותר מדי בקשות ממתינות. בקש ממנהל מערכת לבדוק אותן תחילה."
 
 #. js-lingui-id: GFlHFf
 #: src/modules/blocklist/utils/build-blocklist-mutation-context-or-throw.util.ts
