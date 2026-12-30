@@ -9,6 +9,7 @@ import { isAppEventTriggerManifestSettings } from 'twenty-shared/application';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getDeprecatedTriggerSettingsWarnings } from '@/sdk/define/logic-functions/get-deprecated-trigger-settings-warnings';
 import { type LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-function-config';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
 import { getAppEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-app-event-trigger-settings-errors';
@@ -131,7 +132,7 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
       ...getDatabaseEventTriggerSettingsErrors({
         settings: config.databaseEventTriggerSettings,
         subject: 'Database event trigger',
-        replacement: "eventTriggerSettings with on: 'recordEvent'",
+        replacement: "an EVENT trigger with on: 'recordEvent'",
       }),
     );
   }
@@ -139,5 +140,6 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
   return createValidationResult({
     config,
     errors,
+    warnings: getDeprecatedTriggerSettingsWarnings(config),
   });
 };

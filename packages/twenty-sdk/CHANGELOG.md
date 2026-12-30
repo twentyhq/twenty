@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **`triggers` on `defineLogicFunction`.** Lists what starts the function, like `triggers` on `defineAgent`: schedules (`CRON`), record events or events of your app (`EVENT`) and HTTP routes (`ROUTE`). A function or an agent can have up to 20 triggers, including several of the same type. A workspace can pause the triggers your app ships, and a sync keeps that choice. `cronTriggerSettings`, `eventTriggerSettings` and `httpRouteTriggerSettings` keep working, one of each per function. See [Triggers](https://docs.twenty.com/developers/extend/apps/logic/triggers). Requires Twenty 2.78.
+- **`triggers` on `defineLogicFunction`.** Lists what starts the function, like `triggers` on `defineAgent`: schedules (`CRON`), record events or events of your app (`EVENT`) and HTTP routes (`ROUTE`). A function or an agent can have up to 20 triggers, including several of the same type. A workspace can pause the triggers your app ships, and a sync keeps that choice. See [Triggers](https://docs.twenty.com/developers/extend/apps/logic/triggers). Requires Twenty 2.78.
 
 - **`creditsUsedMicro` is optional on `chargeCredits` for a declared operation.** `chargeCredits({ operation: 'recordMeeting', quantity: 12 })` charges the amount per unit set for the operation under **Operation credits**, in the **Config** tab of your app in **Settings > Developers > Apps**. A workspace keeps the amount it installed your app with. Sending `creditsUsedMicro` still charges that amount instead, and it stays required without `operation`. A charge with no amount sent and none set is refused and logged. Requires Twenty 2.75.
 
@@ -42,9 +42,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Deprecated
 
+- **`cronTriggerSettings`, `eventTriggerSettings`, `databaseEventTriggerSettings` and `httpRouteTriggerSettings` on `defineLogicFunction`.** Use `triggers` instead, and remove the old setting in the same change, or the function runs twice. The old settings keep working, and the build now warns when a function uses one. Keep them while your app supports servers older than Twenty 2.78. See [Deprecated settings on a logic function](https://docs.twenty.com/developers/extend/apps/logic/triggers#deprecated-settings-on-a-logic-function).
+
+- **`DATABASE_EVENT` triggers on `defineAgent` now warn at build.** Use an `EVENT` trigger with `on: 'recordEvent'` instead. They keep working.
+
+- **Forms the docs already called deprecated are now marked `@deprecated`.** They keep working: `defineSettingsFrontComponent` (use `defineSettingsMenuItem`), `isUnique` on a field (use `defineIndex`) and `conditionalDisplay` on a widget (use `conditionalAvailability`). `openRecordIn` on a view is marked too: it is no longer read, set it on the object instead.
+
 - **References written as `{ universalIdentifier }` on connection providers, messaging providers and MCP servers.** Write them as a universal identifier instead, like every other reference in an app: `identifyAccountLogicFunctionUniversalIdentifier`, `onConnectLogicFunctionUniversalIdentifier`, `onDisconnectLogicFunctionUniversalIdentifier`, `custom.authorizeLogicFunctionUniversalIdentifier` and `custom.callbackLogicFunctionUniversalIdentifier` on `defineConnectionProvider`; `connectionProviderUniversalIdentifier`, `sendMessageLogicFunctionUniversalIdentifier` and `markThreadAsReadLogicFunctionUniversalIdentifier` on `defineMessagingProvider`; `connectionProviderUniversalIdentifier` on `defineMcpServer`. The object form (`onConnectLogicFunction: { universalIdentifier }` and so on) keeps working and is marked `@deprecated`. When both are set, the universal identifier wins. The CLI writes both forms into the built manifest, so an app using the new spelling still syncs to a server older than 2.63.
 
-- **`databaseEventTriggerSettings`, the `payloads` argument of `enqueueJobs` and the `jobIds` field of its result are now marked `@deprecated`.** They keep working. Use `eventTriggerSettings`, the `jobs` argument and the `jobs` result field instead. `enqueueJob` was already marked.
+- **The `payloads` argument of `enqueueJobs` and the `jobIds` field of its result are now marked `@deprecated`.** They keep working. Use the `jobs` argument and the `jobs` result field instead. `enqueueJob` was already marked.
 
 ### Changed
 

@@ -16,6 +16,7 @@ export type {
   AgentCronTrigger,
   AgentAppEventTrigger,
   AgentTrigger,
+  AgentDatabaseEventTriggerManifest,
   AgentTriggerManifest,
 } from './agentTriggerType';
 export { aiRunScopeSchema } from './aiRunScopeSchema';
