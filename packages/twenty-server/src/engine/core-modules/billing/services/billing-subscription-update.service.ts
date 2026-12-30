@@ -571,8 +571,9 @@ export class BillingSubscriptionUpdateService {
           })
         : undefined;
 
-      if (isDefined(nextPhase) && isDefined(toUpdateNextPrices)) {
+      if (isDefined(nextPhase)) {
         assertIsDefinedOrThrow(schedule);
+        assertIsDefinedOrThrow(toUpdateNextPrices);
         const { currentPhase: refreshedCurrentPhase } =
           await this.stripeSubscriptionScheduleService.loadSubscriptionSchedule(
             subscription.stripeSubscriptionId,
@@ -1012,19 +1013,36 @@ export class BillingSubscriptionUpdateService {
         baseBillingProduct: billingProduct,
         interval,
       }),
-      suspendedSeatItem:
-        isDefined(prices.suspendedSeatItem) &&
-        toUpdatePrices.baseProductPriceId !== prices.baseProductPriceId
-          ? {
-              ...prices.suspendedSeatItem,
-              stripePriceId: (
-                await this.billingPriceService.findSuspendedSeatPriceOrThrow(
-                  toUpdatePrices.baseProductPriceId,
-                )
-              ).stripePriceId,
-            }
-          : prices.suspendedSeatItem,
+      suspendedSeatItem: await this.computeTargetSuspendedSeatItem({
+        prices,
+        targetBaseProductPriceId: toUpdatePrices.baseProductPriceId,
+      }),
     };
+  }
+
+  private async computeTargetSuspendedSeatItem({
+    prices: { baseProductPriceId, suspendedSeatItem },
+    targetBaseProductPriceId,
+  }: {
+    prices: Pick<
+      SubscriptionStripePrices,
+      'baseProductPriceId' | 'suspendedSeatItem'
+    >;
+    targetBaseProductPriceId: string;
+  }): Promise<SubscriptionStripePrices['suspendedSeatItem']> {
+    if (
+      !isDefined(suspendedSeatItem) ||
+      targetBaseProductPriceId === baseProductPriceId
+    ) {
+      return suspendedSeatItem;
+    }
+
+    const { stripePriceId } =
+      await this.billingPriceService.findSuspendedSeatPriceOrThrow(
+        targetBaseProductPriceId,
+      );
+
+    return { ...suspendedSeatItem, stripePriceId };
   }
 
   async computeSubscriptionPricesUpdate(

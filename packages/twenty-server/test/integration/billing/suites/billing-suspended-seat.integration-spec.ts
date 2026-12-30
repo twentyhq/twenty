@@ -8,6 +8,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import type Stripe from 'stripe';
 
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
+import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { SubscriptionInterval } from 'src/engine/core-modules/billing/enums/billing-subscription-interval.enum';
 import { type BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { type BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
@@ -30,56 +31,70 @@ const CURRENT_PERIOD_START = 1_800_000_000;
 const CURRENT_PERIOD_END = 1_802_592_000;
 const SUSPENDED_SEATS = 2;
 
-type ProductKey = 'BASE_PRODUCT' | 'RESOURCE_CREDIT' | 'SUSPENDED_SEAT';
-
 const query = async (sql: string, params: unknown[] = []) =>
   globalThis.testDataSource.query(sql, params);
 
-const buildProductId = (planKey: BillingPlanKey, productKey: ProductKey) =>
+type CatalogProduct = {
+  planKey: BillingPlanKey;
+  productKey: BillingProductKey;
+};
+
+type CatalogPrice = CatalogProduct & { interval: SubscriptionInterval };
+
+const buildProductId = ({ planKey, productKey }: CatalogProduct) =>
   `${PRODUCT_PREFIX}_${planKey}_${productKey}`;
 
-const buildPriceId = (
-  planKey: BillingPlanKey,
-  productKey: ProductKey,
-  interval: 'month' | 'year',
-) => `${PRICE_PREFIX}_${planKey}_${productKey}_${interval}`;
+const buildPriceId = ({ planKey, productKey, interval }: CatalogPrice) =>
+  `${PRICE_PREFIX}_${planKey}_${productKey}_${interval}`;
 
-const insertProductWithPrices = async (
-  planKey: BillingPlanKey,
-  productKey: ProductKey,
-) => {
+const buildPriceMetadata = ({
+  planKey,
+  productKey,
+  interval,
+}: CatalogPrice) => {
+  switch (productKey) {
+    case BillingProductKey.SUSPENDED_SEAT:
+      return {
+        baseProductPriceId: buildPriceId({
+          planKey,
+          productKey: BillingProductKey.BASE_PRODUCT,
+          interval,
+        }),
+      };
+    case BillingProductKey.RESOURCE_CREDIT:
+      return { credit_amount: '1000000' };
+    default:
+      return {};
+  }
+};
+
+const insertProductWithPrices = async ({
+  planKey,
+  productKey,
+}: CatalogProduct) => {
   await query(
     `INSERT INTO core."billingProduct" ("stripeProductId", active, name, description, metadata)
      VALUES ($1, true, $1, '', $2)`,
     [
-      buildProductId(planKey, productKey),
+      buildProductId({ planKey, productKey }),
       JSON.stringify({ planKey, productKey, priceUsageBased: 'LICENSED' }),
     ],
   );
 
-  for (const interval of ['month', 'year'] as const) {
+  for (const interval of [
+    SubscriptionInterval.Month,
+    SubscriptionInterval.Year,
+  ]) {
     await query(
       `INSERT INTO core."billingPrice"
          ("stripePriceId", "stripeProductId", active, currency, "taxBehavior",
           type, "billingScheme", "usageType", interval, "unitAmount", metadata)
        VALUES ($1, $2, true, 'usd', 'UNSPECIFIED', 'RECURRING', 'PER_UNIT', 'LICENSED', $3, 1000, $4)`,
       [
-        buildPriceId(planKey, productKey, interval),
-        buildProductId(planKey, productKey),
+        buildPriceId({ planKey, productKey, interval }),
+        buildProductId({ planKey, productKey }),
         interval,
-        JSON.stringify(
-          productKey === 'SUSPENDED_SEAT'
-            ? {
-                baseProductPriceId: buildPriceId(
-                  planKey,
-                  'BASE_PRODUCT',
-                  interval,
-                ),
-              }
-            : productKey === 'RESOURCE_CREDIT'
-              ? { credit_amount: '1000000' }
-              : {},
-        ),
+        JSON.stringify(buildPriceMetadata({ planKey, productKey, interval })),
       ],
     );
   }
@@ -134,27 +149,43 @@ describe('Suspended seat billing (integration)', () => {
       }));
 
     for (const planKey of [BillingPlanKey.ENTERPRISE, BillingPlanKey.PRO]) {
-      await insertProductWithPrices(planKey, 'BASE_PRODUCT');
-      await insertProductWithPrices(planKey, 'RESOURCE_CREDIT');
-      await insertProductWithPrices(planKey, 'SUSPENDED_SEAT');
+      await insertProductWithPrices({
+        planKey,
+        productKey: BillingProductKey.BASE_PRODUCT,
+      });
+      await insertProductWithPrices({
+        planKey,
+        productKey: BillingProductKey.RESOURCE_CREDIT,
+      });
+      await insertProductWithPrices({
+        planKey,
+        productKey: BillingProductKey.SUSPENDED_SEAT,
+      });
     }
 
     const stripeItems = [
       {
         id: BASE_SUBSCRIPTION_ITEM_ID,
-        productKey: 'BASE_PRODUCT' as const,
+        productKey: BillingProductKey.BASE_PRODUCT,
         quantity: 3,
       },
       {
         id: SUSPENDED_SUBSCRIPTION_ITEM_ID,
-        productKey: 'SUSPENDED_SEAT' as const,
+        productKey: BillingProductKey.SUSPENDED_SEAT,
         quantity: SUSPENDED_SEATS,
       },
     ].map(({ id, productKey, quantity }) => ({
       id,
-      productId: buildProductId(BillingPlanKey.ENTERPRISE, productKey),
+      productId: buildProductId({
+        planKey: BillingPlanKey.ENTERPRISE,
+        productKey: productKey,
+      }),
       price: {
-        id: buildPriceId(BillingPlanKey.ENTERPRISE, productKey, 'month'),
+        id: buildPriceId({
+          planKey: BillingPlanKey.ENTERPRISE,
+          productKey: productKey,
+          interval: SubscriptionInterval.Month,
+        }),
       },
       quantity,
       current_period_end: CURRENT_PERIOD_END,
@@ -272,19 +303,19 @@ describe('Suspended seat billing (integration)', () => {
         items: expect.arrayContaining([
           expect.objectContaining({
             id: BASE_SUBSCRIPTION_ITEM_ID,
-            price: buildPriceId(
-              BillingPlanKey.ENTERPRISE,
-              'BASE_PRODUCT',
-              'year',
-            ),
+            price: buildPriceId({
+              planKey: BillingPlanKey.ENTERPRISE,
+              productKey: BillingProductKey.BASE_PRODUCT,
+              interval: SubscriptionInterval.Year,
+            }),
           }),
           {
             id: SUSPENDED_SUBSCRIPTION_ITEM_ID,
-            price: buildPriceId(
-              BillingPlanKey.ENTERPRISE,
-              'SUSPENDED_SEAT',
-              'year',
-            ),
+            price: buildPriceId({
+              planKey: BillingPlanKey.ENTERPRISE,
+              productKey: BillingProductKey.SUSPENDED_SEAT,
+              interval: SubscriptionInterval.Year,
+            }),
             quantity: SUSPENDED_SEATS,
           },
         ]),
@@ -303,11 +334,19 @@ describe('Suspended seat billing (integration)', () => {
     const [currentPhase, nextPhase] = updateScheduleSpy.mock.calls[0][1].phases;
 
     expect(currentPhase.items).toContainEqual({
-      price: buildPriceId(BillingPlanKey.ENTERPRISE, 'SUSPENDED_SEAT', 'month'),
+      price: buildPriceId({
+        planKey: BillingPlanKey.ENTERPRISE,
+        productKey: BillingProductKey.SUSPENDED_SEAT,
+        interval: SubscriptionInterval.Month,
+      }),
       quantity: SUSPENDED_SEATS,
     });
     expect(nextPhase.items).toContainEqual({
-      price: buildPriceId(BillingPlanKey.PRO, 'SUSPENDED_SEAT', 'month'),
+      price: buildPriceId({
+        planKey: BillingPlanKey.PRO,
+        productKey: BillingProductKey.SUSPENDED_SEAT,
+        interval: SubscriptionInterval.Month,
+      }),
       quantity: SUSPENDED_SEATS,
     });
   }, 120000);
@@ -329,11 +368,11 @@ describe('Suspended seat billing (integration)', () => {
           }),
           {
             id: SUSPENDED_SUBSCRIPTION_ITEM_ID,
-            price: buildPriceId(
-              BillingPlanKey.ENTERPRISE,
-              'SUSPENDED_SEAT',
-              'month',
-            ),
+            price: buildPriceId({
+              planKey: BillingPlanKey.ENTERPRISE,
+              productKey: BillingProductKey.SUSPENDED_SEAT,
+              interval: SubscriptionInterval.Month,
+            }),
             quantity: SUSPENDED_SEATS,
           },
         ]),
@@ -344,7 +383,13 @@ describe('Suspended seat billing (integration)', () => {
   it('refuses the change before reaching Stripe when the target base price has no half price', async () => {
     await query(
       `UPDATE core."billingPrice" SET active = false WHERE "stripePriceId" = $1`,
-      [buildPriceId(BillingPlanKey.ENTERPRISE, 'SUSPENDED_SEAT', 'year')],
+      [
+        buildPriceId({
+          planKey: BillingPlanKey.ENTERPRISE,
+          productKey: BillingProductKey.SUSPENDED_SEAT,
+          interval: SubscriptionInterval.Year,
+        }),
+      ],
     );
 
     await expect(
@@ -364,17 +409,29 @@ describe('Suspended seat billing (integration)', () => {
       currentPhase: { start_date: CURRENT_PERIOD_START, items: [] },
       nextPhase: {
         start_date: CURRENT_PERIOD_END,
-        items: (
-          ['BASE_PRODUCT', 'RESOURCE_CREDIT', 'SUSPENDED_SEAT'] as const
-        ).map((productKey) => ({
-          price: buildPriceId(BillingPlanKey.PRO, productKey, 'month'),
+        items: [
+          BillingProductKey.BASE_PRODUCT,
+          BillingProductKey.RESOURCE_CREDIT,
+          BillingProductKey.SUSPENDED_SEAT,
+        ].map((productKey) => ({
+          price: buildPriceId({
+            planKey: BillingPlanKey.PRO,
+            productKey: productKey,
+            interval: SubscriptionInterval.Month,
+          }),
           quantity: 1,
         })),
       },
     });
     await query(
       `UPDATE core."billingPrice" SET active = false WHERE "stripePriceId" = $1`,
-      [buildPriceId(BillingPlanKey.PRO, 'SUSPENDED_SEAT', 'year')],
+      [
+        buildPriceId({
+          planKey: BillingPlanKey.PRO,
+          productKey: BillingProductKey.SUSPENDED_SEAT,
+          interval: SubscriptionInterval.Year,
+        }),
+      ],
     );
 
     await expect(
