@@ -1,0 +1,6 @@
+projects/b
+projects/roundtrip
+.twenty
+dist
+node_modules
+*.log
