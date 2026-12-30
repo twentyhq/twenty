@@ -18,7 +18,7 @@ import {
   type WorkspaceCommandOptions,
 } from 'src/database/commands/command-runners/workspace.command-runner';
 import { OAuthApplicationCleanupException } from 'src/database/commands/oauth-application-cleanup/oauth-application-cleanup.exception';
-import { findApplicationIdsNamedByWorkflows } from 'src/database/commands/oauth-application-cleanup/utils/find-application-ids-named-by-workflows.util';
+import { findApplicationIdsUsedByAutomations } from 'src/database/commands/oauth-application-cleanup/utils/find-application-ids-used-by-automations.util';
 import { findApplicationsOwnRoles } from 'src/database/commands/oauth-application-cleanup/utils/find-applications-own-roles.util';
 import { findReferencedApplicationIds } from 'src/database/commands/oauth-application-cleanup/utils/find-referenced-application-ids.util';
 import { isDuplicableOAuthApplication } from 'src/database/commands/oauth-application-cleanup/utils/is-duplicable-oauth-application.util';
@@ -93,7 +93,7 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
     const [
       referencedApplicationIds,
       restrictedApplicationIds,
-      workflowApplicationIds,
+      automationApplicationIds,
     ] = await Promise.all([
       findReferencedApplicationIds({
         dataSource: this.coreDataSource,
@@ -105,7 +105,7 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
         applicationIds,
         workspaceId,
       }),
-      findApplicationIdsNamedByWorkflows({
+      findApplicationIdsUsedByAutomations({
         entityManager: this.coreDataSource.manager,
         applicationIds,
         workspaceId,
@@ -126,8 +126,10 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
         continue;
       }
 
-      if (workflowApplicationIds.has(id)) {
-        this.logger.log(`Kept ${label}: a workflow runs through it`);
+      if (automationApplicationIds.has(id)) {
+        this.logger.log(
+          `Kept ${label}: a workflow or a conversation trigger runs through it`,
+        );
         continue;
       }
 
@@ -231,7 +233,7 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
         applicationIds: [id],
         workspaceId,
       });
-    const workflowApplicationIds = await findApplicationIdsNamedByWorkflows({
+    const automationApplicationIds = await findApplicationIdsUsedByAutomations({
       entityManager,
       applicationIds: [id],
       workspaceId,
@@ -239,7 +241,7 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
 
     if (
       restrictedApplicationIds.has(id) ||
-      workflowApplicationIds.has(id) ||
+      automationApplicationIds.has(id) ||
       !isOAuthApplicationUnreachable({
         applicationCreatedAt: createdAt,
         authorizations,
@@ -248,7 +250,7 @@ export class DeleteUnreachableOAuthApplicationsCommand extends ProvisionedWorksp
     ) {
       throw new OAuthApplicationCleanupException({
         message:
-          'a member signed in, a role changed or a workflow was created meanwhile',
+          'a member signed in, a role changed or an automation was created meanwhile',
         code: 'APPLICATION_IN_USE',
       });
     }

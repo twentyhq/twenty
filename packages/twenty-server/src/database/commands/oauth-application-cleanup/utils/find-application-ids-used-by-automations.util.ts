@@ -1,6 +1,7 @@
 import { type EntityManager } from 'typeorm';
 
-export const findApplicationIdsNamedByWorkflows = async ({
+// These references live in JSON, so no foreign key leads to them
+export const findApplicationIdsUsedByAutomations = async ({
   entityManager,
   applicationIds,
   workspaceId,
@@ -10,12 +11,18 @@ export const findApplicationIdsNamedByWorkflows = async ({
   workspaceId: string;
 }): Promise<Set<string>> => {
   const rows: { applicationId: string }[] = await entityManager.query(
-    `SELECT DISTINCT "limit"->>'applicationId' AS "applicationId"
+    `SELECT "limit"->>'applicationId' AS "applicationId"
      FROM core."workflow" AS "workflow"
      CROSS JOIN jsonb_array_elements("workflow"."runAs"->'limits') AS "limit"
      WHERE "workflow"."workspaceId" = $1
        AND "limit"->>'type' = 'application'
-       AND "limit"->>'applicationId' = ANY($2)`,
+       AND "limit"->>'applicationId' = ANY($2)
+     UNION
+     SELECT "trigger"."targetSettings"->>'applicationId' AS "applicationId"
+     FROM core."trigger" AS "trigger"
+     WHERE "trigger"."workspaceId" = $1
+       AND "trigger"."inboxThreadId" IS NOT NULL
+       AND "trigger"."targetSettings"->>'applicationId' = ANY($2)`,
     [workspaceId, applicationIds],
   );
 

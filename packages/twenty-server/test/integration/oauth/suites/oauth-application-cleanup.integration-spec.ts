@@ -349,6 +349,28 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
         ],
       );
 
+    const insertConversationTriggerNaming = async ({
+      applicationId,
+      workspaceId,
+    }: {
+      applicationId: string;
+      workspaceId: string;
+    }): Promise<string> => {
+      const [{ id }] = await global.testDataSource.query(
+        `INSERT INTO core."trigger"
+           ("workspaceId", "universalIdentifier", "applicationId", type, settings, "inboxThreadId", "targetSettings")
+         SELECT id, gen_random_uuid(), "workspaceCustomApplicationId", 'CRON', '{"pattern":"0 9 * * 1"}', gen_random_uuid(), $2::jsonb
+         FROM core."workspace" WHERE id = $1
+         RETURNING id`,
+        [
+          workspaceId,
+          JSON.stringify({ instructions: 'Follow up', applicationId }),
+        ],
+      );
+
+      return id;
+    };
+
     beforeAll(async () => {
       [{ createdAt: authorizationTableCreatedAt }] =
         await global.testDataSource.query(
@@ -489,6 +511,43 @@ describe('Cleanup of duplicated OAuth applications (integration)', () => {
       ]);
 
       await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
+      await runDelete();
+      expect(await findRemainingIds(applicationIds)).toEqual([]);
+    });
+
+    it('keeps an application only while a conversation trigger of its workspace runs through it', async () => {
+      await setAuthorizationTableAge('90 days');
+
+      const subscribed = await connectSelfRegisteredClient();
+      const subscribedElsewhere = await connectSelfRegisteredClient();
+      const applicationIds = [subscribed, subscribedElsewhere].map(
+        ({ applicationId }) => applicationId,
+      );
+      const triggerId = await insertConversationTriggerNaming({
+        applicationId: subscribed.applicationId,
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+      });
+      const otherWorkspaceTriggerId = await insertConversationTriggerNaming({
+        applicationId: subscribedElsewhere.applicationId,
+        workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
+      });
+
+      try {
+        for (const applicationId of applicationIds) {
+          await age(applicationId);
+        }
+
+        await runDelete();
+        expect(await findRemainingIds(applicationIds)).toEqual([
+          subscribed.applicationId,
+        ]);
+      } finally {
+        await global.testDataSource.query(
+          `DELETE FROM core."trigger" WHERE id = ANY($1)`,
+          [[triggerId, otherWorkspaceTriggerId]],
+        );
+      }
+
       await runDelete();
       expect(await findRemainingIds(applicationIds)).toEqual([]);
     });
