@@ -340,7 +340,6 @@ msgstr ""
 
 #. js-lingui-id: 79heIx
 #: src/engine/core-modules/application/application-manifest/utils/resolve-database-event-trigger-manifest-settings-or-throw.util.ts
-#: src/engine/core-modules/application/application-manifest/utils/to-stored-database-event-trigger-settings-or-throw.util.ts
 msgid "A database event trigger in this application is invalid."
 msgstr ""
 
@@ -490,6 +489,11 @@ msgstr ""
 #. js-lingui-id: aQTng5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
 msgid "A logic function requires a permission flag of another application."
+msgstr ""
+
+#. js-lingui-id: X5cJAL
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "A logic function, agent or workflow cannot have more than {MAX_TRIGGERS_PER_TARGET} triggers"
 msgstr ""
 
 #. js-lingui-id: 0sxIdH
@@ -1416,11 +1420,6 @@ msgstr ""
 msgid "Agent \"{label}\" is archived."
 msgstr ""
 
-#. js-lingui-id: 53k9lg
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
-msgstr ""
-
 #. js-lingui-id: kmAKx+
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Agent execution failed."
@@ -1463,51 +1462,6 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
-msgstr ""
-
-#. js-lingui-id: +EJ5D1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger conversation scope must be \"RUN\" or \"TRIGGER\""
-msgstr ""
-
-#. js-lingui-id: FwHD8A
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be unique"
-msgstr ""
-
-#. js-lingui-id: pkpppn
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger ids must be UUIDs"
-msgstr ""
-
-#. js-lingui-id: DEjYze
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions cannot exceed {maxLength} characters"
-msgstr ""
-
-#. js-lingui-id: IB9Gyw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger instructions must be text or null"
-msgstr ""
-
-#. js-lingui-id: JCVBEh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger isActive must be true or false"
-msgstr ""
-
-#. js-lingui-id: R0xjlO
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger settings must be an object"
-msgstr ""
-
-#. js-lingui-id: UwmMbv
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent trigger type must be one of: {supportedTypes}"
-msgstr ""
-
-#. js-lingui-id: 9UuLk+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Agent triggers must be a list"
 msgstr ""
 
 #. js-lingui-id: fX04ru
@@ -1640,12 +1594,6 @@ msgctxt "fieldMetadata.label"
 msgid "Amount"
 msgstr ""
 
-#. js-lingui-id: /BH1B7
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent cannot have more than {maxTriggers} triggers"
-msgstr ""
-
 #. js-lingui-id: KfRVdE
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "An agent drafts a follow-up for every deal about to close."
@@ -1659,11 +1607,6 @@ msgstr ""
 #. js-lingui-id: 3tWubk
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "An agent shapes your objects and fields around how you work."
-msgstr ""
-
-#. js-lingui-id: 4vJ4de
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "An agent trigger is invalid"
 msgstr ""
 
 #. js-lingui-id: pZEIPj
@@ -1709,6 +1652,11 @@ msgstr ""
 #. js-lingui-id: T/ZKXs
 #: src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util.ts
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
+msgstr ""
+
+#. js-lingui-id: iEFNBT
+#: src/engine/core-modules/application/application-manifest/converters/from-resolvable-trigger-manifest-to-universal-flat-trigger.util.ts
+msgid "An application event trigger in this application is invalid."
 msgstr ""
 
 #. js-lingui-id: SC8Bk0
@@ -1920,6 +1868,11 @@ msgstr ""
 msgid "Another recovery code was just generated for this member. Refresh the page to see it."
 msgstr ""
 
+#. js-lingui-id: 2dAdgX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another route trigger already answers this method and path"
+msgstr ""
+
 #. js-lingui-id: wsmbFt
 #. placeholder {0}: flatSettingsMenuItem.position
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service.ts
@@ -1952,6 +1905,11 @@ msgstr ""
 #. js-lingui-id: 8IMyyd
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Another timeline activity type already handles this action, object, and target relation"
+msgstr ""
+
+#. js-lingui-id: qWS95f
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-is-unique.util.ts
+msgid "Another trigger already answers this method and path"
 msgstr ""
 
 #. js-lingui-id: SmSZhy
@@ -2586,7 +2544,6 @@ msgid "Average"
 msgstr ""
 
 #. js-lingui-id: EaJzRw
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Batch mode of a database event trigger must be true or false"
 msgstr ""
@@ -5079,18 +5036,15 @@ msgstr ""
 
 #. js-lingui-id: sJbCNC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spread must be between 2 minutes and 24 hours."
 msgstr ""
 
 #. js-lingui-id: GbygrC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util.ts
 msgid "Cron trigger spreadMs must be an integer between {CRON_TRIGGER_MIN_SPREAD_MS} and {CRON_TRIGGER_MAX_SPREAD_MS}"
 msgstr ""
 
 #. js-lingui-id: ViG9dm
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-cron-settings.util.ts
 msgid "Cron triggers need a valid cron pattern such as \"0 9 * * 1\""
@@ -5249,11 +5203,6 @@ msgstr ""
 #. js-lingui-id: mB/5af
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Database event trigger references object \"{objectReference}\", which was not found"
-msgstr ""
-
-#. js-lingui-id: EMLSIx
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Database event triggers need an event name such as \"company.created\""
 msgstr ""
 
 #. js-lingui-id: IakS6+
@@ -5974,11 +5923,6 @@ msgstr ""
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-input-options.util.ts
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-input-options.util.ts
 msgid "Duplicated option {field}"
-msgstr ""
-
-#. js-lingui-id: YNySNZ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Each agent trigger must be an object"
 msgstr ""
 
 #. js-lingui-id: CRI2qP
@@ -11857,12 +11801,6 @@ msgstr ""
 msgid "Only the application that owns the target can change its triggers."
 msgstr ""
 
-#. js-lingui-id: gJqtB1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
-msgid "Only the application that owns this agent can change its triggers"
-msgstr ""
-
 #. js-lingui-id: f2mc1F
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-caller-application.util.ts
@@ -14203,6 +14141,11 @@ msgstr ""
 msgid "Route path already exists."
 msgstr ""
 
+#. js-lingui-id: eNYNcl
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
+msgid "Route trigger forwardedRequestHeaders cannot include credential headers: {headerNames}"
+msgstr ""
+
 #. js-lingui-id: 0+zYLu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 msgid "Route trigger forwardedRequestHeaders must be an array of strings"
@@ -14224,6 +14167,7 @@ msgid "Route trigger path must be a route pattern starting with \"/\", such as \
 msgstr ""
 
 #. js-lingui-id: k2dqAu
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-route-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
 msgid "Route triggers cannot forward credential headers"
 msgstr ""
@@ -16139,30 +16083,15 @@ msgstr ""
 msgid "The condition of a database event trigger is not a valid expression tree"
 msgstr ""
 
-#. js-lingui-id: Ebgiv3
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "The condition of a database event trigger must be text"
-msgstr ""
-
 #. js-lingui-id: 5MyW6T
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "The condition of a trigger is invalid"
 msgstr ""
 
-#. js-lingui-id: kxzWhP
-#: src/engine/metadata-modules/ai/ai-agent-trigger/utils/add-agent-trigger-condition-trees-or-throw.util.ts
-msgid "The condition of an agent trigger is invalid"
-msgstr ""
-
 #. js-lingui-id: Tq73Q8
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-app-event-settings.util.ts
 msgid "The condition of an app event trigger is not a valid expression tree"
-msgstr ""
-
-#. js-lingui-id: 2l+SMV
-#: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
-msgid "The condition of the database event trigger is invalid"
 msgstr ""
 
 #. js-lingui-id: odbiqA
@@ -16537,6 +16466,11 @@ msgstr ""
 #. js-lingui-id: T+K6C4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
 msgid "The logic function, agent or workflow of a trigger was not found"
+msgstr ""
+
+#. js-lingui-id: NdbDwi
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "The logic function, agent or workflow of the trigger was not found."
 msgstr ""
 
 #. js-lingui-id: CzflYl
@@ -16931,6 +16865,11 @@ msgstr ""
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "The Twenty standard application cannot have a role application entry"
+msgstr ""
+
+#. js-lingui-id: Yg4wFA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-trigger-validator.service.ts
+msgid "The type and target of a trigger cannot change"
 msgstr ""
 
 #. js-lingui-id: J1prza
@@ -19987,18 +19926,12 @@ msgstr ""
 msgid "Watched fields of a database event trigger must be a list of fields"
 msgstr ""
 
-#. js-lingui-id: aIwQPa
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
-msgid "Watched fields of a database event trigger must be field names"
-msgstr ""
-
 #. js-lingui-id: gV5AWD
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields of a trigger must be a list of fields"
 msgstr ""
 
 #. js-lingui-id: 0ngZ7S
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-trigger-database-event-settings.util.ts
 msgid "Watched fields only apply to \"updated\" and \"upserted\" database event triggers"
 msgstr ""

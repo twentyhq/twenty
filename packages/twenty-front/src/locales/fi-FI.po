@@ -969,6 +969,11 @@ msgstr "{decimals, plural, one {Esim. {example} # desimaalilla} other {Esim. {ex
 msgid "{deletedCount, plural, one {Successfully deleted {deletedCount} job} other {Successfully deleted {deletedCount} jobs}}"
 msgstr "{deletedCount, plural, one {Onnistuneesti poistettu {deletedCount} työ} other {Onnistuneesti poistettu {deletedCount} työtä}}"
 
+#. js-lingui-id: cQm8fv
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerTypeSections.tsx
+msgid "{description} · Paused"
+msgstr ""
+
 #. js-lingui-id: ANUXpJ
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "{details} · Paused"
@@ -4023,6 +4028,7 @@ msgid "All Metadata"
 msgstr "Kaikki metatiedot"
 
 #. js-lingui-id: zIk4M6
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 msgid "All objects"
@@ -4432,6 +4438,11 @@ msgstr "Sisäinen virhe tapahtui, kun muutoksiasi validoitiin. Ota yhteyttä tuk
 msgid "An Invoices object linked to Subscriptions and Companies."
 msgstr "Laskut-objekti, joka on yhdistetty Tilauksiin ja Yrityksiin."
 
+#. js-lingui-id: LDuFmO
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+msgid "An object that no longer exists"
+msgstr ""
+
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi.tsx
@@ -4674,6 +4685,7 @@ msgid "App deleted successfully"
 msgstr "Sovellus poistettu onnistuneesti"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
@@ -9915,7 +9927,7 @@ msgstr "Karmiininpunainen"
 #. js-lingui-id: 6Oaeoc
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Cron"
 msgstr "Ajastin"
 
@@ -9931,7 +9943,7 @@ msgid "Cron expression is required"
 msgstr "Cron-lauseke vaaditaan"
 
 #. js-lingui-id: rV1+uS
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 msgid "Cron triggers pass no payload — the handler is called with an empty object."
 msgstr "Cron-laukaisimet eivät välitä tietosisältöä — käsittelijää kutsutaan tyhjällä objektilla."
 
@@ -10546,7 +10558,7 @@ msgstr "Tietokannan määritys on tällä hetkellä poistettu käytöstä."
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Database event"
 msgstr "Tietokantatapahtuma"
 
@@ -14236,7 +14248,7 @@ msgid "Exposes the function as a tool that AI agents can call"
 msgstr "Mahdollistaa funktion käytön työkaluna, jota tekoälyagentit voivat kutsua"
 
 #. js-lingui-id: 1JBTZV
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 #: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Expression"
 msgstr "Ilmaisu"
@@ -15662,7 +15674,7 @@ msgid "Format e.g. d-MMM-y (qqq''yy)"
 msgstr "Muoto esim. p-kkk-v (qqq''vv)"
 
 #. js-lingui-id: xMJhWJ
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
 msgstr "Muoto: [Minuutti] [Tunti] [Kuukauden päivä] [Kuukausi] [Viikonpäivä]"
 
@@ -16959,7 +16971,7 @@ msgstr "HTML-sähköposti"
 #. js-lingui-id: LUTGt0
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "HTTP"
 msgstr "HTTP"
 
@@ -19590,7 +19602,7 @@ msgid "Live metadata access was not granted for this preview."
 msgstr "Tälle esikatselulle ei myönnetty reaaliaikaista metatietojen käyttöoikeutta."
 
 #. js-lingui-id: C5bVie
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
 msgid "Live URL"
 msgstr "Live-URL-osoite"
@@ -20617,7 +20629,7 @@ msgid "Metadata sharing"
 msgstr "Metatietojen jakaminen"
 
 #. js-lingui-id: fiPesM
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Method"
 msgstr "Menetelmä"
 
@@ -24840,7 +24852,7 @@ msgid "Paste your Organization key here"
 msgstr "Liitä Organisaatio-avaimesi tähän"
 
 #. js-lingui-id: I6gXOa
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Path"
 msgstr "Polku"
 
@@ -24851,6 +24863,11 @@ msgstr "Polku"
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Pause"
 msgstr "Keskeytä"
+
+#. js-lingui-id: mVQyvm
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Pause {triggerLabel}"
+msgstr ""
 
 #. js-lingui-id: 03eLh4
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -27410,8 +27427,8 @@ msgid "Requests"
 msgstr "Pyynnöt"
 
 #. js-lingui-id: +gFBV8
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Require authentication"
 msgstr "Vaadi todennus"
 
@@ -27691,6 +27708,11 @@ msgstr "Tulos"
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
 msgid "Resume"
 msgstr "Jatka"
+
+#. js-lingui-id: 0JPPbl
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Resume {triggerLabel}"
+msgstr ""
 
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
@@ -34037,17 +34059,17 @@ msgid "Triggers"
 msgstr "Laukaisimet"
 
 #. js-lingui-id: zk64Yo
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function at regular intervals"
 msgstr "Aktivoi toiminnon säännöllisin väliajoin"
 
 #. js-lingui-id: /oEL03
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function when a record changes"
 msgstr "Laukaisee funktion, kun tietue muuttuu"
 
 #. js-lingui-id: YdQqyX
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request"
 msgstr "Laukaisee funktion HTTP-pyynnöllä"
 
@@ -35421,7 +35443,7 @@ msgstr "Verkko-osoite"
 
 #. js-lingui-id: UtDm3q
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL kopioitu leikepöydälle"
@@ -37815,17 +37837,17 @@ msgid "Your GitHub account does not own the organization that publishes this pac
 msgstr "GitHub-tilisi ei omista organisaatiota, joka julkaisee tämän paketin. Jos olet omistaja, myönnä tälle sovellukselle pääsy organisaatioon GitHubin valtuutusnäkymässä (Organization access -osio)."
 
 #. js-lingui-id: leFkCA
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerFields.tsx
 msgid "Your handler receives this event object. \"after\" holds the new state, \"before\" the previous one (null for created), and \"updatedFields\" lists the field names that changed on update."
 msgstr "Käsittelijäsi saa tämän tapahtumaobjektin. \"after\" sisältää uuden tilan, \"before\" edellisen (luotaessa arvo on null) ja \"updatedFields\" listaa päivityksessä muuttuneiden kenttien nimet."
 
 #. js-lingui-id: aNI1bz
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Your handler receives this object. The body holds the parsed JSON sent by the client."
 msgstr "Käsittelijäsi saa tämän objektin. body sisältää asiakkaan lähettämän jäsennetyn JSONin."
 
 #. js-lingui-id: GJewTO
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "Käsittelijäsi saa tämän objektin. body on tyhjä, koska GET-pyynnöt eivät sisällä tietosisältöä."
 

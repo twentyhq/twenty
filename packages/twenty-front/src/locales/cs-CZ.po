@@ -969,6 +969,11 @@ msgstr "{decimals, plural, one {Např. {example} pro # desetinné místo} few {N
 msgid "{deletedCount, plural, one {Successfully deleted {deletedCount} job} other {Successfully deleted {deletedCount} jobs}}"
 msgstr "{deletedCount, plural, one {Úspěšně smazána {deletedCount} úloha} few {Úspěšně smazány {deletedCount} úlohy} many {Úspěšně smazáno {deletedCount} úloh} other {Úspěšně smazáno {deletedCount} úloh}}"
 
+#. js-lingui-id: cQm8fv
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerTypeSections.tsx
+msgid "{description} · Paused"
+msgstr ""
+
 #. js-lingui-id: ANUXpJ
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "{details} · Paused"
@@ -4023,6 +4028,7 @@ msgid "All Metadata"
 msgstr "Všechna metadata"
 
 #. js-lingui-id: zIk4M6
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 msgid "All objects"
@@ -4432,6 +4438,11 @@ msgstr "Došlo k interní chybě při ověřování vašich změn. Prosím, kont
 msgid "An Invoices object linked to Subscriptions and Companies."
 msgstr "Objekt Faktury propojený s Předplatnými a Společnostmi."
 
+#. js-lingui-id: LDuFmO
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+msgid "An object that no longer exists"
+msgstr ""
+
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi.tsx
@@ -4674,6 +4685,7 @@ msgid "App deleted successfully"
 msgstr "Aplikace byla úspěšně odstraněna"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
@@ -9915,7 +9927,7 @@ msgstr "Karmínová"
 #. js-lingui-id: 6Oaeoc
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Cron"
 msgstr "Cron"
 
@@ -9931,7 +9943,7 @@ msgid "Cron expression is required"
 msgstr "Je vyžadován cron výraz"
 
 #. js-lingui-id: rV1+uS
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 msgid "Cron triggers pass no payload — the handler is called with an empty object."
 msgstr "Spouštěče Cron nepředávají žádná data — obslužná funkce je volána s prázdným objektem."
 
@@ -10546,7 +10558,7 @@ msgstr "Konfigurace databáze je momentálně zakázána."
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Database event"
 msgstr "Událost databáze"
 
@@ -14236,7 +14248,7 @@ msgid "Exposes the function as a tool that AI agents can call"
 msgstr "Zpřístupní funkci jako nástroj, který mohou volat agenti AI"
 
 #. js-lingui-id: 1JBTZV
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 #: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Expression"
 msgstr "Výraz"
@@ -15662,7 +15674,7 @@ msgid "Format e.g. d-MMM-y (qqq''yy)"
 msgstr "Formát např. d-MMM-y (qqq''yy)"
 
 #. js-lingui-id: xMJhWJ
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
 msgstr "Formát: [Minuta] [Hodina] [Den v měsíci] [Měsíc] [Den v týdnu]"
 
@@ -16959,7 +16971,7 @@ msgstr "E-mail v HTML"
 #. js-lingui-id: LUTGt0
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "HTTP"
 msgstr "HTTP"
 
@@ -19590,7 +19602,7 @@ msgid "Live metadata access was not granted for this preview."
 msgstr "Přístup k živým metadatům nebyl pro tento náhled udělen."
 
 #. js-lingui-id: C5bVie
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
 msgid "Live URL"
 msgstr "Produkční URL"
@@ -20617,7 +20629,7 @@ msgid "Metadata sharing"
 msgstr "Sdílení metadat"
 
 #. js-lingui-id: fiPesM
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Method"
 msgstr "Metoda"
 
@@ -24840,7 +24852,7 @@ msgid "Paste your Organization key here"
 msgstr "Sem vložte svůj klíč Organizace"
 
 #. js-lingui-id: I6gXOa
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Path"
 msgstr "Cesta"
 
@@ -24851,6 +24863,11 @@ msgstr "Cesta"
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Pause"
 msgstr "Pozastavit"
+
+#. js-lingui-id: mVQyvm
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Pause {triggerLabel}"
+msgstr ""
 
 #. js-lingui-id: 03eLh4
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -27410,8 +27427,8 @@ msgid "Requests"
 msgstr "Požadavky"
 
 #. js-lingui-id: +gFBV8
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Require authentication"
 msgstr "Vyžadovat ověření"
 
@@ -27691,6 +27708,11 @@ msgstr "Výsledek"
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
 msgid "Resume"
 msgstr "Pokračovat"
+
+#. js-lingui-id: 0JPPbl
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Resume {triggerLabel}"
+msgstr ""
 
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
@@ -34037,17 +34059,17 @@ msgid "Triggers"
 msgstr "Spouštěče"
 
 #. js-lingui-id: zk64Yo
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function at regular intervals"
 msgstr "Spouští funkci v pravidelných intervalech"
 
 #. js-lingui-id: /oEL03
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function when a record changes"
 msgstr "Spustí funkci při změně záznamu"
 
 #. js-lingui-id: YdQqyX
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request"
 msgstr "Spustí funkci pomocí požadavku HTTP"
 
@@ -35421,7 +35443,7 @@ msgstr "URL"
 
 #. js-lingui-id: UtDm3q
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL zkopírována do schránky"
@@ -37815,17 +37837,17 @@ msgid "Your GitHub account does not own the organization that publishes this pac
 msgstr "Váš účet na GitHubu není vlastníkem organizace, která tento balíček publikuje. Pokud jste vlastníkem, udělte této aplikaci přístup k organizaci na autorizační obrazovce GitHubu (sekce Organization access)."
 
 #. js-lingui-id: leFkCA
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerFields.tsx
 msgid "Your handler receives this event object. \"after\" holds the new state, \"before\" the previous one (null for created), and \"updatedFields\" lists the field names that changed on update."
 msgstr "Vaše obslužná funkce obdrží tento objekt události. \"after\" obsahuje nový stav, \"before\" předchozí (null u vytvoření) a \"updatedFields\" uvádí názvy polí, která se při aktualizaci změnila."
 
 #. js-lingui-id: aNI1bz
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Your handler receives this object. The body holds the parsed JSON sent by the client."
 msgstr "Vaše obslužná funkce obdrží tento objekt. Tělo obsahuje parsovaný JSON odeslaný klientem."
 
 #. js-lingui-id: GJewTO
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "Vaše obslužná funkce obdrží tento objekt. Tělo je prázdné, protože požadavky GET nenesou žádná data."
 

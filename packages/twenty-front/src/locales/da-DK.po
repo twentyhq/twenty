@@ -969,6 +969,11 @@ msgstr "{decimals, plural, one {F.eks. {example} for # decimal} other {F.eks. {e
 msgid "{deletedCount, plural, one {Successfully deleted {deletedCount} job} other {Successfully deleted {deletedCount} jobs}}"
 msgstr "{deletedCount, plural, one {Succesfuldt slettet {deletedCount} job} other {Succesfuldt slettet {deletedCount} jobs}}"
 
+#. js-lingui-id: cQm8fv
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerTypeSections.tsx
+msgid "{description} · Paused"
+msgstr ""
+
 #. js-lingui-id: ANUXpJ
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "{details} · Paused"
@@ -4023,6 +4028,7 @@ msgid "All Metadata"
 msgstr "Alle metadata"
 
 #. js-lingui-id: zIk4M6
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 msgid "All objects"
@@ -4432,6 +4438,11 @@ msgstr "Der opstod en intern fejl under validering af dine ændringer. Kontakt v
 msgid "An Invoices object linked to Subscriptions and Companies."
 msgstr "Et fakturaobjekt, der er knyttet til abonnementer og virksomheder."
 
+#. js-lingui-id: LDuFmO
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+msgid "An object that no longer exists"
+msgstr ""
+
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi.tsx
@@ -4674,6 +4685,7 @@ msgid "App deleted successfully"
 msgstr "App slettet med succes"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
@@ -9915,7 +9927,7 @@ msgstr "Karmosinrød"
 #. js-lingui-id: 6Oaeoc
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Cron"
 msgstr "Cron"
 
@@ -9931,7 +9943,7 @@ msgid "Cron expression is required"
 msgstr "Cron-udtryk er påkrævet"
 
 #. js-lingui-id: rV1+uS
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 msgid "Cron triggers pass no payload — the handler is called with an empty object."
 msgstr "Cron-udløsere sender ingen payload — handleren kaldes med et tomt objekt."
 
@@ -10546,7 +10558,7 @@ msgstr "Databasekonfiguration er i øjeblikket deaktiveret."
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Database event"
 msgstr "Databasehændelse"
 
@@ -14236,7 +14248,7 @@ msgid "Exposes the function as a tool that AI agents can call"
 msgstr "Gør funktionen tilgængelig som et værktøj, som AI-agenter kan kalde"
 
 #. js-lingui-id: 1JBTZV
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 #: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Expression"
 msgstr "Udtryk"
@@ -15662,7 +15674,7 @@ msgid "Format e.g. d-MMM-y (qqq''yy)"
 msgstr "Format f.eks. d-MMM-y (qqq''yy)"
 
 #. js-lingui-id: xMJhWJ
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
 msgstr "Format: [Minut] [Time] [Dag i Måneden] [Måned] [Ugedag]"
 
@@ -16959,7 +16971,7 @@ msgstr "HTML-e-mail"
 #. js-lingui-id: LUTGt0
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "HTTP"
 msgstr "HTTP"
 
@@ -19590,7 +19602,7 @@ msgid "Live metadata access was not granted for this preview."
 msgstr "Adgang til live-metadata blev ikke givet for denne forhåndsvisning."
 
 #. js-lingui-id: C5bVie
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
 msgid "Live URL"
 msgstr "Live-URL"
@@ -20617,7 +20629,7 @@ msgid "Metadata sharing"
 msgstr "Deling af metadata"
 
 #. js-lingui-id: fiPesM
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Method"
 msgstr "Metode"
 
@@ -24840,7 +24852,7 @@ msgid "Paste your Organization key here"
 msgstr "Indsæt din organisationsnøgle her"
 
 #. js-lingui-id: I6gXOa
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Path"
 msgstr "Sti"
 
@@ -24851,6 +24863,11 @@ msgstr "Sti"
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Pause"
 msgstr "Pause"
+
+#. js-lingui-id: mVQyvm
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Pause {triggerLabel}"
+msgstr ""
 
 #. js-lingui-id: 03eLh4
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -27410,8 +27427,8 @@ msgid "Requests"
 msgstr "Anmodninger"
 
 #. js-lingui-id: +gFBV8
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Require authentication"
 msgstr "Kræv autentificering"
 
@@ -27691,6 +27708,11 @@ msgstr "Resultat"
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
 msgid "Resume"
 msgstr "Genoptag"
+
+#. js-lingui-id: 0JPPbl
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Resume {triggerLabel}"
+msgstr ""
 
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
@@ -34039,17 +34061,17 @@ msgid "Triggers"
 msgstr "Udløsere"
 
 #. js-lingui-id: zk64Yo
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function at regular intervals"
 msgstr "Udløser funktionen med regelmæssige intervaller"
 
 #. js-lingui-id: /oEL03
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function when a record changes"
 msgstr "Udløser funktionen, når en post ændres"
 
 #. js-lingui-id: YdQqyX
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request"
 msgstr "Udløser funktionen med en HTTP-anmodning"
 
@@ -35423,7 +35445,7 @@ msgstr "URL"
 
 #. js-lingui-id: UtDm3q
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL kopieret til udklipsholder"
@@ -37817,17 +37839,17 @@ msgid "Your GitHub account does not own the organization that publishes this pac
 msgstr "Din GitHub-konto ejer ikke den organisation, der udgiver denne pakke. Hvis du er ejer, skal du give denne app adgang til organisationen på GitHubs godkendelsesskærm (sektionen Organization access)."
 
 #. js-lingui-id: leFkCA
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerFields.tsx
 msgid "Your handler receives this event object. \"after\" holds the new state, \"before\" the previous one (null for created), and \"updatedFields\" lists the field names that changed on update."
 msgstr "Din handler modtager dette hændelsesobjekt. \"after\" indeholder den nye tilstand, \"before\" den forrige (null for oprettet), og \"updatedFields\" opremser de feltnavne, der blev ændret ved opdatering."
 
 #. js-lingui-id: aNI1bz
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Your handler receives this object. The body holds the parsed JSON sent by the client."
 msgstr "Din handler modtager dette objekt. Body indeholder den parserede JSON, som klienten har sendt."
 
 #. js-lingui-id: GJewTO
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "Din handler modtager dette objekt. Body er tom, fordi GET-anmodninger ikke indeholder nogen payload."
 

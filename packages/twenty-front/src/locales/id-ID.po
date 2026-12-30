@@ -969,6 +969,11 @@ msgstr "{decimals, plural, other {Mis. {example} untuk # desimal}}"
 msgid "{deletedCount, plural, one {Successfully deleted {deletedCount} job} other {Successfully deleted {deletedCount} jobs}}"
 msgstr "{deletedCount, plural, other {Berhasil menghapus {deletedCount} tugas}}"
 
+#. js-lingui-id: cQm8fv
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerTypeSections.tsx
+msgid "{description} · Paused"
+msgstr ""
+
 #. js-lingui-id: ANUXpJ
 #: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 msgid "{details} · Paused"
@@ -4023,6 +4028,7 @@ msgid "All Metadata"
 msgstr "Semua Metadata"
 
 #. js-lingui-id: zIk4M6
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 msgid "All objects"
@@ -4432,6 +4438,11 @@ msgstr "Terjadi kesalahan internal saat memvalidasi perubahan Anda. Silakan hubu
 msgid "An Invoices object linked to Subscriptions and Companies."
 msgstr "Objek Faktur yang ditautkan ke Langganan dan Perusahaan."
 
+#. js-lingui-id: LDuFmO
+#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+msgid "An object that no longer exists"
+msgstr ""
+
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi.tsx
@@ -4674,6 +4685,7 @@ msgid "App deleted successfully"
 msgstr "Aplikasi berhasil dihapus"
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
@@ -9915,7 +9927,7 @@ msgstr "Merah tua"
 #. js-lingui-id: 6Oaeoc
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Cron"
 msgstr "Cron"
 
@@ -9931,7 +9943,7 @@ msgid "Cron expression is required"
 msgstr "Ekspresi cron diperlukan"
 
 #. js-lingui-id: rV1+uS
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 msgid "Cron triggers pass no payload — the handler is called with an empty object."
 msgstr "Pemicu Cron tidak meneruskan payload — handler dipanggil dengan objek kosong."
 
@@ -10546,7 +10558,7 @@ msgstr "Konfigurasi database saat ini dinonaktifkan."
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Database event"
 msgstr "Peristiwa database"
 
@@ -14236,7 +14248,7 @@ msgid "Exposes the function as a tool that AI agents can call"
 msgstr "Menampilkan fungsi sebagai alat yang dapat dipanggil oleh agen AI"
 
 #. js-lingui-id: 1JBTZV
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 #: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Expression"
 msgstr "Ekspresi"
@@ -15662,7 +15674,7 @@ msgid "Format e.g. d-MMM-y (qqq''yy)"
 msgstr "Format mis. d-MMM-y (qqq''yy)"
 
 #. js-lingui-id: xMJhWJ
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerFields.tsx
 msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
 msgstr "Format: [Menit] [Jam] [Hari dalam Bulan] [Bulan] [Hari dalam Minggu]"
 
@@ -16959,7 +16971,7 @@ msgstr "Email HTML"
 #. js-lingui-id: LUTGt0
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "HTTP"
 msgstr "HTTP"
 
@@ -19590,7 +19602,7 @@ msgid "Live metadata access was not granted for this preview."
 msgstr "Akses metadata langsung tidak diberikan untuk pratinjau ini."
 
 #. js-lingui-id: C5bVie
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
 msgid "Live URL"
 msgstr "URL Langsung"
@@ -20617,7 +20629,7 @@ msgid "Metadata sharing"
 msgstr "Berbagi metadata"
 
 #. js-lingui-id: fiPesM
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Method"
 msgstr "Metode"
 
@@ -24840,7 +24852,7 @@ msgid "Paste your Organization key here"
 msgstr "Tempelkan kunci Organisasi Anda di sini"
 
 #. js-lingui-id: I6gXOa
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Path"
 msgstr "Jalur"
 
@@ -24851,6 +24863,11 @@ msgstr "Jalur"
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Pause"
 msgstr "Jeda"
+
+#. js-lingui-id: mVQyvm
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Pause {triggerLabel}"
+msgstr ""
 
 #. js-lingui-id: 03eLh4
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
@@ -27410,8 +27427,8 @@ msgid "Requests"
 msgstr "Permintaan"
 
 #. js-lingui-id: +gFBV8
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Require authentication"
 msgstr "Memerlukan autentikasi"
 
@@ -27691,6 +27708,11 @@ msgstr "Hasil"
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
 msgid "Resume"
 msgstr "Lanjutkan"
+
+#. js-lingui-id: 0JPPbl
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Resume {triggerLabel}"
+msgstr ""
 
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
@@ -34039,17 +34061,17 @@ msgid "Triggers"
 msgstr "Pemicu"
 
 #. js-lingui-id: zk64Yo
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function at regular intervals"
 msgstr "Memicu fungsi pada interval reguler"
 
 #. js-lingui-id: /oEL03
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function when a record changes"
 msgstr "Memicu fungsi saat rekaman berubah"
 
 #. js-lingui-id: YdQqyX
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request"
 msgstr "Memicu fungsi dengan permintaan HTTP"
 
@@ -35423,7 +35445,7 @@ msgstr "URL"
 
 #. js-lingui-id: UtDm3q
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL disalin ke papan klip"
@@ -37817,17 +37839,17 @@ msgid "Your GitHub account does not own the organization that publishes this pac
 msgstr "Akun GitHub Anda tidak memiliki organisasi yang menerbitkan paket ini. Jika Anda adalah pemiliknya, berikan aplikasi ini akses ke organisasi tersebut di layar otorisasi GitHub (bagian Akses organisasi)."
 
 #. js-lingui-id: leFkCA
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerFields.tsx
 msgid "Your handler receives this event object. \"after\" holds the new state, \"before\" the previous one (null for created), and \"updatedFields\" lists the field names that changed on update."
 msgstr "Handler Anda menerima objek peristiwa ini. \"after\" berisi status baru, \"before\" status sebelumnya (null untuk yang dibuat), dan \"updatedFields\" mencantumkan nama bidang yang berubah saat pembaruan."
 
 #. js-lingui-id: aNI1bz
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Your handler receives this object. The body holds the parsed JSON sent by the client."
 msgstr "Handler Anda menerima objek ini. Body berisi JSON yang diurai dan dikirim oleh klien."
 
 #. js-lingui-id: GJewTO
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerFields.tsx
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr "Handler Anda menerima objek ini. Body kosong karena permintaan GET tidak membawa payload."
 
