@@ -15,7 +15,6 @@ export type ResolvedEntityShapeAtUpgradeCursor = {
   isAvailable: boolean;
   effectiveTableName: string;
   hiddenPropertyNames: ReadonlySet<string>;
-  // Among the hidden ones, those whose column is still in the table
   dropDeferredPropertyNames: ReadonlySet<string>;
   columnDatabaseNameRemap: ReadonlyMap<string, string>;
 };
