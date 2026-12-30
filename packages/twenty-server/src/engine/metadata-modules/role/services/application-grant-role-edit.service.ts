@@ -5,8 +5,6 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { getAuthContextApplication } from 'src/engine/core-modules/auth/utils/get-auth-context-application.util';
-import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
@@ -18,6 +16,7 @@ import {
 } from 'src/engine/permissions/permissions.exception';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { getActingApplicationUniversalIdentifiers } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-acting-application-universal-identifiers.util';
 
 @Injectable()
 export class ApplicationGrantRoleEditService {
@@ -94,18 +93,11 @@ export class ApplicationGrantRoleEditService {
         authContext.workspace.id,
         ['flatApplicationMaps'],
       );
-    const actingApplicationIds = [
-      getAuthContextApplication(authContext)?.id,
-      ...getAuthContextLimits(authContext).map((limit) =>
-        limit.type === 'application' ? limit.applicationId : undefined,
-      ),
-    ].filter(isDefined);
 
-    return actingApplicationIds.some(
-      (applicationId) =>
-        flatApplicationMaps.byId[applicationId]?.universalIdentifier ===
-        applicationUniversalIdentifier,
-    );
+    return getActingApplicationUniversalIdentifiers({
+      authContext,
+      flatApplicationMaps,
+    }).includes(applicationUniversalIdentifier);
   }
 
   private async findGrantedApplicationUniversalIdentifier({

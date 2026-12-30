@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { ApiKeyRoleService } from 'src/engine/core-modules/api-key/services/api-key-role.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -323,11 +324,13 @@ export class RoleService {
     workspaceId,
     ownerFlatApplication,
     actingRoleIds,
+    authContext,
   }: {
     input: UpdateRoleInput;
     workspaceId: string;
     ownerFlatApplication?: FlatApplication;
     actingRoleIds?: string[];
+    authContext?: WorkspaceAuthContext;
   }): Promise<RoleDTO> {
     const resolvedOwnerFlatApplication =
       ownerFlatApplication ??
@@ -375,6 +378,7 @@ export class RoleService {
             },
           },
           workspaceId,
+          authContext,
           isSystemBuild: false,
           applicationUniversalIdentifier:
             resolvedOwnerFlatApplication.universalIdentifier,
@@ -408,10 +412,12 @@ export class RoleService {
     roleManifest,
     workspaceId,
     actingRoleIds,
+    authContext,
   }: {
     roleManifest: RoleManifest;
     workspaceId: string;
     actingRoleIds?: string[];
+    authContext?: WorkspaceAuthContext;
   }): Promise<RoleDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -473,6 +479,7 @@ export class RoleService {
           buildOptions: {
             isSystemBuild: false,
             inferDeletionFromMissingEntities: true,
+            authContext,
             applicationUniversalIdentifier:
               workspaceCustomFlatApplication.universalIdentifier,
           },

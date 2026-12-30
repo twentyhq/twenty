@@ -86,6 +86,7 @@ export class FlatObjectPermissionValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
@@ -232,6 +233,7 @@ export class FlatObjectPermissionValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
           isRecordPermissionsChange: true,
@@ -366,6 +368,7 @@ export class FlatObjectPermissionValidatorService {
         validationResult.errors.push(
           ...getRoleNotEditableErrors({
             flatRole: referencedRole,
+            flatRoleTargetMaps,
             buildOptions,
             // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
             isRecordPermissionsChange: true,

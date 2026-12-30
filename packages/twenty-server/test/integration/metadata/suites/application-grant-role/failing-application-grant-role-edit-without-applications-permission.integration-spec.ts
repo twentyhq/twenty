@@ -10,6 +10,7 @@ import {
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
+import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
@@ -85,6 +86,20 @@ const testCases: EachTestingContext<TestContext>[] = [
                 canReadObjectRecords: true,
               },
             ],
+          },
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title: 'upsertPermissionFlags',
+    context: {
+      attempt: ({ grantRoleId }) =>
+        upsertPermissionFlags({
+          input: {
+            roleId: grantRoleId,
+            permissionFlagKeys: [PermissionFlagType.DATA_MODEL],
           },
           token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
           expectToFail: true,

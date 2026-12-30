@@ -35,3 +35,15 @@ exports[`Editing an application grant role without the Applications permission s
   "name": "ForbiddenError",
 }
 `;
+
+exports[`Editing an application grant role without the Applications permission should fail should refuse upsertPermissionFlags 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "PERMISSION_DENIED",
+    "userFriendlyMessage": "User does not have permission.",
+  },
+  "message": "Entity performing the request does not have permission",
+  "name": "ForbiddenError",
+}
+`;
