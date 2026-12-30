@@ -14,6 +14,7 @@ import {
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
+import { RECORD_SHARE_ACCESS_LEVELS } from '@/object-record/record-sharing/constants/RecordShareAccessLevels';
 import { SidePanelShareRecordContent } from '@/side-panel/pages/share-record/components/SidePanelShareRecordContent';
 import {
   jotaiStore,
@@ -89,6 +90,9 @@ const renderSharing = ({
     <SidePanelShareRecordContent
       recordUrl="https://example.com/record"
       objectLabelPlural="Companies"
+      description="Added people get this record."
+      readOnlyDescription="Only its creator can change this."
+      accessLevels={RECORD_SHARE_ACCESS_LEVELS}
       sharingState={{
         sharing: { ...sharing, ...sharingOverrides },
         setPrivate,
@@ -155,9 +159,7 @@ describe('Share record side panel', () => {
     });
     await waitFor(() =>
       expect(
-        screen.getByText(
-          'Only the creator of this record and people with full access to it can change who has access.',
-        ),
+        screen.getByText('Only its creator can change this.'),
       ).toBeVisible(),
     );
     expect(screen.queryByText('General access')).toBeNull();
@@ -194,48 +196,8 @@ describe('Share record side panel', () => {
   it('tells managers what adding people grants', async () => {
     renderSharing();
     await waitFor(() =>
-      expect(
-        screen.getByText(
-          "People you add get this record even if their role can't access Companies. Field permissions still apply.",
-        ),
-      ).toBeVisible(),
+      expect(screen.getByText('Added people get this record.')).toBeVisible(),
     );
-  });
-
-  it('tells viewers of a record open by default who can change its access', async () => {
-    renderSharing({
-      sharingOverrides: {
-        isPrivate: false,
-        canManageSharing: false,
-        roles: [],
-      },
-    });
-    await waitFor(() =>
-      expect(
-        screen.getByText(
-          'Only the creator of this record, people with full access to it and admins can change who has access.',
-        ),
-      ).toBeVisible(),
-    );
-  });
-
-  it('explains that records of an object without record sharing follow roles', async () => {
-    renderSharing({
-      sharingOverrides: {
-        isShareable: false,
-        canManageSharing: false,
-        isPrivate: false,
-        roles: [],
-      },
-    });
-    await waitFor(() =>
-      expect(
-        screen.getByText(
-          'Access to Companies is set by roles, not record by record.',
-        ),
-      ).toBeVisible(),
-    );
-    expect(screen.queryByText(/Only the creator of this record/)).toBeNull();
   });
 
   it('explains what a grant does for a role without access', async () => {

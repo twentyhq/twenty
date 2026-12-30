@@ -1,7 +1,5 @@
-import { useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconEye } from 'twenty-ui/icon';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
@@ -10,16 +8,12 @@ import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { CommandMenuItemDropdownTrigger } from '@/command-menu/components/CommandMenuItemDropdownTrigger';
 import { CORE_WORKFLOW_SETTINGS_ITEM_IDS } from '@/object-core/workflows/constants/CoreWorkflowSettingsItemIds';
 import { CORE_WORKFLOW_VISIBILITY_OPTIONS } from '@/object-core/workflows/constants/CoreWorkflowVisibilityOptions';
-import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { useSetCoreWorkflowPrivate } from '@/object-core/workflows/hooks/useSetCoreWorkflowPrivate';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
-import {
-  type GetCoreWorkflowQuery,
-  UpdateCoreWorkflowDocument,
-} from '~/generated/graphql';
-import { logError } from '~/utils/logError';
+import { type GetCoreWorkflowQuery } from '~/generated/graphql';
 
 type CoreWorkflowVisibilitySettingItemProps = {
   coreWorkflow: Pick<
@@ -32,32 +26,14 @@ export const CoreWorkflowVisibilitySettingItem = ({
   coreWorkflow,
 }: CoreWorkflowVisibilitySettingItemProps) => {
   const { t } = useLingui();
-  const { enqueueToast } = useToast();
   const { openDropdown } = useOpenDropdown();
-  const [updateCoreWorkflow, { loading }] = useMutation(
-    UpdateCoreWorkflowDocument,
-    { client: useApolloCoreClient() },
-  );
+  const { setPrivate, saving } = useSetCoreWorkflowPrivate(coreWorkflow.id);
 
   const itemId = CORE_WORKFLOW_SETTINGS_ITEM_IDS.VISIBILITY;
-  const isDisabled = !coreWorkflow.canChangeVisibility || loading;
+  const isDisabled = !coreWorkflow.canChangeVisibility || saving;
   const currentOption = CORE_WORKFLOW_VISIBILITY_OPTIONS.find(
     ({ isPrivate }) => isPrivate === coreWorkflow.isPrivate,
   );
-
-  const handleSelect = async (isPrivate: boolean) => {
-    try {
-      await updateCoreWorkflow({
-        variables: { input: { coreWorkflowId: coreWorkflow.id, isPrivate } },
-      });
-    } catch (error) {
-      logError(error);
-      enqueueToast({
-        status: 'error',
-        children: t`Could not change who can see this workflow`,
-      });
-    }
-  };
 
   const handleEnter = () => {
     if (!isDisabled) {
@@ -102,7 +78,7 @@ export const CoreWorkflowVisibilitySettingItem = ({
                       <Dropdown.OptionItem
                         key={contextualText.id}
                         value={contextualText.id}
-                        onSelect={() => handleSelect(isPrivate)}
+                        onSelect={() => void setPrivate(isPrivate)}
                       >
                         {t(contextualText)}
                       </Dropdown.OptionItem>

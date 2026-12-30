@@ -14,6 +14,7 @@ module.exports = {
     // answerToolCall is served by the core (/graphql) schema via @CoreResolver.
     '!./src/modules/ai-chat/tool-calls/graphql/mutations/answerToolCall.ts',
     './src/modules/object-record/record-sharing/graphql/**/*.{ts,tsx}',
+    './src/modules/metadata-sharing/graphql/**/*.{ts,tsx}',
     './src/modules/applications/graphql/**/*.{ts,tsx}',
 
     './src/modules/workspace/graphql/**/*.{ts,tsx}',

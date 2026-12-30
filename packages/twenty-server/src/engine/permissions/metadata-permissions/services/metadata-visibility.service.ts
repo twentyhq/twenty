@@ -11,10 +11,8 @@ import { READ_PERMISSION_FLAG_BY_PRIVATABLE_METADATA_NAME } from 'src/engine/per
 import { type IsVisibleToCaller } from 'src/engine/permissions/metadata-permissions/types/is-visible-to-caller.type';
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
-import {
-  findUniversalIdentifiersSharedWithCaller,
-  type MetadataShareCacheDataMaps,
-} from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
+import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/types/metadata-share-cache-data-maps.type';
+import { findUniversalIdentifiersSharedWithCaller } from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()

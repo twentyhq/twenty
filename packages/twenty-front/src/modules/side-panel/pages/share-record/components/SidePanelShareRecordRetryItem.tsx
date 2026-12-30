@@ -3,11 +3,11 @@ import { ListItemButton } from 'twenty-ui/components/navigation';
 import { IconRefresh } from 'twenty-ui/icon';
 import { useTheme } from 'twenty-ui/theme';
 
-import { type useRecordSharing } from '@/object-record/record-sharing/hooks/useRecordSharing';
+import { type SharingState } from '@/object-record/record-sharing/types/SharingState';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
 
 type SidePanelShareRecordRetryItemProps = {
-  refetch: ReturnType<typeof useRecordSharing>['refetch'];
+  refetch: SharingState<string>['refetch'];
 };
 
 export const SidePanelShareRecordRetryItem = ({
