@@ -5,11 +5,10 @@ import { contextStoreCurrentPageTypeComponentState } from '@/context-store/state
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { type RecordShowPageDestination } from '@/object-record/record-index/types/RecordShowPageDestination';
-import { getRecordsToCopyActiveTabBetweenInSecondPane } from '@/object-record/record-index/utils/getRecordsToCopyActiveTabBetweenInSecondPane';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
+import { keepActiveTabWhenReplacingSecondPaneRecord } from '@/object-record/record-index/utils/keepActiveTabWhenReplacingSecondPaneRecord';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { shouldOpenRecordInSecondPane } from '@/object-record/record-index/utils/shouldOpenRecordInSecondPane';
-import { copyRecordPageActiveTabId } from '@/page-layout/utils/copyRecordPageActiveTabId';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { openRecordInPreferenceState } from '@/workspace-member/states/openRecordInPreferenceState';
@@ -73,16 +72,12 @@ export const useOpenRecordShowPage = () => {
         return;
       }
 
-      const recordsToCopyActiveTabBetween =
-        isDefined(pane) && isInSplitView
-          ? getRecordsToCopyActiveTabBetweenInSecondPane({
-              secondPaneLocation: pane.getLocation('second'),
-              destinationPath: recordShowPagePath,
-            })
-          : null;
-
-      if (isDefined(recordsToCopyActiveTabBetween)) {
-        copyRecordPageActiveTabId({ ...recordsToCopyActiveTabBetween, store });
+      if (isDefined(pane) && isInSplitView) {
+        keepActiveTabWhenReplacingSecondPaneRecord({
+          secondPaneLocation: pane.getLocation('second'),
+          destinationPath: recordShowPagePath,
+          store,
+        });
       }
 
       assertIsDefinedOrThrow(appNavigator);
