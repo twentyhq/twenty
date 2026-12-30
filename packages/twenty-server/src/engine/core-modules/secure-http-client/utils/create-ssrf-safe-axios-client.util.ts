@@ -7,7 +7,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 import axiosRetry from 'axios-retry';
-import { isNumber } from '@sniptt/guards';
+import { isNumber, isUndefined } from '@sniptt/guards';
 
 import { ALLOW_ALL_INTERNAL_HOSTS } from 'src/engine/core-modules/secure-http-client/constants/allow-all-internal-hosts.constant';
 import { OUTBOUND_HTTP_DEFAULT_MAX_PAYLOAD_SIZE_BYTES } from 'src/engine/core-modules/secure-http-client/constants/outbound-http-default-max-payload-size-bytes.constant';
@@ -64,15 +64,13 @@ export const createSsrfSafeAxiosClient = ({
   const client = isSafeModeEnabled
     ? axios.create({
         ...boundedAxiosConfig,
-        ...(egressProxyUrl === undefined
+        ...(isUndefined(egressProxyUrl)
           ? {
               httpAgent: createSsrfSafeAgent('http', allowedInternalHosts),
               httpsAgent: createSsrfSafeAgent('https', allowedInternalHosts),
             }
           : {
-              // The proxy resolves each target itself and refuses private and metadata addresses.
               proxy: buildAxiosEgressProxyConfig(egressProxyUrl),
-              // Node's global agents keep connections open, and requests of two workspaces must never share one.
               httpAgent: new http.Agent({ keepAlive: false }),
               httpsAgent: new https.Agent({ keepAlive: false }),
             }),

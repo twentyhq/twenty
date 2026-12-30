@@ -4,7 +4,6 @@ import { type AddressInfo, createServer, type Socket } from 'net';
 
 import { createSsrfSafeAxiosClient } from 'src/engine/core-modules/secure-http-client/utils/create-ssrf-safe-axios-client.util';
 
-// Sockets and AbortSignal.timeout need real timers.
 jest.useRealTimers();
 
 const EGRESS_PROXY_TOKEN = 'header.payload.signature-with_url-safe-characters';

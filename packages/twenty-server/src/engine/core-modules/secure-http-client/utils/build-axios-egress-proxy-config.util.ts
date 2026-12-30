@@ -8,7 +8,7 @@ export const buildAxiosEgressProxyConfig = (
   return {
     protocol: url.protocol.slice(0, -1),
     host: url.hostname,
-    port: Number(url.port),
+    port: Number(url.port || 80),
     auth: {
       username: decodeURIComponent(url.username),
       password: decodeURIComponent(url.password),

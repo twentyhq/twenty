@@ -316,10 +316,13 @@ export class LambdaToolFunctionsService {
     return JSON.parse(result.Payload.transformToString());
   }
 
-  async executeHttpRequest(
-    request: HttpEgressRequest,
-    { isEgressProxied }: { isEgressProxied: boolean },
-  ): Promise<HttpEgressResponse> {
+  async executeHttpRequest({
+    request,
+    isEgressProxied,
+  }: {
+    request: HttpEgressRequest;
+    isEgressProxied: boolean;
+  }): Promise<HttpEgressResponse> {
     const startedAt = Date.now();
     const invokeTimeoutMs =
       request.limits.timeoutMs + HTTP_EGRESS_LAMBDA_INVOKE_OVERHEAD_MS;
@@ -343,7 +346,6 @@ export class LambdaToolFunctionsService {
     try {
       functionName = await this.ensureHttpEgressLambdaIsActive(vpcConfig);
 
-      // Signed only now: creating the Lambda can outlast the token.
       const egressProxyUrl = isEgressProxied
         ? await this.options.lambdaNetworkService.getEgressProxyUrl({
             workspaceId: request.context.workspaceId,

@@ -452,7 +452,6 @@ export class LambdaDriver implements LogicFunctionDriver {
       : {};
   }
 
-  // The HTTP request Lambda is shared by every workspace, so the flag picks its proxied copy per request.
   private async isHttpEgressProxied(workspaceId: string): Promise<boolean> {
     if (!isDefined(this.lambdaNetworkService.getEgressProxyConfig())) {
       return false;
@@ -473,7 +472,8 @@ export class LambdaDriver implements LogicFunctionDriver {
   async executeHttpRequest(
     request: HttpEgressRequest,
   ): Promise<HttpEgressResponse> {
-    const response = await this.toolFunctions.executeHttpRequest(request, {
+    const response = await this.toolFunctions.executeHttpRequest({
+      request,
       isEgressProxied: await this.isHttpEgressProxied(
         request.context.workspaceId,
       ),
