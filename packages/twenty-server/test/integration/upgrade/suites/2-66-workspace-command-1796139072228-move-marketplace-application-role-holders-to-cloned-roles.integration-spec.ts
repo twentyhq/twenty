@@ -338,6 +338,11 @@ describe('2-66 workspace command - move marketplace application role holders to 
     expect(channelResponse.body.errors).toBeUndefined();
     channelId = channelResponse.body.data.createAgentChatChannel.id;
     await copyChannelPermissionsToInboxChannelRoles();
+    // Permissions on one item did not exist yet when this command shipped
+    await query(
+      `DELETE FROM core."rolePermissionFlag" WHERE "inboxChannelId" = $1`,
+      [channelId],
+    );
 
     await query(
       `UPDATE core."workspace" SET "defaultRoleId" = $1 WHERE id = $2`,
