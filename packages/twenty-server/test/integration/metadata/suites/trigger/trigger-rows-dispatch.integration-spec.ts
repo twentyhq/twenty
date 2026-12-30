@@ -26,10 +26,6 @@ import {
   findTriggerRowsOfWorkflow,
   type TriggerRow,
 } from 'test/integration/metadata/suites/trigger/utils/find-trigger-rows.util';
-import {
-  setTriggerRowsReconcilesRecorded,
-  type TriggerRowsReconcile,
-} from 'test/integration/metadata/suites/trigger/utils/trigger-rows-reconcile-record.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { type MarkerServer } from 'test/integration/types/marker-server.type';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
@@ -50,12 +46,8 @@ const LOGIC_FUNCTION_ID = uuidv4();
 const AGENT_ID = uuidv4();
 const AGENT_TRIGGER_ID = uuidv4();
 const MESSAGE_ADDED_EVENT_ID = uuidv4();
-const OBJECT_NAME_SINGULAR = 'triggerFenceGadget';
+const OBJECT_NAME_SINGULAR = 'triggerRowsGadget';
 const STEP_FILTER_GROUP_ID = uuidv4();
-const RECONCILES: TriggerRowsReconcile[] = [
-  'LOGIC_FUNCTION_AND_AGENT',
-  'WORKFLOW',
-];
 
 const MESSAGE_ADDED_EVENT: EventManifest = {
   universalIdentifier: MESSAGE_ADDED_EVENT_ID,
@@ -64,16 +56,14 @@ const MESSAGE_ADDED_EVENT: EventManifest = {
   schema: { type: 'object', properties: { text: { type: 'string' } } },
 };
 
-describe('triggers of logic functions, agents and workflows, before and after their rows are reconciled (e2e)', () => {
+describe('triggers of logic functions, agents and workflows dispatched from their rows (e2e)', () => {
   let markerServer: MarkerServer;
   let executionsUrl: string;
   let objectMetadataId: string;
   let recordId: string;
   let applicationToken: string;
   let coreWorkflowId: string;
-  let restoreTriggerRowsReconcileRecords: () => Promise<void>;
-  let applicationRows: TriggerRow[];
-  let engineRows: TriggerRow[];
+  let triggerRows: TriggerRow[];
   let runAgentTrigger: jest.SpyInstance;
 
   const countLogicFunctionRuns = () =>
@@ -97,7 +87,7 @@ describe('triggers of logic functions, agents and workflows, before and after th
   const setTriggerRowsActive = async (isActive: boolean) => {
     await globalThis.testDataSource.query(
       `UPDATE core."trigger" SET "isActive" = $2 WHERE id = ANY($1)`,
-      [engineRows.map(({ id }) => id), isActive],
+      [triggerRows.map(({ id }) => id), isActive],
     );
     await invalidateTriggerRowsCache();
   };
@@ -127,7 +117,7 @@ describe('triggers of logic functions, agents and workflows, before and after th
 
   beforeAll(async () => {
     markerServer = await startMarkerServer();
-    executionsUrl = markerServer.markerUrl('trigger-rows-fence-executions');
+    executionsUrl = markerServer.markerUrl('trigger-rows-executions');
     runAgentTrigger = jest
       .spyOn(
         getAppProviderByClassName<AgentTriggerRunnerService>(
@@ -144,8 +134,8 @@ describe('triggers of logic functions, agents and workflows, before and after th
       input: {
         nameSingular: OBJECT_NAME_SINGULAR,
         namePlural: `${OBJECT_NAME_SINGULAR}s`,
-        labelSingular: 'Trigger fence gadget',
-        labelPlural: 'Trigger fence gadgets',
+        labelSingular: 'Trigger rows gadget',
+        labelPlural: 'Trigger rows gadgets',
         icon: 'IconBox',
         isLabelSyncedWithName: false,
       },
@@ -156,8 +146,8 @@ describe('triggers of logic functions, agents and workflows, before and after th
     await setupApplicationForSync({
       applicationUniversalIdentifier: TEST_APP_ID,
       name: 'Test Application',
-      description: 'App for testing the trigger rows fence',
-      sourcePath: 'test-trigger-rows-fence',
+      description: 'App for testing the dispatch from trigger rows',
+      sourcePath: 'test-trigger-rows-dispatch',
     });
     // The file upload fails while fake timers are on
     jest.useRealTimers();
@@ -186,7 +176,7 @@ describe('triggers of logic functions, agents and workflows, before and after th
           roles: [
             {
               universalIdentifier: TEST_ROLE_ID,
-              label: 'Trigger fence role',
+              label: 'Trigger rows role',
               description: 'Reads every record',
               canReadAllObjectRecords: true,
             },
@@ -252,11 +242,11 @@ describe('triggers of logic functions, agents and workflows, before and after th
     );
 
     expect(response.body.errors).toBeUndefined();
-    recordId = response.body.data.createTriggerFenceGadget.id;
+    recordId = response.body.data.createTriggerRowsGadget.id;
     await waitForAllJobsToFinish();
 
     const { coreWorkflowId: createdCoreWorkflowId, coreWorkflowVersionId } =
-      await createCoreWorkflow({ name: 'Trigger rows fence' });
+      await createCoreWorkflow({ name: 'Trigger rows dispatch' });
 
     coreWorkflowId = createdCoreWorkflowId;
     await updateCoreWorkflowVersionTrigger({
@@ -305,20 +295,15 @@ describe('triggers of logic functions, agents and workflows, before and after th
     });
     await activateCoreWorkflowVersion({ coreWorkflowVersionId });
 
-    applicationRows = await findTriggerRowsOfApplication(TEST_APP_ID);
-    engineRows = [
-      ...applicationRows,
+    triggerRows = [
+      ...(await findTriggerRowsOfApplication(TEST_APP_ID)),
       ...(await findTriggerRowsOfWorkflow(coreWorkflowId)),
     ];
-    restoreTriggerRowsReconcileRecords = await setTriggerRowsReconcilesRecorded(
-      { reconciles: RECONCILES, isRecorded: false },
-    );
   }, 180000);
 
   afterAll(async () => {
     await waitForAllJobsToFinish();
     await setTriggerRowsActive(true);
-    await restoreTriggerRowsReconcileRecords();
     runAgentTrigger.mockRestore();
     await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
     await cleanupApplicationAndAppRegistration({
@@ -339,87 +324,33 @@ describe('triggers of logic functions, agents and workflows, before and after th
   }, 120000);
 
   it('wrote one row per trigger', () => {
-    expect(engineRows.map(({ type }) => type).sort()).toEqual([
+    expect(triggerRows.map(({ type }) => type).sort()).toEqual([
       'APP_EVENT',
       'DATABASE_EVENT',
       'DATABASE_EVENT',
     ]);
   });
 
-  it('fires from the legacy stores and ignores the rows while the reconcile is not recorded', async () => {
-    await setTriggerRowsActive(false);
-    await fireTriggers('rows paused');
+  it('fires every trigger the event and its condition match', async () => {
+    await fireTriggers('matching rows');
 
     expect(countLogicFunctionRuns()).toBe(1);
     expect(countAgentRuns()).toBe(1);
     expect(await countWorkflowRuns()).toBe(1);
-  });
 
-  it('fires a trigger that has no row while the reconcile is not recorded', async () => {
-    await globalThis.testDataSource.query(
-      `DELETE FROM core."trigger" WHERE id = ANY($1)`,
-      [engineRows.map(({ id }) => id)],
-    );
-    await invalidateTriggerRowsCache();
-    await fireTriggers('rows deleted');
+    await fireTriggers('no longer matching');
 
     expect(countLogicFunctionRuns()).toBe(2);
     expect(countAgentRuns()).toBe(2);
-    expect(await countWorkflowRuns()).toBe(2);
+    expect(await countWorkflowRuns()).toBe(1);
   });
 
-  it('evaluates the step filter of a workflow while the reconcile is not recorded', async () => {
-    await fireTriggers('no longer matching');
-
-    expect(countLogicFunctionRuns()).toBe(3);
-    expect(await countWorkflowRuns()).toBe(2);
-  });
-
-  it('fires from the rows the reconcile wrote once it is recorded', async () => {
-    await setTriggerRowsReconcilesRecorded({
-      reconciles: RECONCILES,
-      isRecorded: true,
-    });
-
-    // The cached parents still carry the ids the engine gave their rows
-    for (const { id, universalIdentifier } of engineRows) {
-      await globalThis.testDataSource.query(
-        `UPDATE core."trigger" SET id = $1 WHERE "universalIdentifier" = $2`,
-        [id, universalIdentifier],
-      );
-    }
-    await invalidateTriggerRowsCache();
-
-    expect(
-      (await findTriggerRowsOfApplication(TEST_APP_ID)).map(
-        ({ universalIdentifier, isActive }) => ({
-          universalIdentifier,
-          isActive,
-        }),
-      ),
-    ).toEqual(
-      applicationRows.map(({ universalIdentifier }) => ({
-        universalIdentifier,
-        isActive: true,
-      })),
-    );
-    expect(await findTriggerRowsOfWorkflow(coreWorkflowId)).toEqual([
-      expect.objectContaining({ type: 'DATABASE_EVENT', isActive: true }),
-    ]);
-
-    await fireTriggers('rows reconciled');
-
-    expect(countLogicFunctionRuns()).toBe(4);
-    expect(countAgentRuns()).toBe(4);
-    expect(await countWorkflowRuns()).toBe(3);
-  });
-
-  it('no longer fires a trigger whose row is paused once the reconcile is recorded', async () => {
+  it('fires nothing while the rows are paused', async () => {
     await setTriggerRowsActive(false);
-    await fireTriggers('rows paused again');
+    await fireTriggers('paused rows');
 
-    expect(countLogicFunctionRuns()).toBe(4);
-    expect(countAgentRuns()).toBe(4);
-    expect(await countWorkflowRuns()).toBe(3);
+    expect(countLogicFunctionRuns()).toBe(2);
+    expect(countAgentRuns()).toBe(2);
+    expect(await countWorkflowRuns()).toBe(1);
   });
 });
