@@ -1,23 +1,17 @@
 import { type LogicFunctionFormValues } from '@/logic-functions/hooks/useLogicFunctionUpdateFormState';
 import { SettingsLogicFunctionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerSection';
 import { SettingsLogicFunctionToolTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionToolTriggerSection';
-import { SettingsLogicFunctionTriggerTypeSections } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerTypeSections';
 import { SettingsLogicFunctionWorkflowActionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionWorkflowActionTriggerSection';
+import { TriggersSection } from '@/triggers/components/TriggersSection';
 import { type Trigger } from '@/triggers/types/Trigger';
-import { buildDefaultCronTriggerSettings } from '@/triggers/utils/buildDefaultCronTriggerSettings';
-import { buildDefaultRecordEventTriggerSettings } from '@/triggers/utils/buildDefaultRecordEventTriggerSettings';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { HTTPMethod } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Callout } from 'twenty-ui/components/feedback';
 import { IconCopy, IconInfoCircle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { TriggerType } from '~/generated-metadata/graphql';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
-
-const DEFAULT_CRON_PATTERN = '0 */1 * * *';
 
 const StyledEmptyState = styled.div`
   background-color: ${themeCssVariables.background.secondary};
@@ -88,21 +82,9 @@ export const SettingsLogicFunctionTriggersTab = ({
 
   return (
     <>
-      <SettingsLogicFunctionTriggerTypeSections
-        logicFunctionId={logicFunctionId}
-        type={TriggerType.ROUTE}
-        title={t`HTTP`}
-        description={t`Triggers the function with an HTTP request`}
-        triggers={triggers}
-        defaultSettings={{
-          __typename: 'TriggerRouteSettings',
-          path: `/${logicFunctionId}`,
-          httpMethods: [HTTPMethod.POST],
-          isAuthRequired: false,
-          forwardedRequestHeaders: null,
-        }}
-        readonly={readonly}
-      />
+      {(!readonly || isNonEmptyArray(triggers)) && (
+        <TriggersSection targetId={{ logicFunctionId }} isReadOnly={readonly} />
+      )}
       {hasServerRouteTrigger && (
         <SettingsLogicFunctionTriggerSection
           title={t`Server route`}
@@ -127,27 +109,6 @@ export const SettingsLogicFunctionTriggersTab = ({
           )}
         </SettingsLogicFunctionTriggerSection>
       )}
-      <SettingsLogicFunctionTriggerTypeSections
-        logicFunctionId={logicFunctionId}
-        type={TriggerType.CRON}
-        title={t`Cron`}
-        description={t`Triggers the function at regular intervals`}
-        triggers={triggers}
-        defaultSettings={buildDefaultCronTriggerSettings(DEFAULT_CRON_PATTERN)}
-        readonly={readonly}
-      />
-      <SettingsLogicFunctionTriggerTypeSections
-        logicFunctionId={logicFunctionId}
-        type={TriggerType.DATABASE_EVENT}
-        title={t`Database event`}
-        description={t`Triggers the function when a record changes`}
-        triggers={triggers}
-        defaultSettings={buildDefaultRecordEventTriggerSettings({
-          objectMetadataId: null,
-          action: 'created',
-        })}
-        readonly={readonly}
-      />
       <SettingsLogicFunctionToolTriggerSection
         value={formValues.toolTriggerSettings}
         onChange={onChange('toolTriggerSettings')}
@@ -158,11 +119,6 @@ export const SettingsLogicFunctionTriggersTab = ({
         onChange={onChange('workflowActionTriggerSettings')}
         readonly={readonly}
       />
-      {!readonly && !hasAnyTrigger && (
-        <StyledEmptyState>
-          {t`No trigger is enabled. Toggle one of the options above to choose how this function gets invoked.`}
-        </StyledEmptyState>
-      )}
     </>
   );
 };
