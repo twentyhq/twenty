@@ -86,6 +86,7 @@ export class FlatRolePermissionFlagValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           isEditableGrantChange:
             flatRolePermissionFlagToValidate.scope === 'ALL_ITEMS' &&
@@ -147,6 +148,7 @@ export class FlatRolePermissionFlagValidatorService {
       flatPermissionFlagMaps,
       flatRolePermissionFlagMaps: optimisticFlatRolePermissionFlagMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
@@ -201,7 +203,11 @@ export class FlatRolePermissionFlagValidatorService {
       );
 
       validationResult.errors.push(
-        ...getRoleNotEditableErrors({ flatRole: referencedRole, buildOptions }),
+        ...getRoleNotEditableErrors({
+          flatRole: referencedRole,
+          flatRoleTargetMaps,
+          buildOptions,
+        }),
       );
     }
 
@@ -296,6 +302,7 @@ export class FlatRolePermissionFlagValidatorService {
         validationResult.errors.push(
           ...getRoleNotEditableErrors({
             flatRole: referencedRole,
+            flatRoleTargetMaps,
             buildOptions,
             isEditableGrantChange: isDefined(editableGrant),
           }),
