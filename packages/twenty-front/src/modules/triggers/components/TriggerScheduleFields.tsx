@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { isNumber } from '@sniptt/guards';
+import { isNonEmptyString, isNumber } from '@sniptt/guards';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -39,7 +39,13 @@ export const TriggerScheduleFields = ({
   const getVisibleError = (field: ScheduleField) =>
     errorMessagesVisible ? errorMessages[field] : undefined;
 
-  const setFieldError = (field: ScheduleField, message: string | undefined) =>
+  const setFieldError = ({
+    field,
+    message,
+  }: {
+    field: ScheduleField;
+    message: string | undefined;
+  }) =>
     setErrorMessages((previousErrorMessages) => ({
       ...previousErrorMessages,
       [field]: message,
@@ -75,11 +81,14 @@ export const TriggerScheduleFields = ({
       const errorMessage =
         error instanceof Error ? error.message : unknownError;
 
-      setFieldError('pattern', t`Invalid cron pattern: ${errorMessage}`);
+      setFieldError({
+        field: 'pattern',
+        message: t`Invalid cron pattern: ${errorMessage}`,
+      });
       return;
     }
 
-    setFieldError('pattern', undefined);
+    setFieldError({ field: 'pattern', message: undefined });
     onTriggerScheduleChange({ type: 'CUSTOM', pattern: newPattern });
   };
 
@@ -100,7 +109,7 @@ export const TriggerScheduleFields = ({
 
       const errorMessage = getErrorMessage(newValue);
 
-      setFieldError(field, errorMessage);
+      setFieldError({ field, message: errorMessage });
 
       if (isDefined(errorMessage) || !isNumber(newValue)) {
         return;
@@ -146,7 +155,7 @@ export const TriggerScheduleFields = ({
           />
           <CronExpressionHelperLazy
             triggerSchedule={triggerSchedule}
-            isVisible={!!triggerSchedule.pattern && !hasError}
+            isVisible={isNonEmptyString(triggerSchedule.pattern) && !hasError}
             isScheduleVisible={false}
           />
         </>

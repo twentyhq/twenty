@@ -965,7 +965,7 @@ msgid "{deletedCount, plural, one {Successfully deleted {deletedCount} job} othe
 msgstr ""
 
 #. js-lingui-id: ANUXpJ
-#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "{details} · Paused"
 msgstr ""
 
@@ -3242,8 +3242,8 @@ msgid "Add topic"
 msgstr ""
 
 #. js-lingui-id: tVVIF0
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
+#: src/modules/triggers/components/TriggersSection.tsx
+#: src/modules/triggers/hooks/useOpenTriggerSidePanelPage.ts
 msgid "Add trigger"
 msgstr ""
 
@@ -3630,6 +3630,16 @@ msgstr ""
 msgid "Agents"
 msgstr ""
 
+#. js-lingui-id: pF5hLP
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
+msgid "Agents can't answer HTTP requests"
+msgstr ""
+
+#. js-lingui-id: SzpZO6
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
+msgid "Agents need a specific object and event"
+msgstr ""
+
 #. js-lingui-id: 3y9hVY
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdown.tsx
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.navigation.stories.tsx
@@ -3890,6 +3900,11 @@ msgstr ""
 msgid "All {objectLabelPlural}"
 msgstr ""
 
+#. js-lingui-id: Mxjwaz
+#: src/modules/triggers/components/TriggerAppEventForm.tsx
+msgid "All accounts"
+msgstr ""
+
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All actions"
@@ -4020,6 +4035,8 @@ msgstr ""
 #. js-lingui-id: zIk4M6
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
+#: src/modules/triggers/components/TriggerRecordEventForm.tsx
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
 msgid "All objects"
 msgstr ""
 
@@ -4402,9 +4419,9 @@ msgstr ""
 msgid "An error occurred."
 msgstr ""
 
-#. js-lingui-id: fK2RVN
-#: src/modules/object-core/agents/hooks/useGetCoreAgentTriggerDescription.ts
-msgid "An event emitted by this agent's app"
+#. js-lingui-id: 0oRqzh
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
+msgid "An event emitted by its app"
 msgstr ""
 
 #. js-lingui-id: RGEGJZ
@@ -4425,6 +4442,11 @@ msgstr ""
 #. js-lingui-id: 2SfoVo
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 msgid "An Invoices object linked to Subscriptions and Companies."
+msgstr ""
+
+#. js-lingui-id: LDuFmO
+#: src/modules/triggers/hooks/useGetTriggerDescription.ts
+msgid "An object that no longer exists"
 msgstr ""
 
 #. js-lingui-id: U+NKyj
@@ -4669,6 +4691,7 @@ msgid "App deleted successfully"
 msgstr ""
 
 #. js-lingui-id: 1mPfpo
+#: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "App event"
@@ -4923,6 +4946,7 @@ msgstr ""
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -8195,7 +8219,7 @@ msgid "Condition"
 msgstr ""
 
 #. js-lingui-id: jZ2sd2
-#: src/modules/object-core/agents/components/CoreAgentTriggerConditionInput.tsx
+#: src/modules/triggers/components/TriggerConditionInput.tsx
 msgid "Condition (Optional)"
 msgstr ""
 
@@ -9909,8 +9933,6 @@ msgstr ""
 
 #. js-lingui-id: 6Oaeoc
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
 msgid "Cron"
 msgstr ""
 
@@ -9923,11 +9945,6 @@ msgstr ""
 #: src/utils/cron-to-human/describeCronExpression.ts
 #: src/utils/cron-to-human/utils/parseCronExpression.ts
 msgid "Cron expression is required"
-msgstr ""
-
-#. js-lingui-id: rV1+uS
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-msgid "Cron triggers pass no payload — the handler is called with an empty object."
 msgstr ""
 
 #. js-lingui-id: zovbHa
@@ -10443,11 +10460,11 @@ msgid "Dashboard widget · Sample data"
 msgstr ""
 
 #. js-lingui-id: HKH+W+
-#: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 #: src/modules/side-panel/pages/page-layout/constants/ChartSettingsHeadings.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 msgid "Data"
 msgstr ""
@@ -10540,8 +10557,6 @@ msgstr ""
 #. js-lingui-id: lP42oc
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
 msgid "Database event"
 msgstr ""
 
@@ -10853,6 +10868,11 @@ msgstr ""
 #. js-lingui-id: pZXwuH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "Delayed"
+msgstr ""
+
+#. js-lingui-id: 5IJNjO
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "Delays the runs by a fixed time within this window, so that every workspace does not start at once"
 msgstr ""
 
 #. js-lingui-id: HNlEFZ
@@ -12330,14 +12350,14 @@ msgstr ""
 msgid "Edit {fieldLabel}"
 msgstr ""
 
-#. js-lingui-id: Fw7UIN
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
-msgid "Edit {label}, {description}"
-msgstr ""
-
 #. js-lingui-id: fGxkii
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getOperationLabel.ts
 msgid "Edit {objectLabel}"
+msgstr ""
+
+#. js-lingui-id: yD6PSA
+#: src/modules/triggers/components/TriggersSection.tsx
+msgid "Edit {triggerLabel}"
 msgstr ""
 
 #. js-lingui-id: 9B436y
@@ -13127,6 +13147,11 @@ msgstr ""
 msgid "Enter a number between 1 and {QUERY_MAX_RECORDS_FROM_RELATION}"
 msgstr ""
 
+#. js-lingui-id: TzfKt6
+#: src/modules/triggers/components/TriggerRouteForm.tsx
+msgid "Enter a path"
+msgstr ""
+
 #. js-lingui-id: 93ebCf
 #: src/modules/object-record/record-field/ui/form-types/components/FormUuidFieldInput.tsx
 msgid "Enter a UUID"
@@ -13197,6 +13222,11 @@ msgstr ""
 #. js-lingui-id: Pfwdl3
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "Enter BCC emails, comma-separated"
+msgstr ""
+
+#. js-lingui-id: 7YXnW/
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "Enter between {minimum} and {maximum} minutes"
 msgstr ""
 
 #. js-lingui-id: lcPZCR
@@ -13720,6 +13750,7 @@ msgstr ""
 #: src/modules/log-console/utils/__tests__/getLogConsoleFieldFilters.test.ts
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/triggers/components/TriggerAppEventFields.tsx
+#: src/modules/triggers/components/TriggerRecordEventActionSelect.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/wait-for-event-action/components/WorkflowEditActionWaitForEvent.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -14195,7 +14226,6 @@ msgid "Exposes the function as a tool that AI agents can call"
 msgstr ""
 
 #. js-lingui-id: 1JBTZV
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
 #: src/modules/triggers/components/TriggerScheduleFields.tsx
 msgid "Expression"
 msgstr ""
@@ -15620,11 +15650,6 @@ msgstr ""
 msgid "Format e.g. d-MMM-y (qqq''yy)"
 msgstr ""
 
-#. js-lingui-id: xMJhWJ
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-msgid "Format: [Minute] [Hour] [Day of Month] [Month] [Day of Week]"
-msgstr ""
-
 #. js-lingui-id: 4JsQoY
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Formats"
@@ -16398,6 +16423,11 @@ msgstr ""
 msgid "Group name"
 msgstr ""
 
+#. js-lingui-id: OD7PbV
+#: src/modules/triggers/components/TriggerRecordEventForm.tsx
+msgid "Group records"
+msgstr ""
+
 #. js-lingui-id: 6JlTu+
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
 msgid "Group sorting"
@@ -16917,13 +16947,11 @@ msgstr ""
 
 #. js-lingui-id: LUTGt0
 #: src/modules/object-core/logic-functions/utils/getCoreLogicFunctionTriggerLabels.ts
-#: src/modules/settings/logic-functions/components/SettingsLogicFunctionTestFields.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "HTTP"
 msgstr ""
 
 #. js-lingui-id: DUhAFW
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
+#: src/modules/triggers/components/TriggerHttpMethodSelect.tsx
 msgid "HTTP method"
 msgstr ""
 
@@ -17068,8 +17096,8 @@ msgid "Icons"
 msgstr ""
 
 #. js-lingui-id: S0kLOH
+#: src/modules/object-metadata/components/ObjectFieldsMultiSelect.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
-#: src/modules/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect.tsx
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 msgid "ID"
@@ -19549,8 +19577,7 @@ msgid "Live metadata access was not granted for this preview."
 msgstr ""
 
 #. js-lingui-id: C5bVie
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerWebhookForm.tsx
+#: src/modules/triggers/components/TriggerLiveUrlField.tsx
 msgid "Live URL"
 msgstr ""
 
@@ -20573,11 +20600,6 @@ msgstr ""
 #. js-lingui-id: xbtLNg
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Metadata sharing"
-msgstr ""
-
-#. js-lingui-id: fiPesM
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-msgid "Method"
 msgstr ""
 
 #. js-lingui-id: 1iY5xv
@@ -22776,6 +22798,11 @@ msgstr ""
 msgid "No speech was detected, so there is nothing to summarize."
 msgstr ""
 
+#. js-lingui-id: Wu+tiS
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "No spread"
+msgstr ""
+
 #. js-lingui-id: eeoVfm
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
 msgid "No subject"
@@ -22841,11 +22868,6 @@ msgstr ""
 #. js-lingui-id: ZCTuAQ
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "No trigger is configured for this function."
-msgstr ""
-
-#. js-lingui-id: g/fpDP
-#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-msgid "No trigger is enabled. Toggle one of the options above to choose how this function gets invoked."
 msgstr ""
 
 #. js-lingui-id: 96i2d6
@@ -24407,8 +24429,8 @@ msgid "Other workspaces rely on this app's server route, which is served from th
 msgstr ""
 
 #. js-lingui-id: NuKR0h
-#: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/triggers/components/TriggerTypeList.tsx
 msgid "Others"
 msgstr ""
 
@@ -24799,7 +24821,7 @@ msgid "Paste your Organization key here"
 msgstr ""
 
 #. js-lingui-id: I6gXOa
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/components/TriggerRouteForm.tsx
 msgid "Path"
 msgstr ""
 
@@ -24809,6 +24831,11 @@ msgstr ""
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingAudioPlayer.tsx
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Pause"
+msgstr ""
+
+#. js-lingui-id: mVQyvm
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Pause {triggerLabel}"
 msgstr ""
 
 #. js-lingui-id: 03eLh4
@@ -26936,14 +26963,14 @@ msgstr ""
 msgid "Remove {label} sort"
 msgstr ""
 
-#. js-lingui-id: elnmVe
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
-msgid "Remove {label}, {description}"
-msgstr ""
-
 #. js-lingui-id: 7RLmNA
 #: src/modules/settings/security/components/SettingsSecurityIframeOriginsTable.tsx
 msgid "Remove {origin}"
+msgstr ""
+
+#. js-lingui-id: 76QaZG
+#: src/modules/triggers/components/TriggersSection.tsx
+msgid "Remove {triggerLabel}"
 msgstr ""
 
 #. js-lingui-id: kL4wuJ
@@ -27369,8 +27396,7 @@ msgid "Requests"
 msgstr ""
 
 #. js-lingui-id: +gFBV8
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/components/TriggerRouteForm.tsx
 msgid "Require authentication"
 msgstr ""
 
@@ -27649,6 +27675,11 @@ msgstr ""
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
 msgid "Resume"
+msgstr ""
+
+#. js-lingui-id: 0JPPbl
+#: src/modules/triggers/components/TriggerPauseButton.tsx
+msgid "Resume {triggerLabel}"
 msgstr ""
 
 #. js-lingui-id: nBz1I/
@@ -28025,6 +28056,11 @@ msgstr ""
 msgid "Run Function"
 msgstr ""
 
+#. js-lingui-id: Lafl5A
+#: src/modules/triggers/components/TriggerRecordEventForm.tsx
+msgid "Run once per batch of changes"
+msgstr ""
+
 #. js-lingui-id: gdJPPW
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
 #: src/modules/object-core/logic-functions/components/CoreLogicFunctionTestForm.tsx
@@ -28167,7 +28203,7 @@ msgid "Sample data"
 msgstr ""
 
 #. js-lingui-id: 3hNFUc
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerPayloadFormat.tsx
+#: src/modules/triggers/components/TriggerSampleInput.tsx
 msgid "Sample input"
 msgstr ""
 
@@ -28316,6 +28352,11 @@ msgstr ""
 #. js-lingui-id: f5yMQc
 #: src/modules/information-banner/components/maintenance/InformationBannerMaintenance.tsx
 msgid "Scheduled maintenance: {startFormatted} — {endFormatted}"
+msgstr ""
+
+#. js-lingui-id: cvrcqJ
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
+msgid "Schedules pass no payload, so your handler receives an empty object."
 msgstr ""
 
 #. js-lingui-id: QJ8HBJ
@@ -30896,6 +30937,11 @@ msgstr ""
 msgid "Split view"
 msgstr ""
 
+#. js-lingui-id: GjA3Vt
+#: src/modules/triggers/components/TriggerCronSpreadField.tsx
+msgid "Spread over minutes (Optional)"
+msgstr ""
+
 #. js-lingui-id: vnS6Rf
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
@@ -32853,7 +32899,7 @@ msgid "This agent normally starts when its app emits an event, with that event. 
 msgstr ""
 
 #. js-lingui-id: PGt3yj
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "This agent only runs when a workflow, an app or the API calls it."
 msgstr ""
 
@@ -33061,6 +33107,11 @@ msgstr ""
 #. js-lingui-id: 2UWdFd
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "This function has no trigger configured, so it can only be invoked from the Test tab or by other functions."
+msgstr ""
+
+#. js-lingui-id: Qmwsag
+#: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
+msgid "This function only runs when a workflow, an agent, an app or a test calls it."
 msgstr ""
 
 #. js-lingui-id: uH29XK
@@ -33300,6 +33351,11 @@ msgstr ""
 #. js-lingui-id: Q0Ii+3
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "This tool is no longer offered by its MCP server. Sync the server tools or pick another tool."
+msgstr ""
+
+#. js-lingui-id: 9tNxNO
+#: src/modules/triggers/components/TriggerSettingsLoader.tsx
+msgid "This trigger no longer exists."
 msgstr ""
 
 #. js-lingui-id: MMGDfe
@@ -33956,7 +34012,6 @@ msgstr ""
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptNotice.tsx
 #: src/modules/getting-started/components/GettingStartedWorkflowPreview.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunSource.tsx
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/side-panel/components/SidePanelWorkflowStepInfo.tsx
 #: src/modules/side-panel/components/SidePanelWorkflowStepInfo.tsx
@@ -33992,22 +34047,8 @@ msgstr ""
 #. js-lingui-id: 34nxyb
 #: src/modules/object-core/logic-functions/constants/CoreLogicFunctionTableColumns.tsx
 #: src/modules/settings/logic-functions/hooks/useLogicFunctionDetail.ts
+#: src/modules/triggers/components/TriggersSection.tsx
 msgid "Triggers"
-msgstr ""
-
-#. js-lingui-id: zk64Yo
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection.tsx
-msgid "Triggers the function at regular intervals"
-msgstr ""
-
-#. js-lingui-id: /oEL03
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
-msgid "Triggers the function when a record changes"
-msgstr ""
-
-#. js-lingui-id: YdQqyX
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-msgid "Triggers the function with an HTTP request"
 msgstr ""
 
 #. js-lingui-id: jejLb4
@@ -35057,11 +35098,6 @@ msgstr ""
 msgid "Updated"
 msgstr ""
 
-#. js-lingui-id: DNM+xk
-#: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
-msgid "Updated (on specific fields)"
-msgstr ""
-
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -35380,7 +35416,7 @@ msgstr ""
 
 #. js-lingui-id: UtDm3q
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/components/TriggerLiveUrlField.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr ""
@@ -35970,6 +36006,11 @@ msgstr ""
 #: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "View"
+msgstr ""
+
+#. js-lingui-id: rswoI3
+#: src/modules/triggers/components/TriggersSection.tsx
+msgid "View {triggerLabel}"
 msgstr ""
 
 #. js-lingui-id: noHthC
@@ -36763,8 +36804,13 @@ msgid "When should the agent stop and ask you? E.g. before sending any email or 
 msgstr ""
 
 #. js-lingui-id: vn42KP
-#: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
+#: src/modules/triggers/constants/AgentTriggerTargetDefinition.ts
 msgid "When should this agent run on its own"
+msgstr ""
+
+#. js-lingui-id: VFkYrD
+#: src/modules/triggers/constants/LogicFunctionTriggerTargetDefinition.ts
+msgid "When should this function run on its own"
 msgstr ""
 
 #. js-lingui-id: 7pDj1C
@@ -37773,18 +37819,28 @@ msgstr ""
 msgid "Your GitHub account does not own the organization that publishes this package. If you are an owner, grant this app access to the organization on GitHub's authorization screen (Organization access section)."
 msgstr ""
 
+#. js-lingui-id: bTE2M6
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
+msgid "Your handler receives one entry in \"events\" per record changed. \"after\" holds the new state, \"before\" the previous one, and \"updatedFields\" the names of the fields that changed."
+msgstr ""
+
 #. js-lingui-id: leFkCA
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection.tsx
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this event object. \"after\" holds the new state, \"before\" the previous one (null for created), and \"updatedFields\" lists the field names that changed on update."
 msgstr ""
 
+#. js-lingui-id: ChCjRD
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
+msgid "Your handler receives this event object. \"properties\" holds what the app sent with the event."
+msgstr ""
+
 #. js-lingui-id: aNI1bz
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this object. The body holds the parsed JSON sent by the client."
 msgstr ""
 
 #. js-lingui-id: GJewTO
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/triggers/utils/getTriggerSampleInputHint.ts
 msgid "Your handler receives this object. The body is empty because GET requests carry no payload."
 msgstr ""
 

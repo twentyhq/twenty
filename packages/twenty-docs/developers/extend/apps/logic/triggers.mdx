@@ -241,17 +241,17 @@ A workspace that installed your app sees its triggers on the page of the functio
 
 `isActive` is only read when the trigger is first installed. Set it to `false` to ship a trigger the workspace turns on itself. Later syncs and upgrades keep what the workspace chose.
 
-## Older settings on a logic function
+## Deprecated settings on a logic function
 
-Before `triggers`, a logic function took one setting per kind of trigger. These settings still work:
+Before `triggers`, a logic function took one setting per kind of trigger. These settings are deprecated. They still work, and the build warns when a function uses one:
 
-| Older setting | In `triggers` |
+| Deprecated setting | In `triggers` |
 | --- | --- |
 | `cronTriggerSettings` | `type: 'CRON'`, same settings |
 | `eventTriggerSettings` | `type: 'EVENT'`, same settings |
 | `databaseEventTriggerSettings` | `type: 'EVENT'`, with `on: 'recordEvent'` and identifiers in place of `eventName` and `updatedFields` |
 | `httpRouteTriggerSettings` | `type: 'ROUTE'`, with a `httpMethods` list in place of `httpMethod` |
 
-When you move a setting to `triggers`, remove the older one in the same change. Otherwise the function runs twice. The trigger gets a new identifier, so Twenty replaces the old one: a workspace that had paused it has to pause it again, and a `spreadMs` offset changes.
+When you move a setting to `triggers`, remove the deprecated one in the same change. Otherwise the function runs twice. The trigger gets a new identifier, so Twenty replaces the old one: a workspace that had paused it has to pause it again, and a `spreadMs` offset changes.
 
 <PageBanner illustration="card-page-logic-functions" />

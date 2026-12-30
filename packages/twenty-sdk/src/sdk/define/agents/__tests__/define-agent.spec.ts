@@ -315,4 +315,22 @@ describe('defineAgent', () => {
       ]),
     );
   });
+
+  it('should accept a DATABASE_EVENT trigger with a deprecation warning', () => {
+    const result = defineAgent({
+      ...VALID_AGENT_CONFIG,
+      triggers: [
+        {
+          universalIdentifier: '5b0c8f3e-2a7d-4e1b-9c64-1f8a3d5e7b92',
+          type: 'DATABASE_EVENT',
+          settings: { eventName: 'company.created' },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.warnings).toEqual([
+      expect.stringContaining('uses a deprecated DATABASE_EVENT trigger'),
+    ]);
+  });
 });

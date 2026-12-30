@@ -3,6 +3,7 @@ import { isValidCronPattern } from 'twenty-shared/application';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type TriggerSettings } from '@/triggers/types/TriggerSettings';
+import { compileAppEventTriggerCondition } from '@/triggers/utils/compileAppEventTriggerCondition';
 import { isRecordTriggerConditionComplete } from '@/triggers/utils/isRecordTriggerConditionComplete';
 
 export const areTriggerSettingsComplete = ({
@@ -22,17 +23,17 @@ export const areTriggerSettingsComplete = ({
     return isNonEmptyString(settings.path?.trim());
   }
 
-  if (settings.__typename === 'TriggerDatabaseEventSettings') {
-    // Like the server, a saved condition broken by a deleted field does not block other edits
-    const isConditionSaved =
-      savedSettings.__typename === 'TriggerDatabaseEventSettings' &&
-      savedSettings.condition === settings.condition;
+  // Like the server, a saved condition broken by a deleted field does not block other edits
+  const isConditionSaved =
+    'condition' in savedSettings &&
+    savedSettings.condition === settings.condition;
 
-    return (
-      isConditionSaved ||
-      isRecordTriggerConditionComplete({ settings, objectMetadataItems })
-    );
+  if (isConditionSaved || !isNonEmptyString(settings.condition)) {
+    return true;
   }
 
-  return true;
+  return settings.__typename === 'TriggerDatabaseEventSettings'
+    ? isRecordTriggerConditionComplete({ settings, objectMetadataItems })
+    : compileAppEventTriggerCondition({ expression: settings.condition })
+        .isValid;
 };

@@ -5,6 +5,7 @@ export const WORKSPACE_FIELDS_NOT_UPDATABLE_BY_APPLICATIONS = {
   inviteHash: true,
   isPublicInviteLinkEnabled: true,
   workspaceDiscoverability: true,
+  isOAuthClientInstallRestricted: true,
   allowImpersonation: true,
   isGoogleAuthEnabled: true,
   isMicrosoftAuthEnabled: true,

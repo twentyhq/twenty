@@ -8,7 +8,7 @@ import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/
 import { Select } from '@/ui/input/components/Select';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useViewOrDefaultView } from '@/views/hooks/useViewOrDefaultView';
-import { WorkflowFieldsMultiSelect } from '@/workflow/components/WorkflowEditUpdateEventFieldsMultiSelect';
+import { ObjectFieldsMultiSelect } from '@/object-metadata/components/ObjectFieldsMultiSelect';
 import { type WorkflowUpsertRecordAction } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
@@ -242,7 +242,7 @@ export const WorkflowEditActionUpsertRecord = ({
         {isDefined(objectMetadataItem) &&
           isDefined(uniqueFieldMetadataItems) &&
           uniqueFieldMetadataItems.length > 0 && (
-            <WorkflowFieldsMultiSelect
+            <ObjectFieldsMultiSelect
               label={t`Unique fields`}
               objectMetadataItem={objectMetadataItem}
               handleFieldsChange={() => {}}
