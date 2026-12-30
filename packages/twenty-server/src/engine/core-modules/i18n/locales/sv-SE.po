@@ -11688,6 +11688,11 @@ msgstr "Endast ett fält som länkar till en post kan sorteras efter ett fält i
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Endast ett fält som länkar till en post kan använda ett fält från den posten"
 
+#. js-lingui-id: weGs8j
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only a person or an API key can change whether a route requires authentication."
+msgstr ""
+
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"

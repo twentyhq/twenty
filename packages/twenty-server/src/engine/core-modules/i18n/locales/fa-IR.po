@@ -11686,6 +11686,11 @@ msgstr "فقط فیلدی که به یک رکورد پیوند دارد می‌�
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "فقط فیلدی که به یک رکورد پیوند دارد می‌تواند از فیلدی از آن رکورد استفاده کند"
 
+#. js-lingui-id: weGs8j
+#: src/engine/metadata-modules/trigger/trigger.exception.ts
+msgid "Only a person or an API key can change whether a route requires authentication."
+msgstr ""
+
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
