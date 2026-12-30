@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
 import { getMcpToolCatalog } from 'test/integration/graphql/suites/application-role-intersection/utils/get-mcp-tool-catalog.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
@@ -29,7 +31,15 @@ const VALIDATION_RULE_TOOL_NAMES = [
   'delete_validation_rule',
 ];
 
+const TRIGGER_TOOL_NAMES = [
+  'list_triggers',
+  'create_trigger',
+  'update_trigger',
+  'delete_trigger',
+];
+
 const METADATA_TOOL_NAMES = [
+  ...TRIGGER_TOOL_NAMES,
   ...OBJECT_AND_FIELD_TOOL_NAMES,
   ...VALIDATION_RULE_TOOL_NAMES,
 ];
@@ -934,12 +944,12 @@ describe('MCP metadata tools (integration)', () => {
     { caller: 'a member', token: APPLE_JONY_MEMBER_ACCESS_TOKEN },
     { caller: 'a guest', token: APPLE_PHIL_GUEST_ACCESS_TOKEN },
   ])('for $caller without DATA_MODEL', ({ token }) => {
-    it('should list only the read tools of the metadata category', async () => {
+    it('should list only the read tools and the trigger tools of the metadata category', async () => {
       const catalog = await getMcpToolCatalog({ token });
 
       expect(
         catalog[ToolCategory.METADATA].map(({ name }) => name).sort(),
-      ).toEqual([...METADATA_READ_TOOL_NAMES].sort());
+      ).toEqual([...METADATA_READ_TOOL_NAMES, ...TRIGGER_TOOL_NAMES].sort());
     });
 
     it('should run the read tools', async () => {
@@ -975,7 +985,9 @@ describe('MCP metadata tools (integration)', () => {
 
     it.each(
       METADATA_TOOL_NAMES.filter(
-        (toolName) => !METADATA_READ_TOOL_NAMES.includes(toolName),
+        (toolName) =>
+          !METADATA_READ_TOOL_NAMES.includes(toolName) &&
+          !TRIGGER_TOOL_NAMES.includes(toolName),
       ),
     )('should refuse %s', async (toolName) => {
       expect(
@@ -983,6 +995,23 @@ describe('MCP metadata tools (integration)', () => {
       ).toMatchObject({
         success: false,
         message: `Tool "${toolName}" needs the "Data Model" permission`,
+      });
+    });
+
+    // The permission a trigger needs depends on what it starts, so the tool is listed and refuses the call
+    it('should refuse to create a trigger', async () => {
+      expect(
+        await runFailingMetadataTool({
+          toolName: 'create_trigger',
+          toolArguments: {
+            logicFunctionId: randomUUID(),
+            definition: { type: 'CRON', pattern: '0 * * * *' },
+          },
+          token,
+        }),
+      ).toMatchObject({
+        success: false,
+        error: 'Entity performing the request does not have permission',
       });
     });
   });

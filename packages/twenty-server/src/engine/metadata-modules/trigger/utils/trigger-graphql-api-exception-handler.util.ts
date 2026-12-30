@@ -24,6 +24,7 @@ export const triggerGraphqlApiExceptionHandler = (
     case TriggerExceptionCode.TRIGGER_MISSING_TARGET:
       throw new UserInputError(exception);
     case TriggerExceptionCode.TRIGGER_TARGET_NOT_ALLOWED:
+    case TriggerExceptionCode.ROUTE_AUTHENTICATION_CHANGE_NOT_ALLOWED:
       throw new ForbiddenError(exception);
     default:
       return assertUnreachable(exception.code);
