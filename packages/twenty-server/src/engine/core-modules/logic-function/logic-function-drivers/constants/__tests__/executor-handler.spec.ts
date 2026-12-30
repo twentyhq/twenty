@@ -59,7 +59,11 @@ export const useSockets = async () => {
     fetch('http://192.0.2.1:9/', { signal: AbortSignal.timeout(50) }),
   );
   await ignoreFailure(() => {
-    http.get('http://192.0.2.1:9/').on('error', () => {}).destroy();
+    // The keep-alive global agent would hold the process open for seconds.
+    http
+      .get('http://192.0.2.1:9/', { agent: new http.Agent({ keepAlive: false }) })
+      .on('error', () => {})
+      .destroy();
   });
   await openAndDestroy({ host: '192.0.2.1', port: 6379 });
   const udpSocket = dgram.createSocket('udp4');
