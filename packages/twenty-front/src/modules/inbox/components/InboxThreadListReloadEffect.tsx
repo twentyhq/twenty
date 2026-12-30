@@ -1,6 +1,9 @@
 import { captureException } from '@sentry/react';
 import { useCallback } from 'react';
-import { QUERY_DEFAULT_LIMIT_RECORDS } from 'twenty-shared/constants';
+import {
+  QUERY_DEFAULT_LIMIT_RECORDS,
+  QUERY_MAX_RECORDS,
+} from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { capitalize, isDefined } from 'twenty-shared/utils';
@@ -12,6 +15,7 @@ import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { type ObjectRecordOperation } from '@/object-record/types/ObjectRecordOperation';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 const INBOX_THREAD_LIST_RELOAD_DEBOUNCE_MS = 1000;
 const INBOX_THREAD_LIST_RELOAD_MAX_WAIT_MS = 5000;
@@ -73,9 +77,29 @@ export const InboxThreadListReloadEffect = () => {
 
       try {
         await Promise.all(
-          openInboxThreadListQueries.map((openInboxThreadListQuery) =>
-            openInboxThreadListQuery.refetch(),
-          ),
+          openInboxThreadListQueries.map((openInboxThreadListQuery) => {
+            const variablesBeforeReload = openInboxThreadListQuery.variables;
+            const loadedInboxThreadCount =
+              openInboxThreadListQuery.getCurrentResult().data?.[
+                inboxThreadNamePlural
+              ]?.edges?.length ?? 0;
+
+            return openInboxThreadListQuery.fetchMore({
+              variables: {
+                limit: Math.min(
+                  Math.max(loadedInboxThreadCount, QUERY_DEFAULT_LIMIT_RECORDS),
+                  QUERY_MAX_RECORDS,
+                ),
+              },
+              updateQuery: (previousResult, { fetchMoreResult }) =>
+                isDeeplyEqual(
+                  openInboxThreadListQuery.variables,
+                  variablesBeforeReload,
+                )
+                  ? fetchMoreResult
+                  : previousResult,
+            });
+          }),
         );
       } catch (error) {
         captureException(
