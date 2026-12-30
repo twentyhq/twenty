@@ -12,6 +12,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { upsertFieldPermissions } from 'test/integration/metadata/suites/field-permission/utils/upsert-field-permissions.util';
+import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { saveRole } from 'test/integration/metadata/suites/role/utils/save-role.util';
@@ -522,10 +523,28 @@ describe('Role of an OAuth client', () => {
 
     expect(errors[0].extensions.code).toBe('FORBIDDEN');
 
+    const grantRoleId = (await findGrantRole())!.role.id;
+    const grantRole = await findRoleManifest(grantRoleId);
+
+    const { errors: permissionFlagErrors } = await upsertPermissionFlags({
+      input: {
+        roleId: grantRoleId,
+        permissionFlagUniversalIdentifiers: [SystemPermissionFlag.VIEWS],
+      },
+      token: adminClientToken,
+      expectToFail: true,
+    });
+
+    expect(permissionFlagErrors[0].extensions).toMatchObject({
+      code: 'FORBIDDEN',
+      subCode: 'PERMISSION_DENIED',
+    });
+    expect(await findRoleManifest(grantRoleId)).toEqual(grantRole);
+
     const { content } = await callMcpTool({
       toolName: 'save_role',
       toolArguments: {
-        id: (await findGrantRole())!.role.id,
+        id: grantRoleId,
         canUpdateAllRecords: true,
       },
       token: adminClientToken,

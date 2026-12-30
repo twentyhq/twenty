@@ -62,7 +62,9 @@ describe('getApplicationEditingOwnGrantErrors', () => {
       authContext: {
         type: 'user',
         workspace: { id: 'workspace-id' },
-        limits: [{ type: 'application', applicationId: GRANTED_APPLICATION_ID }],
+        limits: [
+          { type: 'application', applicationId: GRANTED_APPLICATION_ID },
+        ],
       } as unknown as WorkspaceAuthContext,
     });
 
