@@ -14055,6 +14055,7 @@ msgstr ""
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
@@ -21357,11 +21358,6 @@ msgstr "我的 {dynamicValueLabel}"
 msgid "My apps"
 msgstr "我的應用程式"
 
-#. js-lingui-id: XTGSZU
-#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
-msgid "My unlisted views"
-msgstr "我的未列出檢視"
-
 #. js-lingui-id: /alAyH
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "my-skill"
@@ -24062,6 +24058,11 @@ msgstr "只有此記錄的建立者、擁有完整存取權的人員及管理員
 msgid "Only the person who created this agent can change who has access."
 msgstr ""
 
+#. js-lingui-id: 6eceoO
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "Only the person who created this view can change who has access."
+msgstr ""
+
 #. js-lingui-id: NsgZWG
 #: src/modules/object-core/workflows/components/CoreWorkflowVisibilitySettingItem.tsx
 msgid "Only the person who created this workflow can change this"
@@ -25160,6 +25161,11 @@ msgstr "即使其角色無法存取 {labelPlural}，您新增的人員仍可取�
 #: src/modules/object-core/workflows/components/SidePanelShareWorkflowPage.tsx
 msgid "People you add get this workflow even if their role can't access Workflows."
 msgstr "即使其角色無法存取 Workflows，您新增的人員仍可取得此工作流程。"
+
+#. js-lingui-id: j1MFtm
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
+msgid "People you add see this view, with only the records their role gives them."
+msgstr ""
 
 #. js-lingui-id: VloFYI
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
@@ -27931,6 +27937,7 @@ msgstr "正在恢復 {objectLabel}"
 
 #. js-lingui-id: rNDhLF
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
 msgid "Restricted"
@@ -30348,8 +30355,11 @@ msgstr "形狀、顏色、表情"
 #: src/modules/object-core/agents/hooks/useOpenShareAgentSidePanel.ts
 #: src/modules/object-core/workflows/components/SidePanelCoreWorkflowSettingsPage.tsx
 #: src/modules/object-core/workflows/hooks/useOpenShareWorkflowSidePanel.ts
+#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
+#: src/modules/views/sharing/hooks/useOpenShareViewSidePanel.ts
+#: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Share"
 msgstr "分享"
 
@@ -35099,6 +35109,11 @@ msgstr "無限制"
 msgid "Unlisted"
 msgstr "未列出"
 
+#. js-lingui-id: /qdA5N
+#: src/modules/views/view-picker/components/ViewPickerListContent.tsx
+msgid "Unlisted views"
+msgstr ""
+
 #. js-lingui-id: 8vc1Dy
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Unlock premium features like SSO, row-level security, and audit logs."
@@ -36505,6 +36520,7 @@ msgstr "檢視者"
 #: src/modules/settings/layout/components/SettingsLayoutItemsStats.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/SettingsRoleItemTypes.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
+#: src/modules/views/sharing/components/SidePanelShareViewPage.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Views"
 msgstr "檢視"

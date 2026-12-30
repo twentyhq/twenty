@@ -17320,6 +17320,11 @@ msgstr "Ови записи садрже податке у пољима која
 msgid "These two relation fields do not point to the same object"
 msgstr "Ова два релациона поља не указују на исти објекат"
 
+#. js-lingui-id: Qy7+Ia
+#: src/engine/permissions/internal/metadata-share/services/metadata-sharing.service.ts
+msgid "This access level is not available."
+msgstr ""
+
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
