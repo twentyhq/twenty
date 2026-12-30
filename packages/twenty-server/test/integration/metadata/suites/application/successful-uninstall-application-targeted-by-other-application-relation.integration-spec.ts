@@ -1,0 +1,286 @@
+import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
+import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import { buildDefaultObjectManifest } from 'test/integration/metadata/suites/application/utils/build-default-object-manifest.util';
+import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
+import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
+import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
+import { type Manifest, type ObjectManifest } from 'twenty-shared/application';
+import {
+  FieldMetadataType,
+  RelationOnDeleteAction,
+  RelationType,
+} from 'twenty-shared/types';
+import { v4 as uuidv4 } from 'uuid';
+
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+
+const SALES_APP_ID = uuidv4();
+const SALES_ROLE_ID = uuidv4();
+const DEAL_OBJECT_ID = uuidv4();
+
+const SUPPORT_APP_ID = uuidv4();
+const SUPPORT_ROLE_ID = uuidv4();
+const TICKET_OBJECT_ID = uuidv4();
+const TICKET_DEAL_FIELD_ID = uuidv4();
+const DEAL_TICKETS_FIELD_ID = uuidv4();
+const TICKET_SUBJECT_MORPH_ID = uuidv4();
+const TICKET_SUBJECT_DEAL_FIELD_ID = uuidv4();
+const DEAL_SUBJECT_TICKETS_FIELD_ID = uuidv4();
+
+const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
+const TICKET_TABLE = '_uninstallTicket';
+const TICKET_JOIN_COLUMNS = ['dealId', 'subjectUninstallDealId'];
+
+const SALES_MANIFEST: Manifest = buildBaseManifest({
+  appId: SALES_APP_ID,
+  roleId: SALES_ROLE_ID,
+  overrides: {
+    roles: [
+      {
+        universalIdentifier: SALES_ROLE_ID,
+        label: 'Uninstall Sales Role',
+        description: 'Role owned by Sales',
+      },
+    ],
+    objects: [
+      buildDefaultObjectManifest({
+        applicationUniversalIdentifier: SALES_APP_ID,
+        universalIdentifier: DEAL_OBJECT_ID,
+        nameSingular: 'uninstallDeal',
+        namePlural: 'uninstallDeals',
+        labelSingular: 'Uninstall Deal',
+        labelPlural: 'Uninstall Deals',
+      }),
+    ],
+  },
+});
+
+const TICKET_RELATION_FIELDS: ObjectManifest['fields'] = [
+  {
+    universalIdentifier: TICKET_DEAL_FIELD_ID,
+    type: FieldMetadataType.RELATION,
+    name: 'deal',
+    label: 'Deal',
+    relationTargetFieldMetadataUniversalIdentifier: DEAL_TICKETS_FIELD_ID,
+    relationTargetObjectMetadataUniversalIdentifier: DEAL_OBJECT_ID,
+    universalSettings: {
+      relationType: RelationType.MANY_TO_ONE,
+      joinColumnName: 'dealId',
+      onDelete: RelationOnDeleteAction.SET_NULL,
+    },
+  },
+  {
+    universalIdentifier: TICKET_SUBJECT_DEAL_FIELD_ID,
+    type: FieldMetadataType.MORPH_RELATION,
+    morphId: TICKET_SUBJECT_MORPH_ID,
+    name: 'subjectUninstallDeal',
+    label: 'Subject',
+    relationTargetFieldMetadataUniversalIdentifier:
+      DEAL_SUBJECT_TICKETS_FIELD_ID,
+    relationTargetObjectMetadataUniversalIdentifier: DEAL_OBJECT_ID,
+    universalSettings: {
+      relationType: RelationType.MANY_TO_ONE,
+      joinColumnName: 'subjectUninstallDealId',
+      onDelete: RelationOnDeleteAction.SET_NULL,
+    },
+  },
+];
+
+const SUPPORT_MANIFEST: Manifest = buildBaseManifest({
+  appId: SUPPORT_APP_ID,
+  roleId: SUPPORT_ROLE_ID,
+  overrides: {
+    roles: [
+      {
+        universalIdentifier: SUPPORT_ROLE_ID,
+        label: 'Uninstall Support Role',
+        description: 'Role owned by Support',
+      },
+    ],
+    objects: [
+      buildDefaultObjectManifest({
+        applicationUniversalIdentifier: SUPPORT_APP_ID,
+        universalIdentifier: TICKET_OBJECT_ID,
+        nameSingular: 'uninstallTicket',
+        namePlural: 'uninstallTickets',
+        labelSingular: 'Uninstall Ticket',
+        labelPlural: 'Uninstall Tickets',
+        additionalFields: TICKET_RELATION_FIELDS,
+      }),
+    ],
+    fields: [
+      {
+        universalIdentifier: DEAL_TICKETS_FIELD_ID,
+        type: FieldMetadataType.RELATION,
+        name: 'tickets',
+        label: 'Tickets',
+        objectUniversalIdentifier: DEAL_OBJECT_ID,
+        relationTargetFieldMetadataUniversalIdentifier: TICKET_DEAL_FIELD_ID,
+        relationTargetObjectMetadataUniversalIdentifier: TICKET_OBJECT_ID,
+        universalSettings: { relationType: RelationType.ONE_TO_MANY },
+      },
+      {
+        universalIdentifier: DEAL_SUBJECT_TICKETS_FIELD_ID,
+        type: FieldMetadataType.RELATION,
+        name: 'subjectTickets',
+        label: 'Subject Tickets',
+        objectUniversalIdentifier: DEAL_OBJECT_ID,
+        relationTargetFieldMetadataUniversalIdentifier:
+          TICKET_SUBJECT_DEAL_FIELD_ID,
+        relationTargetObjectMetadataUniversalIdentifier: TICKET_OBJECT_ID,
+        universalSettings: { relationType: RelationType.ONE_TO_MANY },
+      },
+    ],
+  },
+});
+
+const installSales = async () => {
+  await setupApplicationForSync({
+    applicationUniversalIdentifier: SALES_APP_ID,
+    name: 'Uninstall Sales',
+    description: 'App owning the relation target object',
+    sourcePath: 'test-uninstall-sales',
+  });
+  await syncApplication({ manifest: SALES_MANIFEST, expectToFail: false });
+};
+
+const installSupport = async () => {
+  await setupApplicationForSync({
+    applicationUniversalIdentifier: SUPPORT_APP_ID,
+    name: 'Uninstall Support',
+    description: 'App relating its own object to the Sales object',
+    sourcePath: 'test-uninstall-support',
+  });
+  await syncApplication({ manifest: SUPPORT_MANIFEST, expectToFail: false });
+};
+
+const uninstall = async (applicationUniversalIdentifier: string) => {
+  const { data, errors } = await uninstallApplication({
+    universalIdentifier: applicationUniversalIdentifier,
+    expectToFail: false,
+  });
+
+  expect(errors).toBeUndefined();
+  expect(data.uninstallApplication).toBe(true);
+
+  await cleanupApplicationAndAppRegistration({
+    applicationUniversalIdentifier,
+  });
+};
+
+const findTicketJoinColumns = async (): Promise<string[]> => {
+  const columns: { name: string }[] = await globalThis.testDataSource.query(
+    `SELECT column_name AS name FROM information_schema.columns
+     WHERE table_schema = $1 AND table_name = $2 AND column_name = ANY($3)
+     ORDER BY column_name`,
+    [WORKSPACE_SCHEMA, TICKET_TABLE, TICKET_JOIN_COLUMNS],
+  );
+
+  return columns.map(({ name }) => name);
+};
+
+const findTicketRelationFieldNames = async (): Promise<string[]> => {
+  const fields: { name: string }[] = await globalThis.testDataSource.query(
+    `SELECT field.name FROM core."fieldMetadata" field
+     JOIN core."objectMetadata" object ON object.id = field."objectMetadataId"
+     WHERE field."workspaceId" = $1 AND object."universalIdentifier" = $2
+       AND (field."universalIdentifier" = $3 OR field."morphId" = $4)`,
+    [
+      SEED_APPLE_WORKSPACE_ID,
+      TICKET_OBJECT_ID,
+      TICKET_DEAL_FIELD_ID,
+      TICKET_SUBJECT_MORPH_ID,
+    ],
+  );
+
+  return fields.map(({ name }) => name);
+};
+
+const findFieldLessTicketIndexes = (): Promise<{ name: string }[]> =>
+  globalThis.testDataSource.query(
+    `SELECT index.name FROM core."indexMetadata" index
+     JOIN core."objectMetadata" object ON object.id = index."objectMetadataId"
+     WHERE index."workspaceId" = $1 AND object."universalIdentifier" = $2
+       AND NOT EXISTS (
+         SELECT 1 FROM core."indexFieldMetadata" indexed
+         WHERE indexed."indexMetadataId" = index.id
+       )`,
+    [SEED_APPLE_WORKSPACE_ID, TICKET_OBJECT_ID],
+  );
+
+const findTicketIds = async (): Promise<string[]> => {
+  const tickets: { id: string }[] = await globalThis.testDataSource.query(
+    `SELECT id FROM "${WORKSPACE_SCHEMA}"."${TICKET_TABLE}"`,
+  );
+
+  return tickets.map(({ id }) => id);
+};
+
+const expectSupportSyncToRestoreRelations = async () => {
+  const { errors } = await syncApplication({
+    manifest: SUPPORT_MANIFEST,
+    expectToFail: false,
+  });
+
+  expect(errors).toBeUndefined();
+  expect(await findTicketJoinColumns()).toEqual(TICKET_JOIN_COLUMNS);
+
+  await waitForDeferredWorkspaceOperationsOrThrow();
+
+  const { data } = await syncApplication({
+    manifest: SUPPORT_MANIFEST,
+    expectToFail: false,
+  });
+
+  expect(data.syncApplication.actions).toEqual([]);
+};
+
+describe('Uninstall an application whose object is targeted by relations of another application', () => {
+  beforeEach(async () => {
+    await installSales();
+    await installSupport();
+  }, 90000);
+
+  afterEach(async () => {
+    await cleanupApplicationAndAppRegistration({
+      applicationUniversalIdentifier: SUPPORT_APP_ID,
+    });
+    await cleanupApplicationAndAppRegistration({
+      applicationUniversalIdentifier: SALES_APP_ID,
+    });
+  }, 90000);
+
+  it('drops the dependent join columns, keeps the dependent records and lets both applications be applied again', async () => {
+    expect(await findTicketJoinColumns()).toEqual(TICKET_JOIN_COLUMNS);
+
+    const { data: ticketData } = await createOneOperation({
+      objectMetadataSingularName: 'uninstallTicket',
+      input: {},
+    });
+    const ticketId = ticketData.createOneResponse.id;
+
+    await uninstall(SALES_APP_ID);
+
+    expect(await findTicketJoinColumns()).toEqual([]);
+    expect(await findTicketRelationFieldNames()).toEqual([]);
+    expect(await findFieldLessTicketIndexes()).toEqual([]);
+    expect(await findTicketIds()).toEqual([ticketId]);
+
+    await installSales();
+    await expectSupportSyncToRestoreRelations();
+
+    expect(await findTicketIds()).toEqual([ticketId]);
+  }, 90000);
+
+  it('lets both applications be reinstalled after both are uninstalled', async () => {
+    await uninstall(SALES_APP_ID);
+    await uninstall(SUPPORT_APP_ID);
+
+    await installSales();
+    await installSupport();
+    await expectSupportSyncToRestoreRelations();
+  }, 90000);
+});
