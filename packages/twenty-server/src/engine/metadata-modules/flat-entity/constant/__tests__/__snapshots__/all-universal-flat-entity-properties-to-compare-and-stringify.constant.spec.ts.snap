@@ -220,6 +220,8 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
       "isBuildUpToDate",
       "executionMode",
       "deletedAt",
+      "cronTriggerSettings",
+      "httpRouteTriggerSettings",
       "databaseEventTriggerSettings",
       "serverRouteTriggerSettings",
       "toolTriggerSettings",
@@ -228,6 +230,8 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY should ma
     ],
     "propertiesToStringify": [
       "requiredPermissionFlagUniversalIdentifiers",
+      "cronTriggerSettings",
+      "httpRouteTriggerSettings",
       "databaseEventTriggerSettings",
       "serverRouteTriggerSettings",
       "toolTriggerSettings",
