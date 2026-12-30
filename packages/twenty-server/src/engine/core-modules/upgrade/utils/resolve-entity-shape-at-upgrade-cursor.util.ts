@@ -15,7 +15,6 @@ export type ResolvedEntityShapeAtUpgradeCursor = {
   isAvailable: boolean;
   effectiveTableName: string;
   hiddenPropertyNames: ReadonlySet<string>;
-  dropDeferredPropertyNames: ReadonlySet<string>;
   columnDatabaseNameRemap: ReadonlyMap<string, string>;
 };
 
@@ -50,7 +49,6 @@ export const resolveEntityShapeAtUpgradeCursor = ({
   const propertyRenameMap = getWasRenamedInUpgradePropertyMetadata(entityClass);
 
   const hiddenPropertyNames = new Set<string>();
-  const dropDeferredPropertyNames = new Set<string>();
   const columnDatabaseNameRemap = new Map<string, string>();
 
   for (const column of currentColumns) {
@@ -68,11 +66,6 @@ export const resolveEntityShapeAtUpgradeCursor = ({
 
     if (isDefined(removed) && isStepApplied(removed.upgradeCommandName)) {
       hiddenPropertyNames.add(column.propertyName);
-
-      if (removed.isDropDeferred === true) {
-        dropDeferredPropertyNames.add(column.propertyName);
-      }
-
       continue;
     }
 
@@ -97,7 +90,6 @@ export const resolveEntityShapeAtUpgradeCursor = ({
     isAvailable,
     effectiveTableName,
     hiddenPropertyNames,
-    dropDeferredPropertyNames,
     columnDatabaseNameRemap,
   };
 };
