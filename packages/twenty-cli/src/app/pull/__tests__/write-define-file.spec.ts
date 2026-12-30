@@ -828,6 +828,44 @@ describe('writeDefineFile', () => {
       ]);
     });
 
+    it('should read the identifier of a dependency application from the environment', () => {
+      const dependencyUniversalIdentifier =
+        '5a1e5000-0000-4000-8000-00000000000a';
+      const argument = {
+        applicationUniversalIdentifier: dependencyUniversalIdentifier,
+        objectUniversalIdentifier,
+        name: 'createdAt',
+      };
+      const fieldMetadataUniversalIdentifier =
+        getFieldUniversalIdentifier(argument);
+      const { content: file } = writeDefineFile({
+        definer: 'defineViewField',
+        config: { fieldMetadataUniversalIdentifier },
+        derivedUniversalIdentifiers: {
+          applicationUniversalIdentifier,
+          applicationImportPath: '../application.config',
+          dependencyApplications: [
+            {
+              universalIdentifier: dependencyUniversalIdentifier,
+              environmentVariableName: 'SALES_APPLICATION_IDENTIFIER',
+            },
+          ],
+          callByUniversalIdentifier: new Map([
+            [
+              fieldMetadataUniversalIdentifier,
+              { helperName: 'getFieldUniversalIdentifier', argument },
+            ],
+          ]),
+        },
+      });
+
+      expect(file).toContain(
+        "applicationUniversalIdentifier: process.env.SALES_APPLICATION_IDENTIFIER ?? '',",
+      );
+      expect(file).not.toContain(fieldMetadataUniversalIdentifier);
+      expect(file).not.toContain(dependencyUniversalIdentifier);
+    });
+
     it('should leave every identifier as a literal without derived universal identifiers', () => {
       const { content: file, requiredSdkExports } = writeDefineFile({
         definer: 'defineView',

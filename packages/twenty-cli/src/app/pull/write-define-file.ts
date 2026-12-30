@@ -1,4 +1,5 @@
 import { type DerivedUniversalIdentifierCall } from '@/app/pull/build-derived-universal-identifier-calls';
+import { type DependencyApplication } from '@/app/pull/get-dependency-applications';
 import {
   type EnumSymbolResolver,
   printTypescriptValue,
@@ -42,6 +43,7 @@ export type DerivedUniversalIdentifierResolution = {
     string,
     DerivedUniversalIdentifierCall
   >;
+  dependencyApplications?: DependencyApplication[];
   applicationImportPath: string;
 };
 
@@ -368,6 +370,17 @@ export const writeDefineFile = ({
 
       return typescriptExpression(
         `${APPLICATION_IMPORT_NAME}.config.universalIdentifier`,
+      );
+    }
+
+    const dependencyApplication =
+      derivedUniversalIdentifiers.dependencyApplications?.find(
+        ({ universalIdentifier }) => universalIdentifier === value,
+      );
+
+    if (isDefined(dependencyApplication)) {
+      return typescriptExpression(
+        `process.env.${dependencyApplication.environmentVariableName} ?? ''`,
       );
     }
 

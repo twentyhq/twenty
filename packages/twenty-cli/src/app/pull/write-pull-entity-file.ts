@@ -57,6 +57,8 @@ export const writePullEntityFile = ({
             derivedUniversalIdentifiers.applicationUniversalIdentifier,
           callByUniversalIdentifier:
             derivedUniversalIdentifiers.callByUniversalIdentifier,
+          dependencyApplications:
+            derivedUniversalIdentifiers.dependencyApplications,
           applicationImportPath: getApplicationImportPath({
             relativePath,
             applicationRelativePath:

@@ -19,6 +19,7 @@ import { readTargetBoundPullBase } from '@/app/pull/read-target-bound-pull-base'
 import { resolveAppDerivedUniversalIdentifierHelpers } from '@/app/project/resolve-app-derived-universal-identifier-helpers';
 import { resolveAppSystemPermissionFlag } from '@/app/project/resolve-app-system-permission-flag';
 import { buildDerivedUniversalIdentifierCalls } from '@/app/pull/build-derived-universal-identifier-calls';
+import { getDependencyApplications } from '@/app/pull/get-dependency-applications';
 import { type PullAppOptions, type PullAppResult } from '@/app/pull/types';
 import { type ToolingResult } from '@/app/types/tooling-result.type';
 import { CliError } from '@/output/cli-error';
@@ -80,6 +81,14 @@ export const pullApplication = async (
     });
     const applicationUniversalIdentifier =
       applicationExport.application.universalIdentifier;
+    const dependencyApplications = getDependencyApplications(
+      process.env,
+    ).filter(
+      ({ universalIdentifier }) =>
+        universalIdentifier !== applicationUniversalIdentifier,
+    );
+    const manifests = [manifest, baseManifest].filter(isDefined);
+    const helpers = resolveAppDerivedUniversalIdentifierHelpers(appPath);
     const plan = planPullWrites({
       entities,
       baseEntities,
@@ -89,11 +98,21 @@ export const pullApplication = async (
       localCodeStepFilesByWorkflowPath,
       derivedUniversalIdentifiers: {
         applicationUniversalIdentifier,
-        callByUniversalIdentifier: buildDerivedUniversalIdentifierCalls({
-          applicationUniversalIdentifier,
-          manifests: [manifest, baseManifest].filter(isDefined),
-          helpers: resolveAppDerivedUniversalIdentifierHelpers(appPath),
-        }),
+        dependencyApplications,
+        callByUniversalIdentifier: new Map(
+          [
+            ...dependencyApplications.map(
+              ({ universalIdentifier }) => universalIdentifier,
+            ),
+            applicationUniversalIdentifier,
+          ].flatMap((ownerUniversalIdentifier) => [
+            ...buildDerivedUniversalIdentifierCalls({
+              applicationUniversalIdentifier: ownerUniversalIdentifier,
+              manifests,
+              helpers,
+            }),
+          ]),
+        ),
       },
     });
     const protectedIdentifiers = new Set<string>();
