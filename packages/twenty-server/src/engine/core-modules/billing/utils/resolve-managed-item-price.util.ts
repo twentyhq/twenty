@@ -1,5 +1,7 @@
 /* @license Enterprise */
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
 
@@ -18,6 +20,13 @@ export const resolveManagedItemPrice = ({
       };
     case BillingProductKey.RESOURCE_CREDIT:
       return { price: toUpdatePrices.resourceCreditPriceId, quantity: 1 };
+    case BillingProductKey.SUSPENDED_SEAT:
+      return isDefined(toUpdatePrices.suspendedSeatItem)
+        ? {
+            price: toUpdatePrices.suspendedSeatItem.stripePriceId,
+            quantity: toUpdatePrices.suspendedSeatItem.quantity,
+          }
+        : undefined;
     default:
       return undefined;
   }

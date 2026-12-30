@@ -1430,7 +1430,8 @@ export type BillingProduct = {
 export enum BillingProductKey {
   APPLICATION = 'APPLICATION',
   BASE_PRODUCT = 'BASE_PRODUCT',
-  RESOURCE_CREDIT = 'RESOURCE_CREDIT'
+  RESOURCE_CREDIT = 'RESOURCE_CREDIT',
+  SUSPENDED_SEAT = 'SUSPENDED_SEAT'
 }
 
 export type BillingProductMetadata = {

@@ -29,6 +29,21 @@ describe('resolveManagedItemPrice', () => {
     ).toEqual({ price: 'price_credit_year', quantity: 1 });
   });
 
+  it('prices suspended seats at their own price and quantity', () => {
+    expect(
+      resolveManagedItemPrice({
+        productKey: BillingProductKey.SUSPENDED_SEAT,
+        toUpdatePrices: {
+          ...toUpdatePrices,
+          suspendedSeatItem: {
+            stripePriceId: 'price_suspended_year',
+            quantity: 2,
+          },
+        },
+      }),
+    ).toEqual({ price: 'price_suspended_year', quantity: 2 });
+  });
+
   it('leaves an unresolved product key unmanaged', () => {
     expect(
       resolveManagedItemPrice({ productKey: undefined, toUpdatePrices }),

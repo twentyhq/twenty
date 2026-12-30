@@ -11,5 +11,8 @@ export class BillingPriceMetadata {
   @Field(() => String, { nullable: true })
   isLegacy?: string;
 
+  // Set on a suspended seat price: the base price it is the reduced rate of.
+  baseProductPriceId?: string;
+
   [key: string]: string | undefined;
 }

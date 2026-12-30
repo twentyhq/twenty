@@ -728,6 +728,17 @@ export class BillingSubscriptionUpdateService {
       relations: ['billingProduct'],
     });
 
+    const getItemQuantityOrThrow = (stripePriceId: string): number => {
+      const { quantity } = findOrThrow(
+        items,
+        (item) => normalizePriceRef(item.price) === stripePriceId,
+      );
+
+      assertIsDefinedOrThrow(quantity);
+
+      return quantity;
+    };
+
     const basePlanPrice = phaseItemPrices.find(
       (price) =>
         price.billingProduct?.metadata?.productKey ===
@@ -735,13 +746,6 @@ export class BillingSubscriptionUpdateService {
     );
 
     assertIsDefinedOrThrow(basePlanPrice);
-
-    const basePlanPhaseItem = findOrThrow(
-      items,
-      (item) => normalizePriceRef(item.price) === basePlanPrice.stripePriceId,
-    );
-
-    assertIsDefinedOrThrow(basePlanPhaseItem.quantity);
 
     const resourceCreditPrice = phaseItemPrices.find(
       (price) =>
@@ -751,9 +755,15 @@ export class BillingSubscriptionUpdateService {
 
     assertIsDefinedOrThrow(resourceCreditPrice);
 
+    const suspendedSeatPrice = phaseItemPrices.find(
+      (price) =>
+        price.billingProduct?.metadata?.productKey ===
+        BillingProductKey.SUSPENDED_SEAT,
+    );
+
     return {
       baseProductPriceId: basePlanPrice.stripePriceId,
-      seats: basePlanPhaseItem.quantity,
+      seats: getItemQuantityOrThrow(basePlanPrice.stripePriceId),
       resourceCreditPriceId: resourceCreditPrice.stripePriceId,
       applicationItems: phaseItemPrices
         .filter(
@@ -761,20 +771,17 @@ export class BillingSubscriptionUpdateService {
             price.billingProduct?.metadata?.productKey ===
             BillingProductKey.APPLICATION,
         )
-        .map((price) => {
-          const { quantity } = findOrThrow(
-            items,
-            (item) => normalizePriceRef(item.price) === price.stripePriceId,
-          );
-
-          assertIsDefinedOrThrow(quantity);
-
-          return {
-            stripeProductId: price.stripeProductId,
-            stripePriceId: price.stripePriceId,
-            quantity,
-          };
-        }),
+        .map(({ stripeProductId, stripePriceId }) => ({
+          stripeProductId,
+          stripePriceId,
+          quantity: getItemQuantityOrThrow(stripePriceId),
+        })),
+      suspendedSeatItem: isDefined(suspendedSeatPrice)
+        ? {
+            stripePriceId: suspendedSeatPrice.stripePriceId,
+            quantity: getItemQuantityOrThrow(suspendedSeatPrice.stripePriceId),
+          }
+        : undefined,
     };
   }
 
@@ -1015,6 +1022,18 @@ export class BillingSubscriptionUpdateService {
         baseBillingProduct: billingProduct,
         interval,
       }),
+      suspendedSeatItem:
+        isDefined(prices.suspendedSeatItem) &&
+        toUpdatePrices.baseProductPriceId !== prices.baseProductPriceId
+          ? {
+              ...prices.suspendedSeatItem,
+              stripePriceId: (
+                await this.billingPriceService.findSuspendedSeatPriceOrThrow(
+                  toUpdatePrices.baseProductPriceId,
+                )
+              ).stripePriceId,
+            }
+          : prices.suspendedSeatItem,
     };
   }
 

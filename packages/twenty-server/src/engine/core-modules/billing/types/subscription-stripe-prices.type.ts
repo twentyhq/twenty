@@ -6,9 +6,15 @@ export type ApplicationSubscriptionItem = {
   quantity: number;
 };
 
+export type SuspendedSeatSubscriptionItem = {
+  stripePriceId: string;
+  quantity: number;
+};
+
 export type SubscriptionStripePrices = {
   baseProductPriceId: string;
   seats: number;
   resourceCreditPriceId: string;
   applicationItems: ApplicationSubscriptionItem[];
+  suspendedSeatItem?: SuspendedSeatSubscriptionItem;
 };
