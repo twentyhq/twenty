@@ -26,13 +26,11 @@ export class FlatRolePermissionFlagValidatorService {
       flatRoleMaps,
       flatRoleTargetMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: Pick<
     UniversalFlatEntityValidationArgs<
       typeof ALL_METADATA_NAME.rolePermissionFlag
     >,
-    | 'additionalCacheDataMaps'
     | 'buildOptions'
     | 'flatEntityToValidate'
     | 'optimisticFlatEntityMapsAndRelatedFlatEntityMaps'
@@ -86,6 +84,7 @@ export class FlatRolePermissionFlagValidatorService {
       validationResult.errors.push(
         ...getRoleNotEditableErrors({
           flatRole: referencedRole,
+          flatRoleTargetMaps,
           buildOptions,
           isEditableGrantChange:
             flatRolePermissionFlagToValidate.scope === 'ALL_ITEMS' &&
@@ -94,7 +93,6 @@ export class FlatRolePermissionFlagValidatorService {
                 flatRole: referencedRole,
                 flatRoleMaps,
                 flatRoleTargetMaps,
-                featureFlagsMap,
                 buildOptions,
               }),
             ),
@@ -147,6 +145,7 @@ export class FlatRolePermissionFlagValidatorService {
       flatPermissionFlagMaps,
       flatRolePermissionFlagMaps: optimisticFlatRolePermissionFlagMaps,
       flatRoleMaps,
+      flatRoleTargetMaps,
     },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
@@ -201,7 +200,11 @@ export class FlatRolePermissionFlagValidatorService {
       );
 
       validationResult.errors.push(
-        ...getRoleNotEditableErrors({ flatRole: referencedRole, buildOptions }),
+        ...getRoleNotEditableErrors({
+          flatRole: referencedRole,
+          flatRoleTargetMaps,
+          buildOptions,
+        }),
       );
     }
 
@@ -253,7 +256,6 @@ export class FlatRolePermissionFlagValidatorService {
       flatRoleMaps,
       flatRoleTargetMaps,
     },
-    additionalCacheDataMaps: { featureFlagsMap },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.rolePermissionFlag
@@ -289,13 +291,13 @@ export class FlatRolePermissionFlagValidatorService {
           flatRole: referencedRole,
           flatRoleMaps,
           flatRoleTargetMaps,
-          featureFlagsMap,
           buildOptions,
         });
 
         validationResult.errors.push(
           ...getRoleNotEditableErrors({
             flatRole: referencedRole,
+            flatRoleTargetMaps,
             buildOptions,
             isEditableGrantChange: isDefined(editableGrant),
           }),

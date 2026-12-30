@@ -81,8 +81,4 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Installed apps as code`,
     description: msg`Alpha. Export the installed apps with the workspace custom app, and check them when it is applied from code.`,
   },
-  [FeatureFlagKey.IS_APPLICATION_GRANT_EDIT_ENABLED]: {
-    label: msg`App access editing`,
-    description: msg`Let admins give an installed marketplace app record access beyond what it asks for, from the app's Access tab.`,
-  },
 };
