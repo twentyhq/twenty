@@ -71,6 +71,23 @@ const LogicFunctionCoreShowPage = lazy(() =>
     default: module.LogicFunctionCoreShowPage,
   })),
 );
+const WebhookCoreIndexPage = lazy(() =>
+  import('~/pages/object-core/WebhookCoreIndexPage').then((module) => ({
+    default: module.WebhookCoreIndexPage,
+  })),
+);
+
+const WebhookCoreNewPage = lazy(() =>
+  import('~/pages/object-core/WebhookCoreNewPage').then((module) => ({
+    default: module.WebhookCoreNewPage,
+  })),
+);
+
+const WebhookCoreShowPage = lazy(() =>
+  import('~/pages/object-core/WebhookCoreShowPage').then((module) => ({
+    default: module.WebhookCoreShowPage,
+  })),
+);
 
 const FrontComponentPreviewPage = lazy(() =>
   import('~/pages/front-components/FrontComponentPreviewPage').then(
@@ -191,6 +208,30 @@ export const createWorkspaceRouteObjects = ({
       element: (
         <LazyRoute>
           <LogicFunctionCoreShowPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.WebhookIndexPage,
+      element: (
+        <LazyRoute fallback={<RecordIndexSkeletonLoader />}>
+          <WebhookCoreIndexPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.WebhookNewPage,
+      element: (
+        <LazyRoute>
+          <WebhookCoreNewPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.WebhookShowPage,
+      element: (
+        <LazyRoute>
+          <WebhookCoreShowPage />
         </LazyRoute>
       ),
     },
