@@ -52,6 +52,12 @@ const rejectUserCreation = (
   };
 };
 
+const rejectIconUserCreation = rejectUserCreation(
+  FieldMetadataType.ICON,
+  'Field type ICON is not available yet.',
+  msg`Icon fields are not available yet.`,
+);
+
 @Injectable()
 export class FlatFieldMetadataTypeValidatorService {
   constructor() {}
@@ -69,7 +75,10 @@ export class FlatFieldMetadataTypeValidatorService {
       EMAILS: validateCategoriesFlatFieldMetadata,
       FILES: validateFilesFlatFieldMetadata,
       FULL_NAME: DEFAULT_NO_VALIDATION,
-      ICON: validateIconFlatFieldMetadata,
+      ICON: (args) => [
+        ...rejectIconUserCreation(args),
+        ...validateIconFlatFieldMetadata(args),
+      ],
       LINKS: validateLinksFlatFieldMetadata,
       NUMBER: DEFAULT_NO_VALIDATION,
       NUMERIC: rejectUserCreation(

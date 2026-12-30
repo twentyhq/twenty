@@ -45,6 +45,11 @@ describe('Failing create field metadata tests suite', () => {
       expectedMessage: 'NUMERIC',
     },
     {
+      type: FieldMetadataType.ICON,
+      name: 'iconField',
+      expectedMessage: 'ICON',
+    },
+    {
       type: FieldMetadataType.POSITION,
       name: 'positionField',
       expectedMessage: 'POSITION',
