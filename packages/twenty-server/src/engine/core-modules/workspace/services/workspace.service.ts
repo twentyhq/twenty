@@ -166,6 +166,7 @@ export class WorkspaceService {
     inviteHash: PermissionFlagType.WORKSPACE_MEMBERS,
     isPublicInviteLinkEnabled: PermissionFlagType.SECURITY,
     workspaceDiscoverability: PermissionFlagType.SECURITY,
+    isOAuthClientInstallRestricted: PermissionFlagType.SECURITY,
     allowImpersonation: PermissionFlagType.SECURITY,
     isGoogleAuthEnabled: PermissionFlagType.SECURITY,
     isMicrosoftAuthEnabled: PermissionFlagType.SECURITY,
@@ -529,6 +530,19 @@ export class WorkspaceService {
           },
         );
       }
+    }
+
+    if (
+      isDefined(payload.isOAuthClientInstallRestricted) &&
+      !isDefined(workspace.isOAuthClientInstallRestricted)
+    ) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+        PermissionsExceptionCode.PERMISSION_DENIED,
+        {
+          userFriendlyMessage: msg`This setting is not available until the upgrade has completed.`,
+        },
+      );
     }
 
     if (

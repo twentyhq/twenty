@@ -171,6 +171,7 @@ export const USER_QUERY_FRAGMENT = gql`
         isProductImprovementDataSharingEnabled
       }
       isTwoFactorAuthenticationEnforced
+      isOAuthClientInstallRestricted
       trashRetentionDays
       eventLogRetentionDays
       editableProfileFields
